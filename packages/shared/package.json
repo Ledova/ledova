@@ -28,11 +28,11 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
-    "@tanstack/react-query": "^5.108.0",
+    "@tanstack/react-query": "^5.108.4",
     "@testing-library/react": "^16.3.3",
     "@types/jest": "^30.0.0",
-    "@types/node": "^22.20.5",
-    "@types/react": "^19.1.2",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.7",
@@ -42,6 +42,6 @@
     "react": "19.3.1",
     "ts-jest": "^29.4.15",
     "typescript": "^5.9.2",
-    "typescript-eslint": "^8.73.0"
+    "typescript-eslint": "^8.74.0"
   }
 }
