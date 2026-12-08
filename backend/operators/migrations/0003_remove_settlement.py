@@ -5,6 +5,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ("operators", "0002_remove_identity_requirements"),
+        ("tokens", "0017_remove_trading"),
     ]
 
     operations = [

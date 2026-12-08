@@ -253,14 +253,17 @@ These route groups have no bundled client and are kept deliberately:
   replays `tokens_guard_register_instruction`, `tokens_guard_registered_class` and
   `tokens_class_deletion_reason` from current source, drops the trading triggers, functions and
   policies by name, without `CASCADE`, then the ten models, their content types and the queued jobs
-  that have not started for the removed tasks. `users/0003_remove_investor_eligibility` replays
+  that have not started for the removed tasks. Signing challenges are not counted: they are kept for
+  a day by default and then purged, and a spent one belongs to an order submission, action or
+  change, which is counted. `users/0003_remove_investor_eligibility` replays
   eleven trading functions from current source, so `tokens/database_guards.sql` keeps them under
   their names as inert bodies that raise `Trading was removed`, and `0017`, which depends on it,
   drops them. `feature_flags/0002_remove_feature_flags` drops the flag table; the app stays
   installed with only its migrations because `shared/0002_database_guards` depends on
   `feature_flags/0001_initial`. `operators/0003_remove_settlement` drops the operator's settlement
   fields, and `assets/0002_remove_nav_and_par_prices` leaves only the market price source, so a row
-  still carrying `nav` or `par` is unpriced.
+  still carrying `nav` or `par` is unpriced. These three depend on `0017`, so a database whose
+  removal refuses stops before any of them runs.
 - Where anyone else is working, claim the migration number in a comment on the plan issue before
   pushing it. Where two migrations fork off one parent, the second to land re-points one
   dependency line in its rebase.
