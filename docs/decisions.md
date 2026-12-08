@@ -78,7 +78,7 @@ stay here as history and are marked where they appear.
 | [Frontend UX standards](#frontend-ux-standards)                                                                    | 20 to 21 October 2026                          | Web delivered (#1176, #1178–#1183), picker server search deferred; on mobile, the shareholder screens (#1201); short action labels 19 and 20 November (#1702) |
 | [Mobile app for shareholders](#mobile-app-for-shareholders)                                                        | 26 October 2026                                | Current; #1201; tabs, no drawer and the removal of investor eligibility superseded 31 October; shareholder-only scope 3 November   |
 | [Mobile app like the web at phone width](#mobile-app-like-the-web-at-phone-width)                                  | 31 October 2026                                | Current; phase 1 delivered, phase 2 per company; eligibility brought forward, removed 2 November; company side from 3 November     |
-| [The account-data export](#the-account-data-export)                                                                | 23 September 2026                              | Current; wallets and their transactions left the export 8 December 2026                                                            |
+| [The account-data export](#the-account-data-export)                                                                | 23 September 2026                              | Current; wallets, their transactions and portfolios left the export 8 December 2026                                                |
 | [Tenancy, sessions and deployment](#tenancy-sessions-and-deployment)                                               | 3 October 2026                                 | Current; compliance seed removed 8 December 2026                                                                                   |
 | [Contracts compiler and toolchain](#contracts-compiler-and-toolchain)                                              | Undated                                        | Current                                                                                                                            |
 | [Clients and API types](#clients-and-api-types)                                                                    | 14 September 2026                              | Current; mobile workflows superseded 26 October                                                                                    |
@@ -2816,8 +2816,8 @@ carries only the requester's own data.
 [The account-data export](engineering/records.md#account-data-export) owns the contents
 and limits.
 
-_As far as the code goes, wallets and their transactions left the export on 8 December 2026
-([all blockchain code removed](#all-blockchain-code-removed))._
+_As far as the code goes, wallets, their transactions and portfolios left the export on 8 December
+2026 ([all blockchain code removed](#all-blockchain-code-removed))._
 
 ## Tenancy, sessions and deployment
 

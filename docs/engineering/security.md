@@ -176,10 +176,11 @@ links the person in the same transaction
 it to the signed-in person's own locked row, and the serializer keeps the email read-only. The save
 also marks its transaction with the person's ID in `app.profile_save` for the profile update alone,
 and the `users_profile_save` trigger refuses a marked write to any row but the saving person's own.
-Unmarked operator writes, such as account deletion's, are unchanged. The register guards accept a member's change only through the person's own
-current association for that company and member, with each value taken from their profile or kept,
-as an applied change over the exact current particulars, and they refuse a company's edit of a
-member who has a current association
+Unmarked operator writes, such as the abandoned-signup purge, are unchanged. A person deleting their
+own account writes on the app connection, under their own policies. The register guards accept a
+member's change only through the person's own current association for that company and member,
+with each value taken from their profile or kept, as an applied change over the exact current
+particulars, and they refuse a company's edit of a member who has a current association
 ([particulars changes API](records.md#particulars-changes-api)).
 
 ## Private files

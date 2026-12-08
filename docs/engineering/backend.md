@@ -250,9 +250,10 @@ None is recorded.
   models and columns, their content types and the queued jobs that have not started for the removed
   tasks. Each depends on `0018`, directly or through another, so a database whose removal refuses
   stops before any of them runs. Those six apps stay installed with only their migrations, because
-  `shared/0002_database_guards` depends on their initial migrations. Earlier migrations replay three
-  chain functions from `tokens/database_guards.sql` and nine from `whitelist/database_guards.sql`,
-  so those files keep them under their names as inert bodies that raise
+  `shared/0002_database_guards` depends on their initial migrations. Earlier migrations replay
+  thirteen removed functions by name: three from `tokens/database_guards.sql`, nine from
+  `whitelist/database_guards.sql` and `users_participant_current` from `users/database_guards.sql`.
+  Those files keep them under their names as inert bodies that raise
   `Wallets and the chain were removed`, and `0018` drops them.
 - Where anyone else is working, claim the migration number in a comment on the plan issue before
   pushing it. Where two migrations fork off one parent, the second to land re-points one
