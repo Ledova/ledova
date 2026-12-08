@@ -9,9 +9,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SEVERITIES = {"info", "low", "moderate", "high", "critical"}
 MOBILE_ACCEPTED = {
-    ("brace-expansion", "GHSA-6j4f-fj2g-mc7p"),
-    ("brace-expansion", "GHSA-q2hr-2g5m-vwhr"),
-    ("brace-expansion", "GHSA-qhr7-859c-m2p7"),
     ("glob", "GHSA-c6wh-w8c3-cv3g"),
     ("image-size", "GHSA-5p2g-fcmc-qvqq"),
     ("image-size", "GHSA-w3rx-r6r6-pgpr"),
