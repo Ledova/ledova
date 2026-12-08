@@ -51,7 +51,7 @@ when starting or resuming work, including after context compaction.
 
 The owner has authorised implementation, routine cleanup, and the repository's
 review-and-merge workflow without repeated permission requests. Live deployment,
-live database migrations, signer activation and real-funds use require the
+live database migrations, and any chain signing or use of real funds require the
 owner's explicit direction under CONTRIBUTING.md.
 
 Hosting and deployment procedures are maintained only in the private `Ledova/infra` repository.

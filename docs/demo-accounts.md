@@ -224,7 +224,7 @@ does not replace the issues or the [engineering standards](engineering/README.md
   passed. Use the pinned Node/npm environment from [local setup](getting-started.md).
 - Follow the usual focused PR, exact-head independent review, green current-with-main CI and
   squash merge workflow in [CONTRIBUTING.md](../CONTRIBUTING.md). No direct main pushes.
-  A new live deployment, migration, signer activation, real-funds use or cost needs owner direction.
+  A new live deployment, migration, chain signing, use of real funds or cost needs owner direction.
 
 ## Continue on this Mac
 

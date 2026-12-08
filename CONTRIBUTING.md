@@ -150,8 +150,8 @@ patch-ids), and turn it on again only after the delta's review passes.
    together. The ruleset enforces this: a branch that falls behind waits until
    `main` is merged into it.
 5. **Product and legal decisions remain the repository owner's.** Live
-   deployment, live database migrations, signer activation and real-funds use
-   also require the owner's explicit direction. The current operational
+   deployment, live database migrations, and any chain signing or use of real
+   funds also require the owner's explicit direction. The current operational
    authorisations for ledova.io are recorded in the
    [11 October release decision](docs/decisions.md#ledovaio-rebuild-and-release-authorisation).
 
