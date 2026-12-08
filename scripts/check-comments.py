@@ -23,7 +23,6 @@ ROOT = Path(__file__).resolve().parent.parent
 PY = (".py",)
 TS = (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs")
 CSS = (".css",)
-SOL = (".sol",)
 NATIVE = (".m", ".mm")
 
 # (path relative to the repository root, extensions checked, recurse into subdirectories)
@@ -41,10 +40,6 @@ TREES = (
     ("dashboard", TS, False),
     ("dashboard/scripts", TS, True),
     ("site", TS, False),
-    ("contracts", TS, False),
-    ("contracts/contracts", SOL, True),
-    ("contracts/scripts", TS, True),
-    ("contracts/test", TS, True),
 )
 
 # The trees above say what is scanned. This says what is deliberately not, so that a
@@ -77,7 +72,7 @@ def _exempt(relative: str) -> bool:
 
 
 def unscanned_source_files(scanned: set) -> list[str]:
-    known = set(PY + TS + CSS + SOL + NATIVE)
+    known = set(PY + TS + CSS + NATIVE)
     missing = []
 
     for path in tracked_files():
@@ -99,8 +94,6 @@ TS_DIRECTIVE = re.compile(
     r"|^global\s+[\w$]+(?:\s*[:,]\s*[\w$]+)*\s*$"
 )
 TS_REFERENCE = re.compile(r"^/\s*<reference\b")
-
-SOL_DIRECTIVE = re.compile(r"^SPDX-License-Identifier\b")
 
 DOCSTRING = "docstring or bare string statement"
 
@@ -386,13 +379,6 @@ def typescript_findings(text: str, jsx: bool = False) -> list[tuple[int, str, bo
     return findings
 
 
-def solidity_findings(text: str) -> list[tuple[int, str, bool]]:
-    return [
-        (line, render(raw), bool(SOL_DIRECTIVE.match(body_of(raw))))
-        for line, raw in scan_c_like(text, line_comments=True, templates=False, regexes=False)
-    ]
-
-
 def css_findings(text: str) -> list[tuple[int, str, bool]]:
     return [
         (line, render(raw), False)
@@ -410,7 +396,6 @@ def native_findings(text: str) -> list[tuple[int, str, bool]]:
 FINDERS = {
     ".py": python_findings,
     ".css": css_findings,
-    ".sol": solidity_findings,
     ".m": native_findings,
     ".mm": native_findings,
 }

@@ -4,7 +4,7 @@
 
 Start a synthetic local instance, sign in, load the demo data and fix the common setup failures. It
 is for anyone with a new checkout. You need Docker with Compose and Python 3.13; Node and npm are
-needed only for client or contract commands on the host. The native toolchain is covered in
+needed only for client commands on the host. The native toolchain is covered in
 [mobile builds](engineering/mobile-releases.md).
 
 - [Start the stack](#start-the-stack)
@@ -30,9 +30,7 @@ runs `docker compose up --build`.
 
 Compose runs the migrations and checks the database roles before it starts the backend and the
 worker. ClamAV must finish loading signatures before uploads work
-([malware scanning](operations/jobs-and-storage.md#malware-scanning)). Compose also still starts a
-local chain and its `chain-deploy` service for the [contracts package](engineering/chain.md);
-nothing in the backend or the apps uses them, and they leave with that package.
+([malware scanning](operations/jobs-and-storage.md#malware-scanning)).
 
 | Surface       | Address                 |
 | ------------- | ----------------------- |
@@ -128,14 +126,13 @@ python manage.py register_foundation load-synthetic-opening --token TOKEN_UUID -
 
 ## Run individual components
 
-| Component                    | Command from the repository root                |
-| ---------------------------- | ----------------------------------------------- |
-| Dashboard/shared development | `npm ci && npm run dev:dashboard`               |
-| Backend dependencies         | `make install-backend`                          |
-| Backend server               | `cd backend && make run`                        |
-| Worker                       | `cd backend && make worker`                     |
-| Contract compilation         | `cd contracts && npm ci && npx hardhat compile` |
-| Mobile development server    | `cd mobile && make install && make start`       |
+| Component                    | Command from the repository root          |
+| ---------------------------- | ----------------------------------------- |
+| Dashboard/shared development | `npm ci && npm run dev:dashboard`         |
+| Backend dependencies         | `make install-backend`                    |
+| Backend server               | `cd backend && make run`                  |
+| Worker                       | `cd backend && make worker`               |
+| Mobile development server    | `cd mobile && make install && make start` |
 
 Backend commands require a filled local `.env` file in `backend/` and reachable PostgreSQL and
 Redis. Outside Compose, run `python manage.py migrate` and `python manage.py check_rls_roles` from

@@ -20,10 +20,10 @@ when starting or resuming work, including after context compaction.
   company-approved allotments, accurate ownership, member access and basic
   outputs. An award is an entitlement, not issued shares. New integrated AUD
   payments, trading, advanced governance and filings are deferred. Wallets,
-  trading, payments, the chain integration and the contracts are being removed
-  from the code under the
+  trading, payments, the chain integration and the contracts were removed from
+  the code under the
   [8 December decision](docs/decisions.md#all-blockchain-code-removed) (#1792);
-  the register becomes database-only and their designs stay on planned pages.
+  the register is database-only and their designs stay on planned pages.
 - Tidy as each issue progresses. Remove code, imports, configuration, routes,
   tests and documentation that become obsolete when their replacement lands.
   Check references before deleting; do not leave parallel unused implementations.

@@ -117,8 +117,8 @@ qualified draft derived from HEAD.
 `make check-comments` parses comments and docstrings across governed source trees. Rename code or
 explain behaviour through tests; source explanations belong in docs
 ([what may carry comments](README.md#principles)). Python uses tokenize/AST; client parsing
-distinguishes strings, regexes, JSX and template expressions. CSS, Solidity and native templates
-have their own scans.
+distinguishes strings, regexes, JSX and template expressions. CSS and native templates have their
+own scans.
 
 The governed trees are `TREES` in `scripts/check-comments.py`; `NOT_SCANNED` names intentional
 omissions with reasons. The [tree/parser control](../../scripts/tests/test_check_comments_trees.py)
@@ -129,8 +129,7 @@ comment exemptions. Admin templates are outside the scan and should also remain 
 Only functional directives are allowed: Python `# noqa`, `# type:`, `# pragma`, `# fmt:`, `# isort`,
 shebang/coding lines; JavaScript/TypeScript ESLint disable/enable, `@ts-ignore`, `@ts-expect-error`,
 `@ts-nocheck`, `prettier-ignore`, reference directives, Vitest/Jest environment directives,
-Istanbul/c8/v8 coverage pragmas, `/* global */`, `biome-ignore`; Solidity SPDX identifiers. The list
-is closed.
+Istanbul/c8/v8 coverage pragmas, `/* global */`, `biome-ignore`. The list is closed.
 
 ## The type-check gate
 
@@ -141,9 +140,6 @@ independently, reports unreadable configuration, accounts for every discovered w
 exclusion, and distinguishes a successful empty check from a compiler error that already fails CI.
 Discovery skips dependencies, build output and per-developer `.claude/` and `.codex/` directories,
 including their private worktrees, before descending into them.
-Contracts are excluded from this discovery gate: `npm --prefix contracts run compile` generates
-TypeChain typings and then runs `tsc --noEmit` over the Hardhat configuration, deployment scripts
-and tests. `make build` runs it in CI, after `make check`.
 It does not replace compilation. Install the correct workspace dependencies before running
 `make check`; checks do not install missing tools.
 
@@ -241,8 +237,8 @@ SECURITY and CODE_OF_CONDUCT, `site/README.md`, plus **every Markdown document r
 `@app.periodic` tasks, `def` or `async def`, and the gate inventory above to `scripts/` files matching `check-*`, in
 both directions.
 
-Backticked repository paths beginning with `backend/`, `contracts/`, `dashboard/`, `docs/`,
-`mobile/`, `packages/`, `scripts/` or `site/` must exist inside the checkout. Inline code spans are
+Backticked repository paths beginning with `backend/`, `dashboard/`, `docs/`, `mobile/`,
+`packages/`, `scripts/` or `site/` must exist inside the checkout. Inline code spans are
 checked, including wrapped spans; fenced examples are not repository citations. Describe generated
 files, local configuration, archive members and patterns as such rather than as tracked source
 paths. A missing source citation cannot be excused by a debt entry.
@@ -254,8 +250,7 @@ statements against source.
 
 ## Dependency advisories
 
-`make ci-checks` runs `npm audit --omit=dev` for the root JavaScript workspaces, site, contracts and
-mobile. `make backend-test` runs `pip-audit` against the backend requirements. `make audit` runs
+`make ci-checks` runs `npm audit --omit=dev` for the root JavaScript workspaces, site and mobile. `make backend-test` runs `pip-audit` against the backend requirements. `make audit` runs
 both directly; preflight inherits each audit once from its CI group. Dependabot continues
 separately.
 

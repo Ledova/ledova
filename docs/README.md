@@ -21,7 +21,7 @@ Start with the question you need answered. Each entry page leads to focused docu
 
 The documentation has three working areas. [Business processes](business/README.md) explain who does what,
 the rules and the steps, by domain. [Engineering](engineering/README.md) explains how each part of the software
-is built (backend, web clients, mobile and the contracts package) and the principles they share.
+is built (backend, web clients and mobile) and the principles they share.
 [Operations](operations/README.md) describes software settings, local services and application
 administration. All deployment procedures are maintained in private
 [Ledova/infra](https://github.com/Ledova/infra). For a failing check, start at
