@@ -14,6 +14,7 @@ import {
   type OrderSubmissionOwner,
   type TokenHoldersResponse,
   useOwnAppointments,
+  useRegisterClasses,
 } from '@ledova/shared';
 import { LoadError, Loading, Section } from '@components/Ledger';
 import { PageTitle } from '@components/PageTitle';
@@ -147,7 +148,10 @@ function OwnRegister({
       ? { company: retainedScope.company, tokens: retainedScope.registers.map(({ token }) => token.uuid) }
       : undefined;
   const guard = useMemo(() => ownerGuard(owner, currentOwner), [owner, currentOwner]);
-  const registerToken = typeof location.state?.registerToken === 'string' ? location.state.registerToken : '';
+  const listedClasses = useRegisterClasses(owner, guard);
+  const statedToken = typeof location.state?.registerToken === 'string' ? location.state.registerToken : '';
+  const registerToken =
+    listedClasses.isSuccess && !listedClasses.data.some(({ uuid }) => uuid === statedToken) ? '' : statedToken;
   const statedCompany =
     typeof location.state?.registerCompany === 'string' ? location.state.registerCompany : undefined;
   const requestedCompany =
