@@ -12,19 +12,18 @@ records why.
 > identities, wallets or personal information. It makes no claim of regulatory
 > compliance or legal recognition.
 
-Trading, payments, wallets and the chain integration have left the code.
-Preparation of a registry-only release under Blueberry Money is tracked in
-[#1586](https://github.com/Ledova/ledova/issues/1586); the current preview
-remains synthetic-only. Operation with real participants follows the conditions in
-the [regulatory pathway](docs/regulatory-pathway.md), and releases require the
-human checks in [#624](https://github.com/Ledova/ledova/issues/624). The
-[roadmap](docs/roadmap.md) orients the remaining work.
+Trading, payments, wallets, the chain integration and the contracts have left
+the code. Preparation of a registry-only release under Blueberry Money is
+tracked in [#1586](https://github.com/Ledova/ledova/issues/1586); the current
+preview remains synthetic-only. Operation with real participants follows the
+conditions in the [regulatory pathway](docs/regulatory-pathway.md), and releases
+require the human checks in [#624](https://github.com/Ledova/ledova/issues/624).
+The [roadmap](docs/roadmap.md) orients the remaining work.
 
 ## Main components
 
 | Component | Responsibility |
 | --- | --- |
-| `contracts/` | Solidity contracts the product no longer uses ([contracts package](docs/engineering/chain.md)) |
 | `backend/` | Django API and admin, PostgreSQL data and background jobs |
 | `dashboard/` | React web interface for companies and investors |
 | `mobile/` | Expo / React Native client |

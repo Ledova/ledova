@@ -1,7 +1,7 @@
 # Grouped so a weekly run opens a handful of pull requests, not forty.
 # Every manifest in the repository is listed; add one here when a new one appears.
 #
-# Five ecosystems carry an `ignore` block for a specific major. Each one blocks its
+# Three ecosystems carry an `ignore` block for a specific major. Each one blocks its
 # whole group: Dependabot bundles the breaking major with the routine bumps, the
 # install or the build fails, and nothing in the group lands. Ignoring the one
 # major lets the other twenty through, and names the upgrade as work somebody owns
@@ -125,45 +125,6 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
-    groups:
-      all:
-        patterns: ["*"]
-
-  # Hardhat 3 is a rewrite, not a bump. @typechain/hardhat has no Hardhat 3
-  # release and peers hardhat ^2.9.9, so the install cannot resolve at all; past
-  # that, twelve files import the `ethers` Hardhat Runtime Environment global that
-  # Hardhat 3 removed - six tests and six deploy scripts - and hardhat-toolbox 7
-  # dropped typechain for its own type generation. This is a deliberate migration
-  # somebody owns. Drop this block when it is taken.
-  - package-ecosystem: npm
-    directory: /contracts
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 3
-    ignore:
-      - dependency-name: hardhat
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "@nomicfoundation/*"
-        update-types: ["version-update:semver-major"]
-      # chai 6 is blocked by the same pin, one level down: hardhat-toolbox 4
-      # requires hardhat-chai-matchers ^2, and 2.1.2 peers chai ^4.2.0, so
-      # `npm ci` refuses the tree. @types/chai has to move with chai, not ahead
-      # of it. Both lift when the Hardhat 3 migration above is taken.
-      - dependency-name: chai
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "@types/chai"
-        update-types: ["version-update:semver-major"]
-      # TypeScript 7 belongs to the same migration: Hardhat 2 compiles its config
-      # through ts-node, which fails on 7 before reading a contract ("Cannot read
-      # properties of undefined (reading 'fileExists')", #665).
-      - dependency-name: typescript
-        update-types: ["version-update:semver-major"]
-      # OpenZeppelin is pinned at 5.4.0 by the recorded toolchain decision
-      # (docs/decisions.md): 5.5 and later use Cancun's `mcopy`, which does not
-      # compile for `paris` (#665). Only a needed feature or an advisory against
-      # 5.4.0 reopens it, not a newer release.
-      - dependency-name: "@openzeppelin/contracts"
-        versions: [">=5.5.0"]
     groups:
       all:
         patterns: ["*"]

@@ -216,15 +216,15 @@ does not replace the issues or the [engineering standards](engineering/README.md
   entry-number locators and screenshots are historical. Upload and download through the server as
   the owner requested; retain private files and authentication material outside Git.
 - Run `make preflight` before pushing. The last completed source/client preflight executed shared
-  **9**, dashboard **20**, mobile **6**, contracts **14** and smoke **7** cases. Reconfirm counts on
-  the new head; dashboard remains at its 20-case cap. Existing cases must be replaced, or an explicit
+  **10**, dashboard **20**, mobile **7** and smoke **7** cases. Reconfirm counts on the new head;
+  dashboard remains at its 20-case cap. Existing cases must be replaced, or an explicit
   cap increase approved, before adding a core case at capacity.
 - The walkthrough Python is **3.13.3**; local backend verification stops at its **3.13.15** pin.
   Record that boundary on the PR and require backend CI. Do not report the local preflight as fully
   passed. Use the pinned Node/npm environment from [local setup](getting-started.md).
 - Follow the usual focused PR, exact-head independent review, green current-with-main CI and
   squash merge workflow in [CONTRIBUTING.md](../CONTRIBUTING.md). No direct main pushes.
-  A new live deployment, migration, signer activation, real-funds use or cost needs owner direction.
+  A new live deployment, migration, chain signing, use of real funds or cost needs owner direction.
 
 ## Continue on this Mac
 

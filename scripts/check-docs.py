@@ -27,8 +27,8 @@ HEADING = re.compile(r"^#{1,6}\s+(.*?)\s*$")
 BACKTICKED = re.compile(r"`([^`\n]+)`")
 INLINE_CODE = re.compile(r"(?<!`)(`+)(?!`)(.*?)(?<!`)\1(?!`)", re.DOTALL)
 REPOSITORY_FOLDERS = (
-    "backend/", "contracts/", "dashboard/", "docs/",
-    "mobile/", "packages/", "scripts/", "site/",
+    "backend/", "dashboard/", "docs/", "mobile/",
+    "packages/", "scripts/", "site/",
 )
 
 SCHEDULE_HEADING = "## Schedule"

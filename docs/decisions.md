@@ -43,7 +43,7 @@ stay here as history and are marked where they appear.
 | [Registry focus and cancelled expansion tickets](#registry-focus-and-cancelled-expansion-tickets)                  | 18 October 2026                                | Current; #869, #870 and #872 not planned                                                                                           |
 | [Offerings deferred from the first release](#offerings-deferred-from-the-first-release)                            | 29 October 2026                                | Current; code removed under #1421, design kept in [planned offerings](business/offerings.md); eligibility removed 2 November, sign-up acknowledgement 9 November, wallet approvals 8 December |
 | [Wallets removed from the web app](#wallets-removed-from-the-web-app)                                              | 31 October 2026                                | Current; #1452; wallets and the chain left the backend 8 December 2026 (#1792)                                                     |
-| [All blockchain code removed](#all-blockchain-code-removed)                                                        | 8 December 2026                                | Current; #1792; trading and payments, then wallets and the chain, removed; the contracts package remains                           |
+| [All blockchain code removed](#all-blockchain-code-removed)                                                        | 8 December 2026                                | Current; #1792; trading and payments, wallets and the chain, and the contracts package removed                                     |
 | [Sign-up wording after offerings were deferred](#sign-up-wording-after-offerings-were-deferred)                    | 8 November 2026                                | Superseded: financial-profile points 8 November (#1589), Eligibility check removed 9 November                                      |
 | [Eligibility check removed from sign-up](#eligibility-check-removed-from-sign-up)                                  | 9 November 2026                                | Current; #1567                                                                                                                     |
 | [App sign-up asks only for the full name](#app-sign-up-asks-only-for-the-full-name)                                | 20 November 2026                               | Current; #1711                                                                                                                     |
@@ -56,12 +56,12 @@ stay here as history and are marked where they appear.
 | [One-step particulars edit](#one-step-particulars-edit)                                                            | 1 November 2026                                | Current; #1476; members without a current account link since 2 November (#1492)                                                    |
 | [Member certificate requests removed](#member-certificate-requests-removed)                                        | 2 November 2026                                | Current; #1476; amounts paid and unpaid on certificates delivered 2 November                                                       |
 | [Register particulars follow the linked member's profile](#register-particulars-follow-the-linked-members-profile) | 2 November 2026                                | Current; #1492                                                                                                                     |
-| [Minimum tests and fresh migrations](#minimum-tests-and-fresh-migrations)                                          | 11 October 2026                                | Current; forward-migration policy clarified 22 November; `make chain-test` removed 8 December 2026                                 |
+| [Minimum tests and fresh migrations](#minimum-tests-and-fresh-migrations)                                          | 11 October 2026                                | Current; forward-migration policy clarified 22 November; `make chain-test` removed 8 December 2026; Contracts suite and cap removed with the contracts package |
 | [Forward migrations after the fresh baseline](#forward-migrations-after-the-fresh-baseline)                       | 22 November 2026                               | Current; #1748                                                                                                                      |
 | [Dependency advisories in ordinary CI](#dependency-advisories-in-ordinary-ci)                                      | 11 October 2026                                | Current                                                                                                                            |
 | [GitHub runners and Mac retirement](#github-runners-and-mac-retirement)                                            | 11 October 2026                                | Current                                                                                                                            |
 | [Required CI and auto-merge on main](#required-ci-and-auto-merge-on-main)                                          | 29 October 2026                                | Current; #1409                                                                                                                     |
-| [Binding caps and backup authorisation](#binding-caps-and-backup-authorisation)                                    | 11 October 2026                                | Current                                                                                                                            |
+| [Binding caps and backup authorisation](#binding-caps-and-backup-authorisation)                                    | 11 October 2026                                | Current; contracts cap removed with the contracts package                                                                          |
 | [ledova.io rebuild and release authorisation](#ledovaio-rebuild-and-release-authorisation)                         | 11 October 2026                                | Completed under #979; signer and funds decisions remain separate                                                                   |
 | [ledova.io rebuild of 30 October 2026](#ledovaio-rebuild-of-30-october-2026)                                       | 30 October 2026                                | Completed under #1431; no earlier records kept; old data and backups deleted                                                       |
 | [ledova.io open to the public](#ledovaio-open-to-the-public)                                                       | 30 October 2026                                | Current; #1437; `/admin/` still limited to the owner's addresses                                                                   |
@@ -80,7 +80,7 @@ stay here as history and are marked where they appear.
 | [Mobile app like the web at phone width](#mobile-app-like-the-web-at-phone-width)                                  | 31 October 2026                                | Current; phase 1 delivered, phase 2 per company; eligibility brought forward, removed 2 November; company side from 3 November     |
 | [The account-data export](#the-account-data-export)                                                                | 23 September 2026                              | Current; wallets, their transactions and portfolios left the export 8 December 2026                                                |
 | [Tenancy, sessions and deployment](#tenancy-sessions-and-deployment)                                               | 3 October 2026                                 | Current; compliance seed removed 8 December 2026                                                                                   |
-| [Contracts compiler and toolchain](#contracts-compiler-and-toolchain)                                              | Undated                                        | Current                                                                                                                            |
+| [Contracts compiler and toolchain](#contracts-compiler-and-toolchain)                                              | Undated                                        | Superseded 8 December 2026; removed with the contracts package                                                                     |
 | [Clients and API types](#clients-and-api-types)                                                                    | 14 September 2026                              | Current; mobile workflows superseded 26 October                                                                                    |
 
 ## Registry-only public release under Blueberry Money
@@ -894,7 +894,7 @@ on 22 September in
   wallet would make every holder ambiguous. Approval state lives in a separate
   row for each entry and company that only the operator connection writes.
 
-[Contracts and issuance](engineering/chain.md#contracts) owns
+[Contracts and issuance](https://github.com/Ledova/ledova/blob/b98eb238be2f70e888304dc2f16b533ef9f90912/docs/engineering/chain.md#contracts) owns
 the mechanism and [chain setup](https://github.com/Ledova/ledova/blob/9ac01a29d0358337c04f834fa460fee874e8663c/docs/operations/chains.md#fresh-start-redeploy) the
 redeploy.
 
@@ -1306,6 +1306,25 @@ trading and blockchain records and safeguards must not be discarded or weakened.
 drop their tables go no further than main: applying them to ledova.io is a separate release that
 needs the owner's direction ([forward migrations](#forward-migrations-after-the-fresh-baseline)).
 
+On 9 December 2026 the owner answered four wording questions for the removal of the contracts
+package, each with the recommended option:
+
+- Asked whether `AGENTS.md` should say that wallets, trading, payments, the chain integration and
+  the contracts "were removed" and that the register "is database-only", the owner chose "Yes, past
+  tense".
+- Asked how the reservation of "signer activation and real-funds use" in `AGENTS.md` and
+  `CONTRIBUTING.md` should read, the owner chose "Reword as proposed". Both now say that live
+  deployment, live database migrations, and any chain signing or use of real funds require the
+  owner's explicit direction. `docs/demo-accounts.md` takes the same wording for consistency.
+- Asked what should happen to the sentence in the historical
+  [company-hosted instance analysis](legal/company-hosted-instance.md) that said the register import
+  "opens a class not yet on chain from the register", the owner chose "Update that sentence". It
+  now says the import "opens a class's register from the company's existing records"; the rest of
+  the page stays as history.
+- Asked whether the `CONTRIBUTING.md` rule "The chain guards that fail closed on unsupported chain
+  ids are intentional; do not weaken them." should go with those guards, the owner chose "Remove it
+  with the guards".
+
 ### Sign-up wording after offerings were deferred
 
 **Owner decision, 8 November 2026**, given in the session
@@ -1597,7 +1616,8 @@ GitHub's runners**, and all tests together within **five minutes on the Mac**.
 Report actual counts and timings against those targets. Earlier timings and
 verification remain historical evidence, not proof of the new targets.
 
-_`make chain-test` and its smoke tests were removed with the chain code on 8 December 2026
+_`make chain-test` and its smoke tests were removed with the chain code on 8 December 2026, and the
+Contracts suite and its cap with the contracts package
 ([all blockchain code removed](#all-blockchain-code-removed))._
 
 ### Forward migrations after the fresh baseline
@@ -1681,6 +1701,9 @@ existing case or needs an explicit owner-approved cap increase in the same PR.
 The author records before/after counts and names the replaced cases or links the
 approval; independent review verifies them. No temporary overflow or silent cap
 increase is permitted. This adds no reporting framework or broader test mandate.
+
+_The contracts cap left with the contracts package
+([all blockchain code removed](#all-blockchain-code-removed))._
 
 **Owner frontend instruction, 18 October 2026**, supplied directly in the active
 Codex session: Playwright smoke also has a binding cap of nine executed cases.
@@ -2845,7 +2868,7 @@ _The compliance seed was removed from the code with transaction monitoring on 8 
 ## Contracts compiler and toolchain
 
 The compiler settings and the OpenZeppelin pin recorded in
-[contracts and issuance](engineering/chain.md#contracts) are
+[contracts and issuance](https://github.com/Ledova/ledova/blob/b98eb238be2f70e888304dc2f16b533ef9f90912/docs/engineering/chain.md#compiler-and-toolchain-pin) are
 a contract, not a default: any change to them moves the bytecode of every
 contract, so a dependency update that needs one is a toolchain change.
 
@@ -2870,6 +2893,10 @@ the [architecture document before the reorganization](https://github.com/Ledova/
 and the dependency reconciliation in [#518](https://github.com/Ledova/ledova/issues/518);
 rerun `npm audit` in `contracts/` for the current picture rather than reading
 those numbers as current.
+
+_The contracts package, with this pin and its toolchain, left the repository under the
+[removal of all blockchain code](#all-blockchain-code-removed). The contracts and the pin are kept
+at [`b98eb238`](https://github.com/Ledova/ledova/blob/b98eb238be2f70e888304dc2f16b533ef9f90912/docs/engineering/chain.md#contracts)._
 
 ## Clients and API types
 

@@ -55,9 +55,7 @@ WORKSPACES = ("dashboard", "site", "mobile", "packages/shared")
 # added was simply not gated, and the success line reported a number that looked like
 # coverage. Discovery closes that end, and NOT_A_WORKSPACE states the exceptions rather
 # than leaving them to the list's silence.
-NOT_A_WORKSPACE = {
-    "contracts": "Type-checked after Hardhat generates typings by `npm --prefix contracts run compile` in `make build`.",
-}
+NOT_A_WORKSPACE: dict[str, str] = {}
 
 SKIPPED_DIRECTORIES = frozenset({"node_modules", ".git", ".claude", ".codex", "dist", "build", ".next", "coverage"})
 

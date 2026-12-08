@@ -52,8 +52,8 @@ direct AUD payment method, and no AUD settlement existed
 The simulated external payment was the buyer's AUD deposit, which staff recorded as a mint request
 with its reference and date; its mint was the AUDY that paid the seller inside the swap. AUSG, a
 yield token, had a net asset value that staff updated from admin, locally or on chain. Both
-contracts are still in the [contracts package](../engineering/chain.md#contracts) until it leaves
-the code; the backend no longer mints AUDY or updates AUSG's value.
+contracts left the repository with the rest of the contracts package; they are described in
+[contracts and chain](https://github.com/Ledova/ledova/blob/b98eb238be2f70e888304dc2f16b533ef9f90912/docs/engineering/chain.md#contracts).
 
 ## Company decisions alongside trading
 

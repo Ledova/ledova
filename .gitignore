@@ -31,12 +31,6 @@ Temporary Items
 *.swo
 *~
 
-# Smart contract artifacts
-.deployed-contracts.env
-contracts/artifacts/
-contracts/cache/
-contracts/typechain-types/
-
 # Logs
 *.log
 

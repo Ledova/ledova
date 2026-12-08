@@ -23,8 +23,8 @@ full descriptions are in
 and
 [chains and keys](https://github.com/Ledova/ledova/blob/b98eb238be2f70e888304dc2f16b533ef9f90912/docs/operations/chains.md);
 recover from Git history rather than starting again. Trading and payments left the code first and
-are [planned separately](trading.md). The Solidity contracts stay in the
-[contracts package](../engineering/chain.md) until the next step removes it.
+are [planned separately](trading.md); the Solidity contracts, their tests and the local chain in
+Compose left last.
 
 Contents:
 
@@ -164,7 +164,6 @@ written from the chain, not from the register.
   record, or a share class with chain details. Applying them to ledova.io is a separate release
   that needs the owner's direction
   ([forward migrations](../decisions.md#forward-migrations-after-the-fresh-baseline)).
-- The contracts package and the local chain in Compose remain until the next step removes them.
 
 ## Decisions
 

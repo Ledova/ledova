@@ -14,8 +14,8 @@ package, a new advisory ID, a critical npm finding, an audit tool failure or
 missing or malformed output fails the check. It does not add exceptions from
 the current audit result.
 
-The npm exceptions apply to `mobile/` only; the root, `site/` and
-`contracts/` audits must stay completely clean. The original entries preserve the
+The npm exceptions apply to `mobile/` only; the root and `site/` audits must
+stay completely clean. The original entries preserve the
 findings accepted on 5 October 2026, less `elliptic`, which left with the mobile
 wallet libraries, `node-forge`, which 1.4.2 fixes, and `brace-expansion`, which
 in-range updates fixed on 8 December 2026. All belong to the Expo and
@@ -75,8 +75,8 @@ allow:
   more or less than its input.
 
 Reconsider these exceptions with the Expo SDK upgrade, and before a
-store-distributed build. They do not apply to the root, `site/` or `contracts/`
-audits or to another advisory.
+store-distributed build. They do not apply to the root or `site/` audits or to
+another advisory.
 
 The owner separately accepted the mobile-only `minimatch` / `GHSA-g3hv-75wg-m249`
 pair on 31 October 2026. The vulnerable `minimatch` 3.1.5 comes with mobile's

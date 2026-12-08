@@ -15,7 +15,6 @@ procedures belong in private [Ledova/infra](https://github.com/Ledova/infra).
 - [Email](#email)
 - [Push notifications](#push-notifications)
 - [Clients](#clients)
-- [Contracts](#contracts)
 - [Process variables](#process-variables)
 
 ## Environment files
@@ -194,31 +193,11 @@ builds require HTTPS; the hosts a Debug build may reach, including the
 LAN address `EXPO_PUBLIC_DEV_API_HOST` selects, are in
 [mobile transport](../engineering/mobile.md#native-transport).
 
-## Contracts
-
-Nothing in the backend or the apps uses the [contracts package](../engineering/chain.md), which
-stays until the next step of [#1792](https://github.com/Ledova/ledova/issues/1792) removes it.
-Hardhat loads nothing from a file: `contracts/hardhat.config.ts` and the deploy scripts read
-`process.env` directly, so export the values in the deploying shell. `contracts/.env.example` is
-only a checklist of the names; nothing creates or loads `.env` in `contracts/`.
-
-| Variable                                                                                                                                                            | Used by                                                                                    |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `DEPLOYER_PRIVATE_KEY` (secret)                                                                                                                                     | the `localhost` and `baseSepolia` deployer                                                 |
-| `LOCALHOST_RPC_URL`                                                                                                                                                 | the `localhost` network URL (default `http://127.0.0.1:8545`)                              |
-| `LEDOVA_DEPLOY_ENV_FILE`                                                                                                                                            | where `deploy-all.ts` writes the deployed addresses (default `../.deployed-contracts.env`) |
-| `BASE_SEPOLIA_RPC_URL`                                                                                                                                              | the `baseSepolia` network URL (default `https://sepolia.base.org`)                         |
-| `ETHERSCAN_API_KEY`, `REPORT_GAS`                                                                                                                                   | contract verification and gas reporting (`REPORT_GAS=1`)                                   |
-| `FACTORY_ADDRESS`, `STABLECOIN_ADDRESS`, `SHARE_TOKEN_ADDRESS`, `RELAYER_ADDRESS`, `TOKEN_NAME`, `TOKEN_SYMBOL`, `COMPANY_ACN`, `AUTHORIZED_SHARES`, `INITIAL_MINT` | inputs to the individual deploy scripts                                                    |
-| `FRESH_SIGNER_*`                                                                                                                                                    | the fresh-signer manifest `deploy-all.ts` writes for a Base Sepolia deployment             |
-
 ## Process variables
 
-| Variable               | Read by                                                                                    | Default                               |
-| ---------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------- |
-| `PORT`                 | `ledova_backend/worker_entrypoint.py`, for its health endpoint                             | `8080`                                |
-| `LEDOVA_DEMO_PASSWORD` | `seed_demo`, when `--password` is not given ([demo data](../getting-started.md#demo-data)) | a generated password, printed         |
-| `CHAIN_TEST_PORT`      | `make contracts-deploy-local`, for the [contracts package](#contracts)                     | `8545`                                |
-| `CHAIN_TEST_RPC_URL`   | `make contracts-deploy-local`, as Hardhat's `LOCALHOST_RPC_URL`                            | `http://127.0.0.1:$(CHAIN_TEST_PORT)` |
+| Variable               | Read by                                                                                    | Default                       |
+| ---------------------- | ------------------------------------------------------------------------------------------ | ----------------------------- |
+| `PORT`                 | `ledova_backend/worker_entrypoint.py`, for its health endpoint                             | `8080`                        |
+| `LEDOVA_DEMO_PASSWORD` | `seed_demo`, when `--password` is not given ([demo data](../getting-started.md#demo-data)) | a generated password, printed |
 
 Next: [jobs and storage](jobs-and-storage.md) or [local setup](../getting-started.md).

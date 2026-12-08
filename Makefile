@@ -1,5 +1,5 @@
 # Ledova local-development commands.
-# Production deployment and mainnet operations are intentionally out of scope.
+# Production deployment is intentionally out of scope.
 
 NPM ?= npm
 PYTHON ?= python3
@@ -12,15 +12,8 @@ CLIENT_OPERATIONS_REPORT ?= /tmp/ledova-client-operations.json
 
 .PHONY: help install install-backend init-local check-local-env build generate-tokens check check-comments check-layers \
 	check-logging check-connection-binding check-error-bodies check-schema-responses check-test-shadowing check-docs check-dead-code check-api-types check-self-imports check-frontend-imports check-mobile-test-awaits test-gates audit audit-node audit-backend test preflight backend-test ci-checks \
-	dev-up dev-down dev-logs dev-seed dev-clean docker-prune contracts-deploy-local \
-	contracts-deploy-testnet smoke lint check-type-check \
+	dev-up dev-down dev-logs dev-seed dev-clean docker-prune smoke lint check-type-check \
 	install-schema-environment generate-api-schema check-api-schema update-api-schema update-api-types check-client-operations
-
-# CHAIN_TEST_PORT moves, through LOCALHOST_RPC_URL, the `localhost` network in contracts/hardhat.config.ts
-# that `deploy:local:core` connects to. The default is 8545, which a bare `npx hardhat node` and the
-# local stack's chain (`make dev-up`) both use.
-CHAIN_TEST_PORT ?= 8545
-CHAIN_TEST_RPC_URL ?= http://127.0.0.1:$(CHAIN_TEST_PORT)
 
 # `make smoke` installs the Chromium that Playwright drives. On a developer machine the system
 # libraries are already there; a bare CI image is not, so CI passes PLAYWRIGHT_BROWSER_DEPS=--with-deps
@@ -32,12 +25,12 @@ help:
 	@echo "  make install                  Install JavaScript dependencies"
 	@echo "  make install-backend          Install backend development dependencies"
 	@echo "  make init-local               Create owner-only local .env files"
-	@echo "  make build                    Build dashboard, site, and contracts"
+	@echo "  make build                    Build the dashboard and site"
 	@echo "  make generate-tokens          Regenerate the CSS design tokens from packages/shared"
 	@echo "  make check                    Run source and client static checks"
 	@echo "  make check-self-imports       Check workspace package imports after installing Node dependencies"
 	@echo "  make check-frontend-imports   Check frontend import direction and pinned debt"
-	@echo "  make lint                     Run ESLint and solhint across every workspace"
+	@echo "  make lint                     Run ESLint across every workspace"
 	@echo "  make check-comments           Fail on any comment or docstring in source"
 	@echo "  make check-layers             Fail on a new backend layer violation"
 	@echo "  make check-type-check         Fail when a type-check script would examine no files"
@@ -59,7 +52,7 @@ help:
 	@echo "  make check-error-bodies       Fail on an API error body built from an exception's text"
 	@echo "  make test-gates               Run the unit tests of the gate scripts"
 	@echo "  make audit                    Fail on a new production dependency advisory"
-	@echo "  make test                     Run workspace, mobile, and contract tests"
+	@echo "  make test                     Run workspace and mobile tests"
 	@echo "  make smoke                    Run the dashboard smoke tests against the built bundle"
 	@echo "  make dev-up                   Start the local Docker Compose stack"
 	@echo "  make dev-down                 Stop the local Docker Compose stack"
@@ -67,12 +60,9 @@ help:
 	@echo "  make dev-seed                 Pause the worker, create or refresh the synthetic demo data, restart the worker"
 	@echo "  make dev-clean                Stop the local stack and delete its volumes and built images (asks first)"
 	@echo "  make docker-prune             Remove dangling images, unused unnamed volumes and build cache machine-wide (asks first)"
-	@echo "  make contracts-deploy-local   Deploy example contracts to a local Hardhat node"
-	@echo "  make contracts-deploy-testnet Deploy contracts to configured testnet only"
 
 install:
 	$(NPM) ci
-	$(NPM) --prefix contracts ci
 	$(NPM) --prefix site ci
 	$(NPM) --prefix mobile ci
 
@@ -91,7 +81,6 @@ check-local-env:
 build:
 	$(NPM) run build -w dashboard
 	$(NPM) --prefix site run build
-	$(NPM) --prefix contracts run compile
 
 generate-tokens:
 	$(NPM) exec -- tsx packages/scripts/generate-css-tokens.mjs
@@ -117,7 +106,6 @@ lint:
 	$(NPM) run lint
 	$(NPM) --prefix site run lint
 	$(NPM) --prefix mobile run lint
-	$(NPM) --prefix contracts run lint
 
 check-comments:
 	$(PYTHON) scripts/check-comments.py
@@ -200,7 +188,6 @@ audit-backend:
 test:
 	$(NPM) test
 	$(NPM) --prefix mobile test -- --runInBand
-	$(NPM) --prefix contracts test
 
 smoke:
 	$(NPM) exec -- playwright install $(PLAYWRIGHT_BROWSER_DEPS) chromium
@@ -233,11 +220,5 @@ docker-prune:
 	docker image prune
 	docker volume prune
 	docker builder prune --all
-
-contracts-deploy-local:
-	LOCALHOST_RPC_URL=$(CHAIN_TEST_RPC_URL) $(NPM) --prefix contracts run deploy:local:core
-
-contracts-deploy-testnet:
-	$(NPM) --prefix contracts run deploy:testnet
 
 .DEFAULT_GOAL := help
