@@ -1113,9 +1113,10 @@ stay staff-only.
 
 _As far as the code goes, linked wallets, chain evidence and the contract handover and interface
 files left the pack on 8 December 2026 ([all blockchain code removed](#all-blockchain-code-removed)).
-It is now format version 2. Its README's grant drops the interface files and the contracts: "The
-company, and a provider it names in writing, may use the records in this pack to operate and move
-the company's own register."_
+It is now format version 2. Asked the same day whether its README's grant could leave out the
+contract interface files and the contracts, the owner chose the recommended option, "Approve the
+shorter grant". It now reads: "The company, and a provider it names in writing, may use the records
+in this pack to operate and move the company's own register."_
 
 ## Essential registry and development workflow priority
 
