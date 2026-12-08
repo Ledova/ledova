@@ -194,8 +194,8 @@ function PackForm({
       </Text>
       <ShowMore show="Show included records and limitations" hide="Hide included records and limitations">
         <Text style={styles.muted}>
-          Packs include non-tokenised registers, employee awards and fully paid external allotments. Unsupported records
-          make the whole archive unavailable; use supported inspection copies or unsigned certificates instead.
+          Packs include share registers, employee awards and fully paid external allotments. A pack needs an opened,
+          imported register for every share class.
         </Text>
       </ShowMore>
       <Field

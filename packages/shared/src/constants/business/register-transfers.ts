@@ -8,7 +8,7 @@ export const REGISTER_TRANSFER_UNMET_COPY: Record<string, string> = {
   approval_lapsed: 'The approving appointment has ended. Approve the transfer again before applying it.',
   evidence_unavailable: 'A retained document no longer matches its record. Prepare a new transfer.',
   company_provided_evidence_required: 'This transfer must retain the company’s evidence.',
-  imported_non_tokenised_register_required: 'This transfer requires an imported register for this share class.',
+  imported_register_required: 'This transfer requires an imported register for this share class.',
   class_transfers_restricted:
     'This share class is recorded as non-transferable. Ask the company to review its class settings.',
   sufficient_holding_required: 'The transferor no longer holds enough shares for this transfer.',
