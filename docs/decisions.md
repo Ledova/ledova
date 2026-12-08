@@ -1306,6 +1306,25 @@ trading and blockchain records and safeguards must not be discarded or weakened.
 drop their tables go no further than main: applying them to ledova.io is a separate release that
 needs the owner's direction ([forward migrations](#forward-migrations-after-the-fresh-baseline)).
 
+On 9 December 2026 the owner answered four wording questions for the removal of the contracts
+package, each with the recommended option:
+
+- Asked whether `AGENTS.md` should say that wallets, trading, payments, the chain integration and
+  the contracts "were removed" and that the register "is database-only", the owner chose "Yes, past
+  tense".
+- Asked how the reservation of "signer activation and real-funds use" in `AGENTS.md` and
+  `CONTRIBUTING.md` should read, the owner chose "Reword as proposed". Both now say that live
+  deployment, live database migrations, and any chain signing or use of real funds require the
+  owner's explicit direction. `docs/demo-accounts.md` takes the same wording for consistency.
+- Asked what should happen to the sentence in the historical
+  [company-hosted instance analysis](legal/company-hosted-instance.md) that said the register import
+  "opens a class not yet on chain from the register", the owner chose "Update that sentence". It
+  now says the import "opens a class's register from the company's existing records"; the rest of
+  the page stays as history.
+- Asked whether the `CONTRIBUTING.md` rule "The chain guards that fail closed on unsupported chain
+  ids are intentional; do not weaken them." should go with those guards, the owner chose "Remove it
+  with the guards".
+
 ### Sign-up wording after offerings were deferred
 
 **Owner decision, 8 November 2026**, given in the session
