@@ -71,7 +71,7 @@ def _require_class(token):
         not RegisterImport.objects.filter(token=token, status="applied").exists()
         or not ShareRegister.objects.filter(token=token, sequence__gt=0).exists()
     ):
-        raise ValidationError({"unmet_requirements": ["imported_non_tokenised_register_required"]})
+        raise ValidationError({"unmet_requirements": ["imported_register_required"]})
 
 
 def award_quantities(award, excluding_grant=None):
