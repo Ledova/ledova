@@ -17,7 +17,7 @@ from companies.models import (
     CompanyDisposal,
     CompanyTeamInvitation,
 )
-from companies.services.company_deletion import EXPIRED, KEPT_ON_CHAIN
+from companies.services.company_deletion import EXPIRED
 from companies.services.team import issue_team_invitation
 from shared.db import APP_ALIAS, OPERATOR_ALIAS, atomic, use_migrate, use_operator
 from shared.storage import private_storage
@@ -43,9 +43,7 @@ from tokens.models import (
     RegisterPosition,
     RegisterTransfer,
     ShareToken,
-    TokenDeployment,
 )
-from tokens.services.class_lifecycle import KEPT_ON_CHAIN as CLASS_ON_CHAIN
 from tokens.services.pending_deletion import ACCEPTED, NOT_PENDING
 from tokens.services.register_entry_deletion import OPENING_KEPT
 from tokens.services.register_events import verify_register
@@ -468,36 +466,3 @@ class CompanyDeletionTest(CoreFixtures, APITransactionTestCase):
         with use_operator():
             self.assertTrue(RegisterEntry.objects.filter(register__token=self.token).exists())
             self.assertFalse(CompanyDisposal.objects.exists())
-        with use_operator():
-            journal = TokenDeployment.objects.create(
-                token_id=self.token.pk,
-                company_id=self.company.pk,
-                intent={
-                    "chain_id": 84532,
-                    "sender": "0x" + "11" * 20,
-                    "to": "0x" + "22" * 20,
-                    "value": "0",
-                    "data": "0x1234",
-                    "name": "Synthetic class",
-                    "symbol": "ORD",
-                    "identifier": "synthetic-deletion",
-                    "authorized_shares": "100",
-                    "issuer_wallet": str(uuid4()),
-                    "decimals": 0,
-                },
-            )
-        offered = self.client.get(f"/api/v1/tokens/{self.token.pk}/").json()
-        self.assertEqual((offered["canDelete"], offered["deletionBlockedReason"]), (False, CLASS_ON_CHAIN))
-        refused_class = self.client.delete(
-            f"/api/v1/tokens/{self.token.pk}/?" + urlencode({"expected_updated_at": self.token.updated_at.isoformat()})
-        )
-        self.assertEqual(refused_class.status_code, 409, refused_class.content)
-        self.assertIn(CLASS_ON_CHAIN, refused_class.content.decode())
-        refused = self.client.delete(f"/api/v1/companies/{self.company.pk}/")
-        self.assertEqual(refused.status_code, 400, refused.content)
-        self.assertIn(KEPT_ON_CHAIN, refused.content.decode())
-        with use_migrate():
-            self.assertTrue(Company.objects.filter(pk=self.company.pk).exists())
-            self.assertFalse(CompanyDisposal.objects.exists())
-            self.assertTrue(TokenDeployment.objects.filter(pk=journal.pk).exists())
-            self.assertTrue(RegisterEntry.objects.filter(register__token=self.token).exists())

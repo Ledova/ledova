@@ -11,15 +11,6 @@ def utc(moment):
     return moment.astimezone(dt_timezone.utc)
 
 
-def utc_midnight(moment):
-    return utc(moment).replace(hour=0, minute=0, second=0, microsecond=0)
-
-
-def nearest_midnight(moment):
-    day = utc_midnight(moment)
-    return day + timedelta(days=1) if utc(moment) - day > timedelta(hours=12) else day
-
-
 @contextmanager
 def frozen(moment):
     original = timezone.now

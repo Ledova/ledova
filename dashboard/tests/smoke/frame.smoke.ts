@@ -6,15 +6,12 @@ const EMPTY = { results: [], count: 0, next: null, previous: null };
 const LONG_NAME = 'HARBOUR ROBOTICS AND AUTONOMOUS MARINE SYSTEMS HOLDINGS PTY LTD';
 const LONG_PERSON = 'Ada Augusta Byron King Lovelace Harbour Robotics Company Administrator';
 const ORDINARY = {
-  token: { uuid: 'ordinary', name: 'Ordinary shares', symbol: 'ORD', status: 'draft', totalSupply: '1000' },
+  token: { uuid: 'ordinary', name: 'Ordinary shares', symbol: 'ORD', totalSupply: '1000' },
   initialized: true,
   issuedSupply: '135',
   totalHolders: 2,
-  waitingEffects: 0,
   formerMembers: [],
   formerMembersAsAt: null,
-  formerMembersBlock: null,
-  formerMembersStale: false,
   holders: [
     { member: 'founder', name: 'Founder', balance: '100', percentage: 74.07 },
     { member: 'investor', name: 'Investor', balance: '35', percentage: 25.93 },
@@ -25,7 +22,6 @@ const ORDINARY = {
     identitySource: 'company_recorded',
     shareClass: 'ORD',
     source: 'register',
-    wallets: [],
   })),
 };
 
@@ -115,7 +111,7 @@ async function serveASignedInAccount(page: Page, role: Role) {
     if (path === '/api/v1/companies/') reads.companies += 1;
     if (path === '/api/auth/verify/') return answer({ valid: true });
     if (path === '/api/user-preferences/')
-      return answer({ userProfile: 'profile', userAccount: { uuid: 'account', role }, transactionAlerts: false });
+      return answer({ userProfile: 'profile', userAccount: { uuid: 'account', role } });
     if (path === '/api/user-profiles/')
       return answer({
         ...EMPTY,

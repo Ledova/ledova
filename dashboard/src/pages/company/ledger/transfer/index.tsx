@@ -95,12 +95,8 @@ function OwnTransfer({
     ) : (
       <Loading>Loading the register…</Loading>
     );
-  else if (!register.initialized || register.token.status !== 'draft')
-    content = (
-      <p className="text-sm text-text-muted">
-        This transfer requires an opened register for a draft share class without a deployed contract.
-      </p>
-    );
+  else if (!register.initialized)
+    content = <p className="text-sm text-text-muted">This transfer requires an opened register.</p>;
   else
     content = (
       <Section title="Non-paid transfer">

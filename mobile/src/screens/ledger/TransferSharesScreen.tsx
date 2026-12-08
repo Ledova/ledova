@@ -342,7 +342,7 @@ function ClassTransfers({
       await transfers.refetch({ cancelRefetch: false });
     };
   });
-  const supported = register.initialized && register.token.status === 'draft';
+  const supported = register.initialized;
   const records = transfers.data ?? [];
   const rows: RecordRow<ReactNode>[] = records.map((transfer) => ({
     uuid: transfer.uuid,
@@ -388,13 +388,9 @@ function ClassTransfers({
           </Text>
         )}
         {!supported && sourceReady && (
-          <Text style={look.muted}>
-            {register.token.status === 'draft'
-              ? 'Set up this share register before recording a transfer.'
-              : 'Transfers for a class that uses the chain aren’t available in the app.'}
-          </Text>
+          <Text style={look.muted}>Set up this share register before recording a transfer.</Text>
         )}
-        {!supported && privateReady && steps?.prepare && register.token.status === 'draft' && (
+        {!supported && privateReady && steps?.prepare && (
           <Rows>
             <LinkRow
               label={DESTINATIONS.companyRegisterImport.title}

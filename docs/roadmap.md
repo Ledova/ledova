@@ -15,17 +15,15 @@ sets the order below. Reuse these issues rather than creating a parallel backlog
 The company-managed register foundation is delivered under
 [#860](https://github.com/Ledova/ledova/issues/860): one registry product,
 company authority, the
-company-run register with imports, openings and wallet links,
-non-paid grants and transfers, company-authorised chain actions, employee
+company-run register with imports, non-paid grants and transfers, employee
 awards with recorded vesting, fully paid external allotments, members' own
 Profile particulars, member-specific invitations and own records,
 unsigned certificates and core packs. The
 [implementation index](plans/company-managed-registers/README.md) lists each
-increment with its guide and pull request. Since
-[#1452](https://github.com/Ledova/ledova/issues/1452) the openings from the chain, wallet links and
-chain actions run through the API only: the web app has no wallets or on-chain features
-([decision](decisions.md#wallets-removed-from-the-web-app)). Members' particulars requests were
-removed on 31 October 2026; members tell the company directly
+increment with its guide and pull request. Openings from the chain, wallet links and chain actions
+left the web app on 31 October 2026 ([decision](decisions.md#wallets-removed-from-the-web-app)) and
+the code on 8 December 2026 ([planned](business/wallets-and-chain.md)). Members' particulars
+requests were removed on 31 October 2026; members tell the company directly
 ([decision](decisions.md#member-particulars-requests-removed)), and since 1 November the company
 changes a member's particulars in one step ([decision](decisions.md#one-step-particulars-edit)).
 Since 2 November a member linked to a Ledova account keeps their own register particulars up to date
@@ -38,8 +36,7 @@ same day: the company gives notices to its members and pays dividends itself, an
 register ([decision](decisions.md#shareholder-publications-removed)). Investor eligibility, the ABR
 company check and company documents went the same day: classification claims, Supporting payslips,
 company eligibility decisions, registry checks and company documents with their staff verification
-are gone, and retained register instructions take the company's own evidence
-([decision](decisions.md#verification-limited-to-id-checks)). Identity verification, with its
+are gone ([decision](decisions.md#verification-limited-to-id-checks)). Identity verification, with its
 providers and PEP screening, was removed on 21 November 2026
 ([decision](decisions.md#identity-verification-removed)).
 
@@ -53,19 +50,22 @@ Earlier platform work, recorded in the
 its phase issues:
 
 - Issuance on chain with whitelisted recipients, authorised caps and recovery of
-  interrupted requests ([contracts and issuance](engineering/chain.md)).
+  interrupted requests, removed with wallets on 8 December 2026 and now
+  [planned](business/wallets-and-chain.md#share-classes-on-chain).
 - Private uploads and the operator console. The investor directory, offerings,
   applications and recorded payments are now
   [planned for a later release](business/offerings.md)
   ([#1421](https://github.com/Ledova/ledova/issues/1421)).
 - The authoritative stored register ([#647](https://github.com/Ledova/ledova/issues/647)):
-  append-only events, holdings served with the chain unreachable, retained
-  former members and staff-prepared outputs ([the register](business/register.md)).
+  append-only events, retained former members and staff-prepared outputs
+  ([the register](business/register.md)).
 - The secondary market ([#5](https://github.com/Ledova/ledova/issues/5),
   [#646](https://github.com/Ledova/ledova/issues/646)): order, matching and
   settlement under [accepted experimental limits](business/trading.md#accepted-experimental-limits),
   removed with payments on 8 December 2026 and now [planned](business/trading.md).
-- Company-scoped on-chain approvals with expiry ([#648](https://github.com/Ledova/ledova/issues/648)).
+- Company-scoped on-chain approvals with expiry ([#648](https://github.com/Ledova/ledova/issues/648)),
+  removed on 8 December 2026 and now
+  [planned](business/wallets-and-chain.md#company-wallet-approvals).
 - Shareholder publications ([#649](https://github.com/Ledova/ledova/issues/649)):
   documents, resolutions and dividends published by platform staff on the
   company's instruction, removed on 2 November 2026
@@ -92,15 +92,17 @@ simulator observation does not establish them.
 
 - Integrated AUD collection, partly paid allotments and calls, payment
   automation, reconciliation and refunds.
-- Tokenising an imported register, and splits and consolidations. A later
-  mirror must preserve existing supply rather than issue those shares again.
+- Wallets and share classes on a chain, including tokenising an imported register
+  ([planned](business/wallets-and-chain.md)), and splits and consolidations. A
+  later tokenisation must preserve existing supply rather than issue those shares
+  again.
 - [Offerings and applications](business/offerings.md): not part of the first
   release; the design and decisions stay documented.
 
-Deferred work is not cancelled or implicitly delivered; the existing payment,
-chain, authority, privacy and retention safeguards stay effective, and the
-optional investor crypto on-ramp keeps
-[#920](https://github.com/Ledova/ledova/issues/920)'s guards.
+Deferred work is not cancelled or implicitly delivered; the existing authority,
+privacy and retention safeguards stay effective. If the investor crypto on-ramp
+returns, [#920](https://github.com/Ledova/ledova/issues/920)'s restriction and
+guards return with it ([planned](business/wallets-and-chain.md#buying-crypto)).
 
 ## Not on the roadmap
 

@@ -7,15 +7,11 @@ from urllib.parse import urlencode
 from uuid import uuid4
 
 from django.conf import settings
-from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import DatabaseError, connections
-from django.test import RequestFactory
 from django.utils import timezone
-from eth_account import Account
-from eth_account.messages import encode_defunct
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.test import APIClient, APITransactionTestCase
 
@@ -33,16 +29,12 @@ from companies.services.authority import (
     SIGNUP_DECLARATION_TEXT,
     SIGNUP_DECLARATION_VERSION,
 )
-from companies.services.authority_requests import (
-    _requester_principal,
-    submit_authority_request,
-)
+from companies.services.authority_requests import submit_authority_request
 from companies.services.team import (
     accept_team_invitation,
     issue_team_invitation,
     revoke_company_appointment,
 )
-from compliance.models import ComplianceAlert
 from shared.db import atomic, current_alias, use_migrate, use_operator
 from shared.tests.core_fixtures import (
     PASSWORD,
@@ -70,25 +62,10 @@ from tokens.models import (
     ShareToken,
 )
 from tokens.services.creation import create_share_token
-from tokens.services.holder_identity import identity_at_allotment
-from tokens.services.register import MEMBER_AMBIGUOUS, _member_identity
 from tokens.services.register_events import record_entry
 from tokens.services.register_transfers import _apply as apply_register_transfer
-from users.constants import ACCOUNT_STATUS_ACTIVE, ACCOUNT_STATUS_SUSPENDED
-from users.models import FinancialProfile, UserAccount
-from users.models.user_account import AccountRole
+from users.models import FinancialProfile
 from users.services.setup import ensure_defaults
-from wallets.constants import WALLET_VERIFICATION_STATUS_VERIFIED
-from wallets.models import Wallet
-from wallets.services.possession_proof import proof_producer, retain_possession_proof
-from wallets.services.wallets import generate_verification_challenge
-from whitelist.models import CompanyWalletNomination, WhitelistEntry
-from whitelist.services.identity import entry_identity, identities_for
-from whitelist.services.wallet_nominations import (
-    _digest,
-    _nomination_operation,
-    _source,
-)
 
 
 def unfinished_signup(label, acn):
@@ -96,7 +73,7 @@ def unfinished_signup(label, acn):
         user = get_user_model().objects.create_user(
             email=f"{label}@example.test", password=PASSWORD, is_active=True, is_email_verified=True
         )
-        profile, account, _, _ = ensure_defaults(user)
+        profile, account, _ = ensure_defaults(user)
         profile.full_name = f"Synthetic {label}"
         profile.residential_address = "1 Example Street, Sydney NSW 2000"
         profile.save(update_fields=["full_name", "residential_address"])
@@ -109,55 +86,16 @@ def unfinished_signup(label, acn):
 
 
 class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
-    def test_registry_release_refuses_deferred_execution_and_preserves_core_history(self):
+    def test_share_class_details_change_and_deletion_preserve_core_history(self):
         history_path = f"/api/v1/tokens/{self.token.pk}/register/entries/"
         history = self.client.get(history_path)
         self.assertEqual(history.status_code, 200, history.content)
-        identifier = uuid4()
-        deferred_posts = (
-            "/api/fiat-purchases/transak-widget-url/",
-            "/api/wallets/",
-            f"/api/wallets/{identifier}/broadcast-transfer/",
-            f"/api/v1/whitelist/sync/{identifier}/",
-            "/api/v1/whitelist/wallet-nominations/",
-            "/api/v1/tokens/register-deployments/",
-            "/api/v1/tokens/register-capital-increases/",
-            "/api/v1/tokens/register-pause-changes/",
-            "/api/v1/tokens/register-issues/",
-            f"/api/v1/tokens/register-issues/{identifier}/decide/",
-            "/api/v1/whitelist/company-wallet-instructions/",
-        )
-        for staff in (False, True):
-            with use_operator():
-                self.owner.is_staff = staff
-                self.owner.save(update_fields=["is_staff"])
-            for path in deferred_posts:
-                with self.subTest(staff=staff, path=path):
-                    response = self.client.post(path, {}, format="json")
-                    self.assertEqual(response.status_code, 403, response.content)
-            for method in (self.client.patch, self.client.delete):
-                response = method(f"/api/wallets/{identifier}/", {}, format="json")
-                self.assertEqual(response.status_code, 403, response.content)
-
-        for path in (
-            "/api/wallets/",
-            "/api/v1/tokens/register-deployments/",
-            "/api/v1/tokens/register-capital-increases/",
-            "/api/v1/tokens/register-pause-changes/",
-            "/api/v1/tokens/register-issues/",
-            "/api/v1/whitelist/wallet-nominations/",
-            "/api/v1/whitelist/company-wallet-instructions/",
-        ):
-            response = self.client.get(path)
-            self.assertEqual(response.status_code, 200, response.content)
         created = self.client.post(
             "/api/v1/tokens/",
             {"company": str(self.company.pk), "name": "Synthetic new class", "symbol": "NEW", "total_supply": "1000"},
             format="json",
         )
         self.assertEqual(created.status_code, 201, created.content)
-        with use_operator():
-            self.assertFalse(ShareToken.objects.get(pk=created.json()["uuid"]).contract_address)
         details = created.json()
         class_path = f"/api/v1/tokens/{details['uuid']}/"
 
@@ -204,7 +142,6 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
             self.assertEqual(first_revision.created_at, first_revision.updated_at)
         self.assertEqual(self.client.patch(class_path, change, format="json").status_code, 409)
         change["expectedUpdatedAt"] = changed.json()["updatedAt"]
-        self.assertEqual(self.client.patch(class_path, {**change, "symbol": "ETH"}, format="json").status_code, 400)
         self.assertEqual(
             self.client.patch(class_path, {**change, "symbol": self.token.symbol}, format="json").status_code, 400
         )
@@ -788,108 +725,6 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
         )
         self.assertEqual(invited.status_code, 201, invited.content)
 
-    def test_a_member_is_never_named_by_email_and_a_company_never_learns_why_its_nominee_lapsed(self):
-        holder, profile = person("core-unnamed")
-        address, named_address = "0x" + "ab" * 20, "0x" + "cd" * 20
-        with use_migrate():
-            profile.full_name = "  "
-            profile.residential_address = "1 Synthetic Street"
-            profile.save(update_fields=["full_name", "residential_address"])
-            entry = WhitelistEntry.objects.create(
-                wallet=Wallet.objects.create(
-                    user_account=UserAccount.objects.get(user_profile=profile), address=address, chain="base"
-                )
-            )
-            WhitelistEntry.objects.create(
-                wallet=Wallet.objects.create(
-                    user_account=UserAccount.objects.get(user_profile=self.profile),
-                    address=named_address,
-                    chain="base",
-                )
-            )
-        with use_operator():
-            identity = entry_identity(WhitelistEntry.objects.get(pk=entry.pk))
-            stamped = identity_at_allotment(address, chain="base")
-            shared = _member_identity([named_address, address], identities_for([named_address, address]), {})
-        self.assertEqual((identity.holder_type, identity.name), ("unidentified", ""))
-        self.assertFalse(stamped)
-        self.assertNotIn(holder.email, (identity.name, stamped.name))
-        self.assertEqual(shared, MEMBER_AMBIGUOUS)
-
-        nominee, nominee_profile = person("core-nominee")
-        signer = Account.create()
-        account = UserAccount.objects.filter(user_profile=nominee_profile)
-        with use_migrate():
-            account.update(account_status=ACCOUNT_STATUS_ACTIVE)
-        now = timezone.now()
-        challenge = generate_verification_challenge(signer.address, now - timedelta(seconds=1))
-        signature = signer.sign_message(encode_defunct(text=challenge)).signature.to_0x_hex()
-        with use_migrate(), _requester_principal(nominee.pk), proof_producer(), atomic():
-            wallet = Wallet.objects.create(
-                user_account=account.get(),
-                address=signer.address.lower(),
-                chain="base",
-                verification_challenge=challenge,
-                verification_challenge_issued_at=now - timedelta(seconds=1),
-                verification_signature=signature,
-                verified_at=now,
-            )
-            proof = retain_possession_proof(wallet, nominee, signature, now)
-            wallet.verified_at = proof.completed_at
-            wallet.verification_status = WALLET_VERIFICATION_STATUS_VERIFIED
-            wallet.verification_challenge = None
-            wallet.verification_challenge_issued_at = None
-            wallet.save(
-                update_fields=[
-                    "verified_at",
-                    "verification_status",
-                    "verification_challenge",
-                    "verification_challenge_issued_at",
-                ]
-            )
-            _, _, _, snapshot, unmet = _source(nominee, self.company.pk, wallet.pk)
-            self.assertEqual(unmet, [])
-            digest = _digest(snapshot)
-            with _nomination_operation():
-                CompanyWalletNomination.objects.create(
-                    company=self.company,
-                    proof=proof,
-                    wallet_id=wallet.pk,
-                    submitted_by=nominee,
-                    snapshot=snapshot,
-                    preview_digest=digest,
-                    digest=digest,
-                    sharing_accepted=True,
-                    submitted_at=now,
-                )
-
-        def readiness():
-            self.client.force_authenticate(self.owner)
-            listed = self.client.get("/api/v1/whitelist/company-wallet-nominations/", {"company": str(self.company.pk)})
-            self.assertEqual(listed.status_code, 200, listed.content)
-            return [row["unmetRequirements"] for row in listed.json()["results"]]
-
-        self.assertEqual(readiness(), [[]])
-        for reason, rows, lapsed, restored in (
-            (
-                "participant_account_inactive",
-                account,
-                {"account_status": ACCOUNT_STATUS_SUSPENDED},
-                {"account_status": ACCOUNT_STATUS_ACTIVE},
-            ),
-            (
-                "participant_investor_account_required",
-                account,
-                {"role": AccountRole.COMPANY},
-                {"role": AccountRole.INVESTOR},
-            ),
-        ):
-            with use_migrate():
-                rows.update(**lapsed)
-            self.assertEqual(readiness(), [["participant_not_current"]], reason)
-            with use_migrate():
-                rows.update(**restored)
-
     def test_company_status_changes_need_the_staff_change_permission(self):
         staff, _ = person("core-staff")
         with use_migrate():
@@ -906,33 +741,6 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
             PermissionDenied, "Company recovery requires the current model change permission."
         ):
             transition_company(self.company, "suspend", actor=staff, reason="Synthetic reason")
-        request = RequestFactory().post("/admin/compliance/compliancealert/add/")
-        request.user = staff
-        form_type = admin.site._registry[ComplianceAlert].get_form(request)
-        with use_operator():
-            account = UserAccount.objects.get(user_profile=self.profile)
-            data = {
-                "user_account": str(account.pk),
-                "triggered_rule": "MANUAL",
-                "alert_type": "manual",
-                "severity": "low",
-                "description": "Synthetic manual alert",
-                "status": "new",
-                "alert_data": "{}",
-            }
-            form = form_type(data)
-            self.assertTrue(form.is_valid(), form.errors)
-            alert = form.save()
-            self.assertEqual(alert.alert_data, {})
-            form = form_type({**data, "alert_data": ""}, instance=alert)
-            self.assertTrue(form.is_valid(), form.errors)
-            form.save().refresh_from_db()
-            self.assertEqual(alert.alert_data, {})
-            invalid = form_type({**data, "alert_data": "not JSON"}, instance=alert)
-            self.assertFalse(invalid.is_valid())
-            self.assertIn("alert_data", invalid.errors)
-            read_only = admin.site._registry[ComplianceAlert].get_form(request, alert, change=True)
-            self.assertNotIn("alert_data", read_only(instance=alert).fields)
 
     def test_company_team_invitation_records_the_invitees_exact_capability(self):
         response = self.client.post(
@@ -1136,7 +944,7 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
         owner_without_authority = self.client.post("/api/v1/tokens/", class_payload, format="json")
         self.assertEqual(owner_without_authority.status_code, 400, owner_without_authority.content)
 
-    def test_walletless_transfer_preserves_issued_shares_and_records_the_recipient(self):
+    def test_transfer_preserves_issued_shares_and_records_the_recipient(self):
         evidence = self.grant_payload()
         recipient = str(uuid4())
         people_endpoint = "/api/v1/tokens/register-people/"

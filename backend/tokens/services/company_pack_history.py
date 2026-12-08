@@ -1,29 +1,7 @@
-from collections import defaultdict
-
-from django.contrib.auth import get_user_model
-
 from tokens.constants import FORMER_MEMBER_RETENTION_MONTHS
-from tokens.models import (
-    CapitalIncreaseExecution,
-    CapitalIncreaseRequest,
-    PauseChange,
-    RegisterAcknowledgement,
-    RegisterCorrection,
-    RegisterCorrectionAuthority,
-    RegisterImport,
-    RegisterInstruction,
-    RegisterOpening,
-    RegisterParticularsChange,
-    RegisterReconciliation,
-    RegisterWalletLink,
-    ShareIssuanceExecution,
-    ShareIssuanceRequest,
-)
-from tokens.services.company_pack_chain import key, transaction_hash
+from tokens.models import RegisterCorrection, RegisterImport, RegisterParticularsChange
 from tokens.services.company_pack_documents import asic_evidence_path, evidence_path
 from tokens.services.register import former_identity_label, months_after
-from tokens.services.register_inclusions import waiting_list
-from whitelist.models import WhitelistApproval, WhitelistChange
 
 REVIEWED = "reviewed_by__userprofile"
 
@@ -91,27 +69,13 @@ def _decided(record, authority, **terms):
 
 def authority_records(company, token) -> dict:
     return {
-        "openings": list(_ordered(RegisterOpening.objects.filter(company=company, token=token))),
         "imports": list(_ordered(RegisterImport.objects.filter(company=company, token=token))),
         "corrections": list(_ordered(RegisterCorrection.objects.filter(company=company, register__token=token))),
-        "instructions": list(_ordered(RegisterInstruction.objects.filter(company=company, token=token))),
     }
 
 
 def authority(records) -> dict:
     return {
-        "openings": [
-            _decided(
-                opening,
-                opening.authority,
-                mapping=opening.mapping,
-                boundary=opening.boundary,
-                provided_by=_provided_by(opening),
-                decisions=_decisions(opening),
-                entry=opening.applied_entry_id,
-            )
-            for opening in records["openings"]
-        ],
         "imports": [
             _decided(
                 record,
@@ -153,27 +117,7 @@ def authority(records) -> dict:
             )
             for correction in records["corrections"]
         ],
-        "instructions": [
-            _decided(
-                instruction,
-                RegisterCorrectionAuthority.DIRECTOR_RESOLUTION,
-                kind=instruction.kind,
-                items=instruction.items,
-            )
-            for instruction in records["instructions"]
-        ],
     }
-
-
-def link_records(company) -> list:
-    return list(_ordered(RegisterWalletLink.objects.filter(company=company)))
-
-
-def wallet_links(records) -> list:
-    return [
-        _decided(link, link.authority, mapping=link.mapping, provided_by=_provided_by(link), decisions=_decisions(link))
-        for link in records
-    ]
 
 
 def particulars_change_records(company) -> list:
@@ -203,130 +147,11 @@ def particulars_changes(records) -> list:
     ]
 
 
-def _issuance(issuance):
-    if issuance is None:
-        return None
-    return {
-        "uuid": issuance.pk,
-        "status": issuance.status,
-        "shares": issuance.amount,
-        "transaction": issuance.tx_hash or None,
-        "completed_at": issuance.completed_at,
-    }
-
-
-def _issue_execution(execution):
-    if execution is None:
-        return None
-    return {
-        "uuid": execution.pk,
-        "status": execution.status,
-        "authority": execution.authority,
-        "intent": execution.intent,
-        "operation": key(execution.operation),
-        "transaction": transaction_hash(execution.transaction),
-        "finalized_receipt": execution.finalized_receipt,
-    }
-
-
-def _executions(model, company, token):
-    return {
-        execution.request_id: execution
-        for execution in model.objects.filter(company_id=company.pk, token_id=token.pk).select_related(
-            "operation", "transaction"
-        )
-    }
-
-
-def issues(company, token) -> dict:
-    requests = list(
-        _ordered(ShareIssuanceRequest.objects.filter(company=company, token=token)).select_related("executed_issuance")
-    )
-    executions = _executions(ShareIssuanceExecution, company, token)
-    return {"issues": [_issue(request, executions.get(request.pk)) for request in requests]}
-
-
-def _issue(request, execution):
-    return {
-        "request": request.pk,
-        "type": request.issuance_type,
-        "recipient_address": request.recipient_address,
-        "recipient_name": request.recipient_name,
-        "shares": str(request.amount),
-        "reason": request.reason,
-        "status": request.status,
-        "submitted_at": request.submitted_at,
-        "reviewer": _name(request.reviewed_by),
-        "reviewed_at": request.reviewed_at,
-        "rejection_reason": request.rejection_reason,
-        "executed_at": request.executed_at,
-        "issuance": _issuance(request.executed_issuance),
-        "execution": _issue_execution(execution),
-    }
-
-
-def _capital_execution(execution):
-    if execution is None:
-        return None
-    return {
-        "uuid": execution.pk,
-        "intent": execution.intent,
-        "operation": key(execution.operation),
-        "transaction": transaction_hash(execution.transaction),
-        "attribution_evidence": execution.attribution_evidence,
-        "projected_at": execution.projected_at,
-    }
-
-
-def cap_increases(company, token) -> list:
-    executions = _executions(CapitalIncreaseExecution, company, token)
-    return [
-        {
-            "uuid": request.pk,
-            "status": request.status,
-            "additional_shares": str(request.additional_shares),
-            "new_authorised_total": str(request.new_authorized_total),
-            "purpose": request.purpose,
-            "board_resolution_reference": request.board_resolution_reference,
-            "shareholder_approval_reference": request.shareholder_approval_reference,
-            "submitted_at": request.submitted_at,
-            "reviewer": _name(request.reviewed_by),
-            "reviewed_at": request.reviewed_at,
-            "rejection_reason": request.rejection_reason,
-            "executed_at": request.executed_at,
-            "execution": _capital_execution(executions.get(request.pk)),
-        }
-        for request in _ordered(CapitalIncreaseRequest.objects.filter(company=company, token=token))
-    ]
-
-
-def pauses(company, token) -> list:
-    return [
-        {
-            "uuid": change.pk,
-            "paused": change.paused,
-            "authority": change.authority,
-            "status": change.status,
-            "requested_at": change.created_at,
-            "completed_at": change.completed_at,
-            "chain_id": change.chain_id,
-            "contract_address": change.contract_address,
-            "intent": change.intent,
-            "observation": change.observation,
-            "operation": key(change.operation),
-        }
-        for change in PauseChange.objects.filter(company_id=company.pk, token_id=token.pk)
-        .select_related("operation")
-        .order_by("created_at", "uuid")
-    ]
-
-
 def former_members(stored) -> list:
     return [
         {
             "name": row.name,
             "residential_address": row.residential_address,
-            "wallet": row.wallet_address,
             "shares_at_cessation": _whole(row.shares_at_cessation),
             "ceased_on": row.ceased_on,
             "retain_until": months_after(row.ceased_on, FORMER_MEMBER_RETENTION_MONTHS),
@@ -335,44 +160,6 @@ def former_members(stored) -> list:
         }
         for row in ([] if stored is None else stored["former_members"])
     ]
-
-
-def reconciliations(token) -> list:
-    acknowledgements = list(RegisterAcknowledgement.objects.filter(token_id=token.pk).order_by("created_at", "uuid"))
-    people = (
-        get_user_model()
-        .objects.select_related("userprofile")
-        .in_bulk({acknowledgement.acknowledged_by_id for acknowledgement in acknowledgements})
-    )
-    acknowledged = defaultdict(list)
-    for acknowledgement in acknowledgements:
-        acknowledged[acknowledgement.reconciliation_id].append(
-            {
-                "discrepancy": acknowledgement.discrepancy,
-                "reason": acknowledgement.reason,
-                "acknowledged_by": _name(people.get(acknowledgement.acknowledged_by_id)),
-                "acknowledged_at": acknowledgement.created_at,
-                "provided_by": "company",
-            }
-        )
-    return [
-        {
-            "uuid": record.pk,
-            "reconciled_at": record.created_at,
-            "status": record.status,
-            "block_number": record.block_number,
-            "block_hash": record.block_hash,
-            "register_sequence": record.register_sequence,
-            "discrepancies": record.discrepancies,
-            "failure": record.failure,
-            "acknowledgements": acknowledged[record.pk],
-        }
-        for record in RegisterReconciliation.objects.filter(token=token).order_by("created_at", "uuid")
-    ]
-
-
-def waiting(token) -> dict:
-    return {"effects": waiting_list(token.pk)}
 
 
 def due(items, token) -> list:
@@ -388,42 +175,3 @@ def due(items, token) -> list:
         for item in items
         if item["token"].pk == token.pk
     ]
-
-
-def approvals(company, as_at) -> dict:
-    granted = list(
-        WhitelistApproval.objects.filter(company=company).select_related("entry__wallet").order_by("created_at", "uuid")
-    )
-    changes = list(
-        WhitelistChange.objects.filter(company_id=company.pk)
-        .select_related("transaction")
-        .order_by("created_at", "uuid")
-    )
-    return {
-        "registries": sorted({row.registry_address for row in (*granted, *changes)}),
-        "approvals": [
-            {
-                "wallet": approval.entry.wallet_address,
-                "registry": approval.registry_address,
-                "status": approval.status,
-                "expires_at": approval.expires_at,
-                "listed": approval.is_listed(as_at),
-            }
-            for approval in granted
-        ],
-        "changes": [
-            {
-                "uuid": change.pk,
-                "action": change.action,
-                "wallet": change.address,
-                "registry": change.registry_address,
-                "expires_at": change.expires_at,
-                "authority": change.authority,
-                "status": change.status,
-                "requested_at": change.created_at,
-                "completed_at": change.completed_at,
-                "transaction": None if change.transaction is None else change.transaction.tx_hash,
-            }
-            for change in changes
-        ],
-    }

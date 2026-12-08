@@ -15,7 +15,7 @@ type NewShareClassOptions = {
   guard: () => void;
   checkCurrent: () => void;
   company: Pick<Company, 'uuid' | 'name'>;
-  classes: { uuid: string; name: string; symbol: string; status: string }[];
+  classes: { uuid: string; name: string; symbol: string }[];
   started: readonly { uuid: string }[];
   ready: boolean;
   session?: OrderSubmissionSession;
@@ -124,12 +124,7 @@ export function useNewShareClass({
       token.name !== operation.request.name ||
       token.symbol !== operation.request.symbol ||
       token.tokenType !== operation.request.tokenType ||
-      token.totalSupply !== operation.request.totalSupply ||
-      token.contractAddress ||
-      token.chain ||
-      token.deployedAt ||
-      token.deploymentTxHash ||
-      token.status !== 'draft'
+      token.totalSupply !== operation.request.totalSupply
     )
       throw createUserFriendlyError('The share class receipt did not match the requested company and details.');
     const register = await readRegister(apiClient, token.uuid, guard, session);

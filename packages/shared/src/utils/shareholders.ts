@@ -11,7 +11,7 @@ type ShareholderHolding = { register: TokenHoldersResponse; holder: TokenHolders
 type Shareholder = { member: string; name: string; holdings: ShareholderHolding[] };
 
 export function needsIdentityReview({ holder }: Pick<ShareholderHolding, 'holder'>) {
-  return holder.holderType === 'ambiguous' || holder.holderType === 'unidentified';
+  return holder.holderType === 'unidentified';
 }
 
 export function holdingFacts({ register, holder }: ShareholderHolding) {

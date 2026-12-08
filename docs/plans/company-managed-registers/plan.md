@@ -52,10 +52,13 @@ accepts using their signed-in account. Own particulars, holdings, history and
 awards are bounded by that association; member requests remain separate from
 company-approved changes and actual certificate fulfilment.
 
-Useful existing chain and payment functionality, evidence and recovery are
-retained. Companies must not buy cryptocurrency through the on-ramp, and #920's
-investor and provider-lifetime guards stand. A core register entry needs no
-payment integration, wallet or fabricated chain transaction.
+Trading and payments, then wallets and the chain, left the code on 8 December
+2026 ([decision](../../decisions.md#all-blockchain-code-removed);
+[planned trading](../../business/trading.md),
+[planned wallets and the chain](../../business/wallets-and-chain.md)). If an
+on-ramp returns, companies must not buy cryptocurrency through it, and #920's
+investor and provider-lifetime guards return with it. A core register entry
+needs no payment integration, wallet or fabricated chain transaction.
 
 ## Goals
 
@@ -147,9 +150,8 @@ attributable, live and bound to their applicable company/context. Preserve
 expiry, revocation and participant evidence privacy; company administration does
 not grant unrestricted access to private financial/identity files. Reusable
 verification facts do not automatically approve investing in every company.
-Participant wallet-ownership proof is already self-service. Company-specific
-wallet/whitelist approval is a separate decision that needs company capability
-and provider/check evidence before automated application.
+Company-specific wallet/whitelist approval is a separate decision that needs
+company capability and provider/check evidence before automated application.
 
 ### Representative verification
 

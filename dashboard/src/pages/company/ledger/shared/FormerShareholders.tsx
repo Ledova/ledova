@@ -31,11 +31,6 @@ function FormerMembers({
         hide={`Hide ${REGISTER_COPY.FORMER_TITLE.toLowerCase()}`}
       >
         <p className="text-sm text-text-muted">{REGISTER_COPY.FORMER_NOTE}</p>
-        {register.formerMembersStale && (
-          <p role="status" className="text-sm text-text-muted">
-            The former-member history needs a refresh before relying on it.
-          </p>
-        )}
         <ul className="divide-y divide-border-subtle">
           {register.formerMembers.slice(0, shown).map((former) => (
             <li key={former.uuid} className="flex flex-col gap-2 py-4">
@@ -63,7 +58,6 @@ function FormerMembers({
                 )}
                 {former.correctedBy && <Row label="Correction">Cessation corrected by a later entry</Row>}
                 {former.returnedOn && <Row label="Returned on">{formatDate(former.returnedOn)}</Row>}
-                {former.walletAddress && <Row label="Recorded wallet">{former.walletAddress}</Row>}
               </Rows>
             </li>
           ))}

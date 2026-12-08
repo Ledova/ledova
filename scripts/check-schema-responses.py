@@ -25,9 +25,9 @@ shape says nothing about a serializer and is covered by the second rule below.
 
 Second rule: an action that declares no serializer the generator can find must
 say so. `@extend_schema(responses=...)` states the shape; `@extend_schema(exclude=True)`
-states that the endpoint is deliberately absent, which a provider-facing webhook
-is. Either is an answer; silence is what leaves a hole in the schema shaped
-exactly like an endpoint that does not exist.
+states that the endpoint is deliberately absent. Either is an answer; silence is
+what leaves a hole in the schema shaped exactly like an endpoint that does not
+exist.
 """
 
 from __future__ import annotations

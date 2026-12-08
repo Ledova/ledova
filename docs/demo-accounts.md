@@ -137,7 +137,6 @@ current hosted access or mail behaviour.
 - Taylor's eligibility request to Banksia was withdrawn; the same migration deletes it.
 - Inspection copies and packs prepared before #1429 have no record of where they were produced, so
   they stay unlisted.
-- Published stays empty without a chain.
 - On 30 October 2026 the files of these records were lost: the walkthrough API had run from a
   worktree, and the uploads stored under its backend folder were deleted with it. The database was
   rebuilt from `ledova_walkthrough_20261021_before_1421`. The two direct steps were repeated with the

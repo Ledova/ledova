@@ -348,7 +348,7 @@ export function useImportPreparation({
             draft.former.length > 0 ||
             !(resolved?.emptyOpeningAllowed ?? currentContext.current.emptyOpeningAllowed))
         )
-          throw createUserFriendlyError('An empty opening requires an unopened share class with no chain activity.');
+          throw createUserFriendlyError('An empty opening requires an unopened share class.');
         const known = resolved?.members ?? currentMembers.current;
         const sourceAtResolution = currentContext.current.companyMembers;
         if (resolved) setResolvedMembers({ source: sourceAtResolution, members: known });
@@ -375,7 +375,7 @@ export function useImportPreparation({
         }
         checkPreparation();
         if (draft.members.length === 0 && !currentContext.current.emptyOpeningAllowed)
-          throw createUserFriendlyError('An empty opening requires an unopened share class with no chain activity.');
+          throw createUserFriendlyError('An empty opening requires an unopened share class.');
         const resolvedStillCurrent = resolved && currentContext.current.companyMembers === sourceAtResolution;
         const changedIdentity = memberIdentityProblems(
           draft.members,

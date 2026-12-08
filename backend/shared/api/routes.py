@@ -6,7 +6,6 @@ from django.urls.resolvers import URLPattern, URLResolver
 PARAMETER = re.compile(r"\(\?P<[^>]+>[^)]*\)")
 IGNORED_PREFIXES = ("/admin", "/static", "/media", "/api-auth", "/health")
 BODYLESS = {"head", "options", "trace"}
-PROVIDER_EXCLUSIONS = {("post", "/webhooks/alchemy/")}
 HTTP_METHODS = {"get", "post", "put", "patch", "delete"}
 
 
@@ -64,16 +63,12 @@ def schema_routes(document):
     }
 
 
-def schema_route_drift(document, registered=None, excluded=PROVIDER_EXCLUSIONS):
+def schema_route_drift(document, registered=None):
     registered = registered_routes() if registered is None else registered
     declared = schema_routes(document)
     findings = []
-    for method, path in sorted(registered - excluded - declared):
+    for method, path in sorted(registered - declared):
         findings.append(f"{method.upper()} {path}: registered operation is absent from the schema")
     for method, path in sorted(declared - registered):
         findings.append(f"{method.upper()} {path}: schema operation has no registered route")
-    for method, path in sorted(excluded - registered):
-        findings.append(f"{method.upper()} {path}: provider exclusion outlives its route")
-    for method, path in sorted(excluded & declared):
-        findings.append(f"{method.upper()} {path}: deliberately excluded provider webhook is exposed in the schema")
     return findings

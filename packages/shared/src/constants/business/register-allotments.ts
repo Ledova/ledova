@@ -49,8 +49,7 @@ export const REGISTER_ALLOTMENT_UNMET_COPY: Record<string, string> = {
   approval_lapsed: 'The approver’s appointment has ended. Approve this allotment again before applying it.',
   evidence_unavailable: 'The retained evidence no longer matches its record.',
   company_provided_evidence_required: 'Agreement, receipt and authority evidence must be provided by the company.',
-  imported_non_tokenised_register_required:
-    'This requires an opened imported register for a draft class without a deployed contract.',
+  imported_non_tokenised_register_required: 'This requires an opened, imported register for this share class.',
   authorised_headroom_required: 'This allotment exceeds the authorised share supply.',
   company_event_date_required:
     'The company event date was not recorded. Reject this preparation and prepare it again with the company’s date.',
@@ -61,7 +60,6 @@ export const REGISTER_ALLOTMENT_UNMET_COPY: Record<string, string> = {
   member_reference_conflict: 'This new member already exists. Prepare a new instruction.',
   identified_company_member_required: 'Select an identified member of this company.',
   member_particulars_changed: 'Member particulars changed. Prepare a new instruction.',
-  member_wallet_linked: 'This allotment requires a walletless member.',
   fully_paid_company_receipt_required: 'The company-recorded receipt must equal the full AUD consideration.',
   reason_required: 'Give a reason for rejection.',
   reason_not_allowed: 'Approval and application take no reason.',

@@ -309,7 +309,7 @@ export function AllotmentForm({
         </Text>
         <PersonSelect
           label="Issue to"
-          people={people.filter((row) => row.walletless && row.particularsRetained)}
+          people={people.filter((row) => row.particularsRetained)}
           value={form.member}
           onChange={form.setMember}
           allowNew
@@ -448,7 +448,7 @@ export function GrantForm({
         ) : (
           <PersonSelect
             label="Issue to"
-            people={people.filter((row) => row.walletless && row.particularsRetained)}
+            people={people.filter((row) => row.particularsRetained)}
             value={model.member}
             onChange={model.setMember}
             allowNew

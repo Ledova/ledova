@@ -19,14 +19,12 @@ company, Ledova mirrors the ownership records the company supplies
 
 - The company keeps its legal register of members, historical records, lawful register access
   arrangements and filings where they already belong. Ledova does not label the mirror a statutory
-  register, and neither a copied snapshot, the stored register nor a share token on its own
-  establishes legal ownership or membership.
-- Opening the mirror records shares that already exist. It is never a fresh issue, a payment or a
-  chain mint, and a later tokenisation mirrors existing holdings rather than issuing them again.
+  register, and neither a copied snapshot nor the stored register on its own establishes legal
+  ownership or membership.
+- Opening the mirror records shares that already exist. It is never a fresh issue or a payment.
 - Company details, uploaded documents, member particulars, the ASIC totals a company states and the
   source references it gives are shown as provided by the company, and Ledova staff verify none of
-  them ([decision](../decisions.md#company-documents-removed)). Staff review only the directors'
-  instructions behind retained issues before applying them.
+  them ([decision](../decisions.md#company-documents-removed)).
 - The company is responsible for its records and decisions, its legal and regulatory obligations
   including its ASIC filings, who may hold its shares and the identity checks it needs, as the
   Terms a representative accepts at signup say. Ledova checks neither a company's identifiers
@@ -41,8 +39,7 @@ company, Ledova mirrors the ownership records the company supplies
 Ledova does not collect or verify the money behind an externally arranged allotment, sign
 certificates (the company executes them), or prepare or lodge filings; what else it does not do,
 such as holding money or giving investment advice, is in [product](../product.md). This repository
-is an experimental implementation: identities, companies, payments and assets are synthetic and
-chains are test networks
+is an experimental implementation: identities, companies and payments are synthetic
 ([current capability boundaries](../product.md#current-capability-boundaries)).
 
 Deferred under the [9 October priority](../decisions.md#essential-registry-and-development-workflow-priority):
@@ -60,30 +57,22 @@ target state.
 
 Today the [users](../product.md#1-who-uses-ledova) act as follows.
 
-| Who                                     | What they do today                                                                                                                                                                                                                                                                                                                                                                     |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Company administrators and appointees   | People the company appoints, each with their own account. Within the capabilities their appointment records, they set up the company, appoint the team, record share classes through the API, run the register, record awards and allotments, invite members and prepare outputs.                                                                                                      |
-| The registering account (company owner) | The account that registered the company. Ownership grants no appointment and supplies no register decision. It keeps some earlier owner-only workflows: submitting the directors' register instructions for retained issues and opening Representative authority. It can also read the register.                                                          |
-| Members                                 | People entered on a company's register, with or without an account or a wallet. After accepting a company-issued invitation they read their own particulars, holdings, history and awards, ask the company for certificates, and keep their recorded name and address up to date from their Profile ([member records](member-records.md)). Being a member grants no company authority. |
-| Investors                               | People with an investing account. Through the API they can nominate a wallet to a company ([participants](participants.md)). One person can be an investor, a member and a company appointee at once.                                                                                                                                                      |
-| Platform staff                          | Run hosting, security, integrations, background jobs and support, and recover technical failures. Separately authorised staff handle crypto, screening and payment operations. Staff permissions never count as a company appointment.                                                                                                                                                 |
-| Automation                              | Validates and applies exact company-approved instructions, signs chain transactions with the platform's operator key, reconciles records and reports failures. It records the human decision behind each effect and never supplies company authority.                                                                                                                                  |
+| Who                                     | What they do today                                                                                                                                                                                                                                                                                                                                                         |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Company administrators and appointees   | People the company appoints, each with their own account. Within the capabilities their appointment records, they set up the company, appoint the team, record share classes through the API, run the register, record awards and allotments, invite members and prepare outputs.                                                                                          |
+| The registering account (company owner) | The account that registered the company. Ownership grants no appointment and supplies no register decision. It keeps one earlier owner-only workflow, opening Representative authority, and can also read the register.                                                                                                                                                    |
+| Members                                 | People entered on a company's register, with or without an account. After accepting a company-issued invitation they read their own particulars, holdings, history and awards, ask the company for certificates, and keep their recorded name and address up to date from their Profile ([member records](member-records.md)). Being a member grants no company authority. |
+| Investors                               | People with an investing account ([participants](participants.md)). One person can be an investor, a member and a company appointee at once.                                                                                                                                                                                                                               |
+| Platform staff                          | Run hosting, security, integrations, background jobs and support, and recover technical failures. Staff permissions never count as a company appointment.                                                                                                                                                                                                                  |
+| Automation                              | Sends emails and push notifications and purges records past their retention clocks. It never supplies company authority.                                                                                                                                                                                                                                                   |
 
 Platform staff still perform these tasks, each described where linked:
 
 - work the due list, and prepare notice figures and broader restricted company packs on written
   instruction ([due list](member-records.md#the-due-list); [company pack](member-records.md#the-company-pack));
-- review the director instructions behind retained issues
-  ([retained issues](register.md#retained-issue-instructions));
 - issue a compliance warning, suspend, delist or reinstate a company
   ([staff company controls](companies.md#staff-company-controls));
-- review compliance alerts from transaction monitoring
-  ([participants](participants.md#transaction-monitoring)), and accounts that still hold a company
-  wallet approval after losing their standing
-  ([holder standing review](../operations/operator-console.md#holder-standing-review));
-- admit the platform's signing accounts
-  ([signer admission](../engineering/chain.md#signer-admission));
-- recover infrastructure, retry already admitted technical work and recover chain transactions
+- recover private files and notifications, and verify stored registers
   ([recovery](../operations/recovery.md)).
 
 ### Company capabilities
@@ -97,10 +86,10 @@ account is active with a verified email and the appointment has neither expired 
 | Capability (app label)                                   | What it permits today                                                                                                                                                                                                                            |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Manage company information and team                      | Edit company information and documents, invite, read and revoke the team, invite members to member access and revoke it, and produce the core company pack. It also counts as each register capability below (prepare, approve, apply and read). |
-| Prepare register changes (includes reading the register) | Upload company evidence and prepare register changes, issues, wallet instructions and other company commands.                                                                                                                                    |
-| Approve register changes (includes reading the register) | Approve or reject a prepared change and acknowledge a reconciliation discrepancy.                                                                                                                                                                |
+| Prepare register changes (includes reading the register) | Upload company evidence and prepare register changes, issues and other company commands.                                                                                                                                                         |
+| Approve register changes (includes reading the register) | Approve or reject a prepared change.                                                                                                                                                                                                             |
 | Apply authorised changes (includes reading the register) | Apply an approved change so that its effect is recorded.                                                                                                                                                                                         |
-| Manage company payments                                  | Recorded and delegable. No delivered workflow requires it yet; payment recording stays with platform staff.                                                                                                                                      |
+| Manage company payments                                  | Recorded and delegable. No delivered workflow requires it.                                                                                                                                                                                       |
 | Read company register                                    | Read the register, its history, proposals, decisions and evidence copies, and prepare inspection copies and unsigned certificates.                                                                                                               |
 
 Anyone holding prepare, approve or apply reads the full register, including residential addresses
@@ -110,11 +99,10 @@ invitation labels say so
 
 ## How a company decision works
 
-Most company changes to the register, a share class or a wallet approval follow the same
-pattern. The rules come from the
-[owner's authority rules](../decisions.md#company-run-register-authority-and-evidence), and the
-[engineering overview](../engineering/README.md#company-authority-boundaries) explains how they
-are enforced.
+Most company changes to the register or a share class follow the same pattern. The rules come from
+the [owner's authority rules](../decisions.md#company-run-register-authority-and-evidence), and the
+[engineering overview](../engineering/README.md#company-authority-boundaries) explains how they are
+enforced.
 
 1. Prepare. A person with prepare (or administration) uploads the company's evidence and prepares
    the exact change: the class, member, quantity, dates and terms. Preparing changes nothing.
@@ -146,8 +134,6 @@ These company actions are taken in one step rather than prepared, approved and a
 
 - recording a share class through the API, with current personal administration or prepare
   ([share classes](issuing-shares.md#share-classes));
-- discrepancy acknowledgements, with administration or approve
-  ([register](register.md#acknowledging-a-discrepancy));
 - recording employee awards and vesting events, with administration or prepare
   ([issuing shares](issuing-shares.md#employee-awards-and-vesting));
 - changing a member's recorded name and residential address, with administration or one
@@ -156,19 +142,15 @@ These company actions are taken in one step rather than prepared, approved and a
 - member invitations and revocations of member access, with administration
   ([member records](member-records.md#member-access)).
 
-The company owner still submits the directors' instructions for retained issues, which platform
-staff review and apply ([retained issues](register.md#retained-issue-instructions)).
-
 ### Named directors
 
-Issues (grants and allotments), company-recorded transfers, openings and
-wallet links rest on documentary authority: the company names the approving director and uploads
-the director resolution, or a court order where one applies. A company appointment supplies the
-capability to record the decision; it does not make the appointee that director. The director need
-not have a Ledova account, so the company can record an external board resolution without every
-director signing up, and no two-person rule is added. The named director cannot be the recipient
-of an issue or a party to a transfer; names are compared ignoring letter case and extra spaces. An
-owner account is not proof of director authority.
+Issues (grants and allotments) and company-recorded transfers rest on documentary authority: the
+company names the approving director and uploads the director resolution. A company appointment
+supplies the capability to record the decision; it does not make the appointee that director. The
+director need not have a Ledova account, so the company can record an external board resolution
+without every director signing up, and no two-person rule is added. The named director cannot be the
+recipient of an issue or a party to a transfer; names are compared ignoring letter case and extra
+spaces. An owner account is not proof of director authority.
 
 ### Company-provided evidence
 
@@ -199,14 +181,6 @@ step twice. It works while you can still read the register, even if your prepara
 authority has since ended; a fresh decision still needs current authority. Recovery lasts while the
 page stays open; leaving the page discards the unsent form
 ([recovering a submitted company request](../engineering/frontend.md#recovering-a-submitted-company-request)).
-
-### Chain effects
-
-When an applied decision needs a chain transaction, such as a share-class deployment, a grant on a
-deployed class or a wallet approval, the platform signs and sends it. Unsigned work waits and
-rechecks the company's authority before signing. Once signed, a transaction is followed to its
-outcome even if the authority behind it later ends. A transaction that has been sent is not yet
-confirmed, and a confirmed one is not yet final ([chain](../engineering/chain.md)).
 
 ## The app at a glance
 
@@ -273,12 +247,12 @@ register makes the company totals incomplete, and a failed or inconsistent read 
 and charts rather than showing zero. Detailed history and every action are on the
 [Ledger page](register.md#the-register-page).
 
-The same web Dashboard shows the person's own register records, with no wallet needed. A company can opt into sharing an aggregate ownership overview with its current
-linked members on the web: all class totals and each member's own position, without other
-shareholders' identities or private records. Mobile shows a register reader the same company overview
-and a member their own records, with any overview their company shares. Certificate records, a
-register reader's company records or a member's own, are in Documents → Certificates on the web and
-on mobile ([member records](member-records.md)).
+The same web Dashboard shows the person's own register records. A company can opt into sharing an
+aggregate ownership overview with its current linked members on the web: all class totals and each
+member's own position, without other shareholders' identities or private records. Mobile shows a
+register reader the same company overview and a member their own records, with any overview their
+company shares. Certificate records, a register reader's company records or a member's own, are in
+Documents → Certificates on the web and on mobile ([member records](member-records.md)).
 
 The mobile app has the web's phone frame: a top bar with the menu and the notifications bell, and a
 slide-out menu with the Dark theme switch. It opens on **Dashboard**, the selected company's ownership
@@ -306,18 +280,16 @@ Follow a company and its participants through Ledova:
 
 1. [Company setup and authority](companies.md): signup, the representative's
    declaration, the team, company information and documents, and company status.
-2. [Investors and members](participants.md): accounts, the API's wallet
-   nominations, approvals and sends, and monitoring.
+2. [Investors and members](participants.md): accounts and the profile.
 3. [Register of members](register.md): opening the mirror from company records, deleting a mistaken
-   entry, particulars, transfers and former members, with the API's openings from the chain, wallet links
-   and reconciliation.
+   entry, particulars, transfers and former members.
 4. [Issuing shares](issuing-shares.md): share classes, employee awards and vesting,
    grants and externally arranged allotments.
 5. [Member access and register outputs](member-records.md): member invitations,
    own records, inspection copies, certificates, notice figures and the company pack.
 
-Planned for a later release: [offerings and applications](offerings.md) and
-[trading and payments](trading.md).
+Planned for a later release: [offerings and applications](offerings.md),
+[trading and payments](trading.md) and [wallets and the chain](wallets-and-chain.md).
 
 Next: [company setup](companies.md) ·
 [engineering overview](../engineering/README.md) ·

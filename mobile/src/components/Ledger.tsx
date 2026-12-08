@@ -63,12 +63,10 @@ export function Rows({ children }: { children: ReactNode }) {
 
 export function Fact({
   label,
-  mono = false,
   inline = false,
   children,
 }: {
   label: string;
-  mono?: boolean;
   inline?: boolean;
   children: string | ReactElement;
 }) {
@@ -84,7 +82,6 @@ export function Fact({
     shrink: { flexShrink: 1 },
     label: { fontFamily: theme.fontFamily.regular, fontSize: 14, lineHeight: 20, color: theme.colors.text.muted },
     value: { fontFamily: theme.fontFamily.regular, fontSize: 14, lineHeight: 20, color: theme.colors.text.primary },
-    mono: { fontFamily: theme.fontFamily.mono },
   }));
   const text = typeof children === 'string';
   return (
@@ -95,7 +92,7 @@ export function Fact({
     >
       <Text style={styles.label}>{label}</Text>
       {text ? (
-        <Text style={[styles.value, mono && styles.mono, inline && styles.end]}>{children}</Text>
+        <Text style={[styles.value, inline && styles.end]}>{children}</Text>
       ) : inline ? (
         <View style={styles.shrink}>{children}</View>
       ) : (

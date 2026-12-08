@@ -8,8 +8,7 @@ export const REGISTER_TRANSFER_UNMET_COPY: Record<string, string> = {
   approval_lapsed: 'The approving appointment has ended. Approve the transfer again before applying it.',
   evidence_unavailable: 'A retained document no longer matches its record. Prepare a new transfer.',
   company_provided_evidence_required: 'This transfer must retain the company’s evidence.',
-  imported_non_tokenised_register_required:
-    'This transfer requires an imported register for a draft share class without a deployed contract.',
+  imported_non_tokenised_register_required: 'This transfer requires an imported register for this share class.',
   class_transfers_restricted:
     'This share class is recorded as non-transferable. Ask the company to review its class settings.',
   sufficient_holding_required: 'The transferor no longer holds enough shares for this transfer.',
@@ -23,7 +22,6 @@ export const REGISTER_TRANSFER_UNMET_COPY: Record<string, string> = {
   member_particulars_changed: 'A party’s particulars changed. Reject this transfer and prepare a new one.',
   member_reference_conflict:
     'The proposed new recipient already exists. Prepare a transfer to their existing member ID.',
-  member_wallet_linked: 'Both parties must have no linked wallet in this company for this transfer.',
   director_is_party: 'The approving director is a party to the transfer. Another director must approve it.',
   reason_required: 'Give a reason for rejection.',
   reason_not_allowed: 'Approval and application take no reason.',

@@ -21,7 +21,7 @@ Procrastinate runs on PostgreSQL. For local development, start a worker with
 service runs and `make worker` runs from `backend/`. `ledova_backend/worker_entrypoint.py` is an
 alternative entrypoint that also serves a health endpoint on `PORT` (default 8080) for platforms
 that require one. Senders defer jobs rather than doing the work in the request, so notifications,
-recovery and every task below wait until a worker is running.
+password recovery and every task below wait until a worker is running.
 
 The queue connects through `PROCRASTINATE_DATABASE_ALIAS=operator`, using the configured
 `RLS_OPERATOR_DB_USER` and `RLS_OPERATOR_DB_PASSWORD`, rather than the migration/schema-owner
@@ -36,26 +36,15 @@ connection remains operator even when a task enters a captured user's app scope.
 
 ## Schedule
 
-| Schedule              | Task                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| every 5 min           | `check_pending_token_deployments`, `check_pending_swap_approvals`, `check_pending_pause_changes`, `check_executing_issuance_requests`, `check_pending_transactions`, `check_all_pending_transactions`, `recover_wallet_submissions`, `observe_wallet_chains`, `recover_whitelist_changes`, `recover_capital_increases`                                                                                                                       |
-| every 10 min          | `sync_all_assets`, `sync_exchange_rates`                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| every 30 min          | `sync_all_entries`                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| hourly, on the hour   | `sync_all_wallets`, `run_batch_monitoring`                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| every 6 hours, at :20 | `fold_every_share_class`                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| every 6 hours, at :50 | `reconcile_every_register`                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| daily 03:30           | `sweep_private_uploads`                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| daily 03:40           | `purge_former_members_past_the_clock`                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| daily 04:30           | `remove_old_jobs`                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Schedule    | Task                                  |
+| ----------- | ------------------------------------- |
+| daily 03:30 | `sweep_private_uploads`               |
+| daily 03:40 | `purge_former_members_past_the_clock` |
+| daily 04:30 | `remove_old_jobs`                     |
 
-The earlier `refresh_whitelist_approvals` and `refresh_whitelist_targets` entry points remain for
-already queued jobs, but do nothing and are not scheduled. The trading and payment tasks left the
-code on 8 December 2026, and `tokens/0017_remove_trading` deletes their queued jobs that had not
-started ([planned](../business/trading.md)). The registry-only boundary admits no new whitelist
-execution. Other
-chain and wallet recovery tasks inspect existing receipts without signing or broadcasting
-([execution boundary](../engineering/chain.md#registry-only-execution-boundary)). Their retained
-record and finality checks are described in [recovery](recovery.md).
+The trading, payment, wallet, chain, monitoring and asset tasks left the code on 8 December 2026,
+and the migrations that remove them delete their queued jobs that had not started
+([trading](../business/trading.md), [wallets and the chain](../business/wallets-and-chain.md)).
 
 ## Job records
 
@@ -65,10 +54,8 @@ finished, and a failed, cancelled or aborted job thirty days after. A job still 
 never removed, however old, so a job that keeps retrying stays until it finishes.
 
 Staff retry a failed job from the admin's Procrastinate jobs page with Retry Job, which needs the
-record. A failed `reconcile_every_register` needs attention
-([reconciling a register](recovery.md#reconciling-a-register-on-demand)). To keep older records for
-an investigation or an audit, copy them out of `procrastinate_jobs` and `procrastinate_events`
-before the next run.
+record. To keep older records for an investigation or an audit, copy them out of
+`procrastinate_jobs` and `procrastinate_events` before the next run.
 
 ## Private storage
 

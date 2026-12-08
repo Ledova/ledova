@@ -11,11 +11,8 @@ procedures belong in private [Ledova/infra](https://github.com/Ledova/infra).
 - [Sessions and cookies](#sessions-and-cookies)
 - [Database](#database)
 - [Row-level security roles](#row-level-security-roles)
-- [Chain](#chain)
 - [Storage, uploads and retention](#storage-uploads-and-retention)
-- [Market data and chain providers](#market-data-and-chain-providers)
 - [Email](#email)
-- [On-ramp](#on-ramp)
 - [Push notifications](#push-notifications)
 - [Clients](#clients)
 - [Contracts](#contracts)
@@ -30,18 +27,16 @@ first runs it with `--check`, which refuses to start when a file is missing or e
 blank. Backend variables are read in `backend/ledova_backend/settings/` unless a row says
 otherwise.
 
-`DEBUG`, `COOKIE_SECURE` and `EVM_ASSET_TRANSFER_HISTORY_ENABLED` accept `true` or `false` in any
-case and with surrounding spaces; anything else raises `ImproperlyConfigured` at startup.
+`DEBUG` and `COOKIE_SECURE` accept `true` or `false` in any case and with surrounding spaces;
+anything else raises `ImproperlyConfigured` at startup.
 
 In the local stack, `docker-compose.yml` gives `migrate`, `backend` and `worker` one
 `x-backend-environment` anchor: `POSTGRES_HOST=postgres`,
-`REDIS_URL=redis://redis:6379/0`, `UPLOAD_SCANNER_HOST=clamav`, `STORAGE_BACKEND=local`,
-`DEBUG=true` and the stack's chain settings
-([the local stack's chain](chains.md#the-local-stacks-chain)). These `environment:` entries win
-over the local `.env` file in `backend/`, so an `s3` storage backend, `DEBUG=false`, a custom `REDIS_URL` or other chain
-settings in that file are silently ignored inside the stack. The local `.env` file in `backend/` is still needed:
-`SECRET_KEY` and `POSTGRES_PASSWORD` come only from it, and without it `migrate` stops on
-`KeyError: 'SECRET_KEY'`.
+`REDIS_URL=redis://redis:6379/0`, `UPLOAD_SCANNER_HOST=clamav`, `STORAGE_BACKEND=local` and
+`DEBUG=true`. These `environment:` entries win over the local `.env` file in `backend/`, so an `s3`
+storage backend, `DEBUG=false` or a custom `REDIS_URL` in that file is silently ignored inside the
+stack. The local `.env` file in `backend/` is still needed: `SECRET_KEY` and `POSTGRES_PASSWORD`
+come only from it, and without it `migrate` stops on `KeyError: 'SECRET_KEY'`.
 
 ## Django core and Redis
 
@@ -56,10 +51,10 @@ settings in that file are silently ignored inside the stack. The local `.env` fi
 | `OPERATOR_NAME`               | `Ledova operator`       | No; used only when the operator row is created                                                  |
 | `REDIS_URL`                   | `redis://redis:6379/0`  | Yes                                                                                             |
 
-`REDIS_URL` is the default cache: it holds the sign-in and upload quotas, the Transak access token
-and the other DRF rate limits; background work runs on PostgreSQL. Redis is required: without it
-sign-in answers 503 before checking credentials, uploads answer 503, and the backend and worker
-containers wait for its healthcheck. The upload quotas are in
+`REDIS_URL` is the default cache: it holds the sign-in and upload quotas and the other DRF rate
+limits; background work runs on PostgreSQL. Redis is required: without it sign-in answers 503
+before checking credentials, uploads answer 503, and the backend and worker containers wait for its
+healthcheck. The upload quotas are in
 [upload limits](jobs-and-storage.md#upload-limits).
 
 ## Sessions and cookies
@@ -133,59 +128,18 @@ tenant table. The migration requires superuser privileges for `ALTER ROLE ... BY
   first, `manage.py` sets the operator ambient alias and the server refuses to start, reporting
   `RLS_AMBIENT_ALIAS is 'operator'`.
 
-## Chain
-
-| Variable                              | Default                                                 | Required                                                                                                                                     |
-| ------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BLOCKCHAIN_RPC_URL`                  | `ALCHEMY_BASE_URL` if set, else `http://localhost:8545` | Yes for any chain call                                                                                                                       |
-| `BLOCKCHAIN_CHAIN_ID`                 | `84532`                                                 | No; must be 1337, 31337, 84532 or 11155111, or startup fails                                                                                 |
-| `ETHEREUM_CHAIN_ID`                   | `11155111`                                              | No; same allowed set                                                                                                                         |
-| `BITCOIN_NETWORK`                     | `test`                                                  | No; `test` or `regtest` only                                                                                                                 |
-| `EVM_ASSET_TRANSFER_HISTORY_ENABLED`  | `false`                                                 | No; enables provider-backed EVM asset transfer history                                                                                       |
-| `BLOCKCHAIN_OPERATOR_KEY`             | empty                                                   | Yes to deploy, mint, whitelist and pause; see [key management](chains.md#key-management)                                                     |
-| `SHARE_TOKEN_FACTORY_ADDRESS`         | empty                                                   | Yes for issuance                                                                                                                             |
-| `ATOMIC_SWAP_ADDRESS`                 | empty                                                   | Only for a deployed class's swap approval and fresh signer admission                                                                         |
-| `STABLECOIN_CONTRACT_ADDRESS`         | empty                                                   | Only for fresh signer admission and the seed's chain layer, which check the deployed `AUDY` contract                                         |
-| `LOCAL_CHAIN_FINALITY_DEPTH`          | empty                                                   | No; the positive block depth at which work on a local chain (1337, 31337) is final; refused for any other chain id. The local stack sets `1` |
-
-Malformed and non-finite values are refused at settings import.
-[Allowed chains and finality](chains.md#allowed-chains-and-finality) explains both rules.
-
 ## Storage, uploads and retention
 
-| Variable                                 | Default          | Required                                                                                                                                                                               |
-| ---------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `STORAGE_BACKEND`                        | `local`          | No; `local`, `s3` or `gcs`, and forced to `local` whenever `DEBUG` is on                                                                                                               |
-| `AWS_STORAGE_BUCKET_NAME`                | none             | Yes when `STORAGE_BACKEND=s3`                                                                                                                                                          |
-| `AWS_S3_REGION_NAME`                     | `ap-southeast-2` | No                                                                                                                                                                                     |
-| `GS_BUCKET_NAME`                         | none             | Yes when `STORAGE_BACKEND=gcs`                                                                                                                                                         |
-| `FORMER_MEMBER_RETENTION_DAYS`           | `2557`           | No; a value below 2557, including `0`, raises `ImproperlyConfigured` and refuses the fold and the purge                                                                                |
+| Variable                       | Default          | Required                                                                                   |
+| ------------------------------ | ---------------- | ------------------------------------------------------------------------------------------ |
+| `STORAGE_BACKEND`              | `local`          | No; `local`, `s3` or `gcs`, and forced to `local` whenever `DEBUG` is on                   |
+| `AWS_STORAGE_BUCKET_NAME`      | none             | Yes when `STORAGE_BACKEND=s3`                                                              |
+| `AWS_S3_REGION_NAME`           | `ap-southeast-2` | No                                                                                         |
+| `GS_BUCKET_NAME`               | none             | Yes when `STORAGE_BACKEND=gcs`                                                             |
+| `FORMER_MEMBER_RETENTION_DAYS` | `2557`           | No; a value below 2557, including `0`, raises `ImproperlyConfigured` and refuses the purge |
 
 Private storage, scanning and the sixteen `UPLOAD_*` limits are in
 [jobs and storage](jobs-and-storage.md#upload-limits).
-
-## Market data and chain providers
-
-| Variable                                                 | Default                                | Required                           |
-| -------------------------------------------------------- | -------------------------------------- | ---------------------------------- |
-| `ALCHEMY_ETH_URL`, `ALCHEMY_BTC_URL`, `ALCHEMY_BASE_URL` | empty                                  | Only for provider-backed sync      |
-| `ALCHEMY_WEBHOOK_SIGNING_KEY`                            | empty                                  | Yes to accept `/webhooks/alchemy/` |
-| `COINGECKO_API_KEY`                                      | empty                                  | No                                 |
-| `COINGECKO_BASE_URL`                                     | `https://api.coingecko.com/api/v3`     | No                                 |
-| `COINGECKO_TIMEOUT`                                      | `10` seconds                           | No                                 |
-| `BLOCKSTREAM_API_URL`                                    | `https://blockstream.info/testnet/api` | No                                 |
-| `BLOCKSTREAM_TIMEOUT`                                    | `30` seconds                           | No                                 |
-
-Alchemy wallet webhooks must carry `event.network`, as the
-[Address Activity payload](https://www.alchemy.com/docs/reference/address-activity-webhook) does.
-`BASE_SEPOLIA` is accepted only with `BLOCKCHAIN_CHAIN_ID=84532`, and `ETH_SEPOLIA` only with
-`ETHEREUM_CHAIN_ID=11155111`; any other network gets HTTP 400 after signature verification. An
-accepted event enqueues every matching wallet on that network, including both transfer
-participants and separate accounts sharing an address. Receipt workers fetch chain state themselves;
-webhook balances and block numbers are not settlement evidence.
-
-While `ALCHEMY_ETH_URL` and `ALCHEMY_BTC_URL` are empty, Ethereum and Bitcoin wallets keep their
-stored balances and the hourly wallet sync logs a warning for each.
 
 ## Email
 
@@ -208,22 +162,6 @@ invitation and reset links use `DASHBOARD_BASE_URL`, never a client-supplied hos
 uses the existing worker queue; a successful request queues work rather than confirming delivery.
 A provider acceptance
 means accepted for sending, not delivered to an inbox.
-
-## On-ramp
-
-The on-ramp is an optional personal investor feature outside the register, reached through the
-API: neither client offers it since the web app's Buy crypto was removed
-([#1452](https://github.com/Ledova/ledova/issues/1452)). The API admits only a current `investor` or
-`both` personal account, so companies cannot buy cryptocurrency through it
-([#920](https://github.com/Ledova/ledova/issues/920)); configuring Transak selects no AUD
-share-payment provider
-([decision](../decisions.md#registry-priority-crypto-on-ramp-and-aud-payments)).
-
-| Variable                                                                              | Default     | Required                 |
-| ------------------------------------------------------------------------------------- | ----------- | ------------------------ |
-| `TRANSAK_API_KEY`, `TRANSAK_API_SECRET`, `TRANSAK_API_URL`, `TRANSAK_API_GATEWAY_URL` | empty       | Yes to enable the widget |
-| `TRANSAK_REFERRER_DOMAIN`                                                             | `localhost` | No                       |
-| `TRANSAK_THEME_COLOR`                                                                 | `6366f1`    | No                       |
 
 ## Push notifications
 
@@ -258,27 +196,29 @@ LAN address `EXPO_PUBLIC_DEV_API_HOST` selects, are in
 
 ## Contracts
 
+Nothing in the backend or the apps uses the [contracts package](../engineering/chain.md), which
+stays until the next step of [#1792](https://github.com/Ledova/ledova/issues/1792) removes it.
 Hardhat loads nothing from a file: `contracts/hardhat.config.ts` and the deploy scripts read
 `process.env` directly, so export the values in the deploying shell. `contracts/.env.example` is
 only a checklist of the names; nothing creates or loads `.env` in `contracts/`.
 
-| Variable                                                                                                                                                            | Used by                                                                                                                        |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `DEPLOYER_PRIVATE_KEY` (secret)                                                                                                                                     | the `localhost` and `baseSepolia` deployer; it must be the backend's operator key ([key management](chains.md#key-management)) |
-| `LOCALHOST_RPC_URL`                                                                                                                                                 | the `localhost` network URL (default `http://127.0.0.1:8545`)                                                                  |
-| `LEDOVA_DEPLOY_ENV_FILE`                                                                                                                                            | where `deploy-all.ts` writes the deployed addresses (default `../.deployed-contracts.env`)                                     |
-| `BASE_SEPOLIA_RPC_URL`                                                                                                                                              | the `baseSepolia` network URL (default `https://sepolia.base.org`)                                                             |
-| `ETHERSCAN_API_KEY`, `REPORT_GAS`                                                                                                                                   | contract verification and gas reporting (`REPORT_GAS=1`)                                                                       |
-| `FACTORY_ADDRESS`, `STABLECOIN_ADDRESS`, `SHARE_TOKEN_ADDRESS`, `RELAYER_ADDRESS`, `TOKEN_NAME`, `TOKEN_SYMBOL`, `COMPANY_ACN`, `AUTHORIZED_SHARES`, `INITIAL_MINT` | inputs to the individual deploy scripts ([a chain of your own](chains.md#a-chain-of-your-own))                                 |
-| `FRESH_SIGNER_*`                                                                                                                                                    | the fresh-signer manifest of a [fresh signer admission](../engineering/chain.md#fresh-base-sepolia-admission)                                          |
+| Variable                                                                                                                                                            | Used by                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `DEPLOYER_PRIVATE_KEY` (secret)                                                                                                                                     | the `localhost` and `baseSepolia` deployer                                                 |
+| `LOCALHOST_RPC_URL`                                                                                                                                                 | the `localhost` network URL (default `http://127.0.0.1:8545`)                              |
+| `LEDOVA_DEPLOY_ENV_FILE`                                                                                                                                            | where `deploy-all.ts` writes the deployed addresses (default `../.deployed-contracts.env`) |
+| `BASE_SEPOLIA_RPC_URL`                                                                                                                                              | the `baseSepolia` network URL (default `https://sepolia.base.org`)                         |
+| `ETHERSCAN_API_KEY`, `REPORT_GAS`                                                                                                                                   | contract verification and gas reporting (`REPORT_GAS=1`)                                   |
+| `FACTORY_ADDRESS`, `STABLECOIN_ADDRESS`, `SHARE_TOKEN_ADDRESS`, `RELAYER_ADDRESS`, `TOKEN_NAME`, `TOKEN_SYMBOL`, `COMPANY_ACN`, `AUTHORIZED_SHARES`, `INITIAL_MINT` | inputs to the individual deploy scripts                                                    |
+| `FRESH_SIGNER_*`                                                                                                                                                    | the fresh-signer manifest `deploy-all.ts` writes for a Base Sepolia deployment             |
 
 ## Process variables
 
-| Variable               | Read by                                                                                    | Default                       |
-| ---------------------- | ------------------------------------------------------------------------------------------ | ----------------------------- |
-| `PORT`                 | `ledova_backend/worker_entrypoint.py`, for its health endpoint                             | `8080`                        |
-| `LEDOVA_DEMO_PASSWORD` | `seed_demo`, when `--password` is not given ([demo data](../getting-started.md#demo-data)) | a generated password, printed |
-| `CHAIN_TEST_PORT`      | `make chain-test` and `make contracts-deploy-local`                                        | `8545`                        |
+| Variable               | Read by                                                                                    | Default                               |
+| ---------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------- |
+| `PORT`                 | `ledova_backend/worker_entrypoint.py`, for its health endpoint                             | `8080`                                |
+| `LEDOVA_DEMO_PASSWORD` | `seed_demo`, when `--password` is not given ([demo data](../getting-started.md#demo-data)) | a generated password, printed         |
+| `CHAIN_TEST_PORT`      | `make contracts-deploy-local`, for the [contracts package](#contracts)                     | `8545`                                |
+| `CHAIN_TEST_RPC_URL`   | `make contracts-deploy-local`, as Hardhat's `LOCALHOST_RPC_URL`                            | `http://127.0.0.1:$(CHAIN_TEST_PORT)` |
 
-Next: [chains and keys](chains.md), [jobs and storage](jobs-and-storage.md) or
-[local setup](../getting-started.md).
+Next: [jobs and storage](jobs-and-storage.md) or [local setup](../getting-started.md).

@@ -104,7 +104,6 @@ it('matches the complete company mirror and retained correction source without i
     currentShares: '1',
     enteredOn: null,
     lastCeasedOn: null,
-    walletless: true,
     particularsRetained: true,
   };
   expect(memberIdentityProblems(resumed, [anotherMember], true)).toEqual([]);

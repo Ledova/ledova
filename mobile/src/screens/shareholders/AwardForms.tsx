@@ -104,7 +104,7 @@ export function AwardForm({
       <View style={form.fields}>
         <PersonSelect
           label="Recipient"
-          people={people.filter((row) => row.walletless && row.particularsRetained)}
+          people={people.filter((row) => row.particularsRetained)}
           value={award.member}
           onChange={award.setMember}
           allowNew

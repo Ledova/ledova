@@ -237,7 +237,7 @@ function OwnShareholder({
     const current = access.access?.associations.find((row) => row.member === member && row.current);
     const invited = access.access?.invitations.find((row) => row.member === member && row.status === 'pending');
     const issueClass = [...holdings.map(({ register }) => register), ...registers].find(
-      (register) => register.initialized && register.token.status === 'draft',
+      (register) => register.initialized,
     )?.token.uuid;
     const className = (token: string) => {
       const register = registers.find((item) => item.token.uuid === token);
@@ -313,31 +313,25 @@ function OwnShareholder({
                       {!!holder.name && holder.name !== title && (
                         <Text style={look.small}>{`Name for this class: ${holder.name}`}</Text>
                       )}
-                      {holder.holderType === 'ambiguous' && (
-                        <Text style={look.muted}>{REGISTER_COPY.AMBIGUOUS_NOTE}</Text>
-                      )}
                       {holder.holderType === 'unidentified' && (
                         <Text style={look.muted}>{REGISTER_COPY.UNIDENTIFIED_NOTE}</Text>
                       )}
-                      {prepare &&
-                        !holder.wallets.length &&
-                        register.initialized &&
-                        register.token.status === 'draft' && (
-                          <Actions>
-                            <Action
-                              compact
-                              label="Transfer"
-                              accessibilityLabel={`Transfer shares (${register.token.name})`}
-                              onPress={() =>
-                                navigation.navigate('TransferPreparation', {
-                                  company,
-                                  token: register.token.uuid,
-                                  fromMember: member,
-                                })
-                              }
-                            />
-                          </Actions>
-                        )}
+                      {prepare && register.initialized && (
+                        <Actions>
+                          <Action
+                            compact
+                            label="Transfer"
+                            accessibilityLabel={`Transfer shares (${register.token.name})`}
+                            onPress={() =>
+                              navigation.navigate('TransferPreparation', {
+                                company,
+                                token: register.token.uuid,
+                                fromMember: member,
+                              })
+                            }
+                          />
+                        </Actions>
+                      )}
                     </View>
                   ))}
                 </Rows>
@@ -351,7 +345,7 @@ function OwnShareholder({
                 {row.correctedBy ? ' · cessation corrected' : ''}
               </Text>
             ))}
-            {prepare && issueClass && recorded?.walletless && recorded.particularsRetained && (
+            {prepare && issueClass && recorded?.particularsRetained && (
               <Actions>
                 <Action
                   compact
@@ -359,9 +353,6 @@ function OwnShareholder({
                   onPress={() => navigation.navigate('IssueShares', { company, token: issueClass, member })}
                 />
               </Actions>
-            )}
-            {former.some(({ register }) => register.formerMembersStale) && (
-              <Text style={look.muted}>The former-member history needs a refresh before relying on it.</Text>
             )}
           </Section>
           <Section title="History">

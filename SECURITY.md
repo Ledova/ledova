@@ -90,12 +90,6 @@ still require `^9`. Reconsider this exception with the React Native and Expo
 SDK upgrade, and before a store-distributed build. It does not apply to the web,
 backend or another advisory.
 
-The backend exception is the exact pair `pytest` / `PYSEC-2026-1845`.
-`bitcoin-message-tool` declares `pytest` as a runtime dependency, but the
-application never imports it and the advisory needs it to be running. This
-preserves the existing accepted exception without adding an unimported package
-to production requirements.
-
 Every accepted exception must be revisited before any mainnet or
 store-distributed build.
 
@@ -111,9 +105,9 @@ public disclosure.
 
 ## Scope and expectations
 
-Ledova is an experimental, unaudited reference implementation intended for local
-and public-testnet use only. It is not operated as a hosted service, and it
-makes no production-security or compliance claims.
+Ledova is an experimental, unaudited reference implementation intended for
+non-production use only. It is not operated as a hosted service, and it makes no
+production-security or compliance claims.
 
 Known open security work is tracked publicly in the issues labeled
 [`hardening`](https://github.com/Ledova/ledova/issues?q=is%3Aopen+label%3Ahardening).
@@ -125,4 +119,4 @@ likely be folded into the existing issue rather than fixed immediately.
 - Vulnerabilities in third-party dependencies without a demonstrated impact on
   this codebase. Please report those upstream.
 - Findings that only apply when the software is deployed contrary to its
-  documented testnet-only, non-production intent.
+  documented non-production intent.

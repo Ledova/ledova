@@ -74,11 +74,7 @@ export function useTransferPreparation({
   const today = utcToday();
   const [draft, setDraft] = useState<Draft>({
     fromMember: people.some(
-      (person) =>
-        person.member === initialFrom &&
-        person.walletless &&
-        person.particularsRetained &&
-        BigInt(person.currentShares) > 0n,
+      (person) => person.member === initialFrom && person.particularsRetained && BigInt(person.currentShares) > 0n,
     )
       ? initialFrom
       : '',
@@ -119,11 +115,10 @@ export function useTransferPreparation({
     setError('');
     setDraft((current) => ({ ...current, [key]: value }));
   };
-  const eligible = people.filter((member) => member.walletless);
-  const from = eligible.find(
+  const from = people.find(
     (member) => member.member === draft.fromMember && member.particularsRetained && BigInt(member.currentShares) > 0n,
   );
-  const recipient = eligible.find((member) => member.member === draft.toMember);
+  const recipient = people.find((member) => member.member === draft.toMember);
   const fresh = operation?.newParticulars ?? (!!recipient && !recipient.particularsRetained);
   const past = (date: string) => !/^\d{4}-\d{2}-\d{2}$/.test(date) || date > today;
   const problems: Problems<keyof Draft | 'authorityDocument' | 'instrumentDocument'> = {
@@ -245,7 +240,7 @@ export function useTransferPreparation({
     operation,
     setOperation,
     change,
-    eligible,
+    eligible: people,
     from,
     recipient,
     fresh,

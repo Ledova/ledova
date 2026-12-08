@@ -101,7 +101,7 @@ function OwnAward({
   const award = useRegisterAward(owner, company, token, uuid, check, readable);
   const grants = useRegisterGrants(owner, company, token, check, readable);
   const register = registers.data?.[0];
-  const supported = !!register?.initialized && register.token.status === 'draft';
+  const supported = !!register?.initialized;
   const appointment = readable ? appointmentForRegisterStep(appointments.data, company, 'prepare') : undefined;
   const [held, setHeld] = useState(false);
   const [editing, setEditing] = useState(false);

@@ -169,7 +169,6 @@ class RegisterMemberSelectionSerializer(serializers.Serializer):
     current_shares = serializers.CharField()
     entered_on = serializers.DateField(allow_null=True)
     last_ceased_on = serializers.DateField(allow_null=True)
-    walletless = serializers.BooleanField()
     particulars_retained = serializers.BooleanField()
     on_register = serializers.BooleanField(
         required=False, help_text="Whether the person has ever held shares on a company register."

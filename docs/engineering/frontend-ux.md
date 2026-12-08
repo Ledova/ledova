@@ -77,10 +77,10 @@ line that holds an own appointment's **Show the declaration**. Issued invitation
 their actions, and their acceptance or deadline with the appointment's expiry. The app's Team has
 the same cards, rows and inline tasks at phone width.
 Ledger lists its share classes in one **Share classes** card, a compact row each (owner, 5 November
-2026): the class name with its issued shares at the right, then one muted line with its code, current
-shareholders, any authorised limit other than the internal quantity guard, and a short note while its
-ledger is not opened or issues or transfers wait to be recorded or cannot be checked (`classFacts`). Each row opens the
-class's page, which keeps the full notes. A class whose ledger is not opened shows its setup only to
+2026): the class name with its issued shares at the right, then one muted line with its code, its
+current shareholders or a short note while its ledger is not opened, and any authorised limit other
+than the internal quantity guard (`classFacts`). Each row opens the class's page, which keeps the
+full notes. A class whose ledger is not opened shows its setup only to
 someone who can open the setup form: a preparer, or an approver or confirmer with a saved review.
 Anyone else with register access sees the read page with Class rights and the Summary, which
 carries the class's code and type; the Class details card appears only for someone who may edit or delete.
@@ -187,7 +187,7 @@ The ledger blocks (`dashboard/src/components/Ledger.tsx`, `mobile/src/components
 - `Rows` and `Row`: ruled label and value pairs for a record's labelled facts, such as an
   imported shareholder's details or an import's supporting records. The web sets values in tabular numerals
   and, below `sm`, puts each label above its value; the app's `Rows` hold `Fact`s, which do so by
-  default, left-aligned, with `mono` for a recorded wallet. With `inline`, a web `Row` or an app `Fact`
+  default, left-aligned. With `inline`, a web `Row` or an app `Fact`
   keeps its label on the left and its value on the right at every width, a long value wrapping right-aligned beside it;
   an authority request's page uses it for every fact (owner, 5 November 2026), and a share class's page
   for its summary figures, recorded rights and effective date, register setup for its review's figures and a class's
@@ -456,10 +456,10 @@ in Class details; **Delete** sits after Summary, aligned right, because it acts 
 whole class. Unfinished setup stays first, and the native layout is unchanged.
 Hide deletion while the metadata or rights editor is open; keep its trigger mounted
 while the deletion confirmation is open. Deletion asks for confirmation naming that class and says
-the class and all its records are deleted for everyone and that this can't be undone. When on-chain
-records prevent deletion, retain a disabled **Delete** action for authorised preparers with the
-API's plain reason visibly beside it and linked as its accessible description. A lost reply holds
-the original action for checking. After a deletion, from the class page or the Ledger's
+the class and all its records are deleted for everyone and that this can't be undone. When the API
+gives a reason deletion is refused, retain a disabled **Delete** action for authorised preparers
+with that plain reason visibly beside it and linked as its accessible description. A lost reply
+holds the original action for checking. After a deletion, from the class page or the Ledger's
 **Delete**, the `Outcome` line ("Share class deleted.") sits at the top of Ledger's Share classes
 card, on web and app, and clears when another deletion starts or the app leaves Ledger.
 A shareholder's page owns their **Documents** section; do not duplicate it on the web class page.
@@ -736,7 +736,7 @@ Text uses sentence case: titles, labels, buttons and options capitalise only the
 names, such as page names (Back to Shareholders), document names (Terms of Service) and
 organisations. An ellipsis is one character, "…"; ESLint refuses three dots in the text of the
 dashboard's and the shared package's source. Labels the backend supplies, such as company and
-document types and some statuses ("Under Review", "Awaiting Payment"), keep its title case. Parts of
+document types and some statuses ("Compliance Warning"), keep its title case. Parts of
 mobile's own copy, such as sign-up and its native alerts, use title case or three dots; the shared
 strings it shows follow this.
 
@@ -1245,9 +1245,7 @@ by a local helper or a browser `toLocale…` call:
   **Reversed on …**, and
   the copied opening sits in its own **Opening records** card, its decisions reading **Review** and
   **Confirm**, its history **Reviewed** and **Confirmed**, and its shareholders behind **Show the
-  shareholders**.
-  Wallet addresses, such as an import's Wallets row or a former shareholder's recorded wallet, stay
-  exact. No page shows a company's ID.
+  shareholders**. No page shows a company's ID.
 - **Enforcement.** An ESLint rule in `dashboard/eslint.config.js` refuses `toLocaleString`,
   `toLocaleDateString` and `toLocaleTimeString` in the dashboard's source, beside the rule that
   refuses inline ISO date slicing ([forms](#forms)). Mobile's ESLint configuration has neither

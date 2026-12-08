@@ -6,11 +6,9 @@ import logging
 import zipfile
 from datetime import timezone as utc_zone
 from decimal import Decimal
-from pathlib import Path
 from tempfile import SpooledTemporaryFile
 from uuid import UUID
 
-from django.conf import settings
 from django.db.models.expressions import RawSQL
 from django.template.loader import render_to_string
 from django.utils import timezone
@@ -30,21 +28,16 @@ from tokens.models import (
     RegisterAwardEnd,
     RegisterAwardVesting,
     RegisterAwardVestingReversal,
-    RegisterCapitalIncrease,
     RegisterContribution,
     RegisterEntry,
     RegisterExport,
     RegisterExportKind,
     RegisterExportRoute,
     RegisterGrant,
-    RegisterInstruction,
-    RegisterPauseChange,
     RegisterTransfer,
     ShareRegister,
     ShareToken,
-    ShareTokenStatus,
 )
-from tokens.services import company_pack_chain as chain
 from tokens.services import company_pack_documents as documents
 from tokens.services import company_pack_history as history
 from tokens.services import company_pack_mandates as mandates
@@ -61,28 +54,12 @@ from users.models import UserProfile
 logger = logging.getLogger(__name__)
 
 PACK_FORMAT = "ledova-company-pack"
-PACK_VERSION = 1
+PACK_VERSION = 2
 MANIFEST = "manifest.json"
 README = "README.md"
 ARCHIVE_EPOCH = (1980, 1, 1, 0, 0, 0)
 EMPTY_HEAD = "0" * 64
 PREIMAGE = RawSQL("tokens_register_entry_preimage(tokens_registerentry)", [])
-INTERFACES = ("AtomicSwap", "ShareToken", "ShareTokenFactory", "WhitelistRegistry")
-COMPILER = {
-    "solidity": "0.8.24",
-    "evm_version": "paris",
-    "optimizer_runs": 200,
-    "via_ir": True,
-    "openzeppelin": "5.4.0",
-}
-UNRESOLVED = {
-    "deployment": ("deploying",),
-    "issuance": ("queued", "executing"),
-    "capital_increase": ("executing",),
-    "pause": ("pending", "executing"),
-    "swap_approval": ("pending", "executing"),
-    "approval_change": ("pending", "executing"),
-}
 
 
 def _plain(item):
@@ -174,13 +151,8 @@ def _share_class(company, token, outputs) -> dict:
     )
     folder = f"classes/{token.pk}"
     authority = history.authority_records(company, token)
-    issues = history.issues(company, token)
-    waiting = history.waiting(token)
     former = history.former_members(stored)
     due = history.due(outputs, token)
-    cap_increases = history.cap_increases(company, token)
-    pauses = history.pauses(company, token)
-    deployment = chain.deployment(company, token)
     files = {
         f"{folder}/class.json": _json(
             {
@@ -189,12 +161,7 @@ def _share_class(company, token, outputs) -> dict:
                 "symbol": token.symbol,
                 "type": token.token_type,
                 "authorised_shares": token.total_supply,
-                "status": token.status,
                 "transferable": token.is_transferable,
-                "chain": token.chain,
-                "contract_address": token.contract_address,
-                "deployment_tx_hash": token.deployment_tx_hash,
-                "deployed_at": token.deployed_at,
                 "register": (
                     None
                     if register is None
@@ -205,8 +172,6 @@ def _share_class(company, token, outputs) -> dict:
                         "issued_supply": str(int(register.issued_supply)),
                     }
                 ),
-                "cap_increases": cap_increases,
-                "pauses": pauses,
             }
         ),
         f"{folder}/class_details_history.json": _json(
@@ -246,17 +211,13 @@ def _share_class(company, token, outputs) -> dict:
             )
         ),
         f"{folder}/entries.json": _json(entries),
-        f"{folder}/chain.json": _json({"deployment": deployment, "operations": chain.operations(company, token)}),
         f"{folder}/authority.json": _json(history.authority(authority)),
-        f"{folder}/issues.json": _json(issues),
         f"{folder}/former_members.json": _json(former),
-        f"{folder}/reconciliations.json": _json(history.reconciliations(token)),
-        f"{folder}/waiting.json": _json(waiting),
         f"{folder}/due.json": _json(due),
     }
     if stored is not None:
         sheet = io.StringIO()
-        csv.writer(sheet).writerows([REGISTER_HEADERS, *_sheet(token, stored)])
+        csv.writer(sheet).writerows([REGISTER_HEADERS, *_sheet(stored)])
         files[f"{folder}/register.csv"] = sheet.getvalue().encode()
     return {
         "token": token,
@@ -265,85 +226,9 @@ def _share_class(company, token, outputs) -> dict:
         "head_hash": EMPTY_HEAD if register is None else register.head_hash,
         "member_rows": 0 if stored is None else len(stored["rows"]),
         "former_rows": 0 if stored is None else len(stored["former_members"]),
-        "waiting": waiting["effects"],
         "former": former,
         "due": due,
-        "deployment": deployment,
-        "unresolved": _unresolved(token, deployment, issues, cap_increases, pauses),
         "evidence": [record for records in authority.values() for record in records],
-    }
-
-
-def _unresolved(token, deployment, issues, cap_increases, pauses):
-    records = [
-        ("deployment", None if deployment is None else deployment["uuid"], token.status),
-        *(
-            ("issuance", issue["execution"]["uuid"], issue["execution"]["status"])
-            for issue in issues["issues"]
-            if issue["execution"] is not None
-        ),
-        *(("capital_increase", increase["uuid"], increase["status"]) for increase in cap_increases),
-        *(("pause", pause["uuid"], pause["status"]) for pause in pauses),
-    ]
-    if deployment is not None:
-        records.append(("swap_approval", deployment["uuid"], deployment["swap_approval"]["outcome"]))
-    return [
-        {"symbol": token.symbol, "purpose": purpose, "record": record, "status": status}
-        for purpose, record, status in records
-        if status in UNRESOLVED[purpose]
-    ]
-
-
-def _owner(deployment):
-    return None if deployment is None else deployment["intent"].get("sender")
-
-
-def _approved_on(deployment):
-    intent = None if deployment is None else deployment["swap_approval"]["intent"]
-    return None if intent is None else intent.get("to")
-
-
-def _class_contract(share_class) -> dict:
-    token, deployment = share_class["token"], share_class["deployment"]
-    return {
-        "class": token.pk,
-        "symbol": token.symbol,
-        "address": token.contract_address,
-        "owner_at_deployment": _owner(deployment),
-        "approved_on": _approved_on(deployment),
-        "interface": "contracts/ShareToken.json",
-    }
-
-
-def _registry_owner(classes):
-    owners = {_owner(share_class["deployment"]) for share_class in classes if share_class["token"].contract_address}
-    owners.discard(None)
-    return owners.pop() if len(owners) == 1 else None
-
-
-def _contracts(classes, registries) -> dict:
-    chain_id = settings.BLOCKCHAIN_CHAIN_ID
-    owner = _registry_owner(classes)
-    return {
-        "chain_id": chain_id,
-        "compiler": COMPILER,
-        "factory": {
-            "address": settings.SHARE_TOKEN_FACTORY_ADDRESS or None,
-            "interface": "contracts/ShareTokenFactory.json",
-        },
-        "swap": {
-            "address": settings.ATOMIC_SWAP_ADDRESS or None,
-            "interface": "contracts/AtomicSwap.json",
-        },
-        "registries": [
-            {
-                "address": address,
-                "interface": "contracts/WhitelistRegistry.json",
-                "owner": owner,
-            }
-            for address in registries
-        ],
-        "classes": [_class_contract(share_class) for share_class in classes],
     }
 
 
@@ -405,17 +290,11 @@ def _build_company_pack(company, *, instruction, recipient, validate_contents=No
         outputs = outputs_due(company=company)
         classes = [_share_class(company, token, outputs) for token in tokens]
         record = _company(company)
-        approvals = history.approvals(company, as_at)
-        links = history.link_records(company)
-        wallet_links = history.wallet_links(links)
         changes = history.particulars_change_records(company)
         particulars_changes = history.particulars_changes(changes)
         member_documents, member_files = documents.member_documents(company)
         class_documents, class_files = documents.class_documents(company)
-        copies = documents.evidence(
-            [*links, *changes, *(item for share_class in classes for item in share_class["evidence"])]
-        )
-        contracts = _contracts(classes, approvals["registries"])
+        copies = documents.evidence([*changes, *(item for share_class in classes for item in share_class["evidence"])])
         mandate_source = mandates.section(company)
         mandate_records = _json(mandate_source)
         source_records = [
@@ -430,29 +309,21 @@ def _build_company_pack(company, *, instruction, recipient, validate_contents=No
                 RegisterAllotment,
                 RegisterGrant,
                 RegisterTransfer,
-                RegisterCapitalIncrease,
-                RegisterPauseChange,
-                RegisterInstruction,
             )
             for record in model.objects.filter(company=company).order_by("created_at", "uuid")
         ]
         copies.update(documents.retained_sources(source_records))
         if validate_contents is not None:
-            validate_contents(company, classes, approvals, mandate_source)
+            validate_contents(company, classes)
     stored = {**copies, **member_files, **class_files}
     documents.within_ceiling(company, stored)
     files = {
         "company.json": _json(record),
         "company_mandates.json": mandate_records,
-        "approvals.json": _json(approvals),
-        "wallet_links.json": _json(wallet_links),
         "particulars_changes.json": _json(particulars_changes),
         "member_documents.json": _json(member_documents),
         "class_documents.json": _json(class_documents),
-        "contracts/contracts.json": _json(contracts),
     }
-    for name in INTERFACES:
-        files[f"contracts/{name}.json"] = (Path(settings.BASE_DIR) / "contracts" / f"{name}.json").read_bytes()
     for share_class in classes:
         files.update(share_class["files"])
     files[README] = render_to_string(
@@ -463,20 +334,9 @@ def _build_company_pack(company, *, instruction, recipient, validate_contents=No
             "instruction": instruction,
             "recipient": recipient,
             "classes": classes,
-            "contracts": contracts,
-            "approvals": approvals["approvals"],
             "copies": len(copies),
-            "paused": any(share_class["token"].status == ShareTokenStatus.PAUSED for share_class in classes),
             "former": any(share_class["former"] for share_class in classes),
             "due": any(share_class["due"] for share_class in classes),
-            "unresolved": [
-                *(row for share_class in classes for row in share_class["unresolved"]),
-                *(
-                    {"symbol": None, "purpose": "approval_change", "record": change["uuid"], "status": change["status"]}
-                    for change in approvals["changes"]
-                    if change["status"] in UNRESOLVED["approval_change"]
-                ),
-            ],
         },
     ).encode()
     archive, manifest = _archive(

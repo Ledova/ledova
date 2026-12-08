@@ -93,7 +93,7 @@ export function AwardForm({
           <div className="grid items-start gap-4 sm:grid-cols-2">
             <PersonSelect
               label="Recipient"
-              people={people.filter((row) => row.walletless && row.particularsRetained)}
+              people={people.filter((row) => row.particularsRetained)}
               value={member}
               onChange={setMember}
             />

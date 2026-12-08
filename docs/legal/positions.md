@@ -76,18 +76,18 @@ asymmetry is the whole reason to build it: being wrong in this direction wastes
 a table, and being wrong in the other direction means the record that was
 supposed to exist for seven years was never kept.
 
-**The unresolved part is not the retention, it is the completeness.** The fold
-reads `Transfer` events, so it sees every movement the chain records. What it
-cannot see is a member who ceased before the class was deployed on this
-platform. A company migrating an existing register onto Ledova brings history
-the fold cannot reconstruct. An import now records those former members, and its
-members' particulars, checked against the ASIC extract's figures: it adds them to
-a class already opened from the chain, and for a class not yet on chain it is the
-opening itself. Completeness then rests on the register the company brings,
-which the ASIC extract checks only for current holdings.
+**The unresolved part is not the retention, it is the completeness.** The
+register records a member's cessation when an entry takes their holding to zero,
+so it sees every change entered on the platform. What it cannot see is a member
+who ceased before the company brought its register to Ledova. An import records
+those former members, and its members' particulars, checked against the ASIC
+extract's figures, as the class's opening. Completeness then rests on the
+register the company brings, which the ASIC extract checks only for current
+holdings.
 
 **Status.** Reviewed 2026-09-15; unchanged except the last three sentences, which
-now describe the import.
+now describe the import. When the chain left the code on 8 December 2026, the
+paragraph above was updated to describe the stored register instead of the chain.
 
 ## 2. Section 168: who is obliged to keep the register
 
@@ -236,9 +236,10 @@ transaction about and warns that aggregated clerical activities can amount to a
 financial-services business. Systematic activity need not seek profit. No fee,
 commission or money handling helps describe our scope; none alone proves an exemption.
 
-**What the code does.** The [registry-only boundary](../engineering/chain.md#registry-only-execution-boundary)
-refuses new wallet and chain-execution admissions through APIs, services and jobs,
-and trading and payments left the code on 8 December 2026. Company appointees record existing ownership, externally
+**What the code does.** Trading and payments, then wallets and the chain, left the code on
+8 December 2026 ([planned trading](../business/trading.md),
+[planned wallets and the chain](../business/wallets-and-chain.md)): every share register is kept
+in Ledova's database. Company appointees record existing ownership, externally
 arranged capital, awards and company-authorised changes with retained authority,
 evidence and event dates. Ledova neither introduces investors nor collects the
 investment money. Allotment and transfer **Approve** can also apply the local
@@ -282,7 +283,7 @@ responsibility ([position 11](#11-the-companys-own-fundraising-and-scheme-obliga
 ASIC notifications and a company declaration do not by themselves establish that
 an issue was lawful. We make no such guarantee.
 
-**Status.** The current registry-only exclusions remain enforced. Any expansion
+**Status.** The backend and apps perform none of these activities. Any expansion
 needs a new owner decision and an assessment of the actual changed activity.
 
 ## 5. Software licensing and commercial permission
@@ -374,12 +375,11 @@ absence of contrary evidence.
 **What the code does.** The current-members register is
 [stored](../engineering/records.md#register-ledger): each share class keeps a
 hash-chained event log and the holdings it produces, and the register is read
-from them with the chain unreachable. A mistaken entry is deleted rather than
-reversed: the later entries are re-linked and the holdings recalculated
-([decision](../decisions.md#companies-may-delete-what-they-record)). A scheduled job reconciles the stored register
-with the chain and retains each result. Former members are stored, and an
-import records members' particulars and pre-platform former members, and opens a
-class not yet on chain from the company's register. Company appointees prepare
+from them. A mistaken entry is deleted rather than reversed: the later entries
+are re-linked and the holdings recalculated
+([decision](../decisions.md#companies-may-delete-what-they-record)). Former members are stored, and an
+import opens a class from the company's register, with its members' particulars
+and pre-platform former members. Company appointees prepare
 the s173(3) copy in **Documents** → **Inspection copies**
 ([inspection copies](../business/member-records.md#inspection-copies)),
 on the company's written instruction: the register CSV, with the request date, the
@@ -528,8 +528,10 @@ provided. The AUSTRAC CEO may exempt a person from provisions of the Act under
 s248 where the risks are low. These items were read from AUSTRAC's pages and
 professional summaries, not from the amended Act.
 
-**Implementation and earlier service assumption.** Investor onboarding,
-payment recording and token workflows exist in the software.
+**Implementation and earlier service assumption.** The software records the
+company's own evidence of externally arranged capital. Identity checks, payments
+and token workflows have left it; payments and tokens are planned
+([trading](../business/trading.md), [wallets and the chain](../business/wallets-and-chain.md)).
 The earlier clerk-only service proposal assumed no movement of money or tokens;
 the retired deployment mode did not enforce that whole proposal. The replacement
 company-managed workflows and retained platform functions need their own
@@ -579,9 +581,10 @@ operating before 31 December 2025. RG 166 requires a custodian of financial
 products to hold net tangible assets of $10 million or ten per cent of revenue,
 or $150,000 where custody is incidental and under ten per cent of revenue.
 
-**What the code does.** Share tokens are issued to whitelisted addresses and the
-operator holds a signer for deployment; investors verify their own wallets.
-Wallet functionality is part of the [product definition](../product.md).
+**What the code does.** Ledova holds no key for anyone and has no wallets or
+share tokens: they left the code on 8 December 2026 and are
+[planned](../business/wallets-and-chain.md), on the self-custody terms of the
+[product definition](../product.md#4-self-custody-and-ownership-records).
 
 **The position.** Ledova never possesses a token for or on behalf of a member,
 in either historical analysis: in a company-hosted instance the company must not
@@ -649,10 +652,10 @@ clock is not a universal legal basis for retaining every copy.
 
 Since 20 November 2026 a company's administrator deletes the company
 ([Deleting a company](../business/companies.md#deleting-a-company)), and the company remains
-responsible for keeping its own legal records. The delete removes the non-chain company scope in
-one database transaction and then its current storage. It refuses retained execution history and
-preserves other companies and accounts. It does not erase every supplier, support-mail, log or
-archive copy. Those require recorded treatment; do not promise immediate complete erasure, disable
+responsible for keeping its own legal records. The delete removes the company scope in one
+database transaction and then its current storage, and preserves other companies and accounts.
+It does not erase every supplier, support-mail, log or archive copy. Those require recorded
+treatment; do not promise immediate complete erasure, disable
 guards or silently keep unnecessary records indefinitely. Confirm actual supplier processing locations/agreements, identity-data necessity
 and any specific retention basis from the live configuration and current sources.
 The owner directs best-effort assessment without a compulsory paid adviser. No universal AML duty or AFSL exemption follows from being free
@@ -778,7 +781,7 @@ details come from professional and ATO summaries, not the enacted text.
 clerk-only service proposal assumed that it would not use that flow. Each
 grant, allotment and issue is approved by a company decision that retains the
 directors' authority document and names the approving director
-([grants](../business/issuing-shares.md#grants-to-walletless-members),
+([grants](../business/issuing-shares.md#non-paid-grants),
 [external allotments](../business/issuing-shares.md#external-investor-allotments)).
 
 **The position.** Every obligation in this position belongs to the company and

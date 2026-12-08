@@ -188,7 +188,7 @@ function OwnShareholder({
     const current = access.access?.associations.find((row) => row.member === member && row.current);
     const invited = access.access?.invitations.find((row) => row.member === member && row.status === 'pending');
     const issueClass = [...holdings.map(({ register }) => register), ...registers].find(
-      (register) => register.initialized && register.token.status === 'draft',
+      (register) => register.initialized,
     )?.token.uuid;
     const className = (token: string) => {
       const register = registers.find((item) => item.token.uuid === token);
@@ -266,13 +266,10 @@ function OwnShareholder({
                     {holder.name && holder.name !== title && (
                       <p className="break-words text-xs text-text-muted">Name for this class: {holder.name}</p>
                     )}
-                    {holder.holderType === 'ambiguous' && (
-                      <p className="text-sm text-text-muted">{REGISTER_COPY.AMBIGUOUS_NOTE}</p>
-                    )}
                     {holder.holderType === 'unidentified' && (
                       <p className="text-sm text-text-muted">{REGISTER_COPY.UNIDENTIFIED_NOTE}</p>
                     )}
-                    {prepare && !holder.wallets.length && register.initialized && register.token.status === 'draft' && (
+                    {prepare && register.initialized && (
                       <div className="flex justify-end">
                         <PageLink
                           compact
@@ -295,7 +292,7 @@ function OwnShareholder({
                 {row.correctedBy ? ' · cessation corrected' : ''}
               </p>
             ))}
-            {prepare && issueClass && recorded?.walletless && recorded.particularsRetained && (
+            {prepare && issueClass && recorded?.particularsRetained && (
               <div className="flex justify-end">
                 <PageLink
                   compact
@@ -305,11 +302,6 @@ function OwnShareholder({
                   context="to this shareholder"
                 />
               </div>
-            )}
-            {former.some(({ register }) => register.formerMembersStale) && (
-              <p role="status" className="text-sm text-text-muted">
-                The former-member history needs a refresh before relying on it.
-              </p>
             )}
           </Section>
           <Section title="History">

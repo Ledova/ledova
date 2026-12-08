@@ -399,17 +399,7 @@ function ClassPage({
               {!listed.isTransferable && (
                 <Text style={look.muted}>This share class is recorded as non-transferable.</Text>
               )}
-              {!register.initialized ? (
-                <Text style={look.muted}>{REGISTER_COPY.NOT_OPENED_NOTE}</Text>
-              ) : register.waitingEffects === null ? (
-                <Text accessibilityLiveRegion="polite" style={look.muted}>
-                  {REGISTER_COPY.WAITING_UNKNOWN_NOTE}
-                </Text>
-              ) : register.waitingEffects > 0 ? (
-                <Text accessibilityLiveRegion="polite" style={look.muted}>
-                  {REGISTER_COPY.WAITING_NOTE(register.waitingEffects)}
-                </Text>
-              ) : null}
+              {!register.initialized && <Text style={look.muted}>{REGISTER_COPY.NOT_OPENED_NOTE}</Text>}
             </View>
           )}
         </Section>

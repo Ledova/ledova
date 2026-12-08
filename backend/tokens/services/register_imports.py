@@ -1,6 +1,5 @@
 import json
 import re
-from collections import defaultdict
 from datetime import date
 from decimal import Decimal
 from uuid import UUID
@@ -25,19 +24,16 @@ from tokens.models import (
     RegisterEvidenceKind,
     RegisterImport,
     RegisterImportDecision,
-    RegisterInstruction,
     RegisterMember,
     RegisterMemberParticulars,
-    RegisterMemberWallet,
     RegisterParticularsChange,
     RegisterPosition,
-    ShareIssuanceRequest,
     ShareRegister,
     ShareToken,
 )
 from tokens.services.former_holders import retention_cutoff
 from tokens.services.member_events import current_associations
-from tokens.services.register import _member_identity, imported_membership_dates
+from tokens.services.register import imported_membership_dates
 from tokens.services.register_authority import register_appointment, register_command
 from tokens.services.register_decisions import DecisionFamily, decide, preview
 from tokens.services.register_events import create_member, record_entry
@@ -47,7 +43,6 @@ from tokens.services.register_evidence import (
     matching_bytes,
     own_evidence_bytes,
 )
-from tokens.services.register_instructions import APPROVED
 from tokens.services.register_member_documents import (
     check_import_documents,
     deleted_import_documents,
@@ -55,11 +50,6 @@ from tokens.services.register_member_documents import (
     link_import_documents,
     retain_import_documents,
 )
-from tokens.services.register_openings import (
-    _check_uninitialized,
-    _members_of,
-)
-from whitelist.services.identity import identities_for
 
 MEMBER_FIELDS = {"member", "name", "residential_address", "shares", "entered_on", "allotments"}
 ALLOTMENT_FIELDS = {
@@ -214,37 +204,21 @@ def _empty_opening_requirements(proposal):
     if proposal.members:
         return []
     token = proposal.token
-    if (
-        proposal.correction_of_id is not None
-        or proposal.former_members
-        or _opening(token) is not None
-        or token.status != "draft"
-        or token.contract_address
-        or token.deployment_id
-        or token.deployment_transaction_id
-        or token.deployment_tx_hash
-        or token.deployed_at
-        or token.chain
-    ):
+    if proposal.correction_of_id is not None or proposal.former_members or _opening(token) is not None:
         return ["empty_non_tokenised_opening_required"]
     return []
 
 
-def _check_openable(token):
-    from tokens.services.register_deployments import applied_source
+def _members_of(company, rows):
+    if RegisterMember.objects.filter(uuid__in=[row["member"] for row in rows]).exclude(company=company).exists():
+        raise ValidationError("Mapped members must belong to this company.")
 
-    if applied_source(token) is not None:
-        raise ValidationError(
-            "Open the original company deployment from its confirmed chain before importing particulars."
-        )
-    if (
-        ShareIssuanceRequest.objects.filter(token=token, status__in=APPROVED).exists()
-        or RegisterInstruction.objects.filter(token=token, status="applied").exists()
-    ):
-        raise ValidationError(
-            "An import opens only a share class not yet on chain, and this one has an approved issue or an applied "
-            "register instruction. Open its register from the chain, then import its particulars."
-        )
+
+def _check_uninitialized(token):
+    register, _ = ShareRegister.objects.get_or_create(token=token, defaults={"company_id": token.company_id})
+    if RegisterEntry.objects.filter(register=register).exists():
+        raise ValidationError("This share class already has a stored register.")
+    return register
 
 
 def _check_unapplied(token):
@@ -283,8 +257,6 @@ def _latest_import(token):
 
 
 def _correction_requirements(proposal):
-    from tokens.services.register_deployments import applied_source, pending_deployment
-
     unmet = []
     token = proposal.token
     register = ShareRegister.objects.filter(token=token).first()
@@ -298,17 +270,9 @@ def _correction_requirements(proposal):
         opening is None
         or latest is None
         or not RegisterImport.objects.filter(token=token, uuid=opening.operation_id, status="applied").exists()
-        or bool(token.contract_address)
-        or token.deployment_id is not None
-        or token.deployment_transaction_id is not None
-        or bool(token.deployment_tx_hash)
-        or applied_source(token) is not None
-        or pending_deployment(token)
         or RegisterEntry.objects.filter(register__token=token)
         .exclude(kind__in=[RegisterEntryKind.OPENING, RegisterEntryKind.MIRROR_CORRECTION])
         .exists()
-        or ShareIssuanceRequest.objects.filter(token=token, status__in=APPROVED).exists()
-        or RegisterInstruction.objects.filter(token=token, status="applied").exists()
     ):
         unmet.append("mirror_correction_activity")
     if (
@@ -473,16 +437,13 @@ def prepare_import(
                     token=token, correction_of=prior, base_sequence=base_sequence, base_hash=base_hash
                 )
                 if _correction_requirements(candidate):
-                    raise ValidationError(
-                        "Correct only the latest opening mirror before later share or deployment activity."
-                    )
+                    raise ValidationError("Correct only the latest opening mirror before later share activity.")
                 if as_at < prior.as_at:
                     raise ValidationError("A correction cannot precede the mirror snapshot it corrects.")
                 _members_of(company, current)
             else:
                 _check_unapplied(token)
                 if opening is None:
-                    _check_openable(token)
                     _members_of(company, current)
                 else:
                     known = set(
@@ -566,31 +527,17 @@ def _comparison(proposal):
 
 def _review_rows(proposal, comparison):
     imported = {row["member"]: row for row in proposal.members}
-    wallets = defaultdict(list)
-    for link in RegisterMemberWallet.objects.filter(
-        company_id=proposal.company_id, member_id__in=[row["member"] for row in comparison]
-    ).order_by("address"):
-        wallets[str(link.member_id)].append(link.address)
-    identities = identities_for([address for addresses in wallets.values() for address in addresses])
-    rows = []
-    for row in comparison:
-        _, name, residential_address, _, _ = _member_identity(wallets[row["member"]], identities, {})
-        submitted = imported.get(row["member"], {})
-        rows.append(
-            {
-                **row,
-                "name": submitted.get("name"),
-                "imported_entered_on": submitted.get("entered_on"),
-                "wallets": wallets[row["member"]],
-                "live_name": name,
-                "live_address": residential_address,
-            }
-        )
-    return rows
+    return [
+        {
+            **row,
+            "name": imported.get(row["member"], {}).get("name"),
+            "imported_entered_on": imported.get(row["member"], {}).get("entered_on"),
+        }
+        for row in comparison
+    ]
 
 
 def _open(proposal, token, actor):
-    _check_openable(token)
     register = _check_uninitialized(token)
     for row in proposal.members:
         create_member(company_id=token.company_id, member_id=row["member"])
@@ -605,15 +552,11 @@ def _open(proposal, token, actor):
 
 
 def _effect_requirements(proposal):
-    from tokens.services.register_deployments import pending_deployment
-
     unmet = _empty_opening_requirements(proposal)
     if not _member_choices_valid(proposal.company_id, proposal.members):
         unmet.append("member_identity_changed")
     if not _award_identities_valid(proposal.company_id, proposal.pk, proposal.members):
         unmet.append("award_recipient_identity_changed")
-    if pending_deployment(proposal.token):
-        unmet.append("deployment_pending")
     try:
         check_import_documents(proposal)
         if proposal.register_evidence_id is not None:
@@ -630,12 +573,11 @@ def _effect_requirements(proposal):
     elif RegisterImport.objects.filter(token=token, status="applied").exists():
         unmet.append("class_has_applied_import")
     opening = _opening(token)
-    if opening is None:
-        try:
-            _check_openable(token)
-        except ValidationError:
-            unmet.append("class_not_openable")
-    elif proposal.correction_of_id is None and any(row["imported"] != row["stored"] for row in _comparison(proposal)):
+    if (
+        opening is not None
+        and proposal.correction_of_id is None
+        and any(row["imported"] != row["stored"] for row in _comparison(proposal))
+    ):
         unmet.append("holdings_differ")
     cutoff = retention_cutoff()
     for row in proposal.former_members:

@@ -106,7 +106,7 @@ export function useInvestorIssues({
   };
   const appointment =
     readable && appointments.isSuccess ? appointmentForRegisterStep(appointments.data, company, 'prepare') : undefined;
-  const supported = register.initialized && register.token.status === 'draft';
+  const supported = register.initialized;
   const members = usePeople(owner, token, check, (open || !!editing) && !!appointment && supported && sourceReady);
   const financialReady = allotments.isSuccess && allotments.fetchStatus === 'idle';
   const privateReady = readable && financialReady && sourceReady && !appointments.isError;
@@ -157,14 +157,8 @@ export function useInvestorIssues({
   };
   const setup = !supported && (
     <>
-      {sourceReady && (
-        <p className="text-sm text-text-muted">
-          {register.token.status === 'draft'
-            ? 'Set up this share register before issuing shares.'
-            : 'Issues for a class that uses the chain aren’t available in the web app.'}
-        </p>
-      )}
-      {appointment && privateReady && register.token.status === 'draft' && (
+      {sourceReady && <p className="text-sm text-text-muted">Set up this share register before issuing shares.</p>}
+      {appointment && privateReady && (
         <LinkRow
           to={generatePath(DESTINATIONS.companyRegisterImport.path, { uuid: token })}
           label={pageTitle('companyRegisterImport')}

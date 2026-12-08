@@ -2,15 +2,14 @@ CREATE OR REPLACE FUNCTION companies_class_receipt_listed(manifest jsonb)
 RETURNS boolean LANGUAGE sql IMMUTABLE SET search_path = pg_catalog, public, pg_temp AS $$
     SELECT NOT EXISTS (SELECT 1 FROM jsonb_object_keys(manifest) AS listed(name) WHERE listed.name NOT IN (
         'tokens_sharetoken', 'tokens_classdetailsrevision', 'tokens_classrightsrevision',
-        'tokens_importedformermember', 'tokens_registeracknowledgement', 'tokens_registerallotment',
-        'tokens_registerallotmentdecision', 'tokens_registeraward', 'tokens_registerawardend',
-        'tokens_registerawardvesting', 'tokens_registerawardvestingreversal', 'tokens_registercorrection',
-        'tokens_registercorrectiondecision', 'tokens_registerentry', 'tokens_registerexport', 'tokens_registergrant',
-        'tokens_registergrantdecision', 'tokens_registerimport', 'tokens_registerimportdecision',
-        'tokens_registermembercessation', 'tokens_registermemberdocument', 'tokens_registeropening',
-        'tokens_registeropeningdecision', 'tokens_registerposition', 'tokens_registerreconciliation',
-        'tokens_registertransfer', 'tokens_registertransferdecision', 'tokens_shareregister', 'notifications',
-        'django_admin_log', 'procrastinate_jobs', 'tokens_registermemberparticulars#detach'))
+        'tokens_importedformermember', 'tokens_registerallotment', 'tokens_registerallotmentdecision',
+        'tokens_registeraward', 'tokens_registerawardend', 'tokens_registerawardvesting',
+        'tokens_registerawardvestingreversal', 'tokens_registercorrection', 'tokens_registercorrectiondecision',
+        'tokens_registerentry', 'tokens_registerexport', 'tokens_registergrant', 'tokens_registergrantdecision',
+        'tokens_registerimport', 'tokens_registerimportdecision', 'tokens_registermembercessation',
+        'tokens_registermemberdocument', 'tokens_registerposition', 'tokens_registertransfer',
+        'tokens_registertransferdecision', 'tokens_shareregister', 'notifications', 'django_admin_log',
+        'procrastinate_jobs', 'tokens_registermemberparticulars#detach'))
 $$;
 REVOKE ALL ON FUNCTION companies_class_receipt_listed(jsonb) FROM PUBLIC;
 
@@ -159,18 +158,12 @@ BEGIN
                 target := (NEW.manifest->subject->>0)::uuid;
                 SELECT member.company_id, CASE WHEN EXISTS (SELECT 1 FROM tokens_registerposition WHERE member_id = target)
                         OR EXISTS (SELECT 1 FROM tokens_registermembercessation WHERE member_id = target)
-                        OR EXISTS (SELECT 1 FROM tokens_registermemberwallet WHERE member_id = target)
-                        OR EXISTS (SELECT 1 FROM tokens_registerinstruction WHERE member_id = target)
                         OR EXISTS (SELECT 1 FROM tokens_registeraward WHERE member = target)
                         OR EXISTS (SELECT 1 FROM tokens_registergrant WHERE member = target)
                         OR EXISTS (SELECT 1 FROM tokens_registerallotment WHERE member = target)
                         OR EXISTS (SELECT 1 FROM tokens_registertransfer WHERE target IN (from_member, to_member))
                         OR EXISTS (SELECT 1 FROM tokens_registerimport WHERE company_id = member.company_id
                             AND members @> jsonb_build_array(jsonb_build_object('member', target::text)))
-                        OR EXISTS (SELECT 1 FROM tokens_registeropening WHERE company_id = member.company_id
-                            AND mapping @> jsonb_build_array(jsonb_build_object('member', target::text)))
-                        OR EXISTS (SELECT 1 FROM tokens_registerwalletlink WHERE company_id = member.company_id
-                            AND mapping @> jsonb_build_array(jsonb_build_object('member', target::text)))
                         THEN 'used' ELSE 'submitted' END
                     INTO owner, state FROM tokens_registermember member WHERE member.uuid = target;
                 IF EXISTS (SELECT 1 FROM jsonb_array_elements_text(COALESCE(NEW.manifest->'tokens_registermemberparticulars', '[]'::jsonb)) listed(id)
@@ -204,17 +197,9 @@ BEGIN
                 SELECT register.company_id, CASE WHEN entry.kind IN ('issue', 'transfer', 'correction')
                         AND NEW.manifest->'tokens_shareregister#rechain' = jsonb_build_array(entry.register_id::text)
                         AND NOT EXISTS (SELECT 1 FROM tokens_registerentry later WHERE later.corrects_id = entry.uuid)
-                        AND token.status = 'draft' AND NULLIF(token.contract_address, '') IS NULL
-                        AND token.deployment_id IS NULL AND token.deployment_transaction_id IS NULL
-                        AND NULLIF(token.deployment_tx_hash, '') IS NULL AND token.deployed_at IS NULL
-                        AND NULLIF(token.chain, '') IS NULL
-                        AND NOT EXISTS (SELECT 1 FROM tokens_tokendeployment journal WHERE journal.token_id = token.uuid)
-                        AND NOT EXISTS (SELECT 1 FROM tokens_shareissuanceexecution execution
-                            WHERE execution.token_id = token.uuid)
                         THEN 'submitted' END
                     INTO owner, state
                     FROM tokens_registerentry entry JOIN tokens_shareregister register ON register.uuid = entry.register_id
-                    JOIN tokens_sharetoken token ON token.uuid = register.token_id
                     WHERE entry.uuid = target;
                 SELECT COALESCE(
                     (SELECT item.uuid FROM tokens_registerallotment item WHERE item.register_entry_id = target

@@ -13,7 +13,6 @@ from rest_framework.test import APIClient, APITransactionTestCase
 from companies.models import Company
 from companies.services.administration import company_operation
 from companies.services.team import revoke_company_appointment
-from compliance.models import MonitoringRule
 from shared.db import (
     APP_ALIAS,
     MIGRATE_ALIAS,
@@ -81,28 +80,7 @@ class ScopedAccessTest(CoreFixtures, APITransactionTestCase):
         with CaptureQueriesContext(connections[APP_ALIAS]) as queries:
             self.sign_in(self.owner)
         self.assertTrue(any('"users_userprofile"' in item["sql"] for item in queries))
-        rule = MonitoringRule.objects.using(OPERATOR_ALIAS).create(
-            rule_code="SYNTHETIC-PRIVATE",
-            name="Synthetic operator-only rule",
-            description="Private operator screening configuration",
-            rule_type="threshold",
-        )
         privileges = ["SELECT", "INSERT", "UPDATE", "DELETE"]
-        privilege_query = (
-            "SELECT has_table_privilege(current_user, 'public.compliance_monitoringrule', privilege) "
-            "FROM unnest(%s::text[]) AS privilege"
-        )
-
-        def assert_monitoring_rules_private():
-            with connections[APP_ALIAS].cursor() as cursor:
-                cursor.execute(privilege_query, [privileges])
-                self.assertEqual(cursor.fetchall(), [(False,)] * 4)
-            with self.assertRaises(ProgrammingError) as read:
-                MonitoringRule.objects.using(APP_ALIAS).get(pk=rule.pk)
-            self.assertEqual(read.exception.__cause__.sqlstate, "42501")
-            self.assertEqual(MonitoringRule.objects.using(OPERATOR_ALIAS).get(pk=rule.pk).name, rule.name)
-
-        assert_monitoring_rules_private()
         migration_connection = connections[MIGRATE_ALIAS]
         unused_tables = (
             "auth_group",

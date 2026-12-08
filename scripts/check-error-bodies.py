@@ -61,27 +61,17 @@ RULES = {
     ),
 }
 
-# The same rule one layer out, and the receiver is how it is decided. A method name
-# alone cannot say which model it is on: ReviewRequest.mark_failed writes
-# execution_notes, which two client serializers expose, while ShareIssuance and
-# BlockchainTransaction both have a mark_failed that writes error_message, which no
-# client serializer exposes. Each entry is a claim that this receiver is one of the
-# operator-facing ones, and the claim has to be true.
-ALLOWED_NOTE_RECEIVERS = {
-    "issuance.mark_failed": ("ShareIssuance", "error_message"),
-    "tx_record.mark_failed": ("BlockchainTransaction", "error_message"),
-    "tx_record.mark_reverted": ("BlockchainTransaction", "error_message"),
-    "entry.mark_failed": ("WhitelistEntry", "notes"),
-    "mint_request.mark_failed": ("MintRequest", "error_message"),
-}
+# The same rule one layer out, and the receiver is how it is decided: a method name
+# alone cannot say which model it is on. Each entry is a claim that this receiver
+# writes a field no client serializer exposes, and the claim has to be true. Empty
+# since the receivers it named left the code with the chain.
+ALLOWED_NOTE_RECEIVERS: dict[str, tuple[str, str]] = {}
 
 # Deriving a caller-safe message from an exception is allowed, but only through a
-# function that is about producing one. decode_exception_to_message extracts a hex
-# blob, decodes a known revert reason from it, and returns that or a stated
-# default - it never returns the exception's own text, so a URL carrying a
-# provider key cannot reach a caller through it. Adding a name here is a claim
-# about that function, and the claim has to be true.
-SANITISERS = {"decode_exception_to_message"}
+# function that is about producing one: one that never returns the exception's own
+# text. Adding a name here is a claim about that function, and the claim has to be
+# true. Empty since the revert-reason decoder it named left the code with the chain.
+SANITISERS: set[str] = set()
 
 # Empty, and it is meant to stay that way. It held the five native and ERC-20 send
 # paths in wallets/services/transfers.py, which #274 fixed the same way as the

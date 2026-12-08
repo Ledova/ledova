@@ -44,7 +44,6 @@ REGISTER_MODELS = (
     "RegisterGrant",
     "RegisterImport",
     "RegisterMemberDocument",
-    "RegisterOpening",
     "RegisterParticularsChange",
     "RegisterPersonRegistration",
     "RegisterTransfer",
@@ -60,8 +59,6 @@ RELATED_MODELS = {
     "tokens.ClassRightsRevision": "token__company_id",
     "tokens.RegisterEntry": "register__company_id",
     "tokens.RegisterPosition": "register__company_id",
-    "tokens.RegisterReconciliation": "token__company_id",
-    "tokens.RegisterAcknowledgement": "reconciliation__token__company_id",
     "tokens.RegisterExport": "token__company_id",
     "tokens.RegisterMemberParticulars": "member__company_id",
     "tokens.ImportedFormerMember": "token__company_id",
@@ -73,7 +70,6 @@ RELATED_MODELS = {
             ("RegisterAllotment", "register_allotment"),
             ("RegisterGrant", "register_grant"),
             ("RegisterImport", "register_import"),
-            ("RegisterOpening", "register_opening"),
             ("RegisterParticularsChange", "register_particulars_change"),
             ("RegisterTransfer", "register_transfer"),
         )
@@ -85,24 +81,6 @@ SCOPES = {
     **{f"tokens.{model}": "company_id" for model in REGISTER_MODELS},
     **RELATED_MODELS,
 }
-CHAIN_FIELDS = (
-    "chain",
-    "contract_address",
-    "deployment_id",
-    "deployment_transaction_id",
-    "deployment_tx_hash",
-    "deployed_at",
-    "former_holders_folded_at",
-    "former_holders_block",
-)
-EXECUTION_MODELS = (
-    "tokens.TokenDeployment",
-    "tokens.ShareIssuanceExecution",
-    "tokens.CapitalIncreaseExecution",
-    "tokens.PauseChange",
-    "whitelist.WhitelistChange",
-)
-KEPT_ON_CHAIN = "This company has on-chain records, which Ledova keeps, so it can't be deleted here."
 SENDING = "Member notifications are still being sent. Try again in a minute."
 EXPIRED = "Your appointment ended before the delete finished, so nothing was deleted."
 NOT_SUPPORTED = "Some of this company's records can't be deleted here yet. Contact hello@ledova.io."
@@ -117,30 +95,6 @@ def reverse_relations(model):
         for field in model._meta.get_fields(include_hidden=True)
         if field.auto_created and not field.concrete and field.is_relation
     ]
-
-
-def chain_free(tokens, company_id, refusal, alias=None):
-    if any(token["status"] != "draft" or any(token[field] for field in CHAIN_FIELDS) for token in tokens):
-        raise ValidationError(refusal)
-    token_ids = [token["uuid"] for token in tokens]
-    for label in EXECUTION_MODELS:
-        model = apps.get_model(label)
-        scope = Q(company_id=company_id) if company_id is not None else Q(pk__in=[])
-        if any(field.name == "token_id" for field in model._meta.fields):
-            scope |= Q(token_id__in=token_ids)
-        if model.objects.using(alias or current_alias()).filter(scope).exists():
-            raise ValidationError(refusal)
-
-
-def chain_unreferenced(rows, refusal, alias=None):
-    identifiers = [row[model._meta.pk.attname] for model, records in rows.items() for row in records]
-    for label, field in (
-        ("blockchain.BlockchainTransaction", "related_uuid"),
-        ("blockchain.OutgoingHistoryEvidence", "source_uuid"),
-    ):
-        model = apps.get_model(label)
-        if model.objects.using(alias or current_alias()).filter(**{f"{field}__in": identifiers}).exists():
-            raise ValidationError(refusal)
 
 
 def follow_ups(rows, notified, alias=None):
@@ -174,8 +128,6 @@ def follow_ups(rows, notified, alias=None):
 
 
 def _company_rows(company):
-    if company.operator_wallet_id:
-        raise ValidationError(KEPT_ON_CHAIN)
     rows = {
         apps.get_model(label): list(
             apps.get_model(label)
@@ -186,8 +138,6 @@ def _company_rows(company):
         )
         for label, scope in SCOPES.items()
     }
-    chain_free(rows[apps.get_model("tokens.ShareToken")], company.pk, KEPT_ON_CHAIN)
-    chain_unreferenced(rows, KEPT_ON_CHAIN)
     for model, records in rows.items():
         selected = [row[model._meta.pk.attname] for row in records]
         for related in reverse_relations(model):

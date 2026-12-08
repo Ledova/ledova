@@ -1,6 +1,5 @@
 import logging
 from datetime import datetime, timedelta
-from decimal import Decimal
 from uuid import uuid4
 
 from django.db import IntegrityError
@@ -15,9 +14,7 @@ from authentication.models import TermsAcceptance
 from authentication.services import TokenService
 from authentication.services.sessions import resolve_signup_email
 from companies.models import CompanyAppointment, CompanyAuthorityRequest
-from portfolios.models import Portfolio
 from shared.db import atomic, current_alias, use_operator
-from shared.utils.token_amounts import plain_amount
 from users.models import (
     DeviceToken,
     FinancialProfile,
@@ -28,25 +25,15 @@ from users.models import (
 )
 from users.models.user_account import AccountRole
 from users.services.accounts import lock_active_profile
-from wallets.models import Transaction, Wallet
-from whitelist.services.eligibility_invalidation import invalidation_writer_context
-from whitelist.services.refresh import enqueue_for_account
 
 logger = logging.getLogger(__name__)
 
 
-def delete_account(user, *, automated=False):
-    actor = None if automated else user
-    with invalidation_writer_context(actor):
+def delete_account(user):
+    with atomic():
         logger.info("Account deletion requested")
 
-        account = (
-            UserAccount.objects.select_for_update(no_key=True, of=("self",))
-            .filter(user_profile__user_id=user.pk)
-            .first()
-        )
         user.refresh_from_db(from_queryset=user.__class__.objects.select_for_update(no_key=True))
-        cause_fields = [field for field in ("is_active", "is_email_verified") if getattr(user, field)]
 
         timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
         tombstone = normalize_email(f"deleted_{user.id}_{timestamp}_{uuid4().hex}@deleted.invalid")
@@ -59,8 +46,6 @@ def delete_account(user, *, automated=False):
         user.email_verification_token = None
         user.email_verification_sent_at = None
         user.email_verification_attempts = 0
-        if cause_fields and account is not None:
-            enqueue_for_account(account.pk, actor, cause_fields=cause_fields)
         user.save(
             update_fields=[
                 "email",
@@ -98,7 +83,7 @@ SIGNUP_ANSWERS = {
 
 
 def restart_signup(user, email, current_password):
-    with invalidation_writer_context(user):
+    with atomic():
         account = (
             UserAccount.objects.select_for_update(no_key=True, of=("self",))
             .filter(user_profile__user_id=user.pk)
@@ -124,8 +109,6 @@ def restart_signup(user, email, current_password):
             raise serializers.ValidationError({"email": ["This is already your email address."]})
         if lookup.state is not EmailLookupState.ABSENT:
             raise serializers.ValidationError({"email": ["Email already registered"]})
-        if user.is_email_verified and account is not None:
-            enqueue_for_account(account.pk, user, cause_fields=["is_email_verified"])
         user.email = destination
         user.is_email_verified = False
         user.email_verification_token = None
@@ -174,9 +157,6 @@ def export_account_data(user):
         "profile": None,
         "financial_profile": None,
         "account": None,
-        "wallets": [],
-        "transactions": [],
-        "portfolios": [],
         "terms_acceptances": terms_acceptances,
     }
 
@@ -210,69 +190,9 @@ def export_account_data(user):
         if account
         else None
     )
-    data["wallets"] = [
-        {
-            "uuid": wallet.uuid,
-            "name": wallet.name,
-            "chain": wallet.chain,
-            "address": wallet.address,
-            "native_balance": str(wallet.annotated_native_balance),
-            "market_value": str(wallet.annotated_market_value),
-            "is_verified": wallet.is_verified,
-            "created_at": wallet.created_at,
-        }
-        for wallet in Wallet.objects.filter(user_account=account).with_market_value()
-    ]
-    transactions = (
-        Transaction.objects.filter(wallet__user_account=account)
-        .select_related("asset", "chain_watch__latest_observation")
-        .order_by("-block_timestamp")
-    )
-    data["transactions"] = [_exported_transaction(tx) for tx in transactions.iterator()]
-    data["portfolios"] = list(
-        Portfolio.objects.filter(user_account=account).values("uuid", "name", "is_active", "created_at")
-    )
 
     logger.info("Data export completed")
     return data
-
-
-def _exact_integer(value):
-    return None if value is None else str(value)
-
-
-def _exported_transaction(tx):
-    return {
-        "uuid": tx.uuid,
-        "tx_hash": tx.tx_hash,
-        "chain": tx.chain,
-        "status": tx.status,
-        "asset": tx.asset.symbol if tx.asset else None,
-        "amount": plain_amount(tx.amount or Decimal(0)),
-        "transaction_fee": None if tx.transaction_fee is None else plain_amount(tx.transaction_fee),
-        "from_address": tx.from_address,
-        "to_address": tx.to_address,
-        "block_timestamp": tx.block_timestamp,
-        "block_number": _exact_integer(tx.block_number),
-        "block_hash": tx.block_hash,
-        "nonce": _exact_integer(tx.nonce),
-        "imported_from_history": tx.imported_from_history,
-        "chain_observation": _latest_chain_observation(tx),
-        "created_at": tx.created_at,
-    }
-
-
-def _latest_chain_observation(tx):
-    watch = getattr(tx, "chain_watch", None)
-    observation = watch.latest_observation if watch is not None else None
-    if observation is None:
-        return None
-    return {
-        "network": watch.network,
-        "result": observation.result,
-        "finality": observation.finality,
-        "policy": observation.policy,
-    }
 
 
 def purge_abandoned_signups(now=None):
@@ -302,10 +222,7 @@ def purge_abandoned_signups(now=None):
                     collector.collect([user])
                 except (ProtectedError, RestrictedError):
                     continue
-                account = getattr(profile, "user_account", None)
-                if account is not None and account.wallets.exists():
-                    continue
-                delete_account(user, automated=True)
+                delete_account(user)
                 removed += 1
                 if removed >= 100:
                     break

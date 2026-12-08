@@ -1,6 +1,5 @@
 import logging
 
-from portfolios.models import Portfolio
 from shared.db import atomic
 from users.models import UserAccount, UserPreferences, UserProfile
 
@@ -16,12 +15,7 @@ def ensure_defaults(user):
         account = UserAccount.objects.create(account_number=f"ACC-{user.id:06d}", user_profile=profile)
         logger.info(f"Created account {account.uuid} for user {user.pk}")
 
-    portfolio = account.portfolios.order_by("created_at", "uuid").first()
-    if portfolio is None:
-        portfolio = Portfolio.objects.create(user_account=account, name="My Portfolio")
-        logger.info(f"Created portfolio {portfolio.uuid} for user {user.pk}")
-
     preferences, _ = UserPreferences.objects.get_or_create(user_profile=profile)
 
-    logger.info(f"Defaults ready for user {user.pk}: Account {account.uuid}, Portfolio {portfolio.uuid}")
-    return profile, account, portfolio, preferences
+    logger.info(f"Defaults ready for user {user.pk}: Account {account.uuid}")
+    return profile, account, preferences

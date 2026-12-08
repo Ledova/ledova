@@ -49,22 +49,19 @@ class DependencyAuditTest(unittest.TestCase):
             },
         }
         pip = {
-            "dependencies": [
-                {
-                    "name": "pytest",
-                    "version": "7.4.4",
-                    "vulns": [{"id": "PYSEC-2026-1845"}],
-                }
-            ],
+            "dependencies": [{"name": "django", "version": "6.1", "vulns": []}],
             "fixes": [],
         }
 
         def npm_validator(report):
             return AUDIT.npm_findings(report, AUDIT.MOBILE_ACCEPTED)
 
-        for report, validator in ((npm, npm_validator), (pip, AUDIT.pip_findings)):
+        for report, validator, status in (
+            (npm, npm_validator, 1),
+            (pip, AUDIT.pip_findings, 0),
+        ):
             with self.subTest(report=report):
-                result = subprocess.CompletedProcess([], 1, json.dumps(report), "")
+                result = subprocess.CompletedProcess([], status, json.dumps(report), "")
                 with patch.object(
                     AUDIT.subprocess, "run", return_value=result
                 ), contextlib.redirect_stdout(io.StringIO()):
@@ -115,12 +112,12 @@ class DependencyAuditTest(unittest.TestCase):
         with self.assertRaises(AUDIT.AuditFailure):
             AUDIT.npm_findings(npm, set())
         for package, identifier in (
-            ("pytest", "PYSEC-2026-new"),
-            ("different-package", "PYSEC-2026-1845"),
+            ("pytest", "PYSEC-2026-1845"),
+            ("different-package", "PYSEC-2026-new"),
         ):
             changed = copy.deepcopy(pip)
             changed["dependencies"][0]["name"] = package
-            changed["dependencies"][0]["vulns"][0]["id"] = identifier
+            changed["dependencies"][0]["vulns"] = [{"id": identifier}]
             with self.subTest(package=package, identifier=identifier):
                 with self.assertRaises(AUDIT.AuditFailure):
                     AUDIT.pip_findings(changed)

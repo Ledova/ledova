@@ -4,14 +4,9 @@ from dataclasses import dataclass
 from django.contrib.auth import get_user_model
 
 from shared.seeds.synthetic.companies import apply_company
-from shared.seeds.synthetic.compliance import apply_alerts
 from shared.seeds.synthetic.context import Seeded
 from shared.seeds.synthetic.identities import EMAIL_DOMAIN
-from shared.seeds.synthetic.people import (
-    apply_notifications,
-    apply_person,
-    create_identity,
-)
+from shared.seeds.synthetic.people import apply_person, create_identity
 from shared.seeds.synthetic.reference import seed_reference
 from shared.seeds.synthetic.staff import adopt_superuser, seed_staff_member
 from shared.seeds.synthetic.story import STAFF, build_plan
@@ -49,7 +44,7 @@ def seed_population(now, investors):
         return Outcome(state)
     plan = build_plan(now, investors)
     seeded = Seeded(plan)
-    seed_reference(plan, seeded)
+    seed_reference(plan)
     adopt_superuser(seeded, min(member.joined_at for member in plan.staff))
     for member in plan.staff:
         if member.key != SEALING_STAFF:
@@ -64,9 +59,6 @@ def seed_population(now, investors):
     for person in plan.everyone():
         if person.role != "company":
             apply_person(person, seeded)
-    for person in plan.everyone():
-        apply_notifications(person, seeded)
-    apply_alerts(plan, seeded)
     seed_staff_member(plan.staff_member(SEALING_STAFF), seeded)
     return Outcome(PRESENT, plan)
 
@@ -76,8 +68,6 @@ def summary(plan):
     statuses = Counter(person.account_status for person in investors if person.signup_completed_at)
     cohorts = Counter(person.cohort for person in investors)
     companies = Counter(company.status for company in plan.companies)
-    everyone = plan.everyone()
-    wallets = [wallet for person in everyone for wallet in person.wallets]
     return {
         "investors": len(investors),
         "pending": statuses["pending"],
@@ -87,9 +77,5 @@ def summary(plan):
         "owners": len(plan.people) - len(investors),
         "companies": dict(companies),
         "staff": len(plan.staff),
-        "wallets": len(wallets),
-        "transactions": sum(len(wallet.transfers) for wallet in wallets),
-        "notifications": sum(len(person.notes) for person in everyone),
-        "alerts": len(plan.alerts),
-        "alert_statuses": dict(Counter(alert.status for alert in plan.alerts)),
+        "devices": sum(len(person.devices) for person in plan.everyone()),
     }

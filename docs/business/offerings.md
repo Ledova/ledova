@@ -120,9 +120,10 @@ were removed on 2 November 2026 ([decision](../decisions.md#verification-limited
 offerings that return need their own way to admit investors. In the last implementation:
 
 - an account first had to be ready to invest: an investing account with an active login, a verified
-  email and [good standing](participants.md#account-standing). The Verification page showed
-  **Account ready** or **Account checks needed** with the reasons, and readiness opened nothing by
-  itself;
+  email and
+  [good standing](https://github.com/Ledova/ledova/blob/b98eb238be2f70e888304dc2f16b533ef9f90912/docs/business/participants.md#account-standing).
+  The Verification page showed **Account ready** or **Account checks needed** with the reasons, and
+  readiness opened nothing by itself;
 - a general decision (accountant's certificate or professional investor) and an associated-person
   decision both opened that company's directory entries, the "primary" purpose of a decision. An
   **associated-person** source (s708(12): proof of the person's role with the named company, such
@@ -197,9 +198,11 @@ the offering's remaining cap and the authorised shares less those issued and sti
 cap is a disclosure limit, and scale-back decides paid quantities. Queued work stays refundable until
 it starts, and refunding it cancels that issue for good. The mint, its finality, the application's
 Allotted status, the wallet holding and the register entry are separate outcomes; the register
-records the Issue once a [wallet link](register.md#linking-wallets-to-members) names the subscriber's
-wallet. Each issue links back to the application that paid for it. Rejecting the proposal neither
-refunds nor rejects the application. A class opened by an import cannot use this path.
+records the Issue once a
+[wallet link](https://github.com/Ledova/ledova/blob/b98eb238be2f70e888304dc2f16b533ef9f90912/docs/business/register.md#linking-wallets-to-members)
+names the subscriber's wallet. Each issue links back to the application that paid for it. Rejecting
+the proposal neither refunds nor rejects the application. A class opened by an import cannot use
+this path.
 
 Approvers and register readers can read proposals without seeing the wider financial records, and
 company administration grants no access to them. Nothing here collects AUD or shows that AUD pricing

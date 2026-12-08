@@ -9,8 +9,6 @@ from rest_framework.exceptions import NotFound, ValidationError
 from companies.models import Company, CompanyCapability, DeletionScope
 from companies.services.company_deletion import (
     NOT_SUPPORTED,
-    chain_free,
-    chain_unreferenced,
     current_appointment,
     discard,
     follow_ups,
@@ -23,24 +21,18 @@ from tokens.exceptions import RegisterChangeConflict
 from tokens.models import ShareRegister, ShareToken
 from tokens.models.choices import ShareTokenType
 from tokens.services.register_authority import register_command
-from tokens.services.share_token_service import reserved_symbol
 
 EDIT_DETAILS_BLOCKED_REASON = "Class details can change only while its opening is empty and no dependent records exist."
-KEPT_ON_CHAIN = "This class has on-chain records, which Ledova keeps, so it can't be deleted here."
 CLASS_RECORDS = (
     "ShareRegister",
     "RegisterEntry",
     "RegisterPosition",
-    "RegisterReconciliation",
-    "RegisterAcknowledgement",
     "RegisterExport",
     "ImportedFormerMember",
     "ClassDetailsRevision",
     "ClassRightsRevision",
     "RegisterImport",
     "RegisterImportDecision",
-    "RegisterOpening",
-    "RegisterOpeningDecision",
     "RegisterCorrection",
     "RegisterCorrectionDecision",
     "RegisterGrant",
@@ -56,19 +48,6 @@ CLASS_RECORDS = (
     "RegisterMemberCessation",
     "RegisterMemberDocument",
 )
-CHAIN_RECORDS = {
-    f"tokens.{name}"
-    for name in (
-        "CapitalIncreaseRequest",
-        "FormerHolder",
-        "RegisterCapitalIncrease",
-        "RegisterDeployment",
-        "RegisterInstruction",
-        "RegisterPauseChange",
-        "ShareIssuance",
-        "ShareIssuanceRequest",
-    )
-}
 
 
 def class_lifecycle_access(token, actor):
@@ -115,7 +94,6 @@ def update_class_details(*, actor, token, expected_updated_at, changes):
         or not symbol.isascii()
         or not symbol.isalpha()
         or not 1 <= len(symbol) <= 5
-        or reserved_symbol(symbol)
         or token_type not in ShareTokenType.values
     ):
         raise ValidationError("Supply a valid class name, code and type.")
@@ -162,15 +140,13 @@ def share_class_rows(token, alias=None):
                     detached[row["uuid"]].add(related.field.column)
                 continue
             if target not in allowed or related.many_to_many:
-                raise ValidationError(KEPT_ON_CHAIN if target._meta.label in CHAIN_RECORDS else NOT_SUPPORTED)
+                raise ValidationError(NOT_SUPPORTED)
             key = target._meta.pk.attname
             known = {row[key] for row in rows.get(target, [])}
             new = [row for row in found if row[key] not in known]
             if new:
                 rows.setdefault(target, []).extend(new)
                 queue.append((target, [row[key] for row in new]))
-    chain_free(rows[ShareToken], None, KEPT_ON_CHAIN, alias)
-    chain_unreferenced(rows, KEPT_ON_CHAIN, alias)
     awards = [str(row["uuid"]) for row in rows.get(apps.get_model("tokens", "RegisterAward"), [])]
     rows = follow_ups(
         rows,

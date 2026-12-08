@@ -13,19 +13,14 @@ CLIENT_OPERATIONS_REPORT ?= /tmp/ledova-client-operations.json
 .PHONY: help install install-backend init-local check-local-env build generate-tokens check check-comments check-layers \
 	check-logging check-connection-binding check-error-bodies check-schema-responses check-test-shadowing check-docs check-dead-code check-api-types check-self-imports check-frontend-imports check-mobile-test-awaits test-gates audit audit-node audit-backend test preflight backend-test ci-checks \
 	dev-up dev-down dev-logs dev-seed dev-clean docker-prune contracts-deploy-local \
-	contracts-deploy-testnet chain-test smoke lint check-type-check \
+	contracts-deploy-testnet smoke lint check-type-check \
 	install-schema-environment generate-api-schema check-api-schema update-api-schema update-api-types check-client-operations
 
-# CHAIN_TEST_PORT is the single knob for the local chain: it moves the Hardhat node, the backend's
-# BLOCKCHAIN_RPC_URL and, through LOCALHOST_RPC_URL, the `localhost` network in contracts/hardhat.config.ts
-# that `deploy:local:core` connects to. Two worktrees can therefore run `make chain-test` at once on
-# different ports. The default stays 8545, which is what a bare `npx hardhat node` uses; the local
-# stack's chain (`make dev-up`) publishes 8545 too, so pick another port while the stack is up.
+# CHAIN_TEST_PORT moves, through LOCALHOST_RPC_URL, the `localhost` network in contracts/hardhat.config.ts
+# that `deploy:local:core` connects to. The default is 8545, which a bare `npx hardhat node` and the
+# local stack's chain (`make dev-up`) both use.
 CHAIN_TEST_PORT ?= 8545
 CHAIN_TEST_RPC_URL ?= http://127.0.0.1:$(CHAIN_TEST_PORT)
-CHAIN_TEST_LOG_FILE ?= $(CURDIR)/.hardhat-node.log
-# Hardhat account #0: a public development key that only ever holds local test ether.
-CHAIN_TEST_OPERATOR_KEY ?= 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
 
 # `make smoke` installs the Chromium that Playwright drives. On a developer machine the system
 # libraries are already there; a bare CI image is not, so CI passes PLAYWRIGHT_BROWSER_DEPS=--with-deps
@@ -74,7 +69,6 @@ help:
 	@echo "  make docker-prune             Remove dangling images, unused unnamed volumes and build cache machine-wide (asks first)"
 	@echo "  make contracts-deploy-local   Deploy example contracts to a local Hardhat node"
 	@echo "  make contracts-deploy-testnet Deploy contracts to configured testnet only"
-	@echo "  make chain-test               Run one manual register smoke on an owned local Hardhat node"
 
 install:
 	$(NPM) ci
@@ -245,27 +239,5 @@ contracts-deploy-local:
 
 contracts-deploy-testnet:
 	$(NPM) --prefix contracts run deploy:testnet
-
-chain-test:
-	@set -e; \
-	$(PYTHON) scripts/check-port-free.py $(CHAIN_TEST_PORT); \
-	$(NPM) --prefix contracts run compile; \
-	( cd contracts && exec node_modules/.bin/hardhat node --port $(CHAIN_TEST_PORT) ) > "$(CHAIN_TEST_LOG_FILE)" 2>&1 & \
-	node_pid=$$!; \
-	trap 'kill $$node_pid 2>/dev/null || true; wait $$node_pid 2>/dev/null || true' EXIT; \
-	ready=0; \
-	for attempt in $$(seq 1 60); do \
-		curl -sf -X POST -H 'content-type: application/json' \
-			--data '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}' $(CHAIN_TEST_RPC_URL) > /dev/null \
-			&& { ready=1; break; }; \
-		sleep 1; \
-	done; \
-	if [ "$$ready" != 1 ]; then \
-		echo "Hardhat node did not answer on $(CHAIN_TEST_RPC_URL) within 60s; see $(CHAIN_TEST_LOG_FILE)" >&2; exit 1; \
-	fi; \
-	cd backend && \
-	CHAIN_TEST_RPC_URL=$(CHAIN_TEST_RPC_URL) BLOCKCHAIN_RPC_URL=$(CHAIN_TEST_RPC_URL) \
-	BLOCKCHAIN_OPERATOR_KEY=$(CHAIN_TEST_OPERATOR_KEY) POSTGRES_DB=chain_smoke SECRET_KEY=chain-test STORAGE_BACKEND=local \
-	$(PYTHON) manage.py test tokens.tests.chain_smoke.ManualChainSmokeTest --settings=ledova_backend.settings.test --noinput
 
 .DEFAULT_GOAL := help

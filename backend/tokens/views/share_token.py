@@ -15,13 +15,11 @@ from rest_framework.response import Response
 
 from shared.views import AuthenticatedGenericViewSet, stream_stored_file
 from tokens.filters import ShareTokenFilter
-from tokens.models import ShareIssuance, ShareToken
+from tokens.models import ShareToken
 from tokens.serializers import (
     FormerMemberSerializer,
-    ShareIssuanceListSerializer,
     ShareRegisterEntrySerializer,
     ShareRegisterHolderSerializer,
-    ShareRegisterWaitingEffectSerializer,
     ShareTokenCreateSerializer,
     ShareTokenDetailSerializer,
     ShareTokenListSerializer,
@@ -51,7 +49,6 @@ from tokens.serializers.register_inspection_copy import (
     RegisterInspectionPreviewSerializer,
     RegisterInspectionRequestSerializer,
 )
-from tokens.serializers.register_opening import RegisterOpeningHoldersSerializer
 from tokens.serializers.register_transfer import RegisterMembersSerializer
 from tokens.serializers.share_token import (
     ShareTokenEditSerializer,
@@ -67,15 +64,9 @@ from tokens.services.class_rights import (
     class_rights_read,
     record_class_rights,
 )
-from tokens.services.former_holders import fold_is_stale, former_members_of
 from tokens.services.output_history import inspection_copy_history
 from tokens.services.ownership import class_ownership_holders, company_ownership
-from tokens.services.register import (
-    api_holders,
-    stored_entries,
-    stored_register,
-    stored_waiting_list,
-)
+from tokens.services.register import api_holders, stored_entries, stored_register
 from tokens.services.register_certificates import (
     prepare_company_certificate,
     preview_company_certificate,
@@ -88,7 +79,6 @@ from tokens.services.register_inspection_copies import (
     prepare_company_inspection_copy,
     preview_company_inspection_copy,
 )
-from tokens.services.register_openings import opening_holders
 from tokens.services.register_transfers import register_members
 
 
@@ -98,7 +88,7 @@ class ShareTokenViewSet(
     lookup_field = "uuid"
     filterset_class = ShareTokenFilter
     ordering = ["-created_at"]
-    ordering_fields = ["created_at", "name", "symbol", "status", "token_type"]
+    ordering_fields = ["created_at", "name", "symbol", "token_type"]
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     scoped_model = ShareToken
@@ -109,7 +99,6 @@ class ShareTokenViewSet(
             "retrieve",
             "partial_update",
             "destroy",
-            "issuances",
             "holders",
             "register",
             "register_entries",
@@ -117,8 +106,6 @@ class ShareTokenViewSet(
             "register_inspection_copy",
             "register_inspection_copies",
             "register_certificate",
-            "register_opening_holders",
-            "register_waiting",
             "register_members",
             "class_rights",
             "class_rights_file",
@@ -135,16 +122,12 @@ class ShareTokenViewSet(
         "belong to the issuer's investors rather than to the issuer, so no policy admits them to the "
         "principal reading it. Without the operator connection the register does not fail - it prints "
         "'unidentified' and blank addresses, which is a legally wrong document produced confidently. "
-        "The list of effects waiting to be entered classifies completions as recording does, and the "
-        "classification refuses any other connection. "
         "The reader stays IsAuthenticated: an issuer is entitled to this and is not an administrator. "
         "Register entries name each changed member as the register does, from the same identity sources. "
         "Deleting a register entry requires current personal company administration or prepare authority under "
         "the locked company and class, and runs through its receipt-bound delete command. "
-        "Register reads (the class list, holders, entries and waiting effects) also admit a current "
+        "Register reads (the class list, holders and entries) also admit a current "
         "company appointment holding administration or a register capability, alongside the owner. "
-        "The opening holders read reads the chain for a class whose register is not opened, so it admits only a "
-        "current appointment holding administration or prepare, and names linked members from the same sources. "
         "Inspection copies and unsigned certificates separately require a current personal register appointment "
         "inside the locked company operation; ownership and platform staff permission grant no output authority. "
         "The list of earlier inspection copies requires the same appointment and shows only copies recorded as "
@@ -160,7 +143,6 @@ class ShareTokenViewSet(
             "register",
             "holders",
             "register_entries",
-            "register_waiting",
             "register_members",
             "register_inspection_copy",
             "register_inspection_copies",
@@ -184,7 +166,7 @@ class ShareTokenViewSet(
         return ShareTokenDetailSerializer
 
     def narrow(self, queryset):
-        if self.action in {"register_opening_holders", "partial_update", "destroy", "register_entry_delete"}:
+        if self.action in {"partial_update", "destroy", "register_entry_delete"}:
             queryset = queryset.register_preparable_by(self.request.user)
         elif self.action in self.register_reads or self.action == "retrieve":
             queryset = queryset.register_readable_by(self.request.user)
@@ -236,25 +218,6 @@ class ShareTokenViewSet(
         serializer.is_valid(raise_exception=True)
         delete_share_class(actor=request.user, token=token, **serializer.validated_data)
         return Response(status=status.HTTP_204_NO_CONTENT)
-
-    @extend_schema(
-        responses=ShareIssuanceListSerializer(many=True),
-        filters=False,
-        parameters=[OpenApiParameter("status", OpenApiTypes.STR, OpenApiParameter.QUERY)],
-    )
-    @action(detail=True, methods=["get"])
-    def issuances(self, request, uuid=None):
-        token = self.get_object()
-        issuances = (
-            ShareIssuance.objects.filter(token__in=ShareToken.objects.issued_by(request.user))
-            .with_token()
-            .with_initiated_by()
-            .filter_by_token(token)
-        )
-        if request.query_params.get("status"):
-            issuances = issuances.filter(status=request.query_params["status"])
-        page = self.paginate_queryset(issuances.order_by("-completed_at", "-uuid"))
-        return self.get_paginated_response(ShareIssuanceListSerializer(page, many=True).data)
 
     @extend_schema(responses=ShareTokenListSerializer(many=True))
     @action(detail=False, methods=["get"])
@@ -367,7 +330,6 @@ class ShareTokenViewSet(
                         "uuid": serializers.UUIDField(),
                         "name": serializers.CharField(),
                         "symbol": serializers.CharField(),
-                        "status": serializers.CharField(),
                         "total_supply": serializers.CharField(),
                     },
                 ),
@@ -375,11 +337,8 @@ class ShareTokenViewSet(
                 "holders": ShareRegisterHolderSerializer(many=True),
                 "total_holders": serializers.IntegerField(),
                 "issued_supply": serializers.CharField(allow_null=True),
-                "waiting_effects": serializers.IntegerField(allow_null=True),
                 "former_members": FormerMemberSerializer(many=True),
                 "former_members_as_at": serializers.DateTimeField(allow_null=True),
-                "former_members_block": serializers.IntegerField(allow_null=True),
-                "former_members_stale": serializers.BooleanField(),
             },
         )
     )
@@ -394,34 +353,18 @@ class ShareTokenViewSet(
                     "uuid": str(token.uuid),
                     "name": token.name,
                     "symbol": token.symbol,
-                    "status": token.status,
                     "total_supply": token.total_supply,
                 },
                 "initialized": register is not None,
                 "holders": api_holders(rows),
                 "total_holders": len(rows),
                 "issued_supply": None if register is None else str(register["issued_supply"]),
-                "waiting_effects": None if register is None else register["waiting_effects"],
                 "former_members": FormerMemberSerializer(
-                    register["former_members"] if register else former_members_of(token), many=True
+                    register["former_members"] if register else [], many=True
                 ).data,
-                "former_members_as_at": (
-                    register["recorded_at"] if register and not register["on_chain"] else token.former_holders_folded_at
-                ),
-                "former_members_block": None if register and not register["on_chain"] else token.former_holders_block,
-                "former_members_stale": False if register and not register["on_chain"] else fold_is_stale(token),
+                "former_members_as_at": register["recorded_at"] if register else None,
             }
         )
-
-    @extend_schema(
-        responses=inline_serializer(
-            name="ShareRegisterWaiting",
-            fields={"effects": ShareRegisterWaitingEffectSerializer(many=True, allow_null=True)},
-        )
-    )
-    @action(detail=True, methods=["get"], url_path="register/waiting")
-    def register_waiting(self, request, uuid=None):
-        return Response({"effects": stored_waiting_list(self.get_object())})
 
     @extend_schema(responses=RegisterMembersSerializer)
     @action(detail=True, methods=["get"], url_path="register/members")
@@ -466,11 +409,6 @@ class ShareTokenViewSet(
         identifier = serializers.UUIDField().run_validation(entry)
         delete_register_entry(actor=request.user, token=self.get_object(), entry_id=identifier)
         return Response(status=status.HTTP_204_NO_CONTENT)
-
-    @extend_schema(responses=RegisterOpeningHoldersSerializer)
-    @action(detail=True, methods=["get"], url_path="register/opening-holders")
-    def register_opening_holders(self, request, uuid=None):
-        return Response(RegisterOpeningHoldersSerializer(opening_holders(self.get_object())).data)
 
     @extend_schema(methods=["GET"], responses=RegisterInspectionPreviewSerializer)
     @extend_schema(

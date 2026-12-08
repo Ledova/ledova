@@ -298,7 +298,6 @@ export function CompanyMemberAccess({
                       member: candidate.uuid,
                       name: candidate.name,
                       residentialAddress: '',
-                      walletless: true,
                       particularsRetained: true,
                       currentShares: '0',
                       lastCeasedOn: null,

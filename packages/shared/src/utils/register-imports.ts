@@ -9,7 +9,6 @@ import type {
   RegisterTransferMember,
   RegisterTransferMembers,
   RegisterAwardRecipient,
-  TokenHoldersResponse,
 } from '../types';
 import { REGISTER_IMPORT_COPY, REGISTER_IMPORT_SOURCE } from '../constants/business/register-imports';
 import { formatShareCount, sharePercentage } from './formatting';
@@ -38,7 +37,6 @@ export function isRegisterImportMembers(value: unknown): value is RegisterTransf
         !!member.member.trim() &&
         /^\d+$/.test(member.currentShares) &&
         typeof member.particularsRetained === 'boolean' &&
-        typeof member.walletless === 'boolean' &&
         (member.onRegister === undefined || typeof member.onRegister === 'boolean') &&
         (member.hasAwards === undefined || typeof member.hasAwards === 'boolean') &&
         (member.followsProfile === undefined || typeof member.followsProfile === 'boolean') &&
@@ -219,8 +217,7 @@ export function importFigures(total: string | null, count: number | null) {
     : REGISTER_IMPORT_COPY.STATED_FIGURES(formatShareCount(total), count);
 }
 
-export function openingRecordsLink(register: TokenHoldersResponse, imports: RegisterImport[]) {
-  if (!register.initialized && register.token.status !== 'draft') return null;
+export function openingRecordsLink(imports: RegisterImport[]) {
   if (imports.some((proposal) => proposal.correctionAllowed)) return 'Correct copied opening';
   return imports.some((proposal) => proposal.status === 'applied') ? null : REGISTER_IMPORT_COPY.PREPARE;
 }

@@ -67,7 +67,7 @@ register ([decision](../decisions.md#the-stored-register)).
 ## Member access
 
 Member access links one signed-in account to one member of one company's register, so the person can
-read their own records without a wallet. It gives no company appointment, holding or wallet link
+read their own records. It gives no company appointment or holding
 ([decision](../decisions.md#member-invitations-and-account-association)).
 
 ### Inviting a member
@@ -107,12 +107,12 @@ and residential address replace the recorded ones, dated today, unless they matc
 
 ### What a member can read
 
-An accepted member reads their own share-class balances, the entries
-that changed their holding, and their employee-award terms, original vesting, endings and referenced reversals with net vested,
-issued, ended and remaining quantities; no wallet or company approval is needed. Other members' identities,
-private company decisions, financial documents and other members' parts of an entry are never shown. An
-award is an entitlement, not a holding. Their recorded name and residential address come from their
-own Profile while the link is current ([particulars from Profile](#particulars-from-profile)).
+An accepted member reads their own share-class balances, the entries that changed their holding, and
+their employee-award terms, original vesting, endings and referenced reversals with net vested,
+issued, ended and remaining quantities. Other members' identities, private company decisions,
+financial documents and other members' parts of an entry are never shown. An award is an
+entitlement, not a holding. Their recorded name and residential address come from their own Profile
+while the link is current ([particulars from Profile](#particulars-from-profile)).
 
 The web **Dashboard** is one Ownership browser for all of the person's company relationships.
 [Choose the company on Dashboard](README.md#the-app-at-a-glance); Documents and Profile use that
@@ -179,7 +179,7 @@ because notifications can show on a locked screen; on mobile it opens the matchi
 **Certificate ready** notice sent before certificate requests were removed stays in the inbox and
 opens nothing, and so does a notification of a company notice sent before Notices were removed.
 Nothing is sent for a revoked association, for changes recorded before the member accepted an
-invitation, for transfers, for a change to their particulars, or for shares recorded from the chain.
+invitation, for transfers or for a change to their particulars.
 
 ### Revoking member access
 
@@ -246,23 +246,23 @@ date and fingerprint, then an unsigned execution block. The company event date i
 where recorded; a retained unknown date stays not recorded.
 
 A page states an amount only where the register records it for exactly the shares the page
-certifies, and otherwise reads Not recorded. An [external
-allotment](issuing-shares.md#external-investor-allotments)'s page gives its consideration as the
-amount paid and 0.00 unpaid, because only fully paid allotments, with the company's recorded receipt
-of the consideration, are supported. Any other issue, such as a non-paid grant, an award's grant or
-a chain grant, records no amount paid. The register keeps amounts for holdings and for copied
-allotment history, not for each share, and does not track which shares a transfer moves, so a
-transfer's page and the transferor's balance certificate read Not recorded. Where a page reads Not
-recorded, the company completes the amounts before executing the certificate. Amounts are printed as
-the register's are, without a currency ([amount paid](register.md#amount-paid-and-date-entered)).
+certifies, and otherwise reads Not recorded. An
+[external allotment](issuing-shares.md#external-investor-allotments)'s page gives its consideration
+as the amount paid and 0.00 unpaid, because only fully paid allotments, with the company's recorded
+receipt of the consideration, are supported. Any other issue, such as a non-paid grant or an award's
+grant, records no amount paid. The register keeps amounts for holdings and for copied allotment
+history, not for each share, and does not track which shares a transfer moves, so a transfer's page
+and the transferor's balance certificate read Not recorded. Where a page reads Not recorded, the
+company completes the amounts before executing the certificate. Amounts are printed as the
+register's are, without a currency ([amount paid](register.md#amount-paid-and-date-entered)).
 
 Holdings are those immediately after the certified entry, so later entries do not change them;
 names and addresses are those the register gives when the certificate is prepared. Preparing the
 same entry again gives the same file while the register and particulars are unchanged.
 
-The whole certificate is refused when a member's wallets resolve to different people, a member has
-no name or residential address on record, the entry is not an issue or transfer in the class's
-register, or a correction has since reversed the entry (the refusal names the correction).
+The whole certificate is refused when a member has no name or residential address on record, the
+entry is not an issue or transfer in the class's register, or a correction has since reversed the
+entry (the refusal names the correction).
 
 ### Preparing a certificate
 
@@ -304,8 +304,8 @@ any other issue row reads `not recorded`. Amount paid reads `not recorded` where
 establish it exactly, as for shares received by transfer, and never reads zero for an unknown
 amount; the class total reads `not recorded` unless every current member's amount is established. A
 transfer or correction carries no amount paid. Names and addresses are those the register gives when
-the figures are prepared, and an unidentified or ambiguous member is printed as the register prints
-them, not refused. A period with no entries lists none.
+the figures are prepared, and an unidentified member is printed as the register prints them, not
+refused. A period with no entries lists none.
 
 ### Preparing notice figures
 
@@ -334,18 +334,17 @@ figures still due across all companies and classes, earliest known due date firs
 class and entry number. Rows with unknown deadlines follow the dated rows.
 
 - **Certificates.** Each uncorrected issue or transfer entry is listed until a certificate is
-  recorded for its number. A non-tokenised issue's is due two calendar months after its recorded
-  company issue date. Existing chain-issue clocks remain unchanged. A
-  transfer's is due one calendar month after its lodgement date when the company recorded it, or
-  otherwise after its register date.
+  recorded for its number. An issue's is due two calendar months after its recorded company issue
+  date. A transfer's is due one calendar month after its lodgement date when the company recorded
+  it, or otherwise after its register date.
 - **Notice figures.** Each uncorrected issue entry, and each uncorrected transfer entry of a
   proprietary company, is listed until figures cover it: figures whose period starts on or before
   its ledger date and that run to its number or later. For a company-dated issue or direct transfer,
-  they are due 28 days after the company event date; existing chain clocks remain unchanged.
+  they are due 28 days after the company event date.
 
-An older non-tokenised issue or direct transfer with no retained company event date stays listed
-with an unknown event-based deadline and overdue status. Its ledger date is not treated as the
-company's legal event date. A direct-transfer certificate still uses its retained lodgement date.
+An older issue or direct transfer with no retained company event date stays listed with an unknown
+event-based deadline and overdue status. Its ledger date is not treated as the company's legal event
+date. A direct-transfer certificate still uses its retained lodgement date.
 
 A calendar month ends on the same day number, or the month's last day when shorter, so 31 January
 plus one month is 28 or 29 February. An item is overdue once its due date is before today in
@@ -372,47 +371,42 @@ You need **Can change register outputs**.
 The company pack is the one archive in which a company's records leave Ledova: for the company's own
 administration, for a provider that takes over its register, or in answer to a lawful information
 request ([product §6](../product.md#6-privacy-and-portability);
-[decision](../decisions.md#the-company-pack)). Its figures and chain evidence are records with
-stated limits, not proof of a bank payment, current contract ownership or a lodged ASIC filing.
+[decision](../decisions.md#the-company-pack)). Its figures are records with stated limits, not proof
+of a bank payment or a lodged ASIC filing.
 
 ### What the pack carries
 
 - The company and the evidence copy each register change relied on.
 - Every share class with its register: the register CSV, every entry with the fingerprints that
-  chain it, former members with the date s169(7) keeps each until, reconciliations with the chain
-  and their acknowledgements, completed effects still waiting to be recorded, and the certificates
-  and notice figures still due.
-- The company's decision records: appointments, openings, imports, corrections, wallet links,
-  particulars changes, grants, transfers, employee awards, vesting, entitlement endings and vesting reversals, external agreements,
-  contributions and allotments, register instructions, deployments, capital increases, pause
-  changes, and wallet nominations and instructions, each with who prepared and decided it, under
-  which appointment, and any supporting file Ledova retained
-  ([which records carry files](../engineering/records.md#company-decision-records)); deployments
-  and wallet nominations and instructions have none.
-- Issues.
+  chain it, former members with the date s169(7) keeps each until, and the certificates and notice
+  figures still due.
+- The company's decision records: imports, corrections, particulars changes, grants, transfers,
+  employee awards, vesting, entitlement endings and vesting reversals, external agreements,
+  contributions and allotments, each with who prepared and decided it, under which appointment,
+  and any supporting file Ledova retained, with the appointments they relied on
+  ([which records carry files](../engineering/records.md#company-decision-records)).
 - Each class's company-supplied rights descriptions and linked evidence, with every revision,
   actor, appointment and recording time. Earlier plain-text document references are retained as
   text, separate from the supporting files.
-- Wallet approvals, the transactions Ledova sent for the company and the settlements it executed.
-- The contract information a successor needs, and a README that explains the files, how to check
-  them and how control of the contracts would be handed over. The handover itself is not built.
+- A README that explains the files and how to check them.
 
 The README ends with the owner's statement of what the pack grants
 ([decision](../decisions.md#the-company-pack)). The file layout is in
-[company pack format](../engineering/records.md#archive-and-manifest).
+[company pack format](../engineering/records.md#archive-and-manifest). The pack is format version 2;
+earlier packs also carried each class's chain evidence and contract information
+([planned](wallets-and-chain.md#the-register-and-the-chain)).
 
 ### What never leaves, and why
 
-Of a member, only what the register holds leaves: name, residential address, holding, linked wallets
-and identity source.
+Of a member, only what the register holds leaves: name, residential address, holding and identity
+source.
 
-| Excluded                                                                | Why                                                                                                                                                                                                                |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Members' account email and retained financial profile | Separate account data, not the register's particulars ([position 10](../legal/positions.md#10-privacy))                                                                                                         |
-| Records of who took register outputs                                    | Ledova's audit; the company sees records of its own inspection copies and packs only, never of an output produced in admin ([position 2](../legal/positions.md#2-section-168-who-is-obliged-to-keep-the-register)) |
-| Signed transaction bytes                                                | They could still be broadcast                                                                                                                                                                                      |
-| The company owner's email                                               | Contact details of a platform account, not company records                                                                                                                                                         |
-| Ledova's source code                                                    | The software licence is noncommercial; the pack carries the contract interface files and the owner's statement ([position 5](../legal/positions.md#5-software-licensing-and-commercial-permission))                |
+| Excluded                                              | Why                                                                                                                                                                                                                |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Members' account email and retained financial profile | Separate account data, not the register's particulars ([position 10](../legal/positions.md#10-privacy))                                                                                                            |
+| Records of who took register outputs                  | Ledova's audit; the company sees records of its own inspection copies and packs only, never of an output produced in admin ([position 2](../legal/positions.md#2-section-168-who-is-obliged-to-keep-the-register)) |
+| The company owner's email                             | Contact details of a platform account, not company records                                                                                                                                                         |
+| Ledova's source code                                  | The software licence is noncommercial; the pack carries the owner's statement ([position 5](../legal/positions.md#5-software-licensing-and-commercial-permission))                                                 |
 
 No file is built from these areas except the register's own particulars, and the only stored files
 the pack opens are evidence copies. Platform account numbers leave in
@@ -429,12 +423,11 @@ to open the form, enter the company's written instruction and the recipient, the
 **Download**; the app hands the ZIP to the phone's share sheet. The appointment is
 checked again before the pack is recorded.
 
-This route produces only a complete core pack: every share class is an opened imported register
-never put on chain, and the company has no chain issues, settlements, deployments, capital increases, pause changes, wallet approvals, nominations,
-instructions or links, or retained register instructions. Such a pack carries its
-decisions, awards and their vesting, endings and reversals, external agreements, contributions and allotments with their
-original supporting files. Anything else refuses the whole download rather than silently leaving
-records out, and the company asks platform staff for the broader pack.
+This route produces only a complete core pack: every share class has an opened register. Such a
+pack carries its decisions, awards and their vesting, endings and reversals, external agreements,
+contributions and allotments with their original supporting files. Anything else refuses the whole
+download rather than silently leaving records out, and the company asks platform staff for the
+broader pack.
 
 ### Producing the broader pack in admin
 
@@ -481,11 +474,6 @@ What a recipient should know (the builder's own limits are in
 
 - The README's recipe checks the current members against the entries, not the supply summary or
   the former members, which come from records the entries do not carry.
-- The pack reads no chain. Contract and registry owners and what the README lists as unresolved
-  are what Ledova's records said when the pack was read; ownership moved outside Ledova would not
-  show.
-- An approval change still executing is carried with its status but not its transaction attempts;
-  the README counts it as unresolved.
 
 Next: [the register of members](register.md),
 [legal positions](../legal/positions.md) and

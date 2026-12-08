@@ -7,15 +7,14 @@ code was removed on 8 December 2026, the first step in removing all blockchain c
 [#1792](https://github.com/Ledova/ledova/issues/1792);
 [decision](../decisions.md#all-blockchain-code-removed)). The web Market page had already gone on
 29 October 2026 ([#1416](https://github.com/Ledova/ledova/issues/1416)), and the
-[registry-only boundary](../engineering/chain.md#registry-only-execution-boundary) refused the trading
-API. This page
-keeps how trading and payments worked and the decisions behind them. The last complete
-implementation is at
+[registry-only boundary](https://github.com/Ledova/ledova/blob/b98eb238be2f70e888304dc2f16b533ef9f90912/docs/engineering/chain.md#registry-only-execution-boundary)
+refused the trading API. This page keeps how trading and payments worked and the decisions behind
+them. The last complete implementation is at
 [`dabe9276`](https://github.com/Ledova/ledova/tree/dabe9276577a2459f7f183100778e38666ffe555), with
 its locks, identities and recovery contracts in
 [trading protocols](https://github.com/Ledova/ledova/blob/dabe9276577a2459f7f183100778e38666ffe555/docs/engineering/trading-protocols.md);
 recover from Git history rather than starting again. Wallets and wallet sends are
-[described with participants](participants.md#wallets-and-wallet-sends) while they remain.
+[planned separately](wallets-and-chain.md#wallets-and-wallet-sends).
 
 Contents:
 
@@ -71,8 +70,9 @@ such an instruction can only reject it now ([implementation notes](#implementati
 ## Who may trade and who sees orders
 
 Creating or changing an order and signing a settlement required the acting person to be a
-[current participant](participants.md#account-standing), with a wallet the share class's company had
-approved and the balance to cover the order. No eligibility decision was involved
+[current participant](https://github.com/Ledova/ledova/blob/b98eb238be2f70e888304dc2f16b533ef9f90912/docs/business/participants.md#account-standing),
+with a wallet the share class's company had approved and the balance to cover the order. No
+eligibility decision was involved
 ([decision](../decisions.md#verification-limited-to-id-checks)). Either party could pass on the
 other's signature, so the check followed the signature: the account that signed had to be current.
 A buyer had to hold the settlement stablecoin when the buy order was created, so Ledova never

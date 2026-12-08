@@ -11,22 +11,17 @@ Contents:
 
 - [Share classes](#share-classes)
 - [Ways to issue shares](#ways-to-issue-shares)
-- [Grants to walletless members](#grants-to-walletless-members)
+- [Non-paid grants](#non-paid-grants)
 - [Employee awards and vesting](#employee-awards-and-vesting)
 - [External investor allotments](#external-investor-allotments)
-- [Non-paid chain grants](#non-paid-chain-grants)
-- [Retained issue instructions](#retained-issue-instructions)
 - [What these flows do not cover](#what-these-flows-do-not-cover)
 - [Splits and consolidations](#splits-and-consolidations)
-- [Planned: tokenising an imported register](#planned-tokenising-an-imported-register)
 
 ## Share classes
 
 In Ledova, a share class has a company-supplied name, a class code, a broad type (Ordinary,
-Preference or Redeemable) and a configured share limit; shares are whole units in the register and on
-chain. A class starts as a draft with no contract; once deployed it has one and can be paused. A
-class opened by an import can be deployed only while empty and never takes a chain opening or chain
-issue ([the register](register.md#the-register-and-the-companys-records)).
+Preference or Redeemable) and a configured share limit; shares are whole units. Share classes on a
+chain left the code on 8 December 2026 ([planned](wallets-and-chain.md#share-classes-on-chain)).
 
 The class-creation API requires a current personal company administrator or preparer appointment,
 rechecked under the company lock. Ownership or platform staff status alone supplies no authority.
@@ -36,8 +31,8 @@ setup: **Ledger**, **Add**, on the web or in the app.
 Every class created there carries the internal quantity guard as its technical share limit, with
 no custom limit. Creation records no shares and no legal registration. The technical
 limit is not statutory authorised capital; the class code and type do not define its economic rights.
-Class codes are one to five ASCII letters, saved in uppercase, unique among the company's classes, and may
-not reuse a reserved asset symbol. On the web, the same administrator or preparer can edit a
+Class codes are one to five ASCII letters, saved in uppercase and unique among the company's
+classes. On the web, the same administrator or preparer can edit a
 class's name, code and type while it has no ownership activity or operational dependencies, including
 after a confirmed empty opening. Saved Class rights and their governing documents do not prevent
 these edits and remain unchanged. **Edit** stays
@@ -52,8 +47,7 @@ setup reviews and their decisions, issues, transfers, awards and vesting, correc
 the class's shareholder-document links and its outputs
 ([decision](../decisions.md#companies-may-delete-what-they-record)). One confirmation names the class
 and says this can't be undone. People stay, keeping the name and address the class recorded for them,
-and uploaded documents stay. The class code can then be reused. A class with on-chain records can't be
-deleted here; the web and app show that reason beside a disabled **Delete**. On a completed class
+and uploaded documents stay. The class code can then be reused. On a completed class
 page, this action sits below the ownership, rights and document cards, while Edit stays with Class
 details. If any part of a delete fails, nothing is deleted. These controls are also available in the
 native app. On the web, Share classes supports selecting classes individually or every visible class
@@ -61,21 +55,11 @@ with **Select all**. **Delete** is available when at least one selected class ca
 confirmation names those classes and shows which will be kept and why. Each class is deleted
 separately, so a refusal or uncertain result stops the sequence and leaves unsent classes untouched;
 classes already deleted stay deleted. Deleting the whole company is separate
-([deleting a company](companies.md#deleting-a-company)). Deployment, capital increases and
-pausing are company decisions; earlier direct actions by the owner or platform staff are retired,
-and their records stay readable. The register API can confirm a zero-issued opening for a genuinely
-unopened draft class without a contract or former members. It creates no shareholder, holding or
+([deleting a company](companies.md#deleting-a-company)). The register API can confirm a zero-issued
+opening for a genuinely unopened class without former members. It creates no shareholder, holding or
 ISSUE; a subsequent approved grant or investor allotment records the first shares. Setup, on the web
 and in the app, offers this empty-opening choice through the same draft, review and confirmation as copied holdings
 ([register setup](register.md#bringing-in-existing-records)).
-
-The web app no longer offers the chain actions described below: the owner removed a class's
-**Chain actions** page, its **On chain** card and **Put this class on chain** on 31 October 2026
-([decision](../decisions.md#wallets-removed-from-the-web-app),
-[#1452](https://github.com/Ledova/ledova/issues/1452)). New chain proposals and decisions are also unavailable through the API under
-[#1587](https://github.com/Ledova/ledova/issues/1587). The sections below describe retained
-records and their original safeguards; [receipt reconciliation](../engineering/chain.md#registry-only-execution-boundary)
-never starts or broadcasts a new transaction.
 
 ### Class rights
 
@@ -132,65 +116,17 @@ conditions stay with their own records. Current rights display and exports are d
 calculation or execution workflow needs its own reviewed rules. Member disclosure remains outside
 this increment.
 
-### Deploying an empty class
-
-A company appointee can have Ledova's technical signer create the class's contract. Deployment
-issues no shares, takes no payment and changes no holding. The company prepares the deployment
-through the API, then approves and applies it; the proposal captures the class, its whole-share cap
-and identifier, the selected issuer address, the exact transaction and the register's state.
-
-Applying means admitted, not deployed: the API reports admission, holds, a signed transaction
-awaiting confirmation and the outcome separately, and a contract address alone does not show
-completion. The issuer address is contract information, separate from the technical sender and any
-future recipient.
-
-Only a draft class of an active company can be deployed, once. A class with no register, or with an
-opened register holding no shares, can be deployed; an unopened or unreadable register, or issued
-shares, refuse it,
-because deployment cannot mirror populated holdings. Deployment never resets an empty register or
-creates a second opening, and while it is admitted the register cannot change, including imports. Company share operations grant no crypto on-ramp purchase permission. How the signer
-executes it is in [engineering](../engineering/chain.md#share-class-deployment).
-
-### Raising the authorised shares
-
-A company appointee can raise the authorised shares of a deployed class, including a paused one,
-through the API. The preparation gives the additional whole shares and the new total, which must
-equal the current cap plus the addition (each from 1 to 2,147,483,647), with the purpose, the board
-resolution reference, any shareholder approval reference and the authority document. It is then
-approved and applied.
-
-Raising the cap mints no shares, changes no holding and approves no grant, allotment or payment; the
-optional shareholder reference sets no approval threshold, and Ledova does not verify the
-resolution. Applying admits the original change, complete only when that transaction succeeds on
-chain with its cap-change event; a matching cap alone does not show that. Rejection also rejects the
-original request. One increase at a time can be in progress, and the cap never goes below the shares
-issued.
-
-### Pausing and unpausing a class
-
-A company appointee can pause a deployed class, which stops every movement of its shares on chain,
-or unpause it, through the API: the preparation gives the requested state with a reason, an
-authority reference and the authority document, and is then approved and applied. Pausing needs no
-nomination, payment or issue, and changes neither the cap nor the issued shares.
-
-Approval or admitted work does not mean transfers have stopped or resumed: the API reports the
-requested state and its outcome apart from the class's current state. If the class is already in the
-requested state, the outcome is recorded as observed, with no transaction. A paused class keeps its
-members.
-
 ## Ways to issue shares
 
-| Path                                                       | Class                                    | Recipient                                      | Money                                              |
-| ---------------------------------------------------------- | ---------------------------------------- | ---------------------------------------------- | -------------------------------------------------- |
-| [Non-paid grant](#grants-to-walletless-members)            | Opened by an import, no contract         | A new or existing member with no linked wallet | None                                               |
-| [Employee award, then grant](#employee-awards-and-vesting) | Opened by an import, no contract         | A member with no linked wallet                 | None; vesting is recorded first                    |
-| [External allotment](#external-investor-allotments)        | Opened by an import, no contract         | A new or existing member with no linked wallet | Fully paid in AUD, receipt recorded by the company |
-| [Non-paid chain grant](#non-paid-chain-grants)             | Deployed, register opened from the chain | A member's nominated, company-approved wallet  | None                                               |
+| Path                                                       | Recipient                | Money                                              |
+| ---------------------------------------------------------- | ------------------------ | -------------------------------------------------- |
+| [Non-paid grant](#non-paid-grants)                         | A new or existing member | None                                               |
+| [Employee award, then grant](#employee-awards-and-vesting) | The award's recipient    | None; vesting is recorded first                    |
+| [External allotment](#external-investor-allotments)        | A new or existing member | Fully paid in AUD, receipt recorded by the company |
 
-A grant on a class with no contract is a register entry only; a chain grant mints shares, and the
-register records the issue once the mint is final.
+Every issue needs the class's register to be opened first, and each is a register entry.
 
-On the web and in the mobile app, the first three paths start from Ledger's **Issue shares** task.
+On the web and in the mobile app, these paths start from Ledger's **Issue shares** task.
 Choose the class to read its issues in the **Share issues** card, with **Prepare** beneath it.
 Investor and non-paid issues are listed together in groups, newest company issue date first
 and undated issues last: **Needs a decision** holds each prepared or approved issue with its stage
@@ -205,24 +141,23 @@ documents. **Prepare** asks **What kind of issue?**:
 Preparation replaces the record list with the chosen form. Switching between the two keeps what
 was entered in each form until it is closed or an issue is prepared, when the records return with
 the new issue under Needs a decision. A group without issues isn't shown; while either kind of
-issue is loading or could not be read, the card says so. For a class that uses the chain the task says "Issues for a class that uses the chain aren’t available in the web app." Chain grants go through the API.
+issue is loading or could not be read, the card says so.
 
 The mobile app's Issue shares has the same card, groups, rows, forms, reviews and decisions at phone
 width, for a register reader of the selected company. **Share class** is in Filters and stays locked while a
-preparation or review is open, each issue's documents go to the phone's share sheet, and a chain class
-says its issues aren’t available in the app. A class whose register is not yet opened needs register
-setup on the web first.
+preparation or review is open, and each issue's documents go to the phone's share sheet. A class
+whose register is not yet opened needs register setup first.
 
 ### What each record changes
 
-| Record                                                         | Effect on issued shares and holdings                                                                                                                          |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Copying existing records (the opening)                         | Sets the opening balance; it is never an issue                                                                                                                |
-| Employee award and vesting                                     | None: an award is a promised entitlement and vesting a company record                                                                                         |
-| Investor agreement and receipt                                 | None on their own; completing the approved allotment makes the issue                                                                                          |
-| Any issue: grant, award-linked grant, allotment or chain grant | Increases the issued shares and the recipient's holding once                                                                                                  |
-| Transfer                                                       | Moves shares between members; the class's issued shares stay the same ([transfers](register.md#non-paid-transfers-between-members))                           |
-| Correction                                                     | Exactly reverses an earlier entry, or records an opening difference; a mistaken issue or transfer is [deleted](register.md#deleting-a-register-entry) instead |
+| Record                                            | Effect on issued shares and holdings                                                                                                                          |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Copying existing records (the opening)            | Sets the opening balance; it is never an issue                                                                                                                |
+| Employee award and vesting                        | None: an award is a promised entitlement and vesting a company record                                                                                         |
+| Investor agreement and receipt                    | None on their own; completing the approved allotment makes the issue                                                                                          |
+| Any issue: grant, award-linked grant or allotment | Increases the issued shares and the recipient's holding once                                                                                                  |
+| Transfer                                          | Moves shares between members; the class's issued shares stay the same ([transfers](register.md#non-paid-transfers-between-members))                           |
+| Correction                                        | Exactly reverses an earlier entry, or records an opening difference; a mistaken issue or transfer is [deleted](register.md#deleting-a-register-entry) instead |
 
 Investor and employee issues use the same register: one member, one set of holdings and one history
 serve both.
@@ -233,25 +168,24 @@ Each path is a [company decision](README.md#how-a-company-decision-works); in ad
 
 - Every grant and allotment names an approving director
   ([named directors](README.md#named-directors)).
-- Non-tokenised grants and external allotments require an explicit company issue date, kept
-  separately from agreement, terms, vesting and receipt dates. It enters the exact review and
-  resulting entry; Ledova's recording and approval timestamps stay actual. The date must be no later
-  than today (UTC) and no earlier than the applicable opening or latest effective event
-  ([register dates](register.md#register-entries)). An earlier event means deleting the later entries
-  and recording them again, or correcting the copied opening when it comes before the opening; the
-  normal issue path doesn't replay history. Chain issues keep their existing execution dates.
-- The issue must fit within the authorised shares; quantities are whole, and a chain request is at
-  most 2,147,483,647.
+- Grants and external allotments require an explicit company issue date, kept separately from
+  agreement, terms, vesting and receipt dates. It enters the exact review and resulting entry;
+  Ledova's recording and approval timestamps stay actual. The date must be no later than today (UTC)
+  and no earlier than the applicable opening or latest effective event
+  ([register dates](register.md#register-entries)). An earlier event means deleting the later
+  entries and recording them again, or correcting the copied opening when it comes before the
+  opening; the normal issue path doesn't replay history.
+- The issue must fit within the authorised shares, and quantities are whole.
 - A payment or receipt never authorises an issue, and non-paid terms never create an amount paid.
 - Proposals, their documents and history are read only within current company register authority.
 - The company remains responsible for its
   [ASIC notifications](https://www.asic.gov.au/for-business-and-companies/companies/company-share-and-shareholder-rules-and-changes/company-share-issues)
   and for executing and delivering [certificates](member-records.md#certificates).
 
-## Grants to walletless members
+## Non-paid grants
 
-A non-paid grant records a company-authorised issue as an Issue entry, with no application, payment,
-wallet or chain transaction.
+A non-paid grant records a company-authorised issue as an Issue entry, with no application or
+payment.
 
 1. On the web or in the app, in Ledger choose Issue shares and the class, then Prepare and
    Non-paid issue; or choose Issue vested shares on an award in Employee share scheme.
@@ -268,11 +202,9 @@ wallet or chain transaction.
 
 Applying checks the authority, evidence, identity, director, register and authorised shares again (a
 lapsed approval needs a new one), and records one Issue entry with, for a new member, the member and
-their particulars. The recipient must have no linked wallet anywhere in the company; a member with
-one receives shares through a [chain grant](#non-paid-chain-grants). The member can then be invited
-to read their own holding ([member access](member-records.md#member-access)). The Issue shares
-list shows the recipient, quantity, stage and next action, with particulars, documents and decision
-history in the details.
+their particulars. The member can then be invited to read their own holding
+([member access](member-records.md#member-access)). The Issue shares list shows the recipient,
+quantity, stage and next action, with particulars, documents and decision history in the details.
 
 ## Employee awards and vesting
 
@@ -361,13 +293,12 @@ follows the grant's rules. Award facts, award-linked grant records and their doc
 read only through a current appointment holding administration or a register capability, and are
 kept unchanged with their original actor, appointment and time. Employees read their own records
 through [member access](member-records.md#member-access). Not built: restrictions or forfeiture on
-issued shares, exercise prices, employee purchases, payment receipts, tax calculation and tokenised
-award fulfilment.
+issued shares, exercise prices, employee purchases, payment receipts and tax calculation.
 
 ## External investor allotments
 
 A company records an investment it arranged outside Ledova and the fully paid allotment it approves.
-No deployment, application, payment or chain receipt is involved.
+No application or payment through Ledova is involved.
 
 1. On the web or in the app, in Ledger choose Issue shares and the class, then Prepare and
    Investor issue.
@@ -423,37 +354,6 @@ platform staff have no automatic access to these financial records. Accepted mem
 resulting holdings and history, while the documents stay with the company. Not built: partly paid
 allotments, calls, outstanding amounts, collection, payment providers and refunds
 ([roadmap](../roadmap.md#deferred)).
-
-## Non-paid chain grants
-
-A chain grant mints outright non-paid shares on a deployed class whose register was opened from the
-chain; a class opened by an import cannot use it. It needs, separately:
-
-- the participant's own nomination of the receiving wallet, with proof that they control it, while
-  they remain a [current participant](participants.md#account-standing);
-- a time-limited [company approval](participants.md#wallet-nominations-and-company-wallet-approvals)
-  of that wallet, applied on chain;
-- a [wallet link](register.md#linking-wallets-to-members) from that wallet to the member, made
-  before the first grant to a new or existing member.
-
-The web app no longer offers chain grants
-([decision](../decisions.md#wallets-removed-from-the-web-app),
-[#1452](https://github.com/Ledova/ledova/issues/1452)); the API keeps them. A preparation names the
-member, their nomination and the company's approval, and gives the shares, terms, approving director
-and documents, including acceptance evidence where the terms require it; it is then approved and
-applied. Matching an address alone never identifies the approval or the member.
-
-Applying admits the original mint; it creates no holding. The register records the Issue once the
-mint is final, and until then the allocation keeps reserving authorised shares. If authority or the
-source changes before signing, the work is held
-([share issuances](../engineering/chain.md#share-issuances)). A chain grant creates no application,
-receipt or amount paid.
-
-## Retained issue instructions
-
-Direct issues on a class on chain approved before issues became company-run that still wait for
-register cover need a [retained director instruction](register.md#retained-director-instructions),
-which the company owner submits and platform staff review.
 
 ## What these flows do not cover
 
@@ -517,24 +417,12 @@ Neither moves value between members or changes anyone's proportion, but both cha
 shares and so meet the authorised cap. The design lives in
 [#649](https://github.com/Ledova/ledova/issues/649), any implementation belongs to a later issue,
 and the 9 October scope excludes it ([decision](../decisions.md#splits-and-consolidations)). A later
-implementation would be prepared and approved by company appointees, and company authority cannot
-replace holder signatures where the contract requires them.
+implementation would be prepared and approved by company appointees.
 
-Shares are whole units at every layer, with no fraction to round into and no cash rail to pay one
-out, so a remainder cannot be recorded, and no [register entry](register.md#register-entries) can
-cancel part of a holding on a register in use. A split could be carried out only as one issue per
-holder after a capital increase; a consolidation cannot be carried out at all, because nothing but
-the holder can destroy shares
-([why](../engineering/chain.md#why-splits-and-consolidations-cannot-run-on-a-live-class)).
-
-## Planned: tokenising an imported register
-
-No open issue owns this; it is [deferred](../roadmap.md#deferred). Deploying a class creates an
-empty contract, not a mirror of its register, so neither a deployment nor a chain balance shows that
-existing holdings are mirrored. A future mirror must capture one exact register entry and the member
-holdings under current company authority, give every mapped wallet a company-approved member link,
-represent the existing shares without a second Issue entry or more issued shares, and reconcile each
-mapped holding against final chain evidence before claiming a mirror.
+Shares are whole units, with no fraction to round into and no cash rail to pay one out, so a
+remainder cannot be recorded, and no [register entry](register.md#register-entries) can cancel part
+of a holding on a register in use. A split could be carried out only as one issue per holder, and a
+consolidation not at all.
 
 Next: [register of members](register.md), [member records and register outputs](member-records.md),
 [investors and members](participants.md) and [planned offerings](offerings.md).

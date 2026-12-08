@@ -6,12 +6,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import connections
 from django.db.migrations.executor import MigrationExecutor
 
-from shared.api.routes import (
-    PROVIDER_EXCLUSIONS,
-    registered_routes,
-    schema_route_drift,
-    schema_routes,
-)
+from shared.api.routes import registered_routes, schema_route_drift, schema_routes
 from shared.api.schema_environment import environment_drift, measured_environment
 from shared.db import current_alias
 
@@ -44,13 +39,9 @@ class Command(BaseCommand):
         measured.update(
             registered_operations=sorted(registered),
             schema_operations=sorted(schema_routes(document)),
-            provider_exclusions=sorted(PROVIDER_EXCLUSIONS),
             route_findings=findings,
         )
         report.write_text(json.dumps(measured, indent=2, sort_keys=True) + "\n")
         if findings:
             raise CommandError("Registered API operations differ from the schema:\n  " + "\n  ".join(findings))
-        self.stdout.write(
-            f"Schema accounts for {len(registered) - len(PROVIDER_EXCLUSIONS)} registered operations "
-            f"and {len(PROVIDER_EXCLUSIONS)} deliberate provider exclusions."
-        )
+        self.stdout.write(f"Schema accounts for {len(registered)} registered operations.")

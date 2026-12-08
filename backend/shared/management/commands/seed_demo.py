@@ -17,10 +17,8 @@ from shared.seeds.demo import (
     DEMO_ADMIN_EMAIL,
     DEMO_AUTHORIZED_SHARES,
     DEMO_COMPANY_NAME,
-    DEMO_INVESTOR_ADDRESS,
     DEMO_INVESTOR_EMAIL,
     DEMO_INVESTOR_NAME,
-    DEMO_ISSUER_ADDRESS,
     DEMO_OWNER_EMAIL,
     DEMO_OWNER_NAME,
     DEMO_PASSWORD_ENV_VAR,
@@ -28,20 +26,14 @@ from shared.seeds.demo import (
     DEMO_TOKEN_SYMBOL,
 )
 from shared.seeds.synthetic.authority import historical_owner_appointment
-from shared.seeds.synthetic.chain import layer as chain_layer
 from shared.seeds.synthetic.identities import EMAIL_DOMAIN
-from shared.seeds.synthetic.layer import PARTIAL, PRESENT, seed_population, summary
+from shared.seeds.synthetic.layer import PARTIAL, seed_population, summary
 from shared.seeds.synthetic.plan import DEFAULT_INVESTORS, MINIMUM_INVESTORS
 from shared.seeds.synthetic.story import STAFF
-from tokens.models import RegisterCorrectionStatus, ShareToken
-from tokens.models.choices import ShareTokenStatus
+from tokens.models import ShareToken
 from users.models import UserProfile
 from users.models.user_account import AccountRole
 from users.services.setup import ensure_defaults
-from wallets.constants import WALLET_VERIFICATION_STATUS_VERIFIED
-from wallets.models import Wallet
-from wallets.models.wallet import Blockchain
-from whitelist.models import WhitelistApproval, WhitelistEntry
 
 User = get_user_model()
 
@@ -49,11 +41,8 @@ User = get_user_model()
 class Command(BaseCommand):
     help = (
         "Seed a browser-ready local demo: the operator row, a superuser, an active company administered by "
-        "its founder, with a draft share class and a verified issuer wallet, and an investor whose wallet "
-        "has a whitelist entry. "
-        "The first run also adds six months of synthetic history: staff, investors, companies, wallets, "
-        "notifications and compliance work. The retained chain layer adds nothing on a fresh "
-        "database, and nothing is written to any chain."
+        "its founder, with a share class, and an investor. "
+        "The first run also adds six months of synthetic history: staff, investors, companies and devices."
     )
 
     def add_arguments(self, parser):
@@ -103,8 +92,6 @@ class Command(BaseCommand):
             with use_migrate():
                 outcome = seed_population(timezone.now(), options["investors"])
             elapsed = time.monotonic() - started
-            chain = chain_layer.seed_issuance(timezone.now()) if outcome.state == PRESENT else None
-            chain_elapsed = time.monotonic() - started - elapsed
         finally:
             logging.disable(disabled)
         User.objects.filter(email__endswith=f"@{EMAIL_DOMAIN}").update(password=make_password(password))
@@ -112,8 +99,6 @@ class Command(BaseCommand):
         if options["verbosity"] >= 1:
             self.stdout.write(self.style.SUCCESS(f"Seed complete: {self.created} created."))
             self._report_population(outcome, elapsed)
-            self._report_chain(chain, chain_elapsed)
-            token.refresh_from_db()
             self._report(password, company, token)
 
     def _seed_testers(self, password):
@@ -121,15 +106,12 @@ class Command(BaseCommand):
         self._seed_user(DEMO_ADMIN_EMAIL, password, superuser=True)
 
         owner = self._seed_user(DEMO_OWNER_EMAIL, password)
-        owner_account = self._prepare_account(owner, DEMO_OWNER_NAME, AccountRole.COMPANY)
-        issuer_wallet = self._seed_wallet(owner_account, DEMO_ISSUER_ADDRESS)
-        company = self._seed_company(owner, issuer_wallet)
+        self._prepare_account(owner, DEMO_OWNER_NAME, AccountRole.COMPANY)
+        company = self._seed_company(owner)
         token = self._seed_share_token(company)
 
         investor = self._seed_user(DEMO_INVESTOR_EMAIL, password)
-        investor_account = self._prepare_account(investor, DEMO_INVESTOR_NAME, AccountRole.INVESTOR)
-        investor_wallet = self._seed_wallet(investor_account, DEMO_INVESTOR_ADDRESS)
-        self._seed_whitelist_entry(investor_wallet)
+        self._prepare_account(investor, DEMO_INVESTOR_NAME, AccountRole.INVESTOR)
         return company, token
 
     def _track(self, created):
@@ -156,7 +138,7 @@ class Command(BaseCommand):
         return user
 
     def _prepare_account(self, user, full_name, role):
-        profile, account, _, _ = ensure_defaults(user)
+        profile, account, _ = ensure_defaults(user)
 
         UserProfile.objects.filter(pk=profile.pk).update(
             full_name=full_name,
@@ -167,20 +149,7 @@ class Command(BaseCommand):
         account.save(update_fields=["role"])
         return account
 
-    def _seed_wallet(self, account, address):
-        wallet, created = Wallet.objects.filter_by_address(address, chain=Blockchain.BASE.value).get_or_create(
-            user_account=account,
-            defaults={
-                "address": address,
-                "chain": Blockchain.BASE.value,
-                "verification_status": WALLET_VERIFICATION_STATUS_VERIFIED,
-                "verified_at": timezone.now(),
-            },
-        )
-        self._track(created)
-        return wallet
-
-    def _seed_company(self, owner, issuer_wallet):
+    def _seed_company(self, owner):
         existing = Company.objects.filter(acn=DEMO_ACN).first()
         if existing is not None and existing.owner_id != owner.id:
             raise CommandError(
@@ -195,14 +164,12 @@ class Command(BaseCommand):
                 "name": DEMO_COMPANY_NAME,
                 "company_type": CompanyType.PROPRIETARY,
                 "status": CompanyStatus.ACTIVE,
-                "operator_wallet": issuer_wallet,
             },
         )
         self._track(created)
         if not created:
             company.status = CompanyStatus.ACTIVE
-            company.operator_wallet = issuer_wallet
-            company.save(update_fields=["status", "operator_wallet"])
+            company.save(update_fields=["status"])
         return company
 
     def _seed_share_token(self, company):
@@ -212,19 +179,10 @@ class Command(BaseCommand):
             defaults={
                 "name": DEMO_TOKEN_NAME,
                 "total_supply": DEMO_AUTHORIZED_SHARES,
-                "status": ShareTokenStatus.DRAFT,
             },
         )
         self._track(created)
         return token
-
-    def _seed_whitelist_entry(self, wallet):
-        entry, created = WhitelistEntry.objects.get_or_create(
-            wallet=wallet,
-            defaults={"notes": "Seeded demo entry. The database row only; nothing was written to a chain."},
-        )
-        self._track(created)
-        return entry
 
     def _report_population(self, outcome, elapsed):
         if outcome.state == PARTIAL:
@@ -243,61 +201,15 @@ class Command(BaseCommand):
             return
         counts = summary(outcome.plan)
         companies = ", ".join(f"{count} {status.replace('_', ' ')}" for status, count in counts["companies"].items())
-        alerts = ", ".join(f"{count} {status}" for status, count in counts["alert_statuses"].items())
         lines = [
             f"Synthetic population added in {elapsed:.1f}s, six months of history:",
             f"  investors   {counts['investors']}: {counts['pending']} signed up, {counts['suspended']} "
             f"suspended, {counts['terminated']} terminated, {counts['unfinished']} not finished signing up",
             f"  companies   {sum(counts['companies'].values())} ({companies}), {counts['owners']} synthetic owners",
-            f"  staff       {counts['staff']} (one deactivated); {counts['alerts']} compliance alerts ({alerts})",
-            f"  activity    {counts['wallets']} wallets, {counts['transactions']} wallet transactions, "
-            f"{counts['notifications']} notifications",
+            f"  staff       {counts['staff']} (one deactivated)",
+            f"  devices     {counts['devices']} inactive push registrations",
         ]
         self.stdout.write("\n".join(lines))
-
-    def _report_chain(self, outcome, elapsed):
-        if outcome is None:
-            return
-        if outcome.state == chain_layer.SKIPPED:
-            self.stdout.write(f"Chain layer skipped: {outcome.reason}")
-            return
-        if outcome.state == chain_layer.PARTIAL:
-            self.stdout.write(
-                self.style.WARNING(
-                    "A previous run stopped part-way through the chain layer, so nothing was added to the chain. "
-                    "Start over with make dev-clean, make dev-up and make dev-seed."
-                )
-            )
-            return
-        if outcome.plan is None:
-            self.stdout.write("Chain layer already present; nothing added.")
-            return
-        counts = outcome.counts
-
-        def listed(values):
-            return ", ".join(f"{count} {status.replace('_', ' ')}" for status, count in sorted(values.items()))
-
-        lines = [
-            f"Chain layer added in {elapsed:.1f}s, {counts['transactions']} transactions on chain "
-            f"{settings.BLOCKCHAIN_CHAIN_ID}:",
-            f"  share classes  {sum(counts['classes'].values())} ({listed(counts['classes'])}), "
-            f"{counts['approvals']} whitelist approvals",
-            f"  registers      {counts['registers']} opened from the chain and imported, {counts['members']} "
-            f"members, {counts['mints']} mints",
-            f"  requests       issuance: {listed(counts['requests'])}; capital: {listed(counts['raises'])}",
-        ]
-        self.stdout.write("\n".join(lines))
-
-    def _approvals(self, email):
-        companies = (
-            WhitelistApproval.objects.filter(entry__wallet__user_account__user_profile__user__email=email)
-            .values("company")
-            .distinct()
-            .count()
-        )
-        if not companies:
-            return "with a whitelist entry"
-        return f"approved on chain for {companies} {'company' if companies == 1 else 'companies'}"
 
     def _report(self, password, company, token):
         staff = ", ".join(
@@ -309,30 +221,12 @@ class Command(BaseCommand):
             "  Admin       http://localhost:8000/admin",
             "",
             f"  superuser   {DEMO_ADMIN_EMAIL}",
-            f"  company     {DEMO_OWNER_EMAIL}    owns {company.name} ({company.get_status_display()})",
-            f"  investor    {DEMO_INVESTOR_EMAIL}  verified wholesale, {self._approvals(DEMO_INVESTOR_EMAIL)}",
+            f"  company     {DEMO_OWNER_EMAIL}    owns {company.name} ({company.get_status_display()}), "
+            f"with share class {token.symbol}",
+            f"  investor    {DEMO_INVESTOR_EMAIL}",
             f"  staff       {staff}",
             f"  password    {password}",
             "  Every seeded account, the synthetic staff and people included, uses that password.",
             "",
-            f"  issuer wallet    {DEMO_ISSUER_ADDRESS}  (development account #0)",
-            f"  investor wallet  {DEMO_INVESTOR_ADDRESS}  (development account #1)",
-            "",
         ]
-        if token.status == ShareTokenStatus.DRAFT:
-            lines += [
-                f"  Share class {token.symbol} is {token.get_status_display().lower()}. Deploying it creates the",
-                "  company's whitelist registry; approve the investor's entry for the company in the admin",
-                "  before minting to them. Each of those steps signs and sends a real transaction on the",
-                f"  configured chain ({settings.BLOCKCHAIN_CHAIN_ID}); `make dev-up` serves chain 31337 at",
-                "  http://127.0.0.1:8545.",
-            ]
-        else:
-            opened = token.register_openings.filter(status=RegisterCorrectionStatus.APPLIED).exists()
-            register = ", with its register opened" if opened else ""
-            lines += [
-                f"  Share class {token.symbol} is {token.get_status_display().lower()} at {token.contract_address}",
-                f"  on chain {settings.BLOCKCHAIN_CHAIN_ID}{register}. Every further deployment, approval, mint",
-                "  and pause signs and sends a real transaction there.",
-            ]
         self.stdout.write("\n".join(lines))

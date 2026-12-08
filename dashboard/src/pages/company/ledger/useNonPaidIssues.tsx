@@ -125,15 +125,14 @@ export function useNonPaidIssues({
     if (!supported || !appointmentForRegisterStep(rows, company, kind))
       throw new Error('Current company authority is required for this issue.');
   };
-  const supported = register.initialized && register.token.status === 'draft';
+  const supported = register.initialized;
   const appointment =
     readable && appointments.isSuccess ? appointmentForRegisterStep(appointments.data, company, 'prepare') : undefined;
   const reading = (open || !!formAppointment) && !!appointment && supported && sourceReady;
   const people = usePeople(owner, token, check, reading);
   const award = useRegisterAward(owner, company, token, awardUuid, check, reading);
   const awardMember = people.data?.members.find((row) => row.member === award.data?.member) ?? null;
-  const recipientReady =
-    !awardUuid || (award.isSuccess && people.isSuccess && !!awardMember?.walletless && awardMember.particularsRetained);
+  const recipientReady = !awardUuid || (award.isSuccess && people.isSuccess && !!awardMember?.particularsRetained);
   const busy = appointments.isFetching || people.isFetching || (!!awardUuid && award.isFetching);
   const stale = appointments.isError || people.isError || (!!awardUuid && award.isError);
   const ready =
@@ -170,7 +169,7 @@ export function useNonPaidIssues({
         <p className="text-sm text-text-muted">{COPY.READ_ONLY_NOTE}</p>
       ) : award.isSuccess && people.isSuccess && !recipientReady ? (
         <p className="text-sm text-text-muted">
-          This award’s recipient needs current retained walletless particulars before a grant can be prepared.
+          This award’s recipient needs current retained particulars before a grant can be prepared.
         </p>
       ) : (
         !formVisible && <Loading>Loading the non-paid issue form…</Loading>

@@ -258,9 +258,8 @@ company and all its records go for everyone and that this can't be undone; then 
 Dashboard.
 
 The delete removes the company with its share classes, register, people, awards, documents and
-their files, invitations, appointments and member access. People's own accounts stay. A company
-with on-chain records can't be deleted here, because Ledova keeps that history. The company remains
-responsible for its own legal records, so download the
+their files, invitations, appointments and member access. People's own accounts stay. The company
+remains responsible for its own legal records, so download the
 [company pack](member-records.md#outputs-at-a-glance) first if you need a copy.
 
 ## Company status

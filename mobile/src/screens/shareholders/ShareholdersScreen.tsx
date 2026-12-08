@@ -501,9 +501,6 @@ function FormerMembers({
     <View style={look.group}>
       <ShowMore show={`Show ${title} (${formers.length})`} hide={`Hide ${title}`}>
         <Text style={look.muted}>{REGISTER_COPY.FORMER_NOTE}</Text>
-        {register.formerMembersStale && (
-          <Text style={look.muted}>The former-member history needs a refresh before relying on it.</Text>
-        )}
         <Rows>
           {formers.slice(0, shown).map((former) => {
             const name = former.name || 'Name not recorded';
@@ -535,11 +532,6 @@ function FormerMembers({
                   )}
                   {!!former.correctedBy && <Fact label="Correction">Cessation corrected by a later entry</Fact>}
                   {!!former.returnedOn && <Fact label="Returned on">{formatDate(former.returnedOn)}</Fact>}
-                  {!!former.walletAddress && (
-                    <Fact label="Recorded wallet" mono>
-                      {former.walletAddress}
-                    </Fact>
-                  )}
                 </Rows>
               </View>
             );

@@ -3,25 +3,17 @@ from collections.abc import Mapping
 from rest_framework import serializers
 
 from companies.models import Company
-from tokens.constants import RESERVED_SYMBOL
 from tokens.models import RegisterEntryKind, ShareToken
-from tokens.models.choices import ShareTokenType
+from tokens.models.choices import HolderType, ShareTokenType
 from tokens.services.creation import create_share_token
-from tokens.services.register_inclusions import ISSUE, WAITING_REASONS
-from tokens.services.share_token_service import reserved_symbol
-from whitelist.models import HolderType
 
-SHARES_ARE_WHOLE = (
-    "A share is a whole unit. The ShareToken contract returns 0 from decimals() and takes no decimals "
-    "argument at deployment, so a share class cannot record any other value."
-)
+SHARES_ARE_WHOLE = "A share is a whole unit, so a share class records no decimal places."
 
 
 class ShareTokenListSerializer(serializers.ModelSerializer):
 
     can_delete = serializers.SerializerMethodField()
     deletion_blocked_reason = serializers.CharField(read_only=True, allow_null=True, default=None)
-    status_display = serializers.CharField(source="get_status_display", read_only=True)
     token_type_display = serializers.CharField(source="get_token_type_display", read_only=True)
     company_uuid = serializers.UUIDField(source="company.uuid", read_only=True)
     company_name = serializers.CharField(source="company.name", read_only=True)
@@ -37,15 +29,10 @@ class ShareTokenListSerializer(serializers.ModelSerializer):
             "symbol",
             "token_type",
             "token_type_display",
-            "status",
-            "status_display",
-            "contract_address",
-            "chain",
             "total_supply",
             "decimals",
             "is_transferable",
             "is_divisible",
-            "deployed_at",
             "created_at",
             "updated_at",
             "can_delete",
@@ -68,7 +55,6 @@ class ShareTokenDetailSerializer(serializers.ModelSerializer):
         actor = getattr(self.context.get("request"), "user", None)
         return bool(actor and actor.is_authenticated and obj.company.owner_id == actor.pk)
 
-    status_display = serializers.CharField(source="get_status_display", read_only=True)
     token_type_display = serializers.CharField(source="get_token_type_display", read_only=True)
     company_uuid = serializers.UUIDField(source="company.uuid", read_only=True)
     company_name = serializers.CharField(source="company.name", read_only=True)
@@ -89,16 +75,10 @@ class ShareTokenDetailSerializer(serializers.ModelSerializer):
             "symbol",
             "token_type",
             "token_type_display",
-            "status",
-            "status_display",
-            "contract_address",
-            "chain",
             "total_supply",
             "decimals",
             "is_transferable",
             "is_divisible",
-            "deployment_tx_hash",
-            "deployed_at",
             "created_at",
             "updated_at",
         ]
@@ -160,8 +140,6 @@ def validated_class_symbol(value):
         raise serializers.ValidationError("Class code must contain only ASCII letters.")
     if len(value) < 1 or len(value) > 5:
         raise serializers.ValidationError("Class code must be 1-5 letters.")
-    if reserved_symbol(value):
-        raise serializers.ValidationError(RESERVED_SYMBOL.format(symbol=value.upper()))
     return value.upper()
 
 
@@ -183,14 +161,8 @@ class ShareTokenEditSerializer(ShareTokenVersionSerializer):
         return validated_class_symbol(value)
 
 
-class ShareRegisterWalletSerializer(serializers.Serializer):
-    address = serializers.CharField()
-    whitelist_status = serializers.CharField(allow_blank=True)
-
-
 class ShareRegisterHolderSerializer(serializers.Serializer):
     member = serializers.UUIDField()
-    wallets = ShareRegisterWalletSerializer(many=True)
     name = serializers.CharField(allow_null=True)
     balance = serializers.CharField()
     percentage = serializers.FloatField()
@@ -218,13 +190,3 @@ class ShareRegisterEntrySerializer(serializers.Serializer):
     corrects = serializers.UUIDField(allow_null=True)
     corrected_by = serializers.UUIDField(allow_null=True)
     deletable = serializers.BooleanField()
-
-
-class ShareRegisterWaitingEffectSerializer(serializers.Serializer):
-    kind = serializers.ChoiceField(choices=[ISSUE])
-    source = serializers.UUIDField()
-    block = serializers.IntegerField()
-    wallets = serializers.ListField(child=serializers.CharField())
-    shares = serializers.CharField()
-    reason = serializers.ChoiceField(choices=WAITING_REASONS)
-    unlinked_wallets = serializers.ListField(child=serializers.CharField())

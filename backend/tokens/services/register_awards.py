@@ -22,11 +22,9 @@ from tokens.models import (
     RegisterImport,
     RegisterMember,
     RegisterMemberParticulars,
-    RegisterMemberWallet,
     ShareRegister,
     ShareToken,
 )
-from tokens.models.choices import ShareTokenStatus
 from tokens.services.member_events import shares_vested
 from tokens.services.register_authority import register_appointment, register_command
 from tokens.services.register_events import create_member, retained_particulars
@@ -70,14 +68,7 @@ def _references(*values):
 
 def _require_class(token):
     if (
-        token.status != ShareTokenStatus.DRAFT
-        or token.contract_address
-        or token.deployment_id
-        or token.deployment_transaction_id
-        or token.deployment_tx_hash
-        or token.deployed_at
-        or token.chain
-        or not RegisterImport.objects.filter(token=token, status="applied").exists()
+        not RegisterImport.objects.filter(token=token, status="applied").exists()
         or not ShareRegister.objects.filter(token=token, sequence__gt=0).exists()
     ):
         raise ValidationError({"unmet_requirements": ["imported_non_tokenised_register_required"]})
@@ -197,8 +188,6 @@ def record_award(
                 raise ValidationError("The new recipient UUID already identifies a member.")
             if not new_member:
                 name, residential_address = retained_particulars(company, member, name, residential_address)
-            if RegisterMemberWallet.objects.filter(member_id=member).exists():
-                raise ValidationError("This award path requires a walletless recipient.")
             evidence = RegisterEvidence.objects.select_for_update().filter(pk=agreement_evidence).first()
             raw = own_evidence_bytes(
                 evidence,

@@ -276,7 +276,6 @@ const HOLDER_A = {
   identitySource: 'recorded',
   shareClass: FOUNDERS.uuid,
   source: 'register',
-  wallets: [],
 };
 const HOLDER_B = { ...HOLDER_A, member: '36363636-3636-4636-8636-363636363636', name: 'Synthetic Holder B' };
 const LINK = {
@@ -745,7 +744,6 @@ beforeEach(async () => {
         currentShares: '1',
         enteredOn: '2026-10-26',
         lastCeasedOn: null,
-        walletless: true,
         particularsRetained: true,
       }));
       return { data: { members, awardRecipients: [] } };
@@ -776,7 +774,7 @@ beforeEach(async () => {
     if (url === URLS.DETAIL(FOUNDERS.uuid)) {
       if (classReadFailure) throw new Error('Synthetic class read failure');
       const company = { company: ADMINISTERED.uuid, companyUuid: ADMINISTERED.uuid, companyName: ADMINISTERED.name };
-      return { data: { ...FOUNDERS, ...company, status: 'draft', tokenTypeDisplay: 'Ordinary', totalSupply: '1000' } };
+      return { data: { ...FOUNDERS, ...company, tokenTypeDisplay: 'Ordinary', totalSupply: '1000' } };
     }
     if (url === URLS.DETAIL(PREFERENCE.uuid)) {
       if (classReadFailure) throw new Error('Synthetic class read failure');
@@ -787,7 +785,6 @@ beforeEach(async () => {
           ...PREFERENCE,
           name: preferenceName,
           ...company,
-          status: 'draft',
           tokenType: 'preference',
           tokenTypeDisplay: 'Preference',
           totalSupply: TECHNICAL_SHARE_LIMIT,
@@ -1176,8 +1173,7 @@ beforeEach(async () => {
     }
     if (url === URLS.BASE) {
       const request = value as TokenCreate;
-      const detail = { chain: null, contractAddress: null, deployedAt: null, deploymentTxHash: null };
-      return { data: { ...request, ...detail, uuid: PREFERENCE.uuid, companyUuid: request.company, status: 'draft' } };
+      return { data: { ...request, uuid: PREFERENCE.uuid, companyUuid: request.company } };
     }
     if (url === URLS.REGISTER_IMPORTS) {
       imports = [importFrom(value as RegisterImportPreparation), ...imports];
@@ -1194,9 +1190,6 @@ beforeEach(async () => {
         importedEnteredOn: enteredOn,
         stored: null,
         enteredOn: null,
-        liveName: name,
-        liveAddress: null,
-        wallets: [],
       }));
       const totals = { importedTotal: '5', importedMemberCount: opening.members.length };
       const figures = { statedTotal: null, statedMemberCount: null, sourceReference: opening.sourceReference };
@@ -2155,7 +2148,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
   await waitFor(() => expect(importPosts()).toHaveLength(2));
   await settled();
   await fireEvent.press(screen.getByRole('button', { name: `Confirm (${opening})` }));
-  expect(await screen.findByText(REGISTER_IMPORT_COPY.NOT_ON_CHAIN_NOTE)).toBeTruthy();
+  expect(await screen.findByText(REGISTER_IMPORT_COPY.MIRROR_NOTE)).toBeTruthy();
   await fireEvent.press(await screen.findByRole('button', { name: 'Confirm import', disabled: false }));
   await waitFor(() => expect(importPosts()).toHaveLength(4));
   await settled();

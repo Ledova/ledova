@@ -1,6 +1,6 @@
 # The demonstration journey
 
-[Operations](../README.md) · [Chains and keys](../chains.md)
+[Operations](../README.md) · [Chains and keys](https://github.com/Ledova/ledova/blob/b98eb238be2f70e888304dc2f16b533ef9f90912/docs/operations/chains.md)
 
 This page records the original synthetic chain journey and its dated evidence. Its company decisions,
 eligibility, the wallet link and the revocation, are company-run through the
@@ -25,7 +25,7 @@ The tests named here are the original `DemonstrationJourneyChainTest` in
 [Git history](https://github.com/Ledova/ledova/blob/5f40e3cd896afc3f3a55a14e359224156735a417/backend/tokens/tests/test_chain_journey.py),
 which ran against a local Hardhat node with the core contracts deployed by
 `deploy-all.ts`. Today's optional `make chain-test` is one direct contract smoke;
-see [chains and keys](../chains.md) for its current target.
+see [chains and keys](https://github.com/Ledova/ledova/blob/b98eb238be2f70e888304dc2f16b533ef9f90912/docs/operations/chains.md) for its current target.
 
 ## The data set
 

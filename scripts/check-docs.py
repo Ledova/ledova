@@ -34,13 +34,6 @@ REPOSITORY_FOLDERS = (
 SCHEDULE_HEADING = "## Schedule"
 GATE_TABLE_HEADING = "## Every gate, and where its rule is written"
 
-# A script that is deliberately not a gate: it is tooling the gates and the
-# Makefile call, not a rule anything is held to, so engineering/gates.md has no section
-# for it and should not grow one.
-NOT_A_GATE = {
-    "check-port-free": "Makefile plumbing: refuses to start the chain test when its port is taken.",
-}
-
 
 def documented_files() -> list[Path]:
     files = [REPO_ROOT / name for name in DOCUMENTS]
@@ -221,17 +214,10 @@ def gate_findings() -> list[str]:
     scripts = gate_scripts()
     documented = gates_documented()
     findings = []
-    for name in sorted(scripts - documented - set(NOT_A_GATE)):
+    for name in sorted(scripts - documented):
         findings.append(f"{GATES}: scripts/{name} is a gate with no section")
     for name in sorted(documented - scripts):
-        if name in NOT_A_GATE:
-            continue
         findings.append(f"{GATES}: names scripts/{name}, which does not exist")
-    for name in sorted(set(NOT_A_GATE) & documented):
-        findings.append(
-            f"{GATES}: documents scripts/{name}, which NOT_A_GATE says is not a gate"
-            f" - {NOT_A_GATE[name]} Remove it from one list or the other."
-        )
     return findings
 
 
@@ -261,7 +247,6 @@ def main() -> int:
         for name, cron in sorted(tasks.items(), key=lambda item: item[1]):
             print(f"  {cron:15} {name}")
         print(f"\nGate scripts ({len(gate_scripts())}): {', '.join(sorted(gate_scripts()))}")
-        print(f"Not a gate ({len(NOT_A_GATE)}): {', '.join(sorted(NOT_A_GATE))}")
         return 0
 
     findings, scanned = scan()
@@ -282,7 +267,7 @@ def main() -> int:
     print(
         f"Documentation agrees with the tree: {scanned} documents, "
         f"{len(cited_paths(documented_files()))} cited repository paths, "
-        f"{len(periodic_tasks())} periodic tasks, {len(gate_scripts() - set(NOT_A_GATE))} gate scripts."
+        f"{len(periodic_tasks())} periodic tasks, {len(gate_scripts())} gate scripts."
     )
     return 0
 

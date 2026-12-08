@@ -13,55 +13,24 @@ from tokens.models import (
     RegisterMember,
     ShareRegister,
     ShareToken,
-    ShareTokenStatus,
 )
 from tokens.services.company_pack import _build_company_pack, _record
 from tokens.services.register_authority import register_appointment
 
 UNSUPPORTED = (
-    "Company download supports complete non-tokenised core register packs. This captured pack contains "
+    "Company download supports complete core register packs. This captured pack contains "
     "other records whose existing access rules do not permit company download, so no pack was produced."
 )
 
 
-def _require_core_contents(company, classes, approvals, mandate_source):
-    restrictive = (
-        "wallet_nominations",
-        "wallet_instructions",
-        "wallet_links",
-        "instructions",
-        "deployments",
-        "capital_increases",
-        "pause_changes",
-    )
-    if approvals["approvals"] or approvals["changes"] or any(mandate_source[family] for family in restrictive):
-        raise ValidationError(UNSUPPORTED)
+def _require_core_contents(company, classes):
     for share_class in classes:
         token = share_class["token"]
-        folder = f"classes/{token.pk}"
-        records = {
-            name: json.loads(share_class["files"][f"{folder}/{name}.json"])
-            for name in ("class", "chain", "issues", "entries")
-        }
-        details = records["class"]
-        if (
-            not RegisterImport.objects.filter(company=company, token=token, status="applied").exists()
-            or token.status != ShareTokenStatus.DRAFT
-            or token.contract_address
-            or token.deployment_id
-            or token.deployment_transaction_id
-            or token.deployment_tx_hash
-            or token.deployed_at
-            or token.chain
-            or records["chain"]["deployment"] is not None
-            or records["chain"]["operations"]
-            or records["issues"]["issues"]
-            or details["cap_increases"]
-            or details["pauses"]
-        ):
+        if not RegisterImport.objects.filter(company=company, token=token, status="applied").exists():
             raise ValidationError(UNSUPPORTED)
         register = ShareRegister.objects.filter(token=token).first()
-        members = {change["member"] for entry in records["entries"] for change in entry["changes"]}
+        entries = json.loads(share_class["files"][f"classes/{token.pk}/entries.json"])
+        members = {change["member"] for entry in entries for change in entry["changes"]}
         if (
             token.company_id != company.pk
             or register is None

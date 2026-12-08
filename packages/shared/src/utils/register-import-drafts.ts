@@ -163,23 +163,14 @@ export function memberRows(members: MemberDraft[]): RegisterImportCurrentMemberR
   }));
 }
 
-export function canOpenEmptyRegister(
-  register: TokenHoldersResponse,
-  token: Pick<CompanyShareTokenListItem, 'uuid' | 'status' | 'contractAddress' | 'chain' | 'deployedAt'>,
-) {
+export function canOpenEmptyRegister(register: TokenHoldersResponse, token: Pick<CompanyShareTokenListItem, 'uuid'>) {
   return (
     token.uuid === register.token.uuid &&
-    token.status === 'draft' &&
-    token.contractAddress === null &&
-    token.chain === null &&
-    token.deployedAt === null &&
-    register.token.status === 'draft' &&
     register.initialized === false &&
     register.issuedSupply === null &&
     register.holders.length === 0 &&
     register.totalHolders === 0 &&
-    register.formerMembers.length === 0 &&
-    (register.waitingEffects === null || register.waitingEffects === 0)
+    register.formerMembers.length === 0
   );
 }
 

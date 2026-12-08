@@ -4,12 +4,8 @@ from django.contrib import admin
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
-from assets import views as asset_views
 from authentication import views as auth_views
-from integrations.alchemy import AlchemyWebhookView
-from portfolios import views as portfolio_views
 from users import views as user_views
-from wallets import views as wallet_views
 
 admin.site.site_header = "Ledova CRM"
 admin.site.site_title = "Ledova Admin Portal"
@@ -23,19 +19,12 @@ router.register(r"financial-profiles", user_views.FinancialProfileViewSet, basen
 router.register(r"user-accounts", user_views.UserAccountViewSet, basename="user-accounts")
 router.register(r"device-tokens", user_views.DeviceTokenViewSet, basename="device-tokens")
 router.register(r"notifications", user_views.NotificationViewSet, basename="notifications")
-router.register(r"transactions", wallet_views.TransactionViewSet, basename="transactions")
-router.register(r"wallets", wallet_views.WalletViewSet, basename="wallets")
-router.register(r"fiat-purchases", wallet_views.FiatPurchaseViewSet, basename="fiat-purchases")
-router.register(r"portfolios", portfolio_views.PortfolioViewSet, basename="portfolios")
-router.register(r"assets", asset_views.AssetViewSet, basename="assets")
 
 urlpatterns = [
-    path("webhooks/alchemy/", AlchemyWebhookView.as_view(), name="alchemy-webhook"),
     path("api/operator/", include("operators.urls", namespace="operators")),
     path("api/v1/companies/", include("companies.urls", namespace="companies")),
     path("api/v1/company-authority/", include("companies.urls_authority", namespace="company-authority")),
     path("api/v1/tokens/", include("tokens.urls", namespace="tokens")),
-    path("api/v1/whitelist/", include("whitelist.urls", namespace="whitelist")),
     path("api/", include(router.urls)),
     path("admin/", admin.site.urls),
     path("api-auth/", include("rest_framework.urls", namespace="rest_framework")),

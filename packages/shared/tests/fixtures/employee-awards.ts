@@ -141,14 +141,11 @@ export function vestingFrom(body: RegisterAwardVestingPreparation): RegisterAwar
 }
 
 export const REGISTER: TokenHoldersResponse = {
-  token: { uuid: 'ordinary', name: 'Ordinary shares', symbol: 'ORD', status: 'draft', totalSupply: '1000' },
+  token: { uuid: 'ordinary', name: 'Ordinary shares', symbol: 'ORD', totalSupply: '1000' },
   issuedSupply: '0',
   initialized: true,
-  waitingEffects: 0,
   totalHolders: 0,
   holders: [],
   formerMembers: [],
   formerMembersAsAt: null,
-  formerMembersBlock: null,
-  formerMembersStale: false,
 };

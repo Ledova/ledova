@@ -186,7 +186,6 @@ beforeEach(() => {
             currentShares: '0',
             enteredOn: null,
             lastCeasedOn: null,
-            walletless: true,
             particularsRetained: true,
             onRegister: false,
           })),

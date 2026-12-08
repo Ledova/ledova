@@ -4,11 +4,11 @@
 
 This archive holds the records Ledova kept for {{ company.name|md }} as at {{ as_at }} (UTC). It was produced on the written instruction or compelling document referenced as "{{ instruction|md }}", for {{ recipient|md }}.
 
-The stored registers describe Ledova's recorded ownership. Imported records copy the company's supplied register; chain openings record confirmed chain holdings. The company's legal register, complete historical records and lawful access arrangements remain with the company. Neither this archive nor a blockchain representation establishes legal ownership.
+The stored registers describe Ledova's recorded ownership. Imported records copy the company's supplied register. The company's legal register, complete historical records and lawful access arrangements remain with the company. This archive does not establish legal ownership.
 
-The historical class field `authorised_shares` records the configured quantity limit. Classes created through the share-class form use a company-entered limit; a deployed contract enforces the configured cap. Mirror setup uses the supported integer ceiling as an internal quantity guard. These limits are neither the issued share count nor evidence of a legal capital mandate. Read the recorded issued supply and holdings for the copied ownership.
+The historical class field `authorised_shares` records the configured quantity limit. Classes created through the share-class form use a company-entered limit. Mirror setup uses the supported integer ceiling as an internal quantity guard. These limits are neither the issued share count nor evidence of a legal capital mandate. Read the recorded issued supply and holdings for the copied ownership.
 
-The pack carries the company, its share classes, each class's register of members with the history of entries behind it, the approvals and authority behind those entries, the company's decision records and recorded facts with the appointments behind them, the transactions Ledova sent for each class, the copies Ledova kept of the evidence its records relied on, and the contract information needed to continue on chain. It does not carry members' account email addresses or retained financial-profile details: those are separate account records, not register particulars. Platform account numbers appear in these retained audit fields, and can include members': `company_mandates.json` gives the number of each person who prepared or recorded one of its records, made one of its decisions, or held an appointment one relied on; the `preimage` of each register entry includes the number of the account that recorded it; and `class_details_history.json` (`recorded_by_id`), `class_rights.json` (`recorded_by_id`) and `member_documents.json` (`recorded_by` under `links`) give the number of the account that recorded each class-details change, rights summary or member document. Nor does it carry Ledova's own records of who took copies of the register, or the signed bytes of any transaction.
+The pack carries the company, its share classes, each class's register of members with the history of entries behind it, the authority behind those entries, the company's decision records and recorded facts with the appointments behind them, and the copies Ledova kept of the evidence its records relied on. It does not carry members' account email addresses or retained financial-profile details: those are separate account records, not register particulars. Platform account numbers appear in these retained audit fields, and can include members': `company_mandates.json` gives the number of each person who prepared or recorded one of its records, made one of its decisions, or held an appointment one relied on; the `preimage` of each register entry includes the number of the account that recorded it; and `class_details_history.json` (`recorded_by_id`), `class_rights.json` (`recorded_by_id`) and `member_documents.json` (`recorded_by` under `links`) give the number of the account that recorded each class-details change, rights summary or member document. Nor does it carry Ledova's own records of who took copies of the register.
 
 ## 2. How to read it
 
@@ -17,12 +17,10 @@ The pack carries the company, its share classes, each class's register of member
 | `README.md` | This document |
 | `manifest.json` | The format name and version, the company, the as-at time, the instruction and recipient, each share class's register sequence and head hash, and every other file's path, size in bytes and SHA-256 |
 | `company.json` | The company as Ledova holds it and the name of the account that instructs for it |
-| `approvals.json` | The company's registry addresses; each wallet approval with its status, its expiry and whether it was listed at the as-at time; and each change to an approval, with its action, expiry, authority, status and transaction |
-| `wallet_links.json` | Each link of wallets to members of the company: its authority, terms, evidence and decisions |
 | `particulars_changes.json` | Each change to a member's name and residential address, made by the company or by a linked member in their Ledova profile: the member, the new particulars and the ones they replaced, the date the company's register records them, any reason, and for an earlier change its supporting document and each decision |
-| `company_mandates.json` | The company's decision records (openings, imports, corrections, wallet links, particulars changes, grants, transfers, register instructions, deployments, capital increases, pause changes, wallet instructions and allotments), each with who prepared it, each decision and who made it, its terms, the files it relied on and what it produced; the employee awards, vesting, entitlement endings, vesting reversals, external agreements and contributions the company recorded, with who recorded each; its wallet nominations; and the appointments these records relied on. Preparers, deciders, recorders and appointees are named with their platform account numbers |
-| `documents/evidence/<record kind>/<record id>` | The copy Ledova kept of the document a record relied on, as it was when the record was submitted, grouped by record kind and named by the record's id with the extension of its media type. A record's other sources (an import's ASIC extract, a grant's or chain grant's terms and acceptance, a transfer's instrument) are under `documents/evidence/<record kind>-<source>/` |
-| `classes/<class id>/class.json` | One share class: its terms, configured share limit, status, contract address and register head, with each capital increase and its execution, and each pause with the transaction it was for or the state it found |
+| `company_mandates.json` | The company's decision records (imports, corrections, particulars changes, grants, transfers and allotments), each with who prepared it, each decision and who made it, its terms, the files it relied on and what it produced; the employee awards, vesting, entitlement endings, vesting reversals, external agreements and contributions the company recorded, with who recorded each; and the appointments these records relied on. Preparers, deciders, recorders and appointees are named with their platform account numbers |
+| `documents/evidence/<record kind>/<record id>` | The copy Ledova kept of the document a record relied on, as it was when the record was submitted, grouped by record kind and named by the record's id with the extension of its media type. A record's other sources (an import's ASIC extract, a grant's terms and acceptance, a transfer's instrument) are under `documents/evidence/<record kind>-<source>/` |
+| `classes/<class id>/class.json` | One share class: its terms, configured share limit and register head |
 | `classes/<class id>/class_details_history.json` | Each name, code or type change with its exact before/after details, representative, appointment and recording time; retained after the class leaves active use |
 | `classes/<class id>/class_rights.json` | Every company-supplied rights summary, retained class-document snapshot and historical plain document reference in revision order, with its actor, appointment, request key and recording time; these descriptions do not establish or verify legal rights |
 | `class_documents.json` | Each retained class document's company, class, rights revision, original filename, media type, size, SHA-256 and stored path |
@@ -31,21 +29,15 @@ The pack carries the company, its share classes, each class's register of member
 | `documents/evidence/shareholders/<evidence id>.<extension>` | The bytes of each of those member documents, as uploaded, named by the stored file's id |
 | `classes/<class id>/register.csv` | The class's register of members, present once its register has been opened |
 | `classes/<class id>/entries.json` | Every entry in the class's register, in order, each with the exact text its hash was computed over |
-| `classes/<class id>/authority.json` | The class's register openings, imports, corrections and register instructions: each one's authority, terms, evidence and decision, and for an opening the chain boundary it was prepared against |
-| `classes/<class id>/chain.json` | The class's deployment record, and every transaction Ledova prepared or signed for the class, with its operator key: its purpose, the unsigned transaction, its status and receipt, and each signed attempt's hash, nonce, signer and chain id |
-| `classes/<class id>/issues.json` | Under `issues`, each issuance request with the issuance it produced and the execution that sent it |
+| `classes/<class id>/authority.json` | The class's register imports and corrections: each one's authority, terms, evidence and decision |
 | `classes/<class id>/former_members.json` | The former members in `register.csv`, each with the date until which it must be kept |
-| `classes/<class id>/reconciliations.json` | Each comparison of the register with the chain, with its discrepancies and their company acknowledgements: each one's reason, who acknowledged it and when, with `provided_by` set to `company` |
-| `classes/<class id>/waiting.json` | Completed issues not yet entered in the register |
 | `classes/<class id>/due.json` | Share certificates and notice figures still owed for the register's entries |
-| `contracts/contracts.json` | The chain, each contract's address, the owner each share class was deployed with and the settlement contract it was approved on, the registry's owner and the compiler settings |
-| `contracts/<Name>.json` | The interface (ABI) of each contract: `ShareToken`, `WhitelistRegistry`, `ShareTokenFactory` and `AtomicSwap` |
 
 The share classes:
 
-| Class id | Symbol | Name | Status | Register entries | Head hash |
-| --- | --- | --- | --- | --- | --- |
-{% for share_class in classes %}| `{{ share_class.token.pk }}` | {{ share_class.token.symbol|md }} | {{ share_class.token.name|md }} | {{ share_class.token.status }} | {{ share_class.sequence }} | `{{ share_class.head_hash }}` |
+| Class id | Symbol | Name | Register entries | Head hash |
+| --- | --- | --- | --- | --- |
+{% for share_class in classes %}| `{{ share_class.token.pk }}` | {{ share_class.token.symbol|md }} | {{ share_class.token.name|md }} | {{ share_class.sequence }} | `{{ share_class.head_hash }}` |
 {% endfor %}
 ### Checking the files
 
@@ -56,9 +48,9 @@ The share classes:
 
 The file has three sections of different widths, separated by an empty row. Read each by its headers, not by column position.
 
-1. Current members, under a header row that starts with "Member ID": each member's name, residential address, linked wallets, holder type, class, shares held, percentage of issued supply, balance and identity sources, date entered, each wallet's approval status and amount paid. Amount paid is blank where it cannot be established exactly.
-2. The supply summary: issued supply, the total held by listed members, any completed effects still waiting to be recorded, and the latest reconciliation with the chain.
-3. Former members, under the heading "Former members (retained under s169(7) of the Corporations Act)" and a header row of their own, with the time the former-member history was last read.
+1. Current members, under a header row that starts with "Member ID": each member's name, residential address, holder type, class, shares held, percentage of issued supply, balance and identity sources, date entered and amount paid. Amount paid is blank where it cannot be established exactly.
+2. The supply summary: issued supply and the total held by listed members.
+3. Former members, under the heading "Former members (retained under s169(7) of the Corporations Act)" and a header row of their own.
 
 A value that begins with `=`, `+`, `-`, `@`, a tab or a carriage return carries a leading apostrophe, so a spreadsheet does not run it as a formula.
 
@@ -74,41 +66,25 @@ Each entry in `entries.json` carries `preimage`, the exact text Ledova's databas
 
 ### Reading the authority records
 
-Each record in `authority.json` and `wallet_links.json` carries its `authority`: `director_resolution`, `court_order`, or `company_records` for a copied-register import. Resolution records name the `approving_director`; records retain the `authority_reference`, `reason` and terms the company gave. Their `status` is `submitted` while a decision is pending, or `applied` or `rejected`, with the decider's name, time and any rejection reason. A Ledova reviewer decided register instructions, except chain grants, which the company decided and whose decisions `company_mandates.json` lists; the company decided its openings, imports, corrections and wallet links, which list each approval, application or rejection under `decisions`, except an opening, correction or wallet link a Ledova reviewer decided before they were company-run. Where supplied, `evidence` identifies the retained copy by SHA-256, size and `path`. `provided_by` records company-provided (`company`) or earlier staff-verified (`staff_verified`) evidence; an import's `asic` describes its optional extract the same way.
+Each record in `authority.json` carries its `authority`: `director_resolution`, `court_order`, or `company_records` for a copied-register import. Resolution records name the `approving_director`; records retain the `authority_reference`, `reason` and terms the company gave. Their `status` is `submitted` while a decision is pending, or `applied` or `rejected`, with the decider's name, time and any rejection reason. The company decided its imports and corrections, which list each approval, application or rejection under `decisions`, except a correction a Ledova reviewer decided before corrections were company-run. Where supplied, `evidence` identifies the retained copy by SHA-256, size and `path`. `provided_by` records company-provided (`company`) or earlier staff-verified (`staff_verified`) evidence; an import's `asic` describes its optional extract the same way.
 
 A `company_records` import retains the copied rows, `source_reference` and `source_confirmed`. Its `correction_of` identifies an earlier copied snapshot when one was corrected. Source and ASIC copies are optional; their document and path fields are null when no copy was supplied.
 
-An applied opening or correction names its `entry`: the entry in the class's `entries.json` whose `operation_id` is the record's `uuid`, of kind `opening` or `correction`. A correction's `corrects` is that entry's `corrects`.
+An applied correction names its `entry`: the entry in the class's `entries.json` whose `operation_id` is the record's `uuid`, of kind `correction`. Its `corrects` is that entry's `corrects`.
 
-Each record in `particulars_changes.json` is a change to one member's particulars: the register `member`, the new `name` and `residential_address`, `as_at`, the date the company's register records them, and any `reason` the company gave. `provided_by` is `company` for a change the company made, or `member` for one the member made by editing their Ledova profile while their account was linked to this member; a member's change has no reason and is not in `company_mandates.json`. Ledova verified neither. A change is recorded already `applied`, with when it was made (`reviewed_at`) and, for a change the company made, who made it (`reviewer`); `reviewer` is `null` for a member's change. `previous_particulars` holds the member's particulars it replaced as the register held them, or `null` where none were recorded. An earlier change, prepared with a supporting document and then decided, has no `previous_particulars`: its `evidence` names the copy Ledova kept of that document, and its `status` and `decisions` read as an import's do; one that was never applied is still `submitted` and changed nothing. An applied change's particulars are the member's recorded particulars until an import or change with a later `as_at`, or with the same `as_at` and applied after it, replaces them; while a member's account is linked, their changes come from their profile and the company cannot make one; the register shows a member's own verified identity instead wherever one resolves, and Ledova removes recorded particulars once the member has held no shares for seven years. The change keeps its own copy of the particulars.
-
-An opening's `boundary` is the state of the class's contract that Ledova read when the company prepared the opening, or when a Ledova reviewer reviewed an opening submitted before openings were company-run, and `null` for such an opening not yet reviewed: the block (`number`, `hash`, `timestamp` and `date`), the finality `policy` it satisfied, the issued and authorised supply, each wallet's holding, and the transactions behind them. An applied opening's entry holds exactly those holdings, each added to the member its wallet is mapped to in `mapping`, and takes effect on the block's `date`.
+Each record in `particulars_changes.json` is a change to one member's particulars: the register `member`, the new `name` and `residential_address`, `as_at`, the date the company's register records them, and any `reason` the company gave. `provided_by` is `company` for a change the company made, or `member` for one the member made by editing their Ledova profile while their account was linked to this member; a member's change has no reason and is not in `company_mandates.json`. Ledova verified neither. A change is recorded already `applied`, with when it was made (`reviewed_at`) and, for a change the company made, who made it (`reviewer`); `reviewer` is `null` for a member's change. `previous_particulars` holds the member's particulars it replaced as the register held them, or `null` where none were recorded. An earlier change, prepared with a supporting document and then decided, has no `previous_particulars`: its `evidence` names the copy Ledova kept of that document, and its `status` and `decisions` read as an import's do; one that was never applied is still `submitted` and changed nothing. An applied change's particulars are the member's recorded particulars until an import or change with a later `as_at`, or with the same `as_at` and applied after it, replaces them; while a member's account is linked, their changes come from their profile and the company cannot make one; Ledova removes recorded particulars once the member has held no shares for seven years. The change keeps its own copy of the particulars.
 
 ### Reading `company_mandates.json`
 
-Each decision record names its class (`token`) where it has one, who prepared it (`prepared_by`), under which appointment (`preparing_appointment`) and when (`prepared_at`), its `status`, and each decision under `decisions`, with its kind, appointment, decider (`decided_by`), time, digest and reason. `provided_by` is `company`, or `legacy_staff_workflow` for a record prepared without a company appointment. `command` holds the authority and terms it was prepared with, and `result` what it produced, such as its register entry or the executions that sent it. The openings, imports, corrections, register instructions, wallet links and particulars changes here are the records in `authority.json`, `wallet_links.json` and `particulars_changes.json`.
+Each decision record names its class (`token`) where it has one, who prepared it (`prepared_by`), under which appointment (`preparing_appointment`) and when (`prepared_at`), its `status`, and each decision under `decisions`, with its kind, appointment, decider (`decided_by`), time, digest and reason. `provided_by` is `company`, or `legacy_staff_workflow` for a record prepared without a company appointment. `command` holds the authority and terms it was prepared with, and `result` what it produced, such as its register entry. The imports, corrections and particulars changes here are the records in `authority.json` and `particulars_changes.json`.
 
 Each award, vesting, entitlement ending, vesting reversal, external agreement and contribution is a fact the company recorded: it names who recorded it (`recorded_by_name`), when (`recorded_at`) and under which appointment, with its `data`. An award records an entitlement, not issued shares (`is_entitlement` is true). A contribution is the company's own record of money it received, which Ledova did not verify (`verified_by_ledova` is false). `appointments` lists each appointment these records relied on, with its appointee, capabilities, dates, source and any revocation.
 
 Each entry under a record's `sources` names a file the company provided: the upload (`evidence`) it came from or, for a record made before company documents were removed, the company document (`company_document`), which Ledova no longer holds; its `sha256`, name, media type and size; and `path`, its copy under `documents/evidence/`. `path` is `null` where no file was provided. The platform account numbers of preparers, deciders, recorders and appointees are in `prepared_by_id`, `decided_by_id`, `recorded_by` and `appointee_id`.
 
-### Reading `issues.json`
-
-Under `issues`, each issuance request carries its recipient, shares, status and reviewer, and the `issuance` it produced once executed.
-
-An issuance carries its `transaction` hash. An issue's `execution` is how Ledova sent it: its status, the unsigned terms (`intent`), the `operation` in `chain.json` that sent it, its transaction, and the `finalized_receipt` once the approved finality policy was satisfied. A capital increase's `execution` in `class.json` carries the same, with any `attribution_evidence` Ledova held when the contract's state did not identify it, and a pause carries its unsigned terms and its `operation`, or, where the contract was already in the state it asked for, the block at which that was `observed`.
-
-### Reading `chain.json`
-
-`deployment` is the class's deployment record, or `null` where Ledova has none: the terms it was deployed with (`intent`), the `operation` that sent it, its transaction and the address it created, and `swap_approval`, the approval of the class on the settlement contract, with its terms, outcome, operation and transaction, or the block at which it was observed already in place.
-
-`operations` lists every transaction Ledova prepared or signed for the class, with its operator key, oldest first. Each has its `key`, its `purpose` (`deployment`, `swap_approval`, `issuance`, `capital_increase` or `pause`) and the `record` it was for, which names it by that key: the deployment record, an issue's or capital increase's `execution`, or a pause. `intent` is the unsigned transaction: chain id, sender, target, value and calldata. `status` is `preparing` or `signed` while its outcome is unresolved, `confirmed` once a successful receipt was observed, `reverted` once a failed one was, and `failed` for a failure before signing. `receipt` is the first receipt seen for the current attempt. `attempts` lists every signed attempt, oldest first, with its transaction hash, nonce, signer and chain id, and `current_attempt` is the hash of the one the status describes; an earlier attempt reverted or failed before the operation was tried again.
-
-The signed bytes of an attempt are not in this pack. A mined transaction's bytes can be fetched from any node by its hash, and an unmined transaction's bytes could still be broadcast.
-
 ### Reading the evidence copies
 
-`documents/evidence/` holds the copy Ledova kept of each document a record relied on: every `path` named in `authority.json`, `wallet_links.json`, `particulars_changes.json` or a source in `company_mandates.json`, grouped by record kind and named by the record's id. The class documents under `documents/evidence/class-rights/` and the member documents under `documents/evidence/shareholders/` are named by the stored file's id instead, and listed in `class_documents.json` and `member_documents.json`. Different kinds can use the same id without sharing a file, and a record listed in two files names the same copy in both. Check that the copy's size in bytes and SHA-256 are the ones recorded beside its `path`: Ledova checked them when it produced this pack. The document the copy was taken from may have changed or gone since.
+`documents/evidence/` holds the copy Ledova kept of each document a record relied on: every `path` named in `authority.json`, `particulars_changes.json` or a source in `company_mandates.json`, grouped by record kind and named by the record's id. The class documents under `documents/evidence/class-rights/` and the member documents under `documents/evidence/shareholders/` are named by the stored file's id instead, and listed in `class_documents.json` and `member_documents.json`. Different kinds can use the same id without sharing a file, and a record listed in two files names the same copy in both. Check that the copy's size in bytes and SHA-256 are the ones recorded beside its `path`: Ledova checked them when it produced this pack. The document the copy was taken from may have changed or gone since.
 
 This pack carries {{ copies }} cop{{ copies|pluralize:"y,ies" }} of the documents its records relied on, besides the class and member documents.
 
@@ -116,37 +92,11 @@ This pack carries {{ copies }} cop{{ copies|pluralize:"y,ies" }} of the document
 
 | Record | Proves | Does not prove |
 | --- | --- | --- |
-| A register entry's hash and its link to the previous entry | The entry is unchanged since the database wrote it, and its place in the order | That the entry is right or authorised. The authority is the linked instruction and its document |
-| The finalized receipt on an issue | One provider reported the transaction in that block, with the named finality policy satisfied | Independent consensus |
-| An outgoing operation marked `confirmed` | A successful receipt was observed | Confirmation depth, replacement or reorg repair |
-| An opening's boundary | One provider reported those holdings and that supply at that block, with the named finality policy satisfied | Independent consensus |
-| A pause or settlement approval observed already in place | The contract was read in that state at that block | Which transaction put it there. The record is an observation, never transaction attribution |
+| A register entry's hash and its link to the previous entry | The entry is unchanged since the database wrote it, and its place in the order | That the entry is right or authorised. The authority is the linked authority record and its document |
 
 Each authority record, and each source in `company_mandates.json` with a `path`, names its evidence by SHA-256 and size, and `documents/evidence/` carries the copy with those digests. That shows the copy is the one Ledova kept when the record was submitted, not that the document is genuine.
 
-## 4. Restrictions in force
-
-### Who may hold and transfer
-
-Each share class's contract moves shares only between wallets that the company's registry lists with an approval that has not expired. A holder whose approval expired or was removed can neither send nor receive until it is renewed, so their holding is frozen. The registry holds each wallet's expiry: read it with `expiresAt(address)`. At the as-at time `approvals.json` recorded:
-
-{% if approvals %}| Wallet | Registry | Status | Expires (UTC) | Listed |
-| --- | --- | --- | --- | --- |
-{% for approval in approvals %}| `{{ approval.wallet|md }}` | `{{ approval.registry }}` | {{ approval.status }} | {% if approval.expires_at %}{{ approval.expires_at|date:"c" }}{% else %}never{% endif %} | {% if approval.listed %}yes{% else %}no: frozen while it holds shares{% endif %} |
-{% endfor %}{% else %}No wallet approval is recorded for this company.
-{% endif %}
-### Paused classes
-
-{% for share_class in classes %}{% if share_class.token.status == "paused" %}- {{ share_class.token.symbol|md }} is paused on chain, and no transfer of it settles until it is unpaused. Its `class.json` lists each pause and unpause.
-{% endif %}{% endfor %}{% if not paused %}No share class is paused.
-{% endif %}
-### Completed effects waiting to be recorded
-
-A completed issue or settled transfer is entered in the register only once its wallets are linked to members and the directors' written instruction covers it. Each class's `waiting.json` lists those still waiting under `effects`, in the order they will be recorded, with the reason each waits.
-
-{% for share_class in classes %}- {{ share_class.token.symbol|md }}: {% if share_class.waiting is None %}not established, so `effects` is `null`: the register has no opening Ledova can place completed effects against, or one of them needs attribution{% elif share_class.waiting %}{{ share_class.waiting|length }} waiting{% else %}none waiting{% endif %}.
-{% endfor %}
-### Former members
+## 4. Former members
 
 Each former member must stay on the register for seven years after the date they ceased (s169(7) of the Corporations Act). That obligation passes to whoever keeps the register next. Each class's `former_members.json` gives the date until which each must be kept.
 
@@ -155,46 +105,7 @@ Each former member must stay on the register for seven years after the date they
 {% for share_class in classes %}{% for row in share_class.former %}| {{ share_class.token.symbol|md }} | {{ row.name|md }} | {{ row.ceased_on|date:"Y-m-d" }} | {{ row.retain_until|date:"Y-m-d" }} |
 {% endfor %}{% endfor %}{% else %}No former member is recorded.
 {% endif %}
-## 5. Authority on chain
-
-The contracts are on chain id {{ contracts.chain_id }}. Ledova reads no chain to produce this pack, so each owner below is the one Ledova's records state: the key a share class was deployed with. No Ledova code transfers that ownership. Read `owner()` on each contract to confirm it before acting.
-
-| Contract | Address | Owner in Ledova's records |
-| --- | --- | --- |
-{% for share_class in contracts.classes %}| Share class {{ share_class.symbol|md }} | {% if share_class.address %}`{{ share_class.address }}`{% else %}not deployed{% endif %} | {% if share_class.owner_at_deployment %}`{{ share_class.owner_at_deployment }}`{% else %}not recorded{% endif %} |
-{% endfor %}{% for registry in contracts.registries %}| The company's registry | `{{ registry.address }}` | {% if registry.owner %}`{{ registry.owner }}`, the owner of its share classes{% else %}the owner of its share classes, which Ledova's records do not establish{% endif %} |
-{% endfor %}| Share class factory | {% if contracts.factory.address %}`{{ contracts.factory.address }}`{% else %}not configured{% endif %} | Ledova's operator |
-| Settlement (swap) contract | {% if contracts.swap.address %}`{{ contracts.swap.address }}`{% else %}not configured{% endif %} | Ledova's operator |
-{% if not contracts.registries %}
-No registry address is recorded for this company. Read it from the share class factory with `registryOf("{{ company.acn|md }}")`.
-{% endif %}
-Ledova's operator key deploys every share class and owns it. The factory created the company's registry with the same owner as its first share class, and every later class must share that owner and that registry. A share class is bound to its registry permanently.
-
-### Handing over control
-
-To continue with another provider, the company instructs Ledova's operator in writing to do the following, in this order, from the owner named above. This pack explains the handover and does not perform it.
-
-1. Wait until nothing Ledova has admitted for the company is unresolved: no class still `deploying`, no settlement approval `pending` or `executing`, no issue's execution `queued` or `executing`, no capital increase `executing`, no pause `pending` or `executing`, and no approval change in `approvals.json` `pending` or `executing`. {% if unresolved %}At the as-at time these were unresolved:
-
-   | Class | What | Record | Status |
-   | --- | --- | --- | --- |
-{% for row in unresolved %}   | {% if row.symbol %}{{ row.symbol|md }}{% else %}all{% endif %} | {{ row.purpose }} | {% if row.record %}`{{ row.record }}`{% else %}not recorded{% endif %} | {{ row.status }} |
-{% endfor %}
-{% else %}Nothing was unresolved at the as-at time.
-{% endif %}2. Withdraw each deployed share class from the settlement contract, so its relayer can no longer settle trades in it:
-{% for share_class in contracts.classes %}{% if share_class.address %}{% if share_class.approved_on %}   - {{ share_class.symbol|md }}: on `{{ share_class.approved_on }}`, call `setShareTokenApproval({{ share_class.address }}, false)`.
-{% else %}   - {{ share_class.symbol|md }}: Ledova recorded no approval of it on a settlement contract. If `approvedShareTokens({{ share_class.address }})` is true on {% if contracts.swap.address %}`{{ contracts.swap.address }}`{% else %}a settlement contract{% endif %}, call `setShareTokenApproval({{ share_class.address }}, false)` there.
-{% endif %}{% endif %}{% endfor %}3. Transfer each deployed share class:
-{% for share_class in contracts.classes %}{% if share_class.address %}   - {{ share_class.symbol|md }}: on `{{ share_class.address }}`, call `transferOwnership(newOwner)`.
-{% endif %}{% endfor %}4. Transfer the company's registry:
-{% for registry in contracts.registries %}   - on `{{ registry.address }}`, call `transferOwnership(newOwner)`.
-{% empty %}   - read its address with `registryOf("{{ company.acn|md }}")` on the share class factory, and call `transferOwnership(newOwner)` on it.
-{% endfor %}
-Whoever owns the registry then decides who may hold and transfer the company's shares.
-
-The contracts were compiled with Solidity 0.8.24, EVM version `paris`, the optimizer at 200 runs and `viaIR` on, against OpenZeppelin 5.4.0. Those settings are needed to verify the deployed bytecode.
-
-## 6. The company's filings
+## 5. The company's filings
 
 - Moving the register to a place other than the company's registered office or principal place of business needs notice to ASIC of where it is kept, within 7 days (s172(2)).
 - Where the register is stored on a computer at a place other than where it is inspected, a change of either place needs notice to ASIC within 14 days (s1301(4)).
@@ -206,7 +117,7 @@ The contracts were compiled with Solidity 0.8.24, EVM version `paris`, the optim
 {% endfor %}{% endfor %}{% else %}None was outstanding in Ledova's records.
 {% endif %}
 
-## 7. What this pack grants
+## 6. What this pack grants
 
-The company, and a provider it names in writing, may use the records and the contract interface files in this pack to operate and move the company's own register and contracts.
+The company, and a provider it names in writing, may use the records in this pack to operate and move the company's own register.
 {% endautoescape %}

@@ -2,27 +2,18 @@
 
 [Business processes](README.md) · [Documentation](../README.md)
 
-How people take part in Ledova: accounts, wallet nominations and company wallet
-approvals, wallets and wallet sends, transaction monitoring and the self-reported profile. It is written for investors,
-company approvers, support and compliance staff, and engineers learning the domain. Members' access
-to their own register records is in [member records](member-records.md).
+How people take part in Ledova: accounts and the self-reported profile. It is written for
+investors, support staff and engineers learning the domain. Members' access to their own register
+records is in [member records](member-records.md).
 
 - [Accounts](#accounts)
-- [Wallet nominations and company wallet approvals](#wallet-nominations-and-company-wallet-approvals)
-- [Wallets and wallet sends](#wallets-and-wallet-sends)
-- [Transaction monitoring](#transaction-monitoring)
 - [Profile and Settings](#profile-and-settings)
 
-Two facts stay separate throughout: whether an account is in good standing, and whether a
-particular company has approved a wallet to hold its shares. Neither implies the other. Ledova
-does not verify anyone's identity ([decision](../decisions.md#identity-verification-removed)), and there
-are no investor classification claims, payslips or company eligibility decisions
-([decision](../decisions.md#verification-limited-to-id-checks)).
-
-New wallet nominations, company wallet instructions and chain whitelist changes are unavailable
-under the [registry-only execution boundary](../engineering/chain.md#registry-only-execution-boundary).
-Their scoped records remain readable. The wallet sections below describe retained records and
-original controls, not a supported new-action workflow.
+Ledova does not verify anyone's identity
+([decision](../decisions.md#identity-verification-removed)), and there are no investor
+classification claims, payslips or company eligibility decisions
+([decision](../decisions.md#verification-limited-to-id-checks)). Wallets, company wallet approvals
+and transaction monitoring left the code on 8 December 2026 ([planned](wallets-and-chain.md)).
 
 ## Accounts
 
@@ -63,142 +54,7 @@ establish inbox delivery. This web increment adds no mobile reset screen.
 ### Account standing
 
 An account is Pending, Active, Rejected, Suspended or Terminated. It starts Pending and changes only
-when staff change its standing. A wallet nomination and a company
-wallet approval need a current participant: an investing account with an active login and a
-verified email, in good standing. A Pending or Active account qualifies; Rejected, Suspended and Terminated accounts never do. A nomination's preview
-names any requirement not met.
-
-## Wallet nominations and company wallet approvals
-
-A participant proves possession of a wallet; a company appointment supplies the mandate to approve
-it for that company's share operations. That mandate gives no permission to buy cryptocurrency
-through the on-ramp, records no payment, authorises no issue and links no register member to an
-account; neither it nor a signing preference gives anyone control of a participant's key
-([on-ramp decision](../decisions.md#registry-priority-crypto-on-ramp-and-aud-payments)). A grant,
-allotment or transfer on a class with no contract is a register entry only: it needs no wallet and
-creates no wallet holding ([register](register.md)).
-
-The web app no longer offers nominations or approvals: the owner removed them with the wallet pages
-on 31 October 2026 ([decision](../decisions.md#wallets-removed-from-the-web-app),
-[#1452](https://github.com/Ledova/ledova/issues/1452)). The API keeps them, with the rules below.
-
-### Nominating a wallet
-
-A nomination selects one of the participant's own verified Base wallets, with a current possession
-proof: their signed challenge, since an old verified status set without one is not enough. It names
-the company directly, and submitting it confirms that the address is shared with that exact company.
-
-A nomination needs a current participant ([account standing](#account-standing)) and an active
-company; no eligibility decision is involved. One nomination selects one wallet, with no set
-maximum, withdrawal or replacement policy. The company sees only the nominated wallet's address and
-chain, when possession was proved and readiness, which says whether you are still current but
-never why; your other wallets, account and identity details, balances and the proof stay private.
-
-### Company wallet instructions
-
-The company adds or removes a wallet on its own on-chain approval registry through a company
-decision, following the [prepare, approve and apply pattern](README.md#how-a-company-decision-works).
-
-- Add prepares from one exact retained nomination and fixes the wallet and its proof, and a finite
-  expiry in whole seconds that the company chooses. The company must already have its on-chain
-  registry; missing registry data never counts as ready.
-- Remove prepares from a wallet whose addition was confirmed on chain, including one made before
-  this workflow existed or whose wallet record has since been deleted. It needs no fresh proof and
-  no current participant, but the company's mandate is still checked; a historical approval with no
-  confirmed addition cannot be removed this way.
-- Applying the approved instruction queues the chain change
-  ([chain effects](README.md#chain-effects)). Before signing, the platform also rechecks the proof,
-  the nomination and the participant's standing, and a lost source holds unsigned work
-  ([whitelist changes](../engineering/chain.md#whitelist-changes)).
-- Reading nominations is a register read: whoever can read the company's register sees them.
-
-Nominations and instructions recorded before investor eligibility was removed on 2 November 2026
-keep their history, but their snapshots name eligibility records, so they no longer pass the
-readiness checks: the participant nominates the wallet again, and a pending instruction is prepared
-again.
-
-### What an approval means on chain
-
-Each company has its own approval registry, and every approval carries an expiry. A transfer
-checks both sides, so a wallet whose approval has expired or been removed can neither receive nor
-send that company's shares until it is approved again; there is no forced transfer, though a holder
-can still burn their own shares. While a change is pending or has failed, every platform read
-treats the wallet as not approved
-([company-scoped approvals decision](../decisions.md#company-scoped-approvals)).
-
-### When an approval is removed automatically
-
-An approval ends at its expiry, or when the company removes it. The platform also queues it for
-removal from the company's on-chain registry when the holder's account standing or wallet is lost.
-Then:
-
-- the removal records the actual cause; the platform only removes, never adds or renews, an
-  approval on its own. A lost standing removes nothing once the participant is current again, but a
-  wallet that was removed or lost its verification loses its approval even then;
-- until the removal lands on chain, a direct contract call could still move shares; pausing the
-  share class is the available lever
-  ([whitelist changes](../engineering/chain.md#whitelist-changes)).
-
-## Wallets and wallet sends
-
-The web app has no wallet pages. On 31 October 2026 the owner removed Wallets, Wallet shares,
-Activity, Send and Buy crypto, with wallet nominations and company wallet approvals, until wallets
-are developed ([decision](../decisions.md#wallets-removed-from-the-web-app),
-[#1452](https://github.com/Ledova/ledova/issues/1452)). The API keeps wallets, sends and their
-records, as below, until they leave the code with the rest of the blockchain code
-([decision](../decisions.md#all-blockchain-code-removed)).
-
-A wallet is an account's address on one network. Proving control of it (verification) is the
-participant's fact; the company's approval of it for its shares is a separate company decision. A
-member recorded on an imported register needs no wallet.
-
-Through the API a person prepares sends of native and other crypto assets and payment tokens on the
-supported test networks and signs them with their own key. Ledova records what the signed transaction
-says, not what the sender typed, and a broadcast but unconfirmed send is not evidence that it was
-mined. Base transfers pay fees in ETH. The mechanisms are in
-[wallet transfers](../engineering/wallet-protocols.md#transfer-lifecycle).
-
-Shares are never sent as a wallet send: Ledova refuses a share class as a send, including while the
-class is paused. A share moves only through a company-recorded
-[register transfer](register.md#non-paid-transfers-between-members) or an issue.
-
-Buying crypto through the provider is optional and only for investors acting in their personal
-capacity. Companies must not buy cryptocurrency through it, and a company appointment or a company's
-wallet gives no permission to use it
-([decision](../decisions.md#registry-priority-crypto-on-ramp-and-aud-payments),
-[#920](https://github.com/Ledova/ledova/issues/920)). Ledova checks for a current investor account
-and an owned receiving wallet before it contacts the provider. There is no way to sell crypto for
-money through Ledova.
-
-## Transaction monitoring
-
-The platform raises compliance alerts for staff review from recorded wallet transactions.
-
-| Rule    | Name                         | Raises an alert for                                                                    | Severity |
-| ------- | ---------------------------- | -------------------------------------------------------------------------------------- | -------- |
-| MON-001 | Large Transaction            | A transaction of AUD 10,000 or more                                                    | Medium   |
-| MON-002 | Rapid Transactions           | Five or more transactions within one hour                                              | High     |
-| MON-003 | Structuring Pattern          | Three or more transactions of AUD 8,000 to 9,999 within 168 hours                      | High     |
-| MON-006 | New Customer SOF             | A new customer's transaction of AUD 10,000 or more without source-of-funds documents   | High     |
-| MON-007 | High Aggregate Volume        | AUD 50,000 or more in total within 30 days                                             | Medium   |
-| MON-008 | Dormant Account Reactivation | A transaction of AUD 5,000 or more after 90 days without activity                      | Medium   |
-| MON-009 | Material Pattern Deviation   | A transaction three times the customer's 90-day average, given five prior transactions | Medium   |
-| MON-010 | Round Amount Transactions    | Three or more transactions in multiples of AUD 5,000 within 30 days                    | Low      |
-
-How transactions are valued and timed:
-
-- Each transaction is valued when it is recorded, at the asset's US-dollar price at the block time
-  and the exchange rate stored then. One with no price, or recorded while no rate was stored, has no
-  AUD value and no amount rule counts it.
-- A transfer sent from the app is recorded before it is mined and counted once.
-- The single-transaction rules look only at transactions less than an hour old, or not yet mined.
-  The windows use when a transaction happened, so a newly verified wallet's imported history is not
-  a burst of recent activity.
-- A customer is new for 30 days after their account first became active, or, for an account never
-  activated, after it was created. The first activation date survives suspension and reactivation.
-
-An alert changes nothing by itself: staff review it in admin, and the account, transaction and any
-company decision stay as they are.
+when staff change its standing.
 
 ## Profile and Settings
 
@@ -214,7 +70,7 @@ residence country details have been removed, including their stored values
 
 To change your full name or address, choose **Edit**, change
 them and choose **Save**. These details are self-reported. A Profile save creates no company
-appointment, member association or register instruction. While your account is linked to a member of
+appointment or member association. While your account is linked to a member of
 a company's register, saving your full name or residential address also updates that register, with
 a dated record in its history; an empty field keeps what the register holds. An address can be
 postal; Ledova does not require every company administrator to provide a residential address
@@ -247,8 +103,7 @@ invitation** row whose **Accept** opens Team's accept form (owner, 3 and 5 Novem
 appointments lists your company appointments, with **Show the declaration** where one was recorded
 and **Revoke** until it is revoked, and, for a company's owner, **Representative authority**
 ([appointments](companies.md#team-invitations-and-appointments)). The theme is the **Dark theme**
-switch beside Sign out (remembered in this browser with Paper as the default); the web app no longer offers transaction
-alerts ([#1452](https://github.com/Ledova/ledova/issues/1452)).
+switch beside Sign out (remembered in this browser with Paper as the default).
 
 **Data and privacy** holds the less frequent actions, in the same rows as Account: each names the
 action and what it does on the left, with **Export** or **Delete** on the right.
@@ -256,8 +111,8 @@ action and what it does on the left, with **Export** or **Delete** on the right.
 - **Export data** downloads an account summary as JSON, separate from company-held records
   ([account-data export](../engineering/records.md#account-data-export)).
 - **Delete account** ends sign-in and erases personal profile and financial answers, preferences,
-  device tokens and inbox notifications. Company
-  particulars, documents, history and genuine retained transaction/case evidence remain separate.
+  device tokens and inbox notifications. Company particulars, documents and history remain
+  separate.
   The confirmation explains this scope; the browser clears account data after success. See
   [account erasure](../engineering/security.md#account-closure-and-export) for exact clocks.
   Deleting a company is separate ([Deleting a company](companies.md#deleting-a-company)).

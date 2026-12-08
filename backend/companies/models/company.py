@@ -84,15 +84,6 @@ class Company(BaseModel):
 
     activated_at = models.DateTimeField(null=True, blank=True)
 
-    operator_wallet = models.ForeignKey(
-        "wallets.Wallet",
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name="operated_companies",
-        help_text="The wallet used for signing token operations",
-    )
-
     description = models.TextField(blank=True)
     industry = models.CharField(max_length=100, blank=True)
     founded_year = models.PositiveIntegerField(null=True, blank=True)

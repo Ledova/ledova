@@ -1,8 +1,5 @@
-from decimal import Decimal
-
 from django.conf import settings
 
-from blockchain.database_guards import install as install_outgoing
 from companies import (
     activation_guards,
     authority_guards,
@@ -26,7 +23,6 @@ from tokens import (
     database_entry_deletion,
     database_event_date_guards,
     database_member_documents,
-    database_member_name_guards,
     database_mirror_guards,
     database_people,
     database_transfer_completion,
@@ -34,7 +30,6 @@ from tokens import (
 )
 from tokens.database_guards import install as install_tokens
 from users.database_guards import install as install_participants
-from wallets.database_guards import install as install_wallets
 from whitelist.database_guards import install as install_whitelist
 
 UNBOUNDED_NUMERIC_COLUMNS = (
@@ -57,7 +52,6 @@ FAMILY_GUARDS = (
     database_award_agreement_guards.install,
     database_award_entitlement_guards.install,
     database_workflow_guards.install,
-    database_member_name_guards.install,
     database_class_rights.install,
     database_award_person_guards.install,
     database_member_documents.install,
@@ -110,29 +104,6 @@ $$;
 """
 
 
-def seed_reference_rows(apps, schema_editor):
-    alias = schema_editor.connection.alias
-    asset, _ = (
-        apps.get_model("assets", "Asset")
-        .objects.using(alias)
-        .get_or_create(
-            symbol="aAUD",
-            defaults={
-                "name": "Synthetic AUD Example Token",
-                "asset_type": "stablecoin",
-                "decimals": 2,
-                "current_price": Decimal("1.00"),
-                "price_currency": "USD",
-                "price_source": None,
-                "is_active": True,
-            },
-        )
-    )
-    apps.get_model("assets", "AssetChainDeployment").objects.using(alias).get_or_create(
-        asset=asset, chain="ledova", defaults={"contract_address": None, "decimals": 2, "is_active": True}
-    )
-
-
 def install(apps, schema_editor):
     if schema_editor.connection.vendor == "postgresql":
         with schema_editor.connection.cursor() as cursor:
@@ -148,10 +119,8 @@ def install(apps, schema_editor):
             grant_reachable_tables(schema_editor)
             for installer in (
                 disposal_guards.install,
-                install_outgoing,
                 install_companies,
                 install_participants,
-                install_wallets,
                 install_tokens,
                 install_whitelist,
                 *FAMILY_GUARDS,
@@ -159,4 +128,3 @@ def install(apps, schema_editor):
                 installer(apps, schema_editor)
             with schema_editor.connection.cursor() as cursor:
                 cursor.execute("SELECT set_config('check_function_bodies', %s, true)", [previous])
-    seed_reference_rows(apps, schema_editor)

@@ -26,6 +26,10 @@ CAPABILITY = {
 }
 
 
+def _named(name):
+    return " ".join(name.split()).casefold()
+
+
 def _nothing_to_check(actor, proposal, kind, appointment):
     return []
 

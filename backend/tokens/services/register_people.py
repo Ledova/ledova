@@ -25,16 +25,12 @@ from tokens.models import (
     RegisterAward,
     RegisterGrant,
     RegisterImport,
-    RegisterInstruction,
     RegisterMember,
     RegisterMemberCessation,
     RegisterMemberParticulars,
-    RegisterMemberWallet,
-    RegisterOpening,
     RegisterPersonRegistration,
     RegisterPosition,
     RegisterTransfer,
-    RegisterWalletLink,
 )
 from tokens.services.pending_deletion import RECORD_GONE
 from tokens.services.register_authority import (
@@ -60,19 +56,12 @@ def used_people(company_id):
     used |= set(
         RegisterMemberCessation.objects.filter(member__company_id=company_id).values_list("member_id", flat=True)
     )
-    used |= set(RegisterMemberWallet.objects.filter(company_id=company_id).values_list("member_id", flat=True))
-    used |= set(RegisterInstruction.objects.filter(member__company_id=company_id).values_list("member_id", flat=True))
     for model in (RegisterAward, RegisterGrant, RegisterAllotment):
         used |= set(model.objects.filter(company_id=company_id).values_list("member", flat=True))
     for pair in RegisterTransfer.objects.filter(company_id=company_id).values_list("from_member", "to_member"):
         used |= set(pair)
     for members in RegisterImport.objects.filter(company_id=company_id).values_list("members", flat=True):
         used |= {UUID(str(row["member"])) for row in members if isinstance(row, dict) and row.get("member")}
-    for model in (RegisterOpening, RegisterWalletLink):
-        for mapping in model.objects.filter(company_id=company_id).values_list("mapping", flat=True):
-            used |= {
-                UUID(str(link["member"])) for link in mapping or [] if isinstance(link, dict) and link.get("member")
-            }
     return used
 
 

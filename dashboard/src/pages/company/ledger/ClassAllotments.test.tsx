@@ -109,7 +109,6 @@ it('preserves original preparation and combined approval recovery through refres
                   identitySource: 'company_recorded',
                   enteredOn: rows[0].effectiveOn,
                   percentage: 100,
-                  wallets: [],
                 },
               ],
             }
@@ -506,7 +505,6 @@ it('preserves original preparation and combined approval recovery through refres
           residentialAddress: '1 Example Street',
           currentShares: '100',
           lastCeasedOn: null,
-          walletless: true,
           particularsRetained: true,
           awardOnly: false,
         },
@@ -516,7 +514,6 @@ it('preserves original preparation and combined approval recovery through refres
           residentialAddress: '2 Example Street',
           currentShares: '0',
           lastCeasedOn: null,
-          walletless: true,
           particularsRetained: true,
           awardOnly: false,
           onRegister: false,

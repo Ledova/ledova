@@ -20,13 +20,11 @@ from tokens.models import (
     RegisterImport,
     RegisterMember,
     RegisterMemberParticulars,
-    RegisterMemberWallet,
     ShareRegister,
     ShareToken,
 )
-from tokens.models.choices import ShareTokenStatus
 from tokens.services.register_authority import register_appointment, register_command
-from tokens.services.register_decisions import DecisionFamily, decide, preview
+from tokens.services.register_decisions import DecisionFamily, _named, decide, preview
 from tokens.services.register_events import (
     apply_issue,
     company_event_requirements,
@@ -40,7 +38,6 @@ from tokens.services.register_evidence import (
     own_evidence_bytes,
 )
 from tokens.services.register_imports import _company_of
-from tokens.services.register_instructions import _named
 
 
 def _text(value, label, limit):
@@ -53,17 +50,7 @@ def _state(proposal):
     unmet = []
     token = ShareToken.objects.get(pk=proposal.token_id)
     register = ShareRegister.objects.filter(token=token, sequence__gt=0).first()
-    if (
-        token.status != ShareTokenStatus.DRAFT
-        or token.contract_address
-        or token.deployment_id
-        or token.deployment_transaction_id
-        or token.deployment_tx_hash
-        or token.deployed_at
-        or token.chain
-        or not RegisterImport.objects.filter(token=token, status="applied").exists()
-        or register is None
-    ):
+    if not RegisterImport.objects.filter(token=token, status="applied").exists() or register is None:
         unmet.append("imported_non_tokenised_register_required")
     if register is not None:
         after = int(register.issued_supply) + int(proposal.shares)
@@ -72,8 +59,6 @@ def _state(proposal):
         unmet.extend(company_event_requirements(proposal, register))
     if _named(proposal.approving_director) == _named(proposal.name):
         unmet.append("approving_director_conflict")
-    if RegisterMemberWallet.objects.filter(company_id=proposal.company_id, member_id=proposal.member).exists():
-        unmet.append("member_wallet_linked")
     member = RegisterMember.objects.filter(pk=proposal.member).first()
     if proposal.new_member:
         if member is not None:

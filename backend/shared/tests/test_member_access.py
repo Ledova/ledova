@@ -33,7 +33,7 @@ from tokens.services.company_pack_history import (
 
 class MemberAccessTest(CoreFixtures, APITransactionTestCase):
     @override_settings(DASHBOARD_BASE_URL="https://dashboard.example.test")
-    def test_exact_walletless_association_own_entitlement_holdings_and_revocation(self):
+    def test_exact_association_own_entitlement_holdings_and_revocation(self):
         told = self.enterContext(patch("tokens.services.member_events.defer"))
         award = self.award_payload()
         response = self.client.post("/api/v1/tokens/register-awards/", award, format="json")
