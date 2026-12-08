@@ -243,7 +243,6 @@ function FreshClass({
   onConflict,
   onContinue,
   onCancel,
-  onOpen,
   onFinished,
   administrator,
 }: Flow & {
@@ -264,14 +263,7 @@ function FreshClass({
 }) {
   const look = useLedgerStyles();
   const link = useLinkStyle();
-  const started = useStartedClasses(
-    owner,
-    guard,
-    company.uuid,
-    classes.filter((token) => token.status === 'draft'),
-    ready,
-    orderSubmissionSession,
-  );
+  const started = useStartedClasses(owner, guard, company.uuid, classes, ready, orderSubmissionSession);
   const fresh = useNewShareClass({
     guard,
     checkCurrent,
@@ -361,15 +353,6 @@ function FreshClass({
             disabled={fresh.classLocked || !ready}
             onChange={fresh.choose}
           />
-          {classes.some((token) => token.status !== 'draft') && (
-            <Text style={look.muted}>
-              For existing chain classes,{' '}
-              <Text accessibilityRole="link" style={link} onPress={() => onOpen('Ledger')}>
-                open Ledger
-              </Text>{' '}
-              to bring in shareholder particulars.
-            </Text>
-          )}
           {fresh.choice === 'custom' && (
             <>
               <Field
@@ -491,13 +474,12 @@ export function ClassSetup({
   const stale = classes.isError || appointments.isError || register.isError || imports.isError || members.isError;
   const fresh =
     available && !fetching && !stale && !!listed && readable && !!register.data && !!imports.data && !!members.data;
-  const mirrorAllowed = register.data?.initialized || register.data?.token.status === 'draft';
   const correctable =
-    mirrorAllowed &&
+    !!register.data &&
     (!register.data?.initialized || !imports.data?.some((proposal) => proposal.status === 'applied') || !!correction);
   const canPrepare = !!steps?.prepare && correctable;
   const canOpen = saved ? saved.status !== 'rejected' || canPrepare : canPrepare;
-  const cannotOpen = !retaining && fresh && !!mirrorAllowed && !!correctable && !canOpen;
+  const cannotOpen = !retaining && fresh && !!correctable && !canOpen;
   useEffect(() => {
     if (cannotOpen) onCannotOpen?.();
   }, [cannotOpen, onCannotOpen]);
@@ -574,12 +556,6 @@ export function ClassSetup({
       content = <Loading>Loading the register…</Loading>;
     else if (!listed) content = notice('This share class is not in a register you can read.');
     else if (!readable) content = notice(COPY.READ_ONLY_NOTE);
-    else if (!mirrorAllowed)
-      content = (
-        <Section title={`${listed.name} · ${listed.symbol}`}>
-          <Text style={look.muted}>This class uses the chain, and the app can’t open its register.</Text>
-        </Section>
-      );
     else if (!correctable)
       content = (
         <Section title={`${listed.name} · ${listed.symbol}`}>

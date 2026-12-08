@@ -12,16 +12,16 @@ stay here as history and are marked where they appear.
 
 | Decision                                                                                                           | Date                                           | Status                                                                                                                             |
 | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| [Registry-only public release under Blueberry Money](#registry-only-public-release-under-blueberry-money)          | 8 November 2026                                | Preparation authorised; website first, then TestFlight and App Store; current preview remains synthetic-only; retained-records clause superseded for the code 8 December 2026 |
+| [Registry-only public release under Blueberry Money](#registry-only-public-release-under-blueberry-money)          | 8 November 2026                                | Preparation authorised; website first, then TestFlight and App Store; current preview remains synthetic-only; retained-records clause and #1587 boundary superseded for the code 8 December 2026 |
 | [Company-managed registers and one product](#company-managed-registers-and-one-product)                            | 3 October 2026                                 | Current; replaces routine register work by platform staff                                                                          |
-| [Company-run register authority and evidence](#company-run-register-authority-and-evidence)                        | 5 October 2026                                 | Current; particulars change rule amended 1 November (#1476) and for linked members 2 November (#1492)                              |
+| [Company-run register authority and evidence](#company-run-register-authority-and-evidence)                        | 5 October 2026                                 | Current; particulars rule amended 1 November (#1476) and for linked members 2 November (#1492); chain rules removed 8 December     |
 | [Company representative verification](#company-representative-verification)                                        | 4 October 2026                                 | Current; ABR lookup moved to activation by #1148, removed 2 November (#1491); identity check removed 21 November (#1739)                                          |
 | [Combined company signup and initial authority](#combined-company-signup-and-initial-authority)                    | 14 October 2026                                | Current; amended by #1022; ABR lookup moved to activation by #1148, removed 2 November (#1491); activation removed 14 November (#1567) |
 | [Simple signup, documents and team after registration](#simple-signup-documents-and-team-after-registration)       | 14 October 2026                                | Current; #1022; ABR lookup moved to activation by #1148, removed 2 November; company documents removed 2 November (#1491); activation removed 14 November (#1567) |
 | [Identity verification after signup](#identity-verification-after-signup)                                          | 19 October 2026                                | Superseded 21 November 2026; identity verification removed (#1739)                                                                                                |
 | [Verified email and email changes during signup](#verified-email-and-email-changes-during-signup)                  | 19 October 2026                                | Current; #1146                                                                                                                     |
 | [ABR company lookup at activation](#abr-company-lookup-at-activation)                                              | 19 October 2026                                | Superseded 2 November 2026; the ABR check was removed (#1491)                                                                      |
-| [Existing register mirror and simple setup](#existing-register-mirror-and-simple-setup)                            | 14 October 2026                                | Current; setup amended by #1029                                                                                                    |
+| [Existing register mirror and simple setup](#existing-register-mirror-and-simple-setup)                            | 14 October 2026                                | Current; setup amended by #1029; chain deployment removed 8 December 2026                                                          |
 | [Manual register setup: shares before shareholders](#manual-register-setup-shares-before-shareholders)             | 14 October 2026                                | Current; #1029, CSV entry removed under #1036, Import placeholder removed 19 November (#1702)                                      |
 | [Eligibility and ownership records](#eligibility-and-ownership-records)                                            | September to 6 October 2026                    | Eligibility superseded 2 November (#1491); offering parts removed under #1421; `issuer_kyc_required` removed 21 November (#1739)                                  |
 | [Verification limited to ID checks](#verification-limited-to-id-checks)                                            | 2 November 2026                                | Removals stand (#1491); keeping ID verification superseded 21 November 2026 (#1739)                                                                               |
@@ -32,22 +32,22 @@ stay here as history and are marked where they appear.
 | [Identity verification removed](#identity-verification-removed)                                                    | 21 November 2026                               | Current; #1739, delivered in steps                                                                                                                                |
 | [Terms as technology infrastructure](#terms-as-technology-infrastructure)                                          | 14 November 2026                               | Current; #1567; Terms v2026-11-15, prepared without legal review; v2026-11-22 replaces it for new acceptance                                                                             |
 | [Retired company review removed](#retired-company-review-removed)                                                  | 15 November 2026                               | Current; #1567; review states and fields deleted, companies left in them return to Draft                                                                         |
-| [The stored register](#the-stored-register)                                                                        | September 2026; staff review retired 5 October | Current                                                                                                                            |
+| [The stored register](#the-stored-register)                                                                        | September 2026; staff review retired 5 October | Current; wallet links, chain reconciliation and register instructions removed 8 December 2026                                      |
 | [Register CSV download removed](#register-csv-download-removed)                                                    | 28 October 2026                                | Current; inspection copies kept under Documents                                                                                    |
-| [Company-scoped approvals](#company-scoped-approvals)                                                              | 19 September 2026                              | Current                                                                                                                            |
+| [Company-scoped approvals](#company-scoped-approvals)                                                              | 19 September 2026                              | Superseded 8 December 2026; removed with the chain, [planned](business/wallets-and-chain.md#company-wallet-approvals)              |
 | [Shareholder publications](#shareholder-publications)                                                              | 23 September 2026                              | Superseded 2 November 2026; publications removed (#1489)                                                                           |
 | [Shareholder publications removed](#shareholder-publications-removed)                                              | 2 November 2026                                | Current; #1489                                                                                                                     |
 | [Splits and consolidations](#splits-and-consolidations)                                                            | 23 September 2026                              | Design only; deferred                                                                                                              |
-| [The company pack](#the-company-pack)                                                                              | 23 September 2026                              | Current                                                                                                                            |
-| [Essential registry and development workflow priority](#essential-registry-and-development-workflow-priority)      | 9 October 2026                                 | Register priority current; workflow part superseded 11 October; web wallet and chain controls removed 31 October                   |
+| [The company pack](#the-company-pack)                                                                              | 23 September 2026                              | Current; wallets and contract handover removed 8 December 2026 (format version 2)                                                  |
+| [Essential registry and development workflow priority](#essential-registry-and-development-workflow-priority)      | 9 October 2026                                 | Register priority current; workflow superseded 11 October; web wallet and chain controls removed 31 October, backend 8 December    |
 | [Registry focus and cancelled expansion tickets](#registry-focus-and-cancelled-expansion-tickets)                  | 18 October 2026                                | Current; #869, #870 and #872 not planned                                                                                           |
-| [Offerings deferred from the first release](#offerings-deferred-from-the-first-release)                            | 29 October 2026                                | Current; code removed under #1421, design kept in [planned offerings](business/offerings.md); eligibility removed 2 November, sign-up acknowledgement 9 November |
-| [Wallets removed from the web app](#wallets-removed-from-the-web-app)                                              | 31 October 2026                                | Current for the web app; #1452; keeping the backend superseded 8 December 2026                                                     |
-| [All blockchain code removed](#all-blockchain-code-removed)                                                        | 8 December 2026                                | Current; #1792, delivered in steps; trading and payments removed first                                                             |
+| [Offerings deferred from the first release](#offerings-deferred-from-the-first-release)                            | 29 October 2026                                | Current; code removed under #1421, design kept in [planned offerings](business/offerings.md); eligibility removed 2 November, sign-up acknowledgement 9 November, wallet approvals 8 December |
+| [Wallets removed from the web app](#wallets-removed-from-the-web-app)                                              | 31 October 2026                                | Current; #1452; wallets and the chain left the backend 8 December 2026 (#1792)                                                     |
+| [All blockchain code removed](#all-blockchain-code-removed)                                                        | 8 December 2026                                | Current; #1792; trading and payments, then wallets and the chain, removed; the contracts package remains                           |
 | [Sign-up wording after offerings were deferred](#sign-up-wording-after-offerings-were-deferred)                    | 8 November 2026                                | Superseded: financial-profile points 8 November (#1589), Eligibility check removed 9 November                                      |
 | [Eligibility check removed from sign-up](#eligibility-check-removed-from-sign-up)                                  | 9 November 2026                                | Current; #1567                                                                                                                     |
 | [App sign-up asks only for the full name](#app-sign-up-asks-only-for-the-full-name)                                | 20 November 2026                               | Current; #1711                                                                                                                     |
-| [Companies may delete what they record](#companies-may-delete-what-they-record)                                    | 20 November 2026                               | Current; #1723, delivered in steps                                                                                                 |
+| [Companies may delete what they record](#companies-may-delete-what-they-record)                                    | 20 November 2026                               | Current; #1723, delivered in steps; on-chain exceptions removed 8 December 2026                                                    |
 | [Terms for companies deleting records](#terms-for-companies-deleting-records)                                    | 21 November 2026                               | Current; #1735; Terms v2026-11-21, prepared without legal review; v2026-11-22 replaces it for new acceptance                                                                              |
 | [Terms without identity checks](#terms-without-identity-checks) | 22 November 2026 | Current; #1753; Terms v2026-11-22 for new acceptance, earlier versions retained |
 | [First scopes for employee awards and external capital](#first-scopes-for-employee-awards-and-external-capital)    | 10 October 2026                                | Delivered 11 October (#973, #974)                                                                                                  |
@@ -56,7 +56,7 @@ stay here as history and are marked where they appear.
 | [One-step particulars edit](#one-step-particulars-edit)                                                            | 1 November 2026                                | Current; #1476; members without a current account link since 2 November (#1492)                                                    |
 | [Member certificate requests removed](#member-certificate-requests-removed)                                        | 2 November 2026                                | Current; #1476; amounts paid and unpaid on certificates delivered 2 November                                                       |
 | [Register particulars follow the linked member's profile](#register-particulars-follow-the-linked-members-profile) | 2 November 2026                                | Current; #1492                                                                                                                     |
-| [Minimum tests and fresh migrations](#minimum-tests-and-fresh-migrations)                                          | 11 October 2026                                | Current; forward-migration policy clarified 22 November                                                                             |
+| [Minimum tests and fresh migrations](#minimum-tests-and-fresh-migrations)                                          | 11 October 2026                                | Current; forward-migration policy clarified 22 November; `make chain-test` removed 8 December 2026                                 |
 | [Forward migrations after the fresh baseline](#forward-migrations-after-the-fresh-baseline)                       | 22 November 2026                               | Current; #1748                                                                                                                      |
 | [Dependency advisories in ordinary CI](#dependency-advisories-in-ordinary-ci)                                      | 11 October 2026                                | Current                                                                                                                            |
 | [GitHub runners and Mac retirement](#github-runners-and-mac-retirement)                                            | 11 October 2026                                | Current                                                                                                                            |
@@ -66,9 +66,9 @@ stay here as history and are marked where they appear.
 | [ledova.io rebuild of 30 October 2026](#ledovaio-rebuild-of-30-october-2026)                                       | 30 October 2026                                | Completed under #1431; no earlier records kept; old data and backups deleted                                                       |
 | [ledova.io open to the public](#ledovaio-open-to-the-public)                                                       | 30 October 2026                                | Current; #1437; `/admin/` still limited to the owner's addresses                                                                   |
 | [Backend migration baseline](#backend-migration-baseline)                                                          | 10 October 2026                                | Superseded 11 October                                                                                                              |
-| [Registry priority, crypto on-ramp and AUD payments](#registry-priority-crypto-on-ramp-and-aud-payments)           | 5 October 2026                                 | Payment scope superseded 9 October; on-ramp restriction stands                                                                     |
-| [Payments and settlement](#payments-and-settlement)                                                                | 25 September to 2 October 2026                 | Trading and payments removed 8 December 2026, design kept as [planned](business/trading.md); wallet-send rules current             |
-| [Assets and portfolio presentation](#assets-and-portfolio-presentation)                                            | 26 September 2026                              | Current; web Wallets removed 31 October                                                                                            |
+| [Registry priority, crypto on-ramp and AUD payments](#registry-priority-crypto-on-ramp-and-aud-payments)           | 5 October 2026                                 | Payment scope superseded 9 October; on-ramp removed 8 December 2026, [planned](business/wallets-and-chain.md#buying-crypto)        |
+| [Payments and settlement](#payments-and-settlement)                                                                | 25 September to 2 October 2026                 | Removed 8 December 2026; designs kept as planned [trading](business/trading.md) and [wallets](business/wallets-and-chain.md)       |
+| [Assets and portfolio presentation](#assets-and-portfolio-presentation)                                            | 26 September 2026                              | Superseded 8 December 2026; removed with wallets, [planned](business/wallets-and-chain.md#assets-and-portfolios)                   |
 | [The signed-in app](#the-signed-in-app)                                                                            | 26 September to 2 October 2026                 | Navigation superseded 11 October; one look superseded 14 October; mobile 26 October; web wallets removed 31 October                |
 | [Simpler signed-in journeys](#simpler-signed-in-journeys)                                                          | 11 October 2026                                | Web layout superseded 12 October; native journey superseded 26 October                                                             |
 | [Ownership dashboard and compact sidebar](#ownership-dashboard-and-compact-sidebar)                                | 12 to 29 October 2026                          | Current; company-centred Ownership browser replaces workspace selection (#1360); links, one-line labels and Market removal (#1416) |
@@ -78,8 +78,8 @@ stay here as history and are marked where they appear.
 | [Frontend UX standards](#frontend-ux-standards)                                                                    | 20 to 21 October 2026                          | Web delivered (#1176, #1178–#1183), picker server search deferred; on mobile, the shareholder screens (#1201); short action labels 19 and 20 November (#1702) |
 | [Mobile app for shareholders](#mobile-app-for-shareholders)                                                        | 26 October 2026                                | Current; #1201; tabs, no drawer and the removal of investor eligibility superseded 31 October; shareholder-only scope 3 November   |
 | [Mobile app like the web at phone width](#mobile-app-like-the-web-at-phone-width)                                  | 31 October 2026                                | Current; phase 1 delivered, phase 2 per company; eligibility brought forward, removed 2 November; company side from 3 November     |
-| [The account-data export](#the-account-data-export)                                                                | 23 September 2026                              | Current                                                                                                                            |
-| [Tenancy, sessions and deployment](#tenancy-sessions-and-deployment)                                               | 3 October 2026                                 | Current                                                                                                                            |
+| [The account-data export](#the-account-data-export)                                                                | 23 September 2026                              | Current; wallets and their transactions left the export 8 December 2026                                                            |
+| [Tenancy, sessions and deployment](#tenancy-sessions-and-deployment)                                               | 3 October 2026                                 | Current; compliance seed removed 8 December 2026                                                                                   |
 | [Contracts compiler and toolchain](#contracts-compiler-and-toolchain)                                              | Undated                                        | Current                                                                                                                            |
 | [Clients and API types](#clients-and-api-types)                                                                    | 14 September 2026                              | Current; mobile workflows superseded 26 October                                                                                    |
 
@@ -113,6 +113,9 @@ The current preview remains synthetic-only until its release gates are met and t
 the live launch. This decision does not establish regulatory approval, settle outstanding
 licensing or retention questions, enable a required identity check without its provider, or
 authorise a live change or new cost. Preparation follows the usual independent review and green CI.
+
+_As far as the code goes, the #1587 boundary was removed on 8 December 2026 with the wallet and
+chain code it guarded ([all blockchain code removed](#all-blockchain-code-removed))._
 
 ## Company-managed registers and one product
 
@@ -199,6 +202,9 @@ corrections and openings recorded on #864 and #860;
   [one-step particulars edit](#one-step-particulars-edit): a change needs neither. Since 2 November
   2026 a member with a current Ledova account link provides their own particulars from their
   profile ([decision](#register-particulars-follow-the-linked-members-profile))._
+
+_Openings from the chain, wallet links and reconciliation with the chain were removed from the code
+on 8 December 2026 ([all blockchain code removed](#all-blockchain-code-removed))._
 
 ### Company representative verification
 
@@ -520,7 +526,7 @@ and did not widen the secondary market, until both were removed on 29 October
 who lacks market eligibility
 cannot see the market for shares they own. Revisit that trade-off before live
 operation with real participants.
-[Current participants](engineering/backend.md#current-participants) owns today's enforcement.
+[Current participants](https://github.com/Ledova/ledova/blob/b98eb238be2f70e888304dc2f16b533ef9f90912/docs/engineering/backend.md#current-participants) owns today's enforcement.
 
 Anyone eligible to see an offering in the directory can open the documents
 attached to its approved offerings, whether upcoming, open or closed (owner
@@ -812,6 +818,11 @@ corrections exist; that is accepted during the synthetic experiment and settled
 before any real data. [The register](engineering/records.md#register-ledger) owns the
 mechanism.
 
+_Wallet links, openings, grants and reconciliation on the chain, and register instructions, were
+removed from the code on 8 December 2026
+([all blockchain code removed](#all-blockchain-code-removed)); a member is now identified only by
+the register's recorded particulars._
+
 ### Register CSV download removed
 
 On 28 October 2026, during the signed-in web walkthrough, the owner asked to remove the Ledger
@@ -830,7 +841,7 @@ Earlier CSV export records stay until their retention purge.
 ## Company-scoped approvals
 
 Company appointees authorise wallet approvals through the
-[wallet nomination and instruction workflow](business/participants.md#wallet-nominations-and-company-wallet-approvals);
+[wallet nomination and instruction workflow](https://github.com/Ledova/ledova/blob/b98eb238be2f70e888304dc2f16b533ef9f90912/docs/business/participants.md#wallet-nominations-and-company-wallet-approvals);
 the staff-entered approval below is its history. The fresh-start deployment was
 a one-time cutover, not the migration policy for company authority, which
 preserves existing data.
@@ -886,6 +897,10 @@ on 22 September in
 [Contracts and issuance](engineering/chain.md#contracts) owns
 the mechanism and [chain setup](https://github.com/Ledova/ledova/blob/9ac01a29d0358337c04f834fa460fee874e8663c/docs/operations/chains.md#fresh-start-redeploy) the
 redeploy.
+
+_As far as the code goes, company wallet approvals were removed on 8 December 2026
+([all blockchain code removed](#all-blockchain-code-removed)); their design is kept as
+[planned wallets and the chain](business/wallets-and-chain.md#company-wallet-approvals)._
 
 ## Shareholder publications
 
@@ -1096,6 +1111,12 @@ account flags that can change later. A pack produced in admin, including one pro
 document that compels disclosure, is never listed to the company, and output records otherwise
 stay staff-only.
 
+_As far as the code goes, linked wallets, chain evidence and the contract handover and interface
+files left the pack on 8 December 2026 ([all blockchain code removed](#all-blockchain-code-removed)).
+It is now format version 2. Its README's grant drops the interface files and the contracts: "The
+company, and a provider it names in writing, may use the records in this pack to operate and move
+the company's own register."_
+
 ## Essential registry and development workflow priority
 
 **Owner decision, 9 October 2026**, supplied directly in the active Codex session
@@ -1155,6 +1176,10 @@ them. Future payment mechanics still require an owner decision.
 
 This changes priority and completion scope, not live-operation authorisation,
 the licence or legal findings. #624 still needs genuine human release acceptance.
+
+_As far as the code goes, the payment and chain functionality kept here, chain grants included, and
+the on-ramp with #920's guards were removed on 8 December 2026
+([all blockchain code removed](#all-blockchain-code-removed))._
 
 ### First scopes for employee awards and external capital
 
@@ -1228,6 +1253,9 @@ the owner's call. _Investor classification and company eligibility were removed 
 ([verification limited to ID checks](#verification-limited-to-id-checks)); the wallet approvals
 stay without them. The investor sign-up acknowledgement went on 9 November 2026 with the whole
 Eligibility check ([Eligibility check removed from sign-up](#eligibility-check-removed-from-sign-up))._
+
+_The wallet approvals were removed from the code on 8 December 2026
+([all blockchain code removed](#all-blockchain-code-removed))._
 
 ### Wallets removed from the web app
 
@@ -1382,6 +1410,9 @@ corrections already recorded, the owner chose "Keep applied, drop pending": dele
 replaces preparing a compensating correction, an applied correction stays in the history and can be
 deleted like any entry (before the entry it corrects), and corrections still awaiting a decision or
 rejected are removed when that change is released.
+
+_As far as the code goes, the on-chain exceptions were removed with the chain code on 8 December 2026
+([all blockchain code removed](#all-blockchain-code-removed))._
 
 ### Member invitations and account association
 
@@ -1564,6 +1595,9 @@ merging head and green CI. Targets are the whole PR run within **ten minutes on
 GitHub's runners**, and all tests together within **five minutes on the Mac**.
 Report actual counts and timings against those targets. Earlier timings and
 verification remain historical evidence, not proof of the new targets.
+
+_`make chain-test` and its smoke tests were removed with the chain code on 8 December 2026
+([all blockchain code removed](#all-blockchain-code-removed))._
 
 ### Forward migrations after the fresh baseline
 
@@ -1793,12 +1827,15 @@ been selected, and none has since; the 9 October decision deferred them. It
 neither selects a payment integration nor authorises live operation or real
 funds.
 
+_As far as the code goes, the on-ramp and #920's guards were removed on 8 December 2026
+([all blockchain code removed](#all-blockchain-code-removed)); if an on-ramp returns, the
+restriction and the guards return with it ([planned](business/wallets-and-chain.md#buying-crypto))._
+
 ## Payments and settlement
 
 _Trading and payments were removed from the code on 8 December 2026
 ([all blockchain code removed](#all-blockchain-code-removed)); their design is kept as
-[planned trading and payments](business/trading.md). The last paragraph, on wallet sends, still
-describes current behaviour._
+[planned trading and payments](business/trading.md)._
 
 The 9 October decision defers new integrated payment and secondary settlement
 work; the mechanisms below are the current experimental secondary protocol and
@@ -1861,7 +1898,11 @@ Shares are issued through allotment; generic wallet send endpoints refuse share
 tokens. On-chain recipient whitelisting and the register's Transfer-event read
 also account for subsequent share movements. Bitcoin sends remain externally
 built and signed; the backend decodes and verifies them before admission.
-See [transfers](engineering/wallet-protocols.md#transfer-lifecycle).
+See [transfers](https://github.com/Ledova/ledova/blob/b98eb238be2f70e888304dc2f16b533ef9f90912/docs/engineering/wallet-protocols.md#transfer-lifecycle).
+
+_The wallet sends above were also removed from the code on 8 December 2026
+([all blockchain code removed](#all-blockchain-code-removed)); their design is kept as
+[planned wallets and the chain](business/wallets-and-chain.md#wallets-and-wallet-sends)._
 
 ## Assets and portfolio presentation
 
@@ -1877,6 +1918,10 @@ explicitly identify unpriced holdings
 chart presentation: Holdings lists shares by company and class, and crypto
 actions stay in Wallets. Superseded for the web by the
 [31 October decision](#wallets-removed-from-the-web-app): the web app has no Wallets.
+
+_As far as the code goes, assets, valuations and portfolios were removed on 8 December 2026
+([all blockchain code removed](#all-blockchain-code-removed)); their design is kept as
+[planned wallets and the chain](business/wallets-and-chain.md#assets-and-portfolios)._
 
 ## Simpler signed-in journeys
 
@@ -2770,6 +2815,9 @@ carries only the requester's own data.
 [The account-data export](engineering/records.md#account-data-export) owns the contents
 and limits.
 
+_As far as the code goes, wallets and their transactions left the export on 8 December 2026
+([all blockchain code removed](#all-blockchain-code-removed))._
+
 ## Tenancy, sessions and deployment
 
 The earlier implementation's registry and single-issuer modes shared one operator
@@ -2789,6 +2837,9 @@ Email is read-only to customers; staff changes revoke their sessions.
 
 The published compliance seed intentionally uses public figures. Operational
 thresholds and evasion-sensitive rules belong outside this repository.
+
+_The compliance seed was removed from the code with transaction monitoring on 8 December 2026
+([all blockchain code removed](#all-blockchain-code-removed))._
 
 ## Contracts compiler and toolchain
 
@@ -2882,7 +2933,7 @@ published. They describe Ledova as software that companies direct, which does no
 approve companies, their representatives' authority, their decisions or their records. They name
 the staff check that remains on a company's instructions: staff check the directors' instructions a
 company submits for a class on chain against the directors' approval before applying them
-([retained instructions](business/register.md#retained-director-instructions)). An identity
+([retained instructions](https://github.com/Ledova/ledova/blob/b98eb238be2f70e888304dc2f16b533ef9f90912/docs/business/register.md#retained-director-instructions)). An identity
 check the service asks for confirms a person's identity for their account, not their authority,
 the records or anyone's eligibility to hold shares. The company is responsible for its records,
 register, decisions, regulatory compliance, who may hold its shares and the identity checks it

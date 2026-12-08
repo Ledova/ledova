@@ -13,7 +13,6 @@ from companies.validators import (
     checked_abn,
     with_matching_identifiers,
 )
-from wallets.models import Wallet
 
 
 class _CompanyUserProfileSerializer(serializers.Serializer):
@@ -95,8 +94,6 @@ class CompanyDetailSerializer(_CompanyAdministrativeSerializer):
         contact = company_contact(obj, actor)
         return contact["email"] if contact else None
 
-    operator_wallet = serializers.UUIDField(source="operator_wallet_id", allow_null=True, read_only=True)
-
     @extend_schema_field(_CompanyUserProfileSerializer(allow_null=True))
     def get_primary_contact(self, obj):
         actor = getattr(self.context.get("request"), "user", None)
@@ -127,7 +124,6 @@ class CompanyDetailSerializer(_CompanyAdministrativeSerializer):
             "state",
             "postcode",
             "country",
-            "operator_wallet",
             "activated_at",
             "description",
             "industry",
@@ -191,10 +187,6 @@ class CompanyRegistrationSerializer(serializers.ModelSerializer):
 
 class CompanyUpdateSerializer(serializers.ModelSerializer):
 
-    operator_wallet = serializers.SlugRelatedField(
-        slug_field="uuid", queryset=Wallet.objects.none(), required=False, allow_null=True
-    )
-
     class Meta:
         model = Company
         fields = [
@@ -211,15 +203,8 @@ class CompanyUpdateSerializer(serializers.ModelSerializer):
             "phone",
             "description",
             "industry",
-            "operator_wallet",
             "share_ownership_with_members",
         ]
-
-    def get_fields(self):
-        fields = super().get_fields()
-        request = self.context.get("request")
-        fields["operator_wallet"].queryset = Wallet.objects.owned_by(getattr(request, "user", None)).verified_evm()
-        return fields
 
     def validate_acn(self, value):
         return an_acn_no_other_company_holds(value, other_than=self.instance)

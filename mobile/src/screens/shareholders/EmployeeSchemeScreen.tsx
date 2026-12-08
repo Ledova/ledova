@@ -230,7 +230,7 @@ function ClassAwards({
   const awards = useRegisterAwards(owner, company, token, check, readable && sourceReady, orderSubmissionSession);
   const appointment =
     readable && appointments.isSuccess ? appointmentForRegisterStep(appointments.data, company, 'prepare') : undefined;
-  const supported = register.initialized && register.token.status === 'draft';
+  const supported = register.initialized;
   const members = usePeople(
     owner,
     token,

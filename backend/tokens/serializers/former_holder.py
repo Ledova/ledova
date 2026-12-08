@@ -1,13 +1,16 @@
 from rest_framework import serializers
 
-from tokens.models import FormerHolder
-from tokens.models.choices import IDENTITY_LABELS, IDENTITY_LIVE
+from tokens.services.register import former_identity_label
 
 
-class FormerMemberSerializer(serializers.ModelSerializer):
+class FormerMemberSerializer(serializers.Serializer):
 
-    wallet_address = serializers.CharField(allow_null=True, read_only=True)
-    ceased_at_block = serializers.IntegerField(allow_null=True, read_only=True)
+    uuid = serializers.UUIDField(read_only=True)
+    name = serializers.CharField(read_only=True)
+    residential_address = serializers.CharField(read_only=True)
+    shares_at_cessation = serializers.DecimalField(max_digits=78, decimal_places=0, read_only=True)
+    ceased_on = serializers.DateField(read_only=True)
+    identity_source = serializers.CharField(read_only=True)
     identity_source_display = serializers.SerializerMethodField()
     identity_recorded_at = serializers.DateTimeField(source="created_at", read_only=True)
     member = serializers.SerializerMethodField()
@@ -22,35 +25,8 @@ class FormerMemberSerializer(serializers.ModelSerializer):
     returned_entry = serializers.UUIDField(source="returned_entry_id", allow_null=True, read_only=True, default=None)
     returned_on = serializers.DateField(allow_null=True, read_only=True, default=None)
 
-    class Meta:
-        model = FormerHolder
-        fields = [
-            "uuid",
-            "wallet_address",
-            "name",
-            "residential_address",
-            "shares_at_cessation",
-            "ceased_on",
-            "ceased_at_block",
-            "identity_source",
-            "identity_source_display",
-            "identity_recorded_at",
-            "member",
-            "source_entry",
-            "source_entry_sequence",
-            "source_entry_kind",
-            "source_effective_on",
-            "corrects",
-            "corrected_by",
-            "returned_entry",
-            "returned_on",
-        ]
-        read_only_fields = fields
-
     def get_identity_source_display(self, instance) -> str:
-        if instance.identity_source == IDENTITY_LIVE:
-            return "Profile when the cessation was recorded"
-        return IDENTITY_LABELS.get(instance.identity_source, instance.identity_source)
+        return former_identity_label(instance.identity_source)
 
     def get_member(self, instance) -> str | None:
         value = getattr(instance, "member_id", None)

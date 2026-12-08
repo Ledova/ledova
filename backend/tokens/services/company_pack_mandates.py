@@ -7,28 +7,17 @@ from tokens.models import (
     RegisterAwardEnd,
     RegisterAwardVesting,
     RegisterAwardVestingReversal,
-    RegisterCapitalIncrease,
     RegisterContribution,
     RegisterCorrection,
-    RegisterDeployment,
     RegisterEntryKind,
     RegisterGrant,
     RegisterImport,
-    RegisterInstruction,
     RegisterMember,
-    RegisterOpening,
     RegisterParticularsChange,
-    RegisterPauseChange,
     RegisterTransfer,
-    RegisterWalletLink,
 )
 from tokens.services.company_pack_documents import retained_evidence_path
 from tokens.services.company_pack_history import _name
-from whitelist.models import (
-    CompanyWalletInstruction,
-    CompanyWalletNomination,
-    WhitelistChange,
-)
 
 
 def _refuse(record):
@@ -164,21 +153,6 @@ def _member(record, member_id):
     return member_id
 
 
-def _execution(record, execution):
-    if execution is None:
-        return None
-    _related(record, execution)
-    if getattr(execution, "request_id", None) is not None and execution.request_id != record.request_id:
-        _refuse(record)
-    return {
-        "uuid": execution.pk,
-        "operation": None if execution.operation is None else execution.operation.operation_key,
-        "status": getattr(execution, "status", None),
-        "issuance": getattr(execution, "issuance_id", None),
-        "projected_at": getattr(execution, "projected_at", None),
-    }
-
-
 def _correction(record):
     if record.corrects.register_id != record.register_id:
         _refuse(record)
@@ -192,29 +166,6 @@ def _correction(record):
             "corrects": record.corrects_id,
         },
     )
-
-
-def _wallet_change(record):
-    if record.change_id is None:
-        return None
-    change = WhitelistChange.objects.get(pk=record.change_id)
-    if change.source_instruction_id != record.pk:
-        _refuse(record)
-    return _related(record, change)
-
-
-def _nomination(record):
-    return {
-        "uuid": record.pk,
-        "company": record.company_id,
-        "submitted_by": _name(record.submitted_by),
-        "submitted_at": record.submitted_at,
-        "sharing_accepted": record.sharing_accepted,
-        "digest": record.digest,
-        "address": record.snapshot.get("address"),
-        "chain": record.snapshot.get("chain"),
-        "proof_completed_at": record.snapshot.get("proof_completed_at"),
-    }
 
 
 def _appointment_record(appointment):
@@ -268,15 +219,6 @@ def _facts(model, company):
 
 
 def section(company):
-    openings = [
-        _record(
-            record,
-            token=record.token,
-            sources={"authority": _authority(record)},
-            result={"entry": _entry(record, record.applied_entry, RegisterEntryKind.OPENING)},
-        )
-        for record in _records(RegisterOpening, company)
-    ]
     imports = [
         _record(
             record,
@@ -292,9 +234,6 @@ def section(company):
         for record in _records(RegisterImport, company)
     ]
     corrections = [_correction(record) for record in _records(RegisterCorrection, company)]
-    links = [
-        _record(record, sources={"authority": _authority(record)}) for record in _records(RegisterWalletLink, company)
-    ]
     particulars = [
         _record(
             record,
@@ -350,106 +289,6 @@ def section(company):
             result={"entry": _entry(record, record.register_entry, RegisterEntryKind.TRANSFER)},
         )
         for record in _records(RegisterTransfer, company)
-    ]
-    instructions = [
-        _record(
-            record,
-            token=record.token,
-            sources={
-                "authority": _authority(record),
-                "terms": _source(record, "terms_evidence", "terms_fingerprint", "terms_snapshot"),
-                "acceptance": _source(record, "acceptance_evidence", "acceptance_fingerprint", "acceptance_snapshot"),
-            },
-            command={
-                "kind": record.kind,
-                "terms_on": record.terms_on,
-                "terms": record.terms,
-                "acceptance_required": record.acceptance_required,
-                "intent_digest": record.intent_digest,
-                "items": record.items,
-                "member": _related(record, record.member),
-                "nomination": _related(record, record.nomination),
-                "wallet_approval": _related(record, record.wallet_approval),
-            },
-            result={
-                "request": _related(record, record.request),
-                "executions": [
-                    _execution(record, execution)
-                    for execution in record.executions.select_related("operation").order_by("created_at", "uuid")
-                ],
-            },
-        )
-        for record in _records(RegisterInstruction, company)
-    ]
-    deployments = [
-        _record(
-            record,
-            token=record.token,
-            command={"intent_digest": record.intent_digest},
-            result={
-                "deployment": record.deployment_id,
-                "execution": _execution(record, getattr(record, "execution", None)),
-            },
-        )
-        for record in _records(RegisterDeployment, company)
-    ]
-    capital = [
-        _record(
-            record,
-            token=record.token,
-            sources={"authority": _source(record, "authority_evidence", "evidence_fingerprint", "evidence_snapshot")},
-            command={
-                "intent_digest": record.intent_digest,
-                "additional_shares": str(record.request.additional_shares),
-                "new_authorized_total": str(record.request.new_authorized_total),
-                "purpose": record.request.purpose,
-                "board_resolution_reference": record.request.board_resolution_reference,
-                "shareholder_approval_reference": record.request.shareholder_approval_reference,
-            },
-            result={
-                "request": _related(record, record.request),
-                "executions": [
-                    _execution(record, execution)
-                    for execution in record.executions.select_related("operation").order_by("created_at", "uuid")
-                ],
-            },
-        )
-        for record in _records(RegisterCapitalIncrease, company)
-    ]
-    pauses = [
-        _record(
-            record,
-            token=record.token,
-            sources={"authority": _source(record, "authority_evidence", "evidence_fingerprint", "evidence_snapshot")},
-            command={
-                "intent_digest": record.intent_digest,
-                "paused": record.paused,
-                "authority_reference": record.authority_reference,
-                "reason": record.reason,
-            },
-            result={"execution": _execution(record, getattr(record, "execution", None))},
-        )
-        for record in _records(RegisterPauseChange, company)
-    ]
-    wallet_instructions = [
-        _record(
-            record,
-            command={
-                "action": record.action,
-                "nomination": _related(record, record.nomination),
-                "target_change": _related(record, record.target_change),
-                "expires_at": record.expires_at,
-                "intent_digest": record.intent_digest,
-            },
-            result={"change": _wallet_change(record)},
-        )
-        for record in _records(CompanyWalletInstruction, company)
-    ]
-    nominations = [
-        _nomination(record)
-        for record in CompanyWalletNomination.objects.filter(company=company)
-        .select_related("submitted_by__userprofile")
-        .order_by("submitted_at", "uuid")
     ]
     awards = [
         _fact(
@@ -555,18 +394,11 @@ def section(company):
         for record in _records(RegisterAllotment, company)
     ]
     records = {
-        "openings": openings,
         "imports": imports,
         "corrections": corrections,
-        "wallet_links": links,
         "particulars_changes": particulars,
         "grants": grants,
         "transfers": transfers,
-        "instructions": instructions,
-        "deployments": deployments,
-        "capital_increases": capital,
-        "pause_changes": pauses,
-        "wallet_instructions": wallet_instructions,
     }
     appointment_ids = {
         appointment
@@ -596,7 +428,6 @@ def section(company):
     return {
         "company": company.pk,
         "appointments": appointments,
-        "wallet_nominations": nominations,
         "awards": awards,
         "vestings": vestings,
         "award_ends": award_ends,

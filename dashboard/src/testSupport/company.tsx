@@ -52,7 +52,6 @@ export function companyPreferences(role: AccountRole = 'company'): UserPreferenc
       accountType: 'individual',
       activationDate: null,
     },
-    transactionAlerts: true,
   };
 }
 
@@ -82,7 +81,6 @@ export function companyRecord(overrides: Partial<Company> = {}): Company {
     state: 'NSW',
     postcode: '2000',
     country: 'Australia',
-    operatorWallet: '',
     activatedAt: null,
     isActive: false,
     canIssueTokens: false,

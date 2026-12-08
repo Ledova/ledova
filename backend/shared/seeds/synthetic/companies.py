@@ -6,7 +6,6 @@ from companies.models import Company, CompanyStatus
 from companies.services.company import register_company
 from shared.db import atomic
 from shared.seeds.synthetic.clock import frozen
-from wallets.models import Wallet
 
 
 def apply_company(plan, seeded):
@@ -57,11 +56,6 @@ def _register(plan, seeded):
 def _transition(plan, step, seeded):
     company = Company.objects.get(acn=plan.acn)
     if step.method == "activate":
-        with atomic(), frozen(step.at):
-            company.operator_wallet = Wallet.objects.filter_by_address(plan.operator_wallet, chain="base").get(
-                user_account__user_profile__user=company.owner
-            )
-            company.save(update_fields=["operator_wallet", "updated_at"])
         with atomic(), frozen(step.at + timedelta(seconds=5)):
             _historical_transition(company, status=CompanyStatus.ACTIVE, activated_at=timezone.now())
 

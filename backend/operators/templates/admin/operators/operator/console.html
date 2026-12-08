@@ -37,27 +37,6 @@
     </div>
 
     <div class="admin-card">
-        <div class="admin-card-header">Waiting on the operator</div>
-        <div class="admin-card-body">
-            <table class="admin-table">
-                {% for row in worklist %}
-                <tr>
-                    <td class="label-col"><a href="{{ row.url }}">{{ row.label }}</a></td>
-                    <td>
-                        {% if row.count %}
-                        <span class="badge badge-danger">{{ row.count }}</span>
-                        {% else %}
-                        <span class="badge badge-success">0</span>
-                        {% endif %}
-                        <span class="help-text">{{ row.severity }}</span>
-                    </td>
-                </tr>
-                {% endfor %}
-            </table>
-        </div>
-    </div>
-
-    <div class="admin-card">
         <div class="admin-card-header">Company registers</div>
         <div class="admin-card-body">
             <p class="help-text mt-0">{{ registrant_note }}</p>

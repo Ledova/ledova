@@ -2,11 +2,8 @@ import { TECHNICAL_SHARE_LIMIT } from '../constants/business/register';
 import type { TokenHoldersResponse } from '../types/domain/company-token';
 import { formatShareCount } from './formatting';
 
-export function classFacts(
-  register: Pick<TokenHoldersResponse, 'token' | 'initialized' | 'totalHolders' | 'waitingEffects'>,
-) {
+export function classFacts(register: Pick<TokenHoldersResponse, 'token' | 'initialized' | 'totalHolders'>) {
   const holders = register.totalHolders;
-  const waiting = register.waitingEffects;
   return [
     register.token.symbol,
     register.initialized
@@ -15,13 +12,6 @@ export function classFacts(
     register.token.totalSupply === TECHNICAL_SHARE_LIMIT
       ? null
       : `${formatShareCount(register.token.totalSupply)} authorised`,
-    !register.initialized
-      ? null
-      : waiting === null
-        ? 'waiting issues or transfers not checked'
-        : waiting > 0
-          ? `${formatShareCount(String(waiting))} ${waiting === 1 ? 'issue or transfer waits' : 'issues or transfers wait'} to be recorded`
-          : null,
   ]
     .filter(Boolean)
     .join(' · ');

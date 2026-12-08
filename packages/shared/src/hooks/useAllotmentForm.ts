@@ -53,9 +53,7 @@ export function useAllotmentForm({
   const today = utcToday();
   const [memberId] = useState(newKey);
   const [member, setMember] = useState(() =>
-    people.some((person) => person.member === initialMember && person.walletless && person.particularsRetained)
-      ? initialMember!
-      : 'new',
+    people.some((person) => person.member === initialMember && person.particularsRetained) ? initialMember! : 'new',
   );
   const [fields, setFields] = useState({
     name: '',

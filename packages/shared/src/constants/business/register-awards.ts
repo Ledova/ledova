@@ -30,6 +30,5 @@ export const REGISTER_AWARD_COPY = {
 };
 
 export const REGISTER_AWARD_UNMET_COPY: Record<string, string> = {
-  imported_non_tokenised_register_required:
-    'Employee awards need an opened, imported register for a draft share class without a deployed contract.',
+  imported_non_tokenised_register_required: 'Employee awards need an opened, imported register for this share class.',
 };

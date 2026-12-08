@@ -49,7 +49,7 @@ def person(label):
         user = get_user_model().objects.create_user(
             email=f"{label}@example.test", password=PASSWORD, is_active=True, is_email_verified=True
         )
-        profile, _, _, _ = ensure_defaults(user)
+        profile, _, _ = ensure_defaults(user)
         profile.full_name = f"Synthetic {label}"
         profile.is_signup_completed = True
         profile.save(update_fields=["full_name", "is_signup_completed"])

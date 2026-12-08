@@ -17,59 +17,53 @@ page keeps what the schema cannot express and links each business rule.
 - [Company identifiers](#company-identifiers)
 - [Notifications](#notifications)
 
-The [registry-only execution boundary](chain.md#registry-only-execution-boundary) overrides the
-historical chain and wallet mutation routes described here. They retain their API shapes
-and scoped reads, but new execution admissions are denied before preparation; background recovery
-observes and reconciles existing receipts without signing or broadcasting.
-
 ## Backend apps
 
 One Django app per bounded concern. `backend/ledova_backend/settings/` is a package of per-concern
 modules re-exported by `settings/__init__.py`.
 
-| App              | Owns                                                                                                                                                                                                                                                                                                        |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `operators`      | The single `Operator` configuration row, `GET /api/operator/` (that configuration, read by signed-in clients), and the operator console: `worklist()` and `configuration_health()` rendered by `OperatorAdmin.changelist_view`                                                                              |
-| `authentication` | `CustomUser`, the `AuthViewSet`, JWT sessions, email verification codes                                                                                                                                                                                                                                     |
-| `users`          | Profiles, accounts, preferences (the transaction-alerts switch, on one `UserPreferences` row), financial profiles, device tokens and notifications                                                                                                                                                          |
-| `companies`      | `Company`, its retained activation receipts (`CompanyActivation`), representative-authority request, appointment, invitation, signup-terms and retained revocation records, and the staff company-pack page                                                                                                 |
-| `tokens`         | `ShareToken`, `ShareIssuanceRequest`, `ShareIssuance`, `CapitalIncreaseRequest`, the stored register with its company decision records, employee award and vesting records, external capital and allotment records, member access and register outputs                                                      |
-| `shareholders`   | No models since shareholder publications were [removed](../decisions.md#shareholder-publications-removed); the app keeps the migrations that created and dropped them ([migrations](#migrations))                                                                                                           |
-| `whitelist`      | `WhitelistEntry`, the per-company `WhitelistApproval` mirror, `WhitelistChange` commands, wallet nominations and company wallet instructions, and the sync from each company's registry                                                                                                                     |
-| `wallets`        | `Wallet`, `Holding`, `Transaction`, balance sync and transfer confirmation                                                                                                                                                                                                                                  |
-| `assets`         | `Asset`, `AssetChainDeployment`, `AssetSnapshot`, `ExchangeRate`, price sync, asset identity                                                                                                                                                                                                                |
-| `portfolios`     | `Portfolio` and its owner-scoped routes                                                                                                                                                                                                                                                                     |
-| `blockchain`     | `BlockchainTransaction` and transaction monitoring; the durable outgoing-signing foundation (`SigningAccount`, `OutgoingOperation`, `SignedAttempt`) and its immutable history inventory (`OutgoingHistoryCapture`, `OutgoingHistoryEvidence`, `OutgoingCutoverHold`)                                       |
-| `compliance`     | Monitoring rules, alerts and procedure templates                                                                                                                                                                                                                                                           |
-| `documents`      | Nothing: since investor eligibility was removed it stays installed only for its migrations ([migrations](#migrations))                                                                                                                                                                                      |
-| `integrations`   | Chain client, Alchemy, CoinGecko, Blockstream, SendGrid, Expo push, Transak                                                                                                                                                                                                                  |
-| `feature_flags`  | Nothing: since trading was [removed](../business/trading.md) it stays installed only for its migrations ([migrations](#migrations))                                                                                                                                                                         |
-| `shared`         | Base model, health-check middleware, PostgreSQL connection and principal helpers, the policy catalogue and database setup, private storage and upload validation, the task enqueue helper, seeds and the backend test suite                                                                                 |
-
-Signing admission, locking and history are in [chain](chain.md).
+| App              | Owns                                                                                                                                                                                                                              |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `operators`      | The single `Operator` configuration row, `GET /api/operator/` (that configuration, read by signed-in clients), and the operator console: `configuration_health()` and `registrants()` rendered by `OperatorAdmin.changelist_view` |
+| `authentication` | `CustomUser`, the `AuthViewSet`, JWT sessions, email verification codes                                                                                                                                                           |
+| `users`          | Profiles, accounts, the `UserPreferences` row through which clients read the account summary, financial profiles, device tokens and notifications                                                                                 |
+| `companies`      | `Company`, its retained activation receipts (`CompanyActivation`), representative-authority request, appointment, invitation, signup-terms and retained revocation records, and the staff company-pack page                       |
+| `tokens`         | `ShareToken`, the stored register with its company decision records, employee award and vesting records, external capital and allotment records, member access and register outputs                                               |
+| `shareholders`   | No models since shareholder publications were [removed](../decisions.md#shareholder-publications-removed); the app keeps the migrations that created and dropped them ([migrations](#migrations))                                 |
+| `whitelist`      | Nothing: since wallets and the chain were [removed](../business/wallets-and-chain.md) it keeps only its migrations and the inert guard functions they replay ([migrations](#migrations))                                          |
+| `wallets`        | Nothing: since wallets and the chain were [removed](../business/wallets-and-chain.md) it stays installed only for its migrations ([migrations](#migrations))                                                                      |
+| `assets`         | Nothing: since wallets and the chain were [removed](../business/wallets-and-chain.md) it stays installed only for its migrations ([migrations](#migrations))                                                                      |
+| `portfolios`     | Nothing: since wallets and the chain were [removed](../business/wallets-and-chain.md) it stays installed only for its migrations ([migrations](#migrations))                                                                      |
+| `blockchain`     | Nothing: since wallets and the chain were [removed](../business/wallets-and-chain.md) it stays installed only for its migrations ([migrations](#migrations))                                                                      |
+| `compliance`     | Nothing: since wallets and the chain were [removed](../business/wallets-and-chain.md) it stays installed only for its migrations ([migrations](#migrations))                                                                      |
+| `documents`      | Nothing: since investor eligibility was removed it stays installed only for its migrations ([migrations](#migrations))                                                                                                            |
+| `integrations`   | SendGrid email and Expo push clients                                                                                                                                                                                              |
+| `feature_flags`  | Nothing: since trading was [removed](../business/trading.md) it stays installed only for its migrations ([migrations](#migrations))                                                                                               |
+| `shared`         | Base model, health-check middleware, PostgreSQL connection and principal helpers, the policy catalogue and database setup, private storage and upload validation, the task enqueue helper, seeds and the backend test suite       |
 
 ## Backend layers
 
 Most apps are laid out as `models/ querysets/ serializers/ services/ views/ tasks/ admin/`, taking
 only the layers they need: `operators/` is flat modules, `integrations/` only `admin.py` (the rest
-is one subpackage per provider), and `blockchain/`, `compliance/` and `shared/` are partial. Add a layer only when a second caller needs the same logic.
+is one subpackage per provider), and `shared/` is partial. Add a layer only when a second caller
+needs the same logic.
 
 `users/` is the reference app. Where a rule and a file disagree, the rule wins and the file is
 the backlog. [The layer gate](gates.md#the-layer-gate) enforces the table.
 
-| Layer          | Owns                                                                                                                                                                                                                       | Never contains                                                                                        | Reference                           |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| `models/`      | Fields, `TextChoices`, constraints, `__str__`, properties over own fields, single-row transitions (guard, set fields, `save(update_fields=...)`, at most about ten lines, raising the app's `APIException` on a bad state) | Queries on other models, multi-step workflows, external I/O                                           | `users/models/notification.py`      |
-| `querysets/`   | Every reusable query: product selectors, status filters, `select_related` bundles, annotations, aggregates; wired with `objects = XQuerySet.as_manager()`                                                                  | Saves, side effects, calls into services                                                              | `users/querysets/notification.py`   |
-| `services/`    | Orchestration across models, external I/O (chain, email), `shared.db.atomic` and `select_for_update`; the one place a multi-model workflow lives. Plain module-level `verb_noun` functions, named after the noun      | HTTP objects, serializers, `Response`                                                                 | `users/services/preferences.py`     |
+| Layer          | Owns                                                                                                                                                                                                                       | Never contains                                                                                        | Reference                                                           |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `models/`      | Fields, `TextChoices`, constraints, `__str__`, properties over own fields, single-row transitions (guard, set fields, `save(update_fields=...)`, at most about ten lines, raising the app's `APIException` on a bad state) | Queries on other models, multi-step workflows, external I/O                                           | `users/models/notification.py`                                      |
+| `querysets/`   | Every reusable query: product selectors, status filters, `select_related` bundles, annotations, aggregates; wired with `objects = XQuerySet.as_manager()`                                                                  | Saves, side effects, calls into services                                                              | `users/querysets/notification.py`                                   |
+| `services/`    | Orchestration across models, external I/O (email, push), `shared.db.atomic` and `select_for_update`; the one place a multi-model workflow lives. Plain module-level `verb_noun` functions, named after the noun            | HTTP objects, serializers, `Response`                                                                 | `users/services/device_tokens.py`                                   |
 | `serializers/` | JSON shape and input validation; writable FKs constrained in `get_fields()` by policies and product selectors                                                                                                              | Business rules, locking, queries beyond FK scoping                                                    | `ShareTokenCreateSerializer` in `tokens/serializers/share_token.py` |
-| `views/`       | Permissions, `scoped_model` plus product filtering in `narrow()`, serializer choice, one service call, `Response`                                                                                                          | Raw `.objects.filter`, try/except that re-wraps an `APIException`, log lines that restate the request | `users/views/notification.py`       |
-| `tasks/`       | `@app.task` / `@app.periodic`: load the row by uuid, call one service, return a dict                                                                                                                                       | Orchestration, state machines                                                                         | `users/tasks/notifications.py`      |
-| `admin/`       | Registration, list/search/filter, operator actions that call the same model transition or service the API calls                                                                                                            | A second implementation of a workflow, HTML badge builders                                            | `users/admin/notification.py`       |
+| `views/`       | Permissions, `scoped_model` plus product filtering in `narrow()`, serializer choice, one service call, `Response`                                                                                                          | Raw `.objects.filter`, try/except that re-wraps an `APIException`, log lines that restate the request | `users/views/notification.py`                                       |
+| `tasks/`       | `@app.task` / `@app.periodic`: load the row by uuid, call one service, return a dict                                                                                                                                       | Orchestration, state machines                                                                         | `users/tasks/notifications.py`                                      |
+| `admin/`       | Registration, list/search/filter, operator actions that call the same model transition or service the API calls                                                                                                            | A second implementation of a workflow, HTML badge builders                                            | `users/admin/notification.py`                                       |
 
-One exception to plain-function services: the chain clients under `integrations/` stay classes
-because they hold a connection. A class whose methods are all `staticmethod` is a module spelled
-awkwardly: do not add one.
+One exception to plain-function services: the provider clients under `integrations/` stay classes
+because they hold a session or their settings. A class whose methods are all `staticmethod` is a
+module spelled awkwardly: do not add one.
 
 ### When not to add a layer
 
@@ -107,8 +101,10 @@ awkwardly: do not add one.
   ([the test shadowing gate](gates.md#the-test-shadowing-gate)).
 - Keep `TextChoices` beside their model and numeric thresholds in app constants.
 - Paged lists return 25 rows at a time, and `page_size` asks for up to 100
-  (`shared/api/pagination.py`). The `search` filters on companies, share classes, capital increases
-  and assets match the whole text.
+  (`shared/api/pagination.py`). The `search` filters on companies and share classes match the whole
+  text.
+- Inaccessible list and detail querysets give empty lists or 404, never a 403 that confirms a
+  hidden row.
 - JSON is camel-case on the wire: `djangorestframework_camel_case` renders responses in camelCase
   and parses requests in either spelling. This document uses the serializers' snake_case names.
 
@@ -134,32 +130,10 @@ stay read-only unless the staff member personally holds a current `admin` appoin
 company or the draft-setup exception applies (`companies/admin/company.py`). It cannot add or
 delete a company, registration uses its bounded service, and the owner is read-only.
 
-`ComplianceAlertAdmin` accepts `{}` or a cleared Alert data field and stores an empty object;
-malformed JSON is still refused. This form-only normalisation does not change model defaults or
-database nullability.
-
 ## External API consumers
 
-These route groups have no bundled client and are kept deliberately:
-
-- The `IsAdminUser`-gated whitelist entry routes under `/api/v1/whitelist/`
-  ([entry.py](../../backend/whitelist/views/entry.py)): list, detail, `entry/{address}/`,
-  `sync/{address}/` and `export/` (CSV), for staff scripts' lookup, chain synchronisation and
-  export. Fresh additions and removals use the
-  [company wallet workflow](../business/participants.md#wallet-nominations-and-company-wallet-approvals);
-  a staff script supplies no company mandate or acceptance evidence.
-- The portfolio routes under `/api/portfolios/`, including `{uuid}/add-wallet/` and
-  `{uuid}/remove-wallet/`, on an ordinary authenticated viewset scoped to the caller's own active
-  portfolios; not a staff surface.
-- Since [#1452](https://github.com/Ledova/ledova/issues/1452), the wallet routes (`/api/wallets/`,
-  `/api/transactions/`, `/api/assets/`, the on-ramp's `/api/fiat-purchases/` and the wallet
-  nominations and instructions), the share-class chain decisions with the retained issuance and
-  capital-increase reads, and the register's openings, wallet links and reconciliations with their
-  acknowledgements. The
-  [31 October decision](../decisions.md#wallets-removed-from-the-web-app) keeps them, with their
-  records, so the features can return.
-
-`GET /api/operator/` is not one of them: signed-in clients read the operator configuration from it.
+A route without a bundled client or platform staff use is kept only for a consumer recorded here.
+None is recorded.
 
 ## Migrations
 
@@ -261,9 +235,25 @@ These route groups have no bundled client and are kept deliberately:
   drops them. `feature_flags/0002_remove_feature_flags` drops the flag table; the app stays
   installed with only its migrations because `shared/0002_database_guards` depends on
   `feature_flags/0001_initial`. `operators/0003_remove_settlement` drops the operator's settlement
-  fields, and `assets/0002_remove_nav_and_par_prices` leaves only the market price source, so a row
-  still carrying `nav` or `par` is unpriced. These three depend on `0017`, so a database whose
-  removal refuses stops before any of them runs.
+  fields, and `assets/0002_remove_nav_and_par_prices` leaves only the market price source. These
+  three depend on `0017`, so a database whose removal refuses stops before any of them runs.
+- Removing wallets and the chain ([#1792](https://github.com/Ledova/ledova/issues/1792)) follows the
+  same rule. `tokens/0018_retire_chain_guards` refuses, changing nothing, while any wallet,
+  whitelist, signing, chain transaction, compliance alert, deployment, chain issue, capital
+  increase, pause, register opening, wallet link, reconciliation or former-holder record exists, or
+  a share class with chain details or a status other than Draft, naming what it found. Otherwise it
+  drops the removed tables' policies, reinstalls the catalogue and the deletion, mirror and class
+  lifecycle guards, replays the guards that named removed records from current source, and drops the
+  removed triggers and functions by name. `tokens/0019_remove_chain`,
+  `companies/0019_remove_operator_wallet`, `users/0008_remove_transaction_alerts` and the removals
+  in `wallets`, `whitelist`, `blockchain`, `compliance`, `portfolios` and `assets` then drop the
+  models and columns, their content types and the queued jobs that have not started for the removed
+  tasks. Each depends on `0018`, directly or through another, so a database whose removal refuses
+  stops before any of them runs. Those six apps stay installed with only their migrations, because
+  `shared/0002_database_guards` depends on their initial migrations. Earlier migrations replay three
+  chain functions from `tokens/database_guards.sql` and nine from `whitelist/database_guards.sql`,
+  so those files keep them under their names as inert bodies that raise
+  `Wallets and the chain were removed`, and `0018` drops them.
 - Where anyone else is working, claim the migration number in a comment on the plan issue before
   pushing it. Where two migrations fork off one parent, the second to land re-points one
   dependency line in its rebase.
@@ -295,21 +285,21 @@ Award recipients have person records:
 - The member identity behind member access holds while the person has an award.
 - Grant and allotment digests omit an empty award source, so digests for other members are unchanged.
 
-The members response lists award-only people, award recipients who have never been on the company's
-register, as members with `on_register` false, and only to readers of the company's awards (current register
-appointees). Every other member is listed with `on_register` true, including one with no shares yet,
-such as a member created by a wallet link. Its `award_recipients` list stays empty. Private award
-evidence is not returned, and the RLS policies and grants are unchanged.
+The members response lists award-only people, award recipients who have never been on the
+company's register, only to readers of the company's awards (current register appointees).
+`on_register` is true for a member who holds or has held shares on one of the company's registers,
+and false for anyone else, such as an award-only person or a person added before any shares. Its
+`award_recipients` list stays empty. Private award evidence is not returned, and the RLS policies
+and grants are unchanged.
 
 ## Company workflow API
 
-Non-tokenised share-change commands require an explicit company event date, separate from actual
-recording and decision timestamps. Retained unknown dates are not backfilled; the
+Share-change commands require an explicit company event date, separate from actual recording and
+decision timestamps. Retained unknown dates are not backfilled; the
 [register mechanism](records.md#company-event-dates) owns the exact chronology, digest, projection
 and output rules.
 
-Register decisions, share-class chain decisions and company wallet instructions follow four
-steps; who may take each is in
+Register decisions follow four steps; who may take each is in
 [how a company decision works](../business/README.md#how-a-company-decision-works). Employee
 awards, vesting events and member-access commands prepare under a retry key and take no decision;
 authority requests and team commands take a retry key and, where needed, an exact
@@ -328,8 +318,7 @@ declaration; company detail edits act on the caller's current administration.
    current read permission, even after the conditions for a new effect have changed.
 4. Apply. One transaction locks the company before the actor and affected rows, rechecks the
    appointment, uses the database clock after lock waits, and commits the effect, the decision and
-   any projection (such as holdings) together. Chain work becomes a bounded operator job that
-   rechecks before signing ([locks, holds and recovery](chain.md#locks-holds-and-recovery)).
+   any projection (such as holdings) together.
 
 Each step needing company authority rechecks it after taking the company lock, so a revocation
 that commits first refuses the step and records nothing. Requests, decisions, withdrawals and
@@ -347,9 +336,9 @@ the document's stored file too when nothing else references it. `DELETE` on a pe
 nothing on the register names them; it needs preparation, or administration when the person has
 member invitations or access. The people list reports `deletable`. `DELETE` on a register entry
 (`tokens/<class>/register/entries/<entry>/`) runs `register_entry_delete` under an `entry` receipt
-and current preparation authority for an issue, transfer or correction of a class without on-chain
-records. It removes the record behind the entry with its approvals (and an allotment's agreement and
-contribution) and any cessation the entry recorded, detaches particulars it captured, and refuses,
+and current preparation authority for an issue, transfer or correction. It removes the record
+behind the entry with its approvals (and an allotment's agreement and contribution) and any
+cessation the entry recorded, detaches particulars it captured, and refuses,
 naming the later entry to delete first, when a later entry would go below zero or no longer end or
 bring back a holding as recorded; the database then links the later entries again. The entries list
 reports `deletable` per reader. An uncertain reply is resolved by resending the exact original body
@@ -357,22 +346,19 @@ and key: current read access recovers the retained receipt, even after the appoi
 expired or the proposal has changed stage. No replay after process loss is promised, and a client
 never infers success from a lost response.
 
-| Family                              | Route prefix                                                                                                                                                                                  | Business rules                                                                                                                                                                                                                                                                      |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Authority requests                  | `/api/v1/company-authority/requests/`                                                                                                                                                         | [Authority](../business/companies.md)                                                                                                                                                                                                                                               |
-| Team invitations and appointments   | `/api/v1/company-authority/invitations/`, `/appointments/`                                                                                                                                    | [Team](../business/companies.md#team-invitations-and-appointments)                                                                                                                                                                                                                  |
-| Company details                     | `/api/v1/companies/`                                                                                                                                                                          | [Company information](../business/companies.md#company-information), [deleting a company](../business/companies.md#deleting-a-company)                                                                                                                                              |
-| Wallet nominations and instructions | `/api/v1/whitelist/wallet-nominations/`, `company-wallet-nominations/`, `company-wallet-instructions/`, `company-wallet-targets/`                                                             | [Wallet approvals](../business/participants.md#wallet-nominations-and-company-wallet-approvals)                                                                                                                                                                                     |
-| Register evidence and setup         | `/api/v1/tokens/register-evidence/`, `register-member-documents/`, `register-openings/`, `register-links/`, `register-imports/`, `register-particulars-changes/`, `register-reconciliations/` | [Register](../business/register.md)                                                                                                                                                                                                                                                 |
-| Grants, awards and allotments       | `/api/v1/tokens/register-grants/`, `register-awards/`, `register-award-vestings/`, `register-allotments/`                                                                                     | [Grants](../business/issuing-shares.md#grants-to-walletless-members), [awards](../business/issuing-shares.md#employee-awards-and-vesting), [allotments](../business/issuing-shares.md#external-investor-allotments)                                                                 |
-| Transfers and retained instructions | `/api/v1/tokens/register-transfers/`, `register-instructions/`                                                                                                                                | [Transfers](../business/register.md#non-paid-transfers-between-members)                                                                                                                                                                                                             |
-| Share-class chain decisions         | `/api/v1/tokens/register-deployments/`, `register-issues/`, `register-capital-increases/`, `register-pause-changes/`                                                                          | [Deployments](../business/issuing-shares.md#deploying-an-empty-class), [issues](../business/issuing-shares.md#non-paid-chain-grants), [capital](../business/issuing-shares.md#raising-the-authorised-shares), [pauses](../business/issuing-shares.md#pausing-and-unpausing-a-class) |
-| Member access                       | `/api/v1/tokens/member-invitations/`, `member-associations/`, `member-records/`                                                                                                               | [Member access](../business/member-records.md#member-access)                                                                                                                                                                                                                        |
-| Register outputs                    | `/api/v1/tokens/{uuid}/register/` (`certificate/`, `inspection-copy/`), `/api/v1/companies/{uuid}/pack/`                                                                                      | [Outputs](../business/member-records.md#outputs-at-a-glance)                                                                                                                                                                                                                        |
+| Family                            | Route prefix                                                                                                            | Business rules                                                                                                                                                                                         |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Authority requests                | `/api/v1/company-authority/requests/`                                                                                   | [Authority](../business/companies.md)                                                                                                                                                                  |
+| Team invitations and appointments | `/api/v1/company-authority/invitations/`, `/appointments/`                                                              | [Team](../business/companies.md#team-invitations-and-appointments)                                                                                                                                     |
+| Company details                   | `/api/v1/companies/`                                                                                                    | [Company information](../business/companies.md#company-information), [deleting a company](../business/companies.md#deleting-a-company)                                                                 |
+| Register evidence and setup       | `/api/v1/tokens/register-evidence/`, `register-member-documents/`, `register-imports/`, `register-particulars-changes/` | [Register](../business/register.md)                                                                                                                                                                    |
+| Grants, awards and allotments     | `/api/v1/tokens/register-grants/`, `register-awards/`, `register-award-vestings/`, `register-allotments/`               | [Grants](../business/issuing-shares.md#non-paid-grants), [awards](../business/issuing-shares.md#employee-awards-and-vesting), [allotments](../business/issuing-shares.md#external-investor-allotments) |
+| Transfers                         | `/api/v1/tokens/register-transfers/`                                                                                    | [Transfers](../business/register.md#non-paid-transfers-between-members)                                                                                                                                |
+| Member access                     | `/api/v1/tokens/member-invitations/`, `member-associations/`, `member-records/`                                         | [Member access](../business/member-records.md#member-access)                                                                                                                                           |
+| Register outputs                  | `/api/v1/tokens/{uuid}/register/` (`certificate/`, `inspection-copy/`), `/api/v1/companies/{uuid}/pack/`                | [Outputs](../business/member-records.md#outputs-at-a-glance)                                                                                                                                           |
 
 Owning apps are in [backend apps](#backend-apps). Register routes and family requirement codes
-are in [register commands](records.md#register-commands), and the chain families' admission and
-execution in [signing families](chain.md#signing-families).
+are in [register commands](records.md#register-commands).
 
 ### Shareholder documents
 
@@ -416,29 +402,28 @@ company command for detail edits and rechecks authority at commit.
 
 Deleting a class follows the [company deletion](security.md#account-closure-and-export) path with a
 `share_class` receipt under the `register_class_delete` operation: it collects every row that
-depends on the class through its foreign keys, refuses on-chain and execution history and any
-unsupported relationship, and deletes the rows the receipt lists in one transaction. A person's
+depends on the class through its foreign keys, refuses any unsupported relationship, and deletes
+the rows the receipt lists in one transaction. A person's
 recorded particulars that came from the class stay, detached from that source, so the person keeps
 their name and address. Files only those rows referenced go after the commit. The receipt's trigger
 admits only a current preparer or administrator of that company. The
 [hard-delete migration](../../backend/tokens/migrations/0015_hard_delete_classes.py) removed the
-earlier deletion marker and the classes it had hidden. Draft status alone does not establish
-eligibility; opened off-chain classes can remain Draft. The
+earlier deletion marker and the classes it had hidden. The
 [business rules](../business/issuing-shares.md#share-classes) define the edit and deletion limits.
 [Staff admin](../../backend/tokens/admin/share_token.py) keeps existing class metadata read-only and
-disables deletion; its Add form and unrelated chain controls stay unchanged.
+disables deletion; its Add form stays unchanged.
 
 Every company-decided register proposal family is a `DecisionFamily` in
 [register_decisions.py](../../backend/tokens/services/register_decisions.py), served by a
-`RegisterProposalViewSet` with `decision-preview/` and `decide/`; retained register instructions
-keep their staff review instead. The kinds are `approve`, `apply` and `reject`, the preview digest
-comes from the family's SQL digest function, and a conflict is 409 `register_change_conflict`.
+`RegisterProposalViewSet` with `decision-preview/` and `decide/`. The kinds are `approve`, `apply`
+and `reject`, the preview digest comes from the family's SQL digest function, and a conflict is 409
+`register_change_conflict`.
 Shared requirement codes:
 
 | Requirement                             | Meaning                                                                                                                    |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `appointment_capability_required`       | The appointment holds neither `admin` nor the capability the decision needs                                                |
-| `<subject>_decided`                     | The proposal is already applied or rejected, for example `import_decided` or `paid_issue_decided`                          |
+| `<subject>_decided`                     | The proposal is already applied or rejected, for example `import_decided` or `transfer_decided`                            |
 | `company_provided_evidence_required`    | A retained staff-era proposal, which can only be rejected, or deleted while pending                                        |
 | `already_approved`                      | A current approval exists                                                                                                  |
 | `approval_required`, `approval_lapsed`  | Application needs a current approval; an earlier approver's appointment ended                                              |
@@ -494,20 +479,6 @@ Legacy-owner appointments return null declaration fields. Capabilities are six i
 `admin`, `prepare`, `approve`, `apply`, `finance` and `read_register`
 ([company capabilities](../business/README.md#company-capabilities)).
 
-### Current participants
-
-Wallet nominations, company wallet instructions and non-paid chain grants check the participant at
-the time of each action, in the service and again in the database guards after lock waits: an active login with a verified email, an investor or both
-account, standing Active or Pending, and an active company
-([rules](../business/participants.md#account-standing)). Since
-[#1491](https://github.com/Ledova/ledova/issues/1491) no classification source, document or company
-eligibility decision is involved. A company
-reading a nomination, a wallet instruction or an issue to a nominated wallet sees any participant
-lapse as `participant_not_current`; only the participant's own nomination preview names the reason.
-
-Inaccessible list and detail querysets give empty lists or 404, never a 403 that confirms a hidden
-row.
-
 ## Company identifiers
 
 ACN and ABN check digits are checked on validated form and serializer write paths: the fields carry
@@ -524,24 +495,24 @@ needing both fields, `abn_carries_acn`
 ## Notifications
 
 Every `Notification` row is written through `NotificationService.notify_user`
-([notifications.py](../../backend/users/services/notifications.py)) from one of two tasks in
-[users/tasks/notifications.py](../../backend/users/tasks/notifications.py):
-`send_transaction_notification` for confirmed and failed transactions, `send_push_notification` for
-every other sender. A sender only defers the job, so the in-app inbox (dashboard bell, mobile inbox)
-needs a running Procrastinate worker; with none, the change succeeds and the inbox stays empty until
-a worker drains the queue. Staff can add, change and delete rows in the Django admin
-(`users/admin/notification.py`); a row added there sends no push.
+([notifications.py](../../backend/users/services/notifications.py)) from the
+`send_push_notification` task in
+[users/tasks/notifications.py](../../backend/users/tasks/notifications.py). A sender only defers
+the job, so the in-app inbox (dashboard bell, mobile inbox) needs a running Procrastinate worker;
+with none, the change succeeds and the inbox stays empty until a worker drains the queue. Staff can
+add, change and delete rows in the Django admin (`users/admin/notification.py`); a row added there
+sends no push.
 
 Each notice names its kind as `data.type`, and the dashboard bell opens that kind's page:
 
-| Kind (`data.type`) | Sent by                                                                                  | The bell opens |
-| ------------------ | ---------------------------------------------------------------------------------------- | -------------- |
-| `company`          | Retained history only: the sender is retired, and no company status change sends one     | Profile        |
-| `publication`      | Retained history only: the sender went with shareholder publications                     | Nothing        |
-| `transaction`      | `wallets/services/transaction_confirmation.py`, when a transaction is confirmed or fails | Nothing        |
-| `certificate`      | Retained history only: the sender went with members' certificate requests                | Nothing        |
-| `award`            | `tokens/services/member_events.py`, when shares vest under a member's award              | Nothing        |
-| `holding`          | `tokens/services/member_events.py`, when a grant or allotment issues shares to a member  | Nothing        |
+| Kind (`data.type`) | Sent by                                                                                 | The bell opens |
+| ------------------ | --------------------------------------------------------------------------------------- | -------------- |
+| `company`          | Retained history only: the sender is retired, and no company status change sends one    | Profile        |
+| `publication`      | Retained history only: the sender went with shareholder publications                    | Nothing        |
+| `transaction`      | Retained history only: the sender went with wallets                                     | Nothing        |
+| `certificate`      | Retained history only: the sender went with members' certificate requests               | Nothing        |
+| `award`            | `tokens/services/member_events.py`, when shares vest under a member's award             | Nothing        |
+| `holding`          | `tokens/services/member_events.py`, when a grant or allotment issues shares to a member | Nothing        |
 
 A notice of any other kind, including a notice sent before notices carried a type,
 `particulars` notices sent before members' particulars requests were removed and eligibility

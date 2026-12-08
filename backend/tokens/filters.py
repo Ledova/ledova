@@ -1,17 +1,11 @@
 import django_filters
 
-from tokens.models import (
-    CapitalIncreaseRequest,
-    ShareIssuanceRequest,
-    ShareToken,
-)
+from tokens.models import ShareToken
 
 
 class ShareTokenFilter(django_filters.FilterSet):
-    status = django_filters.CharFilter()
     token_type = django_filters.CharFilter()
     company_uuid = django_filters.UUIDFilter(field_name="company__uuid")
-    contract_address = django_filters.CharFilter(lookup_expr="iexact")
     search = django_filters.CharFilter(method="filter_search")
 
     class Meta:
@@ -20,27 +14,3 @@ class ShareTokenFilter(django_filters.FilterSet):
 
     def filter_search(self, queryset, name, value):
         return queryset.search(value)
-
-
-class CapitalIncreaseFilter(django_filters.FilterSet):
-    token = django_filters.UUIDFilter(field_name="token__uuid")
-    company = django_filters.UUIDFilter(field_name="token__company__uuid")
-    status = django_filters.CharFilter()
-    search = django_filters.CharFilter(method="filter_search")
-
-    class Meta:
-        model = CapitalIncreaseRequest
-        fields = []
-
-    def filter_search(self, queryset, name, value):
-        return queryset.search(value)
-
-
-class ShareIssuanceRequestFilter(django_filters.FilterSet):
-    token = django_filters.UUIDFilter(field_name="token__uuid")
-    company = django_filters.UUIDFilter(field_name="company__uuid")
-    status = django_filters.CharFilter()
-
-    class Meta:
-        model = ShareIssuanceRequest
-        fields = []

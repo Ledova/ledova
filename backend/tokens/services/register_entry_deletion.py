@@ -7,10 +7,7 @@ from rest_framework.exceptions import NotFound, ValidationError
 
 from companies.models import CompanyCapability, DeletionScope
 from companies.services.company_deletion import (
-    CHAIN_FIELDS,
-    EXECUTION_MODELS,
     NOT_SUPPORTED,
-    chain_unreferenced,
     current_appointment,
     discard,
     follow_ups,
@@ -54,7 +51,6 @@ SOURCE_DECISIONS = {
     RegisterCorrection: "RegisterCorrectionDecision",
 }
 NO_ENTRY_PREPARER = "A current company administrator or preparer is required to delete this entry."
-ENTRIES_ON_CHAIN = "This class has on-chain records, which Ledova keeps, so its entries can't be deleted here."
 OPENING_KEPT = "The opening can't be deleted. To start the class again, delete the share class."
 COPIED_OPENING_KEPT = "A copied opening correction can't be deleted. Correct the copied opening again instead."
 ENTRY_KEPT = "Only an issue, transfer or correction recorded here can be deleted."
@@ -64,22 +60,10 @@ def _unnotified(data):
     return Q(pk__in=[])
 
 
-def entries_kept(token):
-    if token.status != "draft" or any(getattr(token, field) for field in CHAIN_FIELDS):
-        return ENTRIES_ON_CHAIN
-    for label in EXECUTION_MODELS:
-        model = apps.get_model(label)
-        if any(field.name == "token_id" for field in model._meta.fields) and (
-            model.objects.filter(token_id=token.pk).exists()
-        ):
-            return ENTRIES_ON_CHAIN
-    return None
-
-
 def deletable_entries(token, actor, entries):
     if not entries or actor is None:
         return set()
-    if not ShareToken.objects.register_preparable_by(actor).filter(pk=token.pk).exists() or entries_kept(token):
+    if not ShareToken.objects.register_preparable_by(actor).filter(pk=token.pk).exists():
         return set()
     sourced = Q(pk__in=[])
     for model, field in SOURCES:
@@ -95,7 +79,7 @@ def _name(token, entry):
     day = entry.company_event_on or entry.effective_on
     label = f"{RegisterEntryKind(entry.kind).label.lower()} of {day.day} {day:%B %Y}"
     members = [UUID(change["member"]) for change in entry.changes]
-    people = member_identities(token, sorted(set(members)))
+    people = member_identities(sorted(set(members)))
     names = list(dict.fromkeys(people[member].name for member in members if people[member].name))
     who = f"{names[0]} and {len(names) - 1} others" if len(names) > 2 else " and ".join(names)
     return f"{label} for {who}" if who else label
@@ -225,9 +209,6 @@ def delete_register_entry(*, actor, token, entry_id):
         entry = RegisterEntry.objects.filter(pk=entry_id, register=register).first() if register else None
         if entry is None:
             raise NotFound(RECORD_GONE)
-        kept = entries_kept(token)
-        if kept:
-            raise ValidationError(kept)
         if entry.kind == RegisterEntryKind.OPENING:
             raise ValidationError(OPENING_KEPT)
         if entry.kind == RegisterEntryKind.MIRROR_CORRECTION:
@@ -242,7 +223,6 @@ def delete_register_entry(*, actor, token, entry_id):
         if blocking is not None:
             raise ValidationError(_first(token, blocking))
         rows, detached = entry_rows(entry, source)
-        chain_unreferenced(rows, ENTRIES_ON_CHAIN)
         files = stored_files(rows)
         remove(
             company_id=company.pk,

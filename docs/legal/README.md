@@ -77,11 +77,10 @@ silence:
 
 ## What bites now, and what does not
 
-The platform runs on a local chain or a supported testnet, with synthetic data,
-and has never held a real security, a real investor's money or a real company's
-register. The chain guards refuse any mainnet chain id and mainnet configuration
-is absent from the repository. A question about how a register must be kept is
-not engaged by a register of fictional members.
+The platform runs with synthetic data and uses no chain, and has never held a
+real security, a real investor's money or a real company's register. A question
+about how a register must be kept is not engaged by a register of fictional
+members.
 
 Each position therefore names its trigger. Relevant triggers include the first real
 company/member record and the actual financial-service activity, not merely
@@ -231,9 +230,9 @@ markets, licensing and digital-asset platforms, follow the deferred #869 and
 | FSL | Functional Source License, used for earlier versions; their existing grants remain effective |
 | INFO | An ASIC information sheet |
 | LVFM | Low volume financial market, Instrument 2016/888 |
-| Member, shareholder | A member is a person entered on a company's register of members, with or without an account or a wallet, the [product's term](../product.md#roles-and-deployment); these pages say shareholder where a source or scenario does |
+| Member, shareholder | A member is a person entered on a company's register of members, with or without an account, the [product's term](../product.md#roles-and-deployment); these pages say shareholder where a source or scenario does |
 | NTA | Net tangible assets, RG 166 |
-| Operator | Either the legal person that operates a deployment, which historical analysis B calls the registry service's operator, or the [software role](../product.md#roles-and-deployment): a deployment's single configuration record, its technical database and signer roles, and the platform staff tooling, none of which is a company mandate |
+| Operator | Either the legal person that operates a deployment, which historical analysis B calls the registry service's operator, or the [software role](../product.md#roles-and-deployment): a deployment's single configuration record, its technical database role, and the platform staff tooling, none of which is a company mandate |
 | REP | An ASIC report |
 | RG | An ASIC regulatory guide |
 | Registry service, registry product | The registry service is historical analysis B, a platform operator keeping many companies' registers on their written instructions; the registry product is the one product adopted on 3 October 2026, in which companies administer their own registers wherever the software is hosted |

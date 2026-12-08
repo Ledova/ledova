@@ -16,7 +16,6 @@ from companies.services.editing import EDITABLE_FIELDS, update_company
 from shared.utils.admin_actions import admin_action_re_path
 from shared.utils.admin_display import action_buttons
 from tokens.admin._helpers import status_badge
-from wallets.models import Wallet
 
 STATUS_COLORS = {
     CompanyStatus.DRAFT: "#6c757d",
@@ -212,16 +211,6 @@ class CompanyAdmin(admin.ModelAdmin):
             },
         ),
         (
-            "Token Operations",
-            {
-                "fields": ["operator_wallet"],
-                "description": (
-                    "Issuer wallet recorded on share-token deployments: one of the owner's verified EVM wallets "
-                    "(set it after the company exists, the add form offers none)."
-                ),
-            },
-        ),
-        (
             "Contact Information",
             {
                 "fields": [
@@ -308,16 +297,6 @@ class CompanyAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
-
-    def get_form(self, request, obj=None, **kwargs):
-        request._operator_wallet_owner = request.user if obj is not None else None
-        return super().get_form(request, obj, **kwargs)
-
-    def formfield_for_foreignkey(self, db_field, request, **kwargs):
-        if db_field.name == "operator_wallet":
-            owner = getattr(request, "_operator_wallet_owner", None)
-            kwargs["queryset"] = Wallet.objects.owned_by(owner).verified_evm().select_related("user_account")
-        return super().formfield_for_foreignkey(db_field, request, **kwargs)
 
     def owner_email(self, obj):
         return obj.email

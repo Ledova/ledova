@@ -83,10 +83,6 @@ OCCUPATIONS = (
 
 HIGH_RISK_OCCUPATIONS = ("Real estate agent", "Precious metals dealer", "Money services operator")
 
-WALLET_NAMES = ("Main", "Savings", "Trading", "MetaMask", "Rabby", "Coinbase Wallet", "Everyday")
-HARDWARE_NAMES = ("Keystone", "Cold storage", "Keystone vault")
-BITCOIN_NAMES = ("Sparrow", "Bitcoin savings", "BlueWallet")
-
 
 def slug(value):
     return re.sub(r"[^a-z0-9]", "", value.lower())

@@ -1,1 +1,0 @@
-from compliance.querysets.monitoring_rule import MonitoringRuleQuerySet

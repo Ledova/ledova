@@ -16,8 +16,7 @@ export const REGISTER_GRANT_UNMET_COPY: Record<string, string> = {
     'reject this grant.',
   award_evidence_unavailable: 'A retained award agreement or event document no longer matches its record.',
   company_provided_evidence_required: 'This grant must retain evidence provided by the company.',
-  imported_non_tokenised_register_required:
-    'This grant requires an opened, imported register for a draft share class without a deployed contract.',
+  imported_non_tokenised_register_required: 'This grant requires an opened, imported register for this share class.',
   authorised_headroom_required: 'The grant exceeds the authorised share supply.',
   company_event_date_required:
     'The company event date was not recorded. Reject this preparation and prepare it again with the company’s date.',
@@ -28,7 +27,6 @@ export const REGISTER_GRANT_UNMET_COPY: Record<string, string> = {
   member_reference_conflict: 'The proposed new member already exists. Reject this grant and prepare a new one.',
   identified_company_member_required: 'The recipient must be an identified member of this company.',
   member_particulars_changed: 'The member particulars changed. Reject this grant and prepare a new one.',
-  member_wallet_linked: 'This non-paid grant requires a member without linked wallets.',
   reason_required: 'Give a reason for the rejection.',
   reason_not_allowed: 'Approval and application take no reason.',
 };

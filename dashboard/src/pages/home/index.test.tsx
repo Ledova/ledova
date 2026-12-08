@@ -76,12 +76,11 @@ const memberRegister: TokenHoldersResponse = {
       identitySource: 'company_recorded',
       enteredOn: '2026-10-01',
       percentage: 100,
-      wallets: [],
     },
   ],
 };
 
-it('invites and associates a walletless member, recovers one exact request and refuses cached records after current read loss', async () => {
+it('invites and associates a member, recovers one exact request and refuses cached records after current read loss', async () => {
   const preferences = { userProfile: 'profile-one', userAccount: { uuid: 'account-one', role: 'investor' } };
   client.setQueryData(AUTH_QUERY_KEY, { data: { valid: true } });
   client.setQueryData(USER_PREFERENCES_QUERY_KEY, { data: preferences });

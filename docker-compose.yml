@@ -11,21 +11,11 @@ x-local-chain-contracts: &local-chain-contracts
 # Every service built from ./backend gets the same local development settings.
 # These environment entries override the optional ./backend/.env file.
 x-backend-environment: &backend-environment
-  <<: *local-chain-contracts
   POSTGRES_HOST: postgres
   REDIS_URL: redis://redis:6379/0
   UPLOAD_SCANNER_HOST: clamav
   STORAGE_BACKEND: local
   DEBUG: "true"
-  BLOCKCHAIN_RPC_URL: http://chain:8545
-  BLOCKCHAIN_CHAIN_ID: "31337"
-  # Development account #0 of the public test mnemonic (the same key as the Makefile's
-  # CHAIN_TEST_OPERATOR_KEY). It is public and must never hold anything of value.
-  BLOCKCHAIN_OPERATOR_KEY: &local-operator-key "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
-  # The receipt's own block counts as depth one, so a transaction is final once it is mined. This
-  # chain mines a block only when a transaction arrives and, as a single node, never reorganises:
-  # a greater depth would leave each issuance and swap waiting for the next transaction.
-  LOCAL_CHAIN_FINALITY_DEPTH: "1"
 
 services:
   chain:
@@ -41,8 +31,7 @@ services:
     command: ["--host", "0.0.0.0", "--chain-id", "31337", "--state", "/state/state.json", "--state-interval", "5"]
     stop_grace_period: 30s
     ports:
-      # For browser wallets and a backend run on the host. While the stack is up, give
-      # `make chain-test` another port: make chain-test CHAIN_TEST_PORT=8546.
+      # For `make contracts-deploy-local` and other tools run on the host.
       - "127.0.0.1:8545:8545"
     volumes:
       - chain_data:/state
@@ -54,7 +43,7 @@ services:
       start_period: 30s
       start_interval: 1s
 
-  # Runs on every start, before anything that signs. On a new chain it deploys the core contracts
+  # Runs on every start. On a new chain it deploys the core contracts
   # with `npm run deploy:local:core`; on every chain it checks them and exits non-zero if what it
   # finds differs. Anvil resumes its clock at the latest block's time after a restart, so this
   # also sets the clock back to the present.
@@ -64,7 +53,8 @@ services:
     environment:
       <<: *local-chain-contracts
       LOCALHOST_RPC_URL: http://chain:8545
-      DEPLOYER_PRIVATE_KEY: *local-operator-key
+      # Development account #0 of the public test mnemonic. It is public and must never hold anything of value.
+      DEPLOYER_PRIVATE_KEY: "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
     depends_on:
       chain:
         condition: service_healthy
@@ -131,7 +121,7 @@ services:
       - path: ./backend/.env
         required: false
     environment: *backend-environment
-    command: sh -c "python manage.py migrate --noinput && python manage.py check_rls_roles && python manage.py sync_monitoring_rules && python manage.py sync_procedure_templates && python manage.py asset_sync --seed-only && python manage.py admit_local_signer"
+    command: sh -c "python manage.py migrate --noinput && python manage.py check_rls_roles"
     volumes:
       - media_data:/usr/src/app/media
       - private_media_data:/usr/src/app/private-media
@@ -140,10 +130,6 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-      chain:
-        condition: service_healthy
-      chain-deploy:
-        condition: service_completed_successfully
 
   backend:
     build:
@@ -163,10 +149,6 @@ services:
     depends_on:
       clamav:
         condition: service_started
-      chain:
-        condition: service_healthy
-      chain-deploy:
-        condition: service_completed_successfully
       migrate:
         condition: service_completed_successfully
       redis:
@@ -188,10 +170,6 @@ services:
     depends_on:
       clamav:
         condition: service_started
-      chain:
-        condition: service_healthy
-      chain-deploy:
-        condition: service_completed_successfully
       migrate:
         condition: service_completed_successfully
       redis:

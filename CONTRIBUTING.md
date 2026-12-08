@@ -5,28 +5,26 @@ How to set up, what the gates are, and what a pull request has to look like.
 [AGENTS.md](AGENTS.md) records the owner's standing implementation and cleanup
 instructions for assistants resuming work on this repository.
 
-Ledova is an early-stage, experimental, unaudited, testnet-only reference
-implementation, so contributions that make it more correct, more secure, better
-tested and better documented are especially welcome. Please read this whole page
-before opening your first pull request.
+Ledova is an early-stage, experimental, unaudited reference implementation, so
+contributions that make it more correct, more secure, better tested and better
+documented are especially welcome. Please read this whole page before opening
+your first pull request.
 
 ## Ground rules
 
-- **Testnet and synthetic data only.** Never contribute code, configuration,
-  tests or docs that assume real funds, real securities, real personal data or a
-  mainnet deployment target. Example phone numbers are ones that
+- **Synthetic data only.** Never contribute code, configuration, tests or docs
+  that assume real funds, real securities, real personal data or a mainnet
+  deployment target. Example phone numbers are ones that
   [ACMA reserves for creative works](https://www.acma.gov.au/phone-numbers-use-tv-shows-films-and-creative-works),
   such as 0491 570 156. Example email addresses use a reserved domain, such as
   example.com or a .test name; the demo sign-ins are the exception, at the
-  owner's ledova.io and blueberry.money. The chain guards that fail closed on
-  unsupported chain ids are intentional; do not weaken them.
+  owner's ledova.io and blueberry.money.
 - **No secrets, ever.** No `.env` files, private keys, seed phrases, API tokens,
   real personal data or internal infrastructure identifiers. Only `.env.example`
   templates with blank values belong in the repository.
-- **The product is registry-only.** Trading and payments have left the code, and
-  new wallet changes and chain execution are unavailable, including through direct
-  APIs and background jobs. Retained records and receipt reconciliation keep their safeguards.
-  See the [capability boundaries](docs/product.md#current-capability-boundaries).
+- **The product is registry-only.** Trading, payments, wallets and the chain
+  integration have left the code. See the
+  [capability boundaries](docs/product.md#current-capability-boundaries).
 - Be respectful and constructive. Assume good faith.
   See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
@@ -118,8 +116,7 @@ close no issue; reviewers establish that the issue actually owns the work.
 The owner and assistant work as a small team. Within agreed work, the assistant
 may choose implementation details, branches and task-specific delegation, and
 carry changes through testing, pull requests and merge without repeated owner
-permission. This applies to all engineering paths, including authentication,
-wallets and payments.
+permission. This applies to all engineering paths, including authentication.
 
 Reviews are recorded on the PR rather than enforced by GitHub. A ruleset on `main`
 requires the `Django verdict` and `PR type and issue` checks to pass on a branch up

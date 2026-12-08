@@ -10,11 +10,10 @@ belong in private [Ledova/infra](https://github.com/Ledova/infra).
 
 ## System overview
 
-The dashboard and mobile client call one Django API. Django stores application records in
-PostgreSQL and queues background work through Procrastinate. Workers and operator actions
-communicate with the chain and configured providers. Smart contracts enforce the share cap and
-each company's whitelist, with expiry, on both sides of a transfer. Django admin is the operator
-interface.
+The dashboard and mobile client call one Django API. Django stores application records, every
+share register among them, in PostgreSQL and queues background work through Procrastinate. Workers
+communicate with configured providers. Nothing talks to a chain: wallets and the chain are
+[planned](../business/wallets-and-chain.md). Django admin is the operator interface.
 
 ```mermaid
 flowchart LR
@@ -25,9 +24,7 @@ flowchart LR
   Admin[Django admin] --> DB[(PostgreSQL)]
   API --> DB
   DB --> Jobs[Procrastinate workers]
-  Jobs --> Chain[Smart contracts]
   Jobs --> Providers[Configured providers]
-  API --> Chain
 ```
 
 Redis supplies request quotas; it does not run the job queue. Private storage
@@ -67,13 +64,8 @@ These apply to every area. Each area document adds only its own conventions.
   [the gate rules](gates.md#gate-debt-and-exceptions).
 - Data safeguards are enforced where the data lives. Preserve tenant isolation, private evidence,
   documentary fingerprints, immutable decisions and exact company, class, recipient and quantity
-  bindings; whole-share arithmetic, caps and headroom, wallet possession where needed and member
-  identity; payment evidence, idempotency, locks, append-only corrections and retention; and
-  separate receipt and finality, settlement and register states.
-- Keep normal recovery semantics for already submitted signatures and transactions. Never mark an
-  uncertain execution completed by hand. A register command records its actual effect without a
-  fabricated chain receipt, and later tokenisation mirrors existing holdings rather than issuing
-  them a second time.
+  bindings; whole-share arithmetic, caps and headroom, and member identity; and payment evidence,
+  idempotency, locks, append-only corrections and retention.
 
 Testing follows the [minimum-test policy](testing.md); every mechanical check
 is listed in [gates](gates.md).
@@ -86,19 +78,17 @@ apply, and what a company decision records, are business rules stated in
 [how a company decision works](../business/README.md#how-a-company-decision-works). The
 engineering boundaries are:
 
-- Platform staff permissions, the technical signer and the privileged (operator) database
-  connection are execution boundaries, not a company mandate. A login, a company account role, a
-  global staff permission, shareholder records and participant access confer no company
-  administration rights.
+- Platform staff permissions and the privileged (operator) database connection are execution
+  boundaries, not a company mandate. A login, a company account role, a global staff permission,
+  shareholder records and participant access confer no company administration rights.
 - Authority is recorded in the `companies` app as retained requests, scoped appointments,
   invitations and revocations. Place it with the company concern and pass an explicit actor and
   company command into shared workflow services; client actions and exceptional admin support call
   those services rather than duplicate decision logic.
 - Recheck current authority at the effect boundary: after taking the company lock and again at
-  commit, so a revocation that commits first refuses the effect. Enqueued unsigned work rechecks
-  authority after revocation. Use bounded commands and preserve evidence, actor history, isolation
-  and recovery for already submitted transactions. Company policy defines required approvals;
-  there is no universal Ledova reviewer.
+  commit, so a revocation that commits first refuses the effect. Use bounded commands and preserve
+  evidence, actor history and isolation. Company policy defines required approvals; there is no
+  universal Ledova reviewer.
 - Never give a customer request an unrestricted privileged connection, `BYPASSRLS` or direct
   ledger writes. Reuse bounded system services behind company authorisation, with the exact
   command and a commit-time authority recheck. Removing `is_staff` or adding a button is not
@@ -169,28 +159,17 @@ Hosting and release procedures belong in private [Ledova/infra](https://github.c
 
 ## Area map
 
-| Area         | Document                                                                            | Covers                                                                                                                                                                                                      |
-| ------------ | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Backend      | [Backend](backend.md)                                                               | Django apps and layers, backend rules, admin actions, migrations, the company workflow API, current participants, notifications                                                         |
-| Security     | [Security model](security.md)                                                       | Sessions, tenancy and row-level security, private files, deletion and retention, upload validation                                                                                                          |
-| Records      | [Register and records engine](records.md)                                           | Register ledger and event chain, register commands, exports and output formats, the company pack format, account-data export                                                                                |
-| Frontend     | [Frontend](frontend.md) · [Frontend UX standards](frontend-ux.md)                   | Dashboard, shared package and public site: layout, layers and rules, adding a page, routing, design tokens and themes, the pages table; signed-in page conventions and the standard way to make each choice |
-| Mobile       | [Mobile](mobile.md) · [Mobile releases](mobile-releases.md)                         | Mobile architecture in the frontend layers, native transport, secrets and lifetimes; native builds, iOS distribution configuration, the App Store listing, probes and device checks                         |
-| Chain        | [Contracts and chain](chain.md)                                                     | Contracts, deployment, issuance, outgoing signing, wallets, assets and valuation                                                                                                                            |
-| Protocols    | [Wallet protocols](wallet-protocols.md)                                             | The exact transfer, evidence and reconciliation protocols listed below                                                                                                                                      |
-| Verification | [Testing](testing.md) · [Gates](gates.md)                                           | Minimum-test policy, commands, CI and preflight; every mechanical check                                                                                                                                     |
+| Area         | Document                                                          | Covers                                                                                                                                                                                                      |
+| ------------ | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backend      | [Backend](backend.md)                                             | Django apps and layers, backend rules, admin actions, migrations, the company workflow API, notifications                                                                                                   |
+| Security     | [Security model](security.md)                                     | Sessions, tenancy and row-level security, private files, deletion and retention, upload validation                                                                                                          |
+| Records      | [Register and records engine](records.md)                         | Register ledger and event chain, register commands, exports and output formats, the company pack format, account-data export                                                                                |
+| Frontend     | [Frontend](frontend.md) · [Frontend UX standards](frontend-ux.md) | Dashboard, shared package and public site: layout, layers and rules, adding a page, routing, design tokens and themes, the pages table; signed-in page conventions and the standard way to make each choice |
+| Mobile       | [Mobile](mobile.md) · [Mobile releases](mobile-releases.md)       | Mobile architecture in the frontend layers, native transport, secrets and lifetimes; native builds, iOS distribution configuration, the App Store listing, probes and device checks                         |
+| Contracts    | [Contracts package](chain.md)                                     | The Solidity contracts nothing uses and their compiler pin, until they leave the repository                                                                                                                 |
+| Verification | [Testing](testing.md) · [Gates](gates.md)                         | Minimum-test policy, commands, CI and preflight; every mechanical check                                                                                                                                     |
 
-The exact protocols behind particular flows:
-
-| Contract                                                                      | Reference                                                                                                                  |
-| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| EVM and Bitcoin signed identity, input ownership and durable recovery         | [Wallet transfers](wallet-protocols.md)                                                                                    |
-| Receipt attribution, chain observations, finality policies and nonce evidence | [Transaction evidence](wallet-protocols.md#wallet-chain-observations)                                                      |
-| Wallet history and balance effects                                            | [History imports](wallet-protocols.md#history-imports-and-previews) · [balance repair](wallet-protocols.md#balance-repair) |
-| A person's own data export and the evidence it carries                        | [Account-data export](records.md#account-data-export)                                                                      |
-
-For an incident or an uncertain transaction outcome, start with the
-[operator recovery guide](../operations/recovery.md) before interpreting a protocol.
+For an incident, start with the [operator recovery guide](../operations/recovery.md).
 
 Next: [backend](backend.md), [security model](security.md),
 [testing](testing.md) and [getting started](../getting-started.md).

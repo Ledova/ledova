@@ -401,7 +401,7 @@ export function ImportForm({
                           {preview.comparison.map((row) => (
                             <tr key={row.member}>
                               <th scope="row" className="px-4 py-3 text-left font-normal">
-                                {row.name ?? row.liveName ?? 'Earlier shareholder'}
+                                {row.name ?? 'Earlier shareholder'}
                               </th>
                               <td className="px-4 py-3 text-right tabular-nums">
                                 {row.stored === null ? 'Not held' : formatShareCount(row.stored)}

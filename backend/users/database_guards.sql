@@ -40,16 +40,11 @@ $function$;
 
 CREATE OR REPLACE FUNCTION public.users_participant_current(account_id uuid, issuer_id uuid)
  RETURNS boolean
- LANGUAGE sql
- STABLE
- SET search_path TO 'pg_catalog', 'public'
+ LANGUAGE plpgsql
 AS $function$
-    SELECT COALESCE((SELECT actor.is_active AND actor.is_email_verified AND account.role IN ('investor', 'both')
-        AND account.account_status IN ('active', 'pending') AND issuer.status = 'active'
-        FROM customer_accounts_account account
-        JOIN users_userprofile profile ON profile.uuid = account.user_profile_id
-        JOIN authentication_customuser actor ON actor.id = profile.user_id
-        JOIN companies_company issuer ON issuer.uuid = issuer_id WHERE account.uuid = account_id), false);
+BEGIN
+    RAISE EXCEPTION 'Wallets and the chain were removed' USING ERRCODE = '23514';
+END;
 $function$;
 
 CREATE TRIGGER users_keep_first_activation BEFORE UPDATE OF activation_date ON customer_accounts_account FOR EACH ROW EXECUTE FUNCTION users_keep_first_activation();

@@ -42,7 +42,7 @@ MOBILE_ACCEPTED = {
     ("tar", "GHSA-xm6h-2993-3ch9"),
     ("uuid", "GHSA-w5hq-g745-h8pq"),
 }
-BACKEND_ACCEPTED = {("pytest", "PYSEC-2026-1845")}
+BACKEND_ACCEPTED: set[tuple[str, str]] = set()
 
 
 class AuditFailure(RuntimeError):

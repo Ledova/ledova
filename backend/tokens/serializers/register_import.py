@@ -83,9 +83,6 @@ class RegisterImportPreviewRowSerializer(serializers.Serializer):
     stored = serializers.CharField(allow_null=True)
     entered_on = serializers.DateField(allow_null=True)
     imported_entered_on = serializers.CharField(allow_null=True)
-    wallets = serializers.ListField(child=serializers.CharField())
-    live_name = serializers.CharField(allow_null=True)
-    live_address = serializers.CharField(allow_null=True)
 
 
 class RegisterImportDecisionPreviewSerializer(serializers.Serializer):

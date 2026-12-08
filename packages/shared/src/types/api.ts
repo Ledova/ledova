@@ -4,7 +4,7 @@ export interface FormErrors {
   [key: string]: string[];
 }
 
-export type PaginatedResponse<T> = Omit<ApiSchema<'PaginatedAssetList'>, 'results'> & { results: T[] };
+export type PaginatedResponse<T> = Omit<ApiSchema<'PaginatedNotificationList'>, 'results'> & { results: T[] };
 
 export interface UserFriendlyError extends Error {
   isUserFriendly: true;

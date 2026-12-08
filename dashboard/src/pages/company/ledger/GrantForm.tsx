@@ -128,7 +128,7 @@ export function GrantForm({
           ) : (
             <PersonSelect
               label="Issue to"
-              people={people.filter((row) => row.walletless && row.particularsRetained)}
+              people={people.filter((row) => row.particularsRetained)}
               value={member}
               onChange={setMember}
             />

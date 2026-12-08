@@ -19,14 +19,11 @@ export const REGISTER_IMPORT_UNMET_COPY: Record<string, string> = {
   mirror_correction_activity: 'This class has later activity. An opening correction cannot change it.',
   mirror_correction_member_activity:
     'Member access or particulars have changed since setup. An opening correction cannot change those records.',
-  deployment_pending: 'A share-class deployment is pending. Wait for its outcome before changing the mirror.',
   member_identity_changed:
     'A shareholder choice no longer matches the company’s records. Reopen this setup and choose the person again.',
   award_recipient_identity_changed:
     'An award recipient in these records no longer matches the company’s award records. Reject this import and ' +
     'prepare a new one.',
-  class_not_openable:
-    'An issue was approved or a register instruction applied for this class, so an import can no longer open it.',
   holdings_differ:
     "The import's holdings differ from the stored register. Reject it and prepare one as at the stored holdings.",
   former_member_after_opening: 'A former member ceased on or after the register was opened.',
@@ -52,9 +49,9 @@ export const REGISTER_IMPORT_COPY = {
   STAFF_VERIFIED: 'Verified by Ledova staff before imports were company-run',
   READ_ONLY_NOTE:
     'You can read these records. Bringing, reviewing and confirming records needs the company appointment for that step.',
-  NOT_ON_CHAIN_NOTE:
+  MIRROR_NOTE:
     'Confirming records mirrors shares the company has already issued. It does not issue shares, replace its legal ' +
-    'register or require shareholder accounts or wallets.',
+    'register or require shareholder accounts.',
   STAGES: {
     submitted: 'Prepared',
     approved: 'Reviewed',

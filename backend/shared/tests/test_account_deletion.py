@@ -210,7 +210,6 @@ class AccountDeletionTest(CoreFixtures, APITransactionTestCase):
                 {"push_token": "ExponentPushToken[recreated]", "device_type": "ios"},
                 404,
             ),
-            ("/api/user-preferences/", {"transaction_alerts": True}, 404),
         ):
             with self.subTest(path=path):
                 refused = stale.post(path, fields, format="json")
@@ -294,7 +293,7 @@ class AccountDeletionTest(CoreFixtures, APITransactionTestCase):
             get_user_model().objects.filter(pk=self.owner.pk).update(
                 email_verification_token="fresh-code", email_verification_sent_at=timezone.now()
             )
-            delete_account(subject, automated=True)
+            delete_account(subject)
             inactive = get_user_model().objects.bulk_create(
                 [
                     get_user_model()(

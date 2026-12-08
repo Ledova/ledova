@@ -631,10 +631,8 @@ The server side, including how identical and changed retries are answered, is th
 ## The shared register client layer
 
 `packages/shared` holds the client layer for the company-run register commands the web app runs
-(imports, particulars changes, grants, transfers and allotments) and the register entry delete; the
-chain and wallet
-commands' client layer went with their pages under
-[#1452](https://github.com/Ledova/ledova/issues/1452). It has:
+(imports, particulars changes, grants, transfers and allotments) and the register entry delete. It
+has:
 
 - a service for each list, preview, decision, preparation and document download;
 - a check of each prepared proposal against every field of its request
@@ -685,8 +683,8 @@ The web and native class pages' `ClassDetails.tsx` use the shared `useClassDetai
 or delete a class using the API's `canEditDetails`, `editBlockedReason`, `canDelete` and
 `updatedAt`. On the web, a current preparer sees disabled Edit with `editBlockedReason` when details
 are locked; readers without preparation authority see no Edit action. An authorised
-preparer sees the API's `deletionBlockedReason` beside a disabled **Delete** action when on-chain
-records prevent deletion. The confirmation says the class and all its records are deleted for
+preparer sees the API's `deletionBlockedReason`, when it gives one, beside a disabled **Delete**
+action. The confirmation says the class and all its records are deleted for
 everyone and that this can't be undone. They pin the
 original class, company and version when opening the action, preserve edits during source checks,
 and hold an uncertain request for explicit result checking rather than submitting a new target.
@@ -915,15 +913,15 @@ web-only routes declare the same guard beside their address ([guards](#routes-au
   Employee share scheme, Inspection copies and Company pack views by hash.
   Legacy certificate hashes redirect to the dedicated Certificates page.
   Ledger lists its share classes in one Share classes `Section`, a compact `LinkRow` per class with
-  its issued shares as the figure and `classFacts` (code, current shareholders, any finite authorised
-  limit, and a note while the ledger is not opened or issues or transfers wait or cannot be checked) beneath; each row opens
-  the class's page. **Add** sits in a right-aligned row below the card, including the empty
-  card. The default internal quantity ceiling is omitted from these rows; finite class limits remain
-  visible. Task views show their selected workflow rather than the
-  ownership overview or header task switches. It keeps every class's controllers for register
-  decisions mounted, merely hidden, so changing view, task or class (the Share class selector)
-  keeps an unfinished request with its class, payload and retry key. People and member controllers
-  also stay mounted across the Shareholders views. Held work disables its controls.
+  its issued shares as the figure and `classFacts` (code, current shareholders or a note while the
+  ledger is not opened, and any finite authorised limit) beneath; each row opens the class's page.
+  **Add** sits in a right-aligned row below the card, including the empty card. The default
+  internal quantity ceiling is omitted from these rows; finite class limits remain visible. Task
+  views show their selected workflow rather than the ownership overview or header task switches.
+  It keeps every class's controllers for register decisions mounted, merely hidden, so changing
+  view, task or class (the Share class selector) keeps an unfinished request with its class, payload
+  and retry key. People and member controllers also stay mounted across the Shareholders views. Held
+  work disables its controls.
   Controllers
   report held work (an unfinished form, or a decision busy or awaiting recovery) under keys naming
   their task, class and any record (`allotments/`, `transfer/`, `corrections/` for opening records, `awards/`, `grants/`;

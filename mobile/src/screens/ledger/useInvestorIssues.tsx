@@ -119,7 +119,7 @@ export function useInvestorIssues({
   };
   const appointment =
     readable && appointments.isSuccess ? appointmentForRegisterStep(appointments.data, company, 'prepare') : undefined;
-  const supported = register.initialized && register.token.status === 'draft';
+  const supported = register.initialized;
   const members = usePeople(
     owner,
     token,
@@ -176,14 +176,8 @@ export function useInvestorIssues({
   };
   const setup = !supported && (
     <>
-      {sourceReady && (
-        <Text style={look.muted}>
-          {register.token.status === 'draft'
-            ? 'Set up this share register before issuing shares.'
-            : 'Issues for a class that uses the chain aren’t available in the app.'}
-        </Text>
-      )}
-      {appointment && privateReady && register.token.status === 'draft' && (
+      {sourceReady && <Text style={look.muted}>Set up this share register before issuing shares.</Text>}
+      {appointment && privateReady && (
         <Rows>
           <LinkRow
             label={DESTINATIONS.companyRegisterImport.title}

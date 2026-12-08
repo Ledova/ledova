@@ -313,17 +313,7 @@ function ShareClassDetails({
                   {!token.isTransferable && (
                     <p className="text-sm text-text-muted">This share class is recorded as non-transferable.</p>
                   )}
-                  {!register.initialized ? (
-                    <p className="text-sm text-text-muted">{REGISTER_COPY.NOT_OPENED_NOTE}</p>
-                  ) : register.waitingEffects === null ? (
-                    <p role="status" className="text-sm text-text-muted">
-                      {REGISTER_COPY.WAITING_UNKNOWN_NOTE}
-                    </p>
-                  ) : register.waitingEffects > 0 ? (
-                    <p role="status" className="text-sm text-text-muted">
-                      {REGISTER_COPY.WAITING_NOTE(register.waitingEffects)}
-                    </p>
-                  ) : null}
+                  {!register.initialized && <p className="text-sm text-text-muted">{REGISTER_COPY.NOT_OPENED_NOTE}</p>}
                 </section>
               )}
             </Section>

@@ -341,7 +341,7 @@ function ClassChanges({
   useLayoutEffect(() => {
     refreshRef.current = () => Promise.allSettled([history.refresh(), imports.refetch({ cancelRefetch: false })]);
   });
-  const link = importsReady && !held ? openingRecordsLink(register, imports.data) : null;
+  const link = importsReady && !held ? openingRecordsLink(imports.data) : null;
   return (
     <>
       <View style={openingReview ? look.hidden : card.card}>

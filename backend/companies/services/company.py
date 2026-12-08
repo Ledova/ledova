@@ -15,25 +15,14 @@ from companies.validators import (
     checked_abn,
     checked_acn,
 )
-from shared.constants import normalize_chain
 from shared.db import atomic
 from users.models import UserProfile
-from wallets.models import Wallet
-from wallets.models.wallet import Blockchain
 
 logger = logging.getLogger(__name__)
 
 
-def primary_wallet_for(company: Company, chain: str | None = None):
-    chain = normalize_chain(chain or Blockchain.BASE.value)
-    if company.operator_wallet:
-        return company.operator_wallet if company.operator_wallet.chain == chain else None
-
-    return Wallet.objects.owned_by(company.owner).verified_for_chain(chain)
-
-
 def register_company(owner, name: str, acn: str, primary_contact_data: dict, **kwargs) -> Company:
-    if kwargs.keys() - (EDITABLE_FIELDS - {"operator_wallet", "declarant_name", "board_resolution_reference"}):
+    if kwargs.keys() - (EDITABLE_FIELDS - {"declarant_name", "board_resolution_reference"}):
         raise PermissionDenied("Registration records an owner draft without review or provider results.")
     acn = checked_acn(acn)
     abn = checked_abn(kwargs.get("abn", ""))

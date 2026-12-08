@@ -109,40 +109,22 @@ AS $function$
             AND origin.token_id = token.uuid AND origin.company_id = token.company_id
         WHERE previous.uuid = proposal.correction_of_id AND previous.status = 'applied'
             AND previous.token_id = proposal.token_id AND previous.company_id = proposal.company_id
-            AND proposal.as_at >= previous.as_at AND NULLIF(token.contract_address, '') IS NULL
-            AND token.deployment_id IS NULL AND token.deployment_transaction_id IS NULL AND NULLIF(token.deployment_tx_hash, '') IS NULL
+            AND proposal.as_at >= previous.as_at
             AND register.sequence = proposal.base_sequence AND register.head_hash = proposal.base_hash
             AND NOT EXISTS (SELECT 1 FROM tokens_registerimport later WHERE later.correction_of_id = previous.uuid AND later.status = 'applied')
             AND NOT EXISTS (SELECT 1 FROM tokens_registerentry entry WHERE entry.register_id = register.uuid
                 AND entry.kind NOT IN ('opening','mirror_correction'))
-            AND NOT EXISTS (SELECT 1 FROM tokens_registerdeployment deployment WHERE deployment.token_id = token.uuid AND deployment.status = 'applied')
-            AND NOT EXISTS (SELECT 1 FROM tokens_shareissuancerequest issue WHERE issue.token_id = token.uuid
-                AND issue.status IN ('approved','executing','executed','failed'))
-            AND NOT EXISTS (SELECT 1 FROM tokens_registerinstruction instruction WHERE instruction.token_id = token.uuid AND instruction.status = 'applied')
             AND NOT EXISTS (SELECT 1 FROM tokens_memberinvitation invitation WHERE invitation.company_id = token.company_id)
             AND NOT EXISTS (SELECT 1 FROM tokens_memberassociation association WHERE association.company_id = token.company_id)
             AND NOT EXISTS (SELECT 1 FROM tokens_registerparticularschange change JOIN tokens_registermember member ON member.uuid = change.member_id WHERE member.company_id = token.company_id));
-$function$;
-
-CREATE OR REPLACE FUNCTION public.tokens_mirror_opening_clear(token_uuid uuid)
-RETURNS boolean LANGUAGE sql STABLE SET search_path TO 'pg_catalog', 'public', 'pg_temp'
-AS $function$
-    SELECT NOT EXISTS (SELECT 1 FROM tokens_registerdeployment deployment WHERE deployment.token_id = token_uuid AND deployment.status = 'applied')
-        AND NOT EXISTS (SELECT 1 FROM tokens_shareissuancerequest issue WHERE issue.token_id = token_uuid
-            AND issue.status IN ('approved','executing','executed','failed'))
-        AND NOT EXISTS (SELECT 1 FROM tokens_registerinstruction instruction WHERE instruction.token_id = token_uuid AND instruction.status = 'applied');
 $function$;
 
 CREATE OR REPLACE FUNCTION public.tokens_empty_mirror_opening_ready(proposal tokens_registerimport)
 RETURNS boolean LANGUAGE sql STABLE SET search_path TO 'pg_catalog', 'public', 'pg_temp'
 AS $function$
     SELECT proposal.members <> '[]'::jsonb OR (proposal.correction_of_id IS NULL AND proposal.former_members = '[]'::jsonb
-        AND EXISTS (SELECT 1 FROM tokens_sharetoken token WHERE token.uuid = proposal.token_id AND token.company_id = proposal.company_id
-            AND token.status = 'draft' AND NULLIF(token.contract_address, '') IS NULL AND token.deployment_id IS NULL
-            AND token.deployment_transaction_id IS NULL AND NULLIF(token.deployment_tx_hash, '') IS NULL
-            AND token.deployed_at IS NULL AND NULLIF(token.chain, '') IS NULL)
-        AND NOT EXISTS (SELECT 1 FROM tokens_shareregister register WHERE register.token_id = proposal.token_id AND register.sequence > 0)
-        AND tokens_mirror_opening_clear(proposal.token_id));
+        AND EXISTS (SELECT 1 FROM tokens_sharetoken token WHERE token.uuid = proposal.token_id AND token.company_id = proposal.company_id)
+        AND NOT EXISTS (SELECT 1 FROM tokens_shareregister register WHERE register.token_id = proposal.token_id AND register.sequence > 0));
 $function$;
 
 CREATE OR REPLACE FUNCTION public.tokens_validate_mirror_import(candidate tokens_registerimport, previous tokens_registerimport, operation text)
@@ -180,7 +162,6 @@ BEGIN
             OR (candidate.correction_of_id IS NOT NULL AND NOT tokens_mirror_correction_ready(candidate))
             OR (candidate.correction_of_id IS NULL AND (candidate.base_sequence IS NOT NULL OR candidate.base_hash <> ''
                 OR EXISTS (SELECT 1 FROM tokens_registerimport confirmed WHERE confirmed.token_id = candidate.token_id AND confirmed.status = 'applied')))
-            OR (candidate.correction_of_id IS NULL AND COALESCE(head.sequence, 0) = 0 AND NOT tokens_mirror_opening_clear(candidate.token_id))
             OR (candidate.asic_issued_total IS NOT NULL AND candidate.asic_issued_total IS DISTINCT FROM
                 (SELECT COALESCE(sum((item->>'shares')::numeric), 0) FROM jsonb_array_elements(candidate.members) item))
             OR (candidate.asic_evidence_id IS NULL AND (candidate.asic_issued_total IS NOT NULL OR candidate.asic_member_count IS NOT NULL))
@@ -258,8 +239,7 @@ BEGIN
             RAISE EXCEPTION 'A mirror correction must apply exactly once to its reviewed previous head' USING ERRCODE = '23514'; END IF;
     ELSE
         SELECT * INTO entry FROM tokens_registerentry WHERE register_id = head.uuid AND kind = 'opening';
-        IF entry.uuid IS NULL OR (entry.operation_id = candidate.uuid AND (NOT tokens_mirror_opening_clear(candidate.token_id)
-            OR head.sequence <> 1 OR entry.effective_on <> candidate.as_at
+        IF entry.uuid IS NULL OR (entry.operation_id = candidate.uuid AND (head.sequence <> 1 OR entry.effective_on <> candidate.as_at
             OR entry.recorded_by_id <> principal)) THEN RAISE EXCEPTION 'A mirror opening requires its exact opening entry' USING ERRCODE = '23514'; END IF;
     END IF;
     RETURN candidate;
@@ -287,7 +267,7 @@ BEGIN
         OR NOT EXISTS (SELECT 1 FROM tokens_registerimportdecision decision WHERE decision.register_import_id = proposal.uuid
             AND decision.kind = 'apply' AND decision.decided_by_id = principal
             AND tokens_register_appointment_current(decision.appointment_id, head.company_id, principal, 'apply', clock_timestamp()))
-        OR (proposal.correction_of_id IS NULL AND (NEW.kind <> 'opening' OR head.sequence <> 0 OR NOT tokens_mirror_opening_clear(proposal.token_id)))
+        OR (proposal.correction_of_id IS NULL AND (NEW.kind <> 'opening' OR head.sequence <> 0))
         OR (proposal.correction_of_id IS NOT NULL AND (NEW.kind <> 'mirror_correction' OR NOT tokens_mirror_correction_ready(proposal))) THEN
         RAISE EXCEPTION 'A mirrored ownership delta needs its exact current company confirmation' USING ERRCODE = '23514'; END IF;
     RETURN NEW;

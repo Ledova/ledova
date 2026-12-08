@@ -241,9 +241,6 @@ DECLARE
     principal bigint;
     allowed text[];
     reviewed boolean;
-    wallet wallets;
-    wallet_account customer_accounts_account;
-    wallet_profile users_userprofile;
 BEGIN
     IF TG_OP = 'DELETE' THEN
         IF companies_disposal_allows(TG_TABLE_NAME, OLD.uuid) THEN RETURN OLD; END IF;
@@ -257,24 +254,7 @@ BEGIN
     IF current_user <> @OPERATOR_ROLE@ OR TG_OP = 'DELETE' OR principal IS NULL
         OR NULLIF(current_setting('app.company_id', true), '')::uuid IS DISTINCT FROM NEW.uuid
     THEN RAISE EXCEPTION 'Use the exact actor-bound company command' USING ERRCODE = '23514'; END IF;
-    IF TG_OP = 'UPDATE' AND operation = 'edit'
-        AND NEW.operator_wallet_id IS DISTINCT FROM OLD.operator_wallet_id AND NEW.operator_wallet_id IS NOT NULL
-    THEN
-        SELECT * INTO wallet FROM wallets WHERE uuid = NEW.operator_wallet_id FOR NO KEY UPDATE;
-        SELECT * INTO wallet_account FROM customer_accounts_account WHERE uuid = wallet.user_account_id FOR NO KEY UPDATE;
-        SELECT * INTO wallet_profile FROM users_userprofile WHERE uuid = wallet_account.user_profile_id;
-        IF wallet.uuid IS NULL OR wallet.verification_status <> 'VERIFIED' OR wallet.chain NOT IN ('base', 'ethereum')
-            OR wallet_account.uuid IS NULL OR wallet_profile.uuid IS NULL OR wallet_profile.user_id IS DISTINCT FROM principal
-        THEN RAISE EXCEPTION 'Select the actors current verified EVM wallet' USING ERRCODE = '23514'; END IF;
-    END IF;
     SELECT * INTO actor FROM authentication_customuser WHERE id = principal FOR SHARE;
-    IF TG_OP = 'UPDATE' AND operation = 'edit'
-        AND NEW.operator_wallet_id IS DISTINCT FROM OLD.operator_wallet_id AND NEW.operator_wallet_id IS NOT NULL
-    THEN
-        SELECT * INTO wallet_profile FROM users_userprofile WHERE uuid = wallet_account.user_profile_id FOR SHARE;
-        IF wallet_profile.uuid IS NULL OR wallet_profile.user_id IS DISTINCT FROM principal
-        THEN RAISE EXCEPTION 'Select the actors current verified EVM wallet' USING ERRCODE = '23514'; END IF;
-    END IF;
     IF TG_OP = 'INSERT' THEN
         IF operation <> 'register' OR actor.id IS NULL OR NOT actor.is_active OR NOT actor.is_email_verified
             OR NOT companies_valid_identifiers(NEW.acn, NEW.abn)
@@ -286,7 +266,7 @@ BEGIN
             OR NEW.delisted_at IS NOT NULL OR NEW.delisting_reason <> ''
             OR NEW.declarant_name <> '' OR NEW.board_resolution_reference <> ''
             OR NEW.officeholder_attested_by_id IS NOT NULL OR NEW.officeholder_attested_at IS NOT NULL
-            OR NEW.officeholder_attestation <> '{}'::jsonb OR NEW.operator_wallet_id IS NOT NULL
+            OR NEW.officeholder_attestation <> '{}'::jsonb
             OR NEW.share_ownership_with_members OR NEW.ownership_sharing_changed_by_id IS NOT NULL
             OR NEW.ownership_sharing_changed_at IS NOT NULL
         THEN RAISE EXCEPTION 'Registration records only the exact active owner draft' USING ERRCODE = '23514'; END IF;
@@ -298,7 +278,7 @@ BEGIN
         END IF;
         allowed := ARRAY['name', 'trading_name', 'company_type', 'acn', 'abn', 'declarant_name',
             'board_resolution_reference', 'phone', 'address_line_1', 'address_line_2', 'city', 'state', 'postcode',
-            'country', 'description', 'industry', 'founded_year', 'operator_wallet_id',
+            'country', 'description', 'industry', 'founded_year',
             'share_ownership_with_members', 'ownership_sharing_changed_by_id', 'ownership_sharing_changed_at',
             'updated_at', 'lifecycle_revision'];
         IF NEW.share_ownership_with_members IS DISTINCT FROM OLD.share_ownership_with_members THEN
@@ -321,14 +301,6 @@ BEGIN
         IF (reviewed AND NEW.lifecycle_revision IS DISTINCT FROM OLD.lifecycle_revision + 1)
             OR (NOT reviewed AND NEW.lifecycle_revision IS DISTINCT FROM OLD.lifecycle_revision)
         THEN RAISE EXCEPTION 'Identity edits must advance the company revision' USING ERRCODE = '23514'; END IF;
-        IF NEW.operator_wallet_id IS DISTINCT FROM OLD.operator_wallet_id AND NEW.operator_wallet_id IS NOT NULL THEN
-            IF wallet.uuid IS NULL OR wallet.verification_status <> 'VERIFIED' OR wallet.chain NOT IN ('base', 'ethereum')
-                OR wallet_account.uuid IS NULL OR wallet_profile.uuid IS NULL OR wallet_profile.user_id IS DISTINCT FROM actor.id
-            THEN RAISE EXCEPTION 'Select the actors current verified EVM wallet' USING ERRCODE = '23514'; END IF;
-            IF NOT companies_locked_administration(OLD.uuid) THEN
-                RAISE EXCEPTION 'Current administration must remain effective after wallet locks' USING ERRCODE = '23514';
-            END IF;
-        END IF;
     ELSIF operation = 'admission' THEN
         IF to_jsonb(NEW) - ARRAY['status', 'activated_at', 'lifecycle_revision', 'updated_at']
                 IS DISTINCT FROM to_jsonb(OLD) - ARRAY['status', 'activated_at', 'lifecycle_revision', 'updated_at']

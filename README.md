@@ -7,14 +7,14 @@ installation runs the same product. The [product page](docs/product.md) says
 what is built and what is planned; the [decisions log](docs/decisions.md)
 records why.
 
-> **Experimental and unaudited.** Use only synthetic data on a local development
-> chain or supported public testnet. Ledova is not production ready and must not
-> be used with real funds, securities, companies, identities, wallets or personal
-> information. It makes no claim of regulatory compliance or legal recognition.
+> **Experimental and unaudited.** Use only synthetic data. Ledova is not
+> production ready and must not be used with real funds, securities, companies,
+> identities, wallets or personal information. It makes no claim of regulatory
+> compliance or legal recognition.
 
-The API refuses new wallet changes and chain execution, and trading and payments have left the
-code. Retained records remain readable within their existing permissions. Preparation of a registry-only release under Blueberry Money
-is tracked in [#1586](https://github.com/Ledova/ledova/issues/1586); the current preview
+Trading, payments, wallets and the chain integration have left the code.
+Preparation of a registry-only release under Blueberry Money is tracked in
+[#1586](https://github.com/Ledova/ledova/issues/1586); the current preview
 remains synthetic-only. Operation with real participants follows the conditions in
 the [regulatory pathway](docs/regulatory-pathway.md), and releases require the
 human checks in [#624](https://github.com/Ledova/ledova/issues/624). The
@@ -24,7 +24,7 @@ human checks in [#624](https://github.com/Ledova/ledova/issues/624). The
 
 | Component | Responsibility |
 | --- | --- |
-| `contracts/` | Share tokens, whitelist and settlement contracts |
+| `contracts/` | Solidity contracts the product no longer uses ([contracts package](docs/engineering/chain.md)) |
 | `backend/` | Django API and admin, PostgreSQL data and background jobs |
 | `dashboard/` | React web interface for companies and investors |
 | `mobile/` | Expo / React Native client |

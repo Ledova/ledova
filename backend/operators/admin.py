@@ -4,12 +4,7 @@ from django.shortcuts import render
 from django.urls import reverse
 
 from operators.models import Operator
-from operators.services import (
-    REGISTRANT_NOTE,
-    configuration_health,
-    registrants,
-    worklist,
-)
+from operators.services import REGISTRANT_NOTE, configuration_health, registrants
 
 
 @admin.register(Operator)
@@ -31,7 +26,6 @@ class OperatorAdmin(admin.ModelAdmin):
             "title": "Operator console",
             "opts": self.model._meta,
             "configuration_url": reverse("admin:operators_operator_change", args=[operator.pk]),
-            "worklist": worklist(),
             "health": configuration_health(),
             "registrants": registrants(),
             "registrant_note": REGISTRANT_NOTE,

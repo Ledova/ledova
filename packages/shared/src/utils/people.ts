@@ -5,7 +5,6 @@ export interface Person {
   member: string;
   name: string;
   residentialAddress: string;
-  walletless: boolean;
   particularsRetained: boolean;
   currentShares: string;
   lastCeasedOn: string | null;
@@ -35,7 +34,6 @@ export function peopleFrom(data: RegisterTransferMembers | undefined): Person[] 
       member: row.member,
       name: row.name || '',
       residentialAddress: row.residentialAddress ?? '',
-      walletless: row.walletless,
       particularsRetained: row.particularsRetained,
       currentShares: row.currentShares,
       lastCeasedOn: row.lastCeasedOn ?? null,
@@ -48,7 +46,6 @@ export function peopleFrom(data: RegisterTransferMembers | undefined): Person[] 
       member: row.member,
       name: row.name,
       residentialAddress: row.residentialAddress,
-      walletless: true,
       particularsRetained: true,
       currentShares: '0',
       lastCeasedOn: null,

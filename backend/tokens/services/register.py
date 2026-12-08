@@ -3,19 +3,15 @@ import hashlib
 import io
 import unicodedata
 from calendar import monthrange
-from collections import defaultdict
 from contextlib import contextmanager
 from datetime import date, timedelta
-from datetime import timezone as utc_zone
 from decimal import Decimal
 from typing import NamedTuple
 from uuid import UUID
 
 from django.db import connections
 from django.db.models import (
-    BigIntegerField,
     BooleanField,
-    CharField,
     Exists,
     F,
     Func,
@@ -52,31 +48,17 @@ from tokens.models import (
     RegisterMember,
     RegisterMemberCessation,
     RegisterMemberParticulars,
-    RegisterMemberWallet,
     RegisterPosition,
-    RegisterReconciliation,
     RegisterTransfer,
-    ShareIssuance,
     ShareRegister,
 )
 from tokens.models.choices import (
     IDENTITY_LABELS,
-    IDENTITY_LIVE,
     IDENTITY_NONE,
     IDENTITY_PARTICULARS,
-    IDENTITY_RECORDED,
-    IDENTITY_STAMPED,
-    IDENTITY_TREASURY_LABEL,
-    IDENTITY_UNRESOLVABLE,
+    HolderType,
 )
 from tokens.services.register_events import with_company_event_dates
-from tokens.services.register_inclusions import (
-    opened_by_import,
-    waiting_effects,
-    waiting_list,
-)
-from whitelist.models import HolderType
-from whitelist.services.identity import UNIDENTIFIED, identities_for
 
 ZERO = Decimal("0.00")
 
@@ -86,46 +68,17 @@ SOURCE_LABELS = {
     SOURCE_STORED: "Stored register",
 }
 
-MEMBER_AMBIGUOUS_NAME = "The member's wallets resolve to different people"
-MEMBER_AMBIGUOUS = (HolderType.AMBIGUOUS.value, MEMBER_AMBIGUOUS_NAME, "", IDENTITY_UNRESOLVABLE, None)
-
-EMPTY_ALLOTMENT = {"shares": 0, "entered_on": None}
-
-
-IDENTITY_BY_HOLDER_TYPE = {
-    HolderType.MEMBER.value: IDENTITY_LIVE,
-    HolderType.TREASURY.value: IDENTITY_TREASURY_LABEL,
-    HolderType.AMBIGUOUS.value: IDENTITY_UNRESOLVABLE,
-    HolderType.UNIDENTIFIED.value: IDENTITY_NONE,
-}
-
-
-def identity_source_label(source, stamped_at) -> str:
-    if source != IDENTITY_STAMPED:
-        return IDENTITY_LABELS[source]
-    return f"Stamped at allotment on {stamped_at.date().isoformat()}"
-
-
 ISSUED_SUPPLY_ROW = "Issued supply"
 LISTED_TOTAL_ROW = "Held by listed members"
-WAITING_ROW = "Completed effects waiting to be recorded"
-WAITING_UNKNOWN = "unknown"
-RECONCILED_ROW = "Reconciled with the chain"
-NEVER_RECONCILED = "never"
-NOT_ON_CHAIN = "not on chain"
 FORMER_MEMBERS_HEADING = "Former members (retained under s169(7) of the Corporations Act)"
 FORMER_MEMBER_HEADERS = [
     "Name",
     "Residential address",
-    "Wallet address",
     "Shares held on ceasing",
     "Date ceased",
     "Identity source",
     "Identity recorded at",
 ]
-AS_AT_ROW = "As at"
-NEVER_FOLDED = "never read"
-STALE = "stale"
 INSPECTION_COPY_HEADING = "Inspection copy under s173(3) of the Corporations Act"
 REQUESTED_ON_ROW = "Requested on"
 INSTRUCTION_ROW = "Company's written instruction"
@@ -164,7 +117,6 @@ REGISTER_HEADERS = [
     "Member ID",
     "Name",
     "Residential address",
-    "Wallet addresses",
     "Holder type",
     "Class",
     "Shares held",
@@ -172,15 +124,11 @@ REGISTER_HEADERS = [
     "Balance source",
     "Identity source",
     "Date entered",
-    "Whitelist status",
     "Amount paid",
 ]
 
-NO_WHITELIST_ENTRY = "No whitelist entry"
-
 API_FIELDS = (
     "member",
-    "wallets",
     "name",
     "balance",
     "percentage",
@@ -192,108 +140,25 @@ API_FIELDS = (
 )
 
 
-def _allotments(token) -> dict:
-    grouped = {}
-    issuances = ShareIssuance.objects.filter_by_token(token).completed().order_by("created_at")
-    for issuance in issuances:
-        row = grouped.setdefault(issuance.recipient_address, dict(EMPTY_ALLOTMENT))
-        row["shares"] += _amount(issuance)
-        moment = issuance.completed_at or issuance.created_at
-        if row["entered_on"] is None or (moment is not None and moment < row["entered_on"]):
-            row["entered_on"] = moment
-    return grouped
-
-
-def _amount(issuance) -> int:
-    try:
-        return int(issuance.amount)
-    except (TypeError, ValueError):
-        return 0
-
-
-def _merged(allotments):
-    merged = dict(EMPTY_ALLOTMENT)
-    for allotment in allotments:
-        merged["shares"] += allotment["shares"]
-        if merged["entered_on"] is None or allotment["entered_on"] < merged["entered_on"]:
-            merged["entered_on"] = allotment["entered_on"]
-    return merged
-
-
-def _member_identity(addresses, identities, stamps, recorded=None):
-    found_identities = [identities.get(address.lower(), UNIDENTIFIED) for address in addresses]
-    people = {
-        (identity.holder_type, identity.name, identity.residential_address)
-        for identity in found_identities
-        if identity.holder_type != HolderType.UNIDENTIFIED.value
-    }
-    unnamed_owners = {
-        identity.user_id
-        for identity in found_identities
-        if identity.holder_type == HolderType.UNIDENTIFIED.value and identity.user_id
-    }
-    if len(people) + len(unnamed_owners) > 1 or any(
-        holder_type == HolderType.AMBIGUOUS.value for holder_type, _, _ in people
-    ):
-        return MEMBER_AMBIGUOUS
-    if people:
-        holder_type, name, residential_address = people.pop()
-        if holder_type == HolderType.TREASURY.value and recorded is not None:
-            return holder_type, recorded.name, recorded.residential_address, IDENTITY_PARTICULARS, None
-        return holder_type, name, residential_address, IDENTITY_BY_HOLDER_TYPE[holder_type], None
-    found = [stamps[address.lower()] for address in addresses if address.lower() in stamps]
-    resolved = [stamp for stamp in found if stamp["stamped_at"]]
-    if len({(stamp["name"], stamp["residential_address"]) for stamp in resolved}) > 1:
-        return MEMBER_AMBIGUOUS
-    if resolved:
-        stamp = max(resolved, key=lambda stamp: stamp["stamped_at"])
-        return (
-            HolderType.MEMBER.value,
-            stamp["name"],
-            stamp["residential_address"],
-            IDENTITY_STAMPED,
-            stamp["stamped_at"],
-        )
-    if recorded is not None:
-        return (
-            HolderType.MEMBER.value,
-            recorded.name,
-            recorded.residential_address,
-            IDENTITY_PARTICULARS,
-            None,
-        )
-    named = next((stamp["name"] for stamp in found if stamp["name"]), "")
-    return HolderType.UNIDENTIFIED.value, named, "", IDENTITY_RECORDED if named else IDENTITY_NONE, None
-
-
 class MemberIdentity(NamedTuple):
 
     holder_type: str
     name: str
     residential_address: str
     source: str
-    stamped_at: object
 
 
-def member_identities(token, member_ids) -> dict:
-    particulars, wallets, identities, stamps = _identity_sources(token, member_ids)
-    return {
-        member: MemberIdentity(*_member_identity(wallets[member], identities, stamps, particulars.get(member)))
-        for member in member_ids
+def member_identities(member_ids) -> dict:
+    particulars = {
+        record.member_id: record for record in RegisterMemberParticulars.objects.filter(member_id__in=member_ids)
     }
+    return {member: _member_identity(particulars.get(member)) for member in member_ids}
 
 
-def _allotted(allotment, opened_on, ceased):
-    if allotment["entered_on"] is None:
-        return None, False
-    allotted_on = allotment["entered_on"].astimezone(utc_zone.utc).date()
-    return allotted_on, any(allotted_on <= day <= opened_on for day in ceased)
-
-
-def _entered_on(position, continuous, allotted_on):
-    if continuous and allotted_on is not None and allotted_on < position.entered_on:
-        return allotted_on
-    return position.entered_on
+def _member_identity(recorded) -> MemberIdentity:
+    if recorded is None:
+        return MemberIdentity(HolderType.UNIDENTIFIED.value, "", "", IDENTITY_NONE)
+    return MemberIdentity(HolderType.MEMBER.value, recorded.name, recorded.residential_address, IDENTITY_PARTICULARS)
 
 
 @contextmanager
@@ -304,34 +169,6 @@ def _snapshot():
             with connections[current_alias()].cursor() as cursor:
                 cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
         yield
-
-
-def _history(register):
-    entries = RegisterEntry.objects.filter(register=register).order_by("sequence")
-    (_, opened_on, opening), *later = entries.values_list("kind", "effective_on", "changes")
-    running = {change["member"]: int(change["shares"]) for change in opening}
-    for kind, _, changes in later:
-        for change in changes:
-            if kind == RegisterEntryKind.MIRROR_CORRECTION:
-                running.setdefault(change["member"], 0)
-            if change["member"] in running:
-                running[change["member"]] += int(change["shares"])
-                if not running[change["member"]]:
-                    del running[change["member"]]
-    return opened_on, set(running)
-
-
-def _cessations(token, member_of):
-    from tokens.services.former_holders import former_members_of
-
-    ceased, former = defaultdict(list), []
-    for row in former_members_of(token):
-        member = member_of.get(row.wallet_address.lower())
-        if member is None:
-            former.append(row)
-        else:
-            ceased[member].append(row)
-    return ceased, former
 
 
 def _imported(token):
@@ -359,22 +196,6 @@ def imported_membership_dates(token, *, imported_at=None, imported=None):
                 dates.pop(member, None)
             balances[member] += delta
     return dates
-
-
-def _identity_sources(token, member_ids):
-    particulars = {
-        record.member_id: record for record in RegisterMemberParticulars.objects.filter(member_id__in=member_ids)
-    }
-    wallets = defaultdict(list)
-    for link in RegisterMemberWallet.objects.filter(company_id=token.company_id, member_id__in=member_ids).order_by(
-        "address"
-    ):
-        wallets[link.member_id].append(link.address)
-    identities = identities_for(
-        [address for addresses in wallets.values() for address in addresses], company_id=token.company_id
-    )
-    stamps = ShareIssuance.objects.filter_by_token(token).latest_identity_stamps()
-    return particulars, wallets, identities, stamps
 
 
 def _fully_paid_issues(register) -> dict:
@@ -428,34 +249,21 @@ def _stored_register(token):
     register = ShareRegister.objects.filter(token=token).first()
     if register is None or register.sequence == 0:
         return None
-    opened_on, held = _history(register)
     positions = list(
         RegisterPosition.objects.filter(register=register, shares__gt=0)
         .select_related("last_entry")
         .order_by("-shares", "member_id")
     )
-    particulars, wallets, identities, stamps = _identity_sources(token, [position.member_id for position in positions])
+    people = member_identities([position.member_id for position in positions])
     imported_at, imported, applied_import = _imported(token)
     imported_dates = imported_membership_dates(token, imported_at=imported_at, imported=imported)
     external_paid = _external_amounts_paid(register, imported_at, imported)
-    ceased, former = _cessations(
-        token, {address.lower(): member for member, addresses in wallets.items() for address in addresses}
-    )
-    allotments = {address.lower(): allotment for address, allotment in _allotments(token).items()}
     issued = int(register.issued_supply)
     rows = []
     for position in positions:
         member = str(position.member_id)
-        addresses = wallets[position.member_id]
-        holder_type, name, residential_address, source, stamped_at = _member_identity(
-            addresses, identities, stamps, particulars.get(position.member_id)
-        )
-        allotment = _merged(allotments[address.lower()] for address in addresses if address.lower() in allotments)
-        allotted_on, interrupted = _allotted(
-            allotment, opened_on, [row.ceased_on for row in ceased[position.member_id]]
-        )
-        entered_on = _entered_on(position, member in held and not interrupted, allotted_on)
-        former.extend(row for row in ceased[position.member_id] if row.ceased_on < entered_on)
+        person = people[position.member_id]
+        entered_on = position.entered_on
         shares = int(position.shares)
         amount_paid = None
         continuing = imported.get(member) if member in imported_dates else None
@@ -469,62 +277,36 @@ def _stored_register(token):
         rows.append(
             {
                 "member": member,
-                "wallets": [
-                    {
-                        "address": address,
-                        "whitelist_status": identities.get(address.lower(), UNIDENTIFIED).whitelist_status,
-                    }
-                    for address in addresses
-                ],
-                "name": name or None,
+                "name": person.name or None,
                 "balance": str(shares),
                 "percentage": round(shares / issued * 100, 2) if issued else 0,
                 "source": SOURCE_STORED,
-                "holder_type": holder_type,
-                "holder_type_display": HolderType(holder_type).label,
-                "identity_source": identity_source_label(source, stamped_at),
+                "holder_type": person.holder_type,
+                "holder_type_display": HolderType(person.holder_type).label,
+                "identity_source": IDENTITY_LABELS[person.source],
                 "entered_on": entered_on,
                 "share_class": token.symbol,
-                "residential_address": residential_address,
+                "residential_address": person.residential_address,
                 "amount_paid": amount_paid,
             }
         )
     mirrored_former = ImportedFormerMember.objects.filter(token=token)
     if applied_import is not None and applied_import.source_reference:
         mirrored_former = mirrored_former.filter(source_import=applied_import)
-    former.extend(
-        mirrored_former.annotate(
-            wallet_address=Value(None, output_field=CharField()),
-            ceased_at_block=Value(None, output_field=BigIntegerField()),
-            identity_source=Value(IDENTITY_PARTICULARS),
-        )
-    )
-    former.extend(_ledger_cessations(register))
-    former.sort(key=lambda row: row.wallet_address or "")
+    former = [
+        *mirrored_former.annotate(identity_source=Value(IDENTITY_PARTICULARS)),
+        *RegisterMemberCessation.objects.filter(register=register).select_related("entry__correction"),
+    ]
     former.sort(key=lambda row: row.ceased_on, reverse=True)
     return {
         "rows": rows,
         "sequence": register.sequence,
         "issued_supply": issued,
-        "waiting_effects": waiting_effects(token.pk),
         "former_members": former,
-        "reconciliation": RegisterReconciliation.objects.filter(token=token).first(),
-        "on_chain": not opened_by_import(token.pk),
         "recorded_at": RegisterEntry.objects.filter(register=register, sequence=register.sequence)
         .values_list("created_at", flat=True)
         .get(),
     }
-
-
-def _ledger_cessations(register):
-    return list(
-        RegisterMemberCessation.objects.filter(register=register)
-        .select_related("entry__correction")
-        .annotate(
-            wallet_address=Value(None, output_field=CharField()),
-            ceased_at_block=Value(None, output_field=BigIntegerField()),
-        )
-    )
 
 
 def stored_register(token):
@@ -532,17 +314,10 @@ def stored_register(token):
         return _stored_register(token)
 
 
-def stored_waiting_list(token):
-    with _snapshot():
-        return waiting_list(token.pk)
-
-
 def _search_entries(entries, token, search):
     if not search:
         return entries
-    people = member_identities(
-        token, RegisterMember.objects.filter(company_id=token.company_id).values_list("pk", flat=True)
-    )
+    people = member_identities(RegisterMember.objects.filter(company_id=token.company_id).values_list("pk", flat=True))
 
     def folded(value):
         return "".join(
@@ -587,9 +362,7 @@ def stored_entries(token, paginate, wanted=(), member=None, *, search="", certif
         if certificate_status is not None:
             entries = _certificate_entries(entries, certificate_status)
         entries = paginate(entries.order_by("-sequence"))
-        people = member_identities(
-            token, sorted({UUID(change["member"]) for entry in entries for change in entry.changes})
-        )
+        people = member_identities(sorted({UUID(change["member"]) for entry in entries for change in entry.changes}))
     return [
         {
             "uuid": entry.pk,
@@ -618,24 +391,10 @@ def api_holders(rows) -> list[dict]:
 
 
 def _summary_rows(register) -> list[list]:
-    summary = [
+    return [
         [ISSUED_SUPPLY_ROW, str(register["issued_supply"])],
         [LISTED_TOTAL_ROW, str(sum(int(row["balance"]) for row in register["rows"]))],
     ]
-    if register["waiting_effects"] is None:
-        summary.append([WAITING_ROW, WAITING_UNKNOWN])
-    elif register["waiting_effects"]:
-        summary.append([WAITING_ROW, str(register["waiting_effects"])])
-    return summary + [_reconciliation_row(register["reconciliation"], register["on_chain"])]
-
-
-def _reconciliation_row(record, on_chain):
-    if record is None:
-        return [RECONCILED_ROW, NEVER_RECONCILED if on_chain else NOT_ON_CHAIN]
-    count = len(record.discrepancies)
-    outcome = f"{count} {'discrepancy' if count == 1 else 'discrepancies'}" if count else record.status
-    reached = "" if record.block_number is None else f"block {record.block_number}"
-    return [RECONCILED_ROW, outcome, reached, record.created_at.isoformat()]
 
 
 def _opened_register(token):
@@ -645,12 +404,12 @@ def _opened_register(token):
     return register
 
 
-def _sheet(token, register) -> list[list]:
+def _sheet(register) -> list[list]:
     return (
         [_csv_row(row) for row in register["rows"]]
         + [[]]
         + _summary_rows(register)
-        + former_member_rows(token, register["former_members"], register["on_chain"])
+        + former_member_rows(register["former_members"])
     )
 
 
@@ -668,7 +427,7 @@ def _record_export(token, requested_by, register, kind, **request):
 
 def _inspection_source(token):
     register = _opened_register(token)
-    rows = [REGISTER_HEADERS, *_sheet(token, register)]
+    rows = [REGISTER_HEADERS, *_sheet(register)]
     sheet = io.StringIO()
     csv.writer(sheet).writerows(rows)
     source = f"{token.pk}/{register['sequence']}\n".encode() + sheet.getvalue().encode()
@@ -738,23 +497,17 @@ def _certificate_amounts(entry) -> dict:
     return {"amount_paid": f"{allotment.consideration:.2f}", "amount_unpaid": f"{ZERO:.2f}"}
 
 
-def _certificate_pages(token, entry) -> list[dict]:
+def _certificate_pages(entry) -> list[dict]:
     moved = {UUID(change["member"]): int(change["shares"]) for change in entry.changes}
     held = _holdings_after(entry, moved)
     parties = [(member, shares, False) for member, shares in moved.items() if shares > 0]
     parties += [(member, held[member], True) for member, shares in moved.items() if shares < 0 and held[member]]
-    particulars, wallets, identities, stamps = _identity_sources(token, [member for member, _, _ in parties])
+    people = member_identities([member for member, _, _ in parties])
     amounts = _certificate_amounts(entry)
     pages = []
     for index, (member, shares, balance) in enumerate(parties, 1):
         number = f"{entry.sequence}-{index}"
-        holder_type, name, residential_address, _, _ = _member_identity(
-            wallets[member], identities, stamps, particulars.get(member)
-        )
-        if holder_type == HolderType.AMBIGUOUS.value:
-            raise ValidationError(
-                f"Certificate {number} cannot be prepared: member {member}'s wallets resolve to different people."
-            )
+        _, name, residential_address, _ = people[member]
         if not name.strip() or not residential_address.strip():
             raise ValidationError(
                 f"Certificate {number} cannot be prepared: member {member} is not identified by a name and "
@@ -796,7 +549,7 @@ def _certificate_source(token, sequence):
         raise ValidationError(
             f"Entry {sequence} was reversed by correction entry {reversed_by}, so it has no certificate."
         )
-    pages = _certificate_pages(token, entry)
+    pages = _certificate_pages(entry)
     if not 1 <= len(pages) <= 2:
         raise ValidationError("This entry does not produce one or two supported certificate pages.")
     content = _certificate_pdf(token, entry, pages)
@@ -861,7 +614,7 @@ def _period_entry_rows(entry, people, fully_paid) -> list[list]:
                 entry.created_at.isoformat(),
                 corrects,
                 member,
-                people[member][1],
+                people[member].name,
                 shares,
                 paid,
             ]
@@ -870,7 +623,7 @@ def _period_entry_rows(entry, people, fully_paid) -> list[list]:
 
 
 def _changed_member_row(member, person, current) -> list:
-    _, name, residential_address, _, _ = person
+    _, name, residential_address, _ = person
     if current is None:
         return [member, name, residential_address, 0, NOT_RECORDED]
     return [
@@ -900,10 +653,7 @@ def prepare_notice_figures(token, requested_by, *, period_from, instruction) -> 
             .order_by("sequence")
         )
         changed = sorted({UUID(change["member"]) for entry in entries for change in entry.changes})
-        particulars, wallets, identities, stamps = _identity_sources(token, changed)
-        people = {
-            member: _member_identity(wallets[member], identities, stamps, particulars.get(member)) for member in changed
-        }
+        people = member_identities(changed)
         current = {UUID(row["member"]): row for row in register["rows"]}
         paid = [row["amount_paid"] for row in register["rows"]]
         fully_paid = _fully_paid_issues(ShareRegister.objects.get(token=token))
@@ -1037,19 +787,14 @@ def outputs_due(company=None) -> list[dict]:
 
 
 def former_identity_label(source) -> str:
-    if source == IDENTITY_LIVE:
-        return "Profile when the cessation was recorded"
     return IDENTITY_LABELS.get(source, source)
 
 
-def former_member_rows(token, members, on_chain) -> list[list]:
-    from tokens.services.former_holders import fold_is_stale
-
+def former_member_rows(members) -> list[list]:
     rows = [
         [
             csv_cell(row.name),
             csv_cell(row.residential_address),
-            csv_cell(row.wallet_address),
             csv_cell(str(row.shares_at_cessation)),
             csv_cell(row.ceased_on.isoformat()),
             csv_cell(former_identity_label(row.identity_source)),
@@ -1057,21 +802,7 @@ def former_member_rows(token, members, on_chain) -> list[list]:
         ]
         for row in members
     ]
-    return [
-        [],
-        [FORMER_MEMBERS_HEADING],
-        FORMER_MEMBER_HEADERS,
-        *rows,
-        _as_at_row(token, fold_is_stale(token), on_chain),
-    ]
-
-
-def _as_at_row(token, stale: bool, on_chain: bool) -> list:
-    if token.former_holders_folded_at is None:
-        return [AS_AT_ROW, NEVER_FOLDED, STALE] if on_chain else [AS_AT_ROW, NOT_ON_CHAIN]
-    reached = "" if token.former_holders_block is None else f"block {token.former_holders_block}"
-    read_at = token.former_holders_folded_at.isoformat()
-    return [AS_AT_ROW, read_at, reached, STALE] if stale else [AS_AT_ROW, read_at, reached]
+    return [[], [FORMER_MEMBERS_HEADING], FORMER_MEMBER_HEADERS, *rows]
 
 
 def _csv_row(row) -> list:
@@ -1081,7 +812,6 @@ def _csv_row(row) -> list:
             row["member"],
             row["name"] or "",
             row["residential_address"],
-            "; ".join(wallet["address"] for wallet in row["wallets"]),
             row["holder_type_display"],
             row["share_class"],
             row["balance"],
@@ -1089,9 +819,6 @@ def _csv_row(row) -> list:
             SOURCE_LABELS[row["source"]],
             row["identity_source"],
             row["entered_on"].isoformat(),
-            "; ".join(
-                f"{wallet['address']}: {wallet['whitelist_status'] or NO_WHITELIST_ENTRY}" for wallet in row["wallets"]
-            ),
             "" if row["amount_paid"] is None else f"{row['amount_paid']:.2f}",
         )
     ]

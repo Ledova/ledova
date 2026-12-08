@@ -245,13 +245,12 @@ current particulars and returns to the shareholder's page saying Particulars cha
 began. A member who keeps their own details in their profile gets Current particulars and the profile
 note instead of the form. The change is listed under Corrections' Particulars changes. Each Employee awards row opens that award's page, and
 **Open Employee share scheme** opens the scheme. **Issue shares**, under Holdings for someone
-who can prepare the register when the person holds no linked wallet and their particulars are
-retained, opens Issue shares for an opened draft class they hold, or else the company's first, with
-them chosen in an investor issue, as on the web. **Transfer**, on a holding without a linked
-wallet in an opened draft class for someone who can prepare the register, opens the transfer's
-preparation with them as transferor, as on the web. **Documents** lists that person's retained
-supporting files across classes, with category, class, **Download** and, for current preparers,
-**Delete**. **Add**, for someone
+who can prepare the register when the person's particulars are retained, opens Issue shares for an
+opened class they hold, or else the company's first opened class, with them chosen in an investor
+issue, as on the web. **Transfer**, on a holding in an opened class for someone who can prepare the
+register, opens the transfer's preparation with them as transferor, as on the web. **Documents**
+lists that person's retained supporting files across classes, with category, class, **Download**
+and, for current preparers, **Delete**. **Add**, for someone
 who can prepare the register, keeps the person fixed and offers **Share class** when they hold more
 than one class. `screens/shareholders/ShareholderDocuments.tsx` uses
 `useMemberDocuments`, with the same appointment checks and uncertain-save recovery. Picking a file
@@ -305,9 +304,9 @@ class** in Filters when there is more than one, locked while a preparation is op
 each award as the web's two-line row (the recipient with its promised shares at the right, then the
 agreement date and its vested and issued shares), or
 the web's empty, read-only, loading and failure lines. **Record an employee award**, below the card for
-someone who can prepare the register of an opened draft class, replaces the list with the web's form
+someone who can prepare the register of an opened class, replaces the list with the web's form
 (`AwardForms.tsx`, through the shared `useAwardForm`): the recipient from a searchable list of the
-class's people without a linked wallet whose particulars are retained, with **New person** first and its
+class's people whose particulars are retained, with **New person** first and its
 name and address, the promised shares, then Agreement (date, document and terms) and Vesting (the
 schedule), with its retry of an uncertain recording. A row opens the award's page
 (`EmployeeAwardScreen.tsx`, the recipient as its title, the class as its lede and a compact
@@ -341,7 +340,7 @@ up your ledger. A class's page (`ShareClassScreen.tsx`, the class's name as its 
 through the shared `useShareClass`: an unfinished class with preparation, approval or application access opens the existing clickable setup; an opened class or a read-only appointee sees Class details,
 Class rights, then Summary with Issued shares,
 Current shareholders and any authorised shares one line each, **Ledger not opened** while that
-applies, the non-transferable note and the waiting notes; Class rights (`ClassRights.tsx`, through the
+applies and the non-transferable note; Class rights (`ClassRights.tsx`, through the
 shared `useClassRights`) with the structured rights one line each, Additional terms, the effective
 date on one line, the documents with **Download**, the recorded
 line and **Show previous versions**, and **Add**, or **Edit** once rights are recorded, when the server names a current
@@ -374,8 +373,8 @@ issue opens the web's three steps (Person and shares, Agreement and receipt, Com
 review) and Non-paid issue the web's non-paid form, with an employee award's recipient, available
 vested shares and retained agreement when it was opened from the award. Each keeps its retry of an
 uncertain preparation or decision, a read-only appointment gets the web's notes and no actions, and a
-class with an unopened register or a deployed contract says so, with **Set up your ledger** for an
-unopened draft class to someone who can prepare it. Share
+class with an unopened register says so, with **Set up your ledger** to someone who can prepare
+it. Share
 class is locked while a preparation, review or held decision is open, since the app keeps only the
 selected class's issues on the screen. Pulling down rereads the classes, the person's appointments and
 the issues while none is open.
@@ -388,13 +387,13 @@ recipient and shares, then "Non-paid transfer" and the short company transfer da
 or hides the details and the documents' downloads to the share sheet; an unfinished transfer adds its
 status and **Reject** and **Review and approve**, only for the steps the person's appointments hold.
 Review share transfer replaces the records, and **Approve** records the approval and
-the transfer together, as on the web. An unopened draft class offers **Set up your ledger**, as on Issue
+the transfer together, as on the web. An unopened class offers **Set up your ledger**, as on Issue
 shares. **Transfer**, beneath the card,
 opens the web's three-step form on its own page (`TransferPreparationScreen.tsx`, through the shared
 `useTransferPreparation`, keeping its retry of an uncertain preparation). Preparing or Cancel returns to
 the class's transfers, with a prepared transfer in view and marked as prepared, as on the web. A
-read-only appointment gets the web's note and no actions, and a class with an unopened register or a
-deployed contract says so.
+read-only appointment gets the web's note and no actions, and a class with an unopened register
+says so.
 Share class is locked while a review or held decision is open, and pulling down rereads the classes, the
 person's appointments and the transfers while none is.
 Corrections (`CorrectionsScreen.tsx`) is the web's Corrections at phone width for a register reader
@@ -641,9 +640,9 @@ passcode changes can invalidate gated items
 ## Native dependencies and randomness
 
 Operation keys come from Expo Crypto's native `randomUUID`, and nothing falls back to `Math.random`.
-The app sets up no Node globals or shims; the wallet libraries that needed them went with the
-screens that used them. `buffer` stays a runtime dependency because `react-native-svg` imports it
-without declaring it, and `assert` and `util` arrive through `expo-notifications`. The resolution
+The app sets up no Node globals or shims. `buffer` stays a runtime dependency because
+`react-native-svg` imports it without declaring it, and `assert` and `util` arrive through
+`expo-notifications`. The resolution
 check confirms that the app's own imports reach declared runtime dependencies; imports inside
 `node_modules` are resolved by Metro when the app is bundled.
 

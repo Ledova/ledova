@@ -21,7 +21,6 @@ GUARDS = {
     "companies/signup_terms_guards.sql": ("companies_guard_signup_terms_acceptance",),
     "companies/activation_guards.sql": ("companies_guard_activation",),
     "tokens/database_guards.sql": (
-        "tokens_guard_register_acknowledgement",
         "tokens_guard_member_cessation",
         "tokens_guard_register_correction",
         "tokens_guard_register_correction_decision",
@@ -32,7 +31,6 @@ GUARDS = {
         "tokens_guard_register_particulars_change",
         "tokens_guard_register_particulars_decision",
         "tokens_guard_register_position",
-        "tokens_guard_register_reconciliation",
         "tokens_guard_register_transfer",
         "tokens_guard_share_register",
     ),

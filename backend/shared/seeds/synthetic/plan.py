@@ -1,24 +1,14 @@
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime
-from decimal import Decimal
-
-from shared.seeds.synthetic.keys import Derivation
 
 SEED = 846
-WINDOW_DAYS = 183
 DEFAULT_INVESTORS = 60
 MINIMUM_INVESTORS = 20
 
 
 def stream(name, seed=SEED):
     return random.Random(f"{seed}/{name}")
-
-
-@dataclass(frozen=True)
-class Ref:
-    kind: str
-    key: str
 
 
 @dataclass(frozen=True)
@@ -42,60 +32,11 @@ class Financial:
 
 
 @dataclass(frozen=True)
-class Transfer:
-    tx_hash: str
-    chain: str
-    symbol: str
-    incoming: bool
-    counterparty: str
-    amount: Decimal
-    status: str
-    app_sent: bool
-    block_number: int
-    block_hash: str
-    at: datetime
-    market_value: Decimal
-    market_value_aud: Decimal
-    recorded_at: datetime
-    settled_at: datetime
-    monitored_at: datetime
-    fee: Decimal | None = None
-    nonce: int | None = None
-
-
-@dataclass(frozen=True)
-class WalletPlan:
-    chain: str
-    address: str
-    key: bytes
-    registered_at: datetime
-    name: str | None = None
-    signing: str | None = None
-    verified_at: datetime | None = None
-    challenged_at: datetime | None = None
-    synced_at: datetime | None = None
-    derivation: Derivation | None = None
-    transfers: tuple = ()
-    holdings: tuple = ()
-
-
-@dataclass(frozen=True)
 class Device:
     token: str
     device_type: str
     registered_at: datetime
     last_used_at: datetime
-
-
-@dataclass(frozen=True)
-class Note:
-    at: datetime
-    title: str
-    body: str
-    kind: str
-    data: dict
-    read_at: datetime | None = None
-    archived: bool = False
 
 
 @dataclass(frozen=True)
@@ -114,10 +55,7 @@ class Person:
     account_status: str = "pending"
     status_changed_at: datetime | None = None
     last_login: datetime | None = None
-    alerts_enabled: bool = True
-    wallets: tuple = ()
     devices: tuple = ()
-    notes: tuple = ()
     existing: bool = False
 
     @property
@@ -151,7 +89,6 @@ class CompanyPlan:
     postcode: str
     owner: str
     registered_at: datetime
-    operator_wallet: str | None = None
     steps: tuple = ()
     existing: bool = False
 
@@ -164,39 +101,12 @@ STEP_STATUS = {"activate": "active"}
 
 
 @dataclass(frozen=True)
-class AlertPlan:
-    person: str
-    rule: str
-    alert_type: str
-    severity: str
-    description: str
-    data: dict
-    created_at: datetime
-    status: str
-    assignee: str | None = None
-    assigned_at: datetime | None = None
-    resolver: str | None = None
-    resolved_at: datetime | None = None
-    outcome: str | None = None
-    notes: str = ""
-    transfer: str | None = None
-    smr_type: str | None = None
-    smr_reference: str | None = None
-    smr_filed_at: datetime | None = None
-    account_action: str | None = None
-    account_action_at: datetime | None = None
-
-
-@dataclass(frozen=True)
 class Plan:
     now: datetime
     staff: tuple
     people: tuple
     testers: tuple
     companies: tuple
-    alerts: tuple
-    prices: dict = field(default_factory=dict)
-    usd_aud: Decimal = Decimal("0")
 
     def everyone(self):
         return (*self.testers, *self.people)

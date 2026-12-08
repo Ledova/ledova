@@ -186,7 +186,7 @@ export function AllotmentForm({
             <legend className="pb-4 text-base font-medium">Person and shares</legend>
             <PersonSelect
               label="Issue to"
-              people={people.filter((row) => row.walletless && row.particularsRetained)}
+              people={people.filter((row) => row.particularsRetained)}
               value={member}
               onChange={setMember}
             />

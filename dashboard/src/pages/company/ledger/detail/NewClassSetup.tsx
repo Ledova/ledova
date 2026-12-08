@@ -44,7 +44,7 @@ type FreshClassProps = {
   guard: () => void;
   checkCurrent: () => void;
   company: Pick<Company, 'uuid' | 'name'>;
-  classes: { uuid: string; name: string; symbol: string; status: string }[];
+  classes: { uuid: string; name: string; symbol: string }[];
   companyMembers: RegisterTransferMember[];
   steps: ReturnType<typeof registerSteps>;
   ready: boolean;
@@ -194,13 +194,7 @@ function FreshClass({
   onConflict,
   administrator,
 }: FreshClassProps) {
-  const started = useStartedClasses(
-    owner,
-    guard,
-    company.uuid,
-    classes.filter((token) => token.status === 'draft'),
-    ready,
-  );
+  const started = useStartedClasses(owner, guard, company.uuid, classes, ready);
   const {
     choice,
     choices,
@@ -287,19 +281,6 @@ function FreshClass({
           <div className="md:col-span-2">
             <Choices legend="Start with" options={choices} value={choice} disabled={classLocked} onChange={choose} />
           </div>
-          {classes.some((token) => token.status !== 'draft') && (
-            <p className="text-sm text-text-muted md:col-span-2">
-              For existing chain classes,{' '}
-              <Link
-                to={`${DESTINATIONS.companyRegister.path}?company=${company.uuid}`}
-                state={{ registerCompany: company.uuid }}
-                className="text-brand-light underline"
-              >
-                open Ledger
-              </Link>{' '}
-              to bring in shareholder particulars.
-            </p>
-          )}
           {choice === 'custom' && (
             <>
               <Field label="Class name">

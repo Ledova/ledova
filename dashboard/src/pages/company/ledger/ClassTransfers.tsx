@@ -90,7 +90,7 @@ export function ClassTransfers({
       ].map((queryKey) => client.invalidateQueries({ queryKey })),
     );
   };
-  const supported = register.initialized && register.token.status === 'draft';
+  const supported = register.initialized;
   const rows: RecordRow<ReactNode>[] = (transfers.data ?? []).map((transfer) => ({
     uuid: transfer.uuid,
     stage: transfer.stage,
@@ -126,13 +126,9 @@ export function ClassTransfers({
   const status = (
     <>
       {!supported && visible && (
-        <p className="text-sm text-text-muted">
-          {register.token.status === 'draft'
-            ? 'Set up this share register before recording a transfer.'
-            : 'Transfers for a class that uses the chain aren’t available in the web app.'}
-        </p>
+        <p className="text-sm text-text-muted">Set up this share register before recording a transfer.</p>
       )}
-      {!supported && privateReady && steps?.prepare && register.token.status === 'draft' && (
+      {!supported && privateReady && steps?.prepare && (
         <LinkRow
           to={generatePath(DESTINATIONS.companyRegisterImport.path, { uuid: token })}
           label={pageTitle('companyRegisterImport')}

@@ -23,7 +23,6 @@ export const OUTPUT_REGISTER = {
       identitySource: 'company_recorded',
       enteredOn: '2026-10-01',
       percentage: 100,
-      wallets: [],
     },
   ],
 };

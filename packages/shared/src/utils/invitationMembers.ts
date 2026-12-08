@@ -28,9 +28,8 @@ export function invitationMembers(registers: TokenHoldersResponse[], awards: Reg
   };
   for (const register of registers) {
     for (const holder of register.holders) add(holder.member, holder.name, register.token.uuid, 'Current member');
-    if (!register.formerMembersStale)
-      for (const former of register.formerMembers ?? [])
-        if (former.member) add(former.member, former.name, register.token.uuid, 'Former member');
+    for (const former of register.formerMembers ?? [])
+      if (former.member) add(former.member, former.name, register.token.uuid, 'Former member');
   }
   for (const award of awards) {
     if (award.company !== company) throw new Error('The award recipients belong to another company.');

@@ -62,7 +62,7 @@ export function ClassImports({
   const changed = [importsKey(owner, token), registerHoldersKey(owner), entriesKey(owner, token)];
   const decided = () => refresh(changed);
   const refused = () => refresh([...changed, ownAppointmentsKey(owner)]);
-  const link = imports.isSuccess ? openingRecordsLink(register, imports.data) : null;
+  const link = imports.isSuccess ? openingRecordsLink(imports.data) : null;
   return (
     <div className="flex flex-col gap-3">
       {appointments.isError ? (

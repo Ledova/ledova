@@ -174,9 +174,6 @@ function ImportPreview({ preview }: { preview: RegisterImportDecisionPreview }) 
               <Fact label="Stored shares">{row.stored === null ? 'Not stored' : formatShareCount(row.stored)}</Fact>
               <Fact label="Imported date entered">{formatDate(row.importedEnteredOn, 'Not in the import')}</Fact>
               <Fact label="Stored date entered">{formatDate(row.enteredOn, 'Not stored')}</Fact>
-              <Fact label="Live name">{row.liveName ?? 'No live identity'}</Fact>
-              {!!row.liveAddress && <Fact label="Live address">{row.liveAddress}</Fact>}
-              <Fact label="Wallets">{row.wallets.length > 0 ? row.wallets.join(', ') : REGISTER_COPY.NO_WALLET}</Fact>
             </Rows>
           </View>
         ))}
@@ -308,7 +305,7 @@ export function ImportRecord({
         visible={visible}
         onHeldChange={onHeldChange}
         note={(decision, preview) =>
-          decision === 'apply' && preview.opensRegister && <Text style={look.muted}>{COPY.NOT_ON_CHAIN_NOTE}</Text>
+          decision === 'apply' && preview.opensRegister && <Text style={look.muted}>{COPY.MIRROR_NOTE}</Text>
         }
         review={{ onChange: reviewChanged, title: TITLES, labels: TITLES, confirmations: COPY.CONFIRMATIONS }}
       >

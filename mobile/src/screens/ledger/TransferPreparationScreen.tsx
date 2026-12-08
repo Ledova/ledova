@@ -165,7 +165,7 @@ function OwnTransfer({
   const members = usePeople(owner, token, guard, available && !!appointment, orderSubmissionSession);
   const busy = classes.isFetching || appointments.isFetching || registers.isFetching || members.isFetching;
   const stale = classes.isError || appointments.isError || registers.isError || members.isError;
-  const supported = !!register?.initialized && register.token.status === 'draft';
+  const supported = !!register?.initialized;
   const fresh =
     available &&
     !busy &&
@@ -233,12 +233,7 @@ function OwnTransfer({
     status = <Text style={look.muted}>This share class is not in a register you can read.</Text>;
   else if (!appointment) status = <Text style={look.muted}>{COPY.READ_ONLY_NOTE}</Text>;
   else if (!register || !members.data) status = <Loading>Loading the register…</Loading>;
-  else if (!supported)
-    status = (
-      <Text style={look.muted}>
-        This transfer requires an opened register for a draft share class without a deployed contract.
-      </Text>
-    );
+  else if (!supported) status = <Text style={look.muted}>This transfer requires an opened register.</Text>;
   else if (context && appointment.uuid !== context.appointment.uuid)
     status = <Text style={look.muted}>Your preparation appointment changed. Reopen this form.</Text>;
   return (

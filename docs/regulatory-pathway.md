@@ -16,9 +16,9 @@ actual company-managed workflows. None of them establishes a legal conclusion.
 
 The current release is a free, company-controlled registry and ownership mirror.
 The company keeps its legal register, corporate decisions and ASIC notifications;
-Ledova supplies records and visibility. Trading and payments left the code on 8 December 2026,
-and new custody and chain execution are unavailable under the
-[registry-only boundary](engineering/chain.md#registry-only-execution-boundary).
+Ledova supplies records and visibility. Trading and payments, then wallets and the chain, left the
+code on 8 December 2026: Ledova keeps every share register in its database, holds no assets and
+executes nothing on a chain ([planned wallets and the chain](business/wallets-and-chain.md)).
 
 The operating routes and engagement sequence below were prepared for the earlier,
 broader financial-services proposal. They remain reference material for future
@@ -176,9 +176,9 @@ regulated live activity. Do not rely on best efforts followed by an
 explanation after launch.
 
 When the first design cannot meet a requirement, propose alternatives or
-staged delivery for owner review. Keep new marketplace, payment and chain execution unavailable under the current
-registry-only boundary; state limitations explicitly instead of treating a
-proposed future route as permission.
+staged delivery for owner review. Marketplace, payment and chain execution are
+not in the code, and bringing any of them back needs a new owner decision. State
+limitations explicitly instead of treating a proposed future route as permission.
 
 Agents need owner authorisation to contact regulators, submit applications or
 launch services. Recheck current law and instruments before relying on the

@@ -366,7 +366,7 @@ export function ImportForm({
               <Rows>
                 {model.preview.comparison.map((row) => (
                   <View key={row.member} style={look.summary}>
-                    <Text style={look.title}>{row.name ?? row.liveName ?? 'Earlier shareholder'}</Text>
+                    <Text style={look.title}>{row.name ?? 'Earlier shareholder'}</Text>
                     <Fact label="Before">
                       {`${row.stored === null ? 'Not held' : formatShareCount(row.stored)} · ${formatDate(row.enteredOn, 'Not recorded')}`}
                     </Fact>

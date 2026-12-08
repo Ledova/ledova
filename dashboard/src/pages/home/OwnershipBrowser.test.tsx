@@ -30,10 +30,9 @@ vi.mock('@services/apiClient', () => ({ default: api }));
 
 function register(uuid: string, shares: string): TokenHoldersResponse {
   return {
-    token: { uuid, name: `${uuid} shares`, symbol: uuid.toUpperCase(), status: 'draft', totalSupply: shares },
+    token: { uuid, name: `${uuid} shares`, symbol: uuid.toUpperCase(), totalSupply: shares },
     initialized: true,
     issuedSupply: shares,
-    waitingEffects: 0,
     totalHolders: 1,
     holders: [
       {
@@ -46,13 +45,10 @@ function register(uuid: string, shares: string): TokenHoldersResponse {
         identitySource: 'particulars',
         shareClass: uuid,
         source: 'register',
-        wallets: [],
       },
     ],
     formerMembers: [],
     formerMembersAsAt: null,
-    formerMembersBlock: null,
-    formerMembersStale: false,
   };
 }
 
@@ -136,7 +132,6 @@ it('explores exact bounded company ownership and withholds incomplete, failed an
     issuedSupply: null,
     holders: [],
     totalHolders: 0,
-    waitingEffects: null,
   };
   expect(ownershipSummary([ordinary, preference])).toEqual({
     issued: '9007199254741000',

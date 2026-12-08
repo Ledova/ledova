@@ -1,36 +1,4 @@
 export interface ApiPaths {
-  '/api/assets/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_assets_list'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/assets/exchange-rates/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_assets_exchange_rates_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/auth/verify/': {
     parameters: {
       query?: never;
@@ -105,22 +73,6 @@ export interface ApiPaths {
     get?: never;
     put?: never;
     post: ApiOperations['api_email_verification_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/fiat-purchases/transak-widget-url/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_fiat_purchases_transak_widget_url_create'];
     delete?: never;
     options?: never;
     head?: never;
@@ -255,70 +207,6 @@ export interface ApiPaths {
     patch?: never;
     trace?: never;
   };
-  '/api/portfolios/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_portfolios_list'];
-    put?: never;
-    post: ApiOperations['api_portfolios_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/portfolios/{uuid}/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_portfolios_retrieve'];
-    put: ApiOperations['api_portfolios_update'];
-    post?: never;
-    delete: ApiOperations['api_portfolios_destroy'];
-    options?: never;
-    head?: never;
-    patch: ApiOperations['api_portfolios_partial_update'];
-    trace?: never;
-  };
-  '/api/portfolios/{uuid}/add-wallet/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_portfolios_add_wallet_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/portfolios/{uuid}/remove-wallet/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_portfolios_remove_wallet_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/resend-verification/': {
     parameters: {
       query?: never;
@@ -431,22 +319,6 @@ export interface ApiPaths {
     patch?: never;
     trace?: never;
   };
-  '/api/transactions/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_transactions_list'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/user-accounts/': {
     parameters: {
       query?: never;
@@ -488,7 +360,7 @@ export interface ApiPaths {
     };
     get: ApiOperations['api_user_preferences_list'];
     put?: never;
-    post: ApiOperations['api_user_preferences_create'];
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -911,22 +783,6 @@ export interface ApiPaths {
     patch?: never;
     trace?: never;
   };
-  '/api/v1/tokens/{uuid}/issuances/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_issuances_list'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/v1/tokens/{uuid}/ownership-holders/': {
     parameters: {
       query?: never;
@@ -1031,70 +887,6 @@ export interface ApiPaths {
       cookie?: never;
     };
     get: ApiOperations['api_v1_tokens_register_members_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/{uuid}/register/opening-holders/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_opening_holders_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/{uuid}/register/waiting/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_waiting_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/capital-increases/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_capital_increases_list'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/issuance-requests/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_issuance_requests_list'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1599,150 +1391,6 @@ export interface ApiPaths {
     patch?: never;
     trace?: never;
   };
-  '/api/v1/tokens/register-capital-increases/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_capital_increases_list'];
-    put?: never;
-    post: ApiOperations['api_v1_tokens_register_capital_increases_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-capital-increases/{uuid}/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_capital_increases_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-capital-increases/{uuid}/decide/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_v1_tokens_register_capital_increases_decide_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-capital-increases/{uuid}/decision-preview/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_v1_tokens_register_capital_increases_decision_preview_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-capital-increases/{uuid}/file/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_capital_increases_file_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-deployments/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_deployments_list'];
-    put?: never;
-    post: ApiOperations['api_v1_tokens_register_deployments_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-deployments/{uuid}/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_deployments_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-deployments/{uuid}/decide/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_v1_tokens_register_deployments_decide_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-deployments/{uuid}/decision-preview/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_v1_tokens_register_deployments_decision_preview_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/v1/tokens/register-evidence/': {
     parameters: {
       query?: never;
@@ -1967,262 +1615,6 @@ export interface ApiPaths {
     patch?: never;
     trace?: never;
   };
-  '/api/v1/tokens/register-instructions/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_instructions_list'];
-    put?: never;
-    post: ApiOperations['api_v1_tokens_register_instructions_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-instructions/{uuid}/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_instructions_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-instructions/{uuid}/file/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_instructions_file_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-issues/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_issues_list'];
-    put?: never;
-    post: ApiOperations['api_v1_tokens_register_issues_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-issues/{uuid}/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_issues_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-issues/{uuid}/acceptance-file/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_issues_acceptance_file_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-issues/{uuid}/decide/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_v1_tokens_register_issues_decide_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-issues/{uuid}/decision-preview/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_v1_tokens_register_issues_decision_preview_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-issues/{uuid}/file/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_issues_file_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-issues/{uuid}/terms-file/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_issues_terms_file_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-links/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_links_list'];
-    put?: never;
-    post: ApiOperations['api_v1_tokens_register_links_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-links/{uuid}/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_links_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-links/{uuid}/decide/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_v1_tokens_register_links_decide_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-links/{uuid}/decision-preview/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_v1_tokens_register_links_decision_preview_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-links/{uuid}/file/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_links_file_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-links/waiting-wallets/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_links_waiting_wallets_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/v1/tokens/register-member-documents/': {
     parameters: {
       query?: never;
@@ -2263,86 +1655,6 @@ export interface ApiPaths {
       cookie?: never;
     };
     get: ApiOperations['api_v1_tokens_register_member_documents_file_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-openings/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_openings_list'];
-    put?: never;
-    post: ApiOperations['api_v1_tokens_register_openings_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-openings/{uuid}/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_openings_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-openings/{uuid}/decide/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_v1_tokens_register_openings_decide_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-openings/{uuid}/decision-preview/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_v1_tokens_register_openings_decision_preview_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-openings/{uuid}/file/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_openings_file_retrieve'];
     put?: never;
     post?: never;
     delete?: never;
@@ -2399,86 +1711,6 @@ export interface ApiPaths {
     patch?: never;
     trace?: never;
   };
-  '/api/v1/tokens/register-pause-changes/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_pause_changes_list'];
-    put?: never;
-    post: ApiOperations['api_v1_tokens_register_pause_changes_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-pause-changes/{uuid}/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_pause_changes_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-pause-changes/{uuid}/decide/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_v1_tokens_register_pause_changes_decide_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-pause-changes/{uuid}/decision-preview/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_v1_tokens_register_pause_changes_decision_preview_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-pause-changes/{uuid}/file/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_pause_changes_file_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/v1/tokens/register-people/': {
     parameters: {
       query?: never;
@@ -2506,54 +1738,6 @@ export interface ApiPaths {
     put?: never;
     post?: never;
     delete: ApiOperations['api_v1_tokens_register_people_destroy'];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-reconciliations/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_reconciliations_list'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-reconciliations/{uuid}/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_reconciliations_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-reconciliations/{uuid}/acknowledge/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_v1_tokens_register_reconciliations_acknowledge_create'];
-    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -2671,406 +1855,6 @@ export interface ApiPaths {
     patch?: never;
     trace?: never;
   };
-  '/api/v1/whitelist/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_whitelist_list'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/whitelist/{uuid}/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_whitelist_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/whitelist/company-wallet-instructions/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_whitelist_company_wallet_instructions_list'];
-    put?: never;
-    post: ApiOperations['api_v1_whitelist_company_wallet_instructions_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/whitelist/company-wallet-instructions/{uuid}/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_whitelist_company_wallet_instructions_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/whitelist/company-wallet-instructions/{uuid}/decide/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_v1_whitelist_company_wallet_instructions_decide_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/whitelist/company-wallet-instructions/{uuid}/decision-preview/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_v1_whitelist_company_wallet_instructions_decision_preview_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/whitelist/company-wallet-nominations/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_whitelist_company_wallet_nominations_list'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/whitelist/company-wallet-nominations/{uuid}/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_whitelist_company_wallet_nominations_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/whitelist/company-wallet-targets/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_whitelist_company_wallet_targets_list'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/whitelist/company-wallet-targets/{uuid}/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_whitelist_company_wallet_targets_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/whitelist/entry/{address}/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_whitelist_entry_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/whitelist/export/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_whitelist_export_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/whitelist/sync/{address}/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_v1_whitelist_sync_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/whitelist/wallet-nominations/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_whitelist_wallet_nominations_list'];
-    put?: never;
-    post: ApiOperations['api_v1_whitelist_wallet_nominations_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/whitelist/wallet-nominations/{uuid}/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_whitelist_wallet_nominations_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/whitelist/wallet-nominations/preview/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_v1_whitelist_wallet_nominations_preview_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/wallets/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_wallets_list'];
-    put?: never;
-    post: ApiOperations['api_wallets_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/wallets/{uuid}/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete: ApiOperations['api_wallets_destroy'];
-    options?: never;
-    head?: never;
-    patch: ApiOperations['api_wallets_partial_update'];
-    trace?: never;
-  };
-  '/api/wallets/{uuid}/broadcast-transfer/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_wallets_broadcast_transfer_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/wallets/{uuid}/holdings/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_wallets_holdings_list'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/wallets/{uuid}/prepare-transfer/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_wallets_prepare_transfer_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/wallets/{uuid}/request-verification/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_wallets_request_verification_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/wallets/{uuid}/sync/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_wallets_sync_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/wallets/{uuid}/verify-signature/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_wallets_verify_signature_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/wallets/batch-check-balances/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_wallets_batch_check_balances_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
 }
 export type ApiWebhooks = Record<string, never>;
 export interface ApiComponents {
@@ -3086,12 +1870,9 @@ export interface ApiComponents {
       account: ApiComponents['schemas']['ExportedAccount'] | null;
       exportedAt: string;
       financialProfile: ApiComponents['schemas']['ExportedFinancialProfile'] | null;
-      portfolios: ApiComponents['schemas']['ExportedPortfolio'][];
       profile: ApiComponents['schemas']['ExportedProfile'] | null;
       termsAcceptances: ApiComponents['schemas']['ExportedTermsAcceptance'][];
-      transactions: ApiComponents['schemas']['ExportedTransaction'][];
       user: ApiComponents['schemas']['ExportedUser'];
-      wallets: ApiComponents['schemas']['ExportedWallet'][];
     };
     AccountSummary: {
       accountNumber: string;
@@ -3101,38 +1882,6 @@ export interface ApiComponents {
       uuid: string;
     };
     AccountTypeEnum: 'individual';
-    Asset: {
-      assetType: ApiComponents['schemas']['AssetTypeEnum'];
-      assetTypeDisplay: string;
-      chain: string | null;
-      chainDeployments: ApiComponents['schemas']['AssetChainDeployment'][];
-      contractAddress: string | null;
-      createdAt: string;
-      currentPrice: string | null;
-      decimals?: number;
-      isActive?: boolean;
-      name: string;
-      priceCurrency?: string;
-      symbol: string;
-      updatedAt: string;
-      uuid: string;
-      valueSource: ApiComponents['schemas']['ValueSourceEnum'];
-    };
-    AssetChainDeployment: {
-      chain: string;
-      contractAddress?: string | null;
-      decimals?: number;
-      isActive?: boolean;
-      uuid: string;
-    };
-    AssetShareClass: {
-      companyName: string;
-      name: string;
-      symbol: string;
-      uuid: string;
-    };
-    AssetTypeEnum:
-      'native_crypto' | 'erc20_token' | 'stablecoin' | 'tokenized_security' | 'tokenized_rwa' | 'synthetic';
     AuthCookieRefreshed: {
       message: string;
     };
@@ -3200,60 +1949,7 @@ export interface ApiComponents {
     AuthVerificationResent: {
       message: string;
     };
-    BatchBalanceRequestRequest: {
-      addresses: string[];
-      chain: ApiComponents['schemas']['SupportedWalletChainEnum'];
-    };
-    BatchBalanceResponse: {
-      balances: {
-        [key: string]: string | null;
-      };
-      chain: ApiComponents['schemas']['SupportedWalletChainEnum'];
-      errors?: string[];
-      userAccount: string;
-    };
     BlankEnum: '';
-    BroadcastTransferRequest: {
-      amount?: string | null;
-      signedTransaction: string;
-      toAddress?: string | null;
-      tokenContract?: string | null;
-      transactionFee?: string | null;
-    };
-    BroadcastTransferResponse: {
-      message: string;
-      pendingTransaction: ApiComponents['schemas']['PendingTransfer'] | null;
-      status: ApiComponents['schemas']['BroadcastTransferResponseStatusEnum'];
-      success: boolean;
-      txHash: string;
-    };
-    BroadcastTransferResponseStatusEnum: 'pending' | 'confirmed' | 'failed' | 'reorged' | 'replaced';
-    CapitalIncreaseList: {
-      additionalShares: number;
-      createdAt: string;
-      dilutionPercentage: string | null;
-      newAuthorizedTotal: number;
-      purpose: string;
-      status: ApiComponents['schemas']['CapitalRequestStatusEnum'];
-      statusDisplay: string;
-      submittedAt: string | null;
-      submittedBy: number | null;
-      submittedByEmail: string | null;
-      token: string;
-      tokenName: string;
-      tokenSymbol: string;
-      uuid: string;
-    };
-    CapitalRequestStatusEnum:
-      | 'draft'
-      | 'submitted'
-      | 'under_review'
-      | 'approved'
-      | 'rejected'
-      | 'executing'
-      | 'executed'
-      | 'failed'
-      | 'superseded';
     ChangePasswordRequest: {
       currentPassword: string;
       newPassword: string;
@@ -3461,7 +2157,7 @@ export interface ApiComponents {
       status: ApiComponents['schemas']['CompanyAuthorityStatusEnum'];
       uuid: string;
       verificationMessage: string;
-      verificationStatus: ApiComponents['schemas']['CompanyAuthorityVerificationStatusEnum'];
+      verificationStatus: ApiComponents['schemas']['VerificationStatusEnum'];
       withdrawnAt: string | null;
     };
     CompanyAuthorityRequestAdmissionRequest: {
@@ -3477,7 +2173,6 @@ export interface ApiComponents {
       requestedExpiresAt?: string | null;
     };
     CompanyAuthorityStatusEnum: 'pending' | 'withdrawn' | 'admitted';
-    CompanyAuthorityVerificationStatusEnum: 'unavailable' | 'self_declared';
     CompanyCapabilityEnum: 'admin' | 'prepare' | 'approve' | 'apply' | 'finance' | 'read_register';
     CompanyDetail: {
       abn?: string;
@@ -3500,7 +2195,6 @@ export interface ApiComponents {
       isActive: boolean;
       isOwner: boolean;
       name: string;
-      operatorWallet: string | null;
       ownershipSharingChangedAt: string | null;
       ownershipSharingChangedBy: number | null;
       phone?: string;
@@ -3636,138 +2330,6 @@ export interface ApiComponents {
       uuid: string;
     };
     CompanyTypeEnum: 'pty' | 'public' | 'unlisted';
-    CompanyWalletCompanySnapshot: {
-      acn: string;
-      name: string;
-      status: string;
-      uuid: string;
-    };
-    CompanyWalletInstruction: {
-      action: ApiComponents['schemas']['WhitelistActionEnum'];
-      approvalDecision: string | null;
-      changeId: string | null;
-      company: string;
-      createdAt: string;
-      decisions: ApiComponents['schemas']['CompanyWalletInstructionDecision'][];
-      execution: ApiComponents['schemas']['CompanyWalletInstructionExecution'] | null;
-      executionUnmetRequirements: string[];
-      expiresAt: string | null;
-      intentDigest: string;
-      nomination: string | null;
-      operationId: string;
-      preparedByName: string | null;
-      preparingAppointment: string;
-      providedBy: string;
-      rejectionReason: string;
-      reviewedAt: string | null;
-      reviewedBy: number | null;
-      snapshot: ApiComponents['schemas']['CompanyWalletInstructionSnapshot'];
-      stage: string;
-      status: ApiComponents['schemas']['RegisterCorrectionStatusEnum'];
-      submittedBy: number;
-      targetChange: string | null;
-      uuid: string;
-    };
-    CompanyWalletInstructionCreateRequest: {
-      action: ApiComponents['schemas']['WhitelistActionEnum'];
-      appointment: string;
-      company: string;
-      expiresAt?: string | null;
-      nomination?: string | null;
-      operationId: string;
-      targetChange?: string | null;
-    };
-    CompanyWalletInstructionDecideRequest: {
-      appointment: string;
-      confirmation: boolean;
-      idempotencyKey: string;
-      kind: ApiComponents['schemas']['RegisterDecisionKindEnum'];
-      previewDigest: string;
-      reason?: string;
-    };
-    CompanyWalletInstructionDecision: {
-      appointment: string;
-      decidedAt: string;
-      decidedBy: number;
-      decidedByName: string;
-      digest: string;
-      idempotencyKey: string;
-      kind: ApiComponents['schemas']['RegisterDecisionKindEnum'];
-      reason: string;
-      uuid: string;
-    };
-    CompanyWalletInstructionDecisionPreview: {
-      approvalDecision: string | null;
-      canDecide: boolean;
-      changeId: string | null;
-      intentDigest: string;
-      previewDigest: string;
-      snapshot: ApiComponents['schemas']['CompanyWalletInstructionSnapshot'];
-      unmetRequirements: string[];
-    };
-    CompanyWalletInstructionDecisionRequestRequest: {
-      appointment: string;
-      kind: ApiComponents['schemas']['RegisterDecisionKindEnum'];
-      reason?: string;
-    };
-    CompanyWalletInstructionExecution: {
-      blockHash: string | null;
-      blockNumber: number | null;
-      change: string;
-      claimId: string | null;
-      completedAt: string | null;
-      failureCode: string;
-      operationId: string | null;
-      operationStatus: string | null;
-      status: string;
-      transaction: string | null;
-      txHash: string | null;
-    };
-    CompanyWalletInstructionSnapshot: {
-      company: ApiComponents['schemas']['CompanyWalletCompanySnapshot'];
-      source: ApiComponents['schemas']['CompanyWalletSourceSnapshot'];
-      target: ApiComponents['schemas']['CompanyWalletTargetSnapshot'];
-      transaction: ApiComponents['schemas']['CompanyWalletTransactionSnapshot'];
-    };
-    CompanyWalletNomination: {
-      address: string;
-      chain: string;
-      company: string;
-      digest: string;
-      proofCompletedAt: string;
-      submittedAt: string;
-      unmetRequirements: string[];
-      uuid: string;
-    };
-    CompanyWalletSourceSnapshot: {
-      nomination: string | null;
-      proofCompletedAt: string | null;
-      targetChange: string | null;
-    };
-    CompanyWalletTarget: {
-      address: string;
-      chainId: number;
-      company: string;
-      completedAt: string | null;
-      expiresAt: string | null;
-      registryAddress: string;
-      status: ApiComponents['schemas']['WhitelistChangeStatusEnum'];
-      uuid: string;
-    };
-    CompanyWalletTargetSnapshot: {
-      address: string;
-      chain: string;
-      chainId: number;
-      expiresAt: string | null;
-      registryAddress: string;
-    };
-    CompanyWalletTransactionSnapshot: {
-      chainId: number;
-      data: string;
-      sender: string;
-      to: string;
-      value: string;
-    };
     CumulativeEnum: 'not_recorded' | 'cumulative' | 'non_cumulative';
     CurrencyEnum: 'AUD';
     DeletedAccountResponse: {
@@ -3790,11 +2352,6 @@ export interface ApiComponents {
       email: string;
       token: string;
     };
-    ExchangeRateResponse: {
-      baseCurrency: string;
-      rate: string;
-      targetCurrency: string;
-    };
     ExportedAccount: {
       accountNumber: string;
       accountType: string;
@@ -3802,26 +2359,12 @@ export interface ApiComponents {
       createdAt: string;
       uuid: string;
     };
-    ExportedChainObservation: {
-      finality: string;
-      network: string;
-      policy: {
-        [key: string]: unknown;
-      };
-      result: string;
-    };
     ExportedFinancialProfile: {
       intendedUse: string | null;
       intendedUseOtherText: string | null;
       occupation: string | null;
       sourceOfFunds: unknown;
       sourceOfFundsOtherText: string | null;
-    };
-    ExportedPortfolio: {
-      createdAt: string;
-      isActive: boolean;
-      name: string;
-      uuid: string;
     };
     ExportedProfile: {
       createdAt: string;
@@ -3833,54 +2376,10 @@ export interface ApiComponents {
       statement: string;
       version: string;
     };
-    ExportedTransaction: {
-      amount: string;
-      asset: string | null;
-      blockHash: string | null;
-      blockNumber: string | null;
-      blockTimestamp: string | null;
-      chain: string;
-      chainObservation: ApiComponents['schemas']['ExportedChainObservation'] | null;
-      createdAt: string;
-      fromAddress: string;
-      importedFromHistory: boolean;
-      nonce: string | null;
-      status: string;
-      toAddress: string | null;
-      transactionFee: string | null;
-      txHash: string;
-      uuid: string;
-    };
     ExportedUser: {
       dateJoined: string;
       email: string;
       isEmailVerified: boolean;
-    };
-    ExportedWallet: {
-      address: string;
-      chain: string;
-      createdAt: string;
-      isVerified: boolean;
-      marketValue: string;
-      name: string | null;
-      nativeBalance: string;
-      uuid: string;
-    };
-    FiatPurchaseWidget: {
-      chain: string;
-      cryptoCurrency: string;
-      url: string;
-      walletAddress: string;
-    };
-    FiatPurchaseWidgetRequestRequest: {
-      cryptoCurrencyCode?: ((string | null) | 0 | false | unknown[] | Record<string, never>) | null;
-      defaultFiatAmount?: ((number | null) | string | boolean | unknown[] | Record<string, never>) | null;
-      defaultFiatCurrency?: ((string | null) | 0 | false | unknown[] | Record<string, never>) | null;
-      fiatAmount?: ((number | null) | string | boolean | unknown[] | Record<string, never>) | null;
-      fiatCurrency?: ((string | null) | 0 | false | unknown[] | Record<string, never>) | null;
-      redirectUrl?: unknown;
-      themeColor?: unknown;
-      walletUuid: string;
     };
     FinancialProfile: {
       intendedUse?:
@@ -3898,12 +2397,11 @@ export interface ApiComponents {
       uuid: string;
     };
     FormerMember: {
-      ceasedAtBlock: number | null;
       ceasedOn: string;
       correctedBy: string | null;
       corrects: string | null;
       identityRecordedAt: string;
-      identitySource: ApiComponents['schemas']['FormerMemberIdentitySourceEnum'];
+      identitySource: string;
       identitySourceDisplay: string;
       member: string | null;
       name: string;
@@ -3916,30 +2414,10 @@ export interface ApiComponents {
       sourceEntryKind: string | null;
       sourceEntrySequence: number | null;
       uuid: string;
-      walletAddress: string | null;
     };
-    FormerMemberIdentitySourceEnum:
-      'profile' | 'stamped' | 'recorded' | 'particulars' | 'treasury_label' | 'unresolvable' | 'none' | 'unknown';
-    HolderTypeEnum: 'member' | 'treasury' | 'ambiguous' | 'unidentified';
-    Holding: {
-      asset: ApiComponents['schemas']['Asset'];
-      assetName: string;
-      assetSymbol: string;
-      assetUuid: string;
-      chain: string;
-      createdAt: string;
-      lastSyncedAt: string | null;
-      marketValue: string | null;
-      quantity: string;
-      shareClass: ApiComponents['schemas']['AssetShareClass'] | null;
-      updatedAt: string;
-      uuid: string;
-      valueSource: ApiComponents['schemas']['ValueSourceEnum'];
-      walletAddress: string;
-      walletUuid: string;
-    };
+    HolderTypeEnum: 'member' | 'unidentified';
+    IdentitySourceEnum: 'company_recorded';
     IntendedUseEnum: 'long_term_investment' | 'trading_crypto' | 'savings' | 'other';
-    IssuanceTypeEnum: 'initial' | 'additional' | 'bonus' | 'dividend' | 'transfer';
     MarkAllReadResponse: {
       marked: number;
     };
@@ -4048,7 +2526,7 @@ export interface ApiComponents {
       awards: ApiComponents['schemas']['MemberRecordAward'][];
       classes: ApiComponents['schemas']['MemberRecordClass'][];
       company: ApiComponents['schemas']['MemberRecordCompany'];
-      identitySource: ApiComponents['schemas']['MemberRecordIdentitySourceEnum'];
+      identitySource: ApiComponents['schemas']['IdentitySourceEnum'];
       member: string;
       name: string;
       ownership: ApiComponents['schemas']['MemberOwnershipSummary'] | null;
@@ -4117,13 +2595,11 @@ export interface ApiComponents {
       sequence: number;
       uuid: string;
     };
-    MemberRecordIdentitySourceEnum: 'company_recorded';
     MemberRecordVesting: {
       shares: string;
       uuid: string;
       vestedOn: string;
     };
-    NetworkEnum: 'BTC';
     Notification: {
       body: string;
       createdAt: string;
@@ -4185,18 +2661,6 @@ export interface ApiComponents {
       name: string | null;
       percentage: string;
     };
-    PaginatedAssetList: {
-      count: number;
-      next?: string | null;
-      previous?: string | null;
-      results: ApiComponents['schemas']['Asset'][];
-    };
-    PaginatedCapitalIncreaseListList: {
-      count: number;
-      next?: string | null;
-      previous?: string | null;
-      results: ApiComponents['schemas']['CapitalIncreaseList'][];
-    };
     PaginatedCompanyAuthorityRequestList: {
       count: number;
       next?: string | null;
@@ -4214,24 +2678,6 @@ export interface ApiComponents {
       next?: string | null;
       previous?: string | null;
       results: ApiComponents['schemas']['CompanyTeamInvitation'][];
-    };
-    PaginatedCompanyWalletInstructionList: {
-      count: number;
-      next?: string | null;
-      previous?: string | null;
-      results: ApiComponents['schemas']['CompanyWalletInstruction'][];
-    };
-    PaginatedCompanyWalletNominationList: {
-      count: number;
-      next?: string | null;
-      previous?: string | null;
-      results: ApiComponents['schemas']['CompanyWalletNomination'][];
-    };
-    PaginatedCompanyWalletTargetList: {
-      count: number;
-      next?: string | null;
-      previous?: string | null;
-      results: ApiComponents['schemas']['CompanyWalletTarget'][];
     };
     PaginatedFinancialProfileList: {
       count: number;
@@ -4269,12 +2715,6 @@ export interface ApiComponents {
       previous?: string | null;
       results: ApiComponents['schemas']['OwnCompanyAppointment'][];
     };
-    PaginatedPortfolioList: {
-      count: number;
-      next?: string | null;
-      previous?: string | null;
-      results: ApiComponents['schemas']['Portfolio'][];
-    };
     PaginatedRegisterAllotmentList: {
       count: number;
       next?: string | null;
@@ -4305,18 +2745,6 @@ export interface ApiComponents {
       previous?: string | null;
       results: ApiComponents['schemas']['RegisterAwardVestingReversal'][];
     };
-    PaginatedRegisterCapitalIncreaseList: {
-      count: number;
-      next?: string | null;
-      previous?: string | null;
-      results: ApiComponents['schemas']['RegisterCapitalIncrease'][];
-    };
-    PaginatedRegisterDeploymentList: {
-      count: number;
-      next?: string | null;
-      previous?: string | null;
-      results: ApiComponents['schemas']['RegisterDeployment'][];
-    };
     PaginatedRegisterGrantList: {
       count: number;
       next?: string | null;
@@ -4329,29 +2757,11 @@ export interface ApiComponents {
       previous?: string | null;
       results: ApiComponents['schemas']['RegisterImport'][];
     };
-    PaginatedRegisterInstructionList: {
-      count: number;
-      next?: string | null;
-      previous?: string | null;
-      results: ApiComponents['schemas']['RegisterInstruction'][];
-    };
-    PaginatedRegisterIssueList: {
-      count: number;
-      next?: string | null;
-      previous?: string | null;
-      results: ApiComponents['schemas']['RegisterIssue'][];
-    };
     PaginatedRegisterMemberDocumentList: {
       count: number;
       next?: string | null;
       previous?: string | null;
       results: ApiComponents['schemas']['RegisterMemberDocument'][];
-    };
-    PaginatedRegisterOpeningList: {
-      count: number;
-      next?: string | null;
-      previous?: string | null;
-      results: ApiComponents['schemas']['RegisterOpening'][];
     };
     PaginatedRegisterParticularsChangeList: {
       count: number;
@@ -4359,41 +2769,11 @@ export interface ApiComponents {
       previous?: string | null;
       results: ApiComponents['schemas']['RegisterParticularsChange'][];
     };
-    PaginatedRegisterPauseChangeList: {
-      count: number;
-      next?: string | null;
-      previous?: string | null;
-      results: ApiComponents['schemas']['RegisterPauseChange'][];
-    };
-    PaginatedRegisterReconciliationList: {
-      count: number;
-      next?: string | null;
-      previous?: string | null;
-      results: ApiComponents['schemas']['RegisterReconciliation'][];
-    };
     PaginatedRegisterTransferList: {
       count: number;
       next?: string | null;
       previous?: string | null;
       results: ApiComponents['schemas']['RegisterTransfer'][];
-    };
-    PaginatedRegisterWalletLinkList: {
-      count: number;
-      next?: string | null;
-      previous?: string | null;
-      results: ApiComponents['schemas']['RegisterWalletLink'][];
-    };
-    PaginatedShareIssuanceListList: {
-      count: number;
-      next?: string | null;
-      previous?: string | null;
-      results: ApiComponents['schemas']['ShareIssuanceList'][];
-    };
-    PaginatedShareIssuanceRequestList: {
-      count: number;
-      next?: string | null;
-      previous?: string | null;
-      results: ApiComponents['schemas']['ShareIssuanceRequest'][];
     };
     PaginatedShareRegisterEntryList: {
       count: number;
@@ -4407,35 +2787,11 @@ export interface ApiComponents {
       previous?: string | null;
       results: ApiComponents['schemas']['ShareTokenList'][];
     };
-    PaginatedTransactionList: {
-      count: number;
-      next?: string | null;
-      previous?: string | null;
-      results: ApiComponents['schemas']['Transaction'][];
-    };
     PaginatedUserProfileList: {
       count: number;
       next?: string | null;
       previous?: string | null;
       results: ApiComponents['schemas']['UserProfile'][];
-    };
-    PaginatedWalletList: {
-      count: number;
-      next?: string | null;
-      previous?: string | null;
-      results: ApiComponents['schemas']['Wallet'][];
-    };
-    PaginatedWalletNominationList: {
-      count: number;
-      next?: string | null;
-      previous?: string | null;
-      results: ApiComponents['schemas']['WalletNomination'][];
-    };
-    PaginatedWhitelistEntryList: {
-      count: number;
-      next?: string | null;
-      previous?: string | null;
-      results: ApiComponents['schemas']['WhitelistEntry'][];
     };
     ParticipationEnum: 'not_recorded' | 'non_participating' | 'participating' | 'capped';
     PasswordResetCompleted: {
@@ -4462,7 +2818,6 @@ export interface ApiComponents {
       description?: string;
       industry?: string;
       name?: string;
-      operatorWallet?: string | null;
       phone?: string;
       postcode?: string;
       shareOwnershipWithMembers?: boolean;
@@ -4472,10 +2827,6 @@ export interface ApiComponents {
     PatchedNotificationRequest: {
       isArchived?: boolean;
       isRead?: boolean;
-    };
-    PatchedPortfolioRequest: {
-      isActive?: boolean;
-      name?: string;
     };
     PatchedShareTokenEditRequest: {
       expectedUpdatedAt?: string;
@@ -4493,104 +2844,6 @@ export interface ApiComponents {
       residentialAddress?: string | null;
       termsAndConditions?: boolean;
       termsVersion?: ApiComponents['schemas']['ServiceTermsVersionEnum'];
-    };
-    PatchedWalletRequest: {
-      address?: string;
-      addressIndex?: number | null;
-      chain?: ApiComponents['schemas']['SupportedWalletChainEnum'];
-      derivationPath?: string | null;
-      masterFingerprint?: string | null;
-      name?: string | null;
-      parentChainCode?: string | null;
-      parentDerivationPath?: string | null;
-      parentPublicKey?: string | null;
-      signingPreference?:
-        (ApiComponents['schemas']['WalletSigningPreferenceEnum'] | ApiComponents['schemas']['NullEnum']) | null;
-      walletType?:
-        (ApiComponents['schemas']['WalletSigningPreferenceEnum'] | ApiComponents['schemas']['NullEnum']) | null;
-    };
-    PendingTransfer: {
-      holdingQuantity: string;
-      status: string;
-      transactionId: string;
-      txHash: string;
-    };
-    Portfolio: {
-      createdAt: string;
-      isActive?: boolean;
-      name: string;
-      updatedAt: string;
-      userAccount: string;
-      uuid: string;
-      walletCount: number;
-      walletUuids: string[];
-    };
-    PortfolioRequest: {
-      isActive?: boolean;
-      name: string;
-    };
-    PortfolioWalletResponse: {
-      message: string;
-      portfolio: ApiComponents['schemas']['Portfolio'];
-      success: boolean;
-    };
-    PreparedBitcoinTransfer: {
-      amountBtc: string;
-      amountSatoshis: number;
-      estimatedTxSize: number;
-      feeBtc: string;
-      feePerByte: string;
-      feeSatoshis: number;
-      fromAddress: string;
-      network: ApiComponents['schemas']['NetworkEnum'];
-      toAddress: string;
-      totalCostBtc: string;
-    };
-    PreparedEvmTransaction: {
-      chainId: number;
-      data?: string;
-      gas: number;
-      gasPrice: number;
-      nonce: number;
-      to: string;
-      value: string;
-    };
-    PreparedEvmTransfer: {
-      amountEth?: string;
-      amountToken?: string;
-      fromAddress: string;
-      gasCostEth: string;
-      gasLimit: number;
-      gasPriceGwei: string;
-      gasPriceWei: string;
-      toAddress: string;
-      tokenContract?: string;
-      tokenDecimals?: number;
-      tokenSymbol?: string;
-      totalCostEth?: string;
-      transaction: ApiComponents['schemas']['PreparedEvmTransaction'];
-    };
-    PreparedWalletTransfer:
-      ApiComponents['schemas']['PreparedEvmTransfer'] | ApiComponents['schemas']['PreparedBitcoinTransfer'];
-    PrepareWalletTransferRequest: {
-      amountBtc?: string;
-      amountEth?: string;
-      amountToken?: string;
-      toAddress: string;
-      tokenContract?: string;
-    };
-    RegisterAcknowledgement: {
-      acknowledgedAt: string;
-      acknowledgedByName: string;
-      appointment: string;
-      providedBy: string;
-      reason: string;
-    };
-    RegisterAcknowledgeRequest: {
-      appointment: string;
-      discrepancy: number;
-      idempotencyKey: string;
-      reason: string;
     };
     RegisterAgreement: {
       agreedOn: string;
@@ -4851,122 +3104,6 @@ export interface ApiComponents {
       reversedShares: string;
       vesting: string;
     };
-    RegisterCapitalIncrease: {
-      additionalShares: string;
-      approvalDecision: string | null;
-      authorityEvidence: string;
-      boardResolutionReference: string;
-      company: string;
-      createdAt: string;
-      decisions: ApiComponents['schemas']['RegisterCapitalIncreaseDecision'][];
-      evidenceFingerprint: string;
-      evidenceSnapshot: unknown;
-      execution: ApiComponents['schemas']['RegisterCapitalIncreaseExecution'] | null;
-      executionUnmetRequirements: string[];
-      intentDigest: string;
-      newAuthorizedTotal: string;
-      operationId: string;
-      preparedByName: string | null;
-      preparingAppointment: string;
-      providedBy: string;
-      purpose: string;
-      rejectionReason: string;
-      request: string;
-      reviewedAt: string | null;
-      reviewedBy: number | null;
-      shareholderApprovalReference: string;
-      snapshot: ApiComponents['schemas']['RegisterCapitalIncreaseSnapshot'];
-      stage: string;
-      status: ApiComponents['schemas']['RegisterCorrectionStatusEnum'];
-      submittedBy: number;
-      token: string;
-      uuid: string;
-    };
-    RegisterCapitalIncreaseCreateRequest: {
-      additionalShares: number;
-      appointment: string;
-      authorityEvidence: string;
-      boardResolutionReference: string;
-      newAuthorizedTotal: number;
-      operationId: string;
-      purpose: string;
-      shareholderApprovalReference?: string;
-      token: string;
-    };
-    RegisterCapitalIncreaseDecideRequest: {
-      appointment: string;
-      confirmation: boolean;
-      idempotencyKey: string;
-      kind: ApiComponents['schemas']['RegisterDecisionKindEnum'];
-      previewDigest: string;
-      reason?: string;
-    };
-    RegisterCapitalIncreaseDecision: {
-      appointment: string;
-      decidedAt: string;
-      decidedBy: number;
-      decidedByName: string;
-      digest: string;
-      idempotencyKey: string;
-      kind: ApiComponents['schemas']['RegisterDecisionKindEnum'];
-      reason: string;
-      uuid: string;
-    };
-    RegisterCapitalIncreaseDecisionPreview: {
-      additionalShares: string;
-      approvalDecision: string | null;
-      canDecide: boolean;
-      intentDigest: string;
-      newAuthorizedTotal: string;
-      previewDigest: string;
-      priorAuthorizedTotal: string;
-      snapshot: ApiComponents['schemas']['RegisterCapitalIncreaseSnapshot'];
-      unmetRequirements: string[];
-    };
-    RegisterCapitalIncreaseDecisionRequestRequest: {
-      appointment: string;
-      kind: ApiComponents['schemas']['RegisterDecisionKindEnum'];
-      reason?: string;
-    };
-    RegisterCapitalIncreaseExecution: {
-      attributionRequired: boolean;
-      blockHash: string | null;
-      blockNumber: number | null;
-      claimId: string | null;
-      dispatchId: string;
-      execution: string;
-      gasUsed: number | null;
-      operationId: string | null;
-      operationStatus: string | null;
-      projectedAt: string | null;
-      request: string;
-      status: string;
-      transaction: string | null;
-      txHash: string | null;
-    };
-    RegisterCapitalIncreaseSnapshot: {
-      capital: ApiComponents['schemas']['RegisterCapitalIncreaseTermsSnapshot'];
-      company: ApiComponents['schemas']['RegisterDeploymentCompanySnapshot'];
-      token: ApiComponents['schemas']['RegisterCapitalIncreaseTokenSnapshot'];
-      transaction: ApiComponents['schemas']['RegisterDeploymentTransactionSnapshot'];
-    };
-    RegisterCapitalIncreaseTermsSnapshot: {
-      additionalShares: string;
-      boardResolutionReference: string;
-      newAuthorizedTotal: string;
-      priorAuthorizedTotal: string;
-      purpose: string;
-      shareholderApprovalReference: string;
-    };
-    RegisterCapitalIncreaseTokenSnapshot: {
-      authorisedShares: string;
-      chain: string;
-      contractAddress: string;
-      decimals: number;
-      name: string;
-      symbol: string;
-      uuid: string;
-    };
     RegisterCertificatePreview: {
       appointment: string;
       entry: string;
@@ -4994,138 +3131,11 @@ export interface ApiComponents {
       recordedBy: number;
       uuid: string;
     };
-    RegisterCorrectionAuthorityEnum: 'director_resolution' | 'court_order';
     RegisterCorrectionStatusEnum: 'submitted' | 'applied' | 'rejected';
     RegisterDecisionKindEnum: 'approve' | 'apply' | 'reject';
-    RegisterDeployment: {
-      approvalDecision: string | null;
-      company: string;
-      createdAt: string;
-      decisions: ApiComponents['schemas']['RegisterDeploymentDecision'][];
-      deploymentId: string | null;
-      execution: ApiComponents['schemas']['RegisterDeploymentExecution'] | null;
-      executionUnmetRequirements: string[];
-      intentDigest: string;
-      operationId: string;
-      preparedByName: string | null;
-      preparingAppointment: string;
-      providedBy: string;
-      rejectionReason: string;
-      reviewedAt: string | null;
-      reviewedBy: number | null;
-      snapshot: ApiComponents['schemas']['RegisterDeploymentSnapshot'];
-      stage: string;
-      status: ApiComponents['schemas']['RegisterCorrectionStatusEnum'];
-      submittedBy: number;
-      token: string;
-      uuid: string;
-    };
-    RegisterDeploymentCompanySnapshot: {
-      acn: string;
-      name: string;
-      status: string;
-      uuid: string;
-    };
-    RegisterDeploymentCreateRequest: {
-      appointment: string;
-      operationId: string;
-      token: string;
-    };
-    RegisterDeploymentDecideRequest: {
-      appointment: string;
-      confirmation: boolean;
-      idempotencyKey: string;
-      kind: ApiComponents['schemas']['RegisterDecisionKindEnum'];
-      previewDigest: string;
-      reason?: string;
-    };
-    RegisterDeploymentDecision: {
-      appointment: string;
-      decidedAt: string;
-      decidedBy: number;
-      decidedByName: string;
-      digest: string;
-      idempotencyKey: string;
-      kind: ApiComponents['schemas']['RegisterDecisionKindEnum'];
-      reason: string;
-      uuid: string;
-    };
-    RegisterDeploymentDecisionPreview: {
-      approvalDecision: string | null;
-      canDecide: boolean;
-      deploymentId: string | null;
-      intentDigest: string;
-      previewDigest: string;
-      snapshot: ApiComponents['schemas']['RegisterDeploymentSnapshot'];
-      unmetRequirements: string[];
-    };
-    RegisterDeploymentDecisionRequestRequest: {
-      appointment: string;
-      kind: ApiComponents['schemas']['RegisterDecisionKindEnum'];
-      reason?: string;
-    };
-    RegisterDeploymentExecution: {
-      attributionRequired: boolean;
-      claimId: string | null;
-      contractAddress: string | null;
-      deployment: string;
-      operationId: string | null;
-      operationStatus: string | null;
-      projectedAt: string | null;
-      swapApprovalOutcome: string | null;
-      txHash: string | null;
-    };
-    RegisterDeploymentRegisterSnapshot: {
-      headHash: string | null;
-      initialized: boolean | null;
-      issuedSupply: string | null;
-      present: boolean;
-      sequence: number | null;
-      uuid: string | null;
-    };
-    RegisterDeploymentSnapshot: {
-      company: ApiComponents['schemas']['RegisterDeploymentCompanySnapshot'];
-      issuerWallet: ApiComponents['schemas']['RegisterDeploymentWalletSnapshot'];
-      register: ApiComponents['schemas']['RegisterDeploymentRegisterSnapshot'];
-      token: ApiComponents['schemas']['RegisterDeploymentTokenSnapshot'];
-      transaction: ApiComponents['schemas']['RegisterDeploymentTransactionSnapshot'];
-    };
-    RegisterDeploymentTokenSnapshot: {
-      authorisedShares: string;
-      decimals: number;
-      identifier: string;
-      name: string;
-      symbol: string;
-      uuid: string;
-    };
-    RegisterDeploymentTransactionSnapshot: {
-      chainId: number;
-      data: string;
-      sender: string;
-      to: string;
-      value: string;
-    };
-    RegisterDeploymentWalletSnapshot: {
-      address: string;
-      chain: string;
-    };
     RegisterDeviceTokenRequest: {
       deviceType: ApiComponents['schemas']['DeviceTypeEnum'];
       pushToken: string;
-    };
-    RegisterDiscrepancy: {
-      acknowledgeable: boolean;
-      acknowledgement: ApiComponents['schemas']['RegisterAcknowledgement'] | null;
-      address?: string;
-      block?: number;
-      chain?: string;
-      detail?: string;
-      effect?: string;
-      expected?: string;
-      kind: string;
-      member?: string;
-      source?: string;
-      transaction?: string;
     };
     RegisterEvidence: {
       appointment: string;
@@ -5362,12 +3372,9 @@ export interface ApiComponents {
       enteredOn: string | null;
       imported: string | null;
       importedEnteredOn: string | null;
-      liveAddress: string | null;
-      liveName: string | null;
       member: string;
       name: string | null;
       stored: string | null;
-      wallets: string[];
     };
     RegisterInspectionCopies: {
       copies: ApiComponents['schemas']['RegisterInspectionCopyRecord'][];
@@ -5395,209 +3402,6 @@ export interface ApiComponents {
       recipient: string;
       requestedOn: string;
       sourceDigest: string;
-    };
-    RegisterInstruction: {
-      approvingDirector: string;
-      authorityEvidence: string | null;
-      authorityReference: string;
-      company: string;
-      createdAt: string;
-      evidenceFingerprint: string;
-      evidenceSnapshot: unknown;
-      items: unknown;
-      kind: ApiComponents['schemas']['RegisterInstructionKindEnum'];
-      reason: string;
-      rejectionReason: string;
-      reviewedAt: string | null;
-      reviewedBy: number | null;
-      sourceDocument: string | null;
-      status: ApiComponents['schemas']['RegisterCorrectionStatusEnum'];
-      submittedBy: number;
-      token: string;
-      uuid: string;
-    };
-    RegisterInstructionCreateRequest: {
-      approvingDirector: string;
-      authorityEvidence: string;
-      authorityReference: string;
-      items: {
-        [key: string]: string;
-      }[];
-      kind: ApiComponents['schemas']['RegisterInstructionKindEnum'];
-      operationId: string;
-      reason: string;
-      tokenId: string;
-    };
-    RegisterInstructionKindEnum: 'issue';
-    RegisterIssue: {
-      acceptanceEvidence: string | null;
-      acceptanceFingerprint: string | null;
-      acceptanceRequired: boolean | null;
-      acceptanceSnapshot: unknown;
-      approvalDecision: string | null;
-      approvingDirector: string;
-      authorityEvidence: string | null;
-      authorityReference: string;
-      company: string;
-      createdAt: string;
-      decisions: ApiComponents['schemas']['RegisterIssueDecision'][];
-      evidenceFingerprint: string;
-      evidenceSnapshot: unknown;
-      execution: ApiComponents['schemas']['RegisterIssueExecution'] | null;
-      executionUnmetRequirements: string[];
-      intentDigest: string | null;
-      member: string | null;
-      nomination: string | null;
-      operationId: string;
-      preparedByName: string | null;
-      preparingAppointment: string | null;
-      providedBy: string;
-      reason: string;
-      rejectionReason: string;
-      request: string | null;
-      reviewedAt: string | null;
-      reviewedBy: number | null;
-      shares: string;
-      snapshot: ApiComponents['schemas']['RegisterIssueSnapshot'];
-      stage: string;
-      status: ApiComponents['schemas']['RegisterCorrectionStatusEnum'];
-      submittedBy: number;
-      terms: string | null;
-      termsEvidence: string | null;
-      termsFingerprint: string | null;
-      termsOn: string | null;
-      termsSnapshot: unknown;
-      token: string;
-      uuid: string;
-      walletApproval: string | null;
-    };
-    RegisterIssueCompanySnapshot: {
-      acn: string;
-      name: string;
-      status: string;
-      uuid: string;
-    };
-    RegisterIssueCreateRequest: {
-      acceptanceEvidence?: string | null;
-      acceptanceRequired: boolean;
-      appointment: string;
-      approvingDirector: string;
-      authorityEvidence: string;
-      authorityReference: string;
-      member: string;
-      nomination: string;
-      operationId: string;
-      reason: string;
-      shares: string;
-      terms: string;
-      termsEvidence: string;
-      termsOn: string;
-      token: string;
-      walletApproval: string;
-    };
-    RegisterIssueDecideRequest: {
-      appointment: string;
-      confirmation: boolean;
-      idempotencyKey: string;
-      kind: ApiComponents['schemas']['RegisterDecisionKindEnum'];
-      previewDigest: string;
-      reason?: string;
-    };
-    RegisterIssueDecision: {
-      appointment: string;
-      decidedAt: string;
-      decidedBy: number;
-      decidedByName: string;
-      digest: string;
-      idempotencyKey: string;
-      kind: ApiComponents['schemas']['RegisterDecisionKindEnum'];
-      reason: string;
-      uuid: string;
-    };
-    RegisterIssueDecisionPreview: {
-      acceptanceRequired: boolean;
-      afterIssuedSupply: string;
-      afterShares: string;
-      approvalDecision: string | null;
-      approvingDirector: string;
-      authorisedSupply: string;
-      authorityReference: string;
-      availableShares: string;
-      canDecide: boolean;
-      currentShares: string;
-      intentDigest: string;
-      issuedSupply: string;
-      previewDigest: string;
-      reason: string;
-      registerSequence: number;
-      reservedShares: string;
-      shares: string;
-      snapshot: ApiComponents['schemas']['RegisterIssueSnapshot'];
-      terms: string;
-      termsOn: string;
-      unmetRequirements: string[];
-    };
-    RegisterIssueDecisionRequestRequest: {
-      appointment: string;
-      kind: ApiComponents['schemas']['RegisterDecisionKindEnum'];
-      reason?: string;
-    };
-    RegisterIssueExecution: {
-      blockHash: string | null;
-      blockNumber: number | null;
-      claimId: string | null;
-      completedAt: string | null;
-      dispatchId: string;
-      effectiveOn: string | null;
-      execution: string;
-      issuance: string | null;
-      operationId: string | null;
-      operationStatus: string | null;
-      registerEntry: string | null;
-      request: string;
-      status: string;
-      transaction: string | null;
-      txHash: string | null;
-    };
-    RegisterIssueMemberSnapshot: {
-      address: string;
-      identitySource: string;
-      name: string;
-      residentialAddress: string;
-      uuid: string;
-    };
-    RegisterIssueRegisterSnapshot: {
-      currentShares: string;
-      headHash: string;
-      issuedSupply: string;
-      opening: string;
-      sequence: number;
-      uuid: string;
-    };
-    RegisterIssueSnapshot: {
-      company: ApiComponents['schemas']['RegisterIssueCompanySnapshot'];
-      member: ApiComponents['schemas']['RegisterIssueMemberSnapshot'];
-      register: ApiComponents['schemas']['RegisterIssueRegisterSnapshot'];
-      token: ApiComponents['schemas']['RegisterIssueTokenSnapshot'];
-      transaction: ApiComponents['schemas']['RegisterDeploymentTransactionSnapshot'];
-      wallet: ApiComponents['schemas']['RegisterIssueWalletSnapshot'];
-    };
-    RegisterIssueTokenSnapshot: {
-      authorisedShares: string;
-      chain: string;
-      contractAddress: string;
-      name: string;
-      symbol: string;
-      uuid: string;
-    };
-    RegisterIssueWalletSnapshot: {
-      address: string;
-      approval: string;
-      chainId: number;
-      expiresAt: string;
-      nomination: string;
-      proofCompletedAt: string;
-      registryAddress: string;
     };
     RegisterMemberDocument: {
       appointment: string;
@@ -5639,105 +3443,6 @@ export interface ApiComponents {
       onRegister?: boolean;
       particularsRetained: boolean;
       residentialAddress: string | null;
-      walletless: boolean;
-    };
-    RegisterOpening: {
-      appliedEntry: string | null;
-      approvingDirector: string;
-      authority: ApiComponents['schemas']['RegisterCorrectionAuthorityEnum'];
-      authorityEvidence: string | null;
-      authorityReference: string;
-      boundary: unknown;
-      boundarySummary: ApiComponents['schemas']['RegisterOpeningBoundary'] | null;
-      company: string;
-      createdAt: string;
-      decisions: ApiComponents['schemas']['RegisterOpeningDecision'][];
-      evidenceFingerprint: string;
-      evidenceSnapshot: unknown;
-      mapping: unknown;
-      preparedByName: string | null;
-      preparingAppointment: string | null;
-      providedBy: string;
-      reason: string;
-      rejectionReason: string;
-      reviewedAt: string | null;
-      reviewedBy: number | null;
-      sourceDocument: string | null;
-      stage: string;
-      status: ApiComponents['schemas']['RegisterCorrectionStatusEnum'];
-      submittedBy: number;
-      token: string;
-      uuid: string;
-    };
-    RegisterOpeningBlock: {
-      date: string;
-      hash: string;
-      number: number;
-    };
-    RegisterOpeningBoundary: {
-      blockHash: string;
-      blockNumber: number;
-      date: string;
-      holdings: ApiComponents['schemas']['RegisterOpeningHolder'][];
-    };
-    RegisterOpeningChange: {
-      member: string;
-      shares: string;
-    };
-    RegisterOpeningCreateRequest: {
-      appointment: string;
-      approvingDirector?: string;
-      authority: ApiComponents['schemas']['RegisterCorrectionAuthorityEnum'];
-      authorityEvidence: string;
-      authorityReference: string;
-      mapping: {
-        [key: string]: string;
-      }[];
-      operationId: string;
-      reason: string;
-      tokenId: string;
-    };
-    RegisterOpeningDecideRequest: {
-      appointment: string;
-      confirmation: boolean;
-      idempotencyKey: string;
-      kind: ApiComponents['schemas']['RegisterDecisionKindEnum'];
-      previewDigest: string;
-      reason?: string;
-    };
-    RegisterOpeningDecision: {
-      appointment: string;
-      decidedAt: string;
-      decidedBy: number;
-      decidedByName: string;
-      digest: string;
-      idempotencyKey: string;
-      kind: ApiComponents['schemas']['RegisterDecisionKindEnum'];
-      reason: string;
-      uuid: string;
-    };
-    RegisterOpeningDecisionPreview: {
-      canDecide: boolean;
-      changes: ApiComponents['schemas']['RegisterOpeningChange'][];
-      effectiveOn: string | null;
-      previewDigest: string;
-      unmetRequirements: string[];
-    };
-    RegisterOpeningDecisionRequestRequest: {
-      appointment: string;
-      kind: ApiComponents['schemas']['RegisterDecisionKindEnum'];
-      reason?: string;
-    };
-    RegisterOpeningHolder: {
-      address: string;
-      member: string | null;
-      memberExists: boolean;
-      memberName: string | null;
-      shares: string;
-    };
-    RegisterOpeningHolders: {
-      block: ApiComponents['schemas']['RegisterOpeningBlock'];
-      holdings: ApiComponents['schemas']['RegisterOpeningHolder'][];
     };
     RegisterParticularsChange: {
       asAt: string;
@@ -5792,102 +3497,6 @@ export interface ApiComponents {
       name: string;
       residentialAddress: string;
     };
-    RegisterPauseChange: {
-      approvalDecision: string | null;
-      authorityEvidence: string;
-      authorityReference: string;
-      company: string;
-      createdAt: string;
-      decisions: ApiComponents['schemas']['RegisterPauseChangeDecision'][];
-      evidenceFingerprint: string;
-      evidenceSnapshot: unknown;
-      execution: ApiComponents['schemas']['RegisterPauseChangeExecution'] | null;
-      executionUnmetRequirements: string[];
-      intentDigest: string;
-      operationId: string;
-      paused: boolean;
-      preparedByName: string | null;
-      preparingAppointment: string;
-      providedBy: string;
-      reason: string;
-      rejectionReason: string;
-      reviewedAt: string | null;
-      reviewedBy: number | null;
-      snapshot: ApiComponents['schemas']['RegisterPauseChangeSnapshot'];
-      stage: string;
-      status: ApiComponents['schemas']['RegisterCorrectionStatusEnum'];
-      submittedBy: number;
-      token: string;
-      uuid: string;
-    };
-    RegisterPauseChangeCreateRequest: {
-      appointment: string;
-      authorityEvidence: string;
-      authorityReference: string;
-      operationId: string;
-      paused: boolean;
-      reason: string;
-      token: string;
-    };
-    RegisterPauseChangeDecideRequest: {
-      appointment: string;
-      confirmation: boolean;
-      idempotencyKey: string;
-      kind: ApiComponents['schemas']['RegisterDecisionKindEnum'];
-      previewDigest: string;
-      reason?: string;
-    };
-    RegisterPauseChangeDecision: {
-      appointment: string;
-      decidedAt: string;
-      decidedBy: number;
-      decidedByName: string;
-      digest: string;
-      idempotencyKey: string;
-      kind: ApiComponents['schemas']['RegisterDecisionKindEnum'];
-      reason: string;
-      uuid: string;
-    };
-    RegisterPauseChangeDecisionPreview: {
-      approvalDecision: string | null;
-      authorityReference: string;
-      canDecide: boolean;
-      intentDigest: string;
-      paused: boolean;
-      previewDigest: string;
-      reason: string;
-      snapshot: ApiComponents['schemas']['RegisterPauseChangeSnapshot'];
-      unmetRequirements: string[];
-    };
-    RegisterPauseChangeDecisionRequestRequest: {
-      appointment: string;
-      kind: ApiComponents['schemas']['RegisterDecisionKindEnum'];
-      reason?: string;
-    };
-    RegisterPauseChangeExecution: {
-      blockHash: string | null;
-      blockNumber: number | null;
-      claimId: string | null;
-      completedAt: string | null;
-      gasUsed: number | null;
-      observation: ApiComponents['schemas']['RegisterPauseObservation'] | null;
-      operationId: string | null;
-      operationStatus: string | null;
-      paused: boolean;
-      status: string;
-      submissionId: string;
-      txHash: string | null;
-    };
-    RegisterPauseChangeSnapshot: {
-      company: ApiComponents['schemas']['RegisterDeploymentCompanySnapshot'];
-      token: ApiComponents['schemas']['RegisterCapitalIncreaseTokenSnapshot'];
-      transaction: ApiComponents['schemas']['RegisterDeploymentTransactionSnapshot'];
-    };
-    RegisterPauseObservation: {
-      blockHash: string;
-      blockNumber: number;
-      observedAt: string;
-    };
     RegisterPeople: {
       company: string;
       members: ApiComponents['schemas']['RegisterMemberSelection'][];
@@ -5910,19 +3519,6 @@ export interface ApiComponents {
       submittedBy: number;
       uuid: string;
     };
-    RegisterReconciliation: {
-      blockHash: string;
-      blockNumber: number | null;
-      createdAt: string;
-      discrepancies: ApiComponents['schemas']['RegisterDiscrepancy'][];
-      failure: string;
-      latest: boolean;
-      registerSequence: number | null;
-      status: ApiComponents['schemas']['RegisterReconciliationStatusEnum'];
-      token: string;
-      uuid: string;
-    };
-    RegisterReconciliationStatusEnum: 'matched' | 'discrepant' | 'failed';
     RegisterTransfer: {
       approvingDirector: string;
       authority: string;
@@ -6057,161 +3653,19 @@ export interface ApiComponents {
       kind: ApiComponents['schemas']['RegisterDecisionKindEnum'];
       reason?: string;
     };
-    RegisterWaitingWallet: {
-      address: string;
-      holderName: string | null;
-      holderType: (ApiComponents['schemas']['HolderTypeEnum'] | ApiComponents['schemas']['NullEnum']) | null;
-      waiting: number;
-      walletProof: (ApiComponents['schemas']['WalletProofEnum'] | ApiComponents['schemas']['NullEnum']) | null;
-    };
-    RegisterWaitingWallets: {
-      wallets: ApiComponents['schemas']['RegisterWaitingWallet'][];
-    };
-    RegisterWalletLink: {
-      approvingDirector: string;
-      authority: ApiComponents['schemas']['RegisterCorrectionAuthorityEnum'];
-      authorityEvidence: string | null;
-      authorityReference: string;
-      company: string;
-      createdAt: string;
-      decisions: ApiComponents['schemas']['RegisterWalletLinkDecision'][];
-      evidenceFingerprint: string;
-      evidenceSnapshot: unknown;
-      mapping: unknown;
-      mappingSummary: ApiComponents['schemas']['RegisterWalletLinkMapping'][];
-      preparedByName: string | null;
-      preparingAppointment: string | null;
-      providedBy: string;
-      reason: string;
-      rejectionReason: string;
-      reviewedAt: string | null;
-      reviewedBy: number | null;
-      sourceDocument: string | null;
-      stage: string;
-      status: ApiComponents['schemas']['RegisterCorrectionStatusEnum'];
-      submittedBy: number;
-      uuid: string;
-    };
-    RegisterWalletLinkCreateRequest: {
-      appointment: string;
-      approvingDirector?: string;
-      authority: ApiComponents['schemas']['RegisterCorrectionAuthorityEnum'];
-      authorityEvidence: string;
-      authorityReference: string;
-      companyId: string;
-      mapping: {
-        [key: string]: string;
-      }[];
-      operationId: string;
-      reason: string;
-    };
-    RegisterWalletLinkDecideRequest: {
-      appointment: string;
-      confirmation: boolean;
-      idempotencyKey: string;
-      kind: ApiComponents['schemas']['RegisterDecisionKindEnum'];
-      previewDigest: string;
-      reason?: string;
-    };
-    RegisterWalletLinkDecision: {
-      appointment: string;
-      decidedAt: string;
-      decidedBy: number;
-      decidedByName: string;
-      digest: string;
-      idempotencyKey: string;
-      kind: ApiComponents['schemas']['RegisterDecisionKindEnum'];
-      reason: string;
-      uuid: string;
-    };
-    RegisterWalletLinkDecisionPreview: {
-      canDecide: boolean;
-      links: ApiComponents['schemas']['RegisterWalletLinkPreview'][];
-      previewDigest: string;
-      unmetRequirements: string[];
-    };
-    RegisterWalletLinkDecisionRequestRequest: {
-      appointment: string;
-      kind: ApiComponents['schemas']['RegisterDecisionKindEnum'];
-      reason?: string;
-    };
-    RegisterWalletLinkMapping: {
-      address: string;
-      member: string;
-      memberExists: boolean;
-    };
-    RegisterWalletLinkPreview: {
-      address: string;
-      holderName: string | null;
-      holderType: (ApiComponents['schemas']['HolderTypeEnum'] | ApiComponents['schemas']['NullEnum']) | null;
-      member: string;
-      memberExists: boolean;
-      walletProof: (ApiComponents['schemas']['WalletProofEnum'] | ApiComponents['schemas']['NullEnum']) | null;
-    };
     ResendVerificationRequest: {
       email?: string;
     };
     RoleEnum: 'investor' | 'company' | 'both';
     ServiceTermsVersionEnum: '2026-11-22';
-    ShareIssuanceList: {
-      amount: string;
-      blockNumber: number | null;
-      completedAt: string | null;
-      createdAt: string;
-      initiatedBy: number | null;
-      initiatedByEmail: string | null;
-      issuanceType: ApiComponents['schemas']['IssuanceTypeEnum'];
-      issuanceTypeDisplay: string;
-      processedAt: string | null;
-      reason: string;
-      recipientAddress: string;
-      recipientName: string;
-      status: ApiComponents['schemas']['ShareIssuanceListStatusEnum'];
-      statusDisplay: string;
-      token: string;
-      tokenSymbol: string;
-      txHash: string | null;
-      uuid: string;
-    };
-    ShareIssuanceListStatusEnum: 'pending' | 'processing' | 'completed' | 'failed';
-    ShareIssuanceRequest: {
-      amount: number;
-      createdAt: string;
-      dilutionPercentage: string | null;
-      executedAt: string | null;
-      executedIssuance: string | null;
-      executionNotes: string;
-      issuanceType: ApiComponents['schemas']['IssuanceTypeEnum'];
-      issuanceTypeDisplay: string;
-      reason: string;
-      recipientAddress: string;
-      recipientName: string;
-      rejectionReason: string;
-      reviewedAt: string | null;
-      reviewedBy: number | null;
-      reviewedByEmail: string | null;
-      status: ApiComponents['schemas']['CapitalRequestStatusEnum'];
-      statusDisplay: string;
-      submittedAt: string | null;
-      submittedBy: number | null;
-      submittedByEmail: string | null;
-      token: string;
-      tokenName: string;
-      tokenSymbol: string;
-      updatedAt: string;
-      uuid: string;
-    };
     ShareRegister: {
       formerMembers: ApiComponents['schemas']['FormerMember'][];
       formerMembersAsAt: string | null;
-      formerMembersBlock: number | null;
-      formerMembersStale: boolean;
       holders: ApiComponents['schemas']['ShareRegisterHolder'][];
       initialized: boolean;
       issuedSupply: string | null;
       token: ApiComponents['schemas']['ShareRegisterToken'];
       totalHolders: number;
-      waitingEffects: number | null;
     };
     ShareRegisterEntry: {
       changes: ApiComponents['schemas']['ShareRegisterEntryChange'][];
@@ -6241,32 +3695,12 @@ export interface ApiComponents {
       percentage: number;
       shareClass: string;
       source: string;
-      wallets: ApiComponents['schemas']['ShareRegisterWallet'][];
     };
     ShareRegisterToken: {
       name: string;
-      status: string;
       symbol: string;
       totalSupply: string;
       uuid: string;
-    };
-    ShareRegisterWaiting: {
-      effects: ApiComponents['schemas']['ShareRegisterWaitingEffect'][] | null;
-    };
-    ShareRegisterWaitingEffect: {
-      block: number;
-      kind: ApiComponents['schemas']['ShareRegisterWaitingEffectKindEnum'];
-      reason: ApiComponents['schemas']['ShareRegisterWaitingReasonEnum'];
-      shares: string;
-      source: string;
-      unlinkedWallets: string[];
-      wallets: string[];
-    };
-    ShareRegisterWaitingEffectKindEnum: 'issue';
-    ShareRegisterWaitingReasonEnum: 'attribution' | 'unlinked' | 'unreviewed' | 'uninstructed' | 'refused' | 'behind';
-    ShareRegisterWallet: {
-      address: string;
-      whitelistStatus: string;
     };
     ShareTokenCreateRequest: {
       company?: string;
@@ -6281,23 +3715,17 @@ export interface ApiComponents {
     ShareTokenDetail: {
       canDelete: boolean;
       canEditDetails: boolean;
-      chain: string | null;
       company: string;
       companyName: string;
       companyUuid: string;
-      contractAddress: string | null;
       createdAt: string;
       decimals: number;
       deletionBlockedReason: string | null;
-      deployedAt: string | null;
-      deploymentTxHash: string | null;
       editBlockedReason: string | null;
       isDivisible: boolean;
       isOwner: boolean;
       isTransferable: boolean;
       name: string;
-      status: ApiComponents['schemas']['ShareTokenStatusEnum'];
-      statusDisplay: string;
       symbol: string;
       tokenType: ApiComponents['schemas']['TokenTypeEnum'];
       tokenTypeDisplay: string;
@@ -6307,20 +3735,15 @@ export interface ApiComponents {
     };
     ShareTokenList: {
       canDelete: boolean;
-      chain: string | null;
       company: string;
       companyName: string;
       companyUuid: string;
-      contractAddress: string | null;
       createdAt: string;
       decimals: number;
       deletionBlockedReason: string | null;
-      deployedAt: string | null;
       isDivisible: boolean;
       isTransferable: boolean;
       name: string;
-      status: ApiComponents['schemas']['ShareTokenStatusEnum'];
-      statusDisplay: string;
       symbol: string;
       tokenType: ApiComponents['schemas']['TokenTypeEnum'];
       tokenTypeDisplay: string;
@@ -6328,42 +3751,16 @@ export interface ApiComponents {
       updatedAt: string;
       uuid: string;
     };
-    ShareTokenStatusEnum: 'draft' | 'deploying' | 'deployed' | 'paused';
     SignupRestartRequest: {
       currentPassword: string;
       email: string;
     };
-    SupportedWalletChainEnum: 'base' | 'bitcoin' | 'ethereum';
     TermsAcceptance: {
       acceptedAt: string;
       statement: string;
       version: string;
     };
     TokenTypeEnum: 'ordinary' | 'preference' | 'redeemable';
-    Transaction: {
-      amount: string;
-      asset: string;
-      assetName: string;
-      assetSymbol: string;
-      blockNumber: number | null;
-      blockTimestamp: string | null;
-      chain: ApiComponents['schemas']['TransactionChainEnum'];
-      createdAt: string;
-      fromAddress: string;
-      marketValue: string | null;
-      shareClass: ApiComponents['schemas']['AssetShareClass'] | null;
-      status: ApiComponents['schemas']['TransactionStatusEnum'];
-      toAddress: string | null;
-      transactionFee: string | null;
-      transactionFeeEstimated: string | null;
-      txHash: string;
-      uuid: string;
-      wallet: string;
-      walletAddress: string;
-    };
-    TransactionChainEnum:
-      'ethereum' | 'bitcoin' | 'polygon' | 'solana' | 'avalanche' | 'arbitrum' | 'optimism' | 'base';
-    TransactionStatusEnum: 'pending' | 'confirmed' | 'failed' | 'reorged' | 'replaced';
     TriggerEnum: 'company' | 'holder' | 'event' | 'custom';
     UnreadCountResponse: {
       unreadCount: number;
@@ -6379,13 +3776,9 @@ export interface ApiComponents {
       uuid: string;
     };
     UserPreferences: {
-      transactionAlerts?: boolean;
       userAccount: ApiComponents['schemas']['AccountSummary'] | null;
       userProfile: string;
       uuid: string;
-    };
-    UserPreferencesRequest: {
-      transactionAlerts?: boolean;
     };
     UserProfile: {
       dateJoined: string;
@@ -6416,141 +3809,7 @@ export interface ApiComponents {
       password: string;
       passwordConfirm: string;
     };
-    ValueSourceEnum: 'market' | 'unpriced';
-    Wallet: {
-      address: string;
-      addressIndex?: number | null;
-      chain: ApiComponents['schemas']['SupportedWalletChainEnum'];
-      createdAt: string;
-      derivationPath?: string | null;
-      lastSyncedAt: string | null;
-      marketValue: string;
-      masterFingerprint?: string | null;
-      name?: string | null;
-      nativeBalance: string;
-      nativeMarketValue: string;
-      parentChainCode?: string | null;
-      parentDerivationPath?: string | null;
-      parentPublicKey?: string | null;
-      signingPreference?:
-        (ApiComponents['schemas']['WalletSigningPreferenceEnum'] | ApiComponents['schemas']['NullEnum']) | null;
-      updatedAt: string;
-      userAccount: string;
-      uuid: string;
-      verificationChallenge: string | null;
-      verificationSignature: string | null;
-      verificationStatus: ApiComponents['schemas']['WalletVerificationStatusEnum'];
-      verifiedAt: string | null;
-      walletType?:
-        (ApiComponents['schemas']['WalletSigningPreferenceEnum'] | ApiComponents['schemas']['NullEnum']) | null;
-    };
-    WalletNomination: {
-      address: string;
-      chain: string;
-      company: string;
-      digest: string;
-      operationId: string;
-      proof: string;
-      proofCompletedAt: string;
-      sharingAccepted: boolean;
-      submittedAt: string;
-      unmetRequirements: string[];
-      uuid: string;
-      wallet: string;
-    };
-    WalletNominationCreateRequest: {
-      company: string;
-      operationId: string;
-      previewDigest: string;
-      sharingAccepted: boolean;
-      wallet: string;
-    };
-    WalletNominationPreviewRequest: {
-      company: string;
-      wallet: string;
-    };
-    WalletNominationPreviewResult: {
-      address: string;
-      canSubmit: boolean;
-      chain: string;
-      company: string;
-      previewDigest: string;
-      proof: string | null;
-      proofCompletedAt: string | null;
-      unmetRequirements: string[];
-      wallet: string;
-    };
-    WalletProofEnum: 'proven' | 'not_proven';
-    WalletRequest: {
-      address: string;
-      addressIndex?: number | null;
-      chain: ApiComponents['schemas']['SupportedWalletChainEnum'];
-      derivationPath?: string | null;
-      masterFingerprint?: string | null;
-      name?: string | null;
-      parentChainCode?: string | null;
-      parentDerivationPath?: string | null;
-      parentPublicKey?: string | null;
-      signingPreference?:
-        (ApiComponents['schemas']['WalletSigningPreferenceEnum'] | ApiComponents['schemas']['NullEnum']) | null;
-      walletType?:
-        (ApiComponents['schemas']['WalletSigningPreferenceEnum'] | ApiComponents['schemas']['NullEnum']) | null;
-    };
-    WalletSigningPreferenceEnum: 'hardware' | 'software';
-    WalletSyncResponse: {
-      success: boolean;
-      syncResult: ApiComponents['schemas']['WalletSyncResult'];
-      wallet: ApiComponents['schemas']['Wallet'];
-    };
-    WalletSyncResult: {
-      error?: string;
-      holdings?: number;
-      status: ApiComponents['schemas']['WalletSyncResultStatusEnum'];
-      transactions?: number;
-    };
-    WalletSyncResultStatusEnum: 'success' | 'skipped' | 'error';
-    WalletVerificationChallenge: {
-      challenge: string;
-      message: string;
-      walletAddress: string;
-    };
-    WalletVerificationResult: {
-      message: string;
-      success: boolean;
-      verificationStatus: ApiComponents['schemas']['WalletVerificationResultVerificationStatusEnum'];
-      verifiedAt: string;
-    };
-    WalletVerificationResultVerificationStatusEnum: 'PENDING' | 'VERIFIED';
-    WalletVerificationSignatureRequest: {
-      signature: string;
-    };
-    WalletVerificationStatusEnum: 'PENDING' | 'VERIFIED';
-    WhitelistActionEnum: 'add' | 'remove';
-    WhitelistApproval: {
-      company: string;
-      companyName: string;
-      expiresAt: string | null;
-      lastSyncedAt: string | null;
-      registryAddress: string;
-      status: ApiComponents['schemas']['WhitelistApprovalStatusEnum'];
-      statusDisplay: string;
-      uuid: string;
-    };
-    WhitelistApprovalStatusEnum: 'pending' | 'active' | 'removed' | 'failed';
-    WhitelistChangeStatusEnum: 'pending' | 'executing' | 'confirmed' | 'unchanged' | 'failed';
-    WhitelistEntry: {
-      approvals: ApiComponents['schemas']['WhitelistApproval'][];
-      createdAt: string;
-      label: string;
-      updatedAt: string;
-      uuid: string;
-      walletAddress: string;
-    };
-    WhitelistSyncResponse: {
-      entry: ApiComponents['schemas']['WhitelistEntry'];
-      message: string;
-      success: boolean;
-    };
+    VerificationStatusEnum: 'unavailable' | 'self_declared';
   };
   responses: never;
   parameters: never;
@@ -6560,55 +3819,6 @@ export interface ApiComponents {
 }
 export type ApiDefs = Record<string, never>;
 export interface ApiOperations {
-  api_assets_list: {
-    parameters: {
-      query?: {
-        asset_type?: string;
-        chain?: string;
-        is_active?: boolean;
-        ordering?: string;
-        page?: number;
-        page_size?: number;
-        search?: string;
-        symbol?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['PaginatedAssetList'];
-        };
-      };
-    };
-  };
-  api_assets_exchange_rates_retrieve: {
-    parameters: {
-      query?: {
-        currency?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['ExchangeRateResponse'];
-        };
-      };
-    };
-  };
   api_auth_verify_retrieve: {
     parameters: {
       query?: never;
@@ -6740,31 +3950,6 @@ export interface ApiOperations {
         };
         content: {
           'application/json': ApiComponents['schemas']['AuthEmailVerified'];
-        };
-      };
-    };
-  };
-  api_fiat_purchases_transak_widget_url_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['FiatPurchaseWidgetRequestRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['FiatPurchaseWidgetRequestRequest'];
-        'multipart/form-data': ApiComponents['schemas']['FiatPurchaseWidgetRequestRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['FiatPurchaseWidget'];
         };
       };
     };
@@ -6954,205 +4139,6 @@ export interface ApiOperations {
         };
         content: {
           'application/json': ApiComponents['schemas']['PasswordResetRequested'];
-        };
-      };
-    };
-  };
-  api_portfolios_list: {
-    parameters: {
-      query?: {
-        is_active?: boolean;
-        ordering?: string;
-        page?: number;
-        page_size?: number;
-        user_account?: string;
-        user_profile?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['PaginatedPortfolioList'];
-        };
-      };
-    };
-  };
-  api_portfolios_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['PortfolioRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['PortfolioRequest'];
-        'multipart/form-data': ApiComponents['schemas']['PortfolioRequest'];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['Portfolio'];
-        };
-      };
-    };
-  };
-  api_portfolios_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['Portfolio'];
-        };
-      };
-    };
-  };
-  api_portfolios_update: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['PortfolioRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['PortfolioRequest'];
-        'multipart/form-data': ApiComponents['schemas']['PortfolioRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['Portfolio'];
-        };
-      };
-    };
-  };
-  api_portfolios_destroy: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  api_portfolios_partial_update: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: {
-      content: {
-        'application/json': ApiComponents['schemas']['PatchedPortfolioRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['PatchedPortfolioRequest'];
-        'multipart/form-data': ApiComponents['schemas']['PatchedPortfolioRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['Portfolio'];
-        };
-      };
-    };
-  };
-  api_portfolios_add_wallet_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['PortfolioRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['PortfolioRequest'];
-        'multipart/form-data': ApiComponents['schemas']['PortfolioRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['PortfolioWalletResponse'];
-        };
-      };
-    };
-  };
-  api_portfolios_remove_wallet_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['PortfolioRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['PortfolioRequest'];
-        'multipart/form-data': ApiComponents['schemas']['PortfolioRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['PortfolioWalletResponse'];
         };
       };
     };
@@ -7348,36 +4334,6 @@ export interface ApiOperations {
       };
     };
   };
-  api_transactions_list: {
-    parameters: {
-      query?: {
-        address?: string;
-        asset?: string;
-        chain?: string;
-        direction?: string;
-        end_date?: string;
-        ordering?: string;
-        page?: number;
-        page_size?: number;
-        start_date?: string;
-        wallet?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['PaginatedTransactionList'];
-        };
-      };
-    };
-  };
   api_user_accounts_list: {
     parameters: {
       query?: {
@@ -7440,31 +4396,6 @@ export interface ApiOperations {
       cookie?: never;
     };
     requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['UserPreferences'];
-        };
-      };
-    };
-  };
-  api_user_preferences_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: {
-      content: {
-        'application/json': ApiComponents['schemas']['UserPreferencesRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['UserPreferencesRequest'];
-        'multipart/form-data': ApiComponents['schemas']['UserPreferencesRequest'];
-      };
-    };
     responses: {
       200: {
         headers: {
@@ -8102,12 +5033,10 @@ export interface ApiOperations {
     parameters: {
       query?: {
         company_uuid?: string;
-        contract_address?: string;
         ordering?: string;
         page?: number;
         page_size?: number;
         search?: string;
-        status?: string;
         token_type?: string;
       };
       header?: never;
@@ -8335,31 +5264,6 @@ export interface ApiOperations {
       };
     };
   };
-  api_v1_tokens_issuances_list: {
-    parameters: {
-      query?: {
-        page?: number;
-        page_size?: number;
-        status?: string;
-      };
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['PaginatedShareIssuanceListList'];
-        };
-      };
-    };
-  };
   api_v1_tokens_ownership_holders_list: {
     parameters: {
       query: {
@@ -8569,101 +5473,6 @@ export interface ApiOperations {
         };
         content: {
           'application/json': ApiComponents['schemas']['RegisterMembers'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_opening_holders_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterOpeningHolders'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_waiting_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['ShareRegisterWaiting'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_capital_increases_list: {
-    parameters: {
-      query?: {
-        company?: string;
-        ordering?: string;
-        page?: number;
-        page_size?: number;
-        search?: string;
-        status?: string;
-        token?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['PaginatedCapitalIncreaseListList'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_issuance_requests_list: {
-    parameters: {
-      query?: {
-        company?: string;
-        ordering?: string;
-        page?: number;
-        page_size?: number;
-        status?: string;
-        token?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['PaginatedShareIssuanceRequestList'];
         };
       };
     };
@@ -9628,279 +6437,6 @@ export interface ApiOperations {
       };
     };
   };
-  api_v1_tokens_register_capital_increases_list: {
-    parameters: {
-      query?: {
-        company?: string;
-        ordering?: string;
-        page?: number;
-        page_size?: number;
-        status?: 'applied' | 'rejected' | 'submitted';
-        token?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['PaginatedRegisterCapitalIncreaseList'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_capital_increases_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['RegisterCapitalIncreaseCreateRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['RegisterCapitalIncreaseCreateRequest'];
-        'multipart/form-data': ApiComponents['schemas']['RegisterCapitalIncreaseCreateRequest'];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterCapitalIncrease'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_capital_increases_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterCapitalIncrease'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_capital_increases_decide_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['RegisterCapitalIncreaseDecideRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['RegisterCapitalIncreaseDecideRequest'];
-        'multipart/form-data': ApiComponents['schemas']['RegisterCapitalIncreaseDecideRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterCapitalIncrease'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_capital_increases_decision_preview_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['RegisterCapitalIncreaseDecisionRequestRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['RegisterCapitalIncreaseDecisionRequestRequest'];
-        'multipart/form-data': ApiComponents['schemas']['RegisterCapitalIncreaseDecisionRequestRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterCapitalIncreaseDecisionPreview'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_capital_increases_file_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          '*/*': Blob;
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_deployments_list: {
-    parameters: {
-      query?: {
-        company?: string;
-        ordering?: string;
-        page?: number;
-        page_size?: number;
-        status?: 'applied' | 'rejected' | 'submitted';
-        token?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['PaginatedRegisterDeploymentList'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_deployments_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['RegisterDeploymentCreateRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['RegisterDeploymentCreateRequest'];
-        'multipart/form-data': ApiComponents['schemas']['RegisterDeploymentCreateRequest'];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterDeployment'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_deployments_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterDeployment'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_deployments_decide_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['RegisterDeploymentDecideRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['RegisterDeploymentDecideRequest'];
-        'multipart/form-data': ApiComponents['schemas']['RegisterDeploymentDecideRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterDeployment'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_deployments_decision_preview_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['RegisterDeploymentDecisionRequestRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['RegisterDeploymentDecisionRequestRequest'];
-        'multipart/form-data': ApiComponents['schemas']['RegisterDeploymentDecisionRequestRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterDeploymentDecisionPreview'];
-        };
-      };
-    };
-  };
   api_v1_tokens_register_evidence_create: {
     parameters: {
       query?: never;
@@ -10344,460 +6880,6 @@ export interface ApiOperations {
       };
     };
   };
-  api_v1_tokens_register_instructions_list: {
-    parameters: {
-      query?: {
-        ordering?: string;
-        page?: number;
-        page_size?: number;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['PaginatedRegisterInstructionList'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_instructions_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['RegisterInstructionCreateRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['RegisterInstructionCreateRequest'];
-        'multipart/form-data': ApiComponents['schemas']['RegisterInstructionCreateRequest'];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterInstruction'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_instructions_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterInstruction'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_instructions_file_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          '*/*': Blob;
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_issues_list: {
-    parameters: {
-      query?: {
-        company?: string;
-        ordering?: string;
-        page?: number;
-        page_size?: number;
-        status?: 'applied' | 'rejected' | 'submitted';
-        token?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['PaginatedRegisterIssueList'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_issues_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['RegisterIssueCreateRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['RegisterIssueCreateRequest'];
-        'multipart/form-data': ApiComponents['schemas']['RegisterIssueCreateRequest'];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterIssue'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_issues_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterIssue'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_issues_acceptance_file_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          '*/*': Blob;
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_issues_decide_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['RegisterIssueDecideRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['RegisterIssueDecideRequest'];
-        'multipart/form-data': ApiComponents['schemas']['RegisterIssueDecideRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterIssue'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_issues_decision_preview_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['RegisterIssueDecisionRequestRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['RegisterIssueDecisionRequestRequest'];
-        'multipart/form-data': ApiComponents['schemas']['RegisterIssueDecisionRequestRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterIssueDecisionPreview'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_issues_file_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          '*/*': Blob;
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_issues_terms_file_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          '*/*': Blob;
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_links_list: {
-    parameters: {
-      query?: {
-        company?: string;
-        ordering?: string;
-        page?: number;
-        page_size?: number;
-        status?: 'applied' | 'rejected' | 'submitted';
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['PaginatedRegisterWalletLinkList'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_links_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['RegisterWalletLinkCreateRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['RegisterWalletLinkCreateRequest'];
-        'multipart/form-data': ApiComponents['schemas']['RegisterWalletLinkCreateRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterWalletLink'];
-        };
-      };
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterWalletLink'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_links_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterWalletLink'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_links_decide_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['RegisterWalletLinkDecideRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['RegisterWalletLinkDecideRequest'];
-        'multipart/form-data': ApiComponents['schemas']['RegisterWalletLinkDecideRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterWalletLink'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_links_decision_preview_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['RegisterWalletLinkDecisionRequestRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['RegisterWalletLinkDecisionRequestRequest'];
-        'multipart/form-data': ApiComponents['schemas']['RegisterWalletLinkDecisionRequestRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterWalletLinkDecisionPreview'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_links_file_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          '*/*': Blob;
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_links_waiting_wallets_retrieve: {
-    parameters: {
-      query: {
-        company: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterWaitingWallets'];
-        };
-      };
-    };
-  };
   api_v1_tokens_register_member_documents_list: {
     parameters: {
       query?: {
@@ -10899,161 +6981,6 @@ export interface ApiOperations {
     };
   };
   api_v1_tokens_register_member_documents_file_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          '*/*': Blob;
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_openings_list: {
-    parameters: {
-      query?: {
-        company?: string;
-        ordering?: string;
-        page?: number;
-        page_size?: number;
-        status?: 'applied' | 'rejected' | 'submitted';
-        token?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['PaginatedRegisterOpeningList'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_openings_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['RegisterOpeningCreateRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['RegisterOpeningCreateRequest'];
-        'multipart/form-data': ApiComponents['schemas']['RegisterOpeningCreateRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterOpening'];
-        };
-      };
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterOpening'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_openings_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterOpening'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_openings_decide_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['RegisterOpeningDecideRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['RegisterOpeningDecideRequest'];
-        'multipart/form-data': ApiComponents['schemas']['RegisterOpeningDecideRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterOpening'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_openings_decision_preview_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['RegisterOpeningDecisionRequestRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['RegisterOpeningDecisionRequestRequest'];
-        'multipart/form-data': ApiComponents['schemas']['RegisterOpeningDecisionRequestRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterOpeningDecisionPreview'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_openings_file_retrieve: {
     parameters: {
       query?: never;
       header?: never;
@@ -11194,153 +7121,6 @@ export interface ApiOperations {
       };
     };
   };
-  api_v1_tokens_register_pause_changes_list: {
-    parameters: {
-      query?: {
-        company?: string;
-        ordering?: string;
-        page?: number;
-        page_size?: number;
-        status?: 'applied' | 'rejected' | 'submitted';
-        token?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['PaginatedRegisterPauseChangeList'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_pause_changes_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['RegisterPauseChangeCreateRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['RegisterPauseChangeCreateRequest'];
-        'multipart/form-data': ApiComponents['schemas']['RegisterPauseChangeCreateRequest'];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterPauseChange'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_pause_changes_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterPauseChange'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_pause_changes_decide_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['RegisterPauseChangeDecideRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['RegisterPauseChangeDecideRequest'];
-        'multipart/form-data': ApiComponents['schemas']['RegisterPauseChangeDecideRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterPauseChange'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_pause_changes_decision_preview_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['RegisterPauseChangeDecisionRequestRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['RegisterPauseChangeDecisionRequestRequest'];
-        'multipart/form-data': ApiComponents['schemas']['RegisterPauseChangeDecisionRequestRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterPauseChangeDecisionPreview'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_pause_changes_file_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          '*/*': Blob;
-        };
-      };
-    };
-  };
   api_v1_tokens_register_people_list: {
     parameters: {
       query: {
@@ -11416,87 +7196,6 @@ export interface ApiOperations {
           [name: string]: unknown;
         };
         content?: never;
-      };
-    };
-  };
-  api_v1_tokens_register_reconciliations_list: {
-    parameters: {
-      query?: {
-        company?: string;
-        ordering?: string;
-        page?: number;
-        page_size?: number;
-        token?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['PaginatedRegisterReconciliationList'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_reconciliations_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterReconciliation'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_reconciliations_acknowledge_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['RegisterAcknowledgeRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['RegisterAcknowledgeRequest'];
-        'multipart/form-data': ApiComponents['schemas']['RegisterAcknowledgeRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterReconciliation'];
-        };
-      };
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterReconciliation'];
-        };
       };
     };
   };
@@ -11701,12 +7400,10 @@ export interface ApiOperations {
     parameters: {
       query?: {
         company_uuid?: string;
-        contract_address?: string;
         ordering?: string;
         page?: number;
         page_size?: number;
         search?: string;
-        status?: string;
         token_type?: string;
       };
       header?: never;
@@ -11721,700 +7418,6 @@ export interface ApiOperations {
         };
         content: {
           'application/json': ApiComponents['schemas']['PaginatedShareTokenListList'];
-        };
-      };
-    };
-  };
-  api_v1_whitelist_list: {
-    parameters: {
-      query?: {
-        company?: string;
-        date_from?: string;
-        date_to?: string;
-        ordering?: string;
-        page?: number;
-        page_size?: number;
-        status?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['PaginatedWhitelistEntryList'];
-        };
-      };
-    };
-  };
-  api_v1_whitelist_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['WhitelistEntry'];
-        };
-      };
-    };
-  };
-  api_v1_whitelist_company_wallet_instructions_list: {
-    parameters: {
-      query?: {
-        action?: 'add' | 'remove';
-        company?: string;
-        ordering?: string;
-        page?: number;
-        page_size?: number;
-        status?: 'applied' | 'rejected' | 'submitted';
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['PaginatedCompanyWalletInstructionList'];
-        };
-      };
-    };
-  };
-  api_v1_whitelist_company_wallet_instructions_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['CompanyWalletInstructionCreateRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['CompanyWalletInstructionCreateRequest'];
-        'multipart/form-data': ApiComponents['schemas']['CompanyWalletInstructionCreateRequest'];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['CompanyWalletInstruction'];
-        };
-      };
-    };
-  };
-  api_v1_whitelist_company_wallet_instructions_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['CompanyWalletInstruction'];
-        };
-      };
-    };
-  };
-  api_v1_whitelist_company_wallet_instructions_decide_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['CompanyWalletInstructionDecideRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['CompanyWalletInstructionDecideRequest'];
-        'multipart/form-data': ApiComponents['schemas']['CompanyWalletInstructionDecideRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['CompanyWalletInstruction'];
-        };
-      };
-    };
-  };
-  api_v1_whitelist_company_wallet_instructions_decision_preview_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['CompanyWalletInstructionDecisionRequestRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['CompanyWalletInstructionDecisionRequestRequest'];
-        'multipart/form-data': ApiComponents['schemas']['CompanyWalletInstructionDecisionRequestRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['CompanyWalletInstructionDecisionPreview'];
-        };
-      };
-    };
-  };
-  api_v1_whitelist_company_wallet_nominations_list: {
-    parameters: {
-      query?: {
-        company?: string;
-        ordering?: string;
-        page?: number;
-        page_size?: number;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['PaginatedCompanyWalletNominationList'];
-        };
-      };
-    };
-  };
-  api_v1_whitelist_company_wallet_nominations_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['CompanyWalletNomination'];
-        };
-      };
-    };
-  };
-  api_v1_whitelist_company_wallet_targets_list: {
-    parameters: {
-      query?: {
-        company?: string;
-        ordering?: string;
-        page?: number;
-        page_size?: number;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['PaginatedCompanyWalletTargetList'];
-        };
-      };
-    };
-  };
-  api_v1_whitelist_company_wallet_targets_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['CompanyWalletTarget'];
-        };
-      };
-    };
-  };
-  api_v1_whitelist_entry_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        address: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['WhitelistEntry'];
-        };
-      };
-    };
-  };
-  api_v1_whitelist_export_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'text/csv': string;
-        };
-      };
-    };
-  };
-  api_v1_whitelist_sync_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        address: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['WhitelistSyncResponse'];
-        };
-      };
-    };
-  };
-  api_v1_whitelist_wallet_nominations_list: {
-    parameters: {
-      query?: {
-        company?: string;
-        ordering?: string;
-        page?: number;
-        page_size?: number;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['PaginatedWalletNominationList'];
-        };
-      };
-    };
-  };
-  api_v1_whitelist_wallet_nominations_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['WalletNominationCreateRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['WalletNominationCreateRequest'];
-        'multipart/form-data': ApiComponents['schemas']['WalletNominationCreateRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['WalletNomination'];
-        };
-      };
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['WalletNomination'];
-        };
-      };
-    };
-  };
-  api_v1_whitelist_wallet_nominations_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['WalletNomination'];
-        };
-      };
-    };
-  };
-  api_v1_whitelist_wallet_nominations_preview_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['WalletNominationPreviewRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['WalletNominationPreviewRequest'];
-        'multipart/form-data': ApiComponents['schemas']['WalletNominationPreviewRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['WalletNominationPreviewResult'];
-        };
-      };
-    };
-  };
-  api_wallets_list: {
-    parameters: {
-      query?: {
-        address?: string;
-        chain?: string;
-        ordering?: string;
-        page?: number;
-        page_size?: number;
-        verification_status?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['PaginatedWalletList'];
-        };
-      };
-    };
-  };
-  api_wallets_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['WalletRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['WalletRequest'];
-        'multipart/form-data': ApiComponents['schemas']['WalletRequest'];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['Wallet'];
-        };
-      };
-    };
-  };
-  api_wallets_destroy: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  api_wallets_partial_update: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: {
-      content: {
-        'application/json': ApiComponents['schemas']['PatchedWalletRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['PatchedWalletRequest'];
-        'multipart/form-data': ApiComponents['schemas']['PatchedWalletRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['Wallet'];
-        };
-      };
-    };
-  };
-  api_wallets_broadcast_transfer_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['BroadcastTransferRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['BroadcastTransferRequest'];
-        'multipart/form-data': ApiComponents['schemas']['BroadcastTransferRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['BroadcastTransferResponse'];
-        };
-      };
-    };
-  };
-  api_wallets_holdings_list: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['Holding'][];
-        };
-      };
-    };
-  };
-  api_wallets_prepare_transfer_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['PrepareWalletTransferRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['PrepareWalletTransferRequest'];
-        'multipart/form-data': ApiComponents['schemas']['PrepareWalletTransferRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['PreparedWalletTransfer'];
-        };
-      };
-    };
-  };
-  api_wallets_request_verification_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['WalletVerificationChallenge'];
-        };
-      };
-    };
-  };
-  api_wallets_sync_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['WalletSyncResponse'];
-        };
-      };
-    };
-  };
-  api_wallets_verify_signature_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['WalletVerificationSignatureRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['WalletVerificationSignatureRequest'];
-        'multipart/form-data': ApiComponents['schemas']['WalletVerificationSignatureRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['WalletVerificationResult'];
-        };
-      };
-    };
-  };
-  api_wallets_batch_check_balances_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['BatchBalanceRequestRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['BatchBalanceRequestRequest'];
-        'multipart/form-data': ApiComponents['schemas']['BatchBalanceRequestRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['BatchBalanceResponse'];
         };
       };
     };

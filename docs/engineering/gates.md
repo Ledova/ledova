@@ -171,17 +171,16 @@ checks, and tests and migrations have separate scope. Test settings can conceal 
 Task enqueue uses `shared.tasks.queue.defer`, retaining the producer's alias and transaction.
 The same gate refuses direct deferral methods on imported tasks and Procrastinate applications,
 including configured or aliased deferrers, and queue connector construction outside that helper.
-It leaves Django queryset `defer()` alone. The synthetic chain seed substitutes the helper's
-connector while capturing and draining its jobs; it neither drops jobs nor inserts real ones.
+It leaves Django queryset `defer()` alone.
 
 ## The schema response gate
 
 `make check-schema-responses` requires explicit schema metadata when routed methods return another
 serializer or an action builds a literal success body. Fix the response declaration at the routed
 method, including private-helper responses: the checker follows local private helpers to their
-routed callers. The gate establishes that metadata exists, not that it is accurate. Provider
-webhooks may be explicitly excluded. Non-DRF routes would need another schema mechanism. The API
-snapshot checks the resulting schema.
+routed callers. The gate establishes that metadata exists, not that it is accurate. An endpoint
+deliberately absent from the schema declares `exclude=True` instead. Non-DRF routes would need
+another schema mechanism. The API snapshot checks the resulting schema.
 
 ## The test shadowing gate
 
@@ -209,13 +208,10 @@ request/response bodies interpolated into strings. Backend logs must not name pr
 whole provider bodies. Use narrow identifiers and safe diagnostics, with logger names the checker
 scans (`logger`, `log`, `logging`): renaming a logger silently drops its calls from coverage. The
 checker recognises whole-body attributes, subscripts, `.get()`, serialization and formatting
-wrappers; client string literals are not a blanket permission to interpolate provider bodies. In the
-modules listed in `PROVIDER_FACING`, which call the EVM node whose URL carries the provider's key in
-its path, a log line never formats a caught exception except through `failure_summary()` (its class
-and the endpoint's host) or `type()`, and never prints a traceback (`logger.exception`, `exc_info`):
-a requests error's text names the URL it failed on, key included. This gate and the error body gate
-are syntax analyses with bounded local reasoning: a passing result does not establish privacy
-through arbitrary helper calls or runtime-computed names, so read new data flows yourself.
+wrappers; client string literals are not a blanket permission to interpolate provider bodies. This
+gate and the error body gate are syntax analyses with bounded local reasoning: a passing result does
+not establish privacy through arbitrary helper calls or runtime-computed names, so read new data
+flows yourself.
 
 ## The frontend import gate
 
@@ -243,8 +239,7 @@ every placement rule; review still checks those.
 SECURITY and CODE_OF_CONDUCT, `site/README.md`, plus **every Markdown document recursively under docs/**. It holds the
 [job schedule](../operations/jobs-and-storage.md#schedule) to the names of the backend's
 `@app.periodic` tasks, `def` or `async def`, and the gate inventory above to `scripts/` files matching `check-*`, in
-both directions. `check-port-free` is deliberately not a gate (`NOT_A_GATE`: Makefile plumbing for
-`make chain-test`).
+both directions.
 
 Backticked repository paths beginning with `backend/`, `contracts/`, `dashboard/`, `docs/`,
 `mobile/`, `packages/`, `scripts/` or `site/` must exist inside the checkout. Inline code spans are
@@ -283,8 +278,8 @@ snapshot; ordinary comparison never rewrites it. Mapping keys are canonicalised;
 constraints, request/response metadata and nullability remain significant. Fix diagnostics through
 real declarations and existing enum definitions, without bypassing authorisation or suppressing
 warnings. The schema checker excludes administrative, static, API-root, format-duplicate and
-bodyless methods; its one explicit provider-webhook exclusion is Alchemy. Missing routes, phantom operations and stale exclusions fail; unused application
-routes and error-only compatibility routes still count.
+bodyless methods. Missing routes and phantom operations fail; unused application routes and
+error-only compatibility routes still count.
 
 `make check-api-types` regenerates the
 [shared TypeScript contracts](../../packages/shared/src/generated/api.ts) from the committed

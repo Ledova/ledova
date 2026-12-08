@@ -70,10 +70,10 @@ below are PostgreSQL connection roles, not job titles.
 The app alias uses `CONN_MAX_AGE=0`. The principal is a session-level `app.user_id`, set after DRF
 authentication by `SetsThePrincipalOnTheConnection` on the shared view bases, because middleware
 cannot know a bearer user before authentication. The admin is recognised by resolved URL
-configuration; provider webhooks select `RunsOnTheOperatorConnection`.
+configuration.
 
-Every policy requires a non-null principal, so an unset or cleared principal reads no tenant rows,
-even with a public visibility branch. Serving entrypoints refuse the wrong ambient alias.
+Every policy requires a non-null principal, so an unset or cleared principal reads no tenant rows.
+Serving entrypoints refuse the wrong ambient alias.
 Transaction-level pooling cannot preserve this principal model; use session pooling or none
 ([database configuration](../operations/configuration.md#row-level-security-roles)).
 
@@ -88,10 +88,9 @@ Company selectors admit a current personal `admin` appointment or the
 bounded draft-setup exception
 ([authority rules](../business/companies.md#who-may-administer-a-company)) through
 `app_company_administration_ids()`, which exposes only company UUIDs. `app_visible_company_ids()`
-and `app_manageable_company_ids()` keep their owner terms for the retained owner workflows
-(offerings and capital effects), which recheck the live owner and active actor under company-first
-locks. Share-class creation instead selects a current personal administrator or preparer and
-rechecks that authority inside the locked register command (`backend/tokens/services/creation.py`).
+and `app_manageable_company_ids()` keep their owner terms for the share-class and register policies.
+Share-class creation instead selects a current personal administrator or preparer and rechecks that
+authority inside the locked register command (`backend/tokens/services/creation.py`).
 
 App writes to Company, authority requests, appointments, invitations and
 legacy-owner sources are denied, and the app role has no grants on activation receipts; the
@@ -119,16 +118,10 @@ receiving blanket grants. The `AWAITING_R0` and `AWAITING_RLS` sets are empty.
   `WITH CHECK`, INSERT and DELETE use the write scope.
 - Positive ownership predicates fail closed for unknown owners. A visible child's non-nullable
   parents must also be readable, or `select_related` can remove rows that `count()` counted.
-- The profile and account helpers define principal membership. The bounded company administration
-  and public-discovery helpers return UUIDs through fixed-search-path `SECURITY DEFINER`
-  functions, which prevents circular company and token policy evaluation. Public discovery keeps
-  the deployed and non-empty-address term and requires a principal; it supplies no private
-  profile or basic administration access.
-- Accounts, wallets and profiles are readable only by their owner. A company's nullable
-  operator-wallet link does not expose its owner's profile to an ordinary viewer of that company.
-- A member reads a company's row only through an account resolved once and stored, never through a
-  live join. `Wallet` is unique per (account, chain, address), so two accounts can hold one
-  address and an address join would cross tenants.
+- The profile helper defines principal membership. The company helpers return UUIDs through
+  fixed-search-path `SECURITY DEFINER` functions, which prevents circular company and token policy
+  evaluation.
+- Accounts and profiles are readable only by their owner.
 
 `policies.py` is read at migration time: `shared/0002_database_guards` installs its roles, grants,
 policies and helpers on a fresh database
@@ -143,7 +136,7 @@ checks live connection privileges, grants and principal state. Both run in
 [backend verification](testing.md#backend-verification). Neither check runs a read under the
 policies. Apart from company administration, which the company setup journey exercises only on its
 successful path, no automated test covers the reads the catalogue records as wider than ownership
-(`READS_WIDER_THAN_OWNERSHIP`) or its public terms (`PUBLIC_TERM`).
+(`READS_WIDER_THAN_OWNERSHIP`).
 
 ### Requests and jobs
 
@@ -173,19 +166,8 @@ payloads, queue and lock defaults, and existing delays are retained. The
 and separate queue connector construction outside the helper.
 
 No automated check classifies tasks: a task's authority is the scope its body enters, and review
-checks it for each new or changed task. Deployments, issuance execution, capital increases and
-pause changes are operator jobs that a company's applied decision produces; `executed_by` records
-the actor for audit, not a tenant principal. New work needs explicit company authority and a
-bounded handoff, not just a changed enqueueing UI or an omitted principal.
-
-Wallet producers insert transaction-screening jobs inside the wallet transaction; the worker
-selects operator authority and commits alerts with `monitoring_completed_at`, so rollback removes
-both and redelivery does not screen twice.
-
-Deployment scopes token lifecycle writes to the applying principal and the company's exact
-approval; its operator-only broadcast journal commits independently before sending, rechecking the
-consumed approval under a lock, so an outer transaction cannot undo it
-([share-class deployment](chain.md#share-class-deployment)).
+checks it for each new or changed task. New work needs explicit company authority and a bounded
+handoff, not just a changed enqueueing UI or an omitted principal.
 
 A Profile save is a bounded operator write. `PATCH /api/user-profiles/<uuid>/` runs on the operator
 connection so that a saved full name or residential address reaches every register that currently
@@ -216,10 +198,10 @@ and alias for each adapter ([where files live](../operations/jobs-and-storage.md
 Stored keys end in a fresh UUID and extension, embedding no email or original filename; company
 UUIDs in prefixes are pseudonymous.
 
-| Upload                           | Storage prefix and lifecycle                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Representative authority request | `companies/<uuid>/authority-requests/`; retained with the immutable request; uncommitted-copy orphans are swept                                                                                                                                                                                                                                                                                                                                                                                                   |
-| Company register decision        | `companies/<uuid>/register-evidence/` for the company's upload and a per-kind prefix for the decision's own copy: `register-openings/`, `register-imports/`, `register-corrections/`, `register-links/`, `register-particulars/`, `register-grants/`, `register-transfers/`, `register-capital-increases/`, `register-pause-changes/`, `register-instructions/`, `register-awards/`, `register-award-vestings/` and `register-allotments/`; both are retained with their rows; interrupted-copy orphans are swept |
+| Upload                           | Storage prefix and lifecycle                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Representative authority request | `companies/<uuid>/authority-requests/`; retained with the immutable request; uncommitted-copy orphans are swept                                                                                                                                                                                                                                                                                                                                   |
+| Company register decision        | `companies/<uuid>/register-evidence/` for the company's upload and a per-kind prefix for the decision's own copy: `register-imports/`, `register-corrections/`, `register-particulars/`, `register-grants/`, `register-transfers/`, `register-awards/`, `register-award-vestings/`, `register-award-ends/`, `register-award-vesting-reversals/` and `register-allotments/`; both are retained with their rows; interrupted-copy orphans are swept |
 
 ### Serving
 
@@ -272,9 +254,9 @@ classified as retained, with a reason.
 The `delete-account` action in [lifecycle.py](../../backend/users/services/lifecycle.py)
 replaces the sign-in email, disables the account and password, clears unused email-verification
 codes and revokes sessions. It erases the personal profile, financial answers, preferences, device
-tokens and inbox notifications. Executed transaction journals and compliance case evidence remain
-separate. Profile and account writers recheck the fresh active user under account locks, so a late
-write cannot repopulate erased details. Company-first profile locking is preserved.
+tokens and inbox notifications. Profile and account writers recheck the fresh active user under
+account locks, so a late write cannot repopulate erased details. Company-first profile locking is
+preserved.
 
 Stable user, profile and account identifiers remain for protected references. Company member
 particulars, associations, decisions, evidence and copied snapshots are retained separately for the
@@ -284,8 +266,8 @@ person's Terms receipts but is not every record companies hold about them.
 
 The legacy [financial-profile API](../../backend/users/views/financial_profile.py) only lists the
 caller's retained records. It accepts no new POST or PATCH collection; the retired detail route
-is absent. Existing model/admin records, compliance reads, account summary and account erasure
-remain. No web or native signup sends financial-profile answers.
+is absent. Existing model/admin records, account summary and account erasure remain. No web or
+native signup sends financial-profile answers.
 
 Signup, on the web and in the app, submits only the full name through the shared profile hook;
 birth date, phone and address are not requested or sent, including when resuming a profile that
@@ -304,9 +286,9 @@ transaction it locks the company, rechecks that person's authority and records a
 person, appointment and transaction) whose exact-row manifest lists every company-scoped row. The
 receipt's own trigger admits it only for a current administrator, or the draft owner, of that
 company. Guards admit a DELETE only for a row in that manifest, in that transaction, by that person,
-and never ordinary history edits; the application role can neither read nor write receipts. Wallet,
-chain or execution history, running member notifications and any relationship outside the supported
-company graph refuse the delete, which then removes nothing. Sign-ins and other companies stay.
+and never ordinary history edits; the application role can neither read nor write receipts. Running
+member notifications and any relationship outside the supported company graph refuse the delete,
+which then removes nothing. Sign-ins and other companies stay.
 The command builds the manifest from company-scoped queries, or for a share class from that class's
 foreign-key dependants; the database checks the receipt's company, person, transaction and
 authority, and does not re-derive each listed row's company, so keeping companies apart there rests
@@ -318,15 +300,14 @@ shareholder document uses a `document` receipt: one document of the company, and
 document's own evidence, under current preparation authority. Foreign keys refuse evidence another
 row still uses; the delete command also keeps evidence that an opening record's shareholder rows
 name. Deleting a person uses a `person` receipt: the database refuses a person with any holding,
-cessation, wallet, instruction, award, grant, allotment, transfer, opening record or wallet-link
-mapping naming them, binds each listed row to that person, requires every invitation and access
-record of the person to be listed, and needs administration when any are. Deleting a register entry
-uses an `entry` receipt: one issue, transfer or correction of the company, in a draft class with no
-chain fields, deployment journal or issuance execution and not corrected by a later entry, under
-current preparation authority. The receipt names the entry's register, and every listed allotment,
-grant, transfer or correction, approval, agreement, receipt, cessation and detached particulars row
-must belong to that entry. Only the register's own triggers may then renumber and re-hash the later
-entries, recalculate positions and the head, and clear a cessation return the entry recorded.
+cessation, award, grant, allotment, transfer or opening record naming them, binds each listed row
+to that person, requires every invitation and access record of the person to be listed, and needs
+administration when any are. Deleting a register entry uses an `entry` receipt: one issue, transfer
+or correction of the company, not corrected by a later entry, under current preparation authority.
+The receipt names the entry's register, and every listed allotment, grant, transfer or correction,
+approval, agreement, receipt, cessation and detached particulars row must belong to that entry. Only
+the register's own triggers may then renumber and re-hash the later entries, recalculate positions
+and the head, and clear a cessation return the entry recorded.
 
 Files under the company's private storage prefix are removed after the database commit, and any
 that fail go with the daily sweep of unreferenced uploads. Deleting a company does not erase support
@@ -360,21 +341,19 @@ configured away and `0` is not a valid value. It implements the accepted, unadvi
 ([legal position 1](../legal/positions.md#1-section-1697-members-who-ceased-in-the-last-seven-years)).
 The daily purge removes, once past the cutoff:
 
-- former-holder rows and the cessation records of members who no longer hold shares, measured from
-  the cessation date; a later full-history fold cannot recreate what it removed;
+- the cessation records of members who no longer hold shares, measured from the cessation date;
 - imported former members, from their date ceased;
 - a member's recorded particulars, from the last date the member held shares in the company;
 - register export records, from the export.
 
-It removes nothing else of a register opening, import, correction, wallet link, particulars change,
-grant or direct transfer: during the synthetic experiment a proposal's document copies, decisions,
-captured boundaries and identity snapshots, and the company's evidence uploads, used or not, have no
-automatic expiry. Every register decision retains a private copy of the company's upload with its
-size, type and SHA-256, except a one-step particulars change, which takes no upload; a particulars
-change also keeps its own copy of the recorded name and residential address and, when made in one
-step or from a linked member's Profile, of the particulars it replaced; and a staff-era proposal or
-retained instruction keeps its copy of the staff-verified company document, which was itself
-deleted when company documents were [removed](../decisions.md#company-documents-removed). The
+It removes nothing else of a register import, correction, particulars change, grant or direct
+transfer: during the synthetic experiment a proposal's document copies, decisions and identity
+snapshots, and the company's evidence uploads, used or not, have no automatic expiry. Every register
+decision retains a private copy of the company's upload with its size, type and SHA-256, except a
+one-step particulars change, which takes no upload; a particulars change also keeps its own copy of
+the recorded name and residential address and, when made in one step or from a linked member's
+Profile, of the particulars it replaced; and a staff-era proposal keeps its copy of the
+staff-verified company document, which was itself deleted when company documents were [removed](../decisions.md#company-documents-removed). The
 database refuses ordinary deletion of these rows. A current preparer or administrator can delete a
 proposal still awaiting a decision, with its decisions and its document copies, through a `proposal`
 receipt; the evidence uploads stay. Only copies left by a rolled-back or interrupted preparation fall

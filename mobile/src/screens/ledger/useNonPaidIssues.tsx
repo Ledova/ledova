@@ -131,7 +131,7 @@ export function useNonPaidIssues({
       ),
     );
   };
-  const supported = register.initialized && register.token.status === 'draft';
+  const supported = register.initialized;
   const newEffectGuard = (kind: RegisterDecisionKind) => {
     privateGuard();
     const rows = client.getQueryData<OwnCompanyAppointment[]>(ownAppointmentsKey(owner)) ?? [];
@@ -144,8 +144,7 @@ export function useNonPaidIssues({
   const people = usePeople(owner, token, check, reading, orderSubmissionSession);
   const award = useRegisterAward(owner, company, token, awardUuid, check, reading, orderSubmissionSession);
   const awardMember = people.data?.members.find((row) => row.member === award.data?.member) ?? null;
-  const recipientReady =
-    !awardUuid || (award.isSuccess && people.isSuccess && !!awardMember?.walletless && awardMember.particularsRetained);
+  const recipientReady = !awardUuid || (award.isSuccess && people.isSuccess && !!awardMember?.particularsRetained);
   const busy = appointments.isFetching || people.isFetching || (!!awardUuid && award.isFetching);
   const stale = appointments.isError || people.isError || (!!awardUuid && award.isError);
   const ready =
@@ -182,7 +181,7 @@ export function useNonPaidIssues({
         <Text style={look.muted}>{COPY.READ_ONLY_NOTE}</Text>
       ) : award.isSuccess && people.isSuccess && !recipientReady ? (
         <Text style={look.muted}>
-          This award’s recipient needs current retained walletless particulars before a grant can be prepared.
+          This award’s recipient needs current retained particulars before a grant can be prepared.
         </Text>
       ) : (
         !formVisible && <Loading>Loading the non-paid issue form…</Loading>

@@ -19,17 +19,6 @@ RESTRICTED_TABLES = (
     "tokens_registerallotmentdecision",
     "tokens_registeraward",
     "tokens_registerawardvesting",
-    "tokens_tokendeployment",
-    "tokens_capitalincreaseexecution",
-    "tokens_shareissuanceexecution",
-    "tokens_pausechange",
-    "tokens_registerdeployment",
-    "tokens_registerdeploymentdecision",
-    "tokens_registerinstructiondecision",
-    "tokens_registercapitalincrease",
-    "tokens_registercapitalincreasedecision",
-    "tokens_registerpausechange",
-    "tokens_registerpausechangedecision",
 )
 
 

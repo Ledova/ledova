@@ -84,7 +84,7 @@ export function ClassAwards({
   const awards = useRegisterAwards(owner, company, token, check, readable);
   const appointment =
     readable && appointments.isSuccess ? appointmentForRegisterStep(appointments.data, company, 'prepare') : undefined;
-  const supported = register.initialized && register.token.status === 'draft';
+  const supported = register.initialized;
   const members = usePeople(owner, token, check, editing && !!appointment && supported);
   const blocked =
     !readable || !sourceReady || awards.isFetching || awards.isError || appointments.isFetching || appointments.isError;

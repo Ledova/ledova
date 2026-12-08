@@ -2,10 +2,7 @@ CREATE FUNCTION tokens_employee_award_class_ready(token_uuid uuid, issuer uuid) 
 LANGUAGE sql STABLE SECURITY INVOKER SET search_path = pg_catalog, public, pg_temp AS $$
     SELECT EXISTS (SELECT 1 FROM tokens_sharetoken token
         JOIN tokens_shareregister register ON register.token_id = token.uuid
-        WHERE token.uuid = token_uuid AND token.company_id = issuer AND token.status = 'draft'
-            AND NULLIF(token.contract_address, '') IS NULL AND token.deployment_id IS NULL
-            AND token.deployment_transaction_id IS NULL AND NULLIF(token.deployment_tx_hash, '') IS NULL
-            AND token.deployed_at IS NULL AND NULLIF(token.chain, '') IS NULL AND register.sequence > 0
+        WHERE token.uuid = token_uuid AND token.company_id = issuer AND register.sequence > 0
             AND EXISTS (SELECT 1 FROM tokens_registerimport source
                 WHERE source.token_id = token_uuid AND source.status = 'applied'));
 $$;
@@ -110,7 +107,6 @@ BEGIN
         OR NEW.name !~ '[^[:space:]]' OR NEW.residential_address !~ '[^[:space:]]'
         OR length(NEW.residential_address) > 1000 OR NEW.terms !~ '[^[:space:]]' OR NEW.schedule !~ '[^[:space:]]'
         OR NEW.terms_on > (clock_timestamp() AT TIME ZONE 'UTC')::date
-        OR EXISTS (SELECT 1 FROM tokens_registermemberwallet WHERE member_id = NEW.member)
         OR (CASE WHEN NEW.new_member THEN EXISTS (SELECT 1 FROM tokens_registermember WHERE uuid = NEW.member)
             ELSE NOT EXISTS (SELECT 1 FROM tokens_registermember member
                 JOIN tokens_registermemberparticulars held ON held.member_id = member.uuid
@@ -241,10 +237,7 @@ CREATE CONSTRAINT TRIGGER tokens_employee_award_grant_allocation AFTER INSERT OR
 CREATE OR REPLACE FUNCTION tokens_register_grant_ready(proposal tokens_registergrant, before_effect boolean) RETURNS boolean
 LANGUAGE sql STABLE SECURITY INVOKER SET search_path = pg_catalog, public, pg_temp AS $$
     SELECT EXISTS (SELECT 1 FROM tokens_sharetoken token JOIN tokens_shareregister register ON register.token_id = token.uuid
-        WHERE token.uuid = proposal.token_id AND token.company_id = proposal.company_id AND token.status = 'draft'
-            AND NULLIF(token.contract_address, '') IS NULL AND token.deployment_id IS NULL
-            AND token.deployment_transaction_id IS NULL AND NULLIF(token.deployment_tx_hash, '') IS NULL
-            AND token.deployed_at IS NULL AND NULLIF(token.chain, '') IS NULL AND register.sequence > 0
+        WHERE token.uuid = proposal.token_id AND token.company_id = proposal.company_id AND register.sequence > 0
             AND token.total_supply ~ '^[1-9][0-9]{0,77}$'
             AND register.issued_supply + proposal.shares <= token.total_supply::numeric
             AND register.issued_supply + proposal.shares < 2::numeric^256
@@ -252,7 +245,6 @@ LANGUAGE sql STABLE SECURITY INVOKER SET search_path = pg_catalog, public, pg_te
             AND tokens_register_company_date_ready(to_jsonb(proposal)))
         AND lower(btrim(regexp_replace(proposal.approving_director, '[[:space:]]+', ' ', 'g')))
             <> lower(btrim(regexp_replace(proposal.name, '[[:space:]]+', ' ', 'g')))
-        AND NOT EXISTS (SELECT 1 FROM tokens_registermemberwallet wallet WHERE wallet.company_id = proposal.company_id AND wallet.member_id = proposal.member)
         AND CASE WHEN proposal.new_member AND before_effect THEN
             NOT EXISTS (SELECT 1 FROM tokens_registermember member WHERE member.uuid = proposal.member)
         ELSE EXISTS (SELECT 1 FROM tokens_registermember member JOIN tokens_registermemberparticulars held ON held.member_id = member.uuid
@@ -279,8 +271,8 @@ LANGUAGE sql STABLE SECURITY INVOKER SET search_path = pg_catalog, public, pg_te
         'effective_on', CASE WHEN to_jsonb(proposal)->>'company_event_on' IS NULL THEN (clock_timestamp() AT TIME ZONE 'UTC')::date ELSE (to_jsonb(proposal)->>'company_event_on')::date END,
         'kind', decision_kind, 'actor', actor, 'appointment', appointment_uuid, 'reason', decision_reason,
         'register', to_jsonb(register), 'authorised_supply', token.total_supply,
-        'token_status', token.status, 'deployment', token.deployment_id, 'contract', token.contract_address,
-        'legacy_hash', token.deployment_tx_hash, 'deployed_at', token.deployed_at, 'chain', token.chain,
+        'token_status', 'draft', 'deployment', NULL, 'contract', NULL,
+        'legacy_hash', NULL, 'deployed_at', NULL, 'chain', NULL,
         'particulars', (SELECT to_jsonb(held) FROM tokens_registermemberparticulars held
             WHERE held.member_id = proposal.member)) || CASE WHEN proposal.award_id IS NULL THEN '{}'::jsonb
         ELSE jsonb_build_object('award', (SELECT to_jsonb(promised) FROM tokens_registeraward promised WHERE promised.uuid = proposal.award_id),
@@ -418,8 +410,8 @@ BEGIN
     SELECT company_id, token_id INTO issuer, token_uuid FROM tokens_shareregister WHERE uuid = NEW.register_id;
     SELECT * INTO proposal FROM tokens_registergrant WHERE uuid = NEW.operation_id;
     IF proposal.uuid IS NULL AND current_setting('app.company_operation', true) IS DISTINCT FROM 'register_grant_apply'
-        AND NOT (NEW.kind = 'issue' AND EXISTS (SELECT 1 FROM tokens_registerimport source JOIN tokens_sharetoken token ON token.uuid = source.token_id
-            WHERE source.token_id = token_uuid AND source.status = 'applied' AND NULLIF(token.contract_address, '') IS NULL)) THEN
+        AND NOT (NEW.kind = 'issue' AND EXISTS (SELECT 1 FROM tokens_registerimport source
+            WHERE source.token_id = token_uuid AND source.status = 'applied')) THEN
         RETURN NEW;
     END IF;
     PERFORM 1 FROM companies_company WHERE uuid = proposal.company_id FOR UPDATE;

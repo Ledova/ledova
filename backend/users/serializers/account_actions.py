@@ -33,50 +33,6 @@ class ExportedAccountSerializer(serializers.Serializer):
     created_at = serializers.DateTimeField()
 
 
-class ExportedWalletSerializer(serializers.Serializer):
-    uuid = serializers.UUIDField()
-    name = serializers.CharField(allow_null=True, allow_blank=True)
-    chain = serializers.CharField()
-    address = serializers.CharField()
-    native_balance = serializers.CharField()
-    market_value = serializers.CharField()
-    is_verified = serializers.BooleanField()
-    created_at = serializers.DateTimeField()
-
-
-class ExportedChainObservationSerializer(serializers.Serializer):
-    network = serializers.CharField()
-    result = serializers.CharField()
-    finality = serializers.CharField()
-    policy = serializers.DictField()
-
-
-class ExportedTransactionSerializer(serializers.Serializer):
-    uuid = serializers.UUIDField()
-    tx_hash = serializers.CharField()
-    chain = serializers.CharField()
-    status = serializers.CharField()
-    asset = serializers.CharField(allow_null=True)
-    amount = serializers.CharField()
-    transaction_fee = serializers.CharField(allow_null=True)
-    from_address = serializers.CharField()
-    to_address = serializers.CharField(allow_null=True, allow_blank=True)
-    block_timestamp = serializers.DateTimeField(allow_null=True)
-    block_number = serializers.CharField(allow_null=True)
-    block_hash = serializers.CharField(allow_null=True)
-    nonce = serializers.CharField(allow_null=True)
-    imported_from_history = serializers.BooleanField()
-    chain_observation = ExportedChainObservationSerializer(allow_null=True)
-    created_at = serializers.DateTimeField()
-
-
-class ExportedPortfolioSerializer(serializers.Serializer):
-    uuid = serializers.UUIDField()
-    name = serializers.CharField()
-    is_active = serializers.BooleanField()
-    created_at = serializers.DateTimeField()
-
-
 class ExportedTermsAcceptanceSerializer(serializers.Serializer):
     version = serializers.CharField()
     statement = serializers.CharField()
@@ -89,7 +45,4 @@ class AccountExportDataSerializer(serializers.Serializer):
     profile = ExportedProfileSerializer(allow_null=True)
     financial_profile = ExportedFinancialProfileSerializer(allow_null=True)
     account = ExportedAccountSerializer(allow_null=True)
-    wallets = ExportedWalletSerializer(many=True)
-    transactions = ExportedTransactionSerializer(many=True)
-    portfolios = ExportedPortfolioSerializer(many=True)
     terms_acceptances = ExportedTermsAcceptanceSerializer(many=True)

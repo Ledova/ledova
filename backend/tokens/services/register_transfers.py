@@ -22,13 +22,11 @@ from tokens.models import (
     RegisterMember,
     RegisterMemberCessation,
     RegisterMemberParticulars,
-    RegisterMemberWallet,
     RegisterPosition,
     RegisterTransfer,
     RegisterTransferDecision,
     ShareRegister,
     ShareToken,
-    ShareTokenStatus,
 )
 from tokens.services.member_events import current_associations
 from tokens.services.register import _snapshot, imported_membership_dates
@@ -40,6 +38,7 @@ from tokens.services.register_authority import (
 from tokens.services.register_decisions import (
     DecisionFamily,
     _approved,
+    _named,
     _readable,
     _requirements,
     _scalar,
@@ -59,7 +58,6 @@ from tokens.services.register_evidence import (
     own_evidence_bytes,
 )
 from tokens.services.register_imports import _company_of
-from tokens.services.register_instructions import _named
 
 
 def particulars_snapshot(held):
@@ -94,7 +92,6 @@ def register_people(company_id, actor, token=None):
         for row in company_positions:
             totals[row.member_id] = totals.get(row.member_id, 0) + row.shares
         imported_dates = imported_membership_dates(token) if token else {}
-        linked = set(RegisterMemberWallet.objects.filter(company_id=company_id).values_list("member_id", flat=True))
         cessations = {}
         for row in RegisterMemberCessation.objects.filter(register__token=token).order_by("entry__sequence"):
             cessations[row.member_id] = row.ceased_on
@@ -124,7 +121,6 @@ def register_people(company_id, actor, token=None):
                         else None
                     ),
                     "last_ceased_on": cessations.get(member.pk),
-                    "walletless": member.pk not in linked,
                     "particulars_retained": member.pk in held,
                     "on_register": member.pk in registered,
                     "has_awards": member.pk in recipients,
@@ -146,17 +142,7 @@ def _state(proposal):
     unmet = []
     token = ShareToken.objects.get(pk=proposal.token_id)
     register = ShareRegister.objects.filter(token=token, sequence__gt=0).first()
-    if (
-        token.status != ShareTokenStatus.DRAFT
-        or token.contract_address
-        or token.deployment_id
-        or token.deployment_transaction_id
-        or token.deployment_tx_hash
-        or token.deployed_at
-        or token.chain
-        or not RegisterImport.objects.filter(token=token, status="applied").exists()
-        or register is None
-    ):
+    if not RegisterImport.objects.filter(token=token, status="applied").exists() or register is None:
         unmet.append("imported_non_tokenised_register_required")
     if not token.is_transferable:
         unmet.append("class_transfers_restricted")
@@ -191,10 +177,6 @@ def _state(proposal):
         and RegisterPosition.objects.filter(member_id=proposal.to_member, shares__gt=0).exists()
     ):
         unmet.append("member_particulars_changed")
-    if RegisterMemberWallet.objects.filter(
-        company_id=proposal.company_id, member_id__in=[proposal.from_member, proposal.to_member]
-    ).exists():
-        unmet.append("member_wallet_linked")
     if _named(proposal.approving_director) in {_named(proposal.from_name), _named(proposal.name)}:
         unmet.append("director_is_party")
     return sorted(set(unmet))

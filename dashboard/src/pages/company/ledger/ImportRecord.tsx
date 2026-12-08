@@ -1,7 +1,6 @@
 import { RecordShell, RecordDownloadFailure, RecordStage } from '@pages/company/ledger/shared/RecordShell';
 import { useRegisterTaskGuard } from './useRegisterTaskGuard';
 import {
-  REGISTER_COPY,
   REGISTER_IMPORT_COPY,
   REGISTER_IMPORT_DECISIONS,
   STAGE_TONES,
@@ -50,13 +49,6 @@ function ImportPreview({ preview }: { preview: RegisterImportDecisionPreview }) 
               </Row>
               <Row label="Imported date entered">{formatDate(row.importedEnteredOn, 'Not in the import')}</Row>
               <Row label="Stored date entered">{formatDate(row.enteredOn, 'Not stored')}</Row>
-              <Row label="Live name">{row.liveName ?? 'No live identity'}</Row>
-              {row.liveAddress && <Row label="Live address">{row.liveAddress}</Row>}
-              <Row label="Wallets">
-                <span className="break-all">
-                  {row.wallets.length > 0 ? row.wallets.join(', ') : REGISTER_COPY.NO_WALLET}
-                </span>
-              </Row>
             </Rows>
           </li>
         ))}
@@ -177,7 +169,7 @@ export function ImportRecord({
           onRefused={onRefused}
           note={(kind, preview) =>
             kind === 'apply' &&
-            preview.opensRegister && <p className="text-sm text-text-muted">{REGISTER_IMPORT_COPY.NOT_ON_CHAIN_NOTE}</p>
+            preview.opensRegister && <p className="text-sm text-text-muted">{REGISTER_IMPORT_COPY.MIRROR_NOTE}</p>
           }
         >
           {(preview) => <ImportPreview preview={preview} />}

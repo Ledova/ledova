@@ -94,12 +94,10 @@ function register(uuid = 'ordinary', overrides: Partial<TokenHoldersResponse> = 
       uuid,
       name: uuid === 'ordinary' ? 'Ordinary shares' : 'Preference shares',
       symbol: uuid.toUpperCase(),
-      status: 'deployed',
       totalSupply: '9007199254740999',
     },
     initialized: true,
     issuedSupply: '9007199254740993',
-    waitingEffects: 0,
     holders: [
       {
         member: 'member-one',
@@ -108,17 +106,14 @@ function register(uuid = 'ordinary', overrides: Partial<TokenHoldersResponse> = 
         balance: '9007199254740993',
         shareClass: 'Ordinary shares',
         source: 'register',
-        identitySource: 'stamp',
+        identitySource: 'particulars',
         enteredOn: '2026-09-01',
         percentage: 100,
-        wallets: [{ address: `0x${'1'.repeat(40)}`, whitelistStatus: 'Active' }],
       },
     ],
     totalHolders: 1,
     formerMembers: [],
     formerMembersAsAt: null,
-    formerMembersBlock: null,
-    formerMembersStale: false,
     ...overrides,
   };
 }
@@ -219,8 +214,6 @@ it('reads every class page and groups exact holdings by member identity with sea
         correctedBy: null,
         returnedOn: null,
         returnedEntry: null,
-        walletAddress: `0x${'2'.repeat(40)}`,
-        ceasedAtBlock: null,
       },
     ],
     holders: [
@@ -231,7 +224,6 @@ it('reads every class page and groups exact holdings by member identity with sea
         holderType: 'unidentified',
         balance: '1',
         percentage: 0,
-        wallets: [],
       },
       ...Array.from({ length: 24 }, (_, index) => ({
         ...shared,
@@ -239,7 +231,6 @@ it('reads every class page and groups exact holdings by member identity with sea
         name: `Zed Member${String(index + 1).padStart(2, '0')}`,
         balance: '1',
         percentage: 0,
-        wallets: [],
       })),
     ],
   });
@@ -301,7 +292,6 @@ it('reads every class page and groups exact holdings by member identity with sea
   expect(screen.getByText(/1 shareholder needs identity review/)).toBeTruthy();
   expect(screen.getByText('1–10 of 26 people')).toBeTruthy();
   expect(within(table).queryByText('Zed Member24')).toBeNull();
-  expect(screen.queryByText(`0x${'1'.repeat(40)} · Active`)).toBeNull();
 
   for (const [row, member] of [
     [namesakes[0], 'member-one'],
@@ -405,7 +395,6 @@ it('reads every class page and groups exact holdings by member identity with sea
       currentShares: '0',
       enteredOn: null,
       lastCeasedOn: null,
-      walletless: true,
       particularsRetained: true,
       onRegister: false,
       hasAwards: false,
@@ -550,7 +539,6 @@ it('reads every class page and groups exact holdings by member identity with sea
               companyUuid: 'harbour',
               companyName: 'Harbour Example Pty Ltd',
               isOwner: true,
-              statusDisplay: 'Deployed',
               tokenTypeDisplay: 'Ordinary shares',
               isTransferable: false,
               isDivisible: false,
@@ -872,8 +860,7 @@ it('reads every class page and groups exact holdings by member identity with sea
   await waitFor(() => expect(releaseHolders).toBeTypeOf('function'));
   expect(screen.queryByRole('region', { name: 'Current ownership' })).toBeNull();
   expect(screen.queryByText('Example Member')).toBeNull();
-  expect(screen.queryByText(`0x${'1'.repeat(40)} · Active`)).toBeNull();
-  for (const text of [former.name, former.member!, former.walletAddress!]) expect(screen.queryByText(text)).toBeNull();
+  for (const text of [former.name, former.member!]) expect(screen.queryByText(text)).toBeNull();
   await act(async () => {
     releaseHolders();
     await refreshing;
@@ -900,8 +887,7 @@ it('reads every class page and groups exact holdings by member identity with sea
   await waitFor(() => expect(refusePreferences).toBeTypeOf('function'));
   expect(screen.queryByRole('region', { name: 'Current ownership' })).toBeNull();
   expect(screen.queryByText('Example Member')).toBeNull();
-  expect(screen.queryByText(`0x${'1'.repeat(40)} · Active`)).toBeNull();
-  for (const text of [former.name, former.member!, former.walletAddress!]) expect(screen.queryByText(text)).toBeNull();
+  for (const text of [former.name, former.member!]) expect(screen.queryByText(text)).toBeNull();
   await act(async () => {
     refusePreferences();
     await refreshingPreferences;
@@ -910,8 +896,7 @@ it('reads every class page and groups exact holdings by member identity with sea
   expect(client.getQueryData(USER_PREFERENCES_QUERY_KEY)).toBe(preferenceResponse);
   expect(screen.queryByRole('region', { name: 'Current ownership' })).toBeNull();
   expect(screen.queryByText('Example Member')).toBeNull();
-  expect(screen.queryByText(`0x${'1'.repeat(40)} · Active`)).toBeNull();
-  for (const text of [former.name, former.member!, former.walletAddress!]) expect(screen.queryByText(text)).toBeNull();
+  for (const text of [former.name, former.member!]) expect(screen.queryByText(text)).toBeNull();
   pausePreferences = false;
   await act(async () => {
     await client.refetchQueries({ queryKey: USER_PREFERENCES_QUERY_KEY, exact: true });
@@ -929,9 +914,7 @@ it('reads every class page and groups exact holdings by member identity with sea
     expect(client.getQueryData(USER_PREFERENCES_QUERY_KEY)).toBe(preferenceResponse);
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Current ownership' })).toBeNull());
     expect(screen.queryByText('Example Member')).toBeNull();
-    expect(screen.queryByText(`0x${'1'.repeat(40)} · Active`)).toBeNull();
-    for (const text of [former.name, former.member!, former.walletAddress!])
-      expect(screen.queryByText(text)).toBeNull();
+    for (const text of [former.name, former.member!]) expect(screen.queryByText(text)).toBeNull();
     await act(async () => onlineManager.setOnline(true));
     await waitFor(() => expect(client.getQueryState(USER_PREFERENCES_QUERY_KEY)?.fetchStatus).toBe('idle'));
     expect(await screen.findByRole('region', { name: 'Current ownership' })).toBeTruthy();
@@ -996,7 +979,6 @@ it('reads every class page and groups exact holdings by member identity with sea
               currentShares: '9007199254740993',
               enteredOn: '2026-09-01',
               lastCeasedOn: null,
-              walletless: false,
               particularsRetained: true,
             },
           ],
@@ -1062,7 +1044,6 @@ it('reads every class page and groups exact holdings by member identity with sea
   });
   await waitFor(() => expect(releaseMemberHolders).toBeTypeOf('function'));
   expect(screen.queryByText('1 Example Street, Sydney NSW 2000')).toBeNull();
-  expect(screen.queryByText(`0x${'1'.repeat(40)} · Active`)).toBeNull();
   expect(screen.queryByRole('heading', { name: 'Example Member' })).toBeNull();
   await act(async () => {
     releaseMemberHolders();
@@ -1408,11 +1389,6 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
     symbol: 'ORD',
     tokenType: 'ordinary',
     totalSupply: TECHNICAL_SHARE_LIMIT,
-    status: 'draft' as CompanyShareToken['status'],
-    contractAddress: null,
-    chain: null,
-    deployedAt: null,
-    deploymentTxHash: null,
     updatedAt: '2026-10-14T00:00:00Z',
     canEditDetails: false,
     editBlockedReason: null as string | null,
@@ -1425,7 +1401,6 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
     initialized: opened,
     issuedSupply: opened ? (proposal?.members.length ? '600' : '0') : null,
     totalHolders: opened && proposal?.members.length ? 1 : 0,
-    waitingEffects: opened ? 0 : null,
     holders:
       opened && proposal?.members.length
         ? [
@@ -1439,14 +1414,11 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
               identitySource: 'particulars',
               shareClass: token.uuid,
               source: 'register',
-              wallets: [],
             },
           ]
         : [],
     formerMembers: [],
     formerMembersAsAt: null,
-    formerMembersBlock: null,
-    formerMembersStale: false,
   });
   const ownershipRead = () => {
     const current = holders();
@@ -2161,7 +2133,6 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
       currentShares: '0',
       enteredOn: null,
       lastCeasedOn: null,
-      walletless: true,
       particularsRetained: true,
     },
   ];
@@ -2299,7 +2270,6 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
                       currentShares: member.shares,
                       enteredOn: member.enteredOn,
                       lastCeasedOn: null,
-                      walletless: true,
                       particularsRetained: true,
                     }))
                   : []
@@ -2394,18 +2364,12 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   opened = false;
   proposal = undefined;
   appointment = { ...appointment, capabilities: ['prepare'] };
-  const setupClasses = [
-    token,
-    { ...token, uuid: 'deployed-class', name: 'Deployed shares', symbol: 'DEP', status: 'deployed' },
-    { ...token, uuid: 'paused-class', name: 'Paused shares', symbol: 'PAU', status: 'paused' },
-    { ...token, uuid: 'deploying-class', name: 'Deploying shares', symbol: 'ING', status: 'deploying' },
-  ];
   api.get.mockImplementation(async (url: string) => {
     if (url === '/api/user-preferences/') return { data: companyPreferences() };
     if (url === COMPANY_ENDPOINTS.BASE) return dataPage([company]);
     if (url === COMPANY_ENDPOINTS.DETAIL(company.uuid)) return { data: company };
     if (url === APPOINTMENTS) return dataPage([appointment]);
-    if (url === REGISTER || url === COMPANY_TOKEN_ENDPOINTS.BASE) return dataPage(setupClasses);
+    if (url === REGISTER || url === COMPANY_TOKEN_ENDPOINTS.BASE) return dataPage([token]);
     if (url === COMPANY_TOKEN_ENDPOINTS.OWNERSHIP) return ownershipRead();
     if (url === COMPANY_TOKEN_ENDPOINTS.DETAIL(token.uuid)) return { data: token };
     if (url === COMPANY_TOKEN_ENDPOINTS.HOLDERS(token.uuid)) return { data: holders() };
@@ -2444,19 +2408,9 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   expect((screen.getByLabelText('Class name') as HTMLInputElement).value).toBe('Company A shares');
   expect((screen.getByLabelText('Class code') as HTMLInputElement).maxLength).toBe(5);
   expect(api.post).not.toHaveBeenCalled();
-  expect(screen.getByRole('link', { name: 'open Ledger' }).getAttribute('href')).toBe(
-    `/company/ledger?company=${company.uuid}`,
-  );
-  expect(screen.queryByRole('link', { name: 'Deployed shares · DEP' })).toBeNull();
   fireEvent.click(screen.getByRole('link', { name: `${token.name} · ${token.symbol}` }));
   await waitFor(() => expect(screen.queryByLabelText('Class code')).toBeNull());
   expect(await screen.findByLabelText('Record date')).toBeTruthy();
-  cleanup();
-  client.clear();
-  token.status = 'deployed';
-  showJourney(importPath);
-  expect(await screen.findByText('This class uses the chain, and the web app can’t open its register.')).toBeTruthy();
-  expect(screen.queryByLabelText('Record date')).toBeNull();
   cleanup();
   client.clear();
   proposal = rejected;
@@ -2468,7 +2422,6 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   client.clear();
   opened = false;
   proposal = undefined;
-  token.status = 'draft';
   companyMembers = [
     {
       member: rejected.members[0].member,
@@ -2477,7 +2430,6 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
       currentShares: '500',
       enteredOn: '1990-01-01',
       lastCeasedOn: null,
-      walletless: true,
       particularsRetained: true,
     },
   ];
@@ -2548,7 +2500,6 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
     currentShares: '0',
     enteredOn: null,
     lastCeasedOn: null,
-    walletless: true,
     particularsRetained: true,
     onRegister: false,
     hasAwards: true,
@@ -2621,10 +2572,6 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   );
   expect(canOpenEmptyRegister(holders(), token)).toBe(true);
   expect(canOpenEmptyRegister({ ...holders(), initialized: true }, token)).toBe(false);
-  expect(canOpenEmptyRegister({ ...holders(), waitingEffects: 1 }, token)).toBe(false);
-  expect(canOpenEmptyRegister(holders(), { ...token, contractAddress: '0x123' })).toBe(false);
-  expect(canOpenEmptyRegister(holders(), { ...token, chain: 'base' })).toBe(false);
-  expect(canOpenEmptyRegister(holders(), { ...token, deployedAt: '2026-10-14T00:00:00Z' })).toBe(false);
   let interruptedEmpty = false;
   api.post.mockImplementation(async (url: string, body: RegisterImportPreparation | RegisterDecideRequest, config) => {
     config.ledovaSubmissionGuard();
@@ -3046,7 +2993,6 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
     uuid: crypto.randomUUID(),
     name: 'Setup rights example',
     symbol: 'SRE',
-    status: 'draft' as CompanyShareToken['status'],
   };
   let rightsSetupCreated = false;
   let rightsSetupAdmin = false;
@@ -3192,7 +3138,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
     await expect(uncertainClass.result.current.resolveRegister()).rejects.toThrow('Class result lost');
   });
   uncertainClass.rerender({
-    classes: [{ uuid: 'created-class', name: 'Ordinary shares', symbol: 'ORD', status: 'draft' }],
+    classes: [{ uuid: 'created-class', name: 'Ordinary shares', symbol: 'ORD' }],
   });
   expect(uncertainClass.result.current.symbol).toBe('ORD');
   for (const status of [400, 409]) {

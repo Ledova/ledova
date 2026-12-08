@@ -110,13 +110,12 @@ export function ClassSetup({
     classes.isFetching || appointments.isFetching || register.isFetching || imports.isFetching || members.isFetching;
   const stale = classes.isError || appointments.isError || register.isError || imports.isError || members.isError;
   const fresh = !fetching && !stale && !!listed && readable && !!register.data && !!imports.data && !!members.data;
-  const mirrorAllowed = register.data?.initialized || register.data?.token.status === 'draft';
   const correctable =
-    mirrorAllowed &&
+    !!register.data &&
     (!register.data?.initialized || !imports.data?.some((proposal) => proposal.status === 'applied') || !!correction);
   const canPrepare = !!steps?.prepare && correctable;
   const canOpen = saved ? saved.status !== 'rejected' || canPrepare : canPrepare;
-  const cannotOpen = !keeping && fresh && !record && !!mirrorAllowed && !!correctable && !canOpen;
+  const cannotOpen = !keeping && fresh && !record && !!correctable && !canOpen;
   useEffect(() => {
     if (cannotOpen) onCannotOpen?.();
   }, [cannotOpen, onCannotOpen]);
@@ -199,12 +198,6 @@ export function ClassSetup({
     else if (!readable) content = <PreparationNotice>{REGISTER_IMPORT_COPY.READ_ONLY_NOTE}</PreparationNotice>;
     else if (record && imports.data && !saved)
       content = <p className="text-sm text-text-muted">This saved snapshot is not in the selected share class.</p>;
-    else if (!mirrorAllowed)
-      content = (
-        <Section title={`${listed.name} · ${listed.symbol}`}>
-          <p className="text-sm text-text-muted">This class uses the chain, and the web app can’t open its register.</p>
-        </Section>
-      );
     else if (!correctable) {
       const corrections = registerPlace({ company: listed.companyUuid, token: listed.uuid, task: 'corrections' });
       content = (

@@ -25,22 +25,18 @@ Contents:
 The register services in `backend/tokens/services/` are
 [register.py](../../backend/tokens/services/register.py) (stored reads, CSV and outputs),
 [register_events.py](../../backend/tokens/services/register_events.py) (appending and verifying
-entries, and the issue step investor allotments and non-paid grants share), [register_inclusions.py](../../backend/tokens/services/register_inclusions.py)
-(completions and the waiting list),
-[register_snapshot.py](../../backend/tokens/services/register_snapshot.py) (the canonical chain
-snapshot), [register_reconciliation.py](../../backend/tokens/services/register_reconciliation.py),
-[former_holders.py](../../backend/tokens/services/former_holders.py) (the former-member fold and
-purges), [register_decisions.py](../../backend/tokens/services/register_decisions.py) (decisions
-shared by every family) and [company_pack.py](../../backend/tokens/services/company_pack.py) with
-its `company_pack_*.py` modules.
+entries, and the issue step investor allotments and non-paid grants share),
+[former_holders.py](../../backend/tokens/services/former_holders.py) (the former-member purges),
+[register_decisions.py](../../backend/tokens/services/register_decisions.py) (decisions shared by
+every family) and [company_pack.py](../../backend/tokens/services/company_pack.py) with its
+`company_pack_*.py` modules.
 
 `ShareRegister` is a class's register head (`sequence`, `head_hash`, `issued_supply`),
 `RegisterEntry` the append-only log and `RegisterPosition` the holdings projection (`shares`,
-`entered_on`, `last_entry`). `RegisterMember` is a company-scoped member id, `RegisterMemberWallet`
-a company-wide wallet link, `RegisterMemberParticulars` the recorded name and residential address
-and `RegisterMemberCessation` an exit from an imported register. `FormerHolder` and
-`ImportedFormerMember` hold former members, and `RegisterReconciliation`, `RegisterAcknowledgement`
-and `RegisterExport` reconciliations, acknowledgements and output fingerprints.
+`entered_on`, `last_entry`). `RegisterMember` is a company-scoped member id,
+`RegisterMemberParticulars` the recorded name and residential address and `RegisterMemberCessation`
+an exit from an imported register. `ImportedFormerMember` holds the former members an import
+copied, and `RegisterExport` output fingerprints.
 
 `RegisterPersonRegistration` is the attributable source for a person added before holding shares.
 The company-scoped `register-people/` read requires a current register-reader appointment; its
@@ -86,8 +82,6 @@ trigger `tokens_guard_register_entry` then:
 - requires one change for an issue or cessation and two summing to zero for a transfer;
 - refuses a new entry that names an earlier one in `corrects`: no `correction` is recorded any more,
   and one recorded earlier keeps naming the entry it compensates;
-- for a class with an applied company deployment, freezes the empty register until the deployment's
-  original projection and admits only the company's genuine chain opening;
 - assigns the sequence, `previous_hash` and `entry_hash`.
 
 `tokens_project_register_entry` then updates each position (resetting `entered_on` when a holding
@@ -110,11 +104,10 @@ A `mirror_correction` is written only by an applied import correction. `tokens_g
 requires its changes to equal `tokens_mirror_changes`, the signed difference between the new
 snapshot and the positive holdings, its date to be the snapshot's `as_at`, a current approval and
 apply decision, and `tokens_mirror_correction_ready`: the base sequence and head unchanged, no entry
-other than the opening and mirror corrections, and no applied deployment, issuance request past
-approval, applied register instruction, member invitation, association or particulars change. On an
-imported, non-tokenised register, `tokens_record_member_cessations` writes a
-`RegisterMemberCessation` when a walletless member with recorded particulars falls to zero, and
-marks its return when a later entry restores a holding.
+other than the opening and mirror corrections, and no member invitation, association or particulars
+change. On a register with an applied import, `tokens_record_member_cessations` writes a
+`RegisterMemberCessation` when a member with recorded particulars falls to zero, and marks its
+return when a later entry restores a holding.
 
 `verify_register` replays a register on the operator connection: contiguous sequences, each
 previous-hash link, each stored hash against `tokens_register_entry_hash`, and the replayed
@@ -148,100 +141,37 @@ preimage does not digest to its stored hash, so a reader needs only a JSON parse
 
 ### Holdings and identity resolution
 
-`stored_register` reads the head, supply, positions, waiting count and former members in one
+`stored_register` reads the head, supply, positions and former members in one
 `REPEATABLE READ, READ ONLY` transaction (`_snapshot`), which every output and the company pack
 reuse, so an entry recorded meanwhile cannot make them disagree. A row is a positive
 `RegisterPosition`, ordered by shares then member id, with its percentage, the holding over issued
-supply, rounded to two places; no chain is read. A class with no register, or at sequence 0,
+supply, rounded to two places. A class with no register, or at sequence 0,
 reports `initialized: false` and no rows; an opened register with no holdings, `initialized: true`.
 
-`_member_identity` resolves a member from its linked wallets' whitelist identities
-(`identities_for`, company-scoped, in bounded address chunks), then the latest resolved allotment
-identity stamp among its wallets, then `RegisterMemberParticulars`; a member at a labelled treasury
-address takes its recorded particulars and stays `treasury` ([the
+`_member_identity` takes a member's name and residential address from `RegisterMemberParticulars`;
+a member with none recorded is `unidentified` ([the
 rule](../business/register.md#members-holder-types-and-identity)).
 [Amount paid](../business/register.md#amount-paid-and-date-entered) comes from the applied import's
 allotments and `_external_amounts_paid` (an applied AUD allotment whose ISSUE entry and
 company-recorded receipt match its consideration); any other issue records none. Date entered comes
-from the position, the earliest allotment and `imported_membership_dates`.
+from the position and `imported_membership_dates`.
 
 The company Dashboard's ownership summary counts distinct members from each opened class's holders
 read ([register-ownership.ts](../../packages/shared/src/utils/register-ownership.ts)).
-`ShareIssuance.objects.distinct_recipient_addresses()` only counts ambiguous and unidentified
-allotment addresses for the operator worklist
-([operators/services.py](../../backend/operators/services.py)): with no identity-stamp fallback,
-possible former holders and no transfer-only holders, it is no substitute for the register.
 
-### Recording completions after the opening
+### Former members
 
-[register_inclusions.py](../../backend/tokens/services/register_inclusions.py) classifies each
-completed issuance against the opening's captured boundary: `opening` (its
-transaction is in the captured history at the same block and hash, so the opening holds it),
-`after_opening` (a later block, absent from the history), `attribution` (the evidence cannot place
-it, so an operator must attribute it) or `unopened` (no applied opening). An opening whose boundary
-does not represent a completed effect is refused. The `register_inclusions` command prints the
-classification and whether each effect is `recorded`.
-
-Each `after_opening` completion is recorded in chain order, in its own completion transaction, with
-the issuance id as the entry's operation id (so recording is idempotent), dated the
-UTC day it is made; the recorder and the exceptions are in
-[recording](../business/register.md#recording-completed-issues). Recording stops at
-the first effect it cannot record ([waiting effects](#waiting-effects)); the completion still
-commits, so the workflow never stalls, and the reason is logged. A pass reruns on the next
-completion in the class, applied wallet link in the company or applied register instruction for the
-class. Each takes the share-class lock first, a wallet link every class of its company in order, so
-a completion in progress cannot miss the new link or cover; issuance completion shares that lock,
-so it never interleaves with an opening. While the latest entry is dated after today (an opening
-whose boundary block's time runs ahead of the platform's clock), the next issue waits as
-`refused`.
-
-### Reconciliation job
-
-`reconcile_every_register` ([schedule](../operations/jobs-and-storage.md#schedule)) reconciles each
-class with an applied chain opening. It captures a fresh canonical snapshot at the finality
-boundary, takes the share-class lock and the register row, and compares as
-[reconciliation](../business/register.md#reconciliation-with-the-chain) describes, counting an
-executing issuance only when its current signed transaction is the one on chain and
-requiring each completed effect in the block its receipt names. A snapshot below the opening's
-boundary block is never compared. An acknowledged `unrecognised_transfer` is ignored by its
-transaction hash; an acknowledged `member`, `unlinked` or `supply` difference is added to the
-expected side. The job writes only `RegisterReconciliation` rows (`matched`, `discrepant` with its
-discrepancies, or `failed` with the reason) with the block and sequence compared; a trigger keeps
-each status consistent with its fields and refuses rewrites. A chain failure fails the
-reconciliation, never the register. The kinds `unrecognised_transfer`, `missing_transfer`, `member`,
-`unlinked`, `supply` and `attribution` are in [what each discrepancy
-means](../business/register.md#what-each-discrepancy-means); the on-demand command and alerting in
-[reconciling on demand](../operations/recovery.md#reconciling-a-register-on-demand).
-
-### Former-member fold
-
-`fold_every_share_class` ([schedule](../operations/jobs-and-storage.md#schedule)) folds each
-deployed or paused class with a contract. `fold_former_holders` reads the token's `Transfer` history
-from its deployment block through the provider's finalized block; `cessations_in` refuses a repeated
-event, an invalid quantity and a sender spending shares it never received, skips self-transfers and
-the zero address, reports each address whose balance falls from positive to zero, and skips
-cessations older than the retention cutoff, so a purged row is never recreated. Under the
-share-class lock the fold writes each missing `FormerHolder` and stamps `former_holders_folded_at`
-and `former_holders_block`. Each class is all-or-nothing: a failure keeps its last timestamp and
-block, does not stop other classes, and fails the job at the end. A fold older than 24 hours, or
-never completed, reads as stale; a GET never folds.
-
-Particulars are frozen at the first recorded cessation in the order [former
-members](../business/register.md#former-members) gives, counting an allotment stamp only when dated
-no later than the cessation (unknown with no source), and refolding never rewrites them. A read
-leaves out a cessation of a wallet linked to a member who holds the class only when it falls on or
-after the member's date entered as the stored register and allotments give it (an imported date
-entered does not move that line); the rows left out are kept and still count against date entered
-and amount paid. `ImportedFormerMember` and `RegisterMemberCessation` rows are listed beside folded
-rows, from the same snapshot, with no wallet or block; for an import-opened class the former-member
-time is the head entry's creation time, never stale. `FormerHolder`'s application-role read term is
-the company owner alone; appointees read former members through the register reads, and no
-application role writes them. The purge is in [retention clocks](security.md#retention-clocks).
+`ImportedFormerMember` and `RegisterMemberCessation` rows are read from the same snapshot as the
+holdings and listed newest cessation first, with the head entry's creation time as their as-at time
+([former members](../business/register.md#former-members)). A cessation keeps the particulars
+recorded when the member fell to zero. No application role writes either table: appointees read
+former members through the register reads. The purge is in
+[retention clocks](security.md#retention-clocks).
 
 ### Deletion protection
 
-The register spine `Company -> ShareToken -> {ShareIssuance, ShareIssuanceRequest,
-CapitalIncreaseRequest}` uses `PROTECT`, which admin
+The register spine `Company -> ShareToken -> {ShareRegister, RegisterImport, RegisterGrant,
+RegisterTransfer, RegisterAllotment, RegisterAward}` uses `PROTECT`, which admin
 removal of test data still respects. The database guards refuse ordinary deletes. Company delete
 commands are the exceptions, each through a receipt whose exact-row manifest the guards check: an
 administrator [deletes the company](security.md#account-closure-and-export) or an invitation never
@@ -250,12 +180,8 @@ accepted, and a preparer deletes a share class with all its records
 shareholder document, a person nothing on the register names (administration when it removes
 their access) or an issue, transfer or correction entry with the record behind it. Each
 needs current company authority, and a class delete also needs an unchanged version. They keep guards and
-foreign-key checks, refuse on-chain and execution history, grant no delete access to the admin and do
-not erase an account, another company or chain history. Deleting a wallet cascades its whitelist
-entry and that entry's company approvals and leaves the approval on chain; durable
-[whitelist commands](chain.md#whitelist-changes) keep their own identity. Allotment identity stamps
-keep the identity resolved at issue, which treasury relabelling or a current profile guess must not
-replace. Retained activation receipts are application evidence, not membership rows.
+foreign-key checks, grant no delete access to the admin and do not erase an account or another
+company. Retained activation receipts are application evidence, not membership rows.
 
 ## Register commands
 
@@ -274,8 +200,8 @@ different file conflicts. The upload is checked like every upload and kept priva
 `companies/<company>/register-evidence/<uuid>/<uuid>.bin`; `tokens_guard_register_evidence` requires
 the uploader's current preparing appointment, a PDF, PNG or JPEG, and that path. Its `kind` is
 `share_register` or `asic_extract` (an import's optional copies), `authority` (the director
-resolution or court order behind an opening, wallet link, grant, transfer, allotment or
-chain family) or `supporting` (grant terms and acceptance, a transfer instrument, an award
+resolution or court order behind a grant, transfer or allotment) or `supporting` (grant terms and
+acceptance, a transfer instrument, an award
 agreement, a vesting event, an allotment's agreement and receipt; particulars changes made before
 the one-step edit keep theirs). The
 `class_rights` kind is a class-wide supporting file and requires a current personal administration
@@ -294,98 +220,47 @@ Each family prepares with `POST` under its `operation_id`, lists and details the
 companies whose register the caller may read, serves each retained copy as an authenticated
 attachment and takes the shared decision routes (what admin shows of them is in [who runs
 what](../business/register.md#who-runs-what)); the subject of the shared `<subject>_decided` code is
-`opening`, `link`, `import`, `grant`, `transfer` or `allotment`. A particulars change
+`import`, `grant`, `transfer` or `allotment`. A particulars change
 is a one-step edit with no decision routes ([particulars changes API](#particulars-changes-api)).
 Beyond the
 shared bindings, each preview digest binds the state named below, and each family adds its own
 requirement codes:
 
-- **Opening** (`register-openings/`): the boundary block hash and, for application, the class's
-  register state. `deployment_pending`; `boundary_changed` (the boundary block is no longer
-  canonical or covered by the finality policy, or the policy or chain changed);
-  `register_initialized` (the register has an entry); `completions_not_represented` (a completed
-  issue is not represented at the boundary); `wallet_linked_elsewhere` (a mapped
-  address has since been linked to another member).
-- **Wallet link** (`register-links/`): for application, the current links of the mapped addresses.
-  `wallet_linked_elsewhere`.
 - **Import** (`register-imports/`): for an opening correction, the current snapshot and head.
-  `deployment_pending`; `class_has_applied_import`; `class_not_openable` (no opening, and an applied
-  deployment source, an approved issue or an applied register instruction leaves only a chain
-  opening); `holdings_differ` (the class was opened from the chain and its stored holdings differ);
-  `former_member_after_opening`; `former_member_before_retention` (ceased before the retention
-  cutoff); `empty_non_tokenised_opening_required` (an empty snapshot is only for a genuinely unopened
-  non-tokenised class, never a correction or former-member import); `document_deleted` (a row names a
+  `class_has_applied_import`; `holdings_differ` (the class already has an opening whose stored
+  holdings differ); `former_member_after_opening`; `former_member_before_retention` (ceased before
+  the retention cutoff); `empty_non_tokenised_opening_required` (an empty snapshot is only for an
+  unopened class, never a correction or former-member import); `document_deleted` (a row names a
   shareholder attachment deleted since an applied import listed it). An opening correction adds
-  `register_changed`, `mirror_snapshot_changed` (the corrected
-  import is no longer the latest applied one), and `mirror_correction_activity` and
-  `mirror_correction_member_activity` (class or company activity that
-  `tokens_mirror_correction_ready` refuses).
-- **Grant** (`register-grants/`): the register row, the class's supply and chain fields, the
-  recipient's particulars and the supplied company event date; for an award, the award, its vesting events and its
-  applied grants. The register-state codes are `imported_non_tokenised_register_required` (no
-  applied import and register, or chain fields), `authorised_headroom_required` (supply would exceed
-  the authorised shares or reach 2^256), `effective_date_before_latest_entry` (the supplied date precedes an existing effective event), `approving_director_conflict` (the director's name matches the recipient's),
-  `member_wallet_linked`, `member_reference_conflict` (a new member's id exists),
-  `identified_company_member_required` (an existing member is of another company or has no recorded
-  particulars) and `member_particulars_changed` (particulars differ from those captured). An award
-  adds `recorded_vested_quantity_required` (more than the quantity vested by the supplied issue date,
-  less earlier issued grants),
-  `award_binding_required` (the award no longer matches the grant's company, class, member, terms
-  date, terms or agreement fingerprint) and `award_evidence_unavailable` (its agreement or a vesting
-  event's evidence no longer matches its record).
-- **Transfer** (`register-transfers/`): the register row, the class's supply and chain fields, both
-  members' particulars and the supplied company event date. The grant's register-state codes except
+  `register_changed`, `mirror_snapshot_changed` (the corrected import is no longer the latest
+  applied one), and `mirror_correction_activity` and `mirror_correction_member_activity` (class or
+  company activity that `tokens_mirror_correction_ready` refuses).
+- **Grant** (`register-grants/`): the register row, the class's supply, the recipient's particulars
+  and the supplied company event date; for an award, the award, its vesting events and its applied
+  grants. The register-state codes are `imported_non_tokenised_register_required` (no applied import
+  or no opened register), `authorised_headroom_required` (supply would exceed the authorised shares
+  or reach 2^256), `effective_date_before_latest_entry` (the supplied date precedes an existing
+  effective event), `approving_director_conflict` (the director's name matches the recipient's),
+  `member_reference_conflict` (a new member's id exists), `identified_company_member_required` (an
+  existing member is of another company or has no recorded particulars) and
+  `member_particulars_changed` (particulars differ from those captured). An award adds
+  `recorded_vested_quantity_required` (more than the quantity vested by the supplied issue date,
+  less earlier issued grants), `award_binding_required` (the award no longer matches the grant's
+  company, class, member, terms date, terms or agreement fingerprint) and
+  `award_evidence_unavailable` (its agreement or a vesting event's evidence no longer matches its
+  record).
+- **Transfer** (`register-transfers/`): the register row, the class's supply, both members'
+  particulars and the supplied company event date. The grant's register-state codes except
   `authorised_headroom_required`, with `director_is_party` (either party) for
   `approving_director_conflict`, plus `sufficient_holding_required` and `share_limit_required` (the
   recipient's holding would reach 2^256); `member_particulars_changed` also covers new particulars
   for a recipient who now holds shares.
 - **Allotment** (`register-allotments/`): the agreement and contribution, the register row, the
-  class's supply and chain fields, the recipient's particulars and the supplied company event date. The grant's
+  class's supply, the recipient's particulars and the supplied company event date. The grant's
   register-state codes and `fully_paid_company_receipt_required` (the receipt is not exactly the
   consideration in AUD).
 
-Recording an award also refuses `imported_non_tokenised_register_required`. The chain families
-(`register-issues/`, `register-deployments/`,
-`register-capital-increases/`, `register-pause-changes/`) are in [signing
-families](chain.md#signing-families).
-
-### Openings API
-
-What an opening is: [opening the register from the
-chain](../business/register.md#opening-from-the-chain). `GET {uuid}/register/opening-holders/` reads
-the chain for a class whose register is not opened and stores nothing: the block and each holding
-address, largest first, with any member already linked to it (addresses match in any letter case).
-It and preparation admit only a current appointment holding `admin` or `prepare`, answering anyone
-else with the same 404 as an unknown class. A class that is not deployed or paused, or whose
-register has an entry, is refused with 400 before the chain is read; an unreadable chain answers 503
-and records nothing.
-
-Preparation takes a `mapping` list of `{address, member}` (free-form in the schema) and captures a
-fresh canonical snapshot, with the transfer history classification needs, before taking the company
-lock. It refuses a member of another company, an address linked to another member, a mapping that
-does not cover exactly the boundary's holding addresses (`opening_holdings_moved`, so clients can
-offer to read the holders again) and a completed effect the boundary does not represent. Approval
-and application read the chain again before the company lock and, when it is unreadable, refuse with
-503 and record nothing; rejection never reads it. Application commits the members, wallet links,
-opening entry, decision and projection atomically.
-
-### Wallet links API
-
-What a link does: [linking wallets](../business/register.md#linking-wallets-to-members). `GET
-register-links/waiting-wallets/?company=` reads only the database and lists, by address, each wallet
-a completed effect of the company's opened classes waits for (as `unlinkedWallets` names it), with
-the number of effects naming it.
-
-Preparation takes the same `mapping` shape, stores each address checksummed in address order, and
-refuses an empty mapping, one that is not a list of addresses and member UUIDs or repeats an address
-in any letter case, a member of another company and an address already linked in the company. Both
-routes answer a caller with no current `admin` or `prepare` appointment as not found. For an address
-with a whitelist approval for the company, the preview and the waiting-wallets read add
-`walletProof` and the live identity's `holderType` and `holderName`, informational only. Application
-takes the company lock, then every share class of the company in order, records the new members and
-links (skipping an address since linked to the same member), records whatever waited for the link in
-each class with its own recorder, and marks the link applied. One that deadlocks with a completion
-recorded by the same person is aborted by PostgreSQL and can be retried.
+Recording an award also refuses `imported_non_tokenised_register_required`.
 
 ### Imports API
 
@@ -408,8 +283,8 @@ fields normalize blank to zero before submission; the API and stored-record pars
 valid explicit amounts on each supplied historical row. `tokens_mirror_members_valid` rechecks
 the stored shape in PostgreSQL. Earlier snapshots keep their missing fields unknown.
 
-Empty `members` and `former_members` arrays are accepted only for an unopened draft class with no
-chain activity or correction source. `tokens_empty_mirror_opening_ready` enforces that boundary
+Empty `members` and `former_members` arrays are accepted only for an unopened class with no
+correction source. `tokens_empty_mirror_opening_ready` enforces that boundary
 when the snapshot is prepared and the opening entry is recorded. SQL empty totals use zero;
 non-empty rows keep their complete particulars validation. The unchanged decision path records
 one empty OPENING, no member or position, and zero issued supply. First grants, awards and
@@ -489,23 +364,9 @@ the same rules as a profile save, except that an address longer than 1,000 chara
 register's: one member change dated that day per register that differs, under the member's own
 principal and the `member_particulars_profile` operation, and nothing where the values already match.
 
-### Reconciliation acknowledgements API
-
-What an acknowledgement means: [acknowledging a
-discrepancy](../business/register.md#acknowledging-a-discrepancy). `POST
-register-reconciliations/{uuid}/acknowledge/` names a `discrepancy`, counted from zero through the
-record's `discrepancies` in API order. A row is `acknowledgeable` while its reconciliation is the
-class's `latest`, its kind can be acknowledged and nothing acknowledges it yet. `providedBy` is
-`company`; its appointment is required and its appointee's name is blank if not recorded.
-A new acknowledgement answers 201; an identical retry under the same `idempotency_key`
-answers 200, even after a later reconciliation; the same key with any change answers 409. The
-request records nothing and refuses a reconciliation the caller cannot read or an appointment that
-is not the caller's current one holding `admin` or `approve` (both as not found), a position outside
-the discrepancies, a blank reason, and a row the rules exclude.
-
 ### Grants and transfers API
 
-What the company does: [non-paid grants](../business/issuing-shares.md#grants-to-walletless-members)
+What the company does: [non-paid grants](../business/issuing-shares.md#non-paid-grants)
 and [non-paid transfers](../business/register.md#non-paid-transfers-between-members). Application
 rechecks every requirement and, in one transaction, records one ISSUE or TRANSFER with the company
 applier as recorder, updates holdings and creates any new member and its particulars.
@@ -527,7 +388,7 @@ transfer. Omitting the combined flag keeps the separate API decisions.
 
 ### Company event dates
 
-New non-tokenised grants, allotments and direct transfers require an explicit `company_event_on`.
+New grants, allotments and direct transfers require an explicit `company_event_on`.
 It is immutable on the proposal, part of exact retries and decision digests, and becomes the new
 entry’s `effective_on`. It cannot be after today in UTC or before any existing effective entry in
 the class, including its opening; an earlier fact means deleting the later entries and recording them again,
@@ -545,7 +406,7 @@ NULL keys are omitted from the earlier digest recipe, including nested applied a
 decisions are never rewritten. JSON access lets early canonical SQL compile before the nullable
 model fields are added; later migrations install the same canonical functions after those fields.
 Company and member history and the pack retain the nullable company date beside ledger dates and
-actual recording timestamps. Chain, opening and compensating-correction dates retain their existing
+actual recording timestamps. Opening and compensating-correction dates retain their existing
 conventions, and the register hash format is unchanged.
 
 ### Class-rights descriptions
@@ -696,32 +557,6 @@ guards and the change's `member_request` link from existing databases
 withdrawals and fulfilments with their guards, deleting each fulfilment's stored PDF and keeping its
 `certificate` export record ([decision](../decisions.md#member-certificate-requests-removed)).
 
-### Retained register instructions API
-
-The workflow is in [retained issue
-instructions](../business/register.md#retained-issue-instructions). `POST register-instructions/`
-submits the company owner's instruction as a bounded company command on the operator connection.
-The owner must be a current administrator of the company (a current personal `admin` appointment,
-or the draft setup exception), as
-`require_company_administration` checks; an identical retry returns the retained instruction
-first. `authority_evidence` names an `authority` upload (`POST register-evidence/`) the owner made
-for the company, of which the instruction keeps its own copy, upload snapshot and SHA-256, as
-register commands do. Its database guard refuses any other evidence, a `source_document`, another
-submitter than the company's owner, an owner who is not a current administrator
-(`companies_locked_administration`) and an insert outside that command, and the app role writes no
-instruction. Reads list those of companies whose register the caller may read, and `{uuid}/file/`
-serves the retained authority file. The schema leaves `items` free-form: an
-`issue` item is `{"request": "<uuid>", "recipient": "0x…", "amount": "100"}`, from the waiting
-list. A `transfer` instruction listing settlements can no longer be submitted, and one still
-submitted can only be rejected
-([settled-transfer instructions](../business/register.md#settled-transfer-instructions)). Staff
-review in admin rechecks a reviewer-bound, expiring confirmation, the
-retained evidence and every item under the company and share-class locks, then records whatever
-waited for the instruction in one transaction. An instruction still waiting with a staff-verified
-company document, from before company documents were
-[removed](../decisions.md#company-documents-removed), can only be rejected. Instructions are immutable and undeletable; identical
-submissions and decisions are idempotent, and conflicting UUID reuse is refused.
-
 ### Operator transaction boundary
 
 The operator connection is trusted to execute bounded register commands. Grants, transfers,
@@ -743,33 +578,18 @@ comparison.
 ### Register read routes
 
 The reads under `/api/v1/tokens/` are `register/` (classes whose register the caller may read),
-`{uuid}/holders/` (the stored register with `waitingEffects` and former members, with their as-at
-time, block and staleness), `{uuid}/register/entries/` (newest first; repeat `entry` to read chosen
-entries, or give `member` to read one member's entries), `{uuid}/register/waiting/` and
-`{uuid}/register/members/`. They admit `ShareToken.objects.register_readable_by`: the company
-owner or a current appointment holding `admin`, `read_register`, `prepare`, `approve` or `apply`; no
-other capability, delegation-only scope, staff or superuser status admits ([who runs
-what](../business/register.md#who-runs-what)).
+`{uuid}/holders/` (the stored register with its former members and their as-at time),
+`{uuid}/register/entries/` (newest first; repeat `entry` to read chosen entries, or give `member` to
+read one member's entries) and `{uuid}/register/members/`. They admit
+`ShareToken.objects.register_readable_by`: the company owner or a current appointment holding
+`admin`, `read_register`, `prepare`, `approve` or `apply`; no other capability, delegation-only
+scope, staff or superuser status admits ([who runs what](../business/register.md#who-runs-what)).
 
 They run on the operator connection, because a members' register carries each holder's name and
 residential address, which no policy admits to the principal reading it; without it the register
 would print `unidentified` and blank addresses. The current-member API omits residential addresses;
 former-member rows include them. An inspection copy of a register with no opening is refused with 409
 `register_not_initialized`.
-
-### Waiting effects
-
-The list, `waitingEffects` and recording walk the same classification in the same order, so the
-count is the list's length and the first effect listed is where recording stops. An effect's
-`source` is the issuance id, which becomes the entry's operation id, and its `wallets` are the
-recipient's. Its `reason` is `attribution`, `unlinked`
-(`unlinkedWallets` lists which), `unreviewed` (the issue's request records no approving reviewer,
-and recording invents none), `uninstructed`, `refused` (the register refused the entry when
-recording last tried; the logged refusal names the cause) or `behind` ([what each
-means](../business/register.md#why-a-completed-effect-waits)). A count that cannot be computed is
-`null` in the API and `unknown` in the CSV, with a `null` list, as for a register with no captured
-boundary. An import-opened register has no boundary: its count is 0 and its list empty while nothing
-has completed on chain for the class, and both are `null` once something has.
 
 ### Output routes
 
@@ -835,21 +655,13 @@ The register CSV, the base of every inspection copy and of each class's `registe
 [company pack](#pack-files), has three sections of different widths; read them by their headers, not by column position:
 
 1. Current members, under a header row starting "Member ID": Member ID, Name, Residential address,
-   Wallet addresses, Holder type, Class, Shares held, Percentage of issued supply (as `N%`), Balance
-   source (`Stored register`), Identity source, Date entered, Whitelist status and Amount paid
-   (blank where not established). Wallets are joined with `; `, and Whitelist status lists each as
-   `<address>: <status>`, joined the same way: its approval for the class's company (Active, Expired
-   once a recorded expiry has passed, Pending, Removed or Failed), "Not approved for this company"
-   when the wallet has an entry and no approval there, or "No whitelist entry".
-2. Supply summary, after an empty row: Issued supply, Held by listed members, Completed effects
-   waiting to be recorded (when there are any, or `unknown`), and Reconciled with the chain: the
-   latest result (its status or discrepancy count) with its block and time, `never`, or
-   `not on chain` for an import-opened class.
+   Holder type, Class, Shares held, Percentage of issued supply (as `N%`), Balance source
+   (`Stored register`), Identity source, Date entered and Amount paid (blank where not
+   established).
+2. Supply summary, after an empty row: Issued supply and Held by listed members.
 3. Former members, after an empty row and the heading "Former members (retained under s169(7) of the
-   Corporations Act)": Name, Residential address, Wallet address, Shares held on ceasing, Date
-   ceased, Identity source and Identity recorded at. A final As at row gives the fold's time, block
-   and `stale` when stale; `never read` and `stale` before a chain class's first fold; or
-   `not on chain` for an import-opened class the fold has never read.
+   Corporations Act)": Name, Residential address, Shares held on ceasing, Date ceased, Identity
+   source and Identity recorded at.
 
 ### Inspection copy format
 
@@ -914,9 +726,9 @@ by due date, company name, class symbol and sequence, with unknown deadlines las
 known due dates with today in
 `STATUTORY_CALENDAR`, and stores and records nothing. Given a company it reads only that company's
 entries. New company-dated issue certificates use two calendar months from the supplied date;
-notice figures use 28 days from that date. A retained non-tokenised source without a company date
-has no invented event-based deadline: `due_on` and `overdue` are NULL. A direct-transfer certificate
-still uses its separately known lodgement date, and chain clocks are unchanged. The admin due page
+notice figures use 28 days from that date. A retained source without a company date has no
+invented event-based deadline: `due_on` and `overdue` are NULL. A direct-transfer certificate still
+uses its separately known lodgement date. The admin due page
 calls it without one ([the due
 list](../business/member-records.md#the-due-list)).
 
@@ -945,12 +757,11 @@ appointment in one durable transaction, builds the pack, then in a second rechec
 locks every captured class row, records the export and rechecks the appointment again.
 `_require_core_contents` refuses the whole pack, rather than omitting records, when the snapshot
 holds anything outside the [core
-scope](../business/member-records.md#producing-a-core-pack): each class must be a
-draft with an applied import and no chain fields, deployment, operations, issuance requests,
-capital increases or pauses.
+scope](../business/member-records.md#producing-a-core-pack): each class must have an applied
+import.
 
 The builder reads every record, the company row included, in the register outputs' one
-repeatable-read snapshot on the operator connection, and reads no chain. Once the snapshot closes it
+repeatable-read snapshot on the operator connection. Once the snapshot closes it
 checks the [ceiling](#documents-and-evidence-copies), then writes the archive into a
 `SpooledTemporaryFile` held in memory up to 8 MiB (`COMPANY_PACK_SPOOL_BYTES`), streaming each
 stored file from private storage. It records one `company_pack` export per class, each with the
@@ -964,11 +775,12 @@ inconsistent.
 The pack is a zip written by Python's `zipfile`, in path order with `manifest.json` last, because
 its digests are known only once every stored file has been streamed. Each entry is deflated, dated
 1980-01-01 00:00 and mode 0644, so the same records, files, request and time give the same bytes.
-`manifest.json` names the format `ledova-company-pack` and version `1`, the company, the snapshot's
+`manifest.json` names the format `ledova-company-pack` and version `2`, the company, the snapshot's
 as-at time, the instruction and recipient, each class's head, and every other file's path, size
 and SHA-256, so the recorded digest of `manifest.json` fixes every file even when
 they are zipped again. The file list is open: adding a file keeps the version, and changing what an
-existing file means changes it.
+existing file means changes it. Version 1 packs also carried the wallet and chain records
+([planned](../business/wallets-and-chain.md#the-register-and-the-chain)).
 
 JSON files are UTF-8 with sorted keys, a two-space indent and non-ASCII text as written; times are
 ISO 8601 in UTC, and share quantities and supplies whole-number strings. The JSON writer refuses any
@@ -983,69 +795,57 @@ table column, link or tag. Values Ledova produces are left as they are, and the 
 
 ### Pack files
 
-- `README.md`, `manifest.json`, `company.json`, `approvals.json`, `wallet_links.json`,
-  `particulars_changes.json` and `company_mandates.json` ([decision
-  records](#company-decision-records)).
+- `README.md`, `manifest.json`, `company.json`, `particulars_changes.json`,
+  `company_mandates.json` ([decision records](#company-decision-records)), `member_documents.json`
+  and `class_documents.json`.
 - `documents/evidence/<record kind>/<record id>.<extension>`: the retained copy behind each
   authority or decision record; `documents/evidence/<record kind>-<source>/<record id>.<extension>`
-  a record's second source (an import's `asic` extract, a grant's or chain grant's `terms` and
-  `acceptance`, a transfer's `instrument`).
-- `classes/<class id>/`: `class.json`, `register.csv` (from the export's own code, with no export
-  record, absent while the register has no opening), `entries.json` (with each entry's `preimage`),
-  `authority.json` (register instructions include chain grants), `chain.json`, `issues.json`,
-  `former_members.json`, `reconciliations.json`, `waiting.json`
-  (`waiting_list(token)`, or `null` where the API's is) and `due.json` (the class's rows of
+  a record's second source (an import's `asic` extract, a grant's `terms` and `acceptance`, a
+  transfer's `instrument`). Member documents are under `documents/evidence/shareholders/` and class
+  documents under `documents/evidence/class-rights/`, named by their evidence id.
+- `classes/<class id>/`: `class.json`, `class_details_history.json`, `class_rights.json`,
+  `register.csv` (from the export's own code, with no export record, absent while the register has
+  no opening), `entries.json` (with each entry's `preimage`), `authority.json` (the class's imports
+  and corrections), `former_members.json` and `due.json` (the class's rows of
   `outputs_due(company=company)`).
-- In the generated pack’s `contracts/` folder: `contracts.json` ([contract information](#contract-information)) and
-  `<Name>.json`, the interfaces of `ShareToken`, `WhitelistRegistry`, `ShareTokenFactory`
-  and `AtomicSwap` committed under [backend/contracts/](../../backend/contracts/ShareToken.json),
-  never a local `artifacts/` build from `contracts/`.
 
-The record kind in an evidence path is the lowercase model name (`registeropening`,
-`registerimport`, `registercorrection`, `registerinstruction`, `registerwalletlink`,
-`registerparticularschange`, `registeraward`, `registerawardvesting`, `registerawardend`,
-`registerawardvestingreversal`, `registeragreement`,
-`registercontribution`, `registerallotment`, `registergrant`, `registertransfer`,
-`registercapitalincrease`, `registerpausechange`), so records sharing an operation id cannot replace
-each other's copy. The extension is that of the media type the snapshot recorded (`.pdf`, `.png` or
-`.jpeg`; none for another type). Internal ids (user, profile, account, wallet and whitelist
-entry ids, worker and retry claim ids, the initiating actor), verification fingerprints and a
-snapshot's company identity, storage path and owner id stay behind, except the platform account
-numbers that decision records and [preimages](#hash-preimages) carry.
+The record kind in an evidence path is the lowercase model name (`registerimport`,
+`registercorrection`, `registerparticularschange`, `registeraward`, `registerawardvesting`,
+`registerawardend`, `registerawardvestingreversal`, `registeragreement`, `registercontribution`,
+`registerallotment`, `registergrant`, `registertransfer`), so records sharing an operation id cannot
+replace each other's copy. The extension is that of the media type the snapshot recorded (`.pdf`,
+`.png` or `.jpeg`; none for another type). Internal ids (user, profile and account ids),
+verification fingerprints and a snapshot's company identity, storage path and owner id stay behind,
+except the platform account numbers that decision records and [preimages](#hash-preimages) carry.
 
 ### Company decision records
 
 `company_mandates.json`, built by
-[company_pack_mandates.py](../../backend/tokens/services/company_pack_mandates.py), carries
-`openings`, `imports`, `corrections`, `wallet_links`, `particulars_changes`, `grants`, `transfers`,
-`instructions` (register instructions and chain grants), `deployments`,
-`capital_increases`, `pause_changes`, `wallet_instructions` and `allotments`; the company-recorded
-facts `awards`, `vestings`, `award_ends`, `vesting_reversals`, `agreements` and `contributions`; the `wallet_nominations`; and the
-`appointments` any of them used. A decision record carries its company and class, preparer and
-`prepared_at`, `status`, `approval_decision`, reviewer, `reviewed_at` and `rejection_reason`;
-`decisions` (each with kind, appointment, decider, time, digest and reason); `sources` (each with
-the upload id as `evidence` or, for a record made before company documents were removed, the
-`company_document` it relied on, which Ledova no longer holds; fingerprint, `sha256`, name,
-`mime_type`, size and evidence `path`); `command` (authority, approving director, authority reference, reason and the
-family's own terms); and `result` (the register entry, request or executions it produced). Its
+[company_pack_mandates.py](../../backend/tokens/services/company_pack_mandates.py), carries the
+company decisions `imports`, `corrections`, `particulars_changes`, `grants`, `transfers` and
+`allotments`; the company-recorded facts `awards`, `vestings`, `award_ends`, `vesting_reversals`,
+`agreements` and `contributions`; and the `appointments` any of them used. A decision record
+carries its company and class, preparer and `prepared_at`, `status`, `approval_decision`, reviewer,
+`reviewed_at` and `rejection_reason`; `decisions` (each with kind, appointment, decider, time,
+digest and reason); `sources` (each with the upload id as `evidence` or, for a record made before
+company documents were removed, the `company_document` it relied on, which Ledova no longer holds;
+fingerprint, `sha256`, name, `mime_type`, size and evidence `path`); `command` (authority, approving
+director, authority reference, reason and the family's own terms); and `result` (the register entry
+it produced, with the entry a correction corrects, or an import's register sequence). Its
 `provided_by` is `company`, or `legacy_staff_workflow` when no preparing appointment exists; a
 particulars change a linked member made in their profile is not a company decision and is left out.
 An appointment carries its appointee's name, capabilities, delegable capabilities, creation, expiry,
 source (request, invitation, legacy owner, declaration version and text) and any revocation. A fact
 carries `recorded_at`, `recorded_by_name`, its preparing appointment, `sources` and `data`, with
 `provided_by: company`; an award states `is_entitlement: true`, and a contribution
-`company_recorded: true` and `verified_by_ledova: false`. People are named
-with their platform account numbers (`prepared_by_id`, `decided_by_id`, `recorded_by`,
-`appointee_id`).
+`company_recorded: true` and `verified_by_ledova: false`. People are named with their platform
+account numbers (`prepared_by_id`, `decided_by_id`, `recorded_by`, `appointee_id`).
 
-Every source `path` names a copy the archive carries. The history files' copies cover openings,
-imports (with the ASIC extract), corrections, register instructions' authority, wallet links and
-particulars changes; `retained_sources` in
+Every source `path` names a copy the archive carries. The history files' copies cover imports (with
+the ASIC extract), corrections and particulars changes; `retained_sources` in
 [company_pack_documents.py](../../backend/tokens/services/company_pack_documents.py) adds awards,
 vesting events, entitlement endings, vesting reversals, agreements, contributions, allotments,
-grants (with terms and acceptance), transfers (with the instrument), capital increases, pause
-changes and chain grants' terms and acceptance. Deployments, wallet instructions and wallet
-nominations have no sources.
+grants (with terms and acceptance) and transfers (with the instrument).
 
 ### Authority records and history
 
@@ -1053,41 +853,15 @@ nominations have no sources.
 that record who approved what. Every query reaches the company through a foreign key or stored id,
 its own or that of a class the pack read from the company, and names the company wherever the table
 carries it: on the operator connection no policy narrows a read, so those joins are the pack's only
-tenancy guard. An opening, import, correction or wallet link carries `provided_by` (`company`, or
+tenancy guard. An import, correction or particulars change carries `provided_by` (`company`, or
 `staff_verified` for one made before the family was company-run). A company-run record's `evidence`
 names no company document: its copy is of the company's own upload, and its `document_type` is the
 upload's kind. A particulars change carries `previous_particulars`, the database's snapshot of the
 member's particulars it replaced (null where none were recorded, and for a change made before the
-one-step edit, whose `evidence` names its supporting copy instead), and `provided_by` `company` or,
-for a change a linked member made in their profile, `member`. `approvals.json`'s `listed` is computed at the as-at time as the registry would, so
-an active approval past its expiry is not listed, and `contracts.json` takes its registry addresses
-from it. `retain_until` is `FORMER_MEMBER_RETENTION_MONTHS` (84) after the member ceased
+one-step edit, whose `evidence` names its supporting copy instead); one a linked member made in
+their profile carries `provided_by` `member`. `retain_until` is `FORMER_MEMBER_RETENTION_MONTHS`
+(84) after the member ceased
 ([s169(7)](../legal/positions.md#1-section-1697-members-who-ceased-in-the-last-seven-years)).
-
-### Chain evidence
-
-[company_pack_chain.py](../../backend/tokens/services/company_pack_chain.py) builds `chain.json`.
-The outgoing journal has no company column, so every operation is reached from the business record
-that owns it (the deployment record and its swap approval, an issuance, a capital increase, a pause)
-through that record's own one-to-one link, and each business query names both company and class; no
-join goes through an operation key or a wallet address. Signed bytes never leave ([outgoing
-signing](chain.md#outgoing-signing-foundation)): attempts are read with a column list that excludes
-the payload, and the JSON writer refuses any bytes value.
-
-### Contract information
-
-Nothing in `contracts.json` is read from a chain. Its compiler settings (Solidity 0.8.24, EVM
-`paris`, 200 optimizer runs, `via_ir`, OpenZeppelin 5.4.0) match
-[hardhat.config.ts](../../contracts/hardhat.config.ts) and
-[package.json](../../contracts/package.json). Each class's `owner_at_deployment` is the sender its
-deployment record froze and `approved_on` the settlement contract its swap approval targeted (empty
-without approval terms). The company's registry address is not stored on the company, so the README says to call
-`registryOf(acn)` on the factory when none is recorded. A registry's `owner` is the one sender every
-deployed class's record names, because the factory creates the registry with its first class's owner
-and refuses a later class with another; it is empty when no record exists or the records disagree.
-README section 5 lists as unresolved a class `deploying`, its swap approval `pending` or
-`executing`, an issue's execution `queued` or `executing`, a capital increase `executing`, a pause
-`pending` or `executing`, or an approval change `pending` or `executing`.
 
 ### Documents and evidence copies
 
@@ -1095,8 +869,7 @@ README section 5 lists as unresolved a class `deploying`, its swap approval `pen
 stored files, all under `companies/<company id>/` ([private files](security.md#private-files)).
 
 - The history files' evidence copies come from the objects those files list, and `retained_sources`
-  adds the decision records' copies from the same snapshot; a copy both name, such as a register
-  instruction's authority copy, is one archive entry.
+  adds the other company records' copies from the same snapshot.
 - While streaming a stored file the builder computes its size and SHA-256 and refuses the pack,
   naming the record, unless they are those its snapshot recorded.
 - Before writing, the builder sums the stored files, a member or class document by the size its
@@ -1114,8 +887,6 @@ these are the builder's own. No offline consumer ships; the earlier one remains 
 tree](https://github.com/Ledova/ledova/tree/5f40e3cd896afc3f3a55a14e359224156735a417/backend/tokens/tests)
 as history.
 
-- A swap approval observed already in place is not exercised; a pause observed already in place
-  is carried with its block and no operation.
 - Production near the ceiling has not been measured; a proxy in front of the backend could time out
   a large download.
 
@@ -1137,37 +908,9 @@ bound to the session current when the export was requested and hands it to the s
 ### Export contents
 
 The document is `AccountExportData` in the schema: `exportedAt`, `user`, `profile`,
-`financialProfile`, `account`, `wallets`, `transactions` (every transaction of the account's
-wallets), `portfolios` and `termsAcceptances` (version, acknowledgement and server recording time);
-the profile contains full name, address and creation time. A section with no row is `null`, or an
-empty list. Not in it:
-per-asset holdings, orders, notifications, the transaction-alerts switch and register particulars.
-
-### Transaction evidence fields
-
-Every transaction row is exported, newest block first, with no limit
-([decision](../decisions.md#the-account-data-export)), read through a database cursor with its
-latest chain observation in the same query. With the hash, block number, block hash and nonce anyone
-can ask a node of the named network for the transaction and its block; signed bytes are never
-exported.
-
-- `status` is Ledova's recorded outcome (`pending`, `confirmed`, `failed`, `reorged` or `replaced`),
-  not evidence of it.
-- Amounts and fees are plain decimal strings with every stored digit, no exponent and no trailing
-  zeros, such as `"1.5"` or `"0.000000000000000001"`. `transactionFee` is the actual native fee,
-  from the receipt or the imported history, never the estimate; `null` only when unknown, `"0"` for
-  zero.
-- `blockTimestamp`, `blockNumber` and `blockHash`, where recorded, are one provider's receipt
-  checked against the block header it named, not independent chain truth ([receipt
-  attribution](wallet-protocols.md#receipt-attribution)). `nonce`, for an EVM transaction submitted
-  through Ledova, and `blockNumber` are decimal strings, because a JSON number loses digits past
-  2^53.
-- `importedFromHistory` is `true` for a row from the provider's transfer history, which is never
-  observed.
-- `chainObservation` is the latest [observation](wallet-protocols.md#wallet-chain-observations) or
-  `null`, with `network`, `result` (`included`, `unknown` or `orphaned`), `finality` (`unknown`,
-  `waiting` or `satisfied`) and `policy`; only the latest is exported, so a transaction once
-  `included` can show `unknown`.
+`financialProfile`, `account` and `termsAcceptances` (version, acknowledgement and server recording
+time); the profile contains full name, address and creation time. A section with no row is `null`,
+or an empty list. Not in it: notifications and register particulars.
 
 ### Why the export is not recorded
 
@@ -1177,12 +920,8 @@ carry other people's particulars and are recorded ([export records](#export-reco
 
 ### Export limits
 
-- The document is built in memory within one request and grows with the number of transactions;
-  there is no ceiling.
-- Each section is read by its own query, not in one snapshot, so a row written during an export can
-  appear in one section and be missing from another.
-- `policy` is the normalised policy recorded with the observation, not re-checked against the one
-  configured now.
+Each section is read by its own query, not in one snapshot, so a row written during an export can
+appear in one section and be missing from another.
 
 Next: [the register of members](../business/register.md), [member
 records](../business/member-records.md) and
