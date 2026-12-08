@@ -33,8 +33,9 @@ nears its limit in CI loses checks or is made faster; the limit is not raised
 Backend accounting conservatively includes both discovered methods and every `subTest` row:
 37 methods plus 57 rows = 94, including the five real-app-login methods. The registry-only
 boundary keeps representative read/write and capability-family refusals instead of repeating every
-route/method combination. This replaces 96 boundary rows with 26 and leaves room for the PDF
-parser's thirteen meaningful hostile-input rows and the Terms/retention checks without increasing the cap.
+route/method combination. This replaces 96 boundary rows with 22 (26 until trading's four left with
+its code) and leaves room for the PDF parser's thirteen meaningful hostile-input rows and the
+Terms/retention checks without increasing the cap.
 Two additional methods cover immutable Terms receipts and account maintenance; the Terms
 case includes six explicit refusal/mutation rows. No existing core journey is removed.
 Company deletion keeps two methods and two runtime-role rows for tenant preservation, file removal,
