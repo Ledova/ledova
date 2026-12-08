@@ -26,7 +26,7 @@ company, Ledova mirrors the ownership records the company supplies
 - Company details, uploaded documents, member particulars, the ASIC totals a company states and the
   source references it gives are shown as provided by the company, and Ledova staff verify none of
   them ([decision](../decisions.md#company-documents-removed)). Staff review only the directors'
-  instructions behind settled transfers and retained issues before applying them.
+  instructions behind retained issues before applying them.
 - The company is responsible for its records and decisions, its legal and regulatory obligations
   including its ASIC filings, who may hold its shares and the identity checks it needs, as the
   Terms a representative accepts at signup say. Ledova checks neither a company's identifiers
@@ -46,7 +46,8 @@ chains are test networks
 ([current capability boundaries](../product.md#current-capability-boundaries)).
 
 Deferred under the [9 October priority](../decisions.md#essential-registry-and-development-workflow-priority):
-new integrated AUD payments and marketplace settlement (#869), advanced governance such as
+new integrated AUD payments and marketplace settlement (#869; trading and payments were
+[removed](trading.md) on 8 December 2026), advanced governance such as
 company-run publications and voting (#870), and filing preparation and lodgement (#872). Staff
 publishing to members was [removed](../decisions.md#shareholder-publications-removed) on
 2 November 2026. Not built:
@@ -62,7 +63,7 @@ Today the [users](../product.md#1-who-uses-ledova) act as follows.
 | Who                                     | What they do today                                                                                                                                                                                                                                                                                                                                                                     |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Company administrators and appointees   | People the company appoints, each with their own account. Within the capabilities their appointment records, they set up the company, appoint the team, record share classes through the API, run the register, record awards and allotments, invite members and prepare outputs.                                                                                                      |
-| The registering account (company owner) | The account that registered the company. Ownership grants no appointment and supplies no register decision. It keeps some earlier owner-only workflows: submitting the directors' register instructions for settled market transfers and retained issues and opening Representative authority. It can also read the register.                                                          |
+| The registering account (company owner) | The account that registered the company. Ownership grants no appointment and supplies no register decision. It keeps some earlier owner-only workflows: submitting the directors' register instructions for retained issues and opening Representative authority. It can also read the register.                                                          |
 | Members                                 | People entered on a company's register, with or without an account or a wallet. After accepting a company-issued invitation they read their own particulars, holdings, history and awards, ask the company for certificates, and keep their recorded name and address up to date from their Profile ([member records](member-records.md)). Being a member grants no company authority. |
 | Investors                               | People with an investing account. Through the API they can nominate a wallet to a company ([participants](participants.md)). One person can be an investor, a member and a company appointee at once.                                                                                                                                                      |
 | Platform staff                          | Run hosting, security, integrations, background jobs and support, and recover technical failures. Separately authorised staff handle crypto, screening and payment operations. Staff permissions never count as a company appointment.                                                                                                                                                 |
@@ -72,18 +73,14 @@ Platform staff still perform these tasks, each described where linked:
 
 - work the due list, and prepare notice figures and broader restricted company packs on written
   instruction ([due list](member-records.md#the-due-list); [company pack](member-records.md#the-company-pack));
-- review the director instructions behind settled market transfers and retained issues
-  ([settled transfers](register.md#settled-transfer-instructions);
-  [retained issues](register.md#retained-issue-instructions));
+- review the director instructions behind retained issues
+  ([retained issues](register.md#retained-issue-instructions));
 - issue a compliance warning, suspend, delist or reinstate a company
   ([staff company controls](companies.md#staff-company-controls));
 - review compliance alerts from transaction monitoring
   ([participants](participants.md#transaction-monitoring)), and accounts that still hold a company
   wallet approval after losing their standing
   ([holder standing review](../operations/operator-console.md#holder-standing-review));
-- run settlement-asset and yield-token mint requests
-  ([mint requests](../engineering/chain.md#mint-requests)) and update a yield token's net asset
-  value ([NAV updates](../engineering/chain.md#nav-updates));
 - admit the platform's signing accounts
   ([signer admission](../engineering/chain.md#signer-admission));
 - recover infrastructure, retry already admitted technical work and recover chain transactions
@@ -159,9 +156,8 @@ These company actions are taken in one step rather than prepared, approved and a
 - member invitations and revocations of member access, with administration
   ([member records](member-records.md#member-access)).
 
-The company owner still submits the directors' instructions for settled market transfers and
-retained issues, which platform staff review and apply ([settled transfers](register.md#settled-transfer-instructions);
-[retained issues](register.md#retained-issue-instructions)).
+The company owner still submits the directors' instructions for retained issues, which platform
+staff review and apply ([retained issues](register.md#retained-issue-instructions)).
 
 ### Named directors
 
@@ -311,7 +307,7 @@ Follow a company and its participants through Ledova:
 1. [Company setup and authority](companies.md): signup, the representative's
    declaration, the team, company information and documents, and company status.
 2. [Investors and members](participants.md): accounts, the API's wallet
-   nominations and approvals, and monitoring.
+   nominations, approvals and sends, and monitoring.
 3. [Register of members](register.md): opening the mirror from company records, deleting a mistaken
    entry, particulars, transfers and former members, with the API's openings from the chain, wallet links
    and reconciliation.
@@ -319,10 +315,9 @@ Follow a company and its participants through Ledova:
    grants and externally arranged allotments.
 5. [Member access and register outputs](member-records.md): member invitations,
    own records, inspection copies, certificates, notice figures and the company pack.
-6. [Wallets, transfers and trading](trading.md): the API's wallet sends and experimental market,
-   neither with a page in the web app, and how trading sits beside company decisions.
 
-Planned for a later release: [offerings and applications](offerings.md).
+Planned for a later release: [offerings and applications](offerings.md) and
+[trading and payments](trading.md).
 
 Next: [company setup](companies.md) ·
 [engineering overview](../engineering/README.md) ·

@@ -5,17 +5,16 @@
 For engineers working on the contracts and the backend's chain and wallet records. Who decides each
 action is in [issuing shares](../business/issuing-shares.md) and
 [participants](../business/participants.md); user-signed transfers are in
-[wallet protocols](wallet-protocols.md), swap settlement in [trading protocols](trading-protocols.md),
-and keys, deployment scripts, their addresses and allowed chain ids in
-[chain setup](../operations/chains.md#allowed-chains-and-finality).
+[wallet protocols](wallet-protocols.md), and keys, deployment scripts, their addresses and allowed chain ids in
+[chain setup](../operations/chains.md#allowed-chains-and-finality). Trading and payments left the
+code on 8 December 2026 and are [planned](../business/trading.md).
 
 ## Registry-only execution boundary
 
-The registry product refuses new payment, trading, wallet and chain-execution admissions
+The registry product refuses new wallet and chain-execution admissions
 ([#1587](https://github.com/Ledova/ledova/issues/1587)). This is a fixed boundary, not another
-feature mode. Deferred API mutations are denied before preparation; the trading namespace
-is denied even when an earlier database flag is enabled. Direct services and background jobs
-cannot prepare, sign or broadcast a new transaction.
+feature mode. Deferred API mutations are denied before preparation. Direct services and background
+jobs cannot prepare, sign or broadcast a new transaction.
 
 Recovery leaves unsigned work held in its existing state. For existing signed operations it
 can verify intent, observe canonical receipts, apply finality checks and project genuine results;
@@ -41,8 +40,8 @@ The OpenZeppelin-based Solidity contracts in `contracts/contracts/` are owned by
 | `ShareToken.sol`        | One share class: ERC-20 with 0 decimals, burnable and pausable, bound at construction to its company's registry (`whitelist()`). `mint` reverts with `ExceedsAuthorizedShares` above the `authorizedShares` cap; `setAuthorizedShares` cannot go below `totalSupply()` and emits `AuthorizedSharesUpdated(oldAmount, newAmount)`                                                                                                                                                                                                    |
 | `ShareTokenFactory.sol` | `createShareToken(name, symbol, identifier, acn, authorizedShares, owner)`, `getTokenByIdentifier(identifier)` and `registryOf(acn)`. The identifier is the deduplication key and must begin with the company's `<acn>:`; the backend sends `<acn>:<symbol>`. A company's first class creates its `WhitelistRegistry`, owned by the class owner (`WhitelistRegistryCreated(acn, registry)`); later classes share it and must have the same owner. Each class emits `ShareTokenCreated(token, identifier, symbol, authorizedShares)` |
 | `AtomicSwap.sol`        | EIP-712 settlement (domain `LedovaAtomicSwap`, version 1) between an approved share token and an approved payment token, executed by an authorised relayer. It holds no registry: the share token's `_update` checks both parties                                                                                                                                                                                                                                                                                                   |
-| `AUDY.sol`              | Minter-gated AUD stablecoin with 2 decimals, the payment token. A settlement token is only its `assets.Asset` row and `AssetChainDeployment` on the operator's receiving chain, which `backend/operators/settlement.py` (`deployment_for`, `require_deployment`) resolves; the asset API's `contractAddress` is only an asset's single active deployment, possibly on another chain                                                                                                                                                 |
-| `AUSG.sol`              | NAV-bearing token with 6 decimals, a redemption queue and `NAVUpdated` events; not part of issuance                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `AUDY.sol`              | Minter-gated AUD stablecoin with 2 decimals, the payment token of the [planned](../business/trading.md#payments) settlement; the backend no longer mints or settles in it                                                                                                                                                                                                                                                                                                                                                           |
+| `AUSG.sol`              | NAV-bearing token with 6 decimals, a redemption queue and `NAVUpdated` events; not part of issuance, and the backend no longer updates its NAV                                                                                                                                                                                                                                                                                                                                                                                      |
 
 ### Compiler and toolchain pin
 
@@ -105,19 +104,18 @@ while paused), there is no rebase, scaling factor, owner-initiated burn, snapsho
 supply-wide write, and the factory deploys with `new ShareToken(...)` behind no proxy, so a class is
 its bytecode permanently. `mint` and the issuance preflight refuse beyond the cap, so a split run
 as per-holder issues before a capital increase stops part-way with register and chain agreeing. The platform
-holds no investor keys and relays only `AtomicSwap` settlements, which destroy no shares, so a
-consolidation is refused until a class can destroy shares under company authority, an entry kind can
+holds no investor keys and destroys no shares, so a consolidation is refused until a class can destroy shares under company authority, an entry kind can
 reduce a holding without ending the membership, and a holder who will not cooperate has an answer.
 
 ## Issuance data flow
 
 1. The company owner creates a `ShareToken` in `DRAFT` through `POST /api/v1/tokens/` with a name,
    symbol and `total_supply`, the authorised cap (also the API key `totalSupply`; `issuedSupply` and
-   the contract's `totalSupply()` count shares issued); settlement assets keep their own decimals. A
+   the contract's `totalSupply()` count shares issued). A
    new API symbol is 1 to 5 ASCII letters, stored in capitals
    ([class codes](../business/issuing-shares.md#share-classes)), and the API and admin refuse a new or
    changed symbol, in any case, that a supported asset uses (`SUPPORTED_ASSETS` in
-   `backend/assets/services/sync.py`: BTC, ETH, USDC, USDT, AUDY, AUSG); existing classes keep theirs.
+   `backend/assets/services/sync.py`: BTC, ETH, USDC and USDT); existing classes keep theirs.
 2. Each later step is a [signing family](#signing-families).
 3. Deployment writes a verified `assets.Asset` (`tokenized_security`, `decimals` 0) and an
    `AssetChainDeployment` at the address the factory attests through `getTokenByIdentifier`
@@ -145,10 +143,7 @@ under the same owner scope.
 
 `backend/blockchain/services/outgoing.py` is the one journal through which the operator key
 (`BLOCKCHAIN_OPERATOR_KEY`) signs and sends for every [signing family](#signing-families).
-Participant-signed swap approvals, whose key the backend never holds, are the one settlement writer
-outside it, journaled and replayed as exact bytes
-([participant approvals](trading-protocols.md#participant-approvals)); user-signed wallet transfers
-have [their own journals](wallet-protocols.md).
+User-signed wallet transfers have [their own journals](wallet-protocols.md).
 
 ### Locks, holds and recovery
 
@@ -291,9 +286,9 @@ evidence leaves the attempt unresolved. These reads finish before the recording 
 rechecks the claim and attempt fences under the lock.
 
 A recorded revert permits a new claim and nonce, keeping the immutable earlier attempt, unless the
-adapter refuses restart (swap execution does). `confirmed` means a successful receipt with
+adapter refuses restart. `confirmed` means a successful receipt with
 canonical inclusion was observed; the foundation applies no confirmation depth, replacement
-detection or reorg repair. Share issuances, swap settlement and chain register openings also wait
+detection or reorg repair. Share issuances and chain register openings also wait
 for the network finality policy
 ([wallet chain observations](wallet-protocols.md#wallet-chain-observations)); the other families
 complete on the canonical receipt and their own event checks.
@@ -329,9 +324,6 @@ the [company workflow API](backend.md#company-workflow-api), routes and fields i
 | [Capital increase](#capital-increases)                   | `CapitalIncreaseExecution`           | `recover_capital_increases`                             |
 | [Share issuance](#share-issuances)                       | `ShareIssuanceExecution`             | `check_executing_issuance_requests`                     |
 | [Pause and unpause](#pause-and-unpause)                  | `PauseChange`                        | `check_pending_pause_changes`                           |
-| [Mint request](#mint-requests) (staff)                   | `MintRequest`                        | `recover_mint_requests`                                 |
-| [NAV update](#nav-updates) (staff)                       | `NAVUpdate`                          | `check_pending_nav_updates`                             |
-| [Swap execution](trading-protocols.md#durable-execution) | `BlockchainTransaction` admission    | `resolve_executing_swaps`                               |
 
 Recovery tasks run every five minutes ([schedule](../operations/jobs-and-storage.md#schedule)). The
 company-decided families share this mechanism, and their sections give only what differs:
@@ -441,18 +433,15 @@ registry and address and the current entry association, and cannot recreate a de
 redirect a receipt to its replacement.
 
 Every registry read before acting asks the class's own registry through the token's `whitelist()`,
-as issuance execution and order creation do; stablecoin wallet sends have no registry and use stored
+as issuance execution does; stablecoin wallet sends have no registry and use stored
 approvals ([stablecoin approval check](wallet-protocols.md#stablecoin-approval-check)).
-`GET /api/v1/trading/whitelist/<token>/<address>/status/` answers the registry question for the
-class at contract `<token>`, for any signed-in user and address.
 
 A `WhitelistApproval` is `pending` while an admitted change is unresolved, `active` when the last
 observation listed the wallet with this expiry (`is_listed` and the `live` queryset still apply the
 clock), `removed` when it found zero (`sync_all_entries` no longer re-observes it) and `failed` when
 the last change failed or reverted, logged at error level; `failed` is terminal for that command, so
 the refresh submits a new one, and the thirty-minute `sync_all_entries` replaces it with what the
-registry holds. Every read treats `pending` and `failed` as not approved, and order creation and
-signing refuse at once. Failing closed has a limit: until a removal lands, a direct contract call can
+registry holds. Every read treats `pending` and `failed` as not approved. Failing closed has a limit: until a removal lands, a direct contract call can
 still move shares, and pausing the token is the operator's lever.
 
 ### Refreshing an approval
@@ -535,7 +524,7 @@ stays fixed while new work can execute.
 
 Recovery keeps the first receipt, then holds the issuance executing until the
 `WALLET_CHAIN_FINALITY_POLICIES` rule for its network is met, read with the canonical-block evidence
-collector swap settlement uses; missing or invalid policy, unavailable evidence, a changing head or
+collector wallet observations use; missing or invalid policy, unavailable evidence, a changing head or
 an orphaned receipt keeps the command pending. Before completion it rereads the
 transaction and verifies the finalised inclusion, sender, contract and, for success, one matching
 zero-address `Transfer` for the approved recipient and amount. A same-outcome reinclusion may
@@ -573,49 +562,6 @@ sender in the original receipt, and completed projection; no finality policy app
 projection, observed or confirmed outcomes included. Projection locks target, company, class, source
 and journal on one operator alias under the original company operation. The API reports the
 requested state and the observation or receipt separately from the class's current state.
-
-### Mint requests
-
-The asset mint, yield-token mint and request execution pages all use `tokens.services.mint_service`.
-Minting an active stablecoin on Base can precede enabling it for settlement; unsupported receiving
-chains have no mint action, and direct mint-page requests for them are refused before a request
-exists. A mint form keeps a submission UUID across a repeated POST: reuse with different terms or
-another actor is refused, and a fresh form is a deliberate new mint. The service checks current
-active staff and the entry point's model permission, and admission commits the token, deployment,
-chain, signer, recipient, raw amount, calldata and executing actor before opening an operation.
-
-Every new request has a dispatch UUID, and its outgoing key includes both UUIDs. PostgreSQL freezes
-admitted terms and the operation association, requires a confirmed matching operation and
-transaction projection for completion, and refuses deletion of admitted requests. Execution checks
-deployment eligibility, signer configuration and on-chain minter permission before signing; signed
-recovery keeps the recorded intent, signer and deployment after configuration changes. An executed
-settlement-asset mint [writes its AUDY holdings](#holdings-written-from-the-chain), logging one it
-cannot write and staying executed; a yield-token mint writes none.
-
-A missing receipt or lost acknowledgement shows **Outcome unresolved**. `recover_mint_requests`
-selects at most 100 admitted unresolved requests, oldest update first, and neither admits pending
-requests nor restarts terminal attempts; it also repairs a projection a stopped worker missed,
-without provider access or another signed attempt. **Retry** after a recorded pre-signing failure
-or revert is tied to the claim on its form, so an old form cannot authorise a later attempt.
-**Executed** means a canonical successful receipt was observed; mints apply no finality policy.
-
-### NAV updates
-
-The staff YieldToken **Update NAV** form requires `tokens.change_yieldtoken`. Its signed form
-identifier belongs to that staff member and token: retrying returns the original outcome, changed
-values, mode or actor are refused, and **Start a new NAV update** opens a fresh form. Metadata edits
-save only the edited fields, so an older form cannot overwrite a NAV completed while it was open.
-
-Local-only updates need no chain configuration and commit the NAV audit row, token valuation,
-same-symbol asset and daily snapshot together. Chain updates first commit a private `NAVUpdate` and
-its recovery job, then sign after checking current staff permission, target, signer and contract
-units. The original successful receipt must contain exactly one `NAVUpdated` from the admitted
-contract with the admitted NAV and reserve value; a matching chain value is not enough, because even
-an equal-value update changes the contract timestamp. An unresolved chain update reserves the token
-and contract against every competing submission, local-only included, until projection; the NAV
-audit page shows its status, transaction hash and completion. Scheduled NAV price sync locks and
-rereads the token before the asset, so an old quote cannot overwrite a newer NAV. Historical NAV
-rows stay outside this adapter.
 
 ## Wallets
 
@@ -655,8 +601,7 @@ variants are one identity within an account and network; Bitcoin addresses keep 
 filters need an explicit `chain`, or for transactions a visible `wallet` UUID that implies it;
 unfiltered queries can span networks, and chain filters accept the supported names and aliases.
 
-Share-token and whitelist operations use the application's Base registry network;
-`receiving_wallet_chain` selects the settlement network without retargeting that registry. Registry
+Share-token and whitelist operations use the application's Base registry network. Registry
 address identity, issuance holdings and admin wallet selection therefore use Base wallets, and
 several accounts with one Base address stay ambiguous. A company needs its selected operator wallet,
 or a verified owner wallet, on the requested network; Ethereum wallets do not stand in for Base.
@@ -688,7 +633,7 @@ Base deployment, the class contract, is the only link between them. `GET /api/wa
 resolves each row's `shareClass` (`uuid`, `name`, `symbol`, `companyName`) from that contract inside
 the holdings query, under the caller's policies (`with_share_class` in
 `backend/wallets/querysets/share_class.py`), in one SQL statement beside the route's separate
-deployment and yield reads. No Base deployment, an unmatched contract or a class hidden by policy
+deployment reads. No Base deployment, an unmatched contract or a class hidden by policy
 (another company's class off the market, for an investor; its owner still reads it) leaves
 `shareClass` null and keeps the holding under the asset's combined name. Renames appear on the next
 read without rewriting the asset's name ([decision](../decisions.md#the-signed-in-app)).
@@ -703,26 +648,21 @@ Ltd)"); crypto, and a class the reader cannot see, keep the asset symbol.
 
 ### Holdings written from the chain
 
-A holding is written from the chain (`balanceOf`) wherever the platform moves shares or its
-settlement asset: the recipient's shares when an issuance completes, the recipient's AUDY when a
-deposit's mint executes (each verified Base wallet at that address), and both parties' shares and
-AUDY when a trade settles. Each write runs after the moving work commits, so a node failure then
-leaves the issuance, mint or trade complete and the holding unwritten; none creates a zero holding.
+A holding is written from the chain (`balanceOf`) wherever the platform moves shares: the
+recipient's shares when an issuance completes. The write runs after the issuance commits, so a node
+failure then leaves the issuance complete and the holding unwritten; it never creates a zero
+holding.
 
 The wallet sync (`sync_all_wallets` hourly, and **Sync balances**) refreshes every verified holding,
 then reads balances without one: the deployed classes of companies that have approved the wallet,
-live or not, since a share contract credits only registry addresses, and the settlement asset when
-the operator settles in exactly one verified asset and the wallet is on its settlement chain. Each
-positive balance is written, recovering a missed write or tokens sent from outside the platform; an
+live or not, since a share contract credits only registry addresses. Each positive balance is written, recovering a missed write or tokens sent from outside the platform; an
 unreadable balance is skipped without failing the sync, and pending transfers can cap a refresh
 ([balance repair](wallet-protocols.md#balance-repair)).
 
 ### Valuation sources
 
 Portfolio values and new asset snapshots use USD. Price writes record `market` for provider or
-manual quotes, `nav` for NAV updates, or `par` for the configured par reference. AUDY is one AUD per
-token divided by the stored USD/AUD rate (seed-only creates no FX quote), so sync exchange rates
-before asset prices: without a positive finite rate a new AUDY holding stays unpriced. A provider
+manual quotes; a row still carrying the removed `nav` or `par` source is unpriced. A provider
 outage keeps the last valid cached quote, as for market prices; this is not live pricing. Manual
 quotes in another currency need a stored conversion rate. A cached price of unknown source is left
 out of current valuations until a producer refresh or the admin **Update prices for selected
@@ -747,5 +687,4 @@ None exists. A `Holding` carries only its current quantity, which the hourly syn
 and transfer confirmation rewrite without a dated series; no past-date valuation, snapshot route,
 holding snapshot or value-series service exists, and the portfolios API only groups wallets.
 
-Next: [wallet protocols](wallet-protocols.md), [trading protocols](trading-protocols.md),
-[chain setup](../operations/chains.md) and [recovery](../operations/recovery.md).
+Next: [wallet protocols](wallet-protocols.md), [chain setup](../operations/chains.md) and [recovery](../operations/recovery.md).

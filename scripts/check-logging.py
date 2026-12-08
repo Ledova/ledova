@@ -105,9 +105,7 @@ PROVIDER_FACING = frozenset(
     {
         "backend/integrations/base_chain/client.py",
         "backend/integrations/blockchain/ethereum.py",
-        "backend/tokens/services/mint_service.py",
         "backend/tokens/services/share_token_service.py",
-        "backend/tokens/services/swap_execution.py",
         "backend/wallets/services/chain.py",
     }
 )

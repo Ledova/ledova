@@ -56,10 +56,8 @@ files, retains and purges them, and validates uploads. For engineers; the settin
 
 One database serves one deployment, and PostgreSQL row-level security (RLS) enforces tenant
 isolation. Customer requests and principal-bearing jobs select authority at their boundary; product
-selectors keep narrower company and account rules where database read scopes are wider. RLS
-visibility does not decide who sees a company's market: market selectors apply the
-[current-participant rules](backend.md#current-participants). The roles below are PostgreSQL
-connection roles, not job titles.
+selectors keep narrower company and account rules where database read scopes are wider. The roles
+below are PostgreSQL connection roles, not job titles.
 
 ### Roles and principal
 
@@ -188,13 +186,6 @@ Deployment scopes token lifecycle writes to the applying principal and the compa
 approval; its operator-only broadcast journal commits independently before sending, rechecking the
 consumed approval under a lock, so an outer transaction cannot undo it
 ([share-class deployment](chain.md#share-class-deployment)).
-
-A bounded operator read serves public market prices for already admitted tokens, which ownership
-alone would refuse. It resolves what the caller may see under the app role first and bounds one
-operator query to it, exposing no private orders or wallets.
-
-Order creation is another bounded handoff
-([create protocol](trading-protocols.md#creating-an-order)).
 
 A Profile save is a bounded operator write. `PATCH /api/user-profiles/<uuid>/` runs on the operator
 connection so that a saved full name or residential address reaches every register that currently

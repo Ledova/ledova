@@ -11,6 +11,7 @@ from shared.seeds.synthetic.chain.classes import (
     pause,
 )
 from shared.seeds.synthetic.chain.deferred import captured
+from shared.seeds.synthetic.chain.funding import fund_wallets
 from shared.seeds.synthetic.chain.guard import GET_THE_CHAIN, chain_refusal
 from shared.seeds.synthetic.chain.issues import apply_request, mint_positions
 from shared.seeds.synthetic.chain.records import Records
@@ -18,11 +19,6 @@ from shared.seeds.synthetic.chain.registers import (
     import_particulars,
     open_register,
     settle,
-)
-from shared.seeds.synthetic.chain.settlement import (
-    configure_settlement,
-    fund_wallets,
-    settlement_refusal,
 )
 from shared.seeds.synthetic.chain.story import DEMO, SALTBUSH, build_issuance
 from shared.seeds.synthetic.staff import PERMISSIONS, permissions
@@ -72,9 +68,6 @@ def seed_issuance(now):
     refusal = chain_refusal()
     if refusal:
         return Outcome(SKIPPED, reason=f"{refusal} {GET_THE_CHAIN}")
-    refusal = settlement_refusal()
-    if refusal:
-        return Outcome(SKIPPED, reason=refusal)
     plan = build_issuance(now, population.firms(found), population.candidates(found))
     if plan.treasuries:
         return Outcome(SKIPPED, reason=TREASURY_UNSUPPORTED)
@@ -92,7 +85,6 @@ def _grant_operations(records):
 
 def _apply(plan, records):
     _grant_operations(records)
-    configure_settlement(records)
     for share_class in plan.classes:
         if share_class.key != SEALING_CLASS:
             create_class(share_class, records)

@@ -11,9 +11,6 @@ from shared.constants import BLOCKCHAIN_BASE
 from wallets.models import Wallet
 from whitelist.constants import (
     WHITELIST_NO_EXPIRY,
-    WHITELIST_STATUS_NOT_WHITELISTED,
-    WHITELIST_STATUS_UNKNOWN,
-    WHITELIST_STATUS_WHITELISTED,
 )
 from whitelist.exceptions import (
     WalletNotRegisteredException,
@@ -94,27 +91,6 @@ def resolve_entry(address, wallet_uuid=None):
         raise WalletNotRegisteredException()
     entry, _ = WhitelistEntry.objects.get_or_create(wallet=wallet)
     return entry
-
-
-def share_class_at(token_address):
-    from tokens.models import ShareToken
-
-    return ShareToken.objects.on_chain().filter(contract_address__iexact=token_address).first()
-
-
-def investor_status(token, address):
-    try:
-        listed = is_whitelisted(token.contract_address, address)
-        if type(listed) is not bool:
-            raise ValueError("The registry did not answer with a boolean.")
-        return {
-            "address": Web3.to_checksum_address(address),
-            "is_whitelisted": listed,
-            "status": WHITELIST_STATUS_WHITELISTED if listed else WHITELIST_STATUS_NOT_WHITELISTED,
-        }
-    except Exception:
-        logger.warning("Whitelist membership could not be read: token=%s", token.pk)
-        return {"address": address, "is_whitelisted": False, "status": WHITELIST_STATUS_UNKNOWN}
 
 
 def expiry_datetime(expiry):

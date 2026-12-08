@@ -4,8 +4,8 @@
 
 The durable contracts behind user-signed wallet transfers and the chain evidence kept about them,
 for engineers changing wallet code. What a member can send is in
-[wallets and wallet sends](../business/trading.md#wallets-and-wallet-sends), and the operator
-response to an unresolved transfer in [recovery](../operations/recovery.md#wallet-transfers-and-trading).
+[wallets and wallet sends](../business/participants.md#wallets-and-wallet-sends), and the operator
+response to an unresolved transfer in [recovery](../operations/recovery.md#wallet-transfers).
 
 Contents: [transfer lifecycle](#transfer-lifecycle) · [EVM](#evm-transfers) and
 [Bitcoin](#bitcoin-transfers) transfers · [chain observations](#wallet-chain-observations) ·
@@ -160,8 +160,8 @@ policy is keyed by recorded identity (`evm:<chain_id>` or `bitcoin:<genesis_hash
 for any other ([configuration](../operations/configuration.md#chain)); local fixture depths are not
 public-testnet acceptance decisions. Each observation keeps its normalised policy version. EVM
 finalized blocks must match the canonical block at their height; depth is derived inclusively from a
-stable tip; a missing or invalid policy keeps finality unknown. Share issuances and swap settlement
-use the same evidence collector and policies without a persisted observation; chain register
+stable tip; a missing or invalid policy keeps finality unknown. Share issuances use the same
+evidence collector and policies without a persisted observation; chain register
 openings apply the same policies ([receipts and outcomes](chain.md#receipts-and-outcomes)).
 
 Legacy rows without authoritative journals are not adopted. Only the operator role writes watches
@@ -239,10 +239,10 @@ business reference, nonce, gas terms and submission time still match; a newer te
 changed submission is kept, and duplicate observations rewrite no metadata. A supplied
 `transactionHash` must match the requested hash; when it is absent the monitor assumes the
 configured Base provider answered that hash, which proves neither canonical inclusion nor finality,
-and the record has no chain id. These guards cover the generic monitor only: swap transaction types,
-swap business references and reverse swap associations are excluded from selection and from the
-receipt-write check, and their [dedicated recovery](trading-protocols.md#durable-execution) keeps
-outcomes it cannot attribute to the original settlement. No scheduled task marks an old pending
+and the record has no chain id. These guards cover the generic monitor only: swap transaction types and
+swap business references are excluded from selection and from the receipt-write check, and stay
+held for attribution now that swap recovery has left the code with
+[trading](../business/trading.md). No scheduled task marks an old pending
 transaction as failed.
 
 Operator transactions without a hash stay unresolved. Recovering their identity, reviewing rows
@@ -264,8 +264,7 @@ payload, or a zero-value self-call, whose shape proves neither cancellation inte
 contract execution; revert status is recorded separately. A nonce can also advance through a
 delegated-account authorisation, so an increase with no attributable sender transaction stays
 unknown. The reader only collects evidence: it admits no replacement, releases no reservation and
-settles no wallet. Swap execution recovery runs it on the relayer's attempt once the mined nonce has
-passed it ([durable execution](trading-protocols.md#durable-execution)).
+settles no wallet.
 
 Each read permits at most 66 distinct nonce queries, 10,000 transactions in the returned block, 128
 KiB of input and 4,096 combined access-list entries and storage keys
@@ -343,5 +342,4 @@ row per wallet and hash, so it cannot represent several transfer events in one t
 history reports receipt outcomes without the finality policy for
 [settling submitted transfers](#settling-submitted-transfers).
 
-Next: [contracts and chain](chain.md), [trading protocols](trading-protocols.md) and
-[recovery](../operations/recovery.md).
+Next: [contracts and chain](chain.md) and [recovery](../operations/recovery.md).

@@ -4,7 +4,6 @@ from datetime import timedelta
 from decimal import Decimal
 from typing import Any, Dict, Optional, Tuple
 
-from django.conf import settings
 from django.utils import timezone
 
 from assets.choices import PriceSource
@@ -45,34 +44,9 @@ SUPPORTED_ASSETS = {
         "chain": "ethereum",
         "decimals": 6,
     },
-    "AUDY": {
-        "coingecko_id": None,
-        "name": "AUDY",
-        "type": AssetType.STABLECOIN,
-        "chain": "base",
-        "decimals": 2,
-        "par_value": Decimal("1.00"),
-        "par_currency": "AUD",
-        "contract_address_setting": "STABLECOIN_CONTRACT_ADDRESS",
-    },
-    "AUSG": {
-        "coingecko_id": None,
-        "name": "AUSG",
-        "type": AssetType.TOKENIZED_RWA,
-        "chain": "base",
-        "decimals": 6,
-        "nav_price": True,
-    },
 }
 
 PRICED_ASSET_TYPES = ("native_crypto", "stablecoin", "erc20_token", "tokenized_rwa")
-
-
-def configured_contract_address(meta: Dict[str, Any]) -> str:
-    setting = meta.get("contract_address_setting")
-    if not setting:
-        return ""
-    return (getattr(settings, setting, "") or "").strip()
 
 
 def _midnight(moment) -> Any:
@@ -122,11 +96,9 @@ def ensure_supported_assets() -> None:
                         defaults={"decimals": meta["decimals"], "is_active": asset.is_active},
                     )
             continue
-        defaults = {"decimals": meta["decimals"]}
-        address = configured_contract_address(meta)
-        if address:
-            defaults["contract_address"] = address
-        AssetChainDeployment.objects.update_or_create(asset=asset, chain=meta["chain"], defaults=defaults)
+        AssetChainDeployment.objects.update_or_create(
+            asset=asset, chain=meta["chain"], defaults={"decimals": meta["decimals"]}
+        )
 
 
 def update_price(
@@ -145,15 +117,11 @@ def update_price(
         if rate is None or not rate.is_finite() or rate <= 0:
             raise ValueError(f"No positive USD/{currency} exchange rate is available.")
         price /= rate
-    price_source = {
-        "nav_update": PriceSource.NAV,
-        "par_reference": PriceSource.PAR,
-    }.get(source, PriceSource.MARKET)
 
     with atomic():
         asset.current_price = price
         asset.price_currency = "USD"
-        asset.price_source = price_source
+        asset.price_source = PriceSource.MARKET
         asset.save(update_fields=["current_price", "price_currency", "price_source", "updated_at"])
 
         snapshot = None
@@ -169,19 +137,7 @@ def update_price(
 
 
 def _current_prices() -> Dict[str, Tuple[Decimal, str]]:
-    from tokens.models import YieldToken
-
     prices: Dict[str, Tuple[Decimal, str]] = {}
-    for symbol, meta in SUPPORTED_ASSETS.items():
-        if meta.get("par_value"):
-            rate = ExchangeRateService.get_rate("USD", meta["par_currency"])
-            if rate is not None and rate.is_finite() and rate > 0:
-                prices[symbol] = (meta["par_value"] / rate, "par_reference")
-        elif meta.get("nav_price"):
-            nav = YieldToken.objects.filter(symbol=symbol, is_active=True).values_list("nav_per_token", flat=True)
-            if nav and nav[0]:
-                prices[symbol] = (nav[0], "nav_update")
-
     symbols = Asset.objects.filter(is_active=True, is_verified=True, asset_type__in=PRICED_ASSET_TYPES).values_list(
         "symbol", flat=True
     )
@@ -201,33 +157,12 @@ def _sync_current_prices() -> int:
     for asset in Asset.objects.filter(symbol__in=prices, is_active=True, is_verified=True):
         price, source = prices[asset.symbol]
         try:
-            if source == "nav_update":
-                updated += _refresh_nav_price(asset)
-            else:
-                update_price(asset, price, source=source)
-                updated += 1
+            update_price(asset, price, source=source)
+            updated += 1
         except Exception as e:
             logger.error(f"Failed to update {asset.symbol}: {str(e)}")
     logger.info(f"Price sync completed - {updated} of {len(prices)} prices written")
     return updated
-
-
-def _refresh_nav_price(asset):
-    from tokens.models import YieldToken
-
-    with atomic():
-        token = YieldToken.objects.select_for_update().filter(symbol=asset.symbol, is_active=True).first()
-        if token is None or token.nav_per_token is None or token.nav_per_token <= 0:
-            return False
-        current = (
-            Asset.objects.select_for_update()
-            .filter(pk=asset.pk, symbol=token.symbol, is_active=True, is_verified=True)
-            .first()
-        )
-        if current is None:
-            return False
-        update_price(current, token.nav_per_token, source="nav_update")
-        return True
 
 
 def _backfill_historical_prices(days: int = 365) -> int:

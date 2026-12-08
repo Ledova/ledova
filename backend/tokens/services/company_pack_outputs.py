@@ -41,7 +41,7 @@ def _require_core_contents(company, classes, approvals, mandate_source):
         folder = f"classes/{token.pk}"
         records = {
             name: json.loads(share_class["files"][f"{folder}/{name}.json"])
-            for name in ("class", "chain", "issues", "settlements", "entries")
+            for name in ("class", "chain", "issues", "entries")
         }
         details = records["class"]
         if (
@@ -56,7 +56,6 @@ def _require_core_contents(company, classes, approvals, mandate_source):
             or records["chain"]["deployment"] is not None
             or records["chain"]["operations"]
             or records["issues"]["issues"]
-            or records["settlements"]
             or details["cap_increases"]
             or details["pauses"]
         ):

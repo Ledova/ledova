@@ -19,9 +19,8 @@ from rest_framework.exceptions import ValidationError
 from companies.models import Company
 from companies.services.administration import company_operation
 from shared.db import atomic
-from shared.utils.typed_data import DOMAIN_NAME, DOMAIN_VERSION
 from tokens.constants import COMPANY_PACK_SPOOL_BYTES
-from tokens.exceptions import RegisterIntegrityError, SettlementContextChanged
+from tokens.exceptions import RegisterIntegrityError
 from tokens.models import (
     ClassDetailsRevision,
     ClassRightsRevision,
@@ -57,7 +56,6 @@ from tokens.services.register import (
     outputs_due,
 )
 from tokens.services.register_events import with_company_event_dates
-from tokens.services.settlement_context import configured_domain
 from users.models import UserProfile
 
 logger = logging.getLogger(__name__)
@@ -83,7 +81,6 @@ UNRESOLVED = {
     "capital_increase": ("executing",),
     "pause": ("pending", "executing"),
     "swap_approval": ("pending", "executing"),
-    "settlement": ("executing",),
     "approval_change": ("pending", "executing"),
 }
 
@@ -184,7 +181,6 @@ def _share_class(company, token, outputs) -> dict:
     cap_increases = history.cap_increases(company, token)
     pauses = history.pauses(company, token)
     deployment = chain.deployment(company, token)
-    settlements = chain.settlements(company, token)
     files = {
         f"{folder}/class.json": _json(
             {
@@ -251,7 +247,6 @@ def _share_class(company, token, outputs) -> dict:
         ),
         f"{folder}/entries.json": _json(entries),
         f"{folder}/chain.json": _json({"deployment": deployment, "operations": chain.operations(company, token)}),
-        f"{folder}/settlements.json": _json(settlements),
         f"{folder}/authority.json": _json(history.authority(authority)),
         f"{folder}/issues.json": _json(issues),
         f"{folder}/former_members.json": _json(former),
@@ -274,12 +269,12 @@ def _share_class(company, token, outputs) -> dict:
         "former": former,
         "due": due,
         "deployment": deployment,
-        "unresolved": _unresolved(token, deployment, issues, cap_increases, pauses, settlements),
+        "unresolved": _unresolved(token, deployment, issues, cap_increases, pauses),
         "evidence": [record for records in authority.values() for record in records],
     }
 
 
-def _unresolved(token, deployment, issues, cap_increases, pauses, settlements):
+def _unresolved(token, deployment, issues, cap_increases, pauses):
     records = [
         ("deployment", None if deployment is None else deployment["uuid"], token.status),
         *(
@@ -289,7 +284,6 @@ def _unresolved(token, deployment, issues, cap_increases, pauses, settlements):
         ),
         *(("capital_increase", increase["uuid"], increase["status"]) for increase in cap_increases),
         *(("pause", pause["uuid"], pause["status"]) for pause in pauses),
-        *(("settlement", settlement["uuid"], settlement["status"]) for settlement in settlements),
     ]
     if deployment is not None:
         records.append(("swap_approval", deployment["uuid"], deployment["swap_approval"]["outcome"]))
@@ -298,13 +292,6 @@ def _unresolved(token, deployment, issues, cap_increases, pauses, settlements):
         for purpose, record, status in records
         if status in UNRESOLVED[purpose]
     ]
-
-
-def _swap_domain():
-    try:
-        return configured_domain()
-    except SettlementContextChanged:
-        return None
 
 
 def _owner(deployment):
@@ -316,7 +303,7 @@ def _approved_on(deployment):
     return None if intent is None else intent.get("to")
 
 
-def _class_contract(share_class, chain_id) -> dict:
+def _class_contract(share_class) -> dict:
     token, deployment = share_class["token"], share_class["deployment"]
     return {
         "class": token.pk,
@@ -325,16 +312,6 @@ def _class_contract(share_class, chain_id) -> dict:
         "owner_at_deployment": _owner(deployment),
         "approved_on": _approved_on(deployment),
         "interface": "contracts/ShareToken.json",
-        "domain": (
-            None
-            if not token.contract_address
-            else {
-                "name": DOMAIN_NAME,
-                "version": DOMAIN_VERSION,
-                "chainId": chain_id,
-                "verifyingContract": token.contract_address,
-            }
-        ),
     }
 
 
@@ -357,7 +334,6 @@ def _contracts(classes, registries) -> dict:
         "swap": {
             "address": settings.ATOMIC_SWAP_ADDRESS or None,
             "interface": "contracts/AtomicSwap.json",
-            "domain": _swap_domain(),
         },
         "registries": [
             {
@@ -367,7 +343,7 @@ def _contracts(classes, registries) -> dict:
             }
             for address in registries
         ],
-        "classes": [_class_contract(share_class, chain_id) for share_class in classes],
+        "classes": [_class_contract(share_class) for share_class in classes],
     }
 
 

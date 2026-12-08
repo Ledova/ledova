@@ -180,10 +180,8 @@ connector while capturing and draining its jobs; it neither drops jobs nor inser
 serializer or an action builds a literal success body. Fix the response declaration at the routed
 method, including private-helper responses: the checker follows local private helpers to their
 routed callers. The gate establishes that metadata exists, not that it is accurate. Provider
-webhooks may be explicitly excluded. Non-DRF routes need another schema mechanism; the trading
-stream is covered by the [schema postprocessing hook](../../backend/shared/api/schema_hooks.py),
-which derives event names from the publisher catalogue. The API snapshot checks the resulting
-schema.
+webhooks may be explicitly excluded. Non-DRF routes would need another schema mechanism. The API
+snapshot checks the resulting schema.
 
 ## The test shadowing gate
 
@@ -294,8 +292,7 @@ snapshot with the pinned root `openapi-typescript` dependency and compares bytes
 files. `make update-api-types` explicitly replaces the generated file, and `make update-api-schema`
 updates both. `API_TYPES_SCHEMA=...` selects another input. Generated types keep nullability,
 required fields, enums and exact decimal strings; read-only fields are absent from requests and
-write-only inputs from responses. Trading event types come from the stream extension: the
-invalidation map must account for every event and must not retain a removed event. The shared,
+write-only inputs from responses. The shared,
 dashboard and mobile compiler checks validate consumers against those contracts.
 
 `make check-client-operations` uses installed root Node dependencies and the committed schema to

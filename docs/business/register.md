@@ -37,7 +37,7 @@ One member ID serves every class of a company, and names never merge members.
 
 A register is opened once, by an import of the company's records or, for a class with a contract,
 from the chain; until then it has no members and no inspection copy. A class an import opened takes no
-chain opening, chain issue or settled-transfer instruction, even if later
+chain opening, chain issue or retained issue instruction, even if later
 [deployed](issuing-shares.md#deploying-an-empty-class) while empty, and without a contract its
 issues and transfers are register entries needing no wallet.
 [Tokenising it](issuing-shares.md#planned-tokenising-an-imported-register) is planned. Production
@@ -514,18 +514,17 @@ Cessation entry.
 
 ## Completed chain effects and waiting entries
 
-### Recording completed issues and transfers
+### Recording completed issues
 
-Once a class on chain has an applied opening, each issue completing on chain and each settled market
-transfer becomes an entry in chain order: an issue in the name of the appointee who applied the
-grant, or of the original staff reviewer under a
-[retained issue instruction](#retained-issue-instructions); a settled transfer in the name of the
-transferor once an applied [instruction](#settled-transfer-instructions) lists it. An effect the
-opening already holds records nothing, nor does a settlement between two wallets of one member.
+Once a class on chain has an applied opening, each issue completing on chain becomes an entry in
+chain order, in the name of the appointee who applied the grant, or of the original staff reviewer
+under a [retained issue instruction](#retained-issue-instructions). An issue the opening already
+holds records nothing. Settled market transfers were recorded the same way until trading left the
+code on 8 December 2026 ([planned](trading.md)).
 
 Recording stops at the first effect it cannot record, so the register never skips ahead of the
-chain, though the issue or settlement itself still completes; it resumes at the next completion in
-the class, applied wallet link or applied instruction. A waiting effect is in no holding until it is
+chain, though the issue itself still completes; it resumes at the next completion in the class,
+applied wallet link or applied instruction. A waiting effect is in no holding until it is
 recorded, and the class summary shows how many wait.
 
 ### Why a completed effect waits
@@ -539,15 +538,14 @@ reason in recording order; the first is where recording stopped.
 | Unlinked     | A wallet it names is linked to no member                                                                                                        | A [wallet link](#linking-wallets-to-members)                       |
 | Unreviewed   | An issue records no approving reviewer, as when that account was deleted                                                                        | Nothing: Ledova does not invent a recorder                         |
 | Uninstructed | No applied instruction covers it                                                                                                                | A [retained director instruction](#retained-director-instructions) |
-| Refused      | The register refused the entry, for example because the seller's holding no longer covers the transfer or the latest entry is dated after today | The cause; recording tries again at its next run                   |
+| Refused      | The register refused the entry, for example because the latest entry is dated after today                                                       | The cause; recording tries again at its next run                   |
 | Behind       | An earlier effect in the class waits                                                                                                            | Resolving the earlier effect                                       |
 
 ## Retained director instructions
 
 A retained instruction is the directors' approval of completed chain effects that no company
-decision covers: settled market transfers, and direct issues approved before issues became
-company-run. Under one [owner decision](../decisions.md#the-stored-register), both keep a staff
-review, for settled transfers until [#869](https://github.com/Ledova/ledova/issues/869):
+decision covers: direct issues approved before issues became company-run. Under one
+[owner decision](../decisions.md#the-stored-register), they keep a staff review:
 
 1. The company owner, while a current administrator of the company, submits an instruction listing
    the exact items a named director approved, with the authority reference, a reason and the
@@ -560,8 +558,8 @@ review, for settled transfers until [#869](https://github.com/Ledova/ledova/issu
    director, the reference, the company and each item's exact terms, then confirm within 15 minutes
    and choose Approve and apply, or reject with a reason.
 
-Submission, review and application refuse a director who is a party to a listed transfer or the
-recipient of a listed issue, and any instruction for a class an import opened. Applying records
+Submission, review and application refuse a director who is the recipient of a listed issue, and
+any instruction for a class an import opened. Applying records
 whatever waited for the instruction, in chain order. Instructions are kept unchanged and cannot be
 deleted ([retention](../engineering/security.md#retention-clocks)). One submitted before
 2 November 2026 with a staff-verified company document, and still waiting, can only be rejected; the
@@ -569,17 +567,9 @@ company submits it again with its own evidence.
 
 ### Settled-transfer instructions
 
-Directors decide whether to register a settled market transfer after it completes, while its entry
-waits. The order both parties signed, which the settlement keeps, is the instrument of transfer;
-whether it is a proper instrument under section 1071B is left open. Only the two parties see a
-settlement, so the owner takes each from the waiting list: its settlement, the seller's then the
-buyer's wallet, and the shares. Each must be a completed settlement of the class with exactly that
-seller, buyer and shares, not already covered or entered. Staff also check each settlement's
-wallets, their linked members and the names they identify, the shares, class and completion time; a
-director is a party when the account holding either wallet is in their name.
-
-A transfer the directors decline is not modelled yet: no instruction is submitted, and the
-settlement keeps waiting as uninstructed, holding back later effects in the class.
+Directors used to approve settled market transfers the same way, through an instruction listing
+each settlement. Trading left the code on 8 December 2026 ([planned](trading.md)): new
+settled-transfer instructions are refused, and one still submitted can only be rejected.
 
 ### Retained issue instructions
 

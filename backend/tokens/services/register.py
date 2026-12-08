@@ -58,7 +58,6 @@ from tokens.models import (
     RegisterTransfer,
     ShareIssuance,
     ShareRegister,
-    SwapOrder,
 )
 from tokens.models.choices import (
     IDENTITY_LABELS,
@@ -958,9 +957,7 @@ def _certificate_due_on(entry) -> date | None:
             return None
         return months_after(entry.effective_on, ISSUE_CERTIFICATE_MONTHS)
     lodged_on = getattr(entry, "direct_lodged_on", None)
-    if lodged_on is not None:
-        return months_after(lodged_on, TRANSFER_CERTIFICATE_MONTHS)
-    return months_after(entry.ordered_at.astimezone(STATUTORY_CALENDAR).date(), TRANSFER_CERTIFICATE_MONTHS)
+    return months_after(entry.effective_on if lodged_on is None else lodged_on, TRANSFER_CERTIFICATE_MONTHS)
 
 
 def _outputs_of(entry) -> list[tuple]:
@@ -1004,7 +1001,6 @@ def outputs_due(company=None) -> list[dict]:
                         register_sequence__gte=OuterRef("sequence"),
                     )
                 ),
-                ordered_at=Subquery(SwapOrder.objects.filter(pk=OuterRef("operation_id")).values("created_at")),
                 direct_lodged_on=Subquery(
                     RegisterTransfer.objects.filter(register_entry_id=OuterRef("uuid"), status="applied").values(
                         "lodged_on"

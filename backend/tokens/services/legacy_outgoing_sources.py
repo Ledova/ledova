@@ -4,18 +4,12 @@ from collections import Counter
 
 from django.core.serializers.json import DjangoJSONEncoder
 
-from assets.models import AssetChainDeployment
 from blockchain.models import BlockchainTransaction, TransactionType
 from tokens.models import (
     CapitalIncreaseRequest,
-    MintRequest,
-    NAVUpdate,
-    NAVUpdateMode,
     ShareIssuance,
     ShareIssuanceRequest,
     ShareToken,
-    SwapOrder,
-    YieldToken,
 )
 from whitelist.models import WhitelistEntry
 
@@ -154,35 +148,6 @@ def read_legacy_outgoing_sources():
         "idempotency_key",
         "transaction_id",
     )
-    mints = _rows(
-        MintRequest, "settlement_asset_id", "yield_token_id", "recipient_address", "amount", "status", "transaction_id"
-    )
-    navs = _rows(
-        NAVUpdate,
-        "yield_token_id",
-        "old_nav_per_token",
-        "new_nav_per_token",
-        "total_reserve_value",
-        "transaction_id",
-        mode=NAVUpdateMode.HISTORICAL,
-    )
-    yields = _rows(YieldToken, "contract_address", "decimals")
-    deployments = _rows(AssetChainDeployment, "asset_id", "chain", "contract_address", "decimals")
-    swaps = _rows(
-        SwapOrder,
-        "share_token_id",
-        "payment_asset_id",
-        "seller_address",
-        "buyer_address",
-        "share_amount",
-        "payment_amount",
-        "nonce",
-        "order_hash",
-        "expires_at",
-        "status",
-        "tx_hash",
-        "transaction_id",
-    )
     whitelist = _rows(WhitelistEntry, "address", "wallet__address")
     registry = {
         ShareToken._meta.label: tokens,
@@ -192,9 +157,6 @@ def read_legacy_outgoing_sources():
             for key, row in issuances.items()
         },
         CapitalIncreaseRequest._meta.label: capitals,
-        MintRequest._meta.label: mints,
-        NAVUpdate._meta.label: navs,
-        SwapOrder._meta.label: swaps,
         WhitelistEntry._meta.label: whitelist,
     }
     transactions = list(
@@ -240,9 +202,6 @@ def read_legacy_outgoing_sources():
     for model, rows, link in (
         (ShareToken, tokens, "deployment_transaction_id"),
         (CapitalIncreaseRequest, capitals, None),
-        (MintRequest, mints, "transaction_id"),
-        (NAVUpdate, navs, "transaction_id"),
-        (SwapOrder, swaps, "transaction_id"),
         (WhitelistEntry, whitelist, None),
     ):
         for row in rows.values():
@@ -255,12 +214,7 @@ def read_legacy_outgoing_sources():
                 "related_transactions": related_transactions,
                 "projection_exists": bool(link and row[link] in projections),
             }
-            if "token_id" in row or "share_token_id" in row:
-                context["token"] = tokens.get(row.get("token_id", row.get("share_token_id")))
-            if "yield_token_id" in row:
-                context["yield_token"] = yields.get(row["yield_token_id"])
-            if row.get("settlement_asset_id") or row.get("payment_asset_id"):
-                asset_id = row.get("settlement_asset_id") or row["payment_asset_id"]
-                context["asset_deployments"] = [item for item in deployments.values() if item["asset_id"] == asset_id]
+            if "token_id" in row:
+                context["token"] = tokens.get(row["token_id"])
             result.append(_source(model, row, kind="metadata", **context))
     return tuple(result)

@@ -18,7 +18,7 @@ page keeps what the schema cannot express and links each business rule.
 - [Notifications](#notifications)
 
 The [registry-only execution boundary](chain.md#registry-only-execution-boundary) overrides the
-historical chain, wallet and trading mutation routes described here. They retain their API shapes
+historical chain and wallet mutation routes described here. They retain their API shapes
 and scoped reads, but new execution admissions are denied before preparation; background recovery
 observes and reconciles existing receipts without signing or broadcasting.
 
@@ -33,7 +33,7 @@ modules re-exported by `settings/__init__.py`.
 | `authentication` | `CustomUser`, the `AuthViewSet`, JWT sessions, email verification codes                                                                                                                                                                                                                                     |
 | `users`          | Profiles, accounts, preferences (the transaction-alerts switch, on one `UserPreferences` row), financial profiles, device tokens and notifications                                                                                                                                                          |
 | `companies`      | `Company`, its retained activation receipts (`CompanyActivation`), representative-authority request, appointment, invitation, signup-terms and retained revocation records, and the staff company-pack page                                                                                                 |
-| `tokens`         | `ShareToken`, `ShareIssuanceRequest`, `ShareIssuance`, `CapitalIncreaseRequest`, `MintRequest`, `YieldToken`, the stored register with its company decision records, employee award and vesting records, external capital and allotment records, member access and register outputs, and the trading models |
+| `tokens`         | `ShareToken`, `ShareIssuanceRequest`, `ShareIssuance`, `CapitalIncreaseRequest`, the stored register with its company decision records, employee award and vesting records, external capital and allotment records, member access and register outputs                                                      |
 | `shareholders`   | No models since shareholder publications were [removed](../decisions.md#shareholder-publications-removed); the app keeps the migrations that created and dropped them ([migrations](#migrations))                                                                                                           |
 | `whitelist`      | `WhitelistEntry`, the per-company `WhitelistApproval` mirror, `WhitelistChange` commands, wallet nominations and company wallet instructions, and the sync from each company's registry                                                                                                                     |
 | `wallets`        | `Wallet`, `Holding`, `Transaction`, balance sync and transfer confirmation                                                                                                                                                                                                                                  |
@@ -43,7 +43,7 @@ modules re-exported by `settings/__init__.py`.
 | `compliance`     | Monitoring rules, alerts and procedure templates                                                                                                                                                                                                                                                           |
 | `documents`      | Nothing: since investor eligibility was removed it stays installed only for its migrations ([migrations](#migrations))                                                                                                                                                                                      |
 | `integrations`   | Chain client, Alchemy, CoinGecko, Blockstream, SendGrid, Expo push, Transak                                                                                                                                                                                                                  |
-| `feature_flags`  | `FeatureFlag` and the trading middleware                                                                                                                                                                                                                                                                    |
+| `feature_flags`  | Nothing: since trading was [removed](../business/trading.md) it stays installed only for its migrations ([migrations](#migrations))                                                                                                                                                                         |
 | `shared`         | Base model, health-check middleware, PostgreSQL connection and principal helpers, the policy catalogue and database setup, private storage and upload validation, the task enqueue helper, seeds and the backend test suite                                                                                 |
 
 Signing admission, locking and history are in [chain](chain.md).
@@ -52,8 +52,7 @@ Signing admission, locking and history are in [chain](chain.md).
 
 Most apps are laid out as `models/ querysets/ serializers/ services/ views/ tasks/ admin/`, taking
 only the layers they need: `operators/` is flat modules, `integrations/` only `admin.py` (the rest
-is one subpackage per provider), and `blockchain/`, `compliance/`, `feature_flags/` and `shared/`
-are partial. Add a layer only when a second caller needs the same logic.
+is one subpackage per provider), and `blockchain/`, `compliance/` and `shared/` are partial. Add a layer only when a second caller needs the same logic.
 
 `users/` is the reference app. Where a rule and a file disagree, the rule wins and the file is
 the backlog. [The layer gate](gates.md#the-layer-gate) enforces the table.
@@ -108,8 +107,8 @@ awkwardly: do not add one.
   ([the test shadowing gate](gates.md#the-test-shadowing-gate)).
 - Keep `TextChoices` beside their model and numeric thresholds in app constants.
 - Paged lists return 25 rows at a time, and `page_size` asks for up to 100
-  (`shared/api/pagination.py`). The `search` filters on companies, share classes, transfer orders,
-  capital increases and assets match the whole text.
+  (`shared/api/pagination.py`). The `search` filters on companies, share classes, capital increases
+  and assets match the whole text.
 - JSON is camel-case on the wire: `djangorestframework_camel_case` renders responses in camelCase
   and parses requests in either spelling. This document uses the serializers' snake_case names.
 
@@ -125,8 +124,7 @@ outputs due, uses `admin_page_path`, which checks model change permission only. 
 model and object view permission instead.
 
 These named-staff actions follow admin's 403 permission behaviour; `is_staff` alone is not
-enough. Mint actions check change permission on the parent, and `MintRequestAdmin` deliberately
-provides no add permission. The layer gate refuses bare admin-view registration outside its
+enough. The layer gate refuses bare admin-view registration outside its
 helper allowance.
 
 Admin fields keep the API's edit boundaries. `CompanyAdmin` edits go through the bounded
@@ -247,6 +245,22 @@ These route groups have no bundled client and are kept deliberately:
   `companies/0009_remove_retired_review` replays the company guard from current source, returns any
   company still in a review state to Draft, advancing its revision, and drops the review's fourteen
   columns. Reversing it adds the columns back empty and restores no data.
+- Removing trading and payments ([#1792](https://github.com/Ledova/ledova/issues/1792))
+  follows the same rule. `tokens/0017_remove_trading` refuses, changing nothing, while any order,
+  order submission, action or change, swap, swap approval, mint request, yield token, NAV update,
+  swap transaction or swap or NAV operation exists, naming what it found: the owner decides what
+  happens to them first ([decision](../decisions.md#all-blockchain-code-removed)). Otherwise it
+  replays `tokens_guard_register_instruction`, `tokens_guard_registered_class` and
+  `tokens_class_deletion_reason` from current source, drops the trading triggers, functions and
+  policies by name, without `CASCADE`, then the ten models, their content types and the queued jobs
+  that have not started for the removed tasks. `users/0003_remove_investor_eligibility` replays
+  eleven trading functions from current source, so `tokens/database_guards.sql` keeps them under
+  their names as inert bodies that raise `Trading was removed`, and `0017`, which depends on it,
+  drops them. `feature_flags/0002_remove_feature_flags` drops the flag table; the app stays
+  installed with only its migrations because `shared/0002_database_guards` depends on
+  `feature_flags/0001_initial`. `operators/0003_remove_settlement` drops the operator's settlement
+  fields, and `assets/0002_remove_nav_and_par_prices` leaves only the market price source, so a row
+  still carrying `nav` or `par` is unpriced.
 - Where anyone else is working, claim the migration number in a comment on the plan issue before
   pushing it. Where two migrations fork off one parent, the second to land re-points one
   dependency line in its rebase.
@@ -479,19 +493,17 @@ Legacy-owner appointments return null declaration fields. Capabilities are six i
 
 ### Current participants
 
-Wallet nominations, company wallet instructions, non-paid chain grants, orders, order changes and
-swap signatures check the participant at the time of each action, in the service and again in the
-database guards after lock waits: an active login with a verified email, an investor or both
+Wallet nominations, company wallet instructions and non-paid chain grants check the participant at
+the time of each action, in the service and again in the database guards after lock waits: an active login with a verified email, an investor or both
 account, standing Active or Pending, and an active company
 ([rules](../business/participants.md#account-standing)). Since
 [#1491](https://github.com/Ledova/ledova/issues/1491) no classification source, document or company
-eligibility decision is involved, and orders, submissions and swaps no longer record one. A company
+eligibility decision is involved. A company
 reading a nomination, a wallet instruction or an issue to a nominated wallet sees any participant
 lapse as `participant_not_current`; only the participant's own nomination preview names the reason.
 
-The market list and the trading events stream are bounded to the companies where one of the
-caller's current investing accounts has a wallet with a live company wallet approval. Inaccessible
-list and detail querysets give empty lists or 404, never a 403 that confirms a hidden row.
+Inaccessible list and detail querysets give empty lists or 404, never a 403 that confirms a hidden
+row.
 
 ## Company identifiers
 

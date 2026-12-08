@@ -3,12 +3,13 @@
 [Business processes](README.md) · [Documentation](../README.md)
 
 How people take part in Ledova: accounts, wallet nominations and company wallet
-approvals, transaction monitoring and the self-reported profile. It is written for investors,
+approvals, wallets and wallet sends, transaction monitoring and the self-reported profile. It is written for investors,
 company approvers, support and compliance staff, and engineers learning the domain. Members' access
 to their own register records is in [member records](member-records.md).
 
 - [Accounts](#accounts)
 - [Wallet nominations and company wallet approvals](#wallet-nominations-and-company-wallet-approvals)
+- [Wallets and wallet sends](#wallets-and-wallet-sends)
 - [Transaction monitoring](#transaction-monitoring)
 - [Profile and Settings](#profile-and-settings)
 
@@ -62,9 +63,9 @@ establish inbox delivery. This web increment adds no mobile reset screen.
 ### Account standing
 
 An account is Pending, Active, Rejected, Suspended or Terminated. It starts Pending and changes only
-when staff change its standing. A wallet nomination, a company
-wallet approval and trading through the API need a current participant: an investing account with an
-active login and a verified email, in good standing. A Pending or Active account qualifies; Rejected, Suspended and Terminated accounts never do. A nomination's preview
+when staff change its standing. A wallet nomination and a company
+wallet approval need a current participant: an investing account with an active login and a
+verified email, in good standing. A Pending or Active account qualifies; Rejected, Suspended and Terminated accounts never do. A nomination's preview
 names any requirement not met.
 
 ## Wallet nominations and company wallet approvals
@@ -125,23 +126,49 @@ can still burn their own shares. While a change is pending or has failed, every 
 treats the wallet as not approved
 ([company-scoped approvals decision](../decisions.md#company-scoped-approvals)).
 
-Through the trading API, a company's market, its new orders, order changes and swap signatures need
-a current participant whose wallet holds a live approval from that company ([trading](trading.md)).
-
 ### When an approval is removed automatically
 
 An approval ends at its expiry, or when the company removes it. The platform also queues it for
 removal from the company's on-chain registry when the holder's account standing or wallet is lost.
 Then:
 
-- the platform refuses new orders and signatures for that company at once;
 - the removal records the actual cause; the platform only removes, never adds or renews, an
   approval on its own. A lost standing removes nothing once the participant is current again, but a
   wallet that was removed or lost its verification loses its approval even then;
 - until the removal lands on chain, a direct contract call could still move shares; pausing the
   share class is the available lever
-  ([whitelist changes](../engineering/chain.md#whitelist-changes));
-- none of the holder's retained orders or swaps is hidden.
+  ([whitelist changes](../engineering/chain.md#whitelist-changes)).
+
+## Wallets and wallet sends
+
+The web app has no wallet pages. On 31 October 2026 the owner removed Wallets, Wallet shares,
+Activity, Send and Buy crypto, with wallet nominations and company wallet approvals, until wallets
+are developed ([decision](../decisions.md#wallets-removed-from-the-web-app),
+[#1452](https://github.com/Ledova/ledova/issues/1452)). The API keeps wallets, sends and their
+records, as below, until they leave the code with the rest of the blockchain code
+([decision](../decisions.md#all-blockchain-code-removed)).
+
+A wallet is an account's address on one network. Proving control of it (verification) is the
+participant's fact; the company's approval of it for its shares is a separate company decision. A
+member recorded on an imported register needs no wallet.
+
+Through the API a person prepares sends of native and other crypto assets and payment tokens on the
+supported test networks and signs them with their own key. Ledova records what the signed transaction
+says, not what the sender typed, and a broadcast but unconfirmed send is not evidence that it was
+mined. Base transfers pay fees in ETH. The mechanisms are in
+[wallet transfers](../engineering/wallet-protocols.md#transfer-lifecycle).
+
+Shares are never sent as a wallet send: Ledova refuses a share class as a send, including while the
+class is paused. A share moves only through a company-recorded
+[register transfer](register.md#non-paid-transfers-between-members) or an issue.
+
+Buying crypto through the provider is optional and only for investors acting in their personal
+capacity. Companies must not buy cryptocurrency through it, and a company appointment or a company's
+wallet gives no permission to use it
+([decision](../decisions.md#registry-priority-crypto-on-ramp-and-aud-payments),
+[#920](https://github.com/Ledova/ledova/issues/920)). Ledova checks for a current investor account
+and an owned receiving wallet before it contacts the provider. There is no way to sell crypto for
+money through Ledova.
 
 ## Transaction monitoring
 
@@ -161,8 +188,8 @@ The platform raises compliance alerts for staff review from recorded wallet tran
 How transactions are valued and timed:
 
 - Each transaction is valued when it is recorded, at the asset's US-dollar price at the block time
-  and the exchange rate stored then (AUDY at par). One with no price, or recorded while no rate was
-  stored, has no AUD value and no amount rule counts it.
+  and the exchange rate stored then. One with no price, or recorded while no rate was stored, has no
+  AUD value and no amount rule counts it.
 - A transfer sent from the app is recorded before it is mined and counted once.
 - The single-transaction rules look only at transactions less than an hour old, or not yet mined.
   The windows use when a transaction happened, so a newly verified wallet's imported history is not
@@ -248,4 +275,4 @@ theme** switch, saved on the device, are in the menu.
 
 Next: [company setup](companies.md) ·
 [issuing shares](issuing-shares.md) ·
-[member records](member-records.md) · [trading](trading.md)
+[member records](member-records.md) · [planned trading](trading.md)

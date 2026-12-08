@@ -7,7 +7,6 @@ from django.conf import settings
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 from web3 import Web3
-from web3.exceptions import BadFunctionCallOutput
 
 from assets.models import Asset, AssetType
 from assets.services.identity import free_symbol, verified_contract_asset
@@ -16,7 +15,6 @@ from integrations.base_chain import get_base_chain_client
 from integrations.base_chain.exceptions import (
     BaseChainContractError,
 )
-from operators.settlement import settlement_deployments
 from shared.constants import BLOCKCHAIN_BASE
 from shared.utils.blockchain import failure_summary
 from tokens.exceptions import (
@@ -27,7 +25,6 @@ from tokens.exceptions import (
     InvalidTokenStateException,
     TokenBalanceRetrievalException,
     TokenFactoryNotConfiguredException,
-    WalletBalancesUnavailableException,
 )
 from tokens.models import (
     ShareIssuance,
@@ -47,10 +44,6 @@ EXCEEDS_AUTHORIZED = "Amount exceeds authorized shares. Submit a capital increas
 TOKEN_PAUSED = "Token is paused. Unpause it before executing."
 SHARE_ASSET_CHAIN = BLOCKCHAIN_BASE
 NOT_ATTESTED = "{symbol} at {address} is not the address the factory holds for {identifier}; left unverified"
-NO_CONTRACT_CODE = (
-    "{symbol} has no contract code at {address} on chain {chain}; the wallet's other balances are returned without it"
-)
-UNREADABLE_BALANCE = "The balance of {symbol} could not be read ({failure}); the wallet's balances are refused"
 
 
 def factory_address() -> str:
@@ -73,12 +66,6 @@ def factory_contract():
 
 def token_identifier(token: ShareToken) -> str:
     return f"{token.company.acn}:{token.symbol}"
-
-
-def _validate_address(address: str) -> str:
-    if not get_base_chain_client().is_valid_address(address):
-        raise InvalidRecipientAddressException()
-    return get_base_chain_client().to_checksum_address(address)
 
 
 def _get_balance(contract_name: str, contract_address: str, holder: str) -> int:
@@ -268,71 +255,3 @@ def get_token_balance(contract_address: str, holder: str) -> int:
     except Exception as e:
         logger.error(f"Error getting balance ({failure_summary(e)})")
         raise TokenBalanceRetrievalException() from None
-
-
-def _no_code_on_the_configured_chain(contract_address: str) -> bool:
-    try:
-        w3 = get_base_chain_client().w3
-        return w3.eth.chain_id == settings.BLOCKCHAIN_CHAIN_ID and not w3.eth.get_code(
-            Web3.to_checksum_address(contract_address)
-        )
-    except Exception:
-        return False
-
-
-def _wallet_balance(contract_name: str, symbol: str, contract_address: str, holder: str) -> Optional[int]:
-    try:
-        return _get_balance(contract_name, contract_address, holder)
-    except BadFunctionCallOutput as exc:
-        if _no_code_on_the_configured_chain(contract_address):
-            logger.warning(
-                NO_CONTRACT_CODE.format(symbol=symbol, address=contract_address, chain=settings.BLOCKCHAIN_CHAIN_ID)
-            )
-            return None
-        failure = exc
-    except Exception as exc:
-        failure = exc
-    logger.error(UNREADABLE_BALANCE.format(symbol=symbol, failure=failure_summary(failure)))
-    raise WalletBalancesUnavailableException(
-        f"{WalletBalancesUnavailableException.default_detail} The balance of {symbol} could not be read."
-    ) from None
-
-
-def get_wallet_token_balances(wallet_address: str) -> dict:
-    wallet_checksum = _validate_address(wallet_address)
-
-    balances = []
-
-    tokens = ShareToken.objects.deployed_with_contract()
-    for token in tokens:
-        balance = _wallet_balance("ShareToken", token.symbol, token.contract_address, wallet_checksum)
-        if balance:
-            balances.append(
-                {
-                    "token": str(token.uuid),
-                    "symbol": token.symbol,
-                    "name": token.name,
-                    "balance": str(balance),
-                    "contractAddress": token.contract_address,
-                    "decimals": 0,
-                    "type": "share_token",
-                }
-            )
-
-    for deployment in settlement_deployments():
-        asset = deployment.asset
-        balance = _wallet_balance("AUDY", asset.symbol, deployment.contract_address, wallet_checksum)
-        if balance:
-            balances.append(
-                {
-                    "token": str(asset.uuid),
-                    "symbol": asset.symbol,
-                    "name": asset.name,
-                    "balance": str(balance),
-                    "contractAddress": deployment.contract_address,
-                    "decimals": deployment.decimals,
-                    "type": "stablecoin",
-                }
-            )
-
-    return {"walletAddress": wallet_checksum, "balances": balances}

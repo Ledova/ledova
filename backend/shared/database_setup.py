@@ -131,14 +131,6 @@ def seed_reference_rows(apps, schema_editor):
     apps.get_model("assets", "AssetChainDeployment").objects.using(alias).get_or_create(
         asset=asset, chain="ledova", defaults={"contract_address": None, "decimals": 2, "is_active": True}
     )
-    apps.get_model("feature_flags", "FeatureFlag").objects.using(alias).update_or_create(
-        name="trading_enabled",
-        defaults={
-            "description": "Enables P2P trading of share tokens (buy/sell orders, atomic swaps)",
-            "enabled": False,
-            "platform": "all",
-        },
-    )
 
 
 def install(apps, schema_editor):

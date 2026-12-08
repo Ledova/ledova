@@ -13,7 +13,8 @@ log. New integrated AUD payments remain deferred; the trading, advanced governan
 expansion tickets were [closed as not planned on 18 October](../../decisions.md#registry-focus-and-cancelled-expansion-tickets).
 
 The [registry-only execution boundary](../../engineering/chain.md#registry-only-execution-boundary)
-now refuses new payment, trading, wallet and chain-execution admissions. Historical chain increments
+now refuses new wallet and chain-execution admissions, and trading and payments left the code on
+8 December 2026 ([planned](../../business/trading.md)). Historical chain increments
 below remain as scoped records and receipt reconciliation, without new signing or broadcasting.
 Core off-chain registry workflows remain available.
 

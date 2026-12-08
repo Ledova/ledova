@@ -337,8 +337,7 @@ class and entry number. Rows with unknown deadlines follow the dated rows.
   recorded for its number. A non-tokenised issue's is due two calendar months after its recorded
   company issue date. Existing chain-issue clocks remain unchanged. A
   transfer's is due one calendar month after its lodgement date when the company recorded it, or
-  after its settlement order was created (by Sydney's date) for a settled market transfer; that
-  order precedes lodgement, so the date errs early.
+  otherwise after its register date.
 - **Notice figures.** Each uncorrected issue entry, and each uncorrected transfer entry of a
   proprietary company, is listed until figures cover it: figures whose period starts on or before
   its ledger date and that run to its number or later. For a company-dated issue or direct transfer,
@@ -410,7 +409,6 @@ and identity source.
 | Excluded                                                                | Why                                                                                                                                                                                                                |
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Members' account email and retained financial profile | Separate account data, not the register's particulars ([position 10](../legal/positions.md#10-privacy))                                                                                                         |
-| Unmatched orders                                                        | Investors' private orders                                                                                                                                                                                          |
 | Records of who took register outputs                                    | Ledova's audit; the company sees records of its own inspection copies and packs only, never of an output produced in admin ([position 2](../legal/positions.md#2-section-168-who-is-obliged-to-keep-the-register)) |
 | Signed transaction bytes                                                | They could still be broadcast                                                                                                                                                                                      |
 | The company owner's email                                               | Contact details of a platform account, not company records                                                                                                                                                         |

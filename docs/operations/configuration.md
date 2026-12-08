@@ -57,10 +57,9 @@ settings in that file are silently ignored inside the stack. The local `.env` fi
 | `REDIS_URL`                   | `redis://redis:6379/0`  | Yes                                                                                             |
 
 `REDIS_URL` is the default cache: it holds the sign-in and upload quotas, the Transak access token
-and the other DRF rate limits, and carries the trading event stream (`tokens/events.py`,
-`tokens/views/trading_events.py`); background work runs on PostgreSQL. Redis is required even
-with trading disabled: without it sign-in answers 503 before checking credentials, uploads answer
-503, and the backend and worker containers wait for its healthcheck. The upload quotas are in
+and the other DRF rate limits; background work runs on PostgreSQL. Redis is required: without it
+sign-in answers 503 before checking credentials, uploads answer 503, and the backend and worker
+containers wait for its healthcheck. The upload quotas are in
 [upload limits](jobs-and-storage.md#upload-limits).
 
 ## Sessions and cookies
@@ -145,12 +144,9 @@ tenant table. The migration requires superuser privileges for `ALTER ROLE ... BY
 | `EVM_ASSET_TRANSFER_HISTORY_ENABLED`  | `false`                                                 | No; enables provider-backed EVM asset transfer history                                                                                       |
 | `BLOCKCHAIN_OPERATOR_KEY`             | empty                                                   | Yes to deploy, mint, whitelist and pause; see [key management](chains.md#key-management)                                                     |
 | `SHARE_TOKEN_FACTORY_ADDRESS`         | empty                                                   | Yes for issuance                                                                                                                             |
-| `ATOMIC_SWAP_ADDRESS`                 | empty                                                   | Only for settlement                                                                                                                          |
-| `STABLECOIN_CONTRACT_ADDRESS`         | empty                                                   | Only for stablecoin payment; seeds the `AUDY` deployment on `base`                                                                           |
-| `SWAP_ORDER_EXPIRY_HOURS`             | `0.25` (15 minutes)                                     | No; finite fractional hours are accepted                                                                                                     |
+| `ATOMIC_SWAP_ADDRESS`                 | empty                                                   | Only for a deployed class's swap approval and fresh signer admission                                                                         |
+| `STABLECOIN_CONTRACT_ADDRESS`         | empty                                                   | Only for fresh signer admission and the seed's chain layer, which check the deployed `AUDY` contract                                         |
 | `LOCAL_CHAIN_FINALITY_DEPTH`          | empty                                                   | No; the positive block depth at which work on a local chain (1337, 31337) is final; refused for any other chain id. The local stack sets `1` |
-| `SIGNING_CHALLENGE_TTL_SECONDS`       | `300`                                                   | No; lifetime of a wallet signing challenge                                                                                                   |
-| `SIGNING_CHALLENGE_RETENTION_SECONDS` | `86400`                                                 | No; how long after expiry an unspent challenge is kept before `purge_signing_challenges` deletes it                                          |
 
 Malformed and non-finite values are refused at settings import.
 [Allowed chains and finality](chains.md#allowed-chains-and-finality) explains both rules.

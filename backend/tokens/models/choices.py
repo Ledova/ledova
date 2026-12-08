@@ -50,41 +50,6 @@ IN_FLIGHT_STATUSES = (
 )
 
 
-class TransferOrderType(models.TextChoices):
-    BUY = "buy", "Buy"
-    SELL = "sell", "Sell"
-
-
-class TransferOrderStatus(models.TextChoices):
-    OPEN = "open", "Open"
-    PARTIALLY_FILLED = "partially_filled", "Partially Filled"
-    HELD = "held", "Held Back"
-    MATCHED = "matched", "Matched"
-    PENDING_SIGNATURE = "pending_signature", "Pending Signature"
-    COMPLETED = "completed", "Completed"
-    CANCELLED = "cancelled", "Cancelled"
-
-    @classmethod
-    def changeable(cls):
-        return [cls.OPEN, cls.PARTIALLY_FILLED, cls.HELD]
-
-
-class SwapOrderStatus(models.TextChoices):
-
-    CREATED = "created", "Created"
-    SELLER_SIGNED = "seller_signed", "Seller Signed"
-    BUYER_SIGNED = "buyer_signed", "Buyer Signed"
-    READY = "ready", "Ready for Execution"
-    EXECUTING = "executing", "Executing"
-    COMPLETED = "completed", "Completed"
-    FAILED = "failed", "Failed"
-    EXPIRED = "expired", "Expired"
-
-    @classmethod
-    def unsettled(cls):
-        return [cls.CREATED, cls.SELLER_SIGNED, cls.BUYER_SIGNED, cls.READY, cls.EXECUTING]
-
-
 IDENTITY_LIVE = "profile"
 IDENTITY_STAMPED = "stamped"
 IDENTITY_RECORDED = "recorded"
