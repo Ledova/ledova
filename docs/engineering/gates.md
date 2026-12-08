@@ -250,9 +250,9 @@ statements against source.
 
 ## Dependency advisories
 
-`make ci-checks` runs `npm audit --omit=dev` for the root JavaScript workspaces, site and mobile. `make backend-test` runs `pip-audit` against the backend requirements. `make audit` runs
-both directly; preflight inherits each audit once from its CI group. Dependabot continues
-separately.
+`make ci-checks` runs `npm audit --omit=dev` for the root JavaScript workspaces, site and mobile.
+`make backend-test` runs `pip-audit` against the backend requirements. `make audit` runs both
+directly; preflight inherits each audit once from its CI group. Dependabot continues separately.
 
 [The audit helper](../../scripts/audit-dependencies.py) accepts only the fixed package/advisory
 pairs recorded in [SECURITY.md](../../SECURITY.md#dependency-advisories). A new advisory, a critical

@@ -56,12 +56,12 @@ stay here as history and are marked where they appear.
 | [One-step particulars edit](#one-step-particulars-edit)                                                            | 1 November 2026                                | Current; #1476; members without a current account link since 2 November (#1492)                                                    |
 | [Member certificate requests removed](#member-certificate-requests-removed)                                        | 2 November 2026                                | Current; #1476; amounts paid and unpaid on certificates delivered 2 November                                                       |
 | [Register particulars follow the linked member's profile](#register-particulars-follow-the-linked-members-profile) | 2 November 2026                                | Current; #1492                                                                                                                     |
-| [Minimum tests and fresh migrations](#minimum-tests-and-fresh-migrations)                                          | 11 October 2026                                | Current; forward-migration policy clarified 22 November; `make chain-test` removed 8 December 2026                                 |
+| [Minimum tests and fresh migrations](#minimum-tests-and-fresh-migrations)                                          | 11 October 2026                                | Current; forward-migration policy clarified 22 November; `make chain-test` removed 8 December 2026; Contracts suite and cap removed with the contracts package |
 | [Forward migrations after the fresh baseline](#forward-migrations-after-the-fresh-baseline)                       | 22 November 2026                               | Current; #1748                                                                                                                      |
 | [Dependency advisories in ordinary CI](#dependency-advisories-in-ordinary-ci)                                      | 11 October 2026                                | Current                                                                                                                            |
 | [GitHub runners and Mac retirement](#github-runners-and-mac-retirement)                                            | 11 October 2026                                | Current                                                                                                                            |
 | [Required CI and auto-merge on main](#required-ci-and-auto-merge-on-main)                                          | 29 October 2026                                | Current; #1409                                                                                                                     |
-| [Binding caps and backup authorisation](#binding-caps-and-backup-authorisation)                                    | 11 October 2026                                | Current                                                                                                                            |
+| [Binding caps and backup authorisation](#binding-caps-and-backup-authorisation)                                    | 11 October 2026                                | Current; contracts cap removed with the contracts package                                                                          |
 | [ledova.io rebuild and release authorisation](#ledovaio-rebuild-and-release-authorisation)                         | 11 October 2026                                | Completed under #979; signer and funds decisions remain separate                                                                   |
 | [ledova.io rebuild of 30 October 2026](#ledovaio-rebuild-of-30-october-2026)                                       | 30 October 2026                                | Completed under #1431; no earlier records kept; old data and backups deleted                                                       |
 | [ledova.io open to the public](#ledovaio-open-to-the-public)                                                       | 30 October 2026                                | Current; #1437; `/admin/` still limited to the owner's addresses                                                                   |
@@ -1597,7 +1597,8 @@ GitHub's runners**, and all tests together within **five minutes on the Mac**.
 Report actual counts and timings against those targets. Earlier timings and
 verification remain historical evidence, not proof of the new targets.
 
-_`make chain-test` and its smoke tests were removed with the chain code on 8 December 2026
+_`make chain-test` and its smoke tests were removed with the chain code on 8 December 2026, and the
+Contracts suite and its cap with the contracts package
 ([all blockchain code removed](#all-blockchain-code-removed))._
 
 ### Forward migrations after the fresh baseline
@@ -1681,6 +1682,9 @@ existing case or needs an explicit owner-approved cap increase in the same PR.
 The author records before/after counts and names the replaced cases or links the
 approval; independent review verifies them. No temporary overflow or silent cap
 increase is permitted. This adds no reporting framework or broader test mandate.
+
+_The contracts cap left with the contracts package
+([all blockchain code removed](#all-blockchain-code-removed))._
 
 **Owner frontend instruction, 18 October 2026**, supplied directly in the active
 Codex session: Playwright smoke also has a binding cap of nine executed cases.

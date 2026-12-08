@@ -24,8 +24,9 @@ what is simulated and what is still untested.
 The tests named here are the original `DemonstrationJourneyChainTest` in
 [Git history](https://github.com/Ledova/ledova/blob/5f40e3cd896afc3f3a55a14e359224156735a417/backend/tokens/tests/test_chain_journey.py),
 which ran against a local Hardhat node with the core contracts deployed by
-`deploy-all.ts`. Today's optional `make chain-test` is one direct contract smoke;
-see [chains and keys](https://github.com/Ledova/ledova/blob/b98eb238be2f70e888304dc2f16b533ef9f90912/docs/operations/chains.md) for its current target.
+`deploy-all.ts`. A later, optional `make chain-test` ran one direct contract smoke
+([chains and keys](https://github.com/Ledova/ledova/blob/b98eb238be2f70e888304dc2f16b533ef9f90912/docs/operations/chains.md))
+until it was removed with the chain ([decision](../../decisions.md#all-blockchain-code-removed)).
 
 ## The data set
 

@@ -1,7 +1,7 @@
 # Grouped so a weekly run opens a handful of pull requests, not forty.
 # Every manifest in the repository is listed; add one here when a new one appears.
 #
-# Five ecosystems carry an `ignore` block for a specific major. Each one blocks its
+# Three ecosystems carry an `ignore` block for a specific major. Each one blocks its
 # whole group: Dependabot bundles the breaking major with the routine bumps, the
 # install or the build fails, and nothing in the group lands. Ignoring the one
 # major lets the other twenty through, and names the upgrade as work somebody owns

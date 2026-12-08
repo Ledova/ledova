@@ -1,5 +1,5 @@
 # Ledova local-development commands.
-# Production deployment and mainnet operations are intentionally out of scope.
+# Production deployment is intentionally out of scope.
 
 NPM ?= npm
 PYTHON ?= python3
@@ -30,7 +30,7 @@ help:
 	@echo "  make check                    Run source and client static checks"
 	@echo "  make check-self-imports       Check workspace package imports after installing Node dependencies"
 	@echo "  make check-frontend-imports   Check frontend import direction and pinned debt"
-	@echo "  make lint                     Run ESLint and solhint across every workspace"
+	@echo "  make lint                     Run ESLint across every workspace"
 	@echo "  make check-comments           Fail on any comment or docstring in source"
 	@echo "  make check-layers             Fail on a new backend layer violation"
 	@echo "  make check-type-check         Fail when a type-check script would examine no files"
