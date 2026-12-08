@@ -53,8 +53,6 @@ BEGIN
         OR EXISTS (SELECT 1 FROM public.tokens_capitalincreaserequest WHERE token_id = token_uuid)
         OR EXISTS (SELECT 1 FROM public.tokens_capitalincreaseexecution WHERE token_id = token_uuid)
         OR EXISTS (SELECT 1 FROM public.tokens_pausechange WHERE token_id = token_uuid)
-        OR EXISTS (SELECT 1 FROM public.tokens_transferorder WHERE token_id = token_uuid)
-        OR EXISTS (SELECT 1 FROM public.tokens_swaporder WHERE share_token_id = token_uuid)
         OR EXISTS (SELECT 1 FROM public.tokens_formerholder WHERE token_id = token_uuid) THEN
         RETURN 'This class has on-chain records, which Ledova keeps, so it can''t be deleted here.';
     END IF;

@@ -24,8 +24,6 @@ from tokens.models import (
     RequestStatus,
     ShareIssuanceRequest,
     ShareToken,
-    SwapOrder,
-    SwapOrderStatus,
 )
 from tokens.services.holder_identity import identity_at_allotment
 from tokens.services.register_authority import register_command
@@ -36,11 +34,9 @@ from tokens.services.register_evidence import (
     own_evidence_bytes,
 )
 from tokens.services.register_inclusions import (
-    _members,
     issue_covered,
     opened_by_import,
     record_completed_effects,
-    transfer_covered,
 )
 from tokens.services.register_openings import (
     EVIDENCE_REFUSAL,
@@ -52,14 +48,14 @@ from tokens.services.register_openings import (
     _replayed,
     _reviewer,
 )
-from whitelist.services.identity import profile_name
 
 SALT = "tokens.register-instruction"
 COMPANY_DOCUMENT_REMOVED = (
     "This instruction relied on a company document, which Ledova no longer keeps. Reject it: the company can submit "
     "a fresh instruction with its own uploaded evidence."
 )
-SOURCES = ("request", "settlement")
+TRADING_REMOVED = "This instruction lists settled trades, and Ledova no longer offers trading. Reject it."
+SOURCES = ("request",)
 ITEMS = {
     RegisterInstructionKind.ISSUE: (
         ("request",),
@@ -67,18 +63,11 @@ ITEMS = {
         "List each issuance request with its recipient wallet and whole number of shares.",
         "The instruction lists an issuance request more than once.",
     ),
-    RegisterInstructionKind.TRANSFER: (
-        ("settlement",),
-        ("seller", "buyer"),
-        "List each settlement with its seller and buyer wallets and whole number of shares.",
-        "The instruction lists a settlement more than once.",
-    ),
 }
 AWAITING = (RequestStatus.SUBMITTED, RequestStatus.UNDER_REVIEW)
 APPROVED = (RequestStatus.APPROVED, RequestStatus.EXECUTING, RequestStatus.EXECUTED, RequestStatus.FAILED)
 APPROVE = "Awaiting approval: applying approves it"
 COVER = "Approved before register instructions: applying records it once complete"
-SETTLED = "Settled and waiting: applying lets the register record its transfer"
 
 
 def _source(item):
@@ -148,51 +137,9 @@ def _check_on_chain(token):
         )
 
 
-def _check_settlements(items, token, director):
-    rows = []
-    with use_operator():
-        for item in items:
-            reference = item["settlement"]
-            swap = SwapOrder.objects.filter(pk=reference, share_token=token, status=SwapOrderStatus.COMPLETED).first()
-            if swap is None:
-                raise ValidationError(f"Settlement {reference} is not a completed settlement of this share class.")
-            parties = [Web3.to_checksum_address(address) for address in (swap.seller_address, swap.buyer_address)]
-            if (*parties, str(swap.share_amount)) != (item["seller"], item["buyer"], item["amount"]):
-                raise ValidationError(
-                    f"The seller, buyer or number of shares of settlement {reference} differs from the instruction."
-                )
-            if (
-                transfer_covered(swap)
-                or RegisterEntry.objects.filter(kind=RegisterEntryKind.TRANSFER, operation_id=swap.pk).exists()
-            ):
-                raise ValidationError(
-                    f"Settlement {reference} is already covered by an applied instruction or entered in the register."
-                )
-            names = [
-                profile_name(wallet.user_account.user_profile) for wallet in (swap.seller_wallet, swap.buyer_wallet)
-            ]
-            if _named(director) in {_named(name) for name in names}:
-                raise ValidationError(
-                    f"The approving director is a party to settlement {reference}. Another director must approve it."
-                )
-            members = _members(token.company_id, parties)
-            rows.append(
-                {
-                    **item,
-                    "seller_member": members.get(parties[0].lower(), ""),
-                    "seller_name": names[0],
-                    "buyer_member": members.get(parties[1].lower(), ""),
-                    "buyer_name": names[1],
-                    "completed_at": swap.completed_at,
-                    "state": SETTLED,
-                }
-            )
-    return rows
-
-
 def _check_items(kind, items, token, director, *, lock=False):
-    if kind == RegisterInstructionKind.TRANSFER:
-        return _check_settlements(items, token, director)
+    if kind != RegisterInstructionKind.ISSUE:
+        raise ValidationError(TRADING_REMOVED)
     requests = ShareIssuanceRequest.objects.select_for_update() if lock else ShareIssuanceRequest.objects
     rows = []
     for item in items:
@@ -242,7 +189,7 @@ def submit_instruction(
     except (ValueError, TypeError, AttributeError):
         raise ValidationError("Register instruction references must be UUIDs.") from None
     if kind not in RegisterInstructionKind.values:
-        raise ValidationError("A register instruction approves issues or transfers.")
+        raise ValidationError("A register instruction approves issues.")
     values = _authority_values("director_resolution", approving_director, authority_reference, reason)
     del values["authority"]
     normalized = _items(kind, items)

@@ -15,15 +15,6 @@ from .share_token import (
     ShareTokenDetailSerializer,
     ShareTokenListSerializer,
 )
-from .swap_order import (
-    SwapOrderDetailSerializer,
-    SwapOrderListSerializer,
-)
-from .transfer_order import (
-    TransferOrderCreateSerializer,
-    TransferOrderDetailSerializer,
-    TransferOrderListSerializer,
-)
 
 __all__ = [
     "FormerMemberSerializer",
@@ -37,9 +28,4 @@ __all__ = [
     "ShareRegisterWaitingEffectSerializer",
     "ShareTokenDetailSerializer",
     "ShareTokenListSerializer",
-    "SwapOrderDetailSerializer",
-    "SwapOrderListSerializer",
-    "TransferOrderCreateSerializer",
-    "TransferOrderDetailSerializer",
-    "TransferOrderListSerializer",
 ]

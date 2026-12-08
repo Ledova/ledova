@@ -8,7 +8,7 @@ The stored registers describe Ledova's recorded ownership. Imported records copy
 
 The historical class field `authorised_shares` records the configured quantity limit. Classes created through the share-class form use a company-entered limit; a deployed contract enforces the configured cap. Mirror setup uses the supported integer ceiling as an internal quantity guard. These limits are neither the issued share count nor evidence of a legal capital mandate. Read the recorded issued supply and holdings for the copied ownership.
 
-The pack carries the company, its share classes, each class's register of members with the history of entries behind it, the approvals and authority behind those entries, the company's decision records and recorded facts with the appointments behind them, the transactions Ledova sent for each class and the settlements it executed, the copies Ledova kept of the evidence its records relied on, and the contract information needed to continue on chain. It does not carry members' account email addresses or retained financial-profile details: those are separate account records, not register particulars. Platform account numbers appear in these retained audit fields, and can include members': `company_mandates.json` gives the number of each person who prepared or recorded one of its records, made one of its decisions, or held an appointment one relied on; the `preimage` of each register entry includes the number of the account that recorded it; and `class_details_history.json` (`recorded_by_id`), `class_rights.json` (`recorded_by_id`) and `member_documents.json` (`recorded_by` under `links`) give the number of the account that recorded each class-details change, rights summary or member document. Nor does it carry orders that have not settled, Ledova's own records of who took copies of the register, or the signed bytes of any transaction.
+The pack carries the company, its share classes, each class's register of members with the history of entries behind it, the approvals and authority behind those entries, the company's decision records and recorded facts with the appointments behind them, the transactions Ledova sent for each class, the copies Ledova kept of the evidence its records relied on, and the contract information needed to continue on chain. It does not carry members' account email addresses or retained financial-profile details: those are separate account records, not register particulars. Platform account numbers appear in these retained audit fields, and can include members': `company_mandates.json` gives the number of each person who prepared or recorded one of its records, made one of its decisions, or held an appointment one relied on; the `preimage` of each register entry includes the number of the account that recorded it; and `class_details_history.json` (`recorded_by_id`), `class_rights.json` (`recorded_by_id`) and `member_documents.json` (`recorded_by` under `links`) give the number of the account that recorded each class-details change, rights summary or member document. Nor does it carry Ledova's own records of who took copies of the register, or the signed bytes of any transaction.
 
 ## 2. How to read it
 
@@ -32,14 +32,13 @@ The pack carries the company, its share classes, each class's register of member
 | `classes/<class id>/register.csv` | The class's register of members, present once its register has been opened |
 | `classes/<class id>/entries.json` | Every entry in the class's register, in order, each with the exact text its hash was computed over |
 | `classes/<class id>/authority.json` | The class's register openings, imports, corrections and register instructions: each one's authority, terms, evidence and decision, and for an opening the chain boundary it was prepared against |
-| `classes/<class id>/chain.json` | The class's deployment record, and every transaction Ledova prepared or signed for the class, with its operator key or its settlement relayer's: its purpose, the unsigned transaction, its status and receipt, and each signed attempt's hash, nonce, signer and chain id |
-| `classes/<class id>/settlements.json` | Each settlement of the class that Ledova executed: the order both parties signed with its signing domain, the order hash, both signatures, the transaction and its finalized receipt, and the register entry that recorded it |
+| `classes/<class id>/chain.json` | The class's deployment record, and every transaction Ledova prepared or signed for the class, with its operator key: its purpose, the unsigned transaction, its status and receipt, and each signed attempt's hash, nonce, signer and chain id |
 | `classes/<class id>/issues.json` | Under `issues`, each issuance request with the issuance it produced and the execution that sent it |
 | `classes/<class id>/former_members.json` | The former members in `register.csv`, each with the date until which it must be kept |
 | `classes/<class id>/reconciliations.json` | Each comparison of the register with the chain, with its discrepancies and their company acknowledgements: each one's reason, who acknowledged it and when, with `provided_by` set to `company` |
-| `classes/<class id>/waiting.json` | Completed issues and settled transfers not yet entered in the register |
+| `classes/<class id>/waiting.json` | Completed issues not yet entered in the register |
 | `classes/<class id>/due.json` | Share certificates and notice figures still owed for the register's entries |
-| `contracts/contracts.json` | The chain, each contract's address, the owner each share class was deployed with and the settlement contract it was approved on, the registry's owner, the two signing domains and the compiler settings |
+| `contracts/contracts.json` | The chain, each contract's address, the owner each share class was deployed with and the settlement contract it was approved on, the registry's owner and the compiler settings |
 | `contracts/<Name>.json` | The interface (ABI) of each contract: `ShareToken`, `WhitelistRegistry`, `ShareTokenFactory` and `AtomicSwap` |
 
 The share classes:
@@ -103,13 +102,9 @@ An issuance carries its `transaction` hash. An issue's `execution` is how Ledova
 
 `deployment` is the class's deployment record, or `null` where Ledova has none: the terms it was deployed with (`intent`), the `operation` that sent it, its transaction and the address it created, and `swap_approval`, the approval of the class on the settlement contract, with its terms, outcome, operation and transaction, or the block at which it was observed already in place.
 
-`operations` lists every transaction Ledova prepared or signed for the class, with its operator key or, for a settlement, its relayer's, oldest first. Each has its `key`, its `purpose` (`deployment`, `swap_approval`, `issuance`, `capital_increase`, `pause` or `settlement`) and the `record` it was for, which names it by that key: the deployment record, an issue's or capital increase's `execution`, a pause, or a settlement. `intent` is the unsigned transaction: chain id, sender, target, value and calldata. `status` is `preparing` or `signed` while its outcome is unresolved, `confirmed` once a successful receipt was observed, `reverted` once a failed one was, and `failed` for a failure before signing. `receipt` is the first receipt seen for the current attempt. `attempts` lists every signed attempt, oldest first, with its transaction hash, nonce, signer and chain id, and `current_attempt` is the hash of the one the status describes; an earlier attempt reverted or failed before the operation was tried again.
+`operations` lists every transaction Ledova prepared or signed for the class, with its operator key, oldest first. Each has its `key`, its `purpose` (`deployment`, `swap_approval`, `issuance`, `capital_increase` or `pause`) and the `record` it was for, which names it by that key: the deployment record, an issue's or capital increase's `execution`, or a pause. `intent` is the unsigned transaction: chain id, sender, target, value and calldata. `status` is `preparing` or `signed` while its outcome is unresolved, `confirmed` once a successful receipt was observed, `reverted` once a failed one was, and `failed` for a failure before signing. `receipt` is the first receipt seen for the current attempt. `attempts` lists every signed attempt, oldest first, with its transaction hash, nonce, signer and chain id, and `current_attempt` is the hash of the one the status describes; an earlier attempt reverted or failed before the operation was tried again.
 
 The signed bytes of an attempt are not in this pack. A mined transaction's bytes can be fetched from any node by its hash, and an unmined transaction's bytes could still be broadcast.
-
-### Reading `settlements.json`
-
-Each settlement is the instrument of a transfer. `typed_data` is the order both parties signed, in the form EIP-712 signs: `domain` names the settlement contract, its chain id, name and version, and `message` the seller, buyer, share and payment tokens, amounts, nonce and deadline. `digest` is what each party signed and `order_hash` the order's hash without the domain. `seller_signature` and `buyer_signature` are the two signatures. `transaction` is the settlement's transaction, `operation` the operation in `chain.json` that sent it, and `finalized_receipt` the block at which the approved finality `policy` was satisfied. A settlement recorded in the register names its `entry`, the transfer in `entries.json` whose `operation_id` is the settlement's `uuid`; one still waiting names none.
 
 ### Reading the evidence copies
 
@@ -122,9 +117,8 @@ This pack carries {{ copies }} cop{{ copies|pluralize:"y,ies" }} of the document
 | Record | Proves | Does not prove |
 | --- | --- | --- |
 | A register entry's hash and its link to the previous entry | The entry is unchanged since the database wrote it, and its place in the order | That the entry is right or authorised. The authority is the linked instruction and its document |
-| The finalized receipt on an issue or settlement | One provider reported the transaction in that block, with the named finality policy satisfied | Independent consensus |
+| The finalized receipt on an issue | One provider reported the transaction in that block, with the named finality policy satisfied | Independent consensus |
 | An outgoing operation marked `confirmed` | A successful receipt was observed | Confirmation depth, replacement or reorg repair |
-| The two signatures on a settlement | The key for each address signed that order under that domain | Who the person is. Identity is the register's resolution, recorded with its source |
 | An opening's boundary | One provider reported those holdings and that supply at that block, with the named finality policy satisfied | Independent consensus |
 | A pause or settlement approval observed already in place | The contract was read in that state at that block | Which transaction put it there. The record is an observation, never transaction attribution |
 
@@ -180,7 +174,7 @@ Ledova's operator key deploys every share class and owns it. The factory created
 
 To continue with another provider, the company instructs Ledova's operator in writing to do the following, in this order, from the owner named above. This pack explains the handover and does not perform it.
 
-1. Wait until nothing Ledova has admitted for the company is unresolved: no class still `deploying`, no settlement approval `pending` or `executing`, no issue's execution `queued` or `executing`, no capital increase `executing`, no pause `pending` or `executing`, no settlement `executing`, and no approval change in `approvals.json` `pending` or `executing`. {% if unresolved %}At the as-at time these were unresolved:
+1. Wait until nothing Ledova has admitted for the company is unresolved: no class still `deploying`, no settlement approval `pending` or `executing`, no issue's execution `queued` or `executing`, no capital increase `executing`, no pause `pending` or `executing`, and no approval change in `approvals.json` `pending` or `executing`. {% if unresolved %}At the as-at time these were unresolved:
 
    | Class | What | Record | Status |
    | --- | --- | --- | --- |
@@ -197,8 +191,6 @@ To continue with another provider, the company instructs Ledova's operator in wr
 {% empty %}   - read its address with `registryOf("{{ company.acn|md }}")` on the share class factory, and call `transferOwnership(newOwner)` on it.
 {% endfor %}
 Whoever owns the registry then decides who may hold and transfer the company's shares.
-
-Two signing domains are in use, both version `1`, and `contracts/contracts.json` lists each with its chain id and address. "Ledova Trading" is verified at each share class's own address and covers signed order actions. "LedovaAtomicSwap" is verified at the settlement contract, and both parties to a settlement sign under it: their signed order is the instrument of transfer, and each settlement in `settlements.json` carries the domain it was signed under.
 
 The contracts were compiled with Solidity 0.8.24, EVM version `paris`, the optimizer at 200 runs and `viaIR` on, against OpenZeppelin 5.4.0. Those settings are needed to verify the deployed bytecode.
 

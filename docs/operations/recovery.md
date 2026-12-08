@@ -13,7 +13,7 @@ the admin action and what never to do; every sweep follows the
 - [Capital increases](#capital-increases)
 - [Whitelist changes](#whitelist-changes)
 - [Pause and unpause](#pause-and-unpause)
-- [Wallet transfers and trading](#wallet-transfers-and-trading)
+- [Wallet transfers](#wallet-transfers)
 - [Stale registers](#stale-registers)
 - [Private files, notifications and providers](#private-files-notifications-and-providers)
 - [Verifying stored records](#verifying-stored-records)
@@ -57,9 +57,6 @@ attempt merely to replace the placeholder.
   bound to that exact failed claim ([share issuances](../engineering/chain.md#share-issuances)).
 - Import-opened registers admit no issuance execution, failed retry or unsigned signing; their
   retained requests and journals remain.
-- Settlement-asset and yield-token mints (`recover_mint_requests`). Use Recover on a request whose
-  outcome is unresolved and Retry after a recorded failure or revert, tied to the claim the form
-  shows ([mint requests](../engineering/chain.md#mint-requests)).
 
 ## Capital increases
 
@@ -95,7 +92,7 @@ company's pause-change API returns the original proposal with its recorded execu
 completed failure permits a deliberate new company preparation
 ([pause and unpause](../engineering/chain.md#pause-and-unpause)).
 
-## Wallet transfers and trading
+## Wallet transfers
 
 Use the recorded journal and the matching [EVM](../engineering/wallet-protocols.md#evm-transfers)
 or [Bitcoin](../engineering/wallet-protocols.md#bitcoin-transfers) protocol. Receipt confirmation
@@ -103,9 +100,8 @@ and balance reconciliation are separate: a five-minute sweep requeues durable
 [balance repair](../engineering/wallet-protocols.md#balance-repair) even after a transaction's
 status changes. Do not infer compensation from timeouts;
 [transaction evidence](../engineering/wallet-protocols.md#wallet-chain-observations) explains
-receipt, canonicality and finality limits. [Order submissions](../engineering/trading-protocols.md)
-and [swap settlement](../engineering/trading-protocols.md#swap-settlement-context) describe their own
-recovery.
+receipt, canonicality and finality limits. Order and swap recovery left the code with
+[trading](../business/trading.md) on 8 December 2026.
 
 ## Stale registers
 
@@ -168,7 +164,7 @@ python manage.py register_inclusions --token TOKEN_UUID
 ```
 
 The read-only command prints a share class's captured boundary, classifies each completed issuance
-and settlement against it under the
+against it under the
 [classification rule](../engineering/records.md#recording-completions-after-the-opening) and flags
 whether each is already `recorded` in the register. Where completions cannot be classified it
 prints the refusal or a null boundary.

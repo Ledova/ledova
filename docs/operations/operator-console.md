@@ -2,8 +2,8 @@
 
 [Operations](README.md) · [Documentation](../README.md)
 
-How platform staff configure the operator record, read the operator console and the market pages,
-seed local reference data and work the review queues that remain staff work. It is for platform
+How platform staff configure the operator record, read the operator console, seed local reference
+data and work the review queues that remain staff work. It is for platform
 staff and engineers. Hosted installation and releases belong in private
 [Ledova/infra](https://github.com/Ledova/infra).
 
@@ -22,27 +22,22 @@ installation redirects to the admin index. `GET /api/operator/` also creates the
 page does; other staff get the admin's refusal and nothing is created. Adding the row by hand also
 needs the add permission, and the row cannot be deleted.
 
-| Admin section   | Fields                                                                       |
-| --------------- | ---------------------------------------------------------------------------- |
-| Identity        | `name`, `legal_name`, `abn`, `contact_email`, `website`                      |
-| Settlement      | `receiving_wallet_chain`, `issued_stablecoin`, `supported_settlement_assets` |
+| Admin section | Fields                                                  |
+| ------------- | ------------------------------------------------------- |
+| Identity      | `name`, `legal_name`, `abn`, `contact_email`, `website` |
 
 The model normalises the ABN. Ledova holds no payment instructions or receiving wallet:
 integrated AUD payments are deferred
 ([9 October decision](../decisions.md#essential-registry-and-development-workflow-priority)), and
 externally arranged capital is recorded by the company as an
-[external allotment](../business/issuing-shares.md#external-investor-allotments).
-
-Settlement assets must be stablecoins with an active contract deployment on
-`receiving_wallet_chain`; the form refuses any other. Order creation needs exactly one active,
-deployed asset in `supported_settlement_assets`: with none or several, order messages and
-executions are refused until the list holds one, and every created order records that asset.
+[external allotment](../business/issuing-shares.md#external-investor-allotments). The settlement
+fields that configured trading left with it on 8 December 2026
+([planned](../business/trading.md#payments)).
 
 ## The operator console
 
-The configuration health strip checks the operator's identity fields, `SHARE_TOKEN_FACTORY_ADDRESS`
-and the settlement deployments. An empty settlement asset set is reported; a fresh install starts
-that way.
+The configuration health strip checks the operator's identity fields and
+`SHARE_TOKEN_FACTORY_ADDRESS`.
 
 The worklists count pending whitelist approvals, whitelist entries needing [holder standing review](#holder-standing-review),
 share issuance and capital increase requests needing attention, share classes stuck deploying, and
@@ -56,16 +51,6 @@ only a retained stamp holds, so they are not a complete register audit. Both ope
 whitelist changelist, since a filter cannot show missing entries. Locate the address in the
 company's register view, then resolve duplicates or link the correct named wallet
 ([register identity](../business/register.md#members-holder-types-and-identity)).
-
-### The market
-
-The console's Orders and Settlements buttons open the admin's transfer orders and swap orders, and
-the Order submissions page lists every signed request to place an order, refused ones included.
-All three are read-only: an order changes only through its owner's signed actions and the worker.
-An order links to its share class, owner, wallet, signed actions and settlements; a settlement links
-to both orders and shows the relayed transaction with its status, block and the participants'
-approvals. Running on the operator connection, these pages show every trader's records, read from
-the database only.
 
 ## Seeding reference data
 
@@ -93,8 +78,7 @@ whose alerts link to the monitoring rules when they exist.
 `asset_sync --seed-only` upserts the supported assets and their chain deployments and touches no
 network; without it, supported native assets stay unverified and unpriced. It preserves disabled
 deployments and existing native contract and decimal settings. Invalid native configuration stays
-unavailable until repaired; a missing or unavailable deployment is not a zero balance. An empty
-`STABLECOIN_CONTRACT_ADDRESS` does not erase an existing AUDY deployment
+unavailable until repaired; a missing or unavailable deployment is not a zero balance
 ([asset identity](../engineering/chain.md#asset-identity-and-allowlisting)).
 
 ## Staff review queues

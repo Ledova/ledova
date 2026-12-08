@@ -6,13 +6,12 @@ from unittest.mock import patch
 from urllib.parse import urlencode
 from uuid import uuid4
 
-from django.apps import apps
 from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.db import DatabaseError, connection, connections
+from django.db import DatabaseError, connections
 from django.test import RequestFactory
 from django.utils import timezone
 from eth_account import Account
@@ -44,8 +43,6 @@ from companies.services.team import (
     revoke_company_appointment,
 )
 from compliance.models import ComplianceAlert
-from feature_flags.models import FeatureFlag
-from shared.database_setup import seed_reference_rows
 from shared.db import atomic, current_alias, use_migrate, use_operator
 from shared.tests.core_fixtures import (
     PASSWORD,
@@ -113,16 +110,10 @@ def unfinished_signup(label, acn):
 
 class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
     def test_registry_release_refuses_deferred_execution_and_preserves_core_history(self):
-        with use_migrate(), connection.schema_editor() as editor:
-            seed_reference_rows(apps, editor)
-            self.assertFalse(FeatureFlag.objects.get(name="trading_enabled").enabled)
-            FeatureFlag.objects.filter(name="trading_enabled").update(enabled=True)
-
         history_path = f"/api/v1/tokens/{self.token.pk}/register/entries/"
         history = self.client.get(history_path)
         self.assertEqual(history.status_code, 200, history.content)
         identifier = uuid4()
-        trading_paths = ("/api/v1/trading/orders/create/",)
         deferred_posts = (
             "/api/fiat-purchases/transak-widget-url/",
             "/api/wallets/",
@@ -140,12 +131,6 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
             with use_operator():
                 self.owner.is_staff = staff
                 self.owner.save(update_fields=["is_staff"])
-            for path in trading_paths:
-                for method in (self.client.get, self.client.post):
-                    with self.subTest(staff=staff, path=path, method=method.__name__):
-                        response = method(path)
-                        self.assertEqual(response.status_code, 403, response.content)
-                        self.assertEqual(response.json(), {"detail": "Trading is disabled."})
             for path in deferred_posts:
                 with self.subTest(staff=staff, path=path):
                     response = self.client.post(path, {}, format="json")
@@ -154,7 +139,6 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
                 response = method(f"/api/wallets/{identifier}/", {}, format="json")
                 self.assertEqual(response.status_code, 403, response.content)
 
-        self.assertEqual(APIClient().get("/api/v1/trading/orders/").status_code, 403)
         for path in (
             "/api/wallets/",
             "/api/v1/tokens/register-deployments/",

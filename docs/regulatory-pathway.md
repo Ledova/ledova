@@ -16,8 +16,9 @@ actual company-managed workflows. None of them establishes a legal conclusion.
 
 The current release is a free, company-controlled registry and ownership mirror.
 The company keeps its legal register, corporate decisions and ASIC notifications;
-Ledova supplies records and visibility. New trading, payments, custody and chain
-execution are unavailable under the [registry-only boundary](engineering/chain.md#registry-only-execution-boundary).
+Ledova supplies records and visibility. Trading and payments left the code on 8 December 2026,
+and new custody and chain execution are unavailable under the
+[registry-only boundary](engineering/chain.md#registry-only-execution-boundary).
 
 The operating routes and engagement sequence below were prepared for the earlier,
 broader financial-services proposal. They remain reference material for future

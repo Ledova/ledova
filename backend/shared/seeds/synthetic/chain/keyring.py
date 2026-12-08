@@ -8,7 +8,7 @@ from wallets.models import Wallet
 User = get_user_model()
 POSITIONS = 8
 TESTER_ACCOUNTS = 5
-UNKNOWN = "The seed cannot derive a signing key for {address}, so that wallet cannot sign its orders."
+UNKNOWN = "The seed cannot derive a signing key for {address}, so that wallet cannot sign."
 
 
 class UnknownKey(RuntimeError):

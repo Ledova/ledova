@@ -8,7 +8,6 @@ from shared.db.policies import (
     HELPERS,
     NOT_TENANCY,
     POLICIES,
-    REACHED_DESPITE_OPERATOR_ONLY,
 )
 
 SUFFIXES = ("read", "insert", "update", "delete")
@@ -32,7 +31,7 @@ def install(schema_editor):
 
 
 def reachable_by_the_app_role() -> tuple[str, ...]:
-    return (*POLICIES, *FRAMEWORK, *NOT_TENANCY, *AWAITING_RLS, *REACHED_DESPITE_OPERATOR_ONLY)
+    return (*POLICIES, *FRAMEWORK, *NOT_TENANCY, *AWAITING_RLS)
 
 
 def grant_reachable_tables(schema_editor):

@@ -12,8 +12,8 @@ records why.
 > be used with real funds, securities, companies, identities, wallets or personal
 > information. It makes no claim of regulatory compliance or legal recognition.
 
-The API refuses new payments, trading, wallet changes and chain execution. Retained
-records remain readable within their existing permissions. Preparation of a registry-only release under Blueberry Money
+The API refuses new wallet changes and chain execution, and trading and payments have left the
+code. Retained records remain readable within their existing permissions. Preparation of a registry-only release under Blueberry Money
 is tracked in [#1586](https://github.com/Ledova/ledova/issues/1586); the current preview
 remains synthetic-only. Operation with real participants follows the conditions in
 the [regulatory pathway](docs/regulatory-pathway.md), and releases require the

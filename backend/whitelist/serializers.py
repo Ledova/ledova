@@ -1,6 +1,5 @@
 from rest_framework import serializers
 
-from whitelist.constants import WHITELIST_STATUS_CHOICES
 from whitelist.models import (
     WhitelistApproval,
     WhitelistEntry,
@@ -50,12 +49,6 @@ class WhitelistEntrySerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
-
-
-class WhitelistStatusSerializer(serializers.Serializer):
-    address = serializers.CharField()
-    is_whitelisted = serializers.BooleanField()
-    status = serializers.ChoiceField(choices=WHITELIST_STATUS_CHOICES)
 
 
 class WhitelistSyncResponseSerializer(serializers.Serializer):

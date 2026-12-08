@@ -26,8 +26,6 @@ from tokens.models import (
     ShareIssuanceRequest,
     ShareRegister,
     ShareToken,
-    SwapOrder,
-    SwapOrderStatus,
 )
 from tokens.services.register_events import record_entry
 from wallets.services.nonce_evidence import MAX_BLOCK_TRANSACTIONS
@@ -40,7 +38,6 @@ OPENING = "opening"
 AFTER_OPENING = "after_opening"
 ATTRIBUTION = "attribution"
 ISSUE = "issue"
-TRANSFER = "transfer"
 UNLINKED = "unlinked"
 UNREVIEWED = "unreviewed"
 UNINSTRUCTED = "uninstructed"
@@ -124,8 +121,6 @@ def completed_inclusions(token_id):
         ):
             raise _attribution(ISSUE, issuance.pk)
         inclusions.append(inclusion)
-    for swap in SwapOrder.objects.filter(share_token_id=token_id, status=SwapOrderStatus.COMPLETED):
-        inclusions.append(_inclusion(TRANSFER, swap.pk, swap.finalized_receipt, swap.tx_hash))
     return sorted(inclusions, key=chain_order)
 
 
@@ -213,7 +208,7 @@ def _recorded(token_id):
     return {
         str(operation)
         for operation in RegisterEntry.objects.filter(
-            register__token_id=token_id, kind__in=[RegisterEntryKind.ISSUE, RegisterEntryKind.TRANSFER]
+            register__token_id=token_id, kind=RegisterEntryKind.ISSUE
         ).values_list("operation_id", flat=True)
     }
 
@@ -252,19 +247,9 @@ def issue_covered(request):
     return RegisterInstruction.objects.covering({"request": str(request.pk)}).exists()
 
 
-def transfer_covered(swap):
-    return RegisterInstruction.objects.covering({"settlement": str(swap.pk)}).exists()
-
-
 def _effect(inclusion, company_id, classification):
-    if inclusion["kind"] == ISSUE:
-        issuance = ShareIssuance.objects.get(pk=inclusion["source"])
-        wallets, shares = [issuance.recipient_address], int(issuance.amount)
-    else:
-        swap = SwapOrder.objects.select_related("seller_wallet__user_account__user_profile__user").get(
-            pk=inclusion["source"]
-        )
-        wallets, shares = [swap.seller_address, swap.buyer_address], swap.share_amount
+    issuance = ShareIssuance.objects.get(pk=inclusion["source"])
+    wallets, shares = [issuance.recipient_address], int(issuance.amount)
     effect = {
         "kind": inclusion["kind"],
         "source": inclusion["source"],
@@ -276,48 +261,35 @@ def _effect(inclusion, company_id, classification):
     }
     if classification != AFTER_OPENING:
         return {**effect, "reason": ATTRIBUTION}, None
-    if inclusion["kind"] == ISSUE:
-        request = ShareIssuanceRequest.objects.filter(executed_issuance=issuance).select_related("reviewed_by").first()
-        if request is None or request.reviewed_by is None:
-            return {**effect, "reason": UNREVIEWED}, None
-        if not issue_covered(request):
-            return {**effect, "reason": UNINSTRUCTED}, None
-        execution = (
-            ShareIssuanceExecution.objects.filter(
-                request_id=request.pk, status="executed", source_instruction__isnull=False
-            )
-            .select_related("source_instruction")
-            .first()
+    request = ShareIssuanceRequest.objects.filter(executed_issuance=issuance).select_related("reviewed_by").first()
+    if request is None or request.reviewed_by is None:
+        return {**effect, "reason": UNREVIEWED}, None
+    if not issue_covered(request):
+        return {**effect, "reason": UNINSTRUCTED}, None
+    execution = (
+        ShareIssuanceExecution.objects.filter(
+            request_id=request.pk, status="executed", source_instruction__isnull=False
         )
-        if execution is not None:
-            source = execution.source_instruction
-            if (
-                source.request_id != request.pk
-                or source.company_id != company_id
-                or source.status != "applied"
-                or source.intent != execution.intent
-            ):
-                return {**effect, "reason": UNINSTRUCTED}, None
-            changes = [{"member": str(source.member_id), "shares": str(shares)}]
-            return effect, {"kind": RegisterEntryKind.ISSUE, "changes": changes, "recorded_by": source.reviewed_by}
+        .select_related("source_instruction")
+        .first()
+    )
+    if execution is not None:
+        source = execution.source_instruction
+        if (
+            source.request_id != request.pk
+            or source.company_id != company_id
+            or source.status != "applied"
+            or source.intent != execution.intent
+        ):
+            return {**effect, "reason": UNINSTRUCTED}, None
+        changes = [{"member": str(source.member_id), "shares": str(shares)}]
+        return effect, {"kind": RegisterEntryKind.ISSUE, "changes": changes, "recorded_by": source.reviewed_by}
     members = _members(company_id, wallets)
     unlinked = [wallet for wallet in wallets if wallet.lower() not in members]
     if unlinked:
         return {**effect, "reason": UNLINKED, "unlinked_wallets": unlinked}, None
-    if inclusion["kind"] == ISSUE:
-        changes = [{"member": members[issuance.recipient_address.lower()], "shares": str(shares)}]
-        return effect, {"kind": RegisterEntryKind.ISSUE, "changes": changes, "recorded_by": request.reviewed_by}
-    seller, buyer = members[swap.seller_address.lower()], members[swap.buyer_address.lower()]
-    if seller == buyer:
-        return None, None
-    if not transfer_covered(swap):
-        return {**effect, "reason": UNINSTRUCTED}, None
-    changes = sorted(
-        [{"member": seller, "shares": str(-shares)}, {"member": buyer, "shares": str(shares)}],
-        key=lambda change: change["member"],
-    )
-    recorded_by = swap.seller_wallet.user_account.user_profile.user
-    return effect, {"kind": RegisterEntryKind.TRANSFER, "changes": changes, "recorded_by": recorded_by}
+    changes = [{"member": members[issuance.recipient_address.lower()], "shares": str(shares)}]
+    return effect, {"kind": RegisterEntryKind.ISSUE, "changes": changes, "recorded_by": request.reviewed_by}
 
 
 def _unrecorded(token_id):
@@ -335,9 +307,7 @@ def _unrecorded(token_id):
         for inclusion in inclusions:
             classification = classify(inclusion)
             if classification != OPENING and inclusion["source"] not in recorded:
-                effect, entry = _effect(inclusion, register.token.company_id, classification)
-                if effect is not None:
-                    yield effect, entry
+                yield _effect(inclusion, register.token.company_id, classification)
 
     return register, effects()
 

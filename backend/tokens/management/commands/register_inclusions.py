@@ -10,7 +10,7 @@ from tokens.services.register_inclusions import classified_inclusions
 
 class Command(BaseCommand):
     help = (
-        "Classify completed issuance and settlement inclusions against a share class's captured opening boundary. "
+        "Classify completed issuance inclusions against a share class's captured opening boundary. "
         "Reads no provider and writes nothing."
     )
 

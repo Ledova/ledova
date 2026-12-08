@@ -31,7 +31,6 @@ class Records:
             key: User.objects.get(email=f"{handle}@{EMAIL_DOMAIN}") for key, handle, _, _, left in STAFF if not left
         }
         self.classes = {}
-        self.audy = None
         self.holders = {}
         for share_class in plan.classes:
             for position in share_class.positions:

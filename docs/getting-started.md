@@ -118,13 +118,12 @@ the testers' development accounts. The seed sends nothing and queues no job: no 
 notification. To start over, run `make dev-clean`, then `make dev-up`
 and `make dev-seed`; a run that stopped part-way says to start over.
 
-The chain layer ([`seeds/synthetic/chain/`](../backend/shared/seeds/synthetic/chain)) and the market
-layer ([`seeds/synthetic/market/`](../backend/shared/seeds/synthetic/market)) are retained code; on
-a fresh database the chain layer reports `skipped` with the reason. Even with a reachable local
-chain, the chain layer's issuance plan includes the companies' employee share trust addresses, which
-have no held signing key, and fresh treasury approval is unsupported, so it adds no chain records or
-transactions; the market layer runs only after a present chain layer. Their earlier output is
-historical evidence, not a fresh-seed claim.
+The chain layer ([`seeds/synthetic/chain/`](../backend/shared/seeds/synthetic/chain)) is retained
+code; on a fresh database it reports `skipped` with the reason. Even with a reachable local chain,
+its issuance plan includes the companies' employee share trust addresses, which have no held
+signing key, and fresh treasury approval is unsupported, so it adds no chain records or
+transactions. Its earlier output is historical evidence, not a fresh-seed claim. The market layer
+that seeded orders and swaps left with [trading](business/trading.md) on 8 December 2026.
 
 Wallet balances follow the worker's hourly sync wherever it can read a chain: on the local chain a
 synthetic wallet reads zero and a development account its test ether. Ethereum and Bitcoin wallets

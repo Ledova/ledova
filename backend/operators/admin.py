@@ -1,6 +1,5 @@
-from django import forms
 from django.contrib import admin
-from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import render
 from django.urls import reverse
 
@@ -11,52 +10,14 @@ from operators.services import (
     registrants,
     worklist,
 )
-from operators.settlement import settlement_errors
-from tokens.models import SwapOrder, TransferOrder
-
-MARKET_PAGES = (("Orders", TransferOrder), ("Settlements", SwapOrder))
-
-
-class OperatorForm(forms.ModelForm):
-    class Meta:
-        model = Operator
-        fields = "__all__"
-
-    def clean(self):
-        cleaned = super().clean()
-        chain = cleaned.get("receiving_wallet_chain")
-        if not chain:
-            return cleaned
-        errors = {}
-        issued = cleaned.get("issued_stablecoin")
-        if issued is not None:
-            errors.update(settlement_errors([issued], "issued_stablecoin", chain))
-        assets = cleaned.get("supported_settlement_assets")
-        if assets is not None:
-            errors.update(settlement_errors(assets, "supported_settlement_assets", chain))
-        if errors:
-            raise ValidationError(errors)
-        return cleaned
 
 
 @admin.register(Operator)
 class OperatorAdmin(admin.ModelAdmin):
 
-    form = OperatorForm
     readonly_fields = ["created_at", "updated_at"]
-    filter_horizontal = ["supported_settlement_assets"]
     fieldsets = [
         ("Identity", {"fields": ["name", "legal_name", "abn", "contact_email", "website"]}),
-        (
-            "Settlement",
-            {
-                "fields": [
-                    "receiving_wallet_chain",
-                    "issued_stablecoin",
-                    "supported_settlement_assets",
-                ],
-            },
-        ),
         ("Timestamps", {"fields": ["created_at", "updated_at"], "classes": ["collapse"]}),
     ]
 
@@ -74,16 +35,8 @@ class OperatorAdmin(admin.ModelAdmin):
             "health": configuration_health(),
             "registrants": registrants(),
             "registrant_note": REGISTRANT_NOTE,
-            "market_pages": self._market_pages(request),
         }
         return render(request, "admin/operators/operator/console.html", context)
-
-    def _market_pages(self, request):
-        return [
-            (label, reverse(f"admin:{model._meta.app_label}_{model._meta.model_name}_changelist"))
-            for label, model in MARKET_PAGES
-            if self.admin_site.get_model_admin(model).has_view_permission(request)
-        ]
 
     def has_add_permission(self, request):
         return super().has_add_permission(request) and not Operator.objects.exists()

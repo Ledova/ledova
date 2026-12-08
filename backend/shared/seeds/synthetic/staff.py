@@ -53,11 +53,6 @@ PERMISSIONS = {
         "users.view_userprofile",
         "assets.view_asset",
         "assets.change_asset",
-        "tokens.view_mintrequest",
-        "tokens.change_mintrequest",
-        "tokens.view_transferorder",
-        "tokens.view_swaporder",
-        "tokens.view_ordersubmission",
     ),
     "former": ("companies.view_company",),
 }

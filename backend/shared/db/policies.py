@@ -85,33 +85,14 @@ def _company(column, helper):
     return f"{column} IN (SELECT {helper}())"
 
 
-OWNERSHIP_BOUND = (
-    "EXISTS (SELECT 1 FROM wallets held "
-    "WHERE held.uuid = tokens_transferorder.wallet_id "
-    "AND held.user_account_id = tokens_transferorder.owner_account_id "
-    "AND lower(held.address) = lower(tokens_transferorder.wallet_address))"
-)
-
 THROUGH_ITS_WALLET = (
     "EXISTS (SELECT 1 FROM wallets held WHERE held.uuid = holdings.wallet_id "
     f"AND held.user_account_id IN (SELECT {PRINCIPAL_ACCOUNTS}()))"
-)
-THROUGH_THE_ORDER_IT_MODIFIED = (
-    "EXISTS (SELECT 1 FROM tokens_transferorder modified "
-    "WHERE modified.uuid = tokens_ordermodificationlog.order_id "
-    f"AND modified.owner_account_id IN (SELECT {PRINCIPAL_ACCOUNTS}()))"
 )
 THROUGH_ITS_TOKEN = (
     "EXISTS (SELECT 1 FROM tokens_sharetoken issued "
     "WHERE issued.uuid = tokens_shareissuance.token_id "
     f"AND ({_company('issued.company_id', VISIBLE_COMPANIES)} OR {on_the_market('issued.')}))"
-)
-
-
-A_PARTY_TO_THE_SWAP = (
-    "EXISTS (SELECT 1 FROM wallets party "
-    "WHERE party.uuid IN (tokens_swaporder.seller_wallet_id, tokens_swaporder.buyer_wallet_id) "
-    f"AND party.user_account_id IN (SELECT {PRINCIPAL_ACCOUNTS}()))"
 )
 
 
@@ -140,16 +121,8 @@ POLICIES = {
     "wallets_walletchainwatch": (_owned("user_account_id"), "false"),
     "wallets_walletchainobservation": (_owned("user_account_id"), "false"),
     "portfolios": (_owned("user_account_id"), _owned("user_account_id")),
-    "tokens_transferorder": (
-        f"{_owned('owner_account_id')} AND {OWNERSHIP_BOUND}",
-        f"{_owned('owner_account_id')} AND {OWNERSHIP_BOUND}",
-    ),
-    "tokens_ordersubmission": (_owned("owner_account_id"), _owned("owner_account_id")),
-    "tokens_swaporder": (A_PARTY_TO_THE_SWAP, "false"),
     "holdings": (THROUGH_ITS_WALLET, THROUGH_ITS_WALLET),
-    "tokens_ordermodificationlog": (THROUGH_THE_ORDER_IT_MODIFIED, THROUGH_THE_ORDER_IT_MODIFIED),
     "tokens_shareissuance": (THROUGH_ITS_TOKEN, "false"),
-    "tokens_orderactionsubmission": (_owned("owner_account_id"), _owned("owner_account_id")),
     "companies_companyauthorityrequest": (f"requester_id = {PRINCIPAL}", "false"),
     "companies_companyappointment": (f"appointee_id = {PRINCIPAL}", "false"),
     "companies_companyteaminvitation": (f"inviter_id = {PRINCIPAL}", "false"),
@@ -213,8 +186,7 @@ LOCKING_IS_READING = (
     "into DoesNotExist rather than a refusal. So the UPDATE policy's USING is exactly the read scope and all "
     "the narrowing lives in its WITH CHECK, while INSERT's WITH CHECK and DELETE's USING stay on the write term. "
     "Measured by Omarch 5 on a scratch table: it is the only arrangement that both locks the row and refuses "
-    "the write. Without it an investor ordering another company's share class gets DoesNotExist from "
-    "tokens/services/trading_order_create.py issue_order_submission, which locks that class on the app role."
+    "the write."
 )
 
 DERIVED_FROM_A_MUTABLE_ATTRIBUTE = {
@@ -240,14 +212,6 @@ READS_WIDER_THAN_OWNERSHIP = {
         "unrooted owner drafts. It sees retained initial and legacy roots regardless of their RLS visibility. Basic "
         "responses expose only the existing contact name and email, without admitting raw profiles or accounts.",
     ),
-    "Market prices for already admitted tokens": (
-        "tokens/services/market_data_service.py market_summaries; "
-        "tokens/services/trading_order_service.py get_order_book",
-        "The operator publishes only price summaries, the last trade's public amounts and aggregated "
-        "order-book levels for tokens already admitted under issuer ownership or a live company wallet approval. "
-        "Lists resolve their page under the app role before one operator query bounded to those UUIDs. "
-        "No order, wallet or counterparty identity is returned, and their RLS policies remain unchanged.",
-    ),
     "Stablecoin approvals for a wallet send": (
         "wallets/services/transaction_confirmation.py require_stablecoin_approvals, at prepare in "
         "wallets/services/transfers.py _prepare_erc20_transfer and at submission in "
@@ -256,12 +220,6 @@ READS_WIDER_THAN_OWNERSHIP = {
         "wallet and the recipient address of a stablecoin send each hold a live approval with any company. Only "
         "that yes or no reaches the sender, as which side is refused; no entry, company, wallet or account of the "
         "recipient is returned, and the wallets policy is unchanged",
-    ),
-    "ShareToken.deployed_with_contract": (
-        "tokens/services/market_data_service.py list_market_tokens, for TradingTokenViewSet in "
-        "tokens/views/trading_token.py and streamable_token_uuid in tokens/services/trading_events.py; "
-        "tokens/services/share_token_service.py get_wallet_token_balances",
-        "tokens_sharetoken: the market predicate",
     ),
 }
 
@@ -464,9 +422,6 @@ OPERATOR_ONLY = {
     "tokens_tokendeployment": "Immutable deployment intent and applying principal copied from the company's applied "
     "register deployment, written through a bounded operator journal. A deployment's share token lifecycle writes "
     "run on the operator connection too.",
-    "tokens_swapapprovalsubmission": "Immutable participant-signed approval bytes, their nonce and hash, and the "
-    "receipt written once. The route records it through a bounded operator transaction before any send and the "
-    "sweep replays it; the participant's own connection never reads a signed broadcast capability.",
     "whitelist_whitelistchange": "Company-instructed and automatic invalidation whitelist commands, whose terms "
     "are fixed at insert and whose status only moves forward, with their outgoing-operation associations. Company "
     "register readers see their own targets on the operator connection; public membership reads never read this "
@@ -501,19 +456,11 @@ OPERATOR_ONLY = {
     "compliance_monitoringrule": "Operator-authored screening rules, the same for every tenant.",
     "blockchain_blockchaintransaction": "A record of a transaction the platform signer admits or signs, identified "
     "by uuid and by the record it belongs to, with a unique transaction hash once signed, rather than by any tenant. "
-    "Workers write most rows; TradingOrderViewSet.swap_sign and the mint admin views write them inside a request, "
-    "on the operator connection.",
-    "tokens_mintrequest": "A staff mint of a settlement stablecoin or a yield token, created and executed in admin "
-    "and recovered by the mint worker, for a global asset or yield token with no tenant.",
-    "tokens_navupdate": "Staff-submitted NAV history for a yield token with no tenant, applied in the "
-    "YieldTokenAdmin request or, when staff choose on-chain execution, executed by the NAV worker.",
-    "tokens_yieldtoken": "Standalone yield token configuration with no share token relation, matched to its "
-    "catalogue asset by symbol.",
+    "Workers write the rows on the operator connection.",
 }
 
 NOT_TENANCY = {
     "assets_asset": "A global catalogue shared by every tenant; product filters select supported assets.",
-    "feature_flags": "Global kill switches; enabled() selects the active flags for every tenant.",
     "whitelist_whitelistentry": "A wallet's whitelist identity. Company wallet instructions, staff sync and the "
     "admin write it and wallet deletion removes it, all on the operator connection, where whitelist invalidation "
     "and the register identity and output paths read it. Who may act is authorisation enforced in code rather "
@@ -525,27 +472,12 @@ NOT_TENANCY = {
     "wallet through WalletViewSet.sync or the sync_wallet task acting for that user, takes only the ids of the "
     "companies with an approval row for that wallet to choose which share classes to discover. Deleting a wallet "
     "cascades into these rows on the operator connection.",
-    "signing_challenges": "Reached by digest in the signing-challenge and trading services rather than by any "
-    "queryset that scopes it; #256 deleted the two methods that looked like scoping. On the app connection "
-    "tokens/services/signing_challenge.py issue_challenge inserts each challenge for a wallet the caller is "
-    "authorised to use, which the trigger signing_challenges_wallet_is_checked requires to be present and to match "
-    "the address and order, and consume_challenge refuses a challenge not bound to the action or submission the "
-    "caller is authorised for; every other read, update and delete runs on the operator connection. A wallet-owner "
-    "policy would therefore change no current app-role allow or refuse outcome, which is a reason to leave it "
-    "rather than an absence of one. That agreement ends if an app-connection read stops binding the challenge to "
-    "the caller's authorised action, submission or order, or a view or serializer exposes the table.",
     "asset_chain_deployments": "Part of the asset catalogue.",
     "asset_snapshots": "Price history for the catalogue, identical for every tenant.",
     "assets_exchangerate": "Published rates, identical for every tenant.",
     "operators_operator": "A singleton naming the operator of this deployment.",
-    "operators_operator_supported_settlement_assets": "Which assets that singleton settles in.",
     "portfolios_wallets": "A link row between a scoped portfolio and a scoped wallet, reached through either, "
     "and revealing nothing that reading both of those tables would not.",
-}
-
-REACHED_DESPITE_OPERATOR_ONLY = {
-    "tokens_yieldtoken": "assets/serializers/asset.py AssetSerializer._get_yield_token reads it for every asset a "
-    "customer lists, to answer nav_per_token and last_nav_update. It is filtered by symbol and not by any principal.",
 }
 
 UNSCOPED = {**FRAMEWORK, **OPERATOR_ONLY, **NOT_TENANCY, **AWAITING_RLS}

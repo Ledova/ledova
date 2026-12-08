@@ -1,4 +1,3 @@
-from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from assets.choices import VALUE_SOURCE_CHOICES
@@ -22,9 +21,6 @@ class AssetSerializer(serializers.ModelSerializer):
     chain = serializers.SerializerMethodField()
     contract_address = serializers.SerializerMethodField()
     chain_deployments = AssetChainDeploymentSerializer(many=True, read_only=True)
-    nav_per_token = serializers.SerializerMethodField()
-    last_nav_update = serializers.SerializerMethodField()
-    is_yield_token = serializers.SerializerMethodField()
     value_source = serializers.ChoiceField(choices=VALUE_SOURCE_CHOICES, read_only=True)
     current_price = serializers.DecimalField(
         source="valuation_price", max_digits=40, decimal_places=18, allow_null=True, read_only=True
@@ -54,25 +50,6 @@ class AssetSerializer(serializers.ModelSerializer):
         }
         return type_mapping.get(obj.asset_type, obj.asset_type.replace("_", " ").title())
 
-    def _get_yield_token(self, obj):
-        if not hasattr(obj, "_yield_token_cache"):
-            from tokens.models import YieldToken
-
-            obj._yield_token_cache = YieldToken.objects.filter(symbol=obj.symbol, is_active=True).first()
-        return obj._yield_token_cache
-
-    def get_nav_per_token(self, obj) -> str | None:
-        yt = self._get_yield_token(obj)
-        return str(yt.nav_per_token) if yt and yt.nav_per_token else None
-
-    @extend_schema_field(serializers.DateTimeField(allow_null=True))
-    def get_last_nav_update(self, obj):
-        yt = self._get_yield_token(obj)
-        return yt.last_nav_update.isoformat() if yt and yt.last_nav_update else None
-
-    def get_is_yield_token(self, obj) -> bool:
-        return self._get_yield_token(obj) is not None
-
     class Meta:
         model = Asset
         fields = (
@@ -85,9 +62,6 @@ class AssetSerializer(serializers.ModelSerializer):
             "contract_address",
             "decimals",
             "chain_deployments",
-            "nav_per_token",
-            "last_nav_update",
-            "is_yield_token",
             "current_price",
             "price_currency",
             "value_source",
@@ -98,9 +72,6 @@ class AssetSerializer(serializers.ModelSerializer):
         read_only_fields = (
             "uuid",
             "asset_type_display",
-            "nav_per_token",
-            "last_nav_update",
-            "is_yield_token",
             "current_price",
             "created_at",
             "updated_at",

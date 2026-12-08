@@ -5,32 +5,11 @@ import path from 'node:path';
 import test from 'node:test';
 import { checkApiTypes, generateApiTypes } from '../check-api-types.mjs';
 
-const streamPath = '/api/v1/trading/events/stream/';
-
 function schema() {
   return {
     openapi: '3.0.3',
     info: { title: 'Synthetic contracts', version: '1' },
     paths: {
-      [streamPath]: {
-        get: {
-          operationId: 'stream',
-          responses: {
-            200: {
-              description: 'Stream',
-              content: {
-                'text/event-stream': {
-                  schema: {
-                    type: 'string',
-                    'x-sse-events': ['connected', 'order_created', 'swap_signed'],
-                    'x-sse-connection-event': 'connected',
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
       '/files/': {
         get: {
           operationId: 'file_download',

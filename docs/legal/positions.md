@@ -237,8 +237,8 @@ financial-services business. Systematic activity need not seek profit. No fee,
 commission or money handling helps describe our scope; none alone proves an exemption.
 
 **What the code does.** The [registry-only boundary](../engineering/chain.md#registry-only-execution-boundary)
-refuses new payment, trading, wallet and chain-execution admissions through APIs,
-services and jobs. Company appointees record existing ownership, externally
+refuses new wallet and chain-execution admissions through APIs, services and jobs,
+and trading and payments left the code on 8 December 2026. Company appointees record existing ownership, externally
 arranged capital, awards and company-authorised changes with retained authority,
 evidence and event dates. Ledova neither introduces investors nor collects the
 investment money. Allotment and transfer **Approve** can also apply the local
@@ -478,11 +478,9 @@ value in a twelve-month period, on condition the operator is named on ASIC's
 register; it sunsets on 1 October 2026 and ASIC has consulted (CS 60) on
 remaking it with the value cap raised to $2.5 million.
 
-**What the code does.** Secondary [trading](../business/trading.md) exists in the
-API behind the `trading_enabled` flag. Fresh installation seeds it off; this does not change
-an existing database's stored flag. An operator can change it, and the web app has had no Market
-page since 29 October 2026.
-The register itself lets nobody post an offer.
+**What the code does.** Ledova has no secondary market: the web Market page went on
+29 October 2026, and the trading API with the rest of its code on 8 December 2026
+([planned trading](../business/trading.md)). The register itself lets nobody post an offer.
 
 **The position.** A register of members, with transfers entered on instruction
 after the parties have agreed elsewhere, is not a facility through which offers

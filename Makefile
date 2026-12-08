@@ -54,7 +54,7 @@ help:
 	@echo "  make preflight                Run every CI check except manual Native builds"
 	@echo "  make backend-test             Run core backend and fresh schema checks"
 	@echo "  make check-connection-binding  Fail on a transaction or cursor bound to the default connection"
-	@echo "  make check-api-types          Regenerate and compare the shared API types and trading events"
+	@echo "  make check-api-types          Regenerate and compare the shared API types"
 	@echo "  make install-schema-environment Install development dependencies with the schema toolchain constraints"
 	@echo "  make generate-api-schema      Generate JSON from an already migrated isolated PostgreSQL database"
 	@echo "  make check-api-schema         Generate and compare the complete committed OpenAPI snapshot"

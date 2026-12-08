@@ -6,7 +6,6 @@ from django.utils import timezone
 
 from companies.models import Company
 from operators.models import Operator
-from operators.settlement import deployment_on_chain
 from tokens.models import (
     CapitalIncreaseRequest,
     ShareIssuance,
@@ -26,9 +25,6 @@ OPERATOR_INCOMPLETE = "Fill in {fields} on the operator row."
 OPERATOR_COMPLETE = "Identity and contact details are recorded."
 SETTING_MISSING = "{name} is not set, so the contract cannot be reached."
 SETTING_PRESENT = "{name} is set."
-NO_SETTLEMENT_ASSETS = "No settlement asset is supported. A fresh install starts this way; add one on the operator row."
-SETTLEMENT_NOT_DEPLOYED = "{symbols} has no active deployment on {chain}."
-SETTLEMENT_OK = "{count} settlement asset(s) deployed on {chain}."
 
 REGISTRANT_NOTE = (
     "This records who keeps the register on this deployment. It does not decide who carries the section 168 "
@@ -124,25 +120,11 @@ def _setting_check(name: str) -> HealthCheck:
     return HealthCheck(name, False, SETTING_MISSING.format(name=name))
 
 
-def _settlement_check(operator: Operator) -> HealthCheck:
-    assets = list(operator.supported_settlement_assets.all())
-    if not assets:
-        return HealthCheck("Settlement assets", False, NO_SETTLEMENT_ASSETS)
-    chain = operator.receiving_wallet_chain
-    undeployed = [asset.symbol for asset in assets if deployment_on_chain(asset, chain) is None]
-    if undeployed:
-        return HealthCheck(
-            "Settlement assets", False, SETTLEMENT_NOT_DEPLOYED.format(symbols=", ".join(undeployed), chain=chain)
-        )
-    return HealthCheck("Settlement assets", True, SETTLEMENT_OK.format(count=len(assets), chain=chain))
-
-
 def configuration_health() -> list[HealthCheck]:
     operator = Operator.get()
     return [
         _identity_check(operator),
         _setting_check("SHARE_TOKEN_FACTORY_ADDRESS"),
-        _settlement_check(operator),
     ]
 
 

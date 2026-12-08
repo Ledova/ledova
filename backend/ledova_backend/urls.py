@@ -6,7 +6,6 @@ from rest_framework.routers import DefaultRouter
 
 from assets import views as asset_views
 from authentication import views as auth_views
-from feature_flags import views as feature_flag_views
 from integrations.alchemy import AlchemyWebhookView
 from portfolios import views as portfolio_views
 from users import views as user_views
@@ -29,7 +28,6 @@ router.register(r"wallets", wallet_views.WalletViewSet, basename="wallets")
 router.register(r"fiat-purchases", wallet_views.FiatPurchaseViewSet, basename="fiat-purchases")
 router.register(r"portfolios", portfolio_views.PortfolioViewSet, basename="portfolios")
 router.register(r"assets", asset_views.AssetViewSet, basename="assets")
-router.register(r"feature-flags", feature_flag_views.FeatureFlagViewSet, basename="feature-flags")
 
 urlpatterns = [
     path("webhooks/alchemy/", AlchemyWebhookView.as_view(), name="alchemy-webhook"),
@@ -38,7 +36,6 @@ urlpatterns = [
     path("api/v1/company-authority/", include("companies.urls_authority", namespace="company-authority")),
     path("api/v1/tokens/", include("tokens.urls", namespace="tokens")),
     path("api/v1/whitelist/", include("whitelist.urls", namespace="whitelist")),
-    path("api/v1/trading/", include("tokens.urls_trading", namespace="trading")),
     path("api/", include(router.urls)),
     path("admin/", admin.site.urls),
     path("api-auth/", include("rest_framework.urls", namespace="rest_framework")),

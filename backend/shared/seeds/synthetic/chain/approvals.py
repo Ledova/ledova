@@ -8,7 +8,7 @@ from companies.services.authority_requests import _requester_principal
 from shared.db import use_operator
 from shared.seeds.synthetic import keys
 from shared.seeds.synthetic.chain.classes import ChainStepFailed
-from shared.seeds.synthetic.market.keyring import KeyRing
+from shared.seeds.synthetic.chain.keyring import KeyRing
 from users.services.participants import participant_requirements
 from wallets.services.verification import (
     complete_wallet_verification,

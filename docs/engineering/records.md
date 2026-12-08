@@ -175,7 +175,7 @@ possible former holders and no transfer-only holders, it is no substitute for th
 ### Recording completions after the opening
 
 [register_inclusions.py](../../backend/tokens/services/register_inclusions.py) classifies each
-completed issuance and settlement against the opening's captured boundary: `opening` (its
+completed issuance against the opening's captured boundary: `opening` (its
 transaction is in the captured history at the same block and hash, so the opening holds it),
 `after_opening` (a later block, absent from the history), `attribution` (the evidence cannot place
 it, so an operator must attribute it) or `unopened` (no applied opening). An opening whose boundary
@@ -183,17 +183,17 @@ does not represent a completed effect is refused. The `register_inclusions` comm
 classification and whether each effect is `recorded`.
 
 Each `after_opening` completion is recorded in chain order, in its own completion transaction, with
-the issuance or settlement id as the entry's operation id (so recording is idempotent), dated the
+the issuance id as the entry's operation id (so recording is idempotent), dated the
 UTC day it is made; the recorder and the exceptions are in
-[recording](../business/register.md#recording-completed-issues-and-transfers). Recording stops at
+[recording](../business/register.md#recording-completed-issues). Recording stops at
 the first effect it cannot record ([waiting effects](#waiting-effects)); the completion still
 commits, so the workflow never stalls, and the reason is logged. A pass reruns on the next
 completion in the class, applied wallet link in the company or applied register instruction for the
 class. Each takes the share-class lock first, a wallet link every class of its company in order, so
-a completion in progress cannot miss the new link or cover; settlement and issuance completion share
-that lock, so neither interleaves with an opening. While the latest entry is dated after today (an
-opening whose boundary block's time runs ahead of the platform's clock), the next issue or transfer
-waits as `refused`.
+a completion in progress cannot miss the new link or cover; issuance completion shares that lock,
+so it never interleaves with an opening. While the latest entry is dated after today (an opening
+whose boundary block's time runs ahead of the platform's clock), the next issue waits as
+`refused`.
 
 ### Reconciliation job
 
@@ -201,7 +201,7 @@ waits as `refused`.
 class with an applied chain opening. It captures a fresh canonical snapshot at the finality
 boundary, takes the share-class lock and the register row, and compares as
 [reconciliation](../business/register.md#reconciliation-with-the-chain) describes, counting an
-executing issuance or settlement only when its current signed transaction is the one on chain and
+executing issuance only when its current signed transaction is the one on chain and
 requiring each completed effect in the block its receipt names. A snapshot below the opening's
 boundary block is never compared. An acknowledged `unrecognised_transfer` is ignored by its
 transaction hash; an acknowledged `member`, `unlinked` or `supply` difference is added to the
@@ -241,7 +241,7 @@ application role writes them. The purge is in [retention clocks](security.md#ret
 ### Deletion protection
 
 The register spine `Company -> ShareToken -> {ShareIssuance, ShareIssuanceRequest,
-CapitalIncreaseRequest, TransferOrder}` and `SwapOrder.share_token` use `PROTECT`, which admin
+CapitalIncreaseRequest}` uses `PROTECT`, which admin
 removal of test data still respects. The database guards refuse ordinary deletes. Company delete
 commands are the exceptions, each through a receipt whose exact-row manifest the guards check: an
 administrator [deletes the company](security.md#account-closure-and-export) or an invitation never
@@ -304,7 +304,7 @@ requirement codes:
   register state. `deployment_pending`; `boundary_changed` (the boundary block is no longer
   canonical or covered by the finality policy, or the policy or chain changed);
   `register_initialized` (the register has an entry); `completions_not_represented` (a completed
-  issue or settlement is not represented at the boundary); `wallet_linked_elsewhere` (a mapped
+  issue is not represented at the boundary); `wallet_linked_elsewhere` (a mapped
   address has since been linked to another member).
 - **Wallet link** (`register-links/`): for application, the current links of the mapped addresses.
   `wallet_linked_elsewhere`.
@@ -699,8 +699,7 @@ withdrawals and fulfilments with their guards, deleting each fulfilment's stored
 ### Retained register instructions API
 
 The workflow is in [retained issue
-instructions](../business/register.md#retained-issue-instructions) and [settled-transfer
-instructions](../business/register.md#settled-transfer-instructions). `POST register-instructions/`
+instructions](../business/register.md#retained-issue-instructions). `POST register-instructions/`
 submits the company owner's instruction as a bounded company command on the operator connection.
 The owner must be a current administrator of the company (a current personal `admin` appointment,
 or the draft setup exception), as
@@ -712,10 +711,11 @@ submitter than the company's owner, an owner who is not a current administrator
 (`companies_locked_administration`) and an insert outside that command, and the app role writes no
 instruction. Reads list those of companies whose register the caller may read, and `{uuid}/file/`
 serves the retained authority file. The schema leaves `items` free-form: an
-`issue` item is `{"request": "<uuid>", "recipient": "0x…", "amount": "100"}` and a `transfer` item
-`{"settlement": "<uuid>", "seller": "0x…", "buyer": "0x…", "amount": "25"}`, from the waiting list
-(a waiting transfer's `source` is the settlement, its `wallets` the seller's then the buyer's, its
-`shares` the amount). Staff review in admin rechecks a reviewer-bound, expiring confirmation, the
+`issue` item is `{"request": "<uuid>", "recipient": "0x…", "amount": "100"}`, from the waiting
+list. A `transfer` instruction listing settlements can no longer be submitted, and one still
+submitted can only be rejected
+([settled-transfer instructions](../business/register.md#settled-transfer-instructions)). Staff
+review in admin rechecks a reviewer-bound, expiring confirmation, the
 retained evidence and every item under the company and share-class locks, then records whatever
 waited for the instruction in one transaction. An instruction still waiting with a staff-verified
 company document, from before company documents were
@@ -761,8 +761,8 @@ former-member rows include them. An inspection copy of a register with no openin
 
 The list, `waitingEffects` and recording walk the same classification in the same order, so the
 count is the list's length and the first effect listed is where recording stops. An effect's
-`source` is the issuance or settlement id, which becomes the entry's operation id, and its `wallets`
-are the recipient's, or the seller's then the buyer's. Its `reason` is `attribution`, `unlinked`
+`source` is the issuance id, which becomes the entry's operation id, and its `wallets` are the
+recipient's. Its `reason` is `attribution`, `unlinked`
 (`unlinkedWallets` lists which), `unreviewed` (the issue's request records no approving reviewer,
 and recording invents none), `uninstructed`, `refused` (the register refused the entry when
 recording last tried; the logged refusal names the cause) or `behind` ([what each
@@ -908,8 +908,8 @@ contain](../business/member-records.md#what-the-figures-contain)).
 entry is `certified` when a `certificate` export of its class has the entry's sequence as its
 `register_sequence`, and `noticed` when a `notice_figures` export of its class has `period_from` on
 or before the entry's `effective_on` and `register_sequence` at or after the entry's. A
-company-recorded transfer is dated from the applied `RegisterTransfer.lodged_on` and a settled one
-from its `SwapOrder`'s `created_at` in `STATUTORY_CALENDAR`, both through `months_after`. It sorts
+company-recorded transfer is dated from the applied `RegisterTransfer.lodged_on` and any other
+transfer entry from its `effective_on`, both through `months_after`. It sorts
 by due date, company name, class symbol and sequence, with unknown deadlines last, and compares
 known due dates with today in
 `STATUTORY_CALENDAR`, and stores and records nothing. Given a company it reads only that company's
@@ -947,7 +947,7 @@ locks every captured class row, records the export and rechecks the appointment 
 holds anything outside the [core
 scope](../business/member-records.md#producing-a-core-pack): each class must be a
 draft with an applied import and no chain fields, deployment, operations, issuance requests,
-settlements, capital increases or pauses.
+capital increases or pauses.
 
 The builder reads every record, the company row included, in the register outputs' one
 repeatable-read snapshot on the operator connection, and reads no chain. Once the snapshot closes it
@@ -992,8 +992,8 @@ table column, link or tag. Values Ledova produces are left as they are, and the 
   `acceptance`, a transfer's `instrument`).
 - `classes/<class id>/`: `class.json`, `register.csv` (from the export's own code, with no export
   record, absent while the register has no opening), `entries.json` (with each entry's `preimage`),
-  `authority.json` (register instructions include chain grants), `chain.json`,
-  `settlements.json`, `issues.json`, `former_members.json`, `reconciliations.json`, `waiting.json`
+  `authority.json` (register instructions include chain grants), `chain.json`, `issues.json`,
+  `former_members.json`, `reconciliations.json`, `waiting.json`
   (`waiting_list(token)`, or `null` where the API's is) and `due.json` (the class's rows of
   `outputs_due(company=company)`).
 - In the generated pack’s `contracts/` folder: `contracts.json` ([contract information](#contract-information)) and
@@ -1008,7 +1008,7 @@ The record kind in an evidence path is the lowercase model name (`registeropenin
 `registercontribution`, `registerallotment`, `registergrant`, `registertransfer`,
 `registercapitalincrease`, `registerpausechange`), so records sharing an operation id cannot replace
 each other's copy. The extension is that of the media type the snapshot recorded (`.pdf`, `.png` or
-`.jpeg`; none for another type). Internal ids (user, profile, order, account, wallet and whitelist
+`.jpeg`; none for another type). Internal ids (user, profile, account, wallet and whitelist
 entry ids, worker and retry claim ids, the initiating actor), verification fingerprints and a
 snapshot's company identity, storage path and owner id stay behind, except the platform account
 numbers that decision records and [preimages](#hash-preimages) carry.
@@ -1066,13 +1066,11 @@ from it. `retain_until` is `FORMER_MEMBER_RETENTION_MONTHS` (84) after the membe
 
 ### Chain evidence
 
-[company_pack_chain.py](../../backend/tokens/services/company_pack_chain.py) builds `chain.json` and
-`settlements.json`. The outgoing journal has no company column, so every operation is reached from
-the business record that owns it (the deployment record and its swap approval, an issuance, a
-capital increase, a pause, a settlement's transaction) through that record's own one-to-one link,
-and each business query names both company and class; no join goes through an operation key or a
-wallet address. Settlements are every swap of the class with a transaction, which is every one
-admitted for execution. Signed bytes never leave ([outgoing
+[company_pack_chain.py](../../backend/tokens/services/company_pack_chain.py) builds `chain.json`.
+The outgoing journal has no company column, so every operation is reached from the business record
+that owns it (the deployment record and its swap approval, an issuance, a capital increase, a pause)
+through that record's own one-to-one link, and each business query names both company and class; no
+join goes through an operation key or a wallet address. Signed bytes never leave ([outgoing
 signing](chain.md#outgoing-signing-foundation)): attempts are read with a column list that excludes
 the payload, and the JSON writer refuses any bytes value.
 
@@ -1082,16 +1080,14 @@ Nothing in `contracts.json` is read from a chain. Its compiler settings (Solidit
 `paris`, 200 optimizer runs, `via_ir`, OpenZeppelin 5.4.0) match
 [hardhat.config.ts](../../contracts/hardhat.config.ts) and
 [package.json](../../contracts/package.json). Each class's `owner_at_deployment` is the sender its
-deployment record froze, `approved_on` the settlement contract its swap approval targeted (empty
-without approval terms), and its signing domain "Ledova Trading", version 1, the chain id and the
-class address; the settlement domain is `configured_domain()`, empty with no settlement contract
-configured. The company's registry address is not stored on the company, so the README says to call
+deployment record froze and `approved_on` the settlement contract its swap approval targeted (empty
+without approval terms). The company's registry address is not stored on the company, so the README says to call
 `registryOf(acn)` on the factory when none is recorded. A registry's `owner` is the one sender every
 deployed class's record names, because the factory creates the registry with its first class's owner
 and refuses a later class with another; it is empty when no record exists or the records disagree.
 README section 5 lists as unresolved a class `deploying`, its swap approval `pending` or
 `executing`, an issue's execution `queued` or `executing`, a capital increase `executing`, a pause
-`pending` or `executing`, a settlement `executing`, or an approval change `pending` or `executing`.
+`pending` or `executing`, or an approval change `pending` or `executing`.
 
 ### Documents and evidence copies
 
@@ -1118,9 +1114,8 @@ these are the builder's own. No offline consumer ships; the earlier one remains 
 tree](https://github.com/Ledova/ledova/tree/5f40e3cd896afc3f3a55a14e359224156735a417/backend/tokens/tests)
 as history.
 
-- A swap approval observed already in place, a legacy settlement with no transaction record and a
-  legacy mint journal are not exercised; a pause observed already in place is carried with its block
-  and no operation.
+- A swap approval observed already in place is not exercised; a pause observed already in place
+  is carried with its block and no operation.
 - Production near the ceiling has not been measured; a proxy in front of the backend could time out
   a large download.
 

@@ -1,9 +1,9 @@
 from collections import defaultdict
 
-from django.db.models import F, Q
+from django.db.models import F
 
 from blockchain.models import OutgoingOperation, SignedAttempt
-from tokens.models import RegisterEntry, RegisterEntryKind, SwapOrder, TokenDeployment
+from tokens.models import TokenDeployment
 
 LINKS = (
     ("deployment", "token_deployment"),
@@ -12,7 +12,6 @@ LINKS = (
     ("capital_increase", "capital_increase"),
     ("pause", "pause_change"),
 )
-SETTLED_BY = "swap_transaction__swap_orders"
 OPERATION = (
     "pk",
     "operation_key",
@@ -46,12 +45,6 @@ def _linked(company, token):
                 **{f"{relation}__company_id": company.pk, f"{relation}__token_id": token.pk}
             ).values(*OPERATION, record=F(f"{relation}__uuid"))
         ]
-    rows += [
-        {**row, "purpose": "settlement"}
-        for row in OutgoingOperation.objects.filter(
-            **{f"{SETTLED_BY}__share_token": token, f"{SETTLED_BY}__share_token__company": company}
-        ).values(*OPERATION, record=F(f"{SETTLED_BY}__uuid"))
-    ]
     return rows
 
 
@@ -123,35 +116,3 @@ def deployment(company, token):
             "observation": record.approval_observation,
         },
     }
-
-
-def settlements(company, token) -> list:
-    swaps = list(
-        SwapOrder.objects.filter(share_token=token, share_token__company=company)
-        .filter(Q(transaction__isnull=False) | ~Q(tx_hash=""))
-        .select_related("transaction__outgoing_operation")
-        .order_by("created_at", "uuid")
-    )
-    entries = dict(
-        RegisterEntry.objects.filter(
-            register__token=token, kind=RegisterEntryKind.TRANSFER, operation_id__in=[swap.pk for swap in swaps]
-        ).values_list("operation_id", "uuid")
-    )
-    return [
-        {
-            "uuid": swap.pk,
-            "status": swap.status,
-            "protocol_version": swap.settlement_protocol_version,
-            "typed_data": (swap.settlement_context or {}).get("typed_data"),
-            "order_hash": swap.order_hash,
-            "digest": swap.settlement_digest or None,
-            "seller_signature": swap.seller_signature or None,
-            "buyer_signature": swap.buyer_signature or None,
-            "transaction": transaction_hash(swap.transaction) or swap.tx_hash or None,
-            "operation": key(None if swap.transaction is None else swap.transaction.outgoing_operation),
-            "finalized_receipt": swap.finalized_receipt,
-            "completed_at": swap.completed_at,
-            "entry": entries.get(swap.pk),
-        }
-        for swap in swaps
-    ]

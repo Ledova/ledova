@@ -7,8 +7,7 @@ from tokens.constants import RESERVED_SYMBOL
 from tokens.models import RegisterEntryKind, ShareToken
 from tokens.models.choices import ShareTokenType
 from tokens.services.creation import create_share_token
-from tokens.services.market_data_service import market_summaries
-from tokens.services.register_inclusions import ISSUE, TRANSFER, WAITING_REASONS
+from tokens.services.register_inclusions import ISSUE, WAITING_REASONS
 from tokens.services.share_token_service import reserved_symbol
 from whitelist.models import HolderType
 
@@ -16,13 +15,6 @@ SHARES_ARE_WHOLE = (
     "A share is a whole unit. The ShareToken contract returns 0 from decimals() and takes no decimals "
     "argument at deployment, so a share class cannot record any other value."
 )
-
-
-class MarketSummaryListSerializer(serializers.ListSerializer):
-    def to_representation(self, data):
-        rows = list(data)
-        self.child.market_summaries = market_summaries(rows)
-        return super().to_representation(rows)
 
 
 class ShareTokenListSerializer(serializers.ModelSerializer):
@@ -33,12 +25,8 @@ class ShareTokenListSerializer(serializers.ModelSerializer):
     token_type_display = serializers.CharField(source="get_token_type_display", read_only=True)
     company_uuid = serializers.UUIDField(source="company.uuid", read_only=True)
     company_name = serializers.CharField(source="company.name", read_only=True)
-    last_price = serializers.SerializerMethodField()
-    best_bid = serializers.SerializerMethodField()
-    best_ask = serializers.SerializerMethodField()
 
     class Meta:
-        list_serializer_class = MarketSummaryListSerializer
         model = ShareToken
         fields = [
             "uuid",
@@ -62,28 +50,11 @@ class ShareTokenListSerializer(serializers.ModelSerializer):
             "updated_at",
             "can_delete",
             "deletion_blocked_reason",
-            "last_price",
-            "best_bid",
-            "best_ask",
         ]
         read_only_fields = fields
 
     def get_can_delete(self, obj) -> bool:
         return bool(getattr(obj, "class_preparable", False) and obj.deletion_blocked_reason is None)
-
-    def market_summary(self, obj):
-        if not hasattr(self, "market_summaries"):
-            self.market_summaries = market_summaries([obj])
-        return self.market_summaries.get(obj.pk, {"last_price": None, "best_bid": None, "best_ask": None})
-
-    def get_last_price(self, obj) -> str | None:
-        return self.market_summary(obj)["last_price"]
-
-    def get_best_bid(self, obj) -> str | None:
-        return self.market_summary(obj)["best_bid"]
-
-    def get_best_ask(self, obj) -> str | None:
-        return self.market_summary(obj)["best_ask"]
 
 
 class ShareTokenDetailSerializer(serializers.ModelSerializer):
@@ -250,7 +221,7 @@ class ShareRegisterEntrySerializer(serializers.Serializer):
 
 
 class ShareRegisterWaitingEffectSerializer(serializers.Serializer):
-    kind = serializers.ChoiceField(choices=[ISSUE, TRANSFER])
+    kind = serializers.ChoiceField(choices=[ISSUE])
     source = serializers.UUIDField()
     block = serializers.IntegerField()
     wallets = serializers.ListField(child=serializers.CharField())

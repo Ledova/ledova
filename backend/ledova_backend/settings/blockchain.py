@@ -1,7 +1,4 @@
-import math
 import os
-
-from django.core.exceptions import ImproperlyConfigured
 
 from ledova_backend.chain_safety import (
     APPROVED_FINALITY_POLICIES,
@@ -28,13 +25,4 @@ SHARE_TOKEN_FACTORY_ADDRESS = os.environ.get("SHARE_TOKEN_FACTORY_ADDRESS", "")
 ATOMIC_SWAP_ADDRESS = os.environ.get("ATOMIC_SWAP_ADDRESS", "")
 STABLECOIN_CONTRACT_ADDRESS = os.environ.get("STABLECOIN_CONTRACT_ADDRESS", "")
 
-try:
-    SWAP_ORDER_EXPIRY_HOURS = float(os.environ.get("SWAP_ORDER_EXPIRY_HOURS", "0.25"))
-    if not math.isfinite(SWAP_ORDER_EXPIRY_HOURS):
-        raise ValueError
-except ValueError:
-    raise ImproperlyConfigured("SWAP_ORDER_EXPIRY_HOURS must be a finite number of hours") from None
-
-SIGNING_CHALLENGE_TTL_SECONDS = int(os.environ.get("SIGNING_CHALLENGE_TTL_SECONDS", "300"))
-SIGNING_CHALLENGE_RETENTION_SECONDS = int(os.environ.get("SIGNING_CHALLENGE_RETENTION_SECONDS", "86400"))
 WALLET_VERIFICATION_CHALLENGE_MINUTES = 5

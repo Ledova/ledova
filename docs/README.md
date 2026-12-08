@@ -15,7 +15,7 @@ Start with the question you need answered. Each entry page leads to focused docu
 | Understand product settings and administration | [Operations](operations/README.md)                                                                                                     |
 | Change or test the code                      | [Contributing](../CONTRIBUTING.md) · [Testing and review](engineering/testing.md)                                                      |
 | Understand the route to lawful launch        | [Regulatory pathway](regulatory-pathway.md)                                                                                            |
-| Understand future work                       | [Roadmap](roadmap.md) · [Planned offerings](business/offerings.md) · [Accepted register plan](plans/company-managed-registers/plan.md) |
+| Understand future work                       | [Roadmap](roadmap.md) · [Planned offerings](business/offerings.md) · [Planned trading](business/trading.md) · [Accepted register plan](plans/company-managed-registers/plan.md) |
 | Understand why a choice was made             | [Decisions](decisions.md)                                                                                                              |
 | Review legal positions and sources           | [Legal and regulatory](legal/README.md)                                                                                                |
 

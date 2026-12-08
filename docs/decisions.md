@@ -12,7 +12,7 @@ stay here as history and are marked where they appear.
 
 | Decision                                                                                                           | Date                                           | Status                                                                                                                             |
 | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| [Registry-only public release under Blueberry Money](#registry-only-public-release-under-blueberry-money)          | 8 November 2026                                | Preparation authorised; website first, then TestFlight and App Store; current preview remains synthetic-only                       |
+| [Registry-only public release under Blueberry Money](#registry-only-public-release-under-blueberry-money)          | 8 November 2026                                | Preparation authorised; website first, then TestFlight and App Store; current preview remains synthetic-only; retained-records clause superseded for the code 8 December 2026 |
 | [Company-managed registers and one product](#company-managed-registers-and-one-product)                            | 3 October 2026                                 | Current; replaces routine register work by platform staff                                                                          |
 | [Company-run register authority and evidence](#company-run-register-authority-and-evidence)                        | 5 October 2026                                 | Current; particulars change rule amended 1 November (#1476) and for linked members 2 November (#1492)                              |
 | [Company representative verification](#company-representative-verification)                                        | 4 October 2026                                 | Current; ABR lookup moved to activation by #1148, removed 2 November (#1491); identity check removed 21 November (#1739)                                          |
@@ -42,7 +42,8 @@ stay here as history and are marked where they appear.
 | [Essential registry and development workflow priority](#essential-registry-and-development-workflow-priority)      | 9 October 2026                                 | Register priority current; workflow part superseded 11 October; web wallet and chain controls removed 31 October                   |
 | [Registry focus and cancelled expansion tickets](#registry-focus-and-cancelled-expansion-tickets)                  | 18 October 2026                                | Current; #869, #870 and #872 not planned                                                                                           |
 | [Offerings deferred from the first release](#offerings-deferred-from-the-first-release)                            | 29 October 2026                                | Current; code removed under #1421, design kept in [planned offerings](business/offerings.md); eligibility removed 2 November, sign-up acknowledgement 9 November |
-| [Wallets removed from the web app](#wallets-removed-from-the-web-app)                                              | 31 October 2026                                | Current; #1452; backend and data kept                                                                                              |
+| [Wallets removed from the web app](#wallets-removed-from-the-web-app)                                              | 31 October 2026                                | Current for the web app; #1452; keeping the backend superseded 8 December 2026                                                     |
+| [All blockchain code removed](#all-blockchain-code-removed)                                                        | 8 December 2026                                | Current; #1792, delivered in steps; trading and payments removed first                                                             |
 | [Sign-up wording after offerings were deferred](#sign-up-wording-after-offerings-were-deferred)                    | 8 November 2026                                | Superseded: financial-profile points 8 November (#1589), Eligibility check removed 9 November                                      |
 | [Eligibility check removed from sign-up](#eligibility-check-removed-from-sign-up)                                  | 9 November 2026                                | Current; #1567                                                                                                                     |
 | [App sign-up asks only for the full name](#app-sign-up-asks-only-for-the-full-name)                                | 20 November 2026                               | Current; #1711                                                                                                                     |
@@ -66,7 +67,7 @@ stay here as history and are marked where they appear.
 | [ledova.io open to the public](#ledovaio-open-to-the-public)                                                       | 30 October 2026                                | Current; #1437; `/admin/` still limited to the owner's addresses                                                                   |
 | [Backend migration baseline](#backend-migration-baseline)                                                          | 10 October 2026                                | Superseded 11 October                                                                                                              |
 | [Registry priority, crypto on-ramp and AUD payments](#registry-priority-crypto-on-ramp-and-aud-payments)           | 5 October 2026                                 | Payment scope superseded 9 October; on-ramp restriction stands                                                                     |
-| [Payments and settlement](#payments-and-settlement)                                                                | 25 September to 2 October 2026                 | Current behaviour; new mechanics deferred; offering payments removed under #1421                                                   |
+| [Payments and settlement](#payments-and-settlement)                                                                | 25 September to 2 October 2026                 | Trading and payments removed 8 December 2026, design kept as [planned](business/trading.md); wallet-send rules current             |
 | [Assets and portfolio presentation](#assets-and-portfolio-presentation)                                            | 26 September 2026                              | Current; web Wallets removed 31 October                                                                                            |
 | [The signed-in app](#the-signed-in-app)                                                                            | 26 September to 2 October 2026                 | Navigation superseded 11 October; one look superseded 14 October; mobile 26 October; web wallets removed 31 October                |
 | [Simpler signed-in journeys](#simpler-signed-in-journeys)                                                          | 11 October 2026                                | Web layout superseded 12 October; native journey superseded 26 October                                                             |
@@ -93,7 +94,8 @@ The release covers company-supplied share classes, ownership, members, employee 
 company-authorised recorded changes and basic documents. Companies retain their legal register,
 historical records, lawful access arrangements, filings and corporate decisions. Payments,
 trading and blockchain execution are outside this release; their retained records and safeguards
-must not be discarded or weakened.
+must not be discarded or weakened. _As far as the code goes, this clause was superseded on
+8 December 2026 ([all blockchain code removed](#all-blockchain-code-removed))._
 
 The fixed backend boundary under #1587 refuses new payment, trading, wallet and chain-execution
 admissions regardless of stored feature flags. Scoped retained reads and genuine receipt
@@ -1245,7 +1247,35 @@ transfer is a register entry. The backend, its API and all stored records stay, 
 and provider guards, so the features can return from Git history under a new decision. For the web
 app this supersedes the 26 September choice that crypto lives inside Wallets and the 9 October
 instruction to keep existing payment and chain controls. It authorises no live operation or data
-deletion.
+deletion. _Keeping the backend was superseded on 8 December 2026
+([all blockchain code removed](#all-blockchain-code-removed))._
+
+### All blockchain code removed
+
+**Owner decision, 8 December 2026**, given to the coordinating session and tracked in
+[#1792](https://github.com/Ledova/ledova/issues/1792). With wallets and trading
+already gone from the web and mobile apps, the owner reviewed the backend and contracts code that
+remained for them and chose the scope "All blockchain code" with the timing "After the website
+release", so that the release acceptance on the current revision would not be redone. Later the
+same day the owner lifted the timing condition: "I want the sub session to progress, can you manage
+it ?"
+
+Asked whether to open an issue titled "Remove all blockchain code: trading, payments, wallets, chain
+and contracts", the owner chose the recommended option, "Yes, open it". Asked whether the removal
+should keep the share-class model `ShareToken` and its name and remove only its chain fields
+(contract address, chain, deployment transaction and similar), the owner chose the recommended
+option, "Keep name, drop chain fields", so renaming is out of scope.
+
+The share register becomes database-only. Trading and payments, wallets, the chain integration and
+the contracts leave the code in focused pull requests, tracked in the issue, and their descriptions
+move to planned pages as offerings' did ([offerings deferred](#offerings-deferred-from-the-first-release)).
+
+As far as the code goes, this supersedes the [31 October](#wallets-removed-from-the-web-app) clause
+that kept the backend, its API and stored records so that wallets could return, and the
+[8 November](#registry-only-public-release-under-blueberry-money) clause that retained payment,
+trading and blockchain records and safeguards must not be discarded or weakened. The migrations that
+drop their tables go no further than main: applying them to ledova.io is a separate release that
+needs the owner's direction ([forward migrations](#forward-migrations-after-the-fresh-baseline)).
 
 ### Sign-up wording after offerings were deferred
 
@@ -1764,6 +1794,11 @@ neither selects a payment integration nor authorises live operation or real
 funds.
 
 ## Payments and settlement
+
+_Trading and payments were removed from the code on 8 December 2026
+([all blockchain code removed](#all-blockchain-code-removed)); their design is kept as
+[planned trading and payments](business/trading.md). The last paragraph, on wallet sends, still
+describes current behaviour._
 
 The 9 October decision defers new integrated payment and secondary settlement
 work; the mechanisms below are the current experimental secondary protocol and

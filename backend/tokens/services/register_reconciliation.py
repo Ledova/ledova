@@ -23,13 +23,10 @@ from tokens.models import (
     ShareIssuanceExecution,
     ShareRegister,
     ShareToken,
-    SwapOrder,
-    SwapOrderStatus,
 )
 from tokens.services.register_authority import register_appointment, register_command
 from tokens.services.register_inclusions import (
     ATTRIBUTION,
-    ISSUE,
     OPENING,
     _operator,
     _recorded,
@@ -42,7 +39,6 @@ from tokens.services.register_snapshot import capture_snapshot
 logger = logging.getLogger(__name__)
 
 ISSUANCE_OPERATION = "share-issuance:"
-SWAP_OPERATION = "swap-execution:"
 ACKNOWLEDGEABLE = ("unrecognised_transfer", "member", "unlinked", "supply")
 BELOW_OPENING = (
     "The chain snapshot at block {snapshot} is below the opening boundary at block {boundary}, "
@@ -50,15 +46,9 @@ BELOW_OPENING = (
 )
 
 
-def _swap_movement(swap):
-    return [(swap.seller_address, -swap.share_amount), (swap.buyer_address, swap.share_amount)], 0
-
-
 def _completed_movement(inclusion):
-    if inclusion["kind"] == ISSUE:
-        issuance = ShareIssuance.objects.get(pk=inclusion["source"])
-        return [(issuance.recipient_address, int(issuance.amount))], int(issuance.amount)
-    return _swap_movement(SwapOrder.objects.get(pk=inclusion["source"]))
+    issuance = ShareIssuance.objects.get(pk=inclusion["source"])
+    return [(issuance.recipient_address, int(issuance.amount))], int(issuance.amount)
 
 
 def _in_flight(token, transactions):
@@ -78,12 +68,6 @@ def _in_flight(token, transactions):
             if execution is not None:
                 amount = int(execution.intent["amount"])
                 movements[transaction] = ([(execution.intent["recipient"], amount)], amount)
-        elif key.startswith(SWAP_OPERATION):
-            swap = SwapOrder.objects.filter(
-                transaction_id=key[len(SWAP_OPERATION) :], share_token=token, status=SwapOrderStatus.EXECUTING
-            ).first()
-            if swap is not None:
-                movements[transaction] = _swap_movement(swap)
     return movements
 
 

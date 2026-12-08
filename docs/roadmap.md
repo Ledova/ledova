@@ -63,9 +63,8 @@ its phase issues:
   former members and staff-prepared outputs ([the register](business/register.md)).
 - The secondary market ([#5](https://github.com/Ledova/ledova/issues/5),
   [#646](https://github.com/Ledova/ledova/issues/646)): order, matching and
-  settlement, retained under [accepted experimental limits](business/trading.md#accepted-experimental-limits).
-  Fresh installations disable its API by default; it is outside the
-  [planned registry-only release](decisions.md#registry-only-public-release-under-blueberry-money).
+  settlement under [accepted experimental limits](business/trading.md#accepted-experimental-limits),
+  removed with payments on 8 December 2026 and now [planned](business/trading.md).
 - Company-scoped on-chain approvals with expiry ([#648](https://github.com/Ledova/ledova/issues/648)).
 - Shareholder publications ([#649](https://github.com/Ledova/ledova/issues/649)):
   documents, resolutions and dividends published by platform staff on the

@@ -67,8 +67,6 @@ CHAIN_RECORDS = {
         "RegisterPauseChange",
         "ShareIssuance",
         "ShareIssuanceRequest",
-        "SwapOrder",
-        "TransferOrder",
     )
 }
 

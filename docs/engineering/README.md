@@ -30,7 +30,7 @@ flowchart LR
   API --> Chain
 ```
 
-Redis supplies request quotas and trading events; it does not run the job queue. Private storage
+Redis supplies request quotas; it does not run the job queue. Private storage
 and the scanner are required for uploaded evidence. The diagram shows the main relationships, not
 every synchronous provider call.
 
@@ -177,7 +177,7 @@ Hosting and release procedures belong in private [Ledova/infra](https://github.c
 | Frontend     | [Frontend](frontend.md) · [Frontend UX standards](frontend-ux.md)                   | Dashboard, shared package and public site: layout, layers and rules, adding a page, routing, design tokens and themes, the pages table; signed-in page conventions and the standard way to make each choice |
 | Mobile       | [Mobile](mobile.md) · [Mobile releases](mobile-releases.md)                         | Mobile architecture in the frontend layers, native transport, secrets and lifetimes; native builds, iOS distribution configuration, the App Store listing, probes and device checks                         |
 | Chain        | [Contracts and chain](chain.md)                                                     | Contracts, deployment, issuance, outgoing signing, wallets, assets and valuation                                                                                                                            |
-| Protocols    | [Wallet protocols](wallet-protocols.md) · [Trading protocols](trading-protocols.md) | The exact transfer, evidence, reconciliation, order and settlement protocols listed below                                                                                                                   |
+| Protocols    | [Wallet protocols](wallet-protocols.md)                                             | The exact transfer, evidence and reconciliation protocols listed below                                                                                                                                      |
 | Verification | [Testing](testing.md) · [Gates](gates.md)                                           | Minimum-test policy, commands, CI and preflight; every mechanical check                                                                                                                                     |
 
 The exact protocols behind particular flows:
@@ -187,8 +187,6 @@ The exact protocols behind particular flows:
 | EVM and Bitcoin signed identity, input ownership and durable recovery         | [Wallet transfers](wallet-protocols.md)                                                                                    |
 | Receipt attribution, chain observations, finality policies and nonce evidence | [Transaction evidence](wallet-protocols.md#wallet-chain-observations)                                                      |
 | Wallet history and balance effects                                            | [History imports](wallet-protocols.md#history-imports-and-previews) · [balance repair](wallet-protocols.md#balance-repair) |
-| Create, cancel and modify intent and replay                                   | [Order protocols](trading-protocols.md)                                                                                    |
-| Captured settlement context, execution and the PostgreSQL freeze map          | [Swap settlement](trading-protocols.md#swap-settlement-context)                                                            |
 | A person's own data export and the evidence it carries                        | [Account-data export](records.md#account-data-export)                                                                      |
 
 For an incident or an uncertain transaction outcome, start with the
