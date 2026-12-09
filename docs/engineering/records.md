@@ -235,11 +235,11 @@ requirement codes:
   `register_changed`, `mirror_snapshot_changed` (the corrected import is no longer the latest
   applied one), and `mirror_correction_activity` and `mirror_correction_member_activity` (class or
   company activity that `tokens_mirror_correction_ready` refuses).
-- **Grant** (`register-grants/`): the register row, the class's supply, the recipient's particulars
+- **Grant** (`register-grants/`): the register row, the recipient's particulars
   and the supplied company event date; for an award, the award, its vesting events and its applied
   grants. The register-state codes are `imported_register_required` (no applied import
-  or no opened register), `authorised_headroom_required` (supply would exceed the authorised shares
-  or reach 2^256), `effective_date_before_latest_entry` (the supplied date precedes an existing
+  or no opened register), `share_limit_required` (the issued supply would reach
+  2^256), `effective_date_before_latest_entry` (the supplied date precedes an existing
   effective event), `approving_director_conflict` (the director's name matches the recipient's),
   `member_reference_conflict` (a new member's id exists), `identified_company_member_required` (an
   existing member is of another company or has no recorded particulars) and
@@ -249,14 +249,13 @@ requirement codes:
   company, class, member, terms date, terms or agreement fingerprint) and
   `award_evidence_unavailable` (its agreement or a vesting event's evidence no longer matches its
   record).
-- **Transfer** (`register-transfers/`): the register row, the class's supply, both members'
-  particulars and the supplied company event date. The grant's register-state codes except
-  `authorised_headroom_required`, with `director_is_party` (either party) for
-  `approving_director_conflict`, plus `sufficient_holding_required` and `share_limit_required` (the
-  recipient's holding would reach 2^256); `member_particulars_changed` also covers new particulars
+- **Transfer** (`register-transfers/`): the register row, both members'
+  particulars and the supplied company event date. The grant's register-state codes, with `director_is_party` (either party) for
+  `approving_director_conflict` and `share_limit_required` meaning the recipient's holding would
+  reach 2^256, plus `sufficient_holding_required`; `member_particulars_changed` also covers new particulars
   for a recipient who now holds shares.
 - **Allotment** (`register-allotments/`): the agreement and contribution, the register row, the
-  class's supply, the recipient's particulars and the supplied company event date. The grant's
+  recipient's particulars and the supplied company event date. The grant's
   register-state codes and `fully_paid_company_receipt_required` (the receipt is not exactly the
   consideration in AUD).
 
@@ -509,7 +508,7 @@ sources: the receipt must be an exact positive AUD amount allocated to the agree
 recheck their exact allotment and recording authority at commit. Allotment decisions are append-only
 and recheck authority and approval at commit. `tokens_guard_allotment_register_entry` admits an
 allotment's ISSUE, and a new member or particulars, only under its exact current company
-application. The guards preserve supply and headroom and one applied effect. The tables are
+application. The guards preserve supply and one applied effect. The tables are
 operator-only.
 
 The decision preview alone adds `class_name`, `class_code` and positive `current_holders` rows with
@@ -775,12 +774,14 @@ inconsistent.
 The pack is a zip written by Python's `zipfile`, in path order with `manifest.json` last, because
 its digests are known only once every stored file has been streamed. Each entry is deflated, dated
 1980-01-01 00:00 and mode 0644, so the same records, files, request and time give the same bytes.
-`manifest.json` names the format `ledova-company-pack` and version `2`, the company, the snapshot's
+`manifest.json` names the format `ledova-company-pack` and version `3`, the company, the snapshot's
 as-at time, the instruction and recipient, each class's head, and every other file's path, size
 and SHA-256, so the recorded digest of `manifest.json` fixes every file even when
 they are zipped again. The file list is open: adding a file keeps the version, and changing what an
-existing file means changes it. Version 1 packs also carried the wallet and chain records
-([planned](../business/wallets-and-chain.md#the-register-and-the-chain)).
+existing file means changes it. Packs before version 3 also carried each
+class's stated authorised number (`authorised_shares`), which
+[classes no longer have](../decisions.md#stated-authorised-numbers-removed), and version 1 packs the
+wallet and chain records ([planned](../business/wallets-and-chain.md#the-register-and-the-chain)).
 
 JSON files are UTF-8 with sorted keys, a two-space indent and non-ASCII text as written; times are
 ISO 8601 in UTC, and share quantities and supplies whole-number strings. The JSON writer refuses any

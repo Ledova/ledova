@@ -3,7 +3,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getCompanyToken } from '../services/company-tokens';
 import type { CompanyShareToken } from '../types';
 import { createUserFriendlyError } from '../utils/errors';
-import { wholeShares } from '../utils/share-quantities';
 import { useApiClient } from './useApiClient';
 import { useImportRegister } from './useImportRegister';
 import { useSubmissionOwner, type OrderSubmissionSession } from './useSubmissionOwner';
@@ -65,13 +64,8 @@ export function useShareClass(uuid: string, session?: OrderSubmissionSession, av
       guard();
       const { data } = await getCompanyToken(apiClient, uuid, config());
       guard();
-      if (
-        data.uuid !== uuid ||
-        !data.companyUuid ||
-        data.company !== data.companyUuid ||
-        wholeShares(data.totalSupply) === null
-      )
-        throw new Error('The share class did not identify its company and authorised shares.');
+      if (data.uuid !== uuid || !data.companyUuid || data.company !== data.companyUuid)
+        throw new Error('The share class did not identify its company.');
       return data;
     },
   });

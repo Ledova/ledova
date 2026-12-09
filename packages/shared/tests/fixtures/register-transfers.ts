@@ -60,7 +60,6 @@ export const TRANSFER_PREVIEW: RegisterTransferDecisionPreview = {
   toAfterShares: '100',
   issuedSupply: '8100',
   afterIssuedSupply: '8100',
-  authorisedSupply: '10000',
 };
 
 export function transferDecision(request: RegisterTransferDecideRequest): RegisterTransfer {

@@ -54,8 +54,8 @@ def _state(proposal):
         unmet.append("imported_register_required")
     if register is not None:
         after = int(register.issued_supply) + int(proposal.shares)
-        if after > int(token.total_supply) or after >= 2**256:
-            unmet.append("authorised_headroom_required")
+        if after >= 2**256:
+            unmet.append("share_limit_required")
         unmet.extend(company_event_requirements(proposal, register))
     if _named(proposal.approving_director) == _named(proposal.name):
         unmet.append("approving_director_conflict")

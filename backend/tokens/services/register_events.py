@@ -123,7 +123,6 @@ def issue_figures(proposal):
         {
             "register_sequence": register.sequence if register else 0,
             "issued_supply": str(issued),
-            "authorised_supply": token.total_supply,
             "after_issued_supply": str(issued + int(proposal.shares)),
             "current_shares": str(shares),
             "after_shares": str(shares + int(proposal.shares)),

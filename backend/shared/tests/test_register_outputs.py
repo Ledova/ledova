@@ -41,7 +41,6 @@ class RegisterOutputsTest(CoreFixtures, APITransactionTestCase):
                 "company": str(self.company.pk),
                 "name": "Initial setup class",
                 "symbol": "INIT",
-                "total_supply": "1000",
             },
             format="json",
         )
@@ -335,7 +334,7 @@ class RegisterOutputsTest(CoreFixtures, APITransactionTestCase):
         with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
             manifest_bytes = bundle.read("manifest.json")
             manifest = json.loads(manifest_bytes)
-            self.assertEqual((manifest["format"], manifest["version"]), ("ledova-company-pack", 2))
+            self.assertEqual((manifest["format"], manifest["version"]), ("ledova-company-pack", 3))
             for file in manifest["files"]:
                 data = bundle.read(file["path"])
                 self.assertEqual((len(data), hashlib.sha256(data).hexdigest()), (file["size"], file["sha256"]))

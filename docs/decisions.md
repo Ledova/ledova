@@ -38,12 +38,13 @@ stay here as history and are marked where they appear.
 | [Shareholder publications](#shareholder-publications)                                                              | 23 September 2026                              | Superseded 2 November 2026; publications removed (#1489)                                                                           |
 | [Shareholder publications removed](#shareholder-publications-removed)                                              | 2 November 2026                                | Current; #1489                                                                                                                     |
 | [Splits and consolidations](#splits-and-consolidations)                                                            | 23 September 2026                              | Design only; deferred                                                                                                              |
-| [The company pack](#the-company-pack)                                                                              | 23 September 2026                              | Current; wallets and contract handover removed 8 December 2026 (format version 2)                                                  |
+| [The company pack](#the-company-pack)                                                                              | 23 September 2026                              | Current; wallets and contract handover removed 8 December 2026, stated authorised numbers 10 December (format version 3)                                       |
 | [Essential registry and development workflow priority](#essential-registry-and-development-workflow-priority)      | 9 October 2026                                 | Register priority current; workflow superseded 11 October; web wallet and chain controls removed 31 October, backend 8 December    |
 | [Registry focus and cancelled expansion tickets](#registry-focus-and-cancelled-expansion-tickets)                  | 18 October 2026                                | Current; #869, #870 and #872 not planned                                                                                           |
 | [Offerings deferred from the first release](#offerings-deferred-from-the-first-release)                            | 29 October 2026                                | Current; code removed under #1421, design kept in [planned offerings](business/offerings.md); eligibility removed 2 November, sign-up acknowledgement 9 November, wallet approvals 8 December |
 | [Wallets removed from the web app](#wallets-removed-from-the-web-app)                                              | 31 October 2026                                | Current; #1452; wallets and the chain left the backend 8 December 2026 (#1792)                                                     |
 | [All blockchain code removed](#all-blockchain-code-removed)                                                        | 8 December 2026                                | Current; #1792; trading and payments, wallets and the chain, and the contracts package removed                                     |
+| [Stated authorised numbers removed](#stated-authorised-numbers-removed) | 10 December 2026 | Current; #1799; issues stop only at the register's technical limit |
 | [Sign-up wording after offerings were deferred](#sign-up-wording-after-offerings-were-deferred)                    | 8 November 2026                                | Superseded: financial-profile points 8 November (#1589), Eligibility check removed 9 November                                      |
 | [Eligibility check removed from sign-up](#eligibility-check-removed-from-sign-up)                                  | 9 November 2026                                | Current; #1567                                                                                                                     |
 | [App sign-up asks only for the full name](#app-sign-up-asks-only-for-the-full-name)                                | 20 November 2026                               | Current; #1711                                                                                                                     |
@@ -1112,11 +1113,13 @@ document that compels disclosure, is never listed to the company, and output rec
 stay staff-only.
 
 _As far as the code goes, linked wallets, chain evidence and the contract handover and interface
-files left the pack on 8 December 2026 ([all blockchain code removed](#all-blockchain-code-removed)).
-It is now format version 2. Asked the same day whether its README's grant could leave out the
+files left the pack on 8 December 2026 ([all blockchain code removed](#all-blockchain-code-removed)),
+which made it format version 2. Asked the same day whether its README's grant could leave out the
 contract interface files and the contracts, the owner chose the recommended option, "Approve the
 shorter grant". It now reads: "The company, and a provider it names in writing, may use the records
-in this pack to operate and move the company's own register."_
+in this pack to operate and move the company's own register." On 10 December 2026 each class's
+stated authorised number left the pack too, so it is now format version 3
+([stated authorised numbers removed](#stated-authorised-numbers-removed))._
 
 ## Essential registry and development workflow priority
 
@@ -2220,6 +2223,10 @@ an empty collection card; record-specific actions stay with their records.
 The default technical share limit is omitted from Ledger summary cards; its internal quantity
 guard remains, along with any distinct finite class limit.
 
+_Since 10 December 2026 a class has no authorised number, technical or finite, so there is none to
+show; an issue stops only at the register's technical limit of 2^256
+([stated authorised numbers removed](#stated-authorised-numbers-removed))._
+
 The same walkthrough replaced the Class rights dialog with inline editing in its existing card:
 one heading, fields in place of the saved summary and previous versions, and Cancel and Save
 together at the bottom right. Focus moves to Summary on opening and returns to Edit after closing
@@ -2689,6 +2696,10 @@ company authority.
   Increase; and the company application sits under Company instead of as
   Listing. Company details and Offerings use ledger sections. Directory keeps
   its name.
+
+  _Raise authorised shares is no longer in the code, and since 10 December 2026 a class has no
+  authorised number to raise ([stated authorised numbers removed](#stated-authorised-numbers-removed))._
+
 - **Crypto lives inside Wallets.** Buying crypto and sending stay, as actions
   inside Wallets rather than menu items. The coin-price page and favourites are
   deleted; the Buy crypto step shows the current price. Amounts are in AUD
@@ -3126,3 +3137,19 @@ _Since 20 November 2026 deleting a share class removes it with all its records, 
 ownership, and its saved setup reviews go with it rather than being retired
 ([Companies may delete what they record](#companies-may-delete-what-they-record)). Classes the
 earlier delete had only hidden are removed with their records when this step's migration runs._
+
+### Stated authorised numbers removed
+
+**Owner decision, 10 December 2026**, under [#1799](https://github.com/Ledova/ledova/issues/1799)
+([record](https://github.com/Ledova/ledova/issues/1799#issuecomment-7564219131)). A share class
+carried an authorised number, set when the class was made and never raised afterwards, and a grant
+or allotment was refused once it would take the issued shares past it. Classes made in the
+dashboard or the app carried 2^256 − 1, which both clients hid, so only a class made through the
+API directly, or the demo seed's class of 1,000,000 shares, could run out. Asked what should
+happen, the owner chose "Drop stated caps": "Classes stop having an authorised number, and grants
+and allotments are no longer checked against one."
+
+Classes no longer have the number, so the stored numbers are deleted, and grants and allotments are
+no longer checked against it. An issue is still refused once the class's issued shares would reach
+2^256, the register's technical limit, as a transfer already is for a holding. Issued shares,
+holdings and their history are unchanged. This entry authorises no live migration or release.

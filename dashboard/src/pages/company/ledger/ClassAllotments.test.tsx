@@ -639,7 +639,6 @@ it('preserves original preparation and combined approval recovery through refres
           toAfterShares: '10',
           issuedSupply: '100',
           afterIssuedSupply: '100',
-          authorisedSupply: '1000',
         },
       };
     if (url === URLS.REGISTER_TRANSFER_DECIDE(transfer.uuid)) {

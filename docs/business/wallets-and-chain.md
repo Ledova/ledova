@@ -142,7 +142,7 @@ chain at its finality boundary, and kept each run as Matched, Discrepant or Fail
 never wrote a register entry: an unreadable chain failed the reconciliation, never the register.
 Staff could inspect a canonical chain snapshot, classify completed inclusions and reconcile a
 register on demand. The company pack carried each class's chain evidence and contract information;
-packs made since the removal are format version 2, without them. The rules are in
+packs made since the removal (format version 2 and later) leave them out. The rules are in
 [register](https://github.com/Ledova/ledova/blob/b98eb238be2f70e888304dc2f16b533ef9f90912/docs/business/register.md#opening-from-the-chain)
 and [records](https://github.com/Ledova/ledova/blob/b98eb238be2f70e888304dc2f16b533ef9f90912/docs/engineering/records.md#reconciliation-job).
 

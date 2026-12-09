@@ -6,7 +6,7 @@ const EMPTY = { results: [], count: 0, next: null, previous: null };
 const LONG_NAME = 'HARBOUR ROBOTICS AND AUTONOMOUS MARINE SYSTEMS HOLDINGS PTY LTD';
 const LONG_PERSON = 'Ada Augusta Byron King Lovelace Harbour Robotics Company Administrator';
 const ORDINARY = {
-  token: { uuid: 'ordinary', name: 'Ordinary shares', symbol: 'ORD', totalSupply: '1000' },
+  token: { uuid: 'ordinary', name: 'Ordinary shares', symbol: 'ORD' },
   initialized: true,
   issuedSupply: '135',
   totalHolders: 2,

@@ -15,7 +15,6 @@ import {
   REGISTER_COPY,
   REGISTER_PARTICULARS_COPY,
   HOLDER_TYPE_LABELS,
-  TECHNICAL_SHARE_LIMIT,
   formatDate,
   formatShortDate,
   USER_PREFERENCES_QUERY_KEY,
@@ -94,7 +93,6 @@ function register(uuid = 'ordinary', overrides: Partial<TokenHoldersResponse> = 
       uuid,
       name: uuid === 'ordinary' ? 'Ordinary shares' : 'Preference shares',
       symbol: uuid.toUpperCase(),
-      totalSupply: '9007199254740999',
     },
     initialized: true,
     issuedSupply: '9007199254740993',
@@ -192,7 +190,6 @@ it('reads every class page and groups exact holdings by member identity with sea
   const original = register();
   const shared = original.holders[0];
   const ordinary = register('ordinary', {
-    token: { ...original.token, totalSupply: '9007199254741999' },
     issuedSupply: '9007199254741018',
     totalHolders: 26,
     formerMembers: [
@@ -1388,7 +1385,6 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
     name: 'Ordinary shares',
     symbol: 'ORD',
     tokenType: 'ordinary',
-    totalSupply: TECHNICAL_SHARE_LIMIT,
     updatedAt: '2026-10-14T00:00:00Z',
     canEditDetails: false,
     editBlockedReason: null as string | null,
@@ -1699,7 +1695,6 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   showJourney();
   fireEvent.click(await screen.findByRole('link', { name: 'Add (share class)' }));
   expect(await screen.findByRole('heading', { name: 'Ledger setup' })).toBeTruthy();
-  expect(screen.queryByLabelText('Authorised shares')).toBeNull();
   expect(screen.queryByLabelText('Reason')).toBeNull();
   expect(screen.queryByLabelText('Record source')).toBeNull();
   const recordDate = (screen.getByLabelText('Record date') as HTMLInputElement).value;

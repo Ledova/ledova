@@ -134,7 +134,6 @@ class RegisterAllotmentDecisionPreviewSerializer(serializers.Serializer):
     effective_on = serializers.DateField(allow_null=True)
     register_sequence = serializers.IntegerField()
     issued_supply = serializers.CharField()
-    authorised_supply = serializers.CharField()
     after_issued_supply = serializers.CharField()
     current_shares = serializers.CharField()
     after_shares = serializers.CharField()
