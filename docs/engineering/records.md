@@ -778,10 +778,10 @@ its digests are known only once every stored file has been streamed. Each entry 
 as-at time, the instruction and recipient, each class's head, and every other file's path, size
 and SHA-256, so the recorded digest of `manifest.json` fixes every file even when
 they are zipped again. The file list is open: adding a file keeps the version, and changing what an
-existing file means changes it. Version 1 packs also carried the wallet and chain records
-([planned](../business/wallets-and-chain.md#the-register-and-the-chain)), and version 2 packs each
-class's stated authorised number (`authorised_shares`) until
-[classes stopped having one](../decisions.md#stated-authorised-numbers-removed).
+existing file means changes it. Packs before version 3 also carried each
+class's stated authorised number (`authorised_shares`), which
+[classes no longer have](../decisions.md#stated-authorised-numbers-removed), and version 1 packs the
+wallet and chain records ([planned](../business/wallets-and-chain.md#the-register-and-the-chain)).
 
 JSON files are UTF-8 with sorted keys, a two-space indent and non-ASCII text as written; times are
 ISO 8601 in UTC, and share quantities and supplies whole-number strings. The JSON writer refuses any
