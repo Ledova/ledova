@@ -30,7 +30,7 @@ class CompanyQuerySet(QuerySet):
             return self.none()
         from companies.models import REGISTER_READERS
 
-        return self.filter(Q(owner=user) | Q(pk__in=self._appointed(user, REGISTER_READERS)))
+        return self.filter(pk__in=self._appointed(user, REGISTER_READERS))
 
     def register_preparable_by(self, user):
         if user is None or not user.is_authenticated:
