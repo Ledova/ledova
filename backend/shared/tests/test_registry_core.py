@@ -954,6 +954,7 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
         self.client.force_authenticate(self.foreign)
         first = self.client.post(people_endpoint, person_payload, format="json")
         self.assertEqual(first.status_code, 201, first.content)
+        foreign_member = person_payload["member"]
         self.assertFalse(ShareToken.objects.filter(company=self.foreign_company).exists())
         self.assertFalse(RegisterPosition.objects.filter(member_id=person_payload["member"]).exists())
         self.client.force_authenticate(self.owner)
@@ -1005,6 +1006,25 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
             "authority_evidence": evidence["authority_evidence"],
             "instrument_evidence": evidence["terms_evidence"],
         }
+        from_db = RegisterMemberParticulars.from_db
+
+        def company_particulars_only(cls, db, field_names, values):
+            particulars = from_db(db, field_names, values)
+            self.assertNotEqual(str(particulars.member_id), foreign_member)
+            return particulars
+
+        with patch.object(RegisterMemberParticulars, "from_db", classmethod(company_particulars_only)):
+            foreign_sender = self.client.post(endpoint, {**payload, "from_member": foreign_member}, format="json")
+            self.assertEqual(foreign_sender.status_code, 400, foreign_sender.content)
+            foreign_recipient = self.client.post(endpoint, {**payload, "to_member": foreign_member}, format="json")
+            self.assertEqual(foreign_recipient.status_code, 400, foreign_recipient.content)
+            self.assertEqual(foreign_recipient.json()["unmetRequirements"], ["identified_company_member_required"])
+            foreign_new_member = self.client.post(
+                endpoint, {**payload, "to_member": foreign_member, "new_member": True}, format="json"
+            )
+            self.assertEqual(foreign_new_member.status_code, 400, foreign_new_member.content)
+            self.assertEqual(foreign_new_member.json()["unmetRequirements"], ["member_reference_conflict"])
+        self.assertEqual(RegisterTransfer.objects.count(), 0)
         with use_operator():
             ShareToken.objects.filter(pk=self.token.pk).update(is_transferable=False)
         restricted = self.client.post(endpoint, payload, format="json")

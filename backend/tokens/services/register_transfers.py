@@ -158,7 +158,12 @@ def _state(proposal):
             unmet.append("share_limit_required")
         unmet.extend(company_event_requirements(proposal, register))
     members = {row.pk: row for row in RegisterMember.objects.filter(pk__in=[proposal.from_member, proposal.to_member])}
-    held = {row.member_id: row for row in RegisterMemberParticulars.objects.filter(member_id__in=members)}
+    held = {
+        row.member_id: row
+        for row in RegisterMemberParticulars.objects.filter(
+            member_id__in=members, member__company_id=proposal.company_id
+        )
+    }
     sender = members.get(proposal.from_member)
     if sender is None or sender.company_id != proposal.company_id or proposal.from_member not in held:
         unmet.append("identified_company_member_required")
@@ -174,7 +179,9 @@ def _state(proposal):
         unmet.append("member_particulars_changed")
     if (
         proposal.new_particulars
-        and RegisterPosition.objects.filter(member_id=proposal.to_member, shares__gt=0).exists()
+        and RegisterPosition.objects.filter(
+            member_id=proposal.to_member, register__company_id=proposal.company_id, shares__gt=0
+        ).exists()
     ):
         unmet.append("member_particulars_changed")
     if _named(proposal.approving_director) in {_named(proposal.from_name), _named(proposal.name)}:
