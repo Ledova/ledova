@@ -42,7 +42,7 @@ jobs:
       - name: Full source and client checks
         run: |
           sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
-          sudo sed -i '/azure\.archive\.ubuntu\.com/d' /etc/apt/apt-mirrors.txt
+          sudo sed -i 's#^[a-z]*://azure\.archive\.ubuntu\.com/#https://archive.ubuntu.com/#' /etc/apt/apt-mirrors.txt
           make ci-checks PYTHON=python PLAYWRIGHT_BROWSER_DEPS=--with-deps
       - name: Client operation coverage artefact
         if: failure()
@@ -132,7 +132,7 @@ jobs:
       - name: List the PDF library and font downloads
         id: pdf-packages
         run: |
-          sudo sed -i '/azure\.archive\.ubuntu\.com/d' /etc/apt/apt-mirrors.txt
+          sudo sed -i 's#^[a-z]*://azure\.archive\.ubuntu\.com/#https://archive.ubuntu.com/#' /etc/apt/apt-mirrors.txt
           sudo apt-get update
           downloads=$(sudo apt-get install --print-uris -qq $PDF_PACKAGES)
           echo "$downloads"
