@@ -52,6 +52,21 @@ files, retains and purges them, and validates uploads. For engineers; the settin
   transport, and authentication confers no company mandate
   ([company authority boundaries](README.md#company-authority-boundaries)).
 
+## Browser headers
+
+The dashboard image's nginx ([default.conf](../../dashboard/.deployment/nginx/default.conf)) sends
+these on every response, the app's `index.html` included:
+
+- `Content-Security-Policy: frame-ancestors 'self'` and `X-Frame-Options: SAMEORIGIN`, so no other
+  site can frame the app;
+- `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`;
+- a `Permissions-Policy` turning off the camera, microphone, geolocation, payment and USB, none of
+  which the app uses.
+
+Build assets with hashed names are cached for a year, and everything else is `no-store`. The
+`Server` header leaves out nginx's version. No content security policy restricts scripts or styles
+yet.
+
 ## Tenancy model
 
 One database serves one deployment, and PostgreSQL row-level security (RLS) enforces tenant
