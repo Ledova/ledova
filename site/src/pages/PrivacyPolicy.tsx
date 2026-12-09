@@ -27,7 +27,7 @@ export function PrivacyPolicy() {
     <>
       <PageHeader
         title="Privacy policy"
-        lead="For the ledova.io preview and the public source code · Updated 22&nbsp;November&nbsp;2026"
+        lead="For the ledova.io preview and the public source code · Updated 10&nbsp;December&nbsp;2026"
       />
       <section className="border-t border-border-subtle">
         <div className={`${PAGE_SECTION} space-y-8 text-base leading-relaxed text-text-muted`}>
@@ -61,8 +61,7 @@ export function PrivacyPolicy() {
               </li>
               <li>
                 <strong className={LABEL}>What you record:</strong> company details, share classes, holdings and awards,
-                the names, addresses and email addresses of people you add or invite, and documents you upload. Earlier
-                wallet records can also remain in the system.
+                the names, addresses and email addresses of people you add or invite, and documents you upload.
               </li>
               <li>
                 <strong className={LABEL}>When you use the site:</strong> the server&apos;s logs record requests to the
