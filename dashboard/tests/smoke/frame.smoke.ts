@@ -35,7 +35,7 @@ async function serveASignedInAccount(page: Page, role: Role) {
     companyTypeDisplay: 'Proprietary Limited (Pty Ltd)',
     acn: '929000000',
     isOwner: role !== 'investor',
-    administrativeAccess: { draftSetup: role !== 'investor', capabilities: role === 'both' ? ['admin'] : [] },
+    administrativeAccess: { draftSetup: role !== 'investor', capabilities: role !== 'investor' ? ['admin'] : [] },
   };
   const memberRecord = {
     uuid: 'own-record',
@@ -126,7 +126,7 @@ async function serveASignedInAccount(page: Page, role: Role) {
     if (path === '/api/v1/tokens/member-records/other-record/') return answer(otherRecord);
     if (path.startsWith('/api/v1/tokens/member-records/') && path.endsWith('/entries/')) return answer({ entries: [] });
     if (path === '/api/v1/company-authority/companies/company/team/') return answer([]);
-    if (path === '/api/v1/company-authority/appointments/' && role === 'both')
+    if (path === '/api/v1/company-authority/appointments/' && role !== 'investor')
       return answer({
         ...EMPTY,
         count: 1,
