@@ -143,7 +143,7 @@ def _state(proposal):
     token = ShareToken.objects.get(pk=proposal.token_id)
     register = ShareRegister.objects.filter(token=token, sequence__gt=0).first()
     if not RegisterImport.objects.filter(token=token, status="applied").exists() or register is None:
-        unmet.append("imported_non_tokenised_register_required")
+        unmet.append("imported_register_required")
     if not token.is_transferable:
         unmet.append("class_transfers_restricted")
     if register is not None:

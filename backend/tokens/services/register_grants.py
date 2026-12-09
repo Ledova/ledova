@@ -51,7 +51,7 @@ def _state(proposal):
     token = ShareToken.objects.get(pk=proposal.token_id)
     register = ShareRegister.objects.filter(token=token, sequence__gt=0).first()
     if not RegisterImport.objects.filter(token=token, status="applied").exists() or register is None:
-        unmet.append("imported_non_tokenised_register_required")
+        unmet.append("imported_register_required")
     if register is not None:
         after = int(register.issued_supply) + int(proposal.shares)
         if after > int(token.total_supply) or after >= 2**256:

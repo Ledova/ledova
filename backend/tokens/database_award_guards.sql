@@ -430,7 +430,7 @@ BEGIN
             AND decision.kind = 'apply' AND decision.decided_by_id = principal
             AND tokens_register_appointment_current(decision.appointment_id, issuer, principal, 'apply', clock_timestamp()))
     THEN
-        RAISE EXCEPTION 'A non-tokenised grant entry requires its exact current company application' USING ERRCODE = '23514';
+        RAISE EXCEPTION 'A grant entry requires its exact current company application' USING ERRCODE = '23514';
     END IF;
     RETURN NEW;
 END;
