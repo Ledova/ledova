@@ -263,7 +263,7 @@ exercises it) nor local-network permission, which the
 [simulator does not implement](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy).
 
 OS prompt presentation, device settings and OEM behaviour, global lock-overlay and input
-stacking, and low storage remain device work under [#13](https://github.com/Ledova/ledova/issues/13). A
+stacking, and low storage remain device work. A
 simulator also does not establish physical biometric enrolment or change,
 hardware-backed key properties, OEM backup or transfer, store distribution or behaviour on every
 supported OS.
@@ -273,8 +273,8 @@ exact tested head, in the PR; JavaScript tests alone do not close a native harde
 
 ## Pre-release device checks
 
-Complete these flows on physical hardware before a release and record them under the
-[physical acceptance checklist](https://github.com/Ledova/ledova/issues/624). They need a
+Complete these flows on physical hardware before a release and record them on the release's
+issue, currently [#1590](https://github.com/Ledova/ledova/issues/1590). They need a
 development or production build on a device. Emulator and
 simulator checks can supplement them.
 

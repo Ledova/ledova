@@ -17,7 +17,8 @@ the code. Preparation of a registry-only release under Blueberry Money is
 tracked in [#1586](https://github.com/Ledova/ledova/issues/1586); the current
 preview remains synthetic-only. Operation with real participants follows the
 conditions in the [regulatory pathway](docs/regulatory-pathway.md), and releases
-require the human checks in [#624](https://github.com/Ledova/ledova/issues/624).
+require recorded human acceptance: the website's under #1586, then the iOS app's,
+on a physical iPhone, under [#1590](https://github.com/Ledova/ledova/issues/1590).
 The [roadmap](docs/roadmap.md) orients the remaining work.
 
 ## Main components
