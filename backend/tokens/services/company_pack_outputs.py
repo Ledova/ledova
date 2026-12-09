@@ -17,9 +17,9 @@ from tokens.models import (
 from tokens.services.company_pack import _build_company_pack, _record
 from tokens.services.register_authority import register_appointment
 
-UNSUPPORTED = (
-    "Company download supports complete core register packs. This captured pack contains "
-    "other records whose existing access rules do not permit company download, so no pack was produced."
+UNOPENED_CLASS = (
+    "A company pack needs an opened, imported register for every share class. "
+    "At least one share class has none, so no pack was produced."
 )
 
 
@@ -27,7 +27,7 @@ def _require_core_contents(company, classes):
     for share_class in classes:
         token = share_class["token"]
         if not RegisterImport.objects.filter(company=company, token=token, status="applied").exists():
-            raise ValidationError(UNSUPPORTED)
+            raise ValidationError(UNOPENED_CLASS)
         register = ShareRegister.objects.filter(token=token).first()
         entries = json.loads(share_class["files"][f"classes/{token.pk}/entries.json"])
         members = {change["member"] for entry in entries for change in entry["changes"]}
