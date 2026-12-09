@@ -41,7 +41,6 @@ class RegisterOutputsTest(CoreFixtures, APITransactionTestCase):
                 "company": str(self.company.pk),
                 "name": "Initial setup class",
                 "symbol": "INIT",
-                "total_supply": "1000",
             },
             format="json",
         )

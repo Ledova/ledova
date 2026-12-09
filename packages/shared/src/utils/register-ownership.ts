@@ -1,4 +1,3 @@
-import { TECHNICAL_SHARE_LIMIT } from '../constants/business/register';
 import type { TokenHoldersResponse } from '../types/domain/company-token';
 import { formatShareCount } from './formatting';
 
@@ -9,12 +8,7 @@ export function classFacts(register: Pick<TokenHoldersResponse, 'token' | 'initi
     register.initialized
       ? `${formatShareCount(String(holders))} current ${holders === 1 ? 'shareholder' : 'shareholders'}`
       : 'ledger not opened',
-    register.token.totalSupply === TECHNICAL_SHARE_LIMIT
-      ? null
-      : `${formatShareCount(register.token.totalSupply)} authorised`,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  ].join(' · ');
 }
 
 export function ownershipSummary(registers: TokenHoldersResponse[]) {

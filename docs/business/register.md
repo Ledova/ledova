@@ -172,8 +172,7 @@ web and, at phone width, in the app:
    Edit with the server's reason when they are locked; saving those details is
    separate from confirming the copied opening. The company choices come from current personal administrator or preparer appointments,
    without granting access to private company Settings
-   ([share classes](issuing-shares.md#share-classes)). A class set up here carries a technical share
-   limit instead of authorised capital. Repeat for each class.
+   ([share classes](issuing-shares.md#share-classes)). Repeat for each class.
    **Continue** opens a separate
    **Class rights** step, where a company administrator can optionally record
    [Class rights](issuing-shares.md#class-rights) with a separate explicit save. Its **Continue**
@@ -576,9 +575,8 @@ person chosen.
 Each class opens directly from its row on Ledger, titled with the class's name, with a back arrow to
 the previous page. Both clients focus on Class details, the company's optional
 [Class rights](issuing-shares.md#class-rights) and their class-wide documents, then Summary. The
-summary gives issued shares and current shareholders one line each, any authorised-share limit
-other than the internal quantity guard, whether the ledger is not yet opened, and whether the class
-is recorded as non-transferable. Shareholder attachments stay on each shareholder's page and
+summary gives issued shares and current shareholders one line each, whether the ledger is not yet
+opened, and whether the class is recorded as non-transferable. Shareholder attachments stay on each shareholder's page and
 register downloads on Documents. Each recorded right sits beside its name (owner, 5 November 2026).
 **Edit** stays in Class details; **Delete** sits below all cards, with the server's
 reason when deletion is unavailable.

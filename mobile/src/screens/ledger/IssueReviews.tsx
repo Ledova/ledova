@@ -94,7 +94,6 @@ export function AllotmentReview({
             <Fact label="Member record">{preview.newMember ? 'New member' : 'Existing member'}</Fact>
             <Fact label="Agreement recorded">{formatDateTime(preview.agreement.recordedAt, 'Not recorded')}</Fact>
             <Fact label="Receipt attested">{formatDateTime(preview.contribution.recordedAt, 'Not recorded')}</Fact>
-            <Fact label="Authorised supply">{shareCount(preview.authorisedSupply)}</Fact>
           </Rows>
           {documents}
         </Details>
@@ -236,7 +235,6 @@ export function GrantReview({
             {preview.effectiveOn && preview.effectiveOn !== preview.companyEventOn && (
               <Fact label="Ledger date">{formatDate(preview.effectiveOn)}</Fact>
             )}
-            <Fact label="Authorised supply">{shareCount(preview.authorisedSupply)}</Fact>
           </Rows>
           {documents}
         </Details>

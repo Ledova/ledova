@@ -50,7 +50,7 @@ export const REGISTER_ALLOTMENT_UNMET_COPY: Record<string, string> = {
   evidence_unavailable: 'The retained evidence no longer matches its record.',
   company_provided_evidence_required: 'Agreement, receipt and authority evidence must be provided by the company.',
   imported_register_required: 'This requires an opened, imported register for this share class.',
-  authorised_headroom_required: 'This allotment exceeds the authorised share supply.',
+  share_limit_required: 'This allotment exceeds the supported share limit.',
   company_event_date_required:
     'The company event date was not recorded. Reject this preparation and prepare it again with the company’s date.',
   company_event_date_in_future: 'The company event date cannot be after today (UTC).',

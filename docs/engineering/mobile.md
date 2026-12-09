@@ -327,7 +327,7 @@ open or held.
 Ledger (`mobile/src/screens/ledger/LedgerScreen.tsx`) is the web's Ledger overview at phone width for
 a register reader of the selected company, read through `useCompanyRegisters.ts`: the web's Share
 classes card, a compact row per class with its name and issued shares, then its code, current
-shareholders, any authorised limit and a short note while its ledger is not opened or issues or
+shareholders and a short note while its ledger is not opened or issues or
 transfers wait or cannot be checked (`classFacts`); each row opens the class's page, which keeps the full notes. A company
 without classes shows No share classes yet. Selection controls appear only when at least one class
 is removable. Header and row checkboxes share a 44px column aligned to the class name, with 44px
@@ -339,7 +339,7 @@ preserve partial results and recover uncertain requests before refreshing the re
 up your ledger. A class's page (`ShareClassScreen.tsx`, the class's name as its title) is one workspace for details and setup, read
 through the shared `useShareClass`: an unfinished class with preparation, approval or application access opens the existing clickable setup; an opened class or a read-only appointee sees Class details,
 Class rights, then Summary with Issued shares,
-Current shareholders and any authorised shares one line each, **Ledger not opened** while that
+Current shareholders one line each, **Ledger not opened** while that
 applies and the non-transferable note; Class rights (`ClassRights.tsx`, through the
 shared `useClassRights`) with the structured rights one line each, Additional terms, the effective
 date on one line, the documents with **Download**, the recorded

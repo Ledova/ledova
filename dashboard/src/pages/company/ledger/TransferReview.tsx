@@ -91,7 +91,6 @@ export function TransferReview({
             {preview.effectiveOn && preview.effectiveOn !== preview.companyEventOn && (
               <Row label="Ledger date">{formatDate(preview.effectiveOn)}</Row>
             )}
-            <Row label="Authorised supply">{shareCount(preview.authorisedSupply)}</Row>
           </Rows>
           {documents}
         </ShowMore>

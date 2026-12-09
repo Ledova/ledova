@@ -44,6 +44,7 @@ stay here as history and are marked where they appear.
 | [Offerings deferred from the first release](#offerings-deferred-from-the-first-release)                            | 29 October 2026                                | Current; code removed under #1421, design kept in [planned offerings](business/offerings.md); eligibility removed 2 November, sign-up acknowledgement 9 November, wallet approvals 8 December |
 | [Wallets removed from the web app](#wallets-removed-from-the-web-app)                                              | 31 October 2026                                | Current; #1452; wallets and the chain left the backend 8 December 2026 (#1792)                                                     |
 | [All blockchain code removed](#all-blockchain-code-removed)                                                        | 8 December 2026                                | Current; #1792; trading and payments, wallets and the chain, and the contracts package removed                                     |
+| [Stated authorised numbers removed](#stated-authorised-numbers-removed) | 10 December 2026 | Current; #1799; issues stop only at the register's technical limit |
 | [Sign-up wording after offerings were deferred](#sign-up-wording-after-offerings-were-deferred)                    | 8 November 2026                                | Superseded: financial-profile points 8 November (#1589), Eligibility check removed 9 November                                      |
 | [Eligibility check removed from sign-up](#eligibility-check-removed-from-sign-up)                                  | 9 November 2026                                | Current; #1567                                                                                                                     |
 | [App sign-up asks only for the full name](#app-sign-up-asks-only-for-the-full-name)                                | 20 November 2026                               | Current; #1711                                                                                                                     |
@@ -3126,3 +3127,19 @@ _Since 20 November 2026 deleting a share class removes it with all its records, 
 ownership, and its saved setup reviews go with it rather than being retired
 ([Companies may delete what they record](#companies-may-delete-what-they-record)). Classes the
 earlier delete had only hidden are removed with their records when this step's migration runs._
+
+### Stated authorised numbers removed
+
+**Owner decision, 10 December 2026**, under [#1799](https://github.com/Ledova/ledova/issues/1799)
+([record](https://github.com/Ledova/ledova/issues/1799#issuecomment-7564219131)). A share class
+carried an authorised number, set when the class was made and never raised afterwards, and a grant
+or allotment was refused once it would take the issued shares past it. Classes made in the
+dashboard or the app carried 2^256 − 1, which both clients hid, so only a class made through the
+API directly, or the demo seed's class of 1,000,000 shares, could run out. Asked what should
+happen, the owner chose "Drop stated caps": "Classes stop having an authorised number, and grants
+and allotments are no longer checked against one."
+
+Classes no longer have the number, so the stored numbers are deleted, and grants and allotments are
+no longer checked against it. An issue is still refused once the class's issued shares would reach
+2^256, the register's technical limit, as a transfer already is for a holding. Issued shares,
+holdings and their history are unchanged. This entry authorises no live migration or release.

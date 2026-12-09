@@ -107,8 +107,6 @@ CREATE OR REPLACE FUNCTION public.tokens_register_allotment_ready(proposal token
 AS $function$
     SELECT EXISTS (SELECT 1 FROM tokens_sharetoken token JOIN tokens_shareregister register ON register.token_id = token.uuid
         WHERE token.uuid = proposal.token_id AND token.company_id = proposal.company_id AND register.sequence > 0
-            AND token.total_supply ~ '^[1-9][0-9]{0,77}$'
-            AND register.issued_supply + proposal.shares <= token.total_supply::numeric
             AND register.issued_supply + proposal.shares < 2::numeric^256
             AND EXISTS (SELECT 1 FROM tokens_registerimport source WHERE source.token_id = token.uuid AND source.status = 'applied')
             AND tokens_register_company_date_ready(to_jsonb(proposal)))
@@ -132,7 +130,7 @@ AS $function$
     SELECT encode(sha256(convert_to(jsonb_build_object('version', '1', 'allotment', (to_jsonb(proposal) - CASE WHEN to_jsonb(proposal)->>'company_event_on' IS NULL THEN 'company_event_on' ELSE '' END), 'agreement', to_jsonb(agreement), 'contribution', to_jsonb(receipt),
         'effective_on', CASE WHEN to_jsonb(proposal)->>'company_event_on' IS NULL THEN (clock_timestamp() AT TIME ZONE 'UTC')::date ELSE (to_jsonb(proposal)->>'company_event_on')::date END,
         'kind', decision_kind, 'actor', actor, 'appointment', appointment_uuid, 'reason', decision_reason,
-        'register', to_jsonb(register), 'authorised_supply', token.total_supply,
+        'register', to_jsonb(register),
         'token_status', 'draft', 'deployment', NULL, 'contract', NULL,
         'legacy_hash', NULL, 'deployed_at', NULL, 'chain', NULL,
         'particulars', (SELECT to_jsonb(held) - CASE WHEN to_jsonb(held)->>'source_award_id' IS NULL THEN 'source_award_id' ELSE '' END
@@ -553,7 +551,7 @@ LANGUAGE sql STABLE SECURITY INVOKER SET search_path = pg_catalog, public, pg_te
     SELECT encode(sha256(convert_to((jsonb_build_object('version', '1', 'grant', CASE WHEN proposal.award_id IS NULL THEN (to_jsonb(proposal) - CASE WHEN to_jsonb(proposal)->>'company_event_on' IS NULL THEN 'company_event_on' ELSE '' END) - 'award_id' ELSE (to_jsonb(proposal) - CASE WHEN to_jsonb(proposal)->>'company_event_on' IS NULL THEN 'company_event_on' ELSE '' END) END,
         'effective_on', CASE WHEN to_jsonb(proposal)->>'company_event_on' IS NULL THEN (clock_timestamp() AT TIME ZONE 'UTC')::date ELSE (to_jsonb(proposal)->>'company_event_on')::date END,
         'kind', decision_kind, 'actor', actor, 'appointment', appointment_uuid, 'reason', decision_reason,
-        'register', to_jsonb(register), 'authorised_supply', token.total_supply,
+        'register', to_jsonb(register),
         'token_status', 'draft', 'deployment', NULL, 'contract', NULL,
         'legacy_hash', NULL, 'deployed_at', NULL, 'chain', NULL,
         'particulars', (SELECT CASE WHEN held.source_allotment_id IS NULL THEN to_jsonb(held) - 'source_allotment_id' ELSE to_jsonb(held) END

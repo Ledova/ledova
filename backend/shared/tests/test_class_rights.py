@@ -210,9 +210,7 @@ class ClassRightsTest(CoreFixtures, APITransactionTestCase):
             )
             self.assertEqual(refused.status_code, 400, refused.content)
         with use_operator():
-            another_class = ShareToken.objects.create(
-                company=self.company, name="Another class", symbol="OTHER", total_supply="1000"
-            )
+            another_class = ShareToken.objects.create(company=self.company, name="Another class", symbol="OTHER")
         self.assertEqual(
             self.client.get(f"/api/v1/tokens/{another_class.pk}/class-rights-file/", file_query).status_code, 404
         )

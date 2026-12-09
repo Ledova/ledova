@@ -6,7 +6,6 @@ import { matchPath, useLocation } from 'react-router-dom';
 import {
   DESTINATIONS,
   REGISTER_COPY,
-  TECHNICAL_SHARE_LIMIT,
   USER_PREFERENCES_QUERY_KEY,
   formatShareCount,
   useClassRights,
@@ -299,11 +298,6 @@ function ShareClassDetails({
                     <Row inline label="Current shareholders">
                       {register.initialized ? formatShareCount(String(register.totalHolders)) : 'Not recorded'}
                     </Row>
-                    {token.totalSupply !== TECHNICAL_SHARE_LIMIT && (
-                      <Row inline label="Authorised shares">
-                        {formatShareCount(token.totalSupply)}
-                      </Row>
-                    )}
                   </Rows>
                   {!register.initialized && (
                     <p className="text-xs text-text-muted">

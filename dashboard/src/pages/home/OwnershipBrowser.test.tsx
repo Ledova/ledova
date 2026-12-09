@@ -30,7 +30,7 @@ vi.mock('@services/apiClient', () => ({ default: api }));
 
 function register(uuid: string, shares: string): TokenHoldersResponse {
   return {
-    token: { uuid, name: `${uuid} shares`, symbol: uuid.toUpperCase(), totalSupply: shares },
+    token: { uuid, name: `${uuid} shares`, symbol: uuid.toUpperCase() },
     initialized: true,
     issuedSupply: shares,
     totalHolders: 1,
@@ -117,7 +117,6 @@ it('explores exact bounded company ownership and withholds incomplete, failed an
   const preference = register('preference', '7');
   const allottedPreference = {
     ...preference,
-    token: { ...preference.token, totalSupply: '1007' },
     issuedSupply: '1007',
     totalHolders: 2,
     holders: [

@@ -160,7 +160,6 @@ def _share_class(company, token, outputs) -> dict:
                 "name": token.name,
                 "symbol": token.symbol,
                 "type": token.token_type,
-                "authorised_shares": token.total_supply,
                 "transferable": token.is_transferable,
                 "register": (
                     None

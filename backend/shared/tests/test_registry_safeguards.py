@@ -13,7 +13,6 @@ from tokens.models import (
     RegisterEvidence,
     RegisterEvidenceKind,
     RegisterGrant,
-    RegisterGrantDecision,
     RegisterPosition,
 )
 
@@ -63,18 +62,6 @@ class RegistrySafeguardsTest(CoreFixtures, APITransactionTestCase):
             RegisterPosition.objects.filter(member=self.member).update(shares=900)
         proposal.refresh_from_db()
         self.assertIsNone(proposal.register_entry_id)
-        self.assertEqual(RegisterPosition.objects.get(member=self.member).shares, 100)
-
-    def test_an_issue_above_the_authorised_supply_is_refused_without_changing_holdings(self):
-        response = self.client.post(
-            "/api/v1/tokens/register-grants/",
-            self.grant_payload(shares="1001"),
-            format="json",
-        )
-        self.assertEqual(response.status_code, 400, response.content)
-        self.assertEqual(response.json()["unmetRequirements"], ["authorised_headroom_required"])
-        self.assertEqual(RegisterGrant.objects.count(), 0)
-        self.assertEqual(RegisterGrantDecision.objects.count(), 0)
         self.assertEqual(RegisterPosition.objects.get(member=self.member).shares, 100)
 
     def test_fake_scanner_rejects_infected_and_unscannable_files_before_storage(self):

@@ -913,10 +913,9 @@ web-only routes declare the same guard beside their address ([guards](#routes-au
   Employee share scheme, Inspection copies and Company pack views by hash.
   Legacy certificate hashes redirect to the dedicated Certificates page.
   Ledger lists its share classes in one Share classes `Section`, a compact `LinkRow` per class with
-  its issued shares as the figure and `classFacts` (code, current shareholders or a note while the
-  ledger is not opened, and any finite authorised limit) beneath; each row opens the class's page.
-  **Add** sits in a right-aligned row below the card, including the empty card. The default
-  internal quantity ceiling is omitted from these rows; finite class limits remain visible. Task
+  its issued shares as the figure and `classFacts` (code, and current shareholders or a note while the
+  ledger is not opened) beneath; each row opens the class's page.
+  **Add** sits in a right-aligned row below the card, including the empty card. Task
   views show their selected workflow rather than the ownership overview or header task switches.
   It keeps every class's controllers for register decisions mounted, merely hidden, so changing
   view, task or class (the Share class selector) keeps an unfinished request with its class, payload

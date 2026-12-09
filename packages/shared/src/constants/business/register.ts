@@ -17,8 +17,6 @@ export const REGISTER_MEMBER_DOCUMENT_CATEGORIES: Record<
   other: 'Other supporting document',
 };
 
-export const TECHNICAL_SHARE_LIMIT = (2n ** 256n - 1n).toString();
-
 export const STAGE_TONES: Record<string, 'waiting' | 'moving' | 'done' | 'closed'> = {
   submitted: 'waiting',
   approved: 'moving',

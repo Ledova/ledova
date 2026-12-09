@@ -226,9 +226,9 @@ safety or regulatory compliance.
 ## Terms that must stay distinct
 
 - A **share class** is a company's equity instrument.
-- **Authorised shares** are the issuance cap; **issued shares** are actual
-  register ownership. The API keeps its historical names: a share class is a
-  `ShareToken`, its authorised shares are `totalSupply` and its issued shares
+- **Issued shares** are actual register ownership. A share class states no
+  authorised number, so none limits an issue. The API keeps its historical
+  names: a share class is a `ShareToken` and its issued shares are
   `issuedSupply`.
 - An **allotment** is the company's decision to issue shares to a person; an
   **issue** is the resulting register entry; a **grant** is a non-paid issue. An

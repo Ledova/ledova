@@ -56,7 +56,6 @@ export function allotmentOwnershipImpact(preview: RegisterAllotmentDecisionPrevi
   const shares = ownershipShares(preview.shares);
   const issued = ownershipShares(preview.issuedSupply);
   const afterIssued = ownershipShares(preview.afterIssuedSupply);
-  const authorised = ownershipShares(preview.authorisedSupply);
   const current = ownershipShares(preview.currentShares);
   const after = ownershipShares(preview.afterShares);
   if (
@@ -65,12 +64,10 @@ export function allotmentOwnershipImpact(preview: RegisterAllotmentDecisionPrevi
     shares === 0n ||
     issued === null ||
     afterIssued === null ||
-    authorised === null ||
     current === null ||
     after === null ||
     current > issued ||
     afterIssued !== issued + shares ||
-    afterIssued > authorised ||
     after !== current + shares ||
     (preview.newMember && current !== 0n)
   )

@@ -106,7 +106,6 @@ export function allotmentPreview(row: RegisterAllotment): RegisterAllotmentDecis
     afterShares: row.shares,
     issuedSupply: '0',
     afterIssuedSupply: row.shares,
-    authorisedSupply: '1000',
   };
 }
 
