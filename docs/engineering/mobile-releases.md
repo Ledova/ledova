@@ -263,7 +263,7 @@ exercises it) nor local-network permission, which the
 [simulator does not implement](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy).
 
 OS prompt presentation, device settings and OEM behaviour, global lock-overlay and input
-stacking, and low storage remain device work under [#13](https://github.com/Ledova/ledova/issues/13). A
+stacking, and low storage remain device work for the [pre-release device checks](#pre-release-device-checks). A
 simulator also does not establish physical biometric enrolment or change,
 hardware-backed key properties, OEM backup or transfer, store distribution or behaviour on every
 supported OS.

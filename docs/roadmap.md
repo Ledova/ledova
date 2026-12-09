@@ -3,10 +3,10 @@
 [Documentation](README.md) · [Current capabilities](product.md)
 
 This page orients the remaining work; the
-[open issues](https://github.com/Ledova/ledova/issues) are the working list.
-[Programme #860](https://github.com/Ledova/ledova/issues/860) and the
-[implementation index](plans/company-managed-registers/README.md) carry the
-current claims and dependencies; the
+[open issues](https://github.com/Ledova/ledova/issues) are the working list and
+carry the current claims. The
+[implementation index](plans/company-managed-registers/README.md) records the
+remaining dependencies; the
 [9 October decision](decisions.md#essential-registry-and-development-workflow-priority)
 sets the order below. Reuse these issues rather than creating a parallel backlog.
 
