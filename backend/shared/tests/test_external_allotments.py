@@ -32,7 +32,6 @@ class ExternalAllotmentTest(CoreFixtures, APITransactionTestCase):
         payload = self.allotment_payload()
         for changes in (
             {"received_amount": "249.00"},
-            {"shares": "901"},
             {"approving_director": payload["name"]},
             {"authority_evidence": str(uuid4())},
         ):
@@ -198,7 +197,7 @@ class ExternalAllotmentTest(CoreFixtures, APITransactionTestCase):
         for symbol, days_before in (("OLDER", 1), ("CURRENT", 0)):
             with use_operator():
                 imported_class = ShareToken.objects.create(
-                    company=self.company, name="Synthetic second class", symbol=symbol, total_supply="1000"
+                    company=self.company, name="Synthetic second class", symbol=symbol
                 )
             copied = import_payload(self.owner, self.appointment, imported_class, member_id=shared_member["member"])
             copied["as_at"] = (timezone.now().date() - timedelta(days=days_before)).isoformat()
@@ -257,9 +256,7 @@ class ExternalAllotmentTest(CoreFixtures, APITransactionTestCase):
             )
         today = timezone.now().date()
         with use_operator():
-            dated_class = ShareToken.objects.create(
-                company=self.company, name="Dated class", symbol="DATES", total_supply="1000"
-            )
+            dated_class = ShareToken.objects.create(company=self.company, name="Dated class", symbol="DATES")
         opening = import_payload(self.owner, self.appointment, dated_class)
         opening["as_at"] = (today - timedelta(days=10)).isoformat()
         imports = "/api/v1/tokens/register-imports/"

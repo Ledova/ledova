@@ -84,7 +84,6 @@ class RegisterTransferDecisionPreviewSerializer(serializers.Serializer):
     approving_director = serializers.CharField()
     register_sequence = serializers.IntegerField()
     issued_supply = serializers.CharField()
-    authorised_supply = serializers.CharField()
     after_issued_supply = serializers.CharField()
     from_current_shares = serializers.CharField()
     from_after_shares = serializers.CharField()

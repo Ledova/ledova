@@ -16,7 +16,6 @@ import {
   REGISTER_TRANSFER_COPY,
   USER_PREFERENCES_QUERY_KEY,
   USER_PROFILE_ENDPOINTS,
-  TECHNICAL_SHARE_LIMIT,
   formatDate,
   formatShortDate,
   memberDocumentsKey,
@@ -684,7 +683,6 @@ beforeEach(async () => {
           ...FOUNDERS,
           companyUuid: ADMINISTERED.uuid,
           tokenTypeDisplay: 'Ordinary',
-          totalSupply: '1000',
           canDelete: false,
           deletionBlockedReason: 'Issued shares keep this class in the register.',
         },
@@ -723,7 +721,7 @@ beforeEach(async () => {
     }
     if (url === URLS.REGISTER_PEOPLE) return { data: { company: ADMINISTERED.uuid, members: [] } };
     if (url === URLS.HOLDERS(PREFERENCE.uuid)) {
-      const token = { ...REGISTER.token, ...PREFERENCE, totalSupply: TECHNICAL_SHARE_LIMIT };
+      const token = { ...REGISTER.token, ...PREFERENCE };
       if (documentClasses)
         return {
           data: {
@@ -774,7 +772,7 @@ beforeEach(async () => {
     if (url === URLS.DETAIL(FOUNDERS.uuid)) {
       if (classReadFailure) throw new Error('Synthetic class read failure');
       const company = { company: ADMINISTERED.uuid, companyUuid: ADMINISTERED.uuid, companyName: ADMINISTERED.name };
-      return { data: { ...FOUNDERS, ...company, tokenTypeDisplay: 'Ordinary', totalSupply: '1000' } };
+      return { data: { ...FOUNDERS, ...company, tokenTypeDisplay: 'Ordinary' } };
     }
     if (url === URLS.DETAIL(PREFERENCE.uuid)) {
       if (classReadFailure) throw new Error('Synthetic class read failure');
@@ -787,7 +785,6 @@ beforeEach(async () => {
           ...company,
           tokenType: 'preference',
           tokenTypeDisplay: 'Preference',
-          totalSupply: TECHNICAL_SHARE_LIMIT,
           canEditDetails: true,
           updatedAt: preferenceUpdatedAt,
         },
@@ -1051,7 +1048,6 @@ beforeEach(async () => {
           afterShares: applying ? '13' : '3',
           issuedSupply: '8',
           afterIssuedSupply: applying ? '18' : '8',
-          authorisedSupply: '1000',
           awardPromisedShares: '40',
           awardVestedShares: '10',
           awardIssuedShares: '0',
@@ -1137,7 +1133,6 @@ beforeEach(async () => {
           toAfterShares: '4',
           issuedSupply: '8',
           afterIssuedSupply: '8',
-          authorisedSupply: '1000',
         },
       };
     }
@@ -2685,7 +2680,6 @@ it('records an accepted officer invitation without changing the chosen company, 
         name: PREFERENCE.name,
         symbol: PREFERENCE.symbol,
         tokenType: 'preference',
-        totalSupply: TECHNICAL_SHARE_LIMIT,
       },
       expect.anything(),
     ],

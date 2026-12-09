@@ -15,7 +15,6 @@ from shared.db import atomic, use_migrate
 from shared.seeds.demo import (
     DEMO_ACN,
     DEMO_ADMIN_EMAIL,
-    DEMO_AUTHORIZED_SHARES,
     DEMO_COMPANY_NAME,
     DEMO_INVESTOR_EMAIL,
     DEMO_INVESTOR_NAME,
@@ -178,7 +177,6 @@ class Command(BaseCommand):
             symbol=DEMO_TOKEN_SYMBOL,
             defaults={
                 "name": DEMO_TOKEN_NAME,
-                "total_supply": DEMO_AUTHORIZED_SHARES,
             },
         )
         self._track(created)

@@ -130,9 +130,7 @@ def import_payload(owner, appointment, token, member_id=None):
 
 def populated_register(owner, company, appointment, symbol="CORE"):
     with use_operator():
-        token = ShareToken.objects.create(
-            company=company, name="Synthetic ordinary shares", symbol=symbol, total_supply="1000"
-        )
+        token = ShareToken.objects.create(company=company, name="Synthetic ordinary shares", symbol=symbol)
     payload = import_payload(owner, appointment, token)
     proposal = prepare_import(actor=owner, **payload)[0]
     for kind in ("approve", "apply"):

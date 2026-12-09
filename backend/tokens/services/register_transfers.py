@@ -390,7 +390,6 @@ def _details(proposal):
         "effective_on": proposal.company_event_on,
         "register_sequence": register.sequence if register else 0,
         "issued_supply": issued,
-        "authorised_supply": token.total_supply,
         "after_issued_supply": issued,
         "from_current_shares": str(sender),
         "from_after_shares": str(sender - int(proposal.shares)),

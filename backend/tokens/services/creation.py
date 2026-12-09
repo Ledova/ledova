@@ -4,9 +4,7 @@ from companies.models import Company
 from tokens.models import ShareToken
 from tokens.services.register_authority import register_command
 
-CREATE_FIELDS = frozenset(
-    {"name", "symbol", "token_type", "total_supply", "decimals", "is_transferable", "is_divisible"}
-)
+CREATE_FIELDS = frozenset({"name", "symbol", "token_type", "decimals", "is_transferable", "is_divisible"})
 
 
 def create_share_token(*, actor, company_id, data):

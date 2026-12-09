@@ -29,7 +29,6 @@ class ShareTokenListSerializer(serializers.ModelSerializer):
             "symbol",
             "token_type",
             "token_type_display",
-            "total_supply",
             "decimals",
             "is_transferable",
             "is_divisible",
@@ -75,7 +74,6 @@ class ShareTokenDetailSerializer(serializers.ModelSerializer):
             "symbol",
             "token_type",
             "token_type_display",
-            "total_supply",
             "decimals",
             "is_transferable",
             "is_divisible",
@@ -95,7 +93,6 @@ class ShareTokenCreateSerializer(serializers.ModelSerializer):
             "name",
             "symbol",
             "token_type",
-            "total_supply",
             "decimals",
             "is_transferable",
             "is_divisible",
@@ -115,15 +112,6 @@ class ShareTokenCreateSerializer(serializers.ModelSerializer):
 
     def validate_symbol(self, value):
         return validated_class_symbol(value)
-
-    def validate_total_supply(self, value):
-        try:
-            supply = int(value)
-            if supply <= 0:
-                raise serializers.ValidationError("Total supply must be greater than zero.")
-        except (ValueError, TypeError):
-            raise serializers.ValidationError("Total supply must be a valid number.")
-        return str(supply)
 
     def to_internal_value(self, data):
         attrs = super().to_internal_value(data)

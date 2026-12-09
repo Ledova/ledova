@@ -371,7 +371,6 @@ class MemberAccessTest(CoreFixtures, APITransactionTestCase):
                 "company": str(self.company.pk),
                 "name": "Copied ordinary shares",
                 "symbol": "COPY",
-                "total_supply": "1000",
             },
             format="json",
         )

@@ -92,7 +92,7 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
         self.assertEqual(history.status_code, 200, history.content)
         created = self.client.post(
             "/api/v1/tokens/",
-            {"company": str(self.company.pk), "name": "Synthetic new class", "symbol": "NEW", "total_supply": "1000"},
+            {"company": str(self.company.pk), "name": "Synthetic new class", "symbol": "NEW"},
             format="json",
         )
         self.assertEqual(created.status_code, 201, created.content)
@@ -189,7 +189,6 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
                 "company": str(self.company.pk),
                 "name": "Synthetic resumed class",
                 "symbol": "RES",
-                "total_supply": "1000",
             },
             format="json",
         )
@@ -251,7 +250,7 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
         self.assertEqual(replayed.status_code, 404, replayed.content)
         recreated = self.client.post(
             "/api/v1/tokens/",
-            {"company": str(self.company.pk), "name": "Replacement class", "symbol": "RES", "totalSupply": "1000"},
+            {"company": str(self.company.pk), "name": "Replacement class", "symbol": "RES"},
             format="json",
         )
         self.assertEqual(recreated.status_code, 201, recreated.content)
@@ -262,7 +261,7 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
         )
         automatic = self.client.post(
             "/api/v1/tokens/",
-            {"company": str(self.company.pk), "name": "Unused reviewed class", "symbol": "AUTO", "totalSupply": "1000"},
+            {"company": str(self.company.pk), "name": "Unused reviewed class", "symbol": "AUTO"},
             format="json",
         )
         self.assertEqual(automatic.status_code, 201, automatic.content)
@@ -308,7 +307,6 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
                 "company": str(self.company.pk),
                 "name": "Confirmed empty class",
                 "symbol": "EMPTY",
-                "totalSupply": "1000",
             },
             format="json",
         )
@@ -481,9 +479,7 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
             (True, "100", 1),
         )
         with use_operator():
-            second = ShareToken.objects.create(
-                company=self.company, name="Synthetic preference shares", symbol="PREF", total_supply="1000"
-            )
+            second = ShareToken.objects.create(company=self.company, name="Synthetic preference shares", symbol="PREF")
         unopened = self.client.get(overview, {"company": str(self.company.pk)}).json()
         self.assertEqual(
             (unopened["complete"], unopened["issuedSupply"], unopened["totalHolders"]), (False, None, None)
@@ -773,7 +769,6 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
             "company": str(self.company.pk),
             "name": "Synthetic delegated shares",
             "symbol": "DEL",
-            "total_supply": "1000",
         }
         read_only_class = self.client.post("/api/v1/tokens/", class_payload, format="json")
         self.assertEqual(read_only_class.status_code, 400, read_only_class.content)

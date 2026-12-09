@@ -82,7 +82,7 @@ class RegisterMirrorTest(CoreFixtures, APITransactionTestCase):
     def test_mirror_records_full_allotments_and_corrects_without_rewriting_the_opening(self):
         created = self.client.post(
             "/api/v1/tokens/",
-            {"company": str(self.company.pk), "name": "Synthetic A shares", "symbol": "a", "total_supply": "1000"},
+            {"company": str(self.company.pk), "name": "Synthetic A shares", "symbol": "a"},
             format="json",
         )
         self.assertEqual(created.status_code, 201, created.content)
@@ -361,7 +361,6 @@ class RegisterMirrorTest(CoreFixtures, APITransactionTestCase):
                 "company": str(self.company.pk),
                 "name": "Existing shareholder class",
                 "symbol": "B",
-                "total_supply": "1000",
             },
             format="json",
         )
@@ -438,7 +437,6 @@ class RegisterMirrorTest(CoreFixtures, APITransactionTestCase):
                 "company": str(self.company.pk),
                 "name": "Synthetic empty class",
                 "symbol": "EMPTY",
-                "total_supply": str(MAX_UINT256),
             },
             format="json",
         )
@@ -503,9 +501,7 @@ class RegisterMirrorTest(CoreFixtures, APITransactionTestCase):
         recorded = self.client.post("/api/v1/tokens/register-awards/", award, format="json")
         self.assertEqual(recorded.status_code, 201, recorded.content)
         with use_operator():
-            copied_token = ShareToken.objects.create(
-                company=self.company, name="Copied employee holding", symbol="EMP", total_supply="1000"
-            )
+            copied_token = ShareToken.objects.create(company=self.company, name="Copied employee holding", symbol="EMP")
         copied = self.mirror_payload(copied_token)
         copied["members"][0].update(
             member=award["member"], name=award["name"], residential_address=award["residential_address"]

@@ -77,9 +77,8 @@ line that holds an own appointment's **Show the declaration**. Issued invitation
 their actions, and their acceptance or deadline with the appointment's expiry. The app's Team has
 the same cards, rows and inline tasks at phone width.
 Ledger lists its share classes in one **Share classes** card, a compact row each (owner, 5 November
-2026): the class name with its issued shares at the right, then one muted line with its code, its
-current shareholders or a short note while its ledger is not opened, and any authorised limit other
-than the internal quantity guard (`classFacts`). Each row opens the class's page, which keeps the
+2026): the class name with its issued shares at the right, then one muted line with its code and its
+current shareholders or a short note while its ledger is not opened (`classFacts`). Each row opens the class's page, which keeps the
 full notes. A class whose ledger is not opened shows its setup only to
 someone who can open the setup form: a preparer, or an approver or confirmer with a saved review.
 Anyone else with register access sees the read page with Class rights and the Summary, which

@@ -5494,9 +5494,6 @@
           "approvingDirector": {
             "type": "string"
           },
-          "authorisedSupply": {
-            "type": "string"
-          },
           "authorityReference": {
             "type": "string"
           },
@@ -5581,7 +5578,6 @@
           "afterShares",
           "agreement",
           "approvingDirector",
-          "authorisedSupply",
           "authorityReference",
           "canDecide",
           "classCode",
@@ -7066,9 +7062,6 @@
           "approvingDirector": {
             "type": "string"
           },
-          "authorisedSupply": {
-            "type": "string"
-          },
           "award": {
             "format": "uuid",
             "type": "string"
@@ -7145,7 +7138,6 @@
           "afterIssuedSupply",
           "afterShares",
           "approvingDirector",
-          "authorisedSupply",
           "canDecide",
           "companyEventOn",
           "currentShares",
@@ -8966,9 +8958,6 @@
           "approvingDirector": {
             "type": "string"
           },
-          "authorisedSupply": {
-            "type": "string"
-          },
           "authority": {
             "type": "string"
           },
@@ -9088,7 +9077,6 @@
         "required": [
           "afterIssuedSupply",
           "approvingDirector",
-          "authorisedSupply",
           "authority",
           "authorityEvidence",
           "authorityReference",
@@ -9370,9 +9358,6 @@
           "symbol": {
             "type": "string"
           },
-          "totalSupply": {
-            "type": "string"
-          },
           "uuid": {
             "format": "uuid",
             "type": "string"
@@ -9381,7 +9366,6 @@
         "required": [
           "name",
           "symbol",
-          "totalSupply",
           "uuid"
         ],
         "type": "object"
@@ -9416,17 +9400,11 @@
           },
           "tokenType": {
             "$ref": "#/components/schemas/TokenTypeEnum"
-          },
-          "totalSupply": {
-            "maxLength": 78,
-            "minLength": 1,
-            "type": "string"
           }
         },
         "required": [
           "name",
-          "symbol",
-          "totalSupply"
+          "symbol"
         ],
         "type": "object"
       },
@@ -9508,10 +9486,6 @@
             "readOnly": true,
             "type": "string"
           },
-          "totalSupply": {
-            "readOnly": true,
-            "type": "string"
-          },
           "updatedAt": {
             "format": "date-time",
             "readOnly": true,
@@ -9541,7 +9515,6 @@
           "symbol",
           "tokenType",
           "tokenTypeDisplay",
-          "totalSupply",
           "updatedAt",
           "uuid"
         ],
@@ -9610,10 +9583,6 @@
             "readOnly": true,
             "type": "string"
           },
-          "totalSupply": {
-            "readOnly": true,
-            "type": "string"
-          },
           "updatedAt": {
             "format": "date-time",
             "readOnly": true,
@@ -9640,7 +9609,6 @@
           "symbol",
           "tokenType",
           "tokenTypeDisplay",
-          "totalSupply",
           "updatedAt",
           "uuid"
         ],

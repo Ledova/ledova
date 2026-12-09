@@ -416,7 +416,6 @@ it('retains original award, vesting and linked issue preparations through interr
           afterShares: body.kind === 'apply' ? '10' : '0',
           issuedSupply: '0',
           afterIssuedSupply: body.kind === 'apply' ? '10' : '0',
-          authorisedSupply: '1000',
           awardPromisedShares: '100',
           awardVestedShares: '100',
           awardIssuedShares: '0',
