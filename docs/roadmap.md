@@ -84,8 +84,10 @@ its phase issues:
 
 The [11 October essential journey](operations/evidence/essential-register-2026-10-11.md)
 records the joined web/company and iOS/member flow without routine platform-staff
-actions. Genuine physical-device and live human release checks remain under
-[#624](https://github.com/Ledova/ledova/issues/624); the controlled browser and
+actions. Genuine live human and physical-device release checks remain: the
+website's operational acceptance under [#1586](https://github.com/Ledova/ledova/issues/1586),
+then the iOS app's physical iPhone acceptance under
+[#1590](https://github.com/Ledova/ledova/issues/1590). The controlled browser and
 simulator observation does not establish them.
 
 ### Deferred

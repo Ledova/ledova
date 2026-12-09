@@ -273,8 +273,8 @@ exact tested head, in the PR; JavaScript tests alone do not close a native harde
 
 ## Pre-release device checks
 
-Complete these flows on physical hardware before a release and record them under the
-[physical acceptance checklist](https://github.com/Ledova/ledova/issues/624). They need a
+Complete these flows on physical hardware before a release and record them on the release's
+issue, currently [#1590](https://github.com/Ledova/ledova/issues/1590). They need a
 development or production build on a device. Emulator and
 simulator checks can supplement them.
 
