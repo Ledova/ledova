@@ -59,10 +59,6 @@ const QUESTIONS = [
     answer:
       'The current experimental preview is for fictional data only. Do not upload real identity documents, securities or personal information.',
   },
-  {
-    question: 'Do I need a wallet?',
-    answer: 'A wallet is unnecessary for the core ownership record-keeping workflows.',
-  },
 ];
 
 function ProductPreview() {
