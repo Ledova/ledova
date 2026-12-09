@@ -11,6 +11,8 @@ from drf_spectacular.utils import (
 )
 from rest_framework import serializers, status
 from rest_framework.decorators import action
+from rest_framework.exceptions import UnsupportedMediaType
+from rest_framework.parsers import JSONParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import ViewSet
@@ -115,8 +117,14 @@ class TokenCookieMixin:
 
 
 class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
+    parser_classes = (JSONParser,)
     throttle_scope = "auth"
     email_throttled_actions = ("signin", "signup", "restart_signup", "email_verification", "resend_verification")
+
+    def perform_authentication(self, request):
+        if request.content_type and self.get_content_negotiator().select_parser(request, request.parsers) is None:
+            raise UnsupportedMediaType(request.content_type)
+        super().perform_authentication(request)
 
     def get_throttles(self):
         throttles = super().get_throttles()
