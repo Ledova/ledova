@@ -1561,10 +1561,13 @@ it('associates a member by invitation code, switches to their company on Dashboa
   expect(peopleReads()).toHaveLength(0);
   expect(outputPosts()).toHaveLength(0);
   administered = true;
+  appointed = true;
+  own = { ...ADMINISTRATION, capabilities: ['read_register'] };
   await act(async () => {
     await client.refetchQueries({
       queryKey: ownershipCompaniesKey({ userUuid: 'profile-one', ownerAccountUuid: 'account-one' }),
     });
+    await client.refetchQueries({ queryKey: ownAppointmentsKey(owner), exact: true });
   });
   await view.rerender(dashboard);
   await fireEvent.press(await screen.findByRole('button', { name: 'Switch company' }));
@@ -1601,7 +1604,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
     ),
   ).toBeTruthy();
   expect(api.get.mock.calls.filter(([url]) => url === `${APPOINTMENTS}team/`)).toHaveLength(0);
-  appointed = true;
+  own = ADMINISTRATION;
   await act(async () => screen.getByTestId('team-scroll').props.refreshControl.props.onRefresh());
   await fireEvent.press(await screen.findByRole('button', { name: /^Revoke appointment \(Synthetic Register Reader/ }));
   const revocations = () => api.post.mock.calls.filter(([url]) => url.endsWith('/revoke/'));
@@ -2947,7 +2950,7 @@ it('records an accepted officer invitation without changing the chosen company, 
   await act(async () => {
     await client.refetchQueries({ queryKey: ownAppointmentsKey(owner), exact: true });
   });
-  expect(await screen.findByText('Documents are private to current company register appointees.')).toBeTruthy();
+  expect(await screen.findByText(/The selected company is unavailable for this page/)).toBeTruthy();
   expect(screen.queryByText('synthetic.pdf')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Add (documents)' })).toBeNull();
   await view.rerender(certificatesPage);

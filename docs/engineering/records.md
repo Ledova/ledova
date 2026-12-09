@@ -580,9 +580,9 @@ The reads under `/api/v1/tokens/` are `register/` (classes whose register the ca
 `{uuid}/holders/` (the stored register with its former members and their as-at time),
 `{uuid}/register/entries/` (newest first; repeat `entry` to read chosen entries, or give `member` to
 read one member's entries) and `{uuid}/register/members/`. They admit
-`ShareToken.objects.register_readable_by`: the company owner or a current appointment holding
-`admin`, `read_register`, `prepare`, `approve` or `apply`; no other capability, delegation-only
-scope, staff or superuser status admits ([who runs what](../business/register.md#who-runs-what)).
+`ShareToken.objects.register_readable_by`: a current appointment holding `admin`,
+`read_register`, `prepare`, `approve` or `apply`; company ownership, no other capability,
+delegation-only scope, staff or superuser status admits ([who runs what](../business/register.md#who-runs-what)).
 
 They run on the operator connection, because a members' register carries each holder's name and
 residential address, which no policy admits to the principal reading it; without it the register

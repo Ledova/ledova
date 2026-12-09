@@ -50,7 +50,7 @@ class RegisterImportViewSet(RegisterProposalViewSet):
         "decide",
     }
     operator_actions_because = (
-        "Retained import reads require this request's company owner or a current appointment holding "
+        "Retained import reads require a current appointment holding "
         "administration or a register capability. The queryset binds every proposal and file to those companies. "
         "Preparation, previews and decisions run the bounded company register command, which checks the caller's "
         "current appointment under the company lock, and their responses read the operator-only decisions. "
