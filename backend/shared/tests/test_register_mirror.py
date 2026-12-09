@@ -466,7 +466,7 @@ class RegisterMirrorTest(CoreFixtures, APITransactionTestCase):
         erased = self.mirror_payload(empty_token, members=[], correction_of=empty_id)
         refused = self.client.post(endpoint, erased, format="json")
         self.assertEqual(refused.status_code, 400, refused.content)
-        self.assertEqual(refused.json()["unmetRequirements"], ["empty_non_tokenised_opening_required"])
+        self.assertEqual(refused.json()["unmetRequirements"], ["empty_opening_required"])
         investor = self.allotment_payload(token_id=str(empty_token.pk))
         investor_endpoint = "/api/v1/tokens/register-allotments/"
         prepared = self.client.post(investor_endpoint, investor, format="json")
