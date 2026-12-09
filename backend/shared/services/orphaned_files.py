@@ -14,8 +14,6 @@ GRACE = timedelta(hours=24)
 
 
 def referenced_names():
-    # Read on the operator connection: under row-level security with no principal, every row
-    # would be hidden and every retained file would look orphaned.
     names = set()
     with use_operator():
         for model, field_name in private_file_fields():
