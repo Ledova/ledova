@@ -205,7 +205,7 @@ def _empty_opening_requirements(proposal):
         return []
     token = proposal.token
     if proposal.correction_of_id is not None or proposal.former_members or _opening(token) is not None:
-        return ["empty_non_tokenised_opening_required"]
+        return ["empty_opening_required"]
     return []
 
 

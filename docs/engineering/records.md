@@ -229,7 +229,7 @@ requirement codes:
 - **Import** (`register-imports/`): for an opening correction, the current snapshot and head.
   `class_has_applied_import`; `holdings_differ` (the class already has an opening whose stored
   holdings differ); `former_member_after_opening`; `former_member_before_retention` (ceased before
-  the retention cutoff); `empty_non_tokenised_opening_required` (an empty snapshot is only for an
+  the retention cutoff); `empty_opening_required` (an empty snapshot is only for an
   unopened class, never a correction or former-member import); `document_deleted` (a row names a
   shareholder attachment deleted since an applied import listed it). An opening correction adds
   `register_changed`, `mirror_snapshot_changed` (the corrected import is no longer the latest
@@ -237,7 +237,7 @@ requirement codes:
   company activity that `tokens_mirror_correction_ready` refuses).
 - **Grant** (`register-grants/`): the register row, the class's supply, the recipient's particulars
   and the supplied company event date; for an award, the award, its vesting events and its applied
-  grants. The register-state codes are `imported_non_tokenised_register_required` (no applied import
+  grants. The register-state codes are `imported_register_required` (no applied import
   or no opened register), `authorised_headroom_required` (supply would exceed the authorised shares
   or reach 2^256), `effective_date_before_latest_entry` (the supplied date precedes an existing
   effective event), `approving_director_conflict` (the director's name matches the recipient's),
@@ -260,7 +260,7 @@ requirement codes:
   register-state codes and `fully_paid_company_receipt_required` (the receipt is not exactly the
   consideration in AUD).
 
-Recording an award also refuses `imported_non_tokenised_register_required`.
+Recording an award also refuses `imported_register_required`.
 
 ### Imports API
 
