@@ -45,6 +45,7 @@ stay here as history and are marked where they appear.
 | [Wallets removed from the web app](#wallets-removed-from-the-web-app)                                              | 31 October 2026                                | Current; #1452; wallets and the chain left the backend 8 December 2026 (#1792)                                                     |
 | [All blockchain code removed](#all-blockchain-code-removed)                                                        | 8 December 2026                                | Current; #1792; trading and payments, wallets and the chain, and the contracts package removed                                     |
 | [Stated authorised numbers removed](#stated-authorised-numbers-removed) | 10 December 2026 | Current; #1799; issues stop only at the register's technical limit |
+| [Website wallet wording](#website-wallet-wording)                                                                  | 10 December 2026                               | Current; #1799; the current Terms keep two blockchain sentences until the launch Terms version                                                                                                   |
 | [Sign-up wording after offerings were deferred](#sign-up-wording-after-offerings-were-deferred)                    | 8 November 2026                                | Superseded: financial-profile points 8 November (#1589), Eligibility check removed 9 November                                      |
 | [Eligibility check removed from sign-up](#eligibility-check-removed-from-sign-up)                                  | 9 November 2026                                | Current; #1567                                                                                                                     |
 | [App sign-up asks only for the full name](#app-sign-up-asks-only-for-the-full-name)                                | 20 November 2026                               | Current; #1711                                                                                                                     |
@@ -3153,3 +3154,19 @@ Classes no longer have the number, so the stored numbers are deleted, and grants
 no longer checked against it. An issue is still refused once the class's issued shares would reach
 2^256, the register's technical limit, as a transfer already is for a holding. Issued shares,
 holdings and their history are unchanged. This entry authorises no live migration or release.
+
+### Website wallet wording
+
+**Owner decision, 10 December 2026**, under [#1799](https://github.com/Ledova/ledova/issues/1799)
+([record](https://github.com/Ledova/ledova/issues/1799#issuecomment-7566743481)). After the
+[blockchain code was removed](#all-blockchain-code-removed), four website passages no longer
+described the service: the FAQ "Do I need a wallet?", the Privacy policy's "Earlier wallet records
+can also remain in the system." and two Terms of Service sentences about share classes and company
+records on a blockchain. Asked how they should change, the owner chose "Fix now, Terms at launch":
+"Delete the wallet FAQ and the privacy sentence now. Take the two blockchain sentences out of the
+Terms in the launch Terms version, which also drops 'preview, fictional data only', so people
+accept new Terms once."
+
+The FAQ entry and the privacy sentence are removed, and the policy's date changes. The current
+Terms of Service keep both blockchain sentences until the launch Terms version removes them with
+the preview wording. This entry authorises no website release.
