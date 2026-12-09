@@ -284,7 +284,7 @@ def prepare_transfer(
             particulars = {
                 row.member_id: row
                 for row in RegisterMemberParticulars.objects.select_for_update().filter(
-                    member_id__in=[from_member, to_member]
+                    member_id__in=[from_member, to_member], member__company=company
                 )
             }
             sender = particulars.get(from_member)

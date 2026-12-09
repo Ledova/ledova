@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from django.utils import timezone
 
+from shared.db import use_operator
 from shared.storage import (
     RETAINED_STORAGE_PATHS,
     SWEPT_STORAGE_PREFIXES,
@@ -13,14 +14,17 @@ GRACE = timedelta(hours=24)
 
 
 def referenced_names():
+    # Read on the operator connection: under row-level security with no principal, every row
+    # would be hidden and every retained file would look orphaned.
     names = set()
-    for model, field_name in private_file_fields():
-        rows = (
-            model.objects.exclude(**{field_name: ""})
-            .exclude(**{f"{field_name}__isnull": True})
-            .values_list(field_name, flat=True)
-        )
-        names.update(rows.iterator())
+    with use_operator():
+        for model, field_name in private_file_fields():
+            rows = (
+                model.objects.exclude(**{field_name: ""})
+                .exclude(**{f"{field_name}__isnull": True})
+                .values_list(field_name, flat=True)
+            )
+            names.update(rows.iterator())
     return names
 
 

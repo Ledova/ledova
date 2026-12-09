@@ -1219,7 +1219,10 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
             },
             format="json",
         )
-        self.assertEqual((response.status_code, response["Content-Type"]), (200, "text/csv"))
+        self.assertEqual(
+            (response.status_code, response["Content-Type"], response["Cache-Control"]),
+            (200, "text/csv", "private, no-store"),
+        )
         self.assertIn("Synthetic Member", response.content.decode())
         record = RegisterExport.objects.get(token=self.token, kind="inspection_copy", requested_by_id=self.owner.pk)
         self.assertEqual(record.digest, hashlib.sha256(response.content).hexdigest())

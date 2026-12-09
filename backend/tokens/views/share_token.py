@@ -425,6 +425,7 @@ class ShareTokenViewSet(
         content = prepare_company_inspection_copy(actor=request.user, token=token, **serializer.validated_data)
         response = HttpResponse(content, content_type="text/csv")
         response["Content-Disposition"] = f'attachment; filename="register-{token.symbol}-inspection-copy.csv"'
+        response["Cache-Control"] = "private, no-store"
         return response
 
     @extend_schema(responses=RegisterInspectionCopiesSerializer)
