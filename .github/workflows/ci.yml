@@ -134,7 +134,7 @@ jobs:
         run: |
           sudo sed -i '/azure\.archive\.ubuntu\.com/d' /etc/apt/apt-mirrors.txt
           sudo apt-get update
-          downloads=$(apt-get install --print-uris -qq $PDF_PACKAGES)
+          downloads=$(sudo apt-get install --print-uris -qq $PDF_PACKAGES)
           echo "$downloads"
           echo "key=pdf-packages-$(cut -d' ' -f2- <<< "$downloads" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
       - name: Restore earlier PDF library and font downloads
