@@ -63,9 +63,10 @@ these on every response, the app's `index.html` included:
 - a `Permissions-Policy` turning off the camera, microphone, geolocation, payment and USB, none of
   which the app uses.
 
-Build assets with hashed names are cached for a year, and everything else is `no-store`. The
-`Server` header leaves out nginx's version. No content security policy restricts scripts or styles
-yet.
+Successful script, stylesheet, image and font responses are cached for a year, including unhashed
+public assets. HTML and error responses are `no-store`. Missing asset and HTML files return 404;
+application routes fall back to `index.html`. The `Server` header leaves out nginx's version. No
+content security policy restricts scripts or styles yet.
 
 ## Tenancy model
 
