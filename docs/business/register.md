@@ -136,7 +136,7 @@ An import records former members from before Ledova. They must have ceased no la
 import's register date and within the retention period, and are purged on the same clock from the
 date they ceased.
 
-Only the company owner, current register appointees and the operator read former members, under
+Only current register appointees and the operator read former members, under
 Former shareholders on Shareholders and on a former member's own page; register appointees also see
 them, with residential addresses, in inspection copies. Particulars are
 kept while a person is a member and for the retention period after they last held shares, at least
@@ -405,7 +405,7 @@ transfers are not built; a mistaken transfer is [deleted](#deleting-a-register-e
 
 The destination is **Ledger** on the web, with the subtitle **Share classes and current
 ownership.** On the web, Ledger is open to every signed-in account and shows the
-registers of companies the person owns or where their appointment includes register access. With
+registers of companies where the person's current appointment includes register access. With
 none, it offers **Add** to someone who can prepare one and otherwise says there are none.
 The selected company follows Dashboard. Ledger's sidebar label opens the share-class
 overview; its separate caret expands Issue shares, Transfer shares and Corrections.

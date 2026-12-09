@@ -599,8 +599,22 @@ class ScopedAccessTest(CoreFixtures, APITransactionTestCase):
             self.assertEqual(owner_read.exception.__cause__.sqlstate, "42501")
         reset_principal(APP_ALIAS)
         self.assertEqual(self.client.get(f"/api/v1/tokens/member-records/{association_id}/").status_code, 404)
+
+        def register_reads():
+            return (
+                [row["uuid"] for row in self.client.get("/api/v1/tokens/register/").json()["results"]],
+                self.client.get(f"/api/v1/tokens/{self.token.pk}/holders/").status_code,
+                self.client.get(f"/api/v1/tokens/{self.token.pk}/register/members/").status_code,
+                self.client.get("/api/v1/tokens/register-imports/").json()["count"] > 0,
+                self.client.get("/api/v1/tokens/ownership/", {"company": str(self.company.pk)}).status_code,
+            )
+
+        appointed = register_reads()
+        self.assertIn(str(self.token.pk), appointed[0])
+        self.assertEqual(appointed[1:], (200, 200, True, 200))
         self.appoint_admin()
         revoke_company_appointment(requester=self.owner, appointment_id=self.appointment.pk)
+        self.assertEqual(register_reads(), ([], 404, 404, False, 404))
         for suffix in ("", "file/", "agreement-file/", "receipt-file/"):
             self.assertEqual(self.client.get(f"{capital_detail}{suffix}").status_code, 404)
         self.assertEqual(self.client.get("/api/v1/tokens/register-allotments/").json()["count"], 0)
