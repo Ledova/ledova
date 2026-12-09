@@ -23,7 +23,6 @@ export async function readRegister(
   });
   guard();
   const quantities = [
-    register.token.totalSupply,
     ...register.holders.map(({ balance }) => balance),
     ...(register.formerMembers ?? []).map(({ sharesAtCessation }) => sharesAtCessation),
   ];

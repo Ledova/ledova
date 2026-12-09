@@ -19,8 +19,8 @@ Contents:
 
 ## Share classes
 
-In Ledova, a share class has a company-supplied name, a class code, a broad type (Ordinary,
-Preference or Redeemable) and a configured share limit; shares are whole units. Share classes on a
+In Ledova, a share class has a company-supplied name, a class code and a broad type
+(Ordinary, Preference or Redeemable); shares are whole units. Share classes on a
 chain left the code on 8 December 2026 ([planned](wallets-and-chain.md#share-classes-on-chain)).
 
 The class-creation API requires a current personal company administrator or preparer appointment,
@@ -28,9 +28,9 @@ rechecked under the company lock. Ownership or platform staff status alone suppl
 [Register setup](register.md#bringing-in-existing-records) on the web lists companies from those
 appointments, including a preparer who is not the owner. Classes are created only through that
 setup: **Ledger**, **Add**, on the web or in the app.
-Every class created there carries the internal quantity guard as its technical share limit, with
-no custom limit. Creation records no shares and no legal registration. The technical
-limit is not statutory authorised capital; the class code and type do not define its economic rights.
+A class states no authorised number of shares
+([decision](../decisions.md#stated-authorised-numbers-removed)). Creation records no shares and no
+legal registration, and the class code and type do not define its economic rights.
 Class codes are one to five ASCII letters, saved in uppercase and unique among the company's
 classes. On the web, the same administrator or preparer can edit a
 class's name, code and type while it has no ownership activity or operational dependencies, including
@@ -175,7 +175,7 @@ Each path is a [company decision](README.md#how-a-company-decision-works); in ad
   ([register dates](register.md#register-entries)). An earlier event means deleting the later
   entries and recording them again, or correcting the copied opening when it comes before the
   opening; the normal issue path doesn't replay history.
-- The issue must fit within the authorised shares, and quantities are whole.
+- Quantities are whole. No authorised number limits an issue.
 - A payment or receipt never authorises an issue, and non-paid terms never create an amount paid.
 - Proposals, their documents and history are read only within current company register authority.
 - The company remains responsible for its
@@ -200,8 +200,8 @@ payment.
    Cancel returns without approval. Approve the preview, then choose Record issue; approval alone
    issues no shares.
 
-Applying checks the authority, evidence, identity, director, register and authorised shares again (a
-lapsed approval needs a new one), and records one Issue entry with, for a new member, the member and
+Applying checks the authority, evidence, identity, director and register again (a lapsed approval
+needs a new one), and records one Issue entry with, for a new member, the member and
 their particulars. The member can then be invited to read their own holding
 ([member access](member-records.md#member-access)). The Issue shares list shows the recipient,
 quantity, stage and next action, with particulars, documents and decision history in the details.
@@ -275,9 +275,8 @@ the grant keeps its own retained copy. Ordinary grants still require a terms doc
 preparations recover their original agreement reference and fingerprint, including earlier grants
 that uploaded a separate matching copy.
 
-Applying rechecks the authority, evidence, vested quantity still available, particulars, register
-and authorised shares, then records the Issue once. Pending or approved grants reserve neither
-vested nor authorised shares. A later transfer returns no shares to the award, but deleting the
+Applying rechecks the authority, evidence, vested quantity still available, particulars and register,
+then records the Issue once. Pending or approved grants reserve no vested shares. A later transfer returns no shares to the award, but deleting the
 issue makes its vested shares available to grant again.
 Later grants use the recipient's existing member record, including a former-member record.
 
@@ -414,7 +413,7 @@ class-rights record adds no advanced governance, trading, filings or unsupported
 
 Not built. A split multiplies every holding in a class by one ratio; a consolidation divides them.
 Neither moves value between members or changes anyone's proportion, but both change the issued
-shares and so meet the authorised cap. The design lives in
+shares. The design lives in
 [#649](https://github.com/Ledova/ledova/issues/649), any implementation belongs to a later issue,
 and the 9 October scope excludes it ([decision](../decisions.md#splits-and-consolidations)). A later
 implementation would be prepared and approved by company appointees.

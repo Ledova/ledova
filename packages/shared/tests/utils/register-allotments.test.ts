@@ -98,7 +98,6 @@ it('requires exact paid sources, reviewed transfers and actual applied receipts'
     consideration: '1000000.00',
     issuedSupply: '10000',
     afterIssuedSupply: '12500',
-    authorisedSupply: '20000',
     currentShares: '0',
     afterShares: '2500',
     currentHolders: [
@@ -171,7 +170,6 @@ it('requires exact paid sources, reviewed transfers and actual applied receipts'
     consideration: '9007199254740993.00',
     issuedSupply: '9007199254740993',
     afterIssuedSupply: '18014398509481986',
-    authorisedSupply: '18014398509481986',
     afterShares: '9007199254740993',
     currentHolders: [{ member: 'founder', name: null, shares: '9007199254740993' }],
   })!;
@@ -191,7 +189,6 @@ it('requires exact paid sources, reviewed transfers and actual applied receipts'
       consideration: '0.01',
       afterShares: '1000000000',
       afterIssuedSupply: '1000000000',
-      authorisedSupply: '1000000000',
     })?.unitPrice,
   ).toBe('< AUD 0.0001');
   expect(
@@ -233,7 +230,6 @@ it('requires exact paid sources, reviewed transfers and actual applied receipts'
     { consideration: '0.001' },
     { consideration: '0' },
     { issuedSupply: '9999' },
-    { authorisedSupply: '12499' },
     { afterIssuedSupply: '12501' },
     { currentShares: '1' },
     { afterShares: '2501' },
@@ -254,7 +250,6 @@ it('requires exact paid sources, reviewed transfers and actual applied receipts'
       shares: '1',
       issuedSupply: (2n ** 256n - 1n).toString(),
       afterIssuedSupply: (2n ** 256n).toString(),
-      authorisedSupply: (2n ** 256n).toString(),
       afterShares: '1',
       currentHolders: [{ member: 'founder', name: null, shares: (2n ** 256n - 1n).toString() }],
     }),

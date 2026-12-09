@@ -58,7 +58,7 @@ class CompanyDeletionTest(CoreFixtures, APITransactionTestCase):
     def test_admin_deletes_company_with_its_records_and_files_while_others_stay(self):
         retired = self.client.post(
             "/api/v1/tokens/",
-            {"company": str(self.company.pk), "name": "Retired setup class", "symbol": "RET", "totalSupply": "1000"},
+            {"company": str(self.company.pk), "name": "Retired setup class", "symbol": "RET"},
             format="json",
         )
         self.assertEqual(retired.status_code, 201, retired.content)

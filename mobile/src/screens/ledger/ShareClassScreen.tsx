@@ -8,7 +8,6 @@ import {
   DESTINATIONS,
   REGISTER_COPY,
   REGISTER_IMPORT_COPY,
-  TECHNICAL_SHARE_LIMIT,
   USER_PREFERENCES_QUERY_KEY,
   classRightsKey,
   formatShareCount,
@@ -385,11 +384,6 @@ function ClassPage({
                 <Fact inline label="Current shareholders">
                   {register.initialized ? formatShareCount(String(register.totalHolders)) : 'Not recorded'}
                 </Fact>
-                {listed.totalSupply !== TECHNICAL_SHARE_LIMIT && (
-                  <Fact inline label="Authorised shares">
-                    {formatShareCount(listed.totalSupply)}
-                  </Fact>
-                )}
               </Rows>
               {!register.initialized && (
                 <Status tone="waiting" muted>

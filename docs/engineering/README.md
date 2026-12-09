@@ -64,7 +64,7 @@ These apply to every area. Each area document adds only its own conventions.
   [the gate rules](gates.md#gate-debt-and-exceptions).
 - Data safeguards are enforced where the data lives. Preserve tenant isolation, private evidence,
   documentary fingerprints, immutable decisions and exact company, class, recipient and quantity
-  bindings; whole-share arithmetic, caps and headroom, and member identity; and payment evidence,
+  bindings; whole-share arithmetic and quantity limits, and member identity; and payment evidence,
   idempotency, locks, append-only corrections and retention.
 
 Testing follows the [minimum-test policy](testing.md); every mechanical check

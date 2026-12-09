@@ -241,9 +241,7 @@ class ScopedAccessTest(CoreFixtures, APITransactionTestCase):
 
     def test_register_import_and_member_reads_bind_the_exact_company_in_api_and_database(self):
         with use_operator():
-            token = ShareToken.objects.create(
-                company=self.company, name="Imported ordinary", symbol="NEW", total_supply="1000"
-            )
+            token = ShareToken.objects.create(company=self.company, name="Imported ordinary", symbol="NEW")
         payload = import_payload(self.owner, self.appointment, token)
         foreign_token, foreign_member = populated_register(
             self.foreign, self.foreign_company, self.foreign_appointment, "FOREIGN"
@@ -282,7 +280,7 @@ class ScopedAccessTest(CoreFixtures, APITransactionTestCase):
             reset_principal(APP_ALIAS)
         unused = self.client.post(
             "/api/v1/tokens/",
-            {"company": str(self.company.pk), "name": "Unused class", "symbol": "UNUSD", "totalSupply": "1000"},
+            {"company": str(self.company.pk), "name": "Unused class", "symbol": "UNUSD"},
             format="json",
         )
         self.assertEqual(unused.status_code, 201, unused.content)
@@ -363,7 +361,7 @@ class ScopedAccessTest(CoreFixtures, APITransactionTestCase):
         self.assertNotIn(foreign_award["member"], str(selections.json()))
         with use_operator():
             identity_token = ShareToken.objects.create(
-                company=self.company, name="Scoped copied holding", symbol="IDENTITY", total_supply="1000"
+                company=self.company, name="Scoped copied holding", symbol="IDENTITY"
             )
         foreign_identity = import_payload(
             self.owner, self.appointment, identity_token, member_id=foreign_award["member"]

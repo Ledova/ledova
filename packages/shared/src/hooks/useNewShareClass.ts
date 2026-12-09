@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import { TECHNICAL_SHARE_LIMIT } from '../constants/business/register';
 import { REGISTER_SETUP_CHOICES, REGISTER_SETUP_CLASSES } from '../constants/business/register-imports';
 import { createCompanyToken, getCompanyToken, getRegisterClasses } from '../services/company-tokens';
 import type { Company, CompanyShareToken, TokenCreate, TokenType } from '../types';
@@ -64,7 +63,6 @@ export function useNewShareClass({
           name: name.trim(),
           symbol: symbol.trim(),
           tokenType,
-          totalSupply: TECHNICAL_SHARE_LIMIT,
         },
         dispatched: false,
       };
@@ -82,8 +80,7 @@ export function useNewShareClass({
           !operation.dispatched ||
           existing.companyUuid !== company.uuid ||
           existing.name !== operation.request.name ||
-          existing.tokenType !== operation.request.tokenType ||
-          existing.totalSupply !== operation.request.totalSupply
+          existing.tokenType !== operation.request.tokenType
         ) {
           if (!operation.dispatched) {
             creation.current = null;
@@ -123,8 +120,7 @@ export function useNewShareClass({
       token.company !== company.uuid ||
       token.name !== operation.request.name ||
       token.symbol !== operation.request.symbol ||
-      token.tokenType !== operation.request.tokenType ||
-      token.totalSupply !== operation.request.totalSupply
+      token.tokenType !== operation.request.tokenType
     )
       throw createUserFriendlyError('The share class receipt did not match the requested company and details.');
     const register = await readRegister(apiClient, token.uuid, guard, session);

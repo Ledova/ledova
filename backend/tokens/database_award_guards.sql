@@ -238,8 +238,6 @@ CREATE OR REPLACE FUNCTION tokens_register_grant_ready(proposal tokens_registerg
 LANGUAGE sql STABLE SECURITY INVOKER SET search_path = pg_catalog, public, pg_temp AS $$
     SELECT EXISTS (SELECT 1 FROM tokens_sharetoken token JOIN tokens_shareregister register ON register.token_id = token.uuid
         WHERE token.uuid = proposal.token_id AND token.company_id = proposal.company_id AND register.sequence > 0
-            AND token.total_supply ~ '^[1-9][0-9]{0,77}$'
-            AND register.issued_supply + proposal.shares <= token.total_supply::numeric
             AND register.issued_supply + proposal.shares < 2::numeric^256
             AND EXISTS (SELECT 1 FROM tokens_registerimport source WHERE source.token_id = token.uuid AND source.status = 'applied')
             AND tokens_register_company_date_ready(to_jsonb(proposal)))
@@ -270,7 +268,7 @@ LANGUAGE sql STABLE SECURITY INVOKER SET search_path = pg_catalog, public, pg_te
     SELECT encode(sha256(convert_to((jsonb_build_object('version', '1', 'grant', CASE WHEN proposal.award_id IS NULL THEN (to_jsonb(proposal) - CASE WHEN to_jsonb(proposal)->>'company_event_on' IS NULL THEN 'company_event_on' ELSE '' END) - 'award_id' ELSE (to_jsonb(proposal) - CASE WHEN to_jsonb(proposal)->>'company_event_on' IS NULL THEN 'company_event_on' ELSE '' END) END,
         'effective_on', CASE WHEN to_jsonb(proposal)->>'company_event_on' IS NULL THEN (clock_timestamp() AT TIME ZONE 'UTC')::date ELSE (to_jsonb(proposal)->>'company_event_on')::date END,
         'kind', decision_kind, 'actor', actor, 'appointment', appointment_uuid, 'reason', decision_reason,
-        'register', to_jsonb(register), 'authorised_supply', token.total_supply,
+        'register', to_jsonb(register),
         'token_status', 'draft', 'deployment', NULL, 'contract', NULL,
         'legacy_hash', NULL, 'deployed_at', NULL, 'chain', NULL,
         'particulars', (SELECT to_jsonb(held) FROM tokens_registermemberparticulars held

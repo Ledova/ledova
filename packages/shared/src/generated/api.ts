@@ -2943,7 +2943,6 @@ export interface ApiComponents {
       agreement: ApiComponents['schemas']['RegisterAgreement'];
       applyAppointment?: string | null;
       approvingDirector: string;
-      authorisedSupply: string;
       authorityReference: string;
       canDecide: boolean;
       classCode: string;
@@ -3243,7 +3242,6 @@ export interface ApiComponents {
       afterIssuedSupply: string;
       afterShares: string;
       approvingDirector: string;
-      authorisedSupply: string;
       award?: string;
       awardAvailableShares?: string;
       awardIssuedShares?: string;
@@ -3611,7 +3609,6 @@ export interface ApiComponents {
       afterIssuedSupply: string;
       applyAppointment?: string | null;
       approvingDirector: string;
-      authorisedSupply: string;
       authority: string;
       authorityEvidence: string;
       authorityReference: string;
@@ -3699,7 +3696,6 @@ export interface ApiComponents {
     ShareRegisterToken: {
       name: string;
       symbol: string;
-      totalSupply: string;
       uuid: string;
     };
     ShareTokenCreateRequest: {
@@ -3710,7 +3706,6 @@ export interface ApiComponents {
       name: string;
       symbol: string;
       tokenType?: ApiComponents['schemas']['TokenTypeEnum'];
-      totalSupply: string;
     };
     ShareTokenDetail: {
       canDelete: boolean;
@@ -3729,7 +3724,6 @@ export interface ApiComponents {
       symbol: string;
       tokenType: ApiComponents['schemas']['TokenTypeEnum'];
       tokenTypeDisplay: string;
-      totalSupply: string;
       updatedAt: string;
       uuid: string;
     };
@@ -3747,7 +3741,6 @@ export interface ApiComponents {
       symbol: string;
       tokenType: ApiComponents['schemas']['TokenTypeEnum'];
       tokenTypeDisplay: string;
-      totalSupply: string;
       updatedAt: string;
       uuid: string;
     };

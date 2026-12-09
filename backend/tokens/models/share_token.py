@@ -22,7 +22,6 @@ class ShareToken(BaseModel):
         default=ShareTokenType.ORDINARY,
     )
 
-    total_supply = models.CharField(max_length=78)
     decimals = models.PositiveSmallIntegerField(default=0, validators=[MaxValueValidator(0)])
     is_transferable = models.BooleanField(default=True)
     is_divisible = models.BooleanField(default=False)
