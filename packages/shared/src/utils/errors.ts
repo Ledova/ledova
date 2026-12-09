@@ -211,7 +211,7 @@ function retryAfterOf(response: { headers?: unknown; data?: unknown }): number |
   }
   const detail = (response.data as { detail?: unknown } | undefined)?.detail;
   if (typeof detail === 'string') {
-    const found = detail.match(/(\d+)\s*seconds?/);
+    const found = detail.match(/(\d{1,9})\s*seconds?/);
     if (found) return Number(found[1]);
   }
   return null;
