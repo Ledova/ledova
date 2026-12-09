@@ -32,10 +32,10 @@ your first pull request.
 
 - Issues are tracked on GitHub, not in this repository. Browse the
   [open issues](https://github.com/Ledova/ledova/issues).
-  [Programme #860](https://github.com/Ledova/ledova/issues/860) and the
-  [9 October decision](docs/decisions.md#essential-registry-and-development-workflow-priority)
-  set the scope and order of the remaining work; reuse those issues and respect
-  other agents' claims.
+  The [9 October decision](docs/decisions.md#essential-registry-and-development-workflow-priority)
+  sets the scope and order of the remaining work, and the
+  [implementation index](docs/plans/company-managed-registers/README.md) lists
+  what remains; reuse those issues and respect other agents' claims.
 - Every work item, including owner-requested changes, is tracked in a GitHub
   issue. Reuse an existing issue when its scope fits; otherwise create one before
   implementation.
