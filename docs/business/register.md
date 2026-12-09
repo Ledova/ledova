@@ -287,9 +287,9 @@ opening to replace the latest applied import's shareholder rows in full, in the 
 keeping each member ID, with a current source and a reason. Applying keeps the earlier snapshot,
 decisions and opening entry, adds a Copied opening correction entry for the exact difference (none
 when only particulars change) and records the new particulars. It is refused once the class has
-later share activity, or once anyone in the company has been invited, linked to an account or had
-their particulars changed, because a member's particulars belong to the company rather than to one
-class; the company then resolves its records and uses the supported workflow. The correction starts
+later share activity, or once anyone in the company has been invited to member access, linked to an
+account or had a particulars change recorded, because a member's particulars belong to the company
+rather than to one class; the company then resolves its records and uses the supported workflow. The correction starts
 from the copied rows and the attachments they still have; attachments deleted since are left out.
 
 ## Changing the register after the opening
