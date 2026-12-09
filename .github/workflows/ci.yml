@@ -105,6 +105,7 @@ jobs:
       POSTGRES_PORT: '5432'
       POSTGRES_DB: ledova
       POSTGRES_USER: ledova
+      PDF_PACKAGES: libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji
     services:
       postgres:
         image: postgres:16
@@ -128,11 +129,27 @@ jobs:
           cache-dependency-path: |
             backend/requirements-dev.txt
             backend/schema/requirements.txt
-      - name: Install PDF libraries and fonts
+      - name: List the PDF library and font downloads
+        id: pdf-packages
         run: |
           sudo sed -i '/azure\.archive\.ubuntu\.com/d' /etc/apt/apt-mirrors.txt
           sudo apt-get update
-          sudo apt-get install -y libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji
+          downloads=$(sudo apt-get install --print-uris -qq $PDF_PACKAGES)
+          echo "$downloads"
+          echo "key=pdf-packages-$(cut -d' ' -f2- <<< "$downloads" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      - name: Restore earlier PDF library and font downloads
+        uses: actions/cache@v6
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: '1'
+        with:
+          path: ~/pdf-packages/*.deb
+          key: ${{ steps.pdf-packages.outputs.key }}
+          restore-keys: pdf-packages-
+      - name: Install PDF libraries and fonts
+        run: |
+          mkdir -p ~/pdf-packages/partial
+          sudo apt-get install -y -o Dir::Cache::Archives="$HOME/pdf-packages" $PDF_PACKAGES
+          sudo apt-get autoclean -o Dir::Cache::Archives="$HOME/pdf-packages"
       - name: Install backend dependencies
         run: pip install -r backend/requirements-dev.txt -c backend/schema/requirements.txt
       - name: Complete core backend verification
