@@ -31,7 +31,7 @@ nears its limit in CI loses checks or is made faster; the limit is not raised
 ([binding caps](../decisions.md#binding-caps-and-backup-authorisation)).
 
 Backend accounting conservatively includes both discovered methods and every `subTest` row:
-35 methods plus 34 rows = 69, including the five real-app-login methods. The rows are the Terms
+34 methods plus 34 rows = 68, including the five real-app-login methods. The rows are the Terms
 case's six explicit refusal/mutation rows, the PDF parser's thirteen hostile-input rows, company
 deletion's two runtime-role rows, account erasure's four stale-write refusals and the first
 real-app-login case's nine unused-table checks. Two methods cover immutable Terms receipts and

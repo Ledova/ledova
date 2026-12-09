@@ -774,12 +774,14 @@ inconsistent.
 The pack is a zip written by Python's `zipfile`, in path order with `manifest.json` last, because
 its digests are known only once every stored file has been streamed. Each entry is deflated, dated
 1980-01-01 00:00 and mode 0644, so the same records, files, request and time give the same bytes.
-`manifest.json` names the format `ledova-company-pack` and version `2`, the company, the snapshot's
+`manifest.json` names the format `ledova-company-pack` and version `3`, the company, the snapshot's
 as-at time, the instruction and recipient, each class's head, and every other file's path, size
 and SHA-256, so the recorded digest of `manifest.json` fixes every file even when
 they are zipped again. The file list is open: adding a file keeps the version, and changing what an
 existing file means changes it. Version 1 packs also carried the wallet and chain records
-([planned](../business/wallets-and-chain.md#the-register-and-the-chain)).
+([planned](../business/wallets-and-chain.md#the-register-and-the-chain)), and version 2 packs each
+class's stated authorised number (`authorised_shares`) until
+[classes stopped having one](../decisions.md#stated-authorised-numbers-removed).
 
 JSON files are UTF-8 with sorted keys, a two-space indent and non-ASCII text as written; times are
 ISO 8601 in UTC, and share quantities and supplies whole-number strings. The JSON writer refuses any

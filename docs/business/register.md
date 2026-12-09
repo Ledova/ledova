@@ -418,8 +418,8 @@ company's share classes and current structure; who holds the shares is on Shareh
 The Ledger view shows:
 
 - a **Share classes** card with a compact row for each class: its name and issued shares, then one
-  line with its code, its current shareholders or that its ledger is not opened, and Authorised
-  shares where applicable; each row opens the class (owner, 5 November 2026);
+  line with its code and its current shareholders or that its ledger is not opened; each row opens
+  the class (owner, 5 November 2026);
 - **Add** below the card, aligned right, for someone who can prepare the register, opening
   [register setup](#bringing-in-existing-records) for the selected company.
 

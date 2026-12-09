@@ -19,8 +19,8 @@ Contents:
 
 ## Share classes
 
-In Ledova, a share class has a company-supplied name, a class code, a broad type (Ordinary,
-Preference or Redeemable) and a configured share limit; shares are whole units. Share classes on a
+In Ledova, a share class has a company-supplied name, a class code and a broad type
+(Ordinary, Preference or Redeemable); shares are whole units. Share classes on a
 chain left the code on 8 December 2026 ([planned](wallets-and-chain.md#share-classes-on-chain)).
 
 The class-creation API requires a current personal company administrator or preparer appointment,
@@ -413,7 +413,7 @@ class-rights record adds no advanced governance, trading, filings or unsupported
 
 Not built. A split multiplies every holding in a class by one ratio; a consolidation divides them.
 Neither moves value between members or changes anyone's proportion, but both change the issued
-shares and so meet the authorised cap. The design lives in
+shares. The design lives in
 [#649](https://github.com/Ledova/ledova/issues/649), any implementation belongs to a later issue,
 and the 9 October scope excludes it ([decision](../decisions.md#splits-and-consolidations)). A later
 implementation would be prepared and approved by company appointees.

@@ -32,7 +32,6 @@ class ExternalAllotmentTest(CoreFixtures, APITransactionTestCase):
         payload = self.allotment_payload()
         for changes in (
             {"received_amount": "249.00"},
-            {"shares": "901"},
             {"approving_director": payload["name"]},
             {"authority_evidence": str(uuid4())},
         ):

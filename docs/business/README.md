@@ -108,8 +108,8 @@ enforced.
    the exact change: the class, member, quantity, dates and terms. Preparing changes nothing.
 2. Approve or reject. A person with approve (or administration) reads a preview of the exact
    change and what it still lacks, and approves it or rejects it. The preview shows the people,
-   terms, documents and dates, each affected holding and the issued (for an issue, also the
-   authorised) shares before and after. A rejection needs a written reason of at most 1,000
+   terms, documents and dates, each affected holding and the issued shares before and
+   after. A rejection needs a written reason of at most 1,000
    characters; an approval takes none. Approval alone changes nothing.
 3. Apply. A person with apply (or administration) applies the approved change. Only this step
    records the effect, and it records the effect, the decision and any change to holdings together.
