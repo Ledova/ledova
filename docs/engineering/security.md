@@ -254,7 +254,8 @@ in [jobs](../operations/jobs-and-storage.md#schedule).
 
 Ordinary private-file deletion runs on commit, so a rollback cannot restore a row whose bytes
 are gone. The nightly orphan sweep
-(`sweep_private_uploads`) removes files that interrupted writes left without rows, walking only
+(`sweep_private_uploads`) removes files that interrupted writes left without rows. It reads which files
+rows reference on the operator connection, whatever the process's default, and walks only
 `companies/`, `documents/` and `users/` and requiring 24 hours without a change to protect the
 interval between file write and row commit. No current model stores files under `documents/` or
 `users/`; the sweep there removes any file of the removed investor evidence and payslips that its

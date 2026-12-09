@@ -59,4 +59,6 @@ class UserProfileViewSet(mixins.ListModelMixin, mixins.UpdateModelMixin, Authent
     @extend_schema(responses=AccountExportDataSerializer)
     @action(detail=False, methods=["get"], url_path="export-data")
     def export_data(self, request):
-        return Response(lifecycle.export_account_data(request.user))
+        response = Response(lifecycle.export_account_data(request.user))
+        response["Cache-Control"] = "private, no-store"
+        return response
