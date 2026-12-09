@@ -52,6 +52,22 @@ files, retains and purges them, and validates uploads. For engineers; the settin
   transport, and authentication confers no company mandate
   ([company authority boundaries](README.md#company-authority-boundaries)).
 
+## Browser headers
+
+The dashboard image's nginx ([default.conf](../../dashboard/.deployment/nginx/default.conf)) sends
+these on every response, the app's `index.html` included:
+
+- `Content-Security-Policy: frame-ancestors 'self'` and `X-Frame-Options: SAMEORIGIN`, so no other
+  site can frame the app;
+- `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`;
+- a `Permissions-Policy` turning off the camera, microphone, geolocation, payment and USB, none of
+  which the app uses.
+
+Successful script, stylesheet, image and font responses are cached for a year, including unhashed
+public assets. HTML and error responses are `no-store`. Missing asset and HTML files return 404;
+application routes fall back to `index.html`. The `Server` header leaves out nginx's version. No
+content security policy restricts scripts or styles yet.
+
 ## Tenancy model
 
 One database serves one deployment, and PostgreSQL row-level security (RLS) enforces tenant
@@ -238,7 +254,8 @@ in [jobs](../operations/jobs-and-storage.md#schedule).
 
 Ordinary private-file deletion runs on commit, so a rollback cannot restore a row whose bytes
 are gone. The nightly orphan sweep
-(`sweep_private_uploads`) removes files that interrupted writes left without rows, walking only
+(`sweep_private_uploads`) removes files that interrupted writes left without rows. It reads which files
+rows reference on the operator connection, whatever the process's default, and walks only
 `companies/`, `documents/` and `users/` and requiring 24 hours without a change to protect the
 interval between file write and row commit. No current model stores files under `documents/` or
 `users/`; the sweep there removes any file of the removed investor evidence and payslips that its

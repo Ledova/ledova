@@ -160,7 +160,7 @@ class AccountDeletionTest(CoreFixtures, APITransactionTestCase):
         with use_operator():
             self.assertEqual(list(FinancialProfile.objects.order_by("pk").values()), financial_before)
         exported = member_client.get("/api/user-profiles/export-data/")
-        self.assertEqual(exported.status_code, 200, exported.content)
+        self.assertEqual((exported.status_code, exported["Cache-Control"]), (200, "private, no-store"))
         self.assertEqual(exported.json()["user"]["email"], subject.email)
         self.assertEqual(set(exported.json()["profile"]), {"fullName", "residentialAddress", "createdAt"})
         self.assertEqual(exported.json()["profile"]["fullName"], profile.full_name)
