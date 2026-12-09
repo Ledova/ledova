@@ -12,7 +12,7 @@ import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissi
 import { USER_PREFERENCES_QUERY_KEY } from './useUserPreferences';
 
 const FAILED =
-  'The company pack could not be downloaded. Check your current company appointment and try again. A full pack is unavailable when it includes unsupported records; use supported inspection copies or unsigned certificates where applicable.';
+  'The company pack could not be downloaded. Check your current company appointment and try again. A pack needs an opened, imported register for every share class.';
 
 async function failureMessage(cause: unknown) {
   const response = (cause as { response?: { status?: number; data?: unknown; headers?: unknown } })?.response;
