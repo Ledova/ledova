@@ -124,6 +124,10 @@ an overlapping single-session revocation. Global sign-out deactivates only its a
 refuses stale registration and permits registration after a fresh sign-in. They establish the
 controlled overlap, not load behavior or recall of a push already in flight.
 
+Two sign-out cases guard current-session revocation, unrelated-session preservation, anonymous
+cookie-only logout and real PostgreSQL serialization of sign-out everywhere with refresh, including
+an overlapping single-session revocation. They establish the controlled overlap, not load behavior.
+
 Two password-recovery cases cover the queued neutral request, one-use proof, password validation,
 expiry and cross-account refusal, active/verified account checks, quota refusal and all-session
 revocation without changing company authority. The ordinary suite uses fake email delivery and
