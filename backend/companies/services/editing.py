@@ -14,6 +14,7 @@ from companies.validators import (
     abn_carries_acn,
     checked_abn,
     checked_acn,
+    registered_acn_conflicts,
 )
 from shared.db import atomic
 
@@ -37,7 +38,7 @@ EDITABLE_FIELDS = REVIEWED_FIELDS | {
 
 
 def update_company(company, changes, *, actor):
-    with company_operation(actor, company.pk, "edit"), atomic():
+    with company_operation(actor, company.pk, "edit"), registered_acn_conflicts(), atomic():
         get_object_or_404(Company.objects.select_for_update(), pk=company.pk)
         current, current_actor, profile = lock_company_actor(actor, company.pk)
         require_company_administration(current, current_actor, profile)

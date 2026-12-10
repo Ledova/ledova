@@ -37,7 +37,7 @@ def _details(plan):
 
 def _register(plan, seeded):
     if plan.existing:
-        company = Company.objects.get(acn=plan.acn)
+        company = Company.objects.exclude(status=CompanyStatus.DRAFT).get(acn=plan.acn, owner=seeded.users[plan.owner])
         Company.objects.filter(pk=company.pk).update(
             name=plan.name,
             status=CompanyStatus.DRAFT,
@@ -54,7 +54,7 @@ def _register(plan, seeded):
 
 
 def _transition(plan, step, seeded):
-    company = Company.objects.get(acn=plan.acn)
+    company = Company.objects.get(pk=seeded.companies[plan.key].pk)
     if step.method == "activate":
         with atomic(), frozen(step.at + timedelta(seconds=5)):
             _historical_transition(company, status=CompanyStatus.ACTIVE, activated_at=timezone.now())
