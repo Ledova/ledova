@@ -1,6 +1,10 @@
 import logging
 
-from django.core.exceptions import ImproperlyConfigured, ObjectDoesNotExist
+from django.core.exceptions import (
+    ImproperlyConfigured,
+    ObjectDoesNotExist,
+    RequestDataTooBig,
+)
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import DatabaseError
 from django.db.models import ProtectedError
@@ -9,6 +13,8 @@ from rest_framework import exceptions, status
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import exception_handler
+
+from shared.upload_gateway import REQUEST_TOO_LARGE
 
 logger = logging.getLogger(__name__)
 
@@ -20,7 +26,9 @@ def custom_exception_handler(exc, context):
     response = exception_handler(exc, context)
 
     if response is None:
-        if isinstance(exc, ObjectDoesNotExist):
+        if isinstance(exc, RequestDataTooBig):
+            response = Response({"detail": REQUEST_TOO_LARGE}, status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE)
+        elif isinstance(exc, ObjectDoesNotExist):
             response = exception_handler(NotFound(str(exc)), context)
         elif isinstance(exc, DjangoValidationError):
             messages = exc.message_dict if hasattr(exc, "message_dict") else exc.messages
