@@ -3170,3 +3170,12 @@ accept new Terms once."
 The FAQ entry and the privacy sentence are removed, and the policy's date changes. The current
 Terms of Service keep both blockchain sentences until the launch Terms version removes them with
 the preview wording. This entry authorises no website release.
+
+**Owner follow-up, 10 December 2026**, under the same issue
+([record](https://github.com/Ledova/ledova/issues/1799#issuecomment-7569692519)). Asked whether two
+remaining chain-era privacy phrases should go now or with the launch update, the owner chose
+"Apply now". The policy removes the references to retained transaction or legal-case records and
+retained execution history. It states that minimal account references and Terms receipts remain
+where needed to explain genuine history, and that supplier copies, support correspondence, logs
+and archives need separate review and treatment. The separate launch Terms change remains under
+[#1586](https://github.com/Ledova/ledova/issues/1586).
