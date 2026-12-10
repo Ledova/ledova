@@ -245,6 +245,10 @@ Rules:
 - An ACN and an ABN must pass their check digits, and an ASIC-registered company's ABN must be its
   ACN with two check digits in front. A check-digit pass is a typo filter, not verification: Ledova
   does not confirm that a number belongs to a real company.
+- Unfinished drafts may share an ACN and do not reserve it. Completing company signup requires
+  an ACN that no non-draft company holds, including a suspended or delisted company. A conflict
+  leaves the draft and authority request intact without an administrator appointment. Correct the
+  company details, update the saved setup and confirm again on web or mobile.
 - Changing the registered name, ACN, ABN, company type or officeholder declaration starts a new
   company revision.
 
@@ -283,6 +287,9 @@ has a historical officeholder attestation. These controls cannot activate a draf
 appointment authority, and the status changes send no notification. They exist only in
 admin: there is no API for them, and the database refuses these status changes from a staff account
 without the change permission.
+
+Suspension records a status and reason. It does not freeze register work or revoke company
+appointments for this launch ([decision](../decisions.md#draft-company-numbers-and-recorded-suspension)).
 
 ## The Company page
 

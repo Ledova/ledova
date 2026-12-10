@@ -26,6 +26,7 @@ from companies.services.authority_requests import (
     _require_requester,
     _snapshots,
 )
+from companies.validators import registered_acn_conflicts
 from shared.db import atomic, current_alias, use_app, use_operator
 from users.models import UserProfile
 
@@ -106,7 +107,7 @@ def admit_authority_request(*, requester, request_id, declaration_version, accep
     _require_declaration(declaration_version, accept_declaration, version=SIGNUP_DECLARATION_VERSION)
     with use_app(), _requester_principal(requester.pk):
         requested = get_object_or_404(CompanyAuthorityRequest.objects.filter(requester=requester), pk=request_id)
-    with company_operation(requester, requested.company_id, "admission"), atomic():
+    with company_operation(requester, requested.company_id, "admission"), registered_acn_conflicts(), atomic():
         actor, profile, company, proposal = _locked_request(requester, request_id)
         if _existing_admission(company, proposal):
             return _retained_request(proposal.pk)
