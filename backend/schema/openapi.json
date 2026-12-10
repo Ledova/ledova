@@ -299,7 +299,7 @@
       "AuthSignoutRequestRequest": {
         "properties": {
           "refresh": {
-            "description": "Refresh JWT to revoke when the request authenticates with a live access token. If omitted, authenticated signout revokes the access token's session. Anonymous signout only clears cookies; it does not revoke a supplied refresh token.",
+            "description": "Retained for compatibility and ignored. Authenticated signout revokes the live access token's session. Anonymous signout only clears cookies; it does not revoke a supplied refresh token.",
             "nullable": true,
             "oneOf": [
               {

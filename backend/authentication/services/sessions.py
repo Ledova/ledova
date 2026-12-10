@@ -139,8 +139,12 @@ class SessionService:
         return user
 
     @staticmethod
-    def logout(refresh_token=None, refresh_jti=None):
-        if refresh_token:
-            TokenService.revoke(refresh_token)
-        elif refresh_jti:
+    def logout(refresh_jti=None):
+        if refresh_jti:
             TokenService.revoke_jti(refresh_jti)
+
+    @staticmethod
+    @atomic()
+    def logout_all(user_id):
+        user = User.objects.select_for_update().get(pk=user_id)
+        TokenService.revoke_all(user)
