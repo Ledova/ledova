@@ -248,11 +248,12 @@ class PasswordResetTest(APITransactionTestCase):
         email = "unfinished@example.test"
         signup = {"email": email, "password": PASSWORD, "passwordConfirm": PASSWORD}
         for password in ("tiny", "password", "168239475012", "unfinished@example.test"):
-            refused = self.client.post(
-                "/api/signup/", {**signup, "password": password, "passwordConfirm": password}, format="json"
-            )
-            self.assertEqual(refused.status_code, 400, refused.content)
-            self.assertIn("password", refused.json())
+            with self.subTest(password=password):
+                refused = self.client.post(
+                    "/api/signup/", {**signup, "password": password, "passwordConfirm": password}, format="json"
+                )
+                self.assertEqual(refused.status_code, 400, refused.content)
+                self.assertIn("password", refused.json())
         with use_operator():
             self.assertFalse(get_user_model().objects.filter(email=email).exists())
         with patch.object(EmailCodeService, "generate", return_value="123456"):
