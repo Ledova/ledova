@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 def runners():
-    return {"checks": "ubuntu-latest", "backend": "ubuntu-latest"}
+    return {"checks": "ubuntu-24.04", "backend": "ubuntu-24.04"}
 
 
 def verdict(needs):
