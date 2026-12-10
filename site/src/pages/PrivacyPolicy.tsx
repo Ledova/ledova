@@ -114,15 +114,14 @@ export function PrivacyPolicy() {
           <Section title="Retention and deletion">
             <p>
               Delete account in Settings ends sign-in immediately and erases unnecessary account details, including
-              personal answers, preferences, device tokens and inbox notifications. Minimal account references, Terms
-              receipts, and specific retained transaction or legal-case records remain where needed to explain genuine
-              history. Expired session records are removed by daily maintenance. Uncompleted signup information without
-              protected history is erased after 30 days without activity. Unused uploads are eligible for cleanup after
-              24 hours; successful jobs after seven days and unsuccessful jobs after 30 days. Server logs rotate at
-              their configured size limit. Support correspondence can also be kept in group history and recipient
-              mailboxes, with no automatic expiry. Those copies need separate review and deletion when their support,
-              security or specific legal purpose ends, subject to identified holds and recovery periods. Deleting a
-              Ledova account does not delete them automatically.
+              personal answers, preferences, device tokens and inbox notifications. Minimal account references and Terms
+              receipts remain where needed to explain genuine history. Expired session records are removed by daily
+              maintenance. Uncompleted signup information without protected history is erased after 30 days without
+              activity. Unused uploads are eligible for cleanup after 24 hours; successful jobs after seven days and
+              unsuccessful jobs after 30 days. Server logs rotate at their configured size limit. Support correspondence
+              can also be kept in group history and recipient mailboxes, with no automatic expiry. Those copies need
+              separate review and deletion when their support, security or specific legal purpose ends, subject to
+              identified holds and recovery periods. Deleting a Ledova account does not delete them automatically.
             </p>
             <p>
               Company records are separate from your sign-in. Their particulars, documents, decisions and copied history
@@ -131,10 +130,9 @@ export function PrivacyPolicy() {
               copy Ledova holds. Authorised companies can obtain ledger exports and a company pack, and a company’s
               administrator can delete the company with all its records and stored files in Settings. Each deletion
               leaves a short record of its kind, the company, who made it and when, but not the deleted contents, and we
-              keep it indefinitely. Retained execution history, supplier copies, support correspondence, logs and
-              archives need separate review and treatment; this is not immediate erasure of every copy. Live
-              data-handling acceptance remains pending. The preview may still be reset; keep your own copies of useful
-              test records.
+              keep it indefinitely. Supplier copies, support correspondence, logs and archives need separate review and
+              treatment; this is not immediate erasure of every copy. Live data-handling acceptance remains pending. The
+              preview may still be reset; keep your own copies of useful test records.
             </p>
           </Section>
           <Section title="Access, correction and complaints">
