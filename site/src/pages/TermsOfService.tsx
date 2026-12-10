@@ -5,7 +5,7 @@ import { INLINE_LINK, PAGE_SECTION } from '../styles';
 const TERMS = [
   [
     'The service',
-    'Blueberry Money Pty Ltd (ACN 691 391 214) provides Ledova, software that Australian private companies use to record and mirror their share ownership and related records. Ledova is technology infrastructure: we host the software and keep it running, and each company directs its own records and changes. We do not act as agent for a company, its shareholders or investors. We do not review or approve companies, their representatives’ authority, their decisions or the records they enter, with one exception: for a share class on a blockchain, our staff check each directors’ instruction a company submits against the directors’ approval before applying it, and may decline one that does not match; the decision remains the directors’. We do not check anyone’s identity. We do not collect investment money, arrange or execute trades, hold assets or provide legal, financial, investment or tax advice. While the service is marked as a preview, use fictional records and disposable credentials only.',
+    'Blueberry Money Pty Ltd (ACN 691 391 214) provides Ledova, software that Australian private companies use to record and mirror their share ownership and related records. Ledova is technology infrastructure: we host the software and keep it running, and each company directs its own records and changes. We do not act as agent for a company, its shareholders or investors. We do not check anyone’s identity. We do not collect investment money, arrange or execute trades, hold assets or provide legal, financial, investment or tax advice.',
   ],
   [
     'Your account and authority',
@@ -29,7 +29,7 @@ const TERMS = [
   ],
   [
     'Leaving Ledova',
-    'You can download your account summary and delete your sign-in from Settings. Deleting a sign-in does not delete the company’s separate records. Authorised company users can download the available ledger exports and company pack. People with the right authority in a company can delete its records in the service, and a company administrator can delete the company, with all its records and stored files, in Settings. Each deletion asks for confirmation and cannot be undone, so download what the company needs first. Deleting records from Ledova does not end the company’s duty to keep the records the law requires, such as its register of members and former members’ details. A company with records on a blockchain cannot be deleted this way, because we keep that history. Deleting a company does not delete people’s own accounts or their Terms acceptances, and we keep a short record of each deletion. Our Privacy policy explains the periods and limits; we do not promise that every copy is erased immediately.',
+    'You can download your account summary and delete your sign-in from Settings. Deleting a sign-in does not delete the company’s separate records. Authorised company users can download the available ledger exports and company pack. People with the right authority in a company can delete its records in the service, and a company administrator can delete the company, with all its records and stored files, in Settings. Each deletion asks for confirmation and cannot be undone, so download what the company needs first. Deleting records from Ledova does not end the company’s duty to keep the records the law requires, such as its register of members and former members’ details. Deleting a company does not delete people’s own accounts or their Terms acceptances, and we keep a short record of each deletion. Our Privacy policy explains the periods and limits; we do not promise that every copy is erased immediately.',
   ],
   [
     'Misuse and suspension',
@@ -44,7 +44,7 @@ const TERMS = [
 export function TermsOfService() {
   return (
     <>
-      <PageHeader title="Terms of Service" lead="Version 2026-11-22" />
+      <PageHeader title="Terms of Service" lead="Version 2026-12-10" />
       <section className="border-t border-border-subtle">
         <div className={`${PAGE_SECTION} space-y-8 text-base leading-relaxed text-text-muted`}>
           <p>
@@ -63,6 +63,10 @@ export function TermsOfService() {
               Privacy policy
             </Link>{' '}
             and the earlier Terms,{' '}
+            <Link to="/terms-of-service/2026-11-22" className={INLINE_LINK}>
+              version 2026-11-22
+            </Link>
+            ,{' '}
             <Link to="/terms-of-service/2026-11-21" className={INLINE_LINK}>
               version 2026-11-21
             </Link>
