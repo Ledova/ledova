@@ -86,6 +86,7 @@ stay here as history and are marked where they appear.
 | [Tenancy, sessions and deployment](#tenancy-sessions-and-deployment)                                               | 3 October 2026                                 | Current; compliance seed removed 8 December 2026                                                                                   |
 | [Contracts compiler and toolchain](#contracts-compiler-and-toolchain)                                              | Undated                                        | Superseded 8 December 2026; removed with the contracts package                                                                     |
 | [Clients and API types](#clients-and-api-types)                                                                    | 14 September 2026                              | Current; mobile workflows superseded 26 October                                                                                    |
+| [Launch Terms draft](#launch-terms-draft) | 10 December 2026 | Draft source under #1586; provisional version 2026-12-10, no launch or release approval |
 
 ## Registry-only public release under Blueberry Money
 
@@ -3221,6 +3222,29 @@ retained execution history. It states that minimal account references and Terms 
 where needed to explain genuine history, and that supplier copies, support correspondence, logs
 and archives need separate review and treatment. The separate launch Terms change remains under
 [#1586](https://github.com/Ledova/ledova/issues/1586).
+
+### Launch Terms draft
+
+**Offline preparation, 10 December 2026**, under [#1586](https://github.com/Ledova/ledova/issues/1586),
+implements the [owner's launch Terms choice](#website-wallet-wording)
+([record](https://github.com/Ledova/ledova/issues/1586#issuecomment-7567806209)). The draft removes the
+whole sentence beginning “We do not review or approve companies…” and ending “…the decision
+remains the directors’.”, the sentence saying a company with blockchain records cannot be deleted,
+and the single sentence requiring fictional records and disposable credentials during preview.
+Every other substantive Terms paragraph stays unchanged. Home, About and Privacy copy are outside
+this draft increment.
+
+The draft source uses **2026-12-10 as a provisional version identifier**, not an approved launch
+date. The 2026-11-22 Terms are archived byte-for-byte and their dated route remains available,
+alongside all older versions. New acceptance and company signup use the draft version in this
+source; earlier acceptance receipts and company declarations remain unchanged. Existing accounts
+continue under their earlier acceptance until explicit renewal in the web's **Settings → Account**.
+There is no forced renewal gate, completed-company signup renewal or mobile renewal control.
+
+A future release must coordinate the backend, dashboard, website and native signup build: an older
+app sending 2026-11-22 cannot finish new signup against this changed backend. This draft records no
+website launch, customer admission, native release, live migration or deployment approval. The
+version identifier and release remain for the owner to settle at launch.
 
 ### Draft company numbers and recorded suspension
 

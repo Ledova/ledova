@@ -5,6 +5,7 @@ import { About } from './pages/About';
 import { Contact } from './pages/Contact';
 import { PrivacyPolicy } from './pages/PrivacyPolicy';
 import { TermsOfService } from './pages/TermsOfService';
+import { TermsOfService as TermsOfService20261122 } from './pages/TermsOfService20261122';
 import { DeletionTerms } from './pages/DeletionTerms';
 import { InfrastructureTerms } from './pages/InfrastructureTerms';
 import { RegistryTerms } from './pages/RegistryTerms';
@@ -22,7 +23,8 @@ export default function App() {
           <Route path="contact" element={<Contact />} />
           <Route path="privacy-policy" element={<PrivacyPolicy />} />
           <Route path="terms-of-service" element={<TermsOfService />} />
-          <Route path="terms-of-service/2026-11-22" element={<TermsOfService />} />
+          <Route path="terms-of-service/2026-12-10" element={<TermsOfService />} />
+          <Route path="terms-of-service/2026-11-22" element={<TermsOfService20261122 />} />
           <Route path="terms-of-service/2026-11-21" element={<DeletionTerms />} />
           <Route path="terms-of-service/2026-11-15" element={<InfrastructureTerms />} />
           <Route path="terms-of-service/2026-11-09" element={<RegistryTerms />} />
