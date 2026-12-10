@@ -114,9 +114,8 @@ class AuthSignoutRequestSerializer(serializers.Serializer):
         required=False,
         allow_null=True,
         help_text=(
-            "Refresh JWT to revoke when the request authenticates with a live access token. If omitted, "
-            "authenticated signout revokes the access token's session. Anonymous signout only clears cookies; "
-            "it does not revoke a supplied refresh token."
+            "Retained for compatibility and ignored. Authenticated signout revokes the live access token's "
+            "session. Anonymous signout only clears cookies; it does not revoke a supplied refresh token."
         ),
     )
 
