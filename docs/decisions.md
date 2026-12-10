@@ -28,6 +28,7 @@ stay here as history and are marked where they appear.
 | [ABR company check removed](#abr-company-check-removed)                                                            | 2 November 2026                                | Current; #1491 step 2; activation itself removed 14 November (#1567)                                                                                             |
 | [Company documents removed](#company-documents-removed)                                                            | 2 November 2026                                | Current; #1491 step 3; retained instructions take the company's own evidence                                                       |
 | [Account-only profile details removed](#account-only-profile-details-removed) | 22 November 2026 | Current; #1747; names, addresses and separate company/member records stay |
+| [Password-confirmed account closure and signed-out devices](#password-confirmed-account-closure-and-signed-out-devices) | 10 December 2026 | Current; #1836 |
 | [Company activation removed](#company-activation-removed)                                                          | 14 November 2026                               | Current; #1567; a company is Active when its signup completes, with no activation step or review                                                                 |
 | [Identity verification removed](#identity-verification-removed)                                                    | 21 November 2026                               | Current; #1739, delivered in steps                                                                                                                                |
 | [Terms as technology infrastructure](#terms-as-technology-infrastructure)                                          | 14 November 2026                               | Current; #1567; Terms v2026-11-15, prepared without legal review; v2026-11-22 replaces it for new acceptance                                                                             |
@@ -1398,6 +1399,22 @@ The software change uses a forward migration and coordinated backend, web and na
 The phone release is the owner's requested next delivery; its actual build and device acceptance
 are recorded separately. Dropping application columns does not erase backups, support mail or
 previously exported copies, whose retention remains separate.
+
+### Password-confirmed account closure and signed-out devices
+
+**Decision, 10 December 2026 (Australia/Sydney), by the project owner.** During the launch review,
+the owner approved requiring the current password to close an account and disabling its push
+registrations when signing out everywhere, tracked in [#1836](https://github.com/Ledova/ledova/issues/1836).
+
+Web and mobile ask for the current password at closure. The backend checks the fresh password and
+live session under the account lock before erasing account-only data. Existing retained company
+records and the [20 November choice](#companies-may-delete-what-they-record) allowing a last company
+administrator to close their account remain unchanged. Automatic expiry of an abandoned signup
+keeps its separate bounded cleanup path.
+
+Signing out everywhere deactivates the account's device registrations in the same transaction as
+session revocation. An already admitted request must recheck its session before registering a
+device; normal sign-in can register it again. A push already in flight cannot be recalled.
 
 ### Companies may delete what they record
 

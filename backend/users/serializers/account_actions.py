@@ -1,6 +1,10 @@
 from rest_framework import serializers
 
 
+class DeleteAccountRequestSerializer(serializers.Serializer):
+    current_password = serializers.CharField(max_length=255, write_only=True, trim_whitespace=False)
+
+
 class DeletedAccountResponseSerializer(serializers.Serializer):
     message = serializers.CharField()
 

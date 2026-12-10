@@ -3,6 +3,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.hashers import make_password
 from django.contrib.auth.tokens import default_token_generator
 from django.contrib.sessions.models import Session
 from django.utils import timezone
@@ -187,7 +188,35 @@ class AccountDeletionTest(CoreFixtures, APITransactionTestCase):
             foreign_preferences = list(UserPreferences.objects.filter(user_profile=self.foreign_profile).values())
         files = {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
 
-        closed = member_client.post("/api/user-profiles/delete-account/", {}, format="json")
+        missing = member_client.post("/api/user-profiles/delete-account/", {}, format="json")
+        self.assertEqual(missing.status_code, 400, missing.content)
+        self.assertIn("currentPassword", missing.json())
+        wrong = member_client.post(
+            "/api/user-profiles/delete-account/", {"currentPassword": "incorrect"}, format="json"
+        )
+        self.assertEqual(wrong.status_code, 400, wrong.content)
+        self.assertEqual(wrong.json(), {"currentPassword": ["Current password is incorrect."]})
+        with use_operator():
+            stale_access, _ = TokenService.issue(subject)
+            TokenService.revoke_jti(AccessToken(stale_access)["rjti"])
+        stale_closure = APIClient()
+        stale_closure.force_authenticate(user=subject, token=AccessToken(stale_access))
+        refused_closure = stale_closure.post(
+            "/api/user-profiles/delete-account/", {"currentPassword": PASSWORD}, format="json"
+        )
+        self.assertEqual(refused_closure.status_code, 401, refused_closure.content)
+        current_password = " Changed-Closure-Password-837! "
+        with use_operator():
+            get_user_model().objects.filter(pk=subject.pk).update(password=make_password(current_password))
+            with self.assertRaises(ValidationError):
+                delete_account(subject, current_password=PASSWORD, session_jti=AccessToken(access)["rjti"])
+            subject.refresh_from_db()
+            self.assertTrue(subject.is_active)
+            self.assertTrue(TokenService.is_session_live(AccessToken(access)["rjti"]))
+            self.assertEqual(list(DeviceToken.objects.filter(user=subject).values_list("is_active", flat=True)), [True])
+        closed = member_client.post(
+            "/api/user-profiles/delete-account/", {"currentPassword": current_password}, format="json"
+        )
         self.assertEqual(closed.status_code, 200, closed.content)
         self.assertEqual(member_client.get("/api/auth/verify/").json(), {"valid": False})
         self.assertEqual(member_client.get(member_path).status_code, 401)
@@ -272,6 +301,20 @@ class AccountDeletionTest(CoreFixtures, APITransactionTestCase):
                 self.assertEqual(list(model.objects.order_by("pk").values()), rows, model.__name__)
         self.assertEqual({path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()}, files)
 
+        with use_operator():
+            administrator_access, _ = TokenService.issue(self.owner)
+        administrator = APIClient()
+        administrator.credentials(HTTP_AUTHORIZATION=f"Bearer {administrator_access}")
+        closed_administrator = administrator.post(
+            "/api/user-profiles/delete-account/", {"currentPassword": PASSWORD}, format="json"
+        )
+        self.assertEqual(closed_administrator.status_code, 200, closed_administrator.content)
+        with use_operator():
+            self.owner.refresh_from_db()
+            self.assertFalse(self.owner.is_active)
+            self.assertTrue(Company.objects.filter(pk=self.company.pk).exists())
+            self.assertTrue(self.appointment.__class__.objects.filter(pk=self.appointment.pk).exists())
+
     def test_maintenance_purges_abandoned_signups_and_expired_access(self):
         subject, _ = person("closed-account")
         abandoned, abandoned_profile = person("abandoned-signup")
@@ -293,7 +336,8 @@ class AccountDeletionTest(CoreFixtures, APITransactionTestCase):
             get_user_model().objects.filter(pk=self.owner.pk).update(
                 email_verification_token="fresh-code", email_verification_sent_at=timezone.now()
             )
-            delete_account(subject)
+            closure_access, _ = TokenService.issue(subject)
+            delete_account(subject, current_password=PASSWORD, session_jti=AccessToken(closure_access)["rjti"])
             inactive = get_user_model().objects.bulk_create(
                 [
                     get_user_model()(

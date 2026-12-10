@@ -8,10 +8,12 @@ from django.core.cache import cache
 from django.db import connections
 from rest_framework.test import APIClient, APITransactionTestCase
 from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken
+from rest_framework_simplejwt.tokens import AccessToken
 
 from authentication.services.tokens import TokenService
-from shared.db import use_operator
+from shared.db import OPERATOR_ALIAS, use_operator
 from shared.tests.core_fixtures import person
+from users.models import DeviceToken
 
 
 class SignoutTest(APITransactionTestCase):
@@ -72,7 +74,16 @@ class SignoutTest(APITransactionTestCase):
         access, refresh = self.session(self.owner)
         second_access, second_refresh = self.session(self.owner)
         other_access, other_refresh = self.session(self.other)
+        with use_operator():
+            own_device = DeviceToken.objects.create(
+                user=self.owner, push_token="ExponentPushToken[signout-owner]", device_type="ios"
+            )
+            other_device = DeviceToken.objects.create(
+                user=self.other, push_token="ExponentPushToken[signout-other]", device_type="ios"
+            )
         snapshot_ready, release_snapshot, refresh_attempted, refresh_finished = (Event() for _ in range(4))
+        registration_attempted, registration_finished = Event(), Event()
+        registration = {"pushToken": own_device.push_token, "deviceType": "ios"}
         original_bulk_create = BlacklistedToken.objects.bulk_create
         pids = {}
 
@@ -102,34 +113,74 @@ class SignoutTest(APITransactionTestCase):
                 refresh_finished.set()
                 connections.close_all()
 
+        def observe_registration(execute, sql, params, many, context):
+            if '"authentication_customuser"' in sql and "FOR NO KEY UPDATE" in sql:
+                pids["registration"] = context["connection"].connection.info.backend_pid
+                registration_attempted.set()
+            return execute(sql, params, many, context)
+
+        def register():
+            try:
+                stale = APIClient()
+                stale.force_authenticate(user=self.owner, token=AccessToken(access))
+                with connections[OPERATOR_ALIAS].execute_wrapper(observe_registration):
+                    return stale.post("/api/device-tokens/register/", registration, format="json")
+            finally:
+                registration_finished.set()
+                connections.close_all()
+
         with patch.object(BlacklistedToken.objects, "bulk_create", side_effect=pause_snapshot):
-            with ThreadPoolExecutor(max_workers=2) as executor:
+            with ThreadPoolExecutor(max_workers=3) as executor:
                 signing_out = executor.submit(signout)
                 try:
                     self.assertTrue(snapshot_ready.wait(5), "Sign-out did not reach its revocation snapshot")
                     single = self.authenticated(second_access).post("/api/signout/", {}, format="json")
                     self.assertEqual(single.status_code, 200, single.content)
                     rotating = executor.submit(rotate)
+                    registering = executor.submit(register)
                     self.assertTrue(refresh_attempted.wait(5), "Refresh did not reach its account lock")
+                    self.assertTrue(
+                        registration_attempted.wait(5), "Device registration did not reach its account lock"
+                    )
                     blocked = False
+                    registration_blocked = False
                     deadline = monotonic() + 5
-                    while not refresh_finished.is_set() and monotonic() < deadline:
+                    while not (refresh_finished.is_set() or registration_finished.is_set()) and monotonic() < deadline:
                         with connections["default"].cursor() as cursor:
                             cursor.execute("SELECT cardinality(pg_blocking_pids(%s)) > 0", [pids["refresh"]])
                             blocked = cursor.fetchone()[0]
-                        if blocked:
+                            cursor.execute("SELECT cardinality(pg_blocking_pids(%s)) > 0", [pids["registration"]])
+                            registration_blocked = cursor.fetchone()[0]
+                        if blocked and registration_blocked:
                             break
                         refresh_finished.wait(0.01)
                 finally:
                     release_snapshot.set()
                 signed_out = signing_out.result(timeout=5)
                 rotated = rotating.result(timeout=5)
+                registered = registering.result(timeout=5)
 
         self.assertEqual(signed_out.status_code, 200, signed_out.content)
         self.assertEqual(rotated.status_code, 401, rotated.content)
         self.assertTrue(blocked, "Refresh did not wait for global sign-out's account lock")
+        self.assertTrue(registration_blocked, "Device registration did not wait for global sign-out's account lock")
+        self.assertEqual(registered.status_code, 401, registered.content)
         self.assertFalse(self.authenticated(access).get("/api/auth/verify/").json()["valid"])
         self.assertFalse(self.authenticated(second_access).get("/api/auth/verify/").json()["valid"])
         self.assertEqual(self.refresh(second_refresh).status_code, 401)
         self.assertTrue(self.authenticated(other_access).get("/api/auth/verify/").json()["valid"])
         self.assertEqual(self.refresh(other_refresh).status_code, 200)
+
+        with use_operator():
+            own_device.refresh_from_db()
+            other_device.refresh_from_db()
+        self.assertFalse(own_device.is_active)
+        self.assertTrue(other_device.is_active)
+        fresh_access, _ = self.session(self.owner)
+        restored = self.authenticated(fresh_access).post("/api/device-tokens/register/", registration, format="json")
+        self.assertEqual(restored.status_code, 200, restored.content)
+        with use_operator():
+            own_device.refresh_from_db()
+            other_device.refresh_from_db()
+        self.assertTrue(own_device.is_active)
+        self.assertTrue(other_device.is_active)

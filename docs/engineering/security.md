@@ -17,8 +17,11 @@ files, retains and purges them, and validates uploads. For engineers; the settin
 - Sessions are simplejwt refresh tokens with the `token_blacklist` app. A refresh rotates and
   blacklists the token presented; `signout` revokes the authenticated access token's session,
   ignoring any supplied refresh value. Anonymous sign-out only clears cookies. `signout-all`
-  revokes every session under the same account lock as refresh, so a refresh that races it
-  either completes first and is revoked or waits and is refused. The
+  revokes every session and deactivates the account's push registrations under the same account lock
+  as refresh, so a refresh that races it either completes first and is revoked or waits and is refused.
+  Device registration rechecks its session under that lock, preventing a request admitted before
+  global sign-out from reactivating a registration afterwards. Signing in again can register the
+  device again. Push delivery already in flight cannot be recalled. The
   access token carries its refresh's jti (`rjti`), and every request checks that session is live,
   so revocation takes effect on the next request. An admin email or password change or account deactivation
   (`authentication/admin/user.py`), an account deletion and a signup email change (`restart-signup`;
@@ -290,8 +293,12 @@ classified as retained, with a reason.
 
 ### Account closure and export
 
-The `delete-account` action in [lifecycle.py](../../backend/users/services/lifecycle.py)
-replaces the sign-in email, disables the account and password, clears unused email-verification
+The `delete-account` action in [lifecycle.py](../../backend/users/services/lifecycle.py) requires the
+current password and rechecks it, the active user and the session under the account lock. A refused
+confirmation leaves the account and session intact. The web and mobile confirmation forms clear
+their password when dismissed and clear account data after successful closure.
+
+Closure replaces the sign-in email, disables the account and password, clears unused email-verification
 codes and revokes sessions. It erases the personal profile, financial answers, preferences, device
 tokens and inbox notifications. Profile and account writers recheck the fresh active user under
 account locks, so a late write cannot repopulate erased details. Company-first profile locking is
@@ -300,6 +307,9 @@ preserved.
 Stable user, profile and account identifiers remain for protected references. Company member
 particulars, associations, decisions, evidence and copied snapshots are retained separately for the
 company's recorded purpose; closure neither edits them nor fabricates a company revocation.
+The owner's [last-administrator closure decision](../decisions.md#companies-may-delete-what-they-record)
+still applies. The separately bounded abandoned-signup sweep uses the same erasure mechanism after
+its existing expiry and retained-record checks; it does not require an interactive password.
 Inactive users lose access. The [account summary](records.md#account-data-export) includes the
 person's Terms receipts but is not every record companies hold about them.
 

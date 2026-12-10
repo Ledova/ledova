@@ -16,11 +16,13 @@ export function useSettings() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [passwordChanged, setPasswordChanged] = useState(false);
+  const [closurePassword, setClosurePassword] = useState('');
 
   const deleteMutation = useMutation({
-    mutationFn: () => deleteAccount(apiClient),
+    mutationFn: () => deleteAccount(apiClient, { currentPassword: closurePassword }),
     onSuccess: () => {
       clearSessionQueries(queryClient);
+      setClosurePassword('');
       navigate(SIGNIN_PATH);
     },
   });
@@ -71,6 +73,8 @@ export function useSettings() {
     passwordChanged,
     setPasswordChanged,
     deleteMutation,
+    closurePassword,
+    setClosurePassword,
     passwordMutation,
     exportMutation,
     closePassword,

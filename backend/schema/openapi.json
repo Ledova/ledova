@@ -2407,6 +2407,20 @@
         ],
         "type": "string"
       },
+      "DeleteAccountRequestRequest": {
+        "properties": {
+          "currentPassword": {
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "currentPassword"
+        ],
+        "type": "object"
+      },
       "DeletedAccountResponse": {
         "properties": {
           "message": {
@@ -9829,34 +9843,6 @@
         ],
         "type": "object"
       },
-      "UserProfileRequest": {
-        "properties": {
-          "fullName": {
-            "maxLength": 100,
-            "nullable": true,
-            "type": "string"
-          },
-          "isSignupCompleted": {
-            "type": "boolean"
-          },
-          "residentialAddress": {
-            "nullable": true,
-            "type": "string"
-          },
-          "termsAndConditions": {
-            "type": "boolean"
-          },
-          "termsVersion": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ServiceTermsVersionEnum"
-              }
-            ],
-            "writeOnly": true
-          }
-        },
-        "type": "object"
-      },
       "UserSigninRequest": {
         "properties": {
           "email": {
@@ -11150,20 +11136,21 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UserProfileRequest"
+                "$ref": "#/components/schemas/DeleteAccountRequestRequest"
               }
             },
             "application/x-www-form-urlencoded": {
               "schema": {
-                "$ref": "#/components/schemas/UserProfileRequest"
+                "$ref": "#/components/schemas/DeleteAccountRequestRequest"
               }
             },
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/UserProfileRequest"
+                "$ref": "#/components/schemas/DeleteAccountRequestRequest"
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "200": {
