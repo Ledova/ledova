@@ -19,13 +19,17 @@ and transaction monitoring left the code on 8 December 2026 ([planned](wallets-a
 
 ### Investor signup
 
-1. Create your account, verify your email and choose **Individual investor** as the account type.
+1. Create your account, verify your email with the emailed code and your current password,
+   and choose **Individual investor** as the account type.
    Company representatives follow [company signup](companies.md#company-signup).
 2. Complete your personal profile, review it and choose **Complete signup**, which accepts the
    Terms of Service and Privacy Policy. Signup asks no eligibility questions and collects no
    financial-profile answers, on the web or in the app.
 
-An unfinished account can sign in again and resume.
+An unfinished account with verified email can sign in again and resume. Before verification,
+enter the same email and password on signup to request a new code. Existing passwords remain
+usable for sign-in and resuming signup; new and replacement passwords must pass the configured
+length, common-password, numeric-only and account-similarity checks.
 
 ### Going back and changing your email
 
@@ -41,15 +45,22 @@ the email can no longer be changed this way.
 
 ### Recovering your password
 
-On the web, choose **Forgot password?** on Sign in and enter your email. The acknowledgement is
-the same whether or not an eligible account exists. An active account with verified email receives
-a reset link, valid for ten minutes and one use. Open it, enter and confirm a new password, then
-sign in again. A successful reset signs out every existing session; it does not reactivate an
-account or change company access.
+Choose **Forgot password?** on Sign in or email verification. On the web, enter your email on
+the recovery page; in the app, enter it on Sign in before choosing Forgot password. The
+acknowledgement is the same whether or not an eligible account exists. An active account with a
+usable password receives a reset link, including an account whose signup or email verification
+is unfinished. The link is valid for ten minutes and one use. Open it on the web, enter and confirm
+a new password, then sign in on the
+web or return to the app. This also recovers an address registered with a password you do not know.
+
+A successful reset verifies that email, clears old verification codes and signs out every existing
+session. Saved signup progress and companies remain on the same account. Recovery does not
+reactivate an account, complete signup, change account standing or change company access.
 
 Delivery requires the installation's email sender and worker. The current hosted preview's
 delivery limitations remain separate from this software flow; provider acceptance alone does not
-establish inbox delivery. This web increment adds no mobile reset screen.
+establish inbox delivery. The app requests the recovery email; the emailed link opens the web
+password replacement page.
 
 ### Account standing
 

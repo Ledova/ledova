@@ -29,6 +29,10 @@ function emailRefusal(sentence: string) {
       <Link to={SIGNIN_PATH} className="underline hover:text-error-light">
         sign in
       </Link>
+      {', '}
+      <Link to="/reset-password" className="underline hover:text-error-light">
+        recover this account
+      </Link>
       {' or use a different email.'}
     </>
   );
@@ -122,7 +126,6 @@ export default function SignupUser() {
                 'focus:ring-brand-mid',
               )}
               placeholder="••••••••"
-              minLength={8}
               required
               invalid={!!password.error}
               disabled={isLoading}
@@ -171,7 +174,7 @@ function PasswordRules({
   ] as const;
   return (
     <div>
-      <p className="text-xs font-medium text-text-body mb-2">Password must:</p>
+      <p className="text-xs font-medium text-text-body mb-2">New passwords must:</p>
       <ul className="space-y-1">
         {rules.map(([rule, met]) => (
           <li key={rule} className="flex items-center space-x-2 text-xs">

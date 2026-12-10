@@ -6,12 +6,13 @@ import { PrimaryButton } from '../../../components/buttons';
 import { StackActions, useIsFocused, useNavigation, NavigationProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../navigation/AppNavigator';
 import { useEmailConfirmation } from './useEmailConfirmation';
-import { formatVerificationToken, EMAIL_CONFIRMATION_VALIDATION, useAuth } from '@ledova/shared';
+import { formatVerificationToken, EMAIL_CONFIRMATION_VALIDATION, FIELD_LIMITS, useAuth } from '@ledova/shared';
 import { EnvelopeOpenIcon, CheckCircleIcon, WarningCircleIcon } from 'phosphor-react-native';
 import { layout } from '../../../styles';
 import { useAppTheme, useThemedStyles } from '../../../contexts';
 import { ScreenHeader } from '../../../components/header';
 import { Field } from '../../../components/Field';
+import { AccountRecovery } from '../../../components/AccountRecovery';
 
 export function EmailConfirmationScreen() {
   const theme = useAppTheme();
@@ -122,12 +123,14 @@ export function EmailConfirmationScreen() {
   const {
     email,
     verificationCode,
+    password,
     errors,
     generalError,
     successMessage,
     isLoading,
     isResending,
     setVerificationCode,
+    setPassword,
     handleVerify,
     handleResend,
   } = useEmailConfirmation();
@@ -208,15 +211,30 @@ export function EmailConfirmationScreen() {
                 />
               </View>
 
+              <Field
+                filled
+                label="Current password"
+                value={password}
+                onChange={setPassword}
+                secureTextEntry
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="current-password"
+                maxLength={FIELD_LIMITS.PASSWORD}
+                editable={!isLoading}
+                error={errors.password?.join(' ')}
+              />
+
               <PrimaryButton
                 onPress={handleConfirm}
                 loading={isLoading}
-                disabled={verificationCode.length !== EMAIL_CONFIRMATION_VALIDATION.TOKEN_LENGTH}
+                disabled={verificationCode.length !== EMAIL_CONFIRMATION_VALIDATION.TOKEN_LENGTH || !password.trim()}
                 fullWidth
                 style={styles.verifyButton}
               >
                 Verify
               </PrimaryButton>
+              <AccountRecovery email={email} disabled={isLoading || isResending} />
             </View>
 
             <View style={styles.divider}>
@@ -226,6 +244,11 @@ export function EmailConfirmationScreen() {
             </View>
 
             <View style={styles.actionsSection}>
+              <Text style={styles.actionsText}>
+                <Text style={styles.actionLink} onPress={() => !isLoading && navigation.navigate('SignIn')}>
+                  Sign in after recovery
+                </Text>
+              </Text>
               <Text style={styles.actionsText}>
                 Didn&apos;t receive the code?{' '}
                 <Text

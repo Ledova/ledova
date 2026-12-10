@@ -13,6 +13,7 @@ import type { RootStackParamList } from '../../navigation/AppNavigator';
 import { ScreenHeader } from '../../components/header';
 import { PasswordToggle } from '../../components/Input';
 import { Field } from '../../components/Field';
+import { AccountRecovery } from '../../components/AccountRecovery';
 
 export function SignInScreen() {
   const theme = useAppTheme();
@@ -276,6 +277,7 @@ export function SignInScreen() {
                   <Text style={styles.signInButtonText}>Sign in</Text>
                 </View>
               </PrimaryButton>
+              <AccountRecovery email={form.email} disabled={isLoading || biometricLoading} />
             </View>
 
             <View style={styles.divider}>

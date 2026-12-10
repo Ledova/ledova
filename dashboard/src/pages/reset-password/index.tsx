@@ -53,6 +53,10 @@ function PasswordResetForm({ fragment }: { fragment: string }) {
           <form noValidate onSubmit={submit} className="space-y-6">
             <ErrorSummary {...reported.summary} />
             {reset.generalError && <AuthAlert>{reset.generalError}</AuthAlert>}
+            <p className="text-sm text-text-muted">
+              Recover an existing account, including unfinished signup. The emailed link lets you choose a new password
+              and verify your email. Your saved progress stays in place. Then sign in on the web or return to the app.
+            </p>
             {reset.hasProof ? (
               (['newPassword', 'confirmPassword'] as const).map((key) => {
                 const field = reported.field(key);
