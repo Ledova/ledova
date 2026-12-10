@@ -3191,3 +3191,13 @@ retained request without granting an appointment or partly activating the compan
 Suspension remains a recorded status and reason for this launch and does not freeze register
 work. A broader freeze requires a separate decision and implementation. The owner approved both
 recommendations; live deployment and the forward database migration remain separate steps.
+
+### Maximum sign-in lifetime
+
+**Owner decision, 10 December 2026**, under [#1832](https://github.com/Ledova/ledova/issues/1832).
+A sign-in session lasts no longer than 30 days from its original issue, while refresh keeps its
+existing seven-day rolling lifetime. Refresh rotation preserves the original start and cannot
+extend that deadline; access and refresh both stop there. People sign in again to start a new
+session. Existing tokens without the bound require sign-in again when this change is deployed.
+This changes no account-recovery or company-authority rules and authorises no live deployment
+or database migration.
