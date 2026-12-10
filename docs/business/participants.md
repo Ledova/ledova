@@ -49,7 +49,8 @@ Choose **Forgot password?** on Sign in or email verification. On the web, enter 
 the recovery page; in the app, enter it on Sign in before choosing Forgot password. The
 acknowledgement is the same whether or not an eligible account exists. An active account with a
 usable password receives a reset link, including an account whose signup or email verification
-is unfinished. Open the link on the web, enter and confirm a new password, then sign in on the
+is unfinished. The link is valid for ten minutes and one use. Open it on the web, enter and confirm
+a new password, then sign in on the
 web or return to the app. This also recovers an address registered with a password you do not know.
 
 A successful reset verifies that email, clears old verification codes and signs out every existing
