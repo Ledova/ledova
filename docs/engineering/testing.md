@@ -129,7 +129,7 @@ cookie-only logout and real PostgreSQL serialization of sign-out everywhere with
 an overlapping single-session revocation. They establish the controlled overlap, not load behavior.
 
 Two password-recovery cases cover the queued neutral request, one-use proof, password validation,
-expiry and cross-account refusal, active/verified account checks, quota refusal and all-session
+expiry and cross-account refusal, active-account eligibility and verification on reset, quota refusal and all-session
 revocation without changing company authority. The ordinary suite uses fake email delivery and
 cache controls; it establishes no inbox delivery or production worker acceptance.
 
