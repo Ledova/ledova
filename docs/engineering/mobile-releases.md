@@ -308,8 +308,9 @@ hardware, Touch ID with only a fingerprint, and Biometrics otherwise.
 5. Sign out. Expect the key icon; an empty tap asks for email and password with no biometric prompt.
    One typed sign-in re-arms biometric sign-in for the next relaunch.
 
-A saved sign-in older than `REFRESH_TOKEN_LIFETIME` (seven days by default) or revoked elsewhere
-still shows the face-scan icon but ends with `Your saved sign in has expired` after the prompt.
+A saved sign-in whose latest refresh token expired (`REFRESH_TOKEN_LIFETIME`, seven days by default),
+whose original session reached 30 days, or which was revoked elsewhere still shows the face-scan
+icon but ends with `Your saved sign in has expired` after the prompt.
 Because iOS writes silently (step 1), an iPhone cannot show that the copy is biometric-protected;
 only Android's write prompt does.
 
