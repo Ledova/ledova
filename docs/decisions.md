@@ -19,6 +19,7 @@ stay here as history and are marked where they appear.
 | [Combined company signup and initial authority](#combined-company-signup-and-initial-authority)                    | 14 October 2026                                | Current; amended by #1022; ABR lookup moved to activation by #1148, removed 2 November (#1491); activation removed 14 November (#1567) |
 | [Simple signup, documents and team after registration](#simple-signup-documents-and-team-after-registration)       | 14 October 2026                                | Current; #1022; ABR lookup moved to activation by #1148, removed 2 November; company documents removed 2 November (#1491); activation removed 14 November (#1567) |
 | [Identity verification after signup](#identity-verification-after-signup)                                          | 19 October 2026                                | Superseded 21 November 2026; identity verification removed (#1739)                                                                                                |
+| [Password-bound verification and account recovery](#password-bound-verification-and-account-recovery) | 10 December 2026 | Current; #1833; preserves existing credentials until replacement and registered-address disclosure |
 | [Verified email and email changes during signup](#verified-email-and-email-changes-during-signup)                  | 19 October 2026                                | Current; #1146                                                                                                                     |
 | [ABR company lookup at activation](#abr-company-lookup-at-activation)                                              | 19 October 2026                                | Superseded 2 November 2026; the ABR check was removed (#1491)                                                                      |
 | [Existing register mirror and simple setup](#existing-register-mirror-and-simple-setup)                            | 14 October 2026                                | Current; setup amended by #1029; chain deployment removed 8 December 2026                                                          |
@@ -348,6 +349,30 @@ admission still refuses an unverified person, so the owner chose that company
 review offers the same identity check before **Complete company setup** rather
 than changing that rule. The investor and representative identity requirements
 and where they apply are unchanged.
+
+### Password-bound verification and account recovery
+
+**Decision (10 December 2026, Australia/Sydney):** the owner replied
+“Implement the recommended package” to the proposed account safeguards. This
+section records its verification, recovery and password portion, tracked in
+[#1833](https://github.com/Ledova/ledova/issues/1833).
+
+Email verification requires both the current password and the emailed code.
+Emailed recovery may replace the password and verify an active unverified
+address, including an unfinished account registered with a password its email
+owner does not know. It clears old proofs and existing sessions, then requires
+ordinary sign-in. The same account, saved signup progress and company authority
+remain in place; recovery does not complete signup or grant a company mandate.
+
+Every new or replacement password uses the configured password validators with
+account context. Existing passwords remain usable for sign-in, verification and
+resuming signup until replaced. The owner explicitly accepted both this treatment
+of existing credentials and the existing disclosure that an email is already
+registered. This decision adds no identity check or paid review.
+
+Current-password account closure, device registration invalidation on sign-out
+everywhere and the absolute sign-in lifetime are separate parts of the approved
+package; their implementation is tracked separately.
 
 ### Verified email and email changes during signup
 

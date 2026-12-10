@@ -2497,6 +2497,13 @@
             "minLength": 1,
             "type": "string"
           },
+          "password": {
+            "maxLength": 255,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string",
+            "writeOnly": true
+          },
           "token": {
             "minLength": 1,
             "type": "string"
@@ -2504,6 +2511,7 @@
         },
         "required": [
           "email",
+          "password",
           "token"
         ],
         "type": "object"

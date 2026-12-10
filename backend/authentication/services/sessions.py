@@ -10,6 +10,7 @@ from authentication.email import EmailError, normalize_email
 from authentication.managers.user import EmailLookupState
 from authentication.services.email_codes import EmailCodeService
 from authentication.services.email_lookup import find_unique_user
+from authentication.services.passwords import validate_new_password
 from authentication.services.tokens import TokenService
 from shared.db import atomic
 from shared.db.principal import set_principal
@@ -27,6 +28,7 @@ def resolve_signup_email(email):
 
 
 def _create_signup_user(email, password):
+    validate_new_password(password, user=User(email=email), field="password")
     try:
         with atomic():
             return User.objects.create_user(email=email, password=password, is_active=True)
@@ -72,7 +74,7 @@ class SessionService:
         return user, *TokenService.issue(user)
 
     @staticmethod
-    def verify_email(email, token):
+    def verify_email(email, token, password):
         session = None
         with atomic():
             candidate = find_unique_user(email)
@@ -81,11 +83,11 @@ class SessionService:
                 if candidate is not None
                 else None
             )
-            if user is not None and EmailCodeService.verify(user, token):
+            if user is not None and user.check_password(password) and EmailCodeService.verify(user, token):
                 set_principal(user.pk)
                 session = (user, *TokenService.issue(user))
         if session is None:
-            raise serializers.ValidationError({"token": ["Invalid email or verification code."]})
+            raise serializers.ValidationError({"token": ["Invalid email, password or verification code."]})
         return session
 
     @staticmethod
@@ -96,6 +98,7 @@ class SessionService:
             raise AuthenticationFailed("Your session has expired. Sign in again.")
         if not user.check_password(current_password):
             raise serializers.ValidationError({"current_password": ["Current password is incorrect."]})
+        validate_new_password(new_password, user=user, field="new_password")
         user.set_password(new_password)
         user.save(update_fields=["password"])
         TokenService.revoke_all(user, keep_jti=session_jti)

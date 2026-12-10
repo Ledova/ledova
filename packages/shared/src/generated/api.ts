@@ -2350,6 +2350,7 @@ export interface ApiComponents {
     EmailDeliveryEnum: 'accepted';
     EmailVerificationRequest: {
       email: string;
+      password: string;
       token: string;
     };
     ExportedAccount: {

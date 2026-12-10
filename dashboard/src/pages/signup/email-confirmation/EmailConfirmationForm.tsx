@@ -15,15 +15,18 @@ import type { FormErrors } from '@ledova/shared';
 import { ICON_MD } from '@components/iconSizes';
 import { ErrorSummary } from '@components/ErrorSummary';
 import { useFieldErrorSummary } from '@hooks/useErrorSummary';
+import { Link } from 'react-router-dom';
 
 interface EmailConfirmationFormProps {
   verificationCode: string;
+  password: string;
   errors: FormErrors;
   generalError: string;
   successMessage: string;
   isLoading: boolean;
   isResending: boolean;
   setVerificationCode: (code: string) => void;
+  setPassword: (password: string) => void;
   onSubmit: (e: React.FormEvent) => Promise<void>;
   onResendCode: () => void;
   onBack: () => void;
@@ -31,18 +34,21 @@ interface EmailConfirmationFormProps {
 
 export function EmailConfirmationForm({
   verificationCode,
+  password,
   errors,
   generalError,
   successMessage,
   isLoading,
   isResending,
   setVerificationCode,
+  setPassword,
   onSubmit,
   onResendCode,
   onBack,
 }: EmailConfirmationFormProps) {
-  const reported = useFieldErrorSummary(generalError ? {} : errors, ['token']);
+  const reported = useFieldErrorSummary(generalError ? {} : errors, ['token', 'password']);
   const token = reported.field('token');
+  const credential = reported.field('password');
   return (
     <>
       <AuthCard>
@@ -85,6 +91,20 @@ export function EmailConfirmationForm({
             />
           </AuthField>
 
+          <AuthField id={credential.id} label="Current password" error={credential.error}>
+            <AuthInput
+              type="password"
+              name="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              maxLength={FIELD_LIMITS.PASSWORD}
+              required
+              invalid={!!credential.error}
+              disabled={isLoading}
+            />
+          </AuthField>
+
           <AuthSubmit busy={isLoading} busyLabel="Verifying…">
             Verify
           </AuthSubmit>
@@ -94,6 +114,11 @@ export function EmailConfirmationForm({
       <AuthDivider />
 
       <div className="text-center space-y-3">
+        <p className="text-sm text-text-subtle">
+          <Link to="/reset-password" className={AUTH_LINK_CLASS}>
+            Forgot password? Recover your account
+          </Link>
+        </p>
         <p className="text-sm text-text-subtle">
           Didn&apos;t receive the code?{' '}
           <button type="button" onClick={onResendCode} disabled={isResending || isLoading} className={AUTH_LINK_CLASS}>
