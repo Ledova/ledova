@@ -4,7 +4,7 @@ from django.urls import get_resolver
 from django.urls.resolvers import URLPattern, URLResolver
 
 PARAMETER = re.compile(r"\(\?P<[^>]+>[^)]*\)")
-IGNORED_PREFIXES = ("/admin", "/static", "/media", "/api-auth", "/health")
+IGNORED_PREFIXES = ("/admin", "/static", "/media", "/health")
 BODYLESS = {"head", "options", "trace"}
 HTTP_METHODS = {"get", "post", "put", "patch", "delete"}
 
