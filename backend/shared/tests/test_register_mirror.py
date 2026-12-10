@@ -1,3 +1,4 @@
+from contextlib import contextmanager
 from copy import deepcopy
 from unittest.mock import patch
 from uuid import uuid4
@@ -7,6 +8,7 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 from rest_framework.test import APITransactionTestCase
 
+from companies.models import CompanyAppointmentRevocation
 from companies.services.team import revoke_company_appointment
 from shared.db import atomic, use_operator
 from shared.tests.core_fixtures import (
@@ -20,6 +22,7 @@ from tokens.models import (
     RegisterEntry,
     RegisterEvidenceKind,
     RegisterImport,
+    RegisterImportDecision,
     RegisterMember,
     RegisterMemberDocument,
     RegisterMemberParticulars,
@@ -30,7 +33,11 @@ from tokens.services.company_pack_documents import member_documents
 from tokens.services.register import _stored_register
 from tokens.services.register_authority import register_command
 from tokens.services.register_events import verify_register
-from tokens.services.register_imports import _rows
+from tokens.services.register_imports import (
+    _rows,
+    decide_import,
+    preview_import_decision,
+)
 from tokens.services.register_member_documents import DELETED_DOCUMENT
 
 
@@ -517,7 +524,47 @@ class RegisterMirrorTest(CoreFixtures, APITransactionTestCase):
         prepared = self.client.post(endpoint, copied, format="json")
         self.assertEqual(prepared.status_code, 201, prepared.content)
         copied_id = prepared.json()["uuid"]
-        self.decision(endpoint, copied_id, "approve")
+        reviewer = self.appoint_admin("core-import-reviewer")
+
+        def decision_fields(kind, appointment):
+            fields = {
+                "actor": appointment.appointee,
+                "import_id": copied_id,
+                "appointment": appointment.pk,
+                "kind": kind,
+                "reason": "Refuse the copied opening" if kind == "reject" else "",
+            }
+            preview = preview_import_decision(**fields)[1]
+            self.assertTrue(preview["can_decide"], preview)
+            return fields | {
+                "idempotency_key": uuid4(),
+                "preview_digest": preview["preview_digest"],
+                "confirmation": True,
+            }
+
+        def refuse_at_commit(kind, appointment, revoked):
+            fields = decision_fields(kind, appointment)
+
+            @contextmanager
+            def revoke_before_commit(*args, **kwargs):
+                with register_command(*args, **kwargs) as locked:
+                    yield locked
+                    revoke_company_appointment(requester=self.owner, appointment_id=revoked.pk)
+
+            with self.assertRaisesMessage(DatabaseError, "authority and approval must remain current at commit"):
+                with patch("tokens.services.register_decisions.register_command", revoke_before_commit):
+                    decide_import(**fields)
+            self.assertEqual(RegisterImport.objects.get(pk=copied_id).status, "submitted")
+            self.assertFalse(RegisterImportDecision.objects.filter(idempotency_key=fields["idempotency_key"]).exists())
+            self.assertFalse(CompanyAppointmentRevocation.objects.filter(appointment=revoked).exists())
+            self.assertFalse(RegisterPosition.objects.filter(register__token=copied_token).exists())
+            self.assertFalse(RegisterEntry.objects.filter(register__token=copied_token).exists())
+
+        refuse_at_commit("approve", reviewer, reviewer)
+        refuse_at_commit("reject", reviewer, reviewer)
+        decide_import(**decision_fields("approve", reviewer))
+        refuse_at_commit("apply", self.appointment, reviewer)
+        refuse_at_commit("apply", self.appointment, self.appointment)
         fields = {"appointment": str(self.appointment.pk), "kind": "apply"}
         preview = self.client.post(f"{endpoint}{copied_id}/decision-preview/", fields, format="json")
         self.assertTrue(preview.json()["canDecide"])
