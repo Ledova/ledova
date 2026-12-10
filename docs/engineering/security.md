@@ -15,12 +15,21 @@ files, retains and purges them, and validates uploads. For engineers; the settin
   before authentication, including actions that do not otherwise read a body. The unused DRF
   session-login route is not mounted.
 - Sessions are simplejwt refresh tokens with the `token_blacklist` app. A refresh rotates and
-  blacklists the token presented; `signout` revokes one session, `signout-all` every session. The
+  blacklists the token presented; `signout` revokes the authenticated access token's session,
+  ignoring any supplied refresh value. Anonymous sign-out only clears cookies. `signout-all`
+  revokes every session under the same account lock as refresh, so a refresh that races it
+  either completes first and is revoked or waits and is refused. The
   access token carries its refresh's jti (`rjti`), and every request checks that session is live,
   so revocation takes effect on the next request. An admin email or password change or account deactivation
   (`authentication/admin/user.py`), an account deletion and a signup email change (`restart-signup`;
   both in `users/services/lifecycle.py`) revoke every session; a password change
   (`authentication/views/user.py`) keeps only its own (`keep_jti`).
+- A sign-in session ends at most 30 days after its original issue. Refresh keeps that signed
+  `session_started_at` claim and its existing seven-day rolling lifetime; both token expiries are
+  capped at the original 30-day deadline. Access and refresh reject a missing or expired bound,
+  so tokens issued before this change require sign-in again when it is deployed. A fresh sign-in
+  or successful email verification begins a new session; account recovery and company authority
+  are unchanged.
 - `X-Auth-Transport: bearer` returns the tokens in the response body and sets no cookie; without
   the header the access and refresh cookies are set (`httponly`, flags from
   `settings.AUTH_COOKIE`). The dashboard uses cookies, mobile sends the header.

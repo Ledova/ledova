@@ -250,7 +250,7 @@ class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
     def signout(self, request):
         if request.user.is_authenticated:
             refresh_jti = request.auth.get("rjti") if request.auth else None
-            SessionService.logout(self.presented_refresh_token(request), refresh_jti)
+            SessionService.logout(refresh_jti)
 
         response = Response({"message": "Successfully signed out."}, status=status.HTTP_200_OK)
         return self.clear_token_cookies(response)
@@ -264,7 +264,7 @@ class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
     )
     @action(detail=False, methods=["post"], url_path="signout-all")
     def signout_all(self, request):
-        TokenService.revoke_all(request.user)
+        SessionService.logout_all(request.user.pk)
 
         response = Response({"message": "Successfully signed out."}, status=status.HTTP_200_OK)
         return self.clear_token_cookies(response)

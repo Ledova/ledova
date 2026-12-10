@@ -37,6 +37,7 @@ class HybridJWTAuthentication(JWTAuthentication):
 
         try:
             validated_token = self.get_validated_token(raw_token)
+            TokenService.session_start(validated_token)
 
             if not TokenService.is_session_live(validated_token.get("rjti")):
                 raise InvalidToken("Token has been revoked")
