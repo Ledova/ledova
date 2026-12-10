@@ -107,7 +107,7 @@ export function useOwnershipCompanies(session?: OrderSubmissionSession) {
         uuid: company.uuid,
         name: company.name,
         memberUuids: [],
-        canReadRegister: company.isOwner === true || hasCurrentRegisterReadAuthority(appointments.data, company.uuid),
+        canReadRegister: hasCurrentRegisterReadAuthority(appointments.data, company.uuid),
         canManage: canAdministerCompany(company),
         isOwner: company.isOwner === true,
         status: company.status,

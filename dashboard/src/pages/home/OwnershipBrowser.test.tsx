@@ -25,6 +25,17 @@ import { LedgerNavigationProvider } from '@components/LedgerNavigationProvider';
 import { MemberRecordsProvider } from '@components/member-records/MemberRecordsProvider';
 import { companyPreferences, companyRecord, prepareCompanyClient, renderCompanyPage } from '../../testSupport/company';
 
+const APPOINTMENTS = '/api/v1/company-authority/appointments/';
+const readerAppointment = {
+  uuid: 'appointment-one',
+  company: 'company-one',
+  companyName: 'Example Company',
+  capabilities: ['read_register'],
+  status: 'active',
+  isEffective: true,
+  revokedAt: null,
+  expiresAt: null,
+};
 const api = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock('@services/apiClient', () => ({ default: api }));
 
@@ -162,6 +173,7 @@ it('explores exact bounded company ownership and withholds incomplete, failed an
       return { data: companyPreferences(mode === 'readable-investor' ? 'investor' : 'company') };
     if (url === '/api/v1/companies/')
       return paged([companyRecord({ name: 'Example Company', status: 'active', statusDisplay: 'Active' })]);
+    if (url === APPOINTMENTS) return paged([readerAppointment]);
     if (url === COMPANY_TOKEN_ENDPOINTS.REGISTER)
       return paged(
         inventory().map(({ token }) => ({
@@ -476,6 +488,7 @@ it('explores exact bounded company ownership and withholds incomplete, failed an
         const row = changed ? currentRegister : oldRegister;
         if (url === '/api/v1/companies/')
           return paged([companyRecord({ name: 'Example Company', status: 'active', statusDisplay: 'Active' })]);
+        if (url === APPOINTMENTS) return paged([readerAppointment]);
         if (url === COMPANY_TOKEN_ENDPOINTS.REGISTER) return classesFor(row);
         if (url === COMPANY_TOKEN_ENDPOINTS.OWNERSHIP) {
           if (changed) currentGuard = config?.ledovaSubmissionGuard;

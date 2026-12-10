@@ -547,14 +547,15 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
             requester=self.owner,
             appointment_id=self.appointment.pk,
         )
-        self.assertEqual(self.client.get(overview, {"company": str(self.company.pk)}).status_code, 200)
-        self.assertEqual(self.client.get(endpoint, {"sequence": 1}).status_code, 200)
+        self.assertEqual(self.client.get(overview, {"company": str(self.company.pk)}).status_code, 404)
+        self.assertEqual(self.client.get(endpoint, {"sequence": 1}).status_code, 404)
         listed = self.client.get("/api/v1/tokens/register/").json()["results"]
-        self.assertTrue(listed)
-        self.assertTrue(all(not row["canDelete"] and row["deletionBlockedReason"] is None for row in listed))
-        details = self.client.get(f"/api/v1/tokens/{self.token.pk}/").json()
-        self.assertFalse(details["canEditDetails"])
-        self.assertIsNone(details["editBlockedReason"])
+        self.assertEqual(listed, [])
+        self.assertEqual(self.client.get(f"/api/v1/companies/{self.company.pk}/").status_code, 200)
+        basic_classes = self.client.get("/api/v1/tokens/").json()["results"]
+        self.assertIn(str(self.token.pk), [row["uuid"] for row in basic_classes])
+        self.assertTrue(all(not row["canDelete"] and row["deletionBlockedReason"] is None for row in basic_classes))
+        self.assertEqual(self.client.get(f"/api/v1/tokens/{self.token.pk}/").status_code, 404)
 
     def import_payload_for_ownership(self, token):
         from shared.tests.core_fixtures import import_payload
