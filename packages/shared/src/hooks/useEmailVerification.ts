@@ -10,11 +10,12 @@ import { useApiClient } from './useApiClient';
 
 type Verification = Awaited<ReturnType<typeof verifyEmail>>;
 
-const EMAIL_VERIFICATION_FIELDS = ['token'] as const;
+const EMAIL_VERIFICATION_FIELDS = ['token', 'password'] as const;
 
 export function useEmailVerification(email: string, onVerified: (verification: Verification) => Promise<void> | void) {
   const apiClient = useApiClient();
   const [verificationCode, setVerificationCode] = useState('');
+  const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<FormErrors>({});
   const [generalError, setGeneralError] = useState<string>('');
   const [successMessage, setSuccessMessage] = useState<string>('');
@@ -24,10 +25,13 @@ export function useEmailVerification(email: string, onVerified: (verification: V
   const handleVerify = async (onSuccess: () => void) => {
     const validation = validateEmailConfirmation(verificationCode, EMAIL_CONFIRMATION_VALIDATION.TOKEN_LENGTH);
 
+    const problems: FormErrors = {};
     if (!validation.isValid) {
-      setErrors({
-        token: [`Please enter a valid ${EMAIL_CONFIRMATION_VALIDATION.TOKEN_LENGTH}-digit verification code`],
-      });
+      problems.token = [`Please enter a valid ${EMAIL_CONFIRMATION_VALIDATION.TOKEN_LENGTH}-digit verification code`];
+    }
+    if (!password.trim()) problems.password = ['Enter your current password.'];
+    if (Object.keys(problems).length) {
+      setErrors(problems);
       return;
     }
 
@@ -39,8 +43,10 @@ export function useEmailVerification(email: string, onVerified: (verification: V
       const verification = await verifyEmail(apiClient, {
         email,
         token: formatVerificationToken(verificationCode),
+        password,
       });
 
+      setPassword('');
       await onVerified(verification);
 
       onSuccess();
@@ -78,12 +84,14 @@ export function useEmailVerification(email: string, onVerified: (verification: V
   return {
     email,
     verificationCode,
+    password,
     errors,
     generalError,
     successMessage,
     isLoading,
     isResending,
     setVerificationCode,
+    setPassword,
     handleVerify,
     handleResend,
   };

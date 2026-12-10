@@ -5,7 +5,7 @@ import { PASSWORD_VALIDATION } from '../constants/utilities';
 import { signup } from '../services/auth';
 import type { FormErrors, SignupRequest } from '../types';
 import { describeFailure, readApiError } from '../utils/errors';
-import { newPasswordProblem, validatePassword } from '../utils/validation';
+import { validatePassword } from '../utils/validation';
 import { useApiClient } from './useApiClient';
 
 const SIGNUP_USER_FIELDS: readonly (keyof SignupRequest)[] = ['email', 'password'];
@@ -54,9 +54,8 @@ export function useSignupUser(rememberEmail: (email: string) => Promise<void> | 
       newErrors.email = ['Email is required'];
     }
 
-    const passwordProblem = newPasswordProblem(form.password);
-    if (passwordProblem) {
-      newErrors.password = [passwordProblem];
+    if (!form.password.trim()) {
+      newErrors.password = ['Password is required'];
     }
 
     setErrors(newErrors);

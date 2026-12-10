@@ -4,7 +4,6 @@ from urllib.parse import urlencode, urlsplit
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ImproperlyConfigured
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -16,6 +15,7 @@ from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from rest_framework.exceptions import ValidationError
 
 from authentication.services.email_lookup import find_unique_user
+from authentication.services.passwords import validate_new_password
 from authentication.services.tokens import TokenService
 from integrations.sendgrid_email import sendgrid_client
 from shared.db import atomic, use_operator
@@ -41,7 +41,7 @@ def reset_account_id(uid):
 
 
 def _eligible(user):
-    return user is not None and user.is_active and user.is_email_verified and user.has_usable_password()
+    return user is not None and user.is_active and user.has_usable_password()
 
 
 def queue_password_reset(email):
@@ -106,14 +106,19 @@ def reset_password(*, uid, token, new_password):
         user = User.objects.select_for_update().filter(pk=identifier).first()
         if not _eligible(user) or not default_token_generator.check_token(user, token):
             raise ValidationError({"detail": INVALID_RESET})
-        if not new_password.strip():
-            raise ValidationError({"new_password": ["Password may not be blank."]})
-        try:
-            validate_password(new_password, user=user)
-        except DjangoValidationError as error:
-            raise ValidationError({"new_password": error.messages}) from None
+        validate_new_password(new_password, user=user, field="new_password")
         user.set_password(new_password)
+        user.is_email_verified = True
         user.email_verification_token = None
+        user.email_verification_sent_at = None
         user.email_verification_attempts = 0
-        user.save(update_fields=["password", "email_verification_token", "email_verification_attempts"])
+        user.save(
+            update_fields=[
+                "password",
+                "is_email_verified",
+                "email_verification_token",
+                "email_verification_sent_at",
+                "email_verification_attempts",
+            ]
+        )
         TokenService.revoke_all(user)

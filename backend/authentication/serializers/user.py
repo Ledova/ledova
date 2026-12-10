@@ -19,6 +19,13 @@ def _identity(instance):
 class EmailVerificationSerializer(serializers.Serializer):
     token = serializers.CharField(required=True)
     email = NormalizedEmailField(required=True)
+    password = serializers.CharField(
+        max_length=255,
+        write_only=True,
+        trim_whitespace=False,
+        validators=[PASSWORD_PRESENT],
+        style={"input_type": "password"},
+    )
 
     def to_representation(self, instance):
         return _identity(instance)
@@ -42,11 +49,6 @@ class UserSignupSerializer(serializers.Serializer):
         validators=[PASSWORD_PRESENT],
         style={"input_type": "password"},
     )
-
-    def validate_password(self, value):
-        if len(value) < 8:
-            raise serializers.ValidationError("Password must be at least 8 characters long.")
-        return value
 
     def to_representation(self, instance):
         return _identity(instance)
@@ -127,11 +129,6 @@ class ChangePasswordSerializer(serializers.Serializer):
         validators=[PASSWORD_PRESENT],
         style={"input_type": "password"},
     )
-
-    def validate_new_password(self, value):
-        if len(value) < 8:
-            raise serializers.ValidationError("Password must be at least 8 characters long.")
-        return value
 
     def validate(self, attrs):
         if attrs["new_password"] != attrs["new_password_confirm"]:
