@@ -15,7 +15,10 @@ files, retains and purges them, and validates uploads. For engineers; the settin
   before authentication, including actions that do not otherwise read a body. The unused DRF
   session-login route is not mounted.
 - Sessions are simplejwt refresh tokens with the `token_blacklist` app. A refresh rotates and
-  blacklists the token presented; `signout` revokes one session, `signout-all` every session. The
+  blacklists the token presented; `signout` revokes the authenticated access token's session,
+  ignoring any supplied refresh value. Anonymous sign-out only clears cookies. `signout-all`
+  revokes every session under the same account lock as refresh, so a refresh that races it
+  either completes first and is revoked or waits and is refused. The
   access token carries its refresh's jti (`rjti`), and every request checks that session is live,
   so revocation takes effect on the next request. An admin email or password change or account deactivation
   (`authentication/admin/user.py`), an account deletion and a signup email change (`restart-signup`;
