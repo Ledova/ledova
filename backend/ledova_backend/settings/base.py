@@ -77,6 +77,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "ledova_backend.wsgi.application"
 ASGI_APPLICATION = "ledova_backend.asgi.application"
+DATA_UPLOAD_MAX_MEMORY_SIZE = 2_621_440
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
