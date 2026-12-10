@@ -33,13 +33,6 @@ class TokenService:
         return (user, *TokenService.issue(user))
 
     @staticmethod
-    def revoke(raw_refresh):
-        try:
-            RefreshToken(raw_refresh).blacklist()
-        except TokenError:
-            pass
-
-    @staticmethod
     def revoke_jti(jti):
         outstanding = OutstandingToken.objects.filter(jti=jti).first()
         if outstanding is not None:
@@ -54,4 +47,6 @@ class TokenService:
         outstanding = OutstandingToken.objects.filter(user=user, blacklistedtoken__isnull=True)
         if keep_jti:
             outstanding = outstanding.exclude(jti=keep_jti)
-        BlacklistedToken.objects.bulk_create([BlacklistedToken(token=token) for token in outstanding])
+        BlacklistedToken.objects.bulk_create(
+            [BlacklistedToken(token=token) for token in outstanding], ignore_conflicts=True
+        )
