@@ -99,7 +99,10 @@ For a development database only, `register_foundation load-synthetic-opening` op
 class's register from a JSON file with synthetic member UUIDs and whole-share amounts, attributed
 to an active staff user, then verifies it. Loading the same file twice records one opening; invalid
 input rolls back the opening and the member references it created. A loaded opening initialises
-the register the HTTP routes serve for that class. From `backend/`:
+the register the HTTP routes serve for that class. The loader requires `DEBUG=True` and refuses
+before accessing the database when it is off. Use only a development database; do not enable
+debugging on a deployed instance to run it. Read-only `register_foundation verify` remains
+available with debugging off. From `backend/`:
 
 ```json
 {
