@@ -10,7 +10,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { BuildingsIcon } from 'phosphor-react-native';
-import { COMPANY_TYPES, FIELD_LIMITS, useSignupCompanyRegistration } from '@ledova/shared';
+import { COMPANY_TYPES, FIELD_LIMITS, COMPANY_DRAFT_ACN_NOTICE, useSignupCompanyRegistration } from '@ledova/shared';
 import { GradientBackground } from '../../../components/GradientBackground';
 import { PrimaryButton } from '../../../components/buttons';
 import { ScreenHeader, SignOutLink } from '../../../components/header';
@@ -189,6 +189,7 @@ export function CompanyRegistrationScreen() {
                   />
                 </View>
               </View>
+              <Text style={formStyles.muted}>{COMPANY_DRAFT_ACN_NOTICE}</Text>
               <PrimaryButton
                 loading={isSubmitting}
                 disabled={isSubmitting || !canSubmit}

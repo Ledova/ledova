@@ -3205,6 +3205,18 @@ where needed to explain genuine history, and that supplier copies, support corre
 and archives need separate review and treatment. The separate launch Terms change remains under
 [#1586](https://github.com/Ledova/ledova/issues/1586).
 
+### Draft company numbers and recorded suspension
+
+**Owner decision, 10 December 2026**, under [#1830](https://github.com/Ledova/ledova/issues/1830).
+Unfinished company drafts may share an ACN; uniqueness is enforced across non-draft companies
+when signup completes. Drafts do not reserve a number. This adds no verification of a
+representative's authority or staff reassignment route. Conflicts preserve the draft and its
+retained request without granting an appointment or partly activating the company.
+
+Suspension remains a recorded status and reason for this launch and does not freeze register
+work. A broader freeze requires a separate decision and implementation. The owner approved both
+recommendations; live deployment and the forward database migration remain separate steps.
+
 ### Maximum sign-in lifetime
 
 **Owner decision, 10 December 2026**, under [#1832](https://github.com/Ledova/ledova/issues/1832).
