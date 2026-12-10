@@ -149,21 +149,23 @@ class Command(BaseCommand):
         return account
 
     def _seed_company(self, owner):
-        existing = Company.objects.filter(acn=DEMO_ACN).first()
+        matches = list(Company.objects.filter(acn=DEMO_ACN)[:2])
+        if len(matches) > 1:
+            raise CommandError("Multiple companies use the demo ACN. Resolve the synthetic setup before seeding.")
+        existing = matches[0] if matches else None
         if existing is not None and existing.owner_id != owner.id:
             raise CommandError(
                 f"ACN {DEMO_ACN} already belongs to '{existing.name}', owned by someone other than "
                 f"{owner.email}. Change DEMO_ACN in shared/seeds/demo.py or remove that company."
             )
 
-        company, created = Company.objects.get_or_create(
+        created = existing is None
+        company = existing or Company.objects.create(
             acn=DEMO_ACN,
-            defaults={
-                "owner": owner,
-                "name": DEMO_COMPANY_NAME,
-                "company_type": CompanyType.PROPRIETARY,
-                "status": CompanyStatus.ACTIVE,
-            },
+            owner=owner,
+            name=DEMO_COMPANY_NAME,
+            company_type=CompanyType.PROPRIETARY,
+            status=CompanyStatus.ACTIVE,
         )
         self._track(created)
         if not created:
