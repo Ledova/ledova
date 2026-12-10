@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from django.contrib.auth.models import Group, Permission
 from django.core.cache import cache
 from django.test import Client, override_settings
@@ -270,6 +272,3 @@ class AdminAuthorityTest(APITransactionTestCase):
         revoked(staff_api, staff_refresh)
         self.assertEqual(self.staff_client.get(reverse("admin:index")).status_code, 200)
         self.assertEqual(other_client.get("/api/user-profiles/").status_code, 200)
-
-
-from unittest.mock import patch
