@@ -113,6 +113,7 @@ it('accepts current company terms only on explicit completion, resumes setup wit
         ...(body as Record<string, unknown>),
         uuid: requestSubmissions === 1 ? 'request-a' : 'request-b',
         status: 'pending',
+        companyIdentityRaw: { acn: company.acn },
         originalFilename: '',
         fileUrl: null,
       };
@@ -196,7 +197,17 @@ it('accepts current company terms only on explicit completion, resumes setup wit
   });
   expect(completedProfiles()).toHaveLength(0);
   await waitFor(() => expect(mounted.result.current.authorityRequest?.uuid).toBe('request-a'));
-  request = { ...(request ?? {}), delegatableCapabilities: ['admin'] };
+  request = { ...(request ?? {}), companyIdentityRaw: { acn: '987654320' } };
+  await act(async () => mounted.result.current.refreshAuthority());
+  await waitFor(() => expect(mounted.result.current.authorityError).toMatch(/company details changed/));
+  expect(mounted.result.current.canCompleteSignup).toBe(false);
+  await act(async () => mounted.result.current.completeSignup());
+  expect(post.mock.calls.filter(([url]) => url.endsWith('/admit/'))).toHaveLength(0);
+  expect(completedProfiles()).toHaveLength(0);
+  request = { ...request, companyIdentityRaw: { acn: company.acn } };
+  await act(async () => mounted.result.current.refreshAuthority());
+  await waitFor(() => expect(mounted.result.current.canCompleteSignup).toBe(true));
+  request = { ...request, delegatableCapabilities: ['admin'] };
   await act(async () => expect(mounted.result.current.completeSignup()).rejects.toThrow('did not match'));
   await waitFor(() => expect(mounted.result.current.authorityError).toMatch(/previous permissions/));
   expect(mounted.result.current.canCompleteSignup).toBe(false);
