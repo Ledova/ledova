@@ -11,6 +11,9 @@ files, retains and purges them, and validates uploads. For engineers; the settin
 
 - `authentication.classes.HybridJWTAuthentication` is the only DRF authentication class, and
   `IsAuthenticated` the default permission.
+- Account POST endpoints accept JSON request bodies only. Other content types are refused with 415
+  before authentication, including actions that do not otherwise read a body. The unused DRF
+  session-login route is not mounted.
 - Sessions are simplejwt refresh tokens with the `token_blacklist` app. A refresh rotates and
   blacklists the token presented; `signout` revokes one session, `signout-all` every session. The
   access token carries its refresh's jti (`rjti`), and every request checks that session is live,
@@ -49,7 +52,8 @@ files, retains and purges them, and validates uploads. For engineers; the settin
   a password change rechecks its current password and live session before saving.
   Reset neither signs the person in nor changes account verification, standing or company authority.
 - The Django admin uses ordinary Django sessions, not the JWT stack; company users use the client
-  transport, and authentication confers no company mandate
+  transport. Its session cookie uses the same Secure setting as the token and CSRF cookies.
+  Authentication confers no company mandate
   ([company authority boundaries](README.md#company-authority-boundaries)).
 
 ## Browser headers

@@ -80,7 +80,12 @@ class ScopedAccessTest(CoreFixtures, APITransactionTestCase):
         self.addCleanup(reset_principal, APP_ALIAS)
 
     def test_real_app_login_keeps_its_session_and_clears_the_request_principal(self):
-        with patch.object(HybridJWTAuthentication, "authenticate", side_effect=AssertionError("Credentials checked")):
+        with (
+            patch.object(HybridJWTAuthentication, "authenticate", side_effect=AssertionError("Credentials checked")),
+            override_settings(
+                STORAGES={"staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}}
+            ),
+        ):
             credentials = {"email": self.owner.email, "password": PASSWORD}
             form = APIClient().post(
                 "/api/signin/", urlencode(credentials), content_type="application/x-www-form-urlencoded"
@@ -90,6 +95,12 @@ class ScopedAccessTest(CoreFixtures, APITransactionTestCase):
             self.assertEqual(multipart.status_code, 415, multipart.content)
             signout = APIClient().post("/api/signout/", {"refresh": "synthetic"}, format="multipart")
             self.assertEqual(signout.status_code, 415, signout.content)
+            protected = APIClient().post("/api/signout-all/", {}, format="multipart", HTTP_ACCEPT="text/html")
+            self.assertEqual(protected.status_code, 415, protected.content)
+            unsupported_accept = APIClient().post(
+                "/api/signin/", credentials, format="multipart", HTTP_ACCEPT="application/xml"
+            )
+            self.assertEqual(unsupported_accept.status_code, 415, unsupported_accept.content)
         with self.assertRaises(Resolver404):
             resolve("/api-auth/login/")
         with CaptureQueriesContext(connections[APP_ALIAS]) as queries:
@@ -190,10 +201,11 @@ class ScopedAccessTest(CoreFixtures, APITransactionTestCase):
         self.assertNotIn("access", rejected.cookies)
         repeated = APIClient().post(
             "/api/signup/",
-            {"email": self.owner.email, "password": "wrong-password", "password_confirm": "wrong-password"},
+            {"email": self.owner.email, "password": "wrong-password", "passwordConfirm": "wrong-password"},
             format="json",
         )
         self.assertEqual(repeated.status_code, 400, repeated.content)
+        self.assertEqual(repeated.json(), {"email": ["Email already registered"]})
         self.assertNotIn("access", repeated.cookies)
         with use_operator():
             self.owner.refresh_from_db()

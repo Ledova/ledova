@@ -4,6 +4,7 @@ from django.conf import settings
 from django.middleware.csrf import get_token
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie
+from djangorestframework_camel_case.parser import CamelCaseJSONParser
 from drf_spectacular.utils import (
     PolymorphicProxySerializer,
     extend_schema,
@@ -12,8 +13,7 @@ from drf_spectacular.utils import (
 from rest_framework import serializers, status
 from rest_framework.decorators import action
 from rest_framework.exceptions import UnsupportedMediaType
-from rest_framework.parsers import JSONParser
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import SAFE_METHODS, AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import ViewSet
 from rest_framework_simplejwt.exceptions import TokenError
@@ -117,14 +117,20 @@ class TokenCookieMixin:
 
 
 class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
-    parser_classes = (JSONParser,)
+    parser_classes = (CamelCaseJSONParser,)
     throttle_scope = "auth"
     email_throttled_actions = ("signin", "signup", "restart_signup", "email_verification", "resend_verification")
 
-    def perform_authentication(self, request):
-        if request.content_type and self.get_content_negotiator().select_parser(request, request.parsers) is None:
+    def perform_content_negotiation(self, request, force=False):
+        if (
+            not force
+            and request.method not in SAFE_METHODS
+            and request.content_type
+            and self.get_content_negotiator().select_parser(request, request.parsers) is None
+        ):
+            request.authenticators = ()
             raise UnsupportedMediaType(request.content_type)
-        super().perform_authentication(request)
+        return super().perform_content_negotiation(request, force=force)
 
     def get_throttles(self):
         throttles = super().get_throttles()
