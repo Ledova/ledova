@@ -186,9 +186,10 @@ verification.
 
 ## CI
 
-Every pull request, main and manual CI run uses the same lean checks on GitHub's Ubuntu runners:
+Every pull request, main and manual CI run uses the same lean checks on GitHub's Ubuntu 24.04 runners:
 `Source and client checks` runs `make ci-checks` and `Backend verification` runs
-`make backend-test`. There is no file-based routing and no self-hosted pool
+`make backend-test`. These execution jobs use an explicit OS release so a floating runner-label
+upgrade cannot change their system dependency environment. There is no file-based routing and no self-hosted pool
 ([decision](../decisions.md#github-runners-and-mac-retirement)). The verdict fails closed: a
 failed, cancelled or missing required job is a failure, and no rerun is automatic. The
 [PR metadata gate](gates.md#the-pr-metadata-gate) runs as its own workflow. The `main` ruleset
