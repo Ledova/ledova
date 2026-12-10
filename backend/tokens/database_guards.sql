@@ -81,8 +81,16 @@ CREATE OR REPLACE FUNCTION public.tokens_check_register_import_decision()
 AS $function$
 DECLARE
     proposal tokens_registerimport;
+    at_time timestamptz;
 BEGIN
     SELECT * INTO proposal FROM tokens_registerimport WHERE uuid = NEW.register_import_id;
+    at_time := clock_timestamp();
+    IF NOT tokens_register_appointment_current(NEW.appointment_id, proposal.company_id, NEW.decided_by_id,
+            CASE NEW.kind WHEN 'apply' THEN 'apply' ELSE 'approve' END, at_time)
+        OR (NEW.kind = 'apply' AND NOT tokens_register_import_approved(proposal.uuid, at_time))
+    THEN
+        RAISE EXCEPTION 'Register import authority and approval must remain current at commit' USING ERRCODE = '23514';
+    END IF;
     IF (NEW.kind = 'approve' AND proposal.status <> 'submitted')
         OR (NEW.kind <> 'approve' AND (proposal.status <> CASE NEW.kind WHEN 'apply' THEN 'applied' ELSE 'rejected' END
             OR proposal.reviewed_by_id IS DISTINCT FROM NEW.decided_by_id
