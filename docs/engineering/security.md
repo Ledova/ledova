@@ -24,6 +24,12 @@ files, retains and purges them, and validates uploads. For engineers; the settin
   (`authentication/admin/user.py`), an account deletion and a signup email change (`restart-signup`;
   both in `users/services/lifecycle.py`) revoke every session; a password change
   (`authentication/views/user.py`) keeps only its own (`keep_jti`).
+- A sign-in session ends at most 30 days after its original issue. Refresh keeps that signed
+  `session_started_at` claim and its existing seven-day rolling lifetime; both token expiries are
+  capped at the original 30-day deadline. Access and refresh reject a missing or expired bound,
+  so tokens issued before this change require sign-in again when it is deployed. A fresh sign-in
+  or successful email verification begins a new session; account recovery and company authority
+  are unchanged.
 - `X-Auth-Transport: bearer` returns the tokens in the response body and sets no cookie; without
   the header the access and refresh cookies are set (`httponly`, flags from
   `settings.AUTH_COOKIE`). The dashboard uses cookies, mobile sends the header.

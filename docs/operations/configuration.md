@@ -67,6 +67,7 @@ healthcheck. The upload quotas are in
 | `ACCESS_TOKEN_LIFETIME`  | `604800` seconds        | No                                                                                                                                             |
 | `REFRESH_TOKEN_LIFETIME` | `604800` seconds        | No                                                                                                                                             |
 
+Both token lifetimes are capped at 30 days from the original session start, across refreshes.
 Session transport, checks and revocation, and how the per-address sign-in limit (`auth_email`)
 counts, are in [authentication and sessions](../engineering/security.md#authentication-and-sessions).
 
