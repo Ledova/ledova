@@ -63,6 +63,7 @@ from tokens.models import (
     ShareToken,
 )
 from tokens.services.creation import create_share_token
+from tokens.services.register_authority import require_register_company
 from tokens.services.register_events import record_entry
 from tokens.services.register_transfers import _apply as apply_register_transfer
 from users.models import FinancialProfile
@@ -806,6 +807,24 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
             transition_company(self.company, "suspend", actor=staff, reason="Synthetic reason")
 
     def test_company_team_invitation_records_the_invitees_exact_capability(self):
+        team_endpoint = "/api/v1/company-authority/appointments/team/"
+        with patch("companies.querysets.company.CompanyQuerySet.select_for_update", side_effect=AssertionError):
+            foreign_team = self.client.get(team_endpoint, {"company": str(self.foreign_company.pk)})
+            missing_team = self.client.get(team_endpoint, {"company": str(uuid4())})
+            foreign_revoke = self.client.post(
+                f"/api/v1/company-authority/appointments/{self.foreign_appointment.pk}/revoke/", {}, format="json"
+            )
+            missing_revoke = self.client.post(
+                f"/api/v1/company-authority/appointments/{uuid4()}/revoke/", {}, format="json"
+            )
+        self.assertEqual(foreign_team.status_code, 404, foreign_team.content)
+        self.assertEqual(missing_team.status_code, 404, missing_team.content)
+        self.assertEqual(foreign_team.json(), missing_team.json())
+        self.assertEqual(foreign_revoke.status_code, 404, foreign_revoke.content)
+        self.assertEqual(missing_revoke.status_code, 404, missing_revoke.content)
+        self.assertEqual(foreign_revoke.json(), missing_revoke.json())
+        own_team = self.client.get(team_endpoint, {"company": str(self.company.pk)})
+        self.assertEqual(own_team.status_code, 200, own_team.content)
         response = self.client.post(
             "/api/v1/company-authority/invitations/",
             {
@@ -1001,8 +1020,15 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
         self.assertEqual(raced.status_code, 404, raced.content)
         self.assertFalse(ShareToken.objects.filter(company=self.company, symbol="RACE").exists())
         self.appoint_admin()
-        revoke_company_appointment(requester=self.owner, appointment_id=self.appointment.pk)
         self.client.force_authenticate(self.owner)
+
+        def revoked_people(actor, company_id):
+            require_register_company(actor, company_id)
+            revoke_company_appointment(requester=self.owner, appointment_id=self.appointment.pk)
+
+        with patch("tokens.services.register_people.require_register_company", side_effect=revoked_people):
+            raced_people = self.client.get("/api/v1/tokens/register-people/", {"company": str(self.company.pk)})
+        self.assertEqual(raced_people.status_code, 404, raced_people.content)
         owner_without_authority = self.client.post("/api/v1/tokens/", class_payload, format="json")
         self.assertEqual(owner_without_authority.status_code, 400, owner_without_authority.content)
 
@@ -1025,10 +1051,16 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
         self.assertFalse(ShareToken.objects.filter(company=self.foreign_company).exists())
         self.assertFalse(RegisterPosition.objects.filter(member_id=person_payload["member"]).exists())
         self.client.force_authenticate(self.owner)
-        hidden = self.client.get(people_endpoint, {"company": str(self.foreign_company.pk)})
+        with patch("companies.querysets.company.CompanyQuerySet.select_for_update", side_effect=AssertionError):
+            hidden = self.client.get(people_endpoint, {"company": str(self.foreign_company.pk)})
+            absent = self.client.get(people_endpoint, {"company": str(uuid4())})
+            refused = self.client.post(people_endpoint, person_payload, format="json")
+            refused_delete = self.client.delete(f"{people_endpoint}{foreign_member}/?company={self.foreign_company.pk}")
         self.assertEqual(hidden.status_code, 404, hidden.content)
-        refused = self.client.post(people_endpoint, person_payload, format="json")
+        self.assertEqual(absent.status_code, 404, absent.content)
+        self.assertEqual(hidden.json(), absent.json())
         self.assertEqual(refused.status_code, 404, refused.content)
+        self.assertEqual(refused_delete.status_code, 404, refused_delete.content)
         person_payload.update(
             operation_id=str(uuid4()),
             company=str(self.company.pk),

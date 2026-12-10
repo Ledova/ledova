@@ -2,7 +2,7 @@ from contextlib import contextmanager
 
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from rest_framework.exceptions import NotFound
+from rest_framework.exceptions import NotFound, PermissionDenied
 
 from companies.models import REGISTER_READERS, CompanyAppointment, CompanyCapability
 from companies.services.administration import company_operation, lock_company_actor
@@ -11,6 +11,18 @@ from shared.db import atomic, use_operator
 from tokens.models import ShareRegister, ShareToken
 
 APPOINTMENT_NOT_FOUND = "Company appointment not found or no longer effective."
+
+
+def require_register_company(actor, company_id, capabilities=REGISTER_READERS):
+    if actor is None or not actor.is_authenticated:
+        raise PermissionDenied("An authenticated company actor is required.")
+    with use_operator(), _requester_principal(actor.pk):
+        if not (
+            CompanyAppointment.objects.current_for(actor, company_id, at=timezone.now())
+            .holding_any(capabilities)
+            .exists()
+        ):
+            raise NotFound(APPOINTMENT_NOT_FOUND)
 
 
 def readable_token_company_id(actor, token_id):

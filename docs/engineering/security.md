@@ -130,6 +130,10 @@ caller's principal, lock the company before the live account, profile and appoin
 the clock after the wait. Policies scope authority requests to their
 requester, appointments to their appointee and invitations to their inviter; team reads go
 through the administration check and exclude private identity, financial and authority evidence.
+Register-people reads and changes check the caller's current company capability before locking
+the company, then check it again under the lock. Team reads admit a current administrator before
+locking; appointment revocation first admits that administrator or the appointment's own appointee.
+Unavailable and missing targets have the same refusal within each of these routes.
 Triggers attached in `companies/database_guards.sql`, with functions there and in
 `companies/authority_guards.sql`, refuse any update or deletion of authority requests, withdrawals,
 appointments, invitations, revocations and legacy-owner sources, except when the whole company is
@@ -397,6 +401,18 @@ company-register assumption; it does not erase older names/addresses embedded in
 imports, decisions or evidence. Deleting a company removes its supported company-scoped records and
 current storage; retained archives and supplier copies need their own reviewed treatment. The live supplier/retention assessment remains a release gate. No
 implementation here authorises real-data use.
+
+## Request body limits
+
+Non-upload requests are limited to 2,621,440 bytes (2.5 MiB), matching Django's
+`DATA_UPLOAD_MAX_MEMORY_SIZE`. The ASGI gateway refuses an oversized declared body before reading
+and counts actual received bytes before Django spools them, including bodies without Content-Length
+and falsely small declarations. Oversized bodies receive 413 with a JSON explanation. The same
+ceiling remains in JSON parsing, and its size exception also receives 413.
+
+WSGI checks declared size and bounds reads; upstream buffering and blocked socket reads remain
+the server's responsibility. The separate upload allowance and upload timeout below are unchanged.
+These per-request bounds do not limit aggregate concurrent traffic.
 
 ## Upload validation
 
