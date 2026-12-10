@@ -43,12 +43,16 @@ Ledova does not look the company up in the ABR or any other register
 3. Enter the company at **Company details** and continue. Saving creates the company as Draft.
 4. Review the saved information. A short statement beside **Complete company setup** says that
    choosing the button confirms you are authorised to act for this company, including administering
-   its workspace and users, and accepts the Terms of Service (version 2026-11-22, which state the
+   its workspace and users, and accepts the Terms of Service (version 2026-12-10, which states the
    company's responsibilities and that Ledova does not review or approve them) on its behalf. No file, checkbox or delegation choice is needed.
    Ledova does not check your identity ([decision](../decisions.md#identity-verification-removed)).
 5. Choose **Complete company setup**. This records your acceptance of that declaration, keeps a
    no-file authority request and admits it. Signup completes only once your initial appointment is
    confirmed.
+
+The owner approved the [launch Terms](../decisions.md#launch-terms-draft) content and version
+2026-12-10 for source integration. The identifier is not a launch date; live deployment, migration
+and customer admission remain subject to separate direction.
 
 Admission checks that you still own the draft company, that its name, identifiers and type and your
 own email and name have not changed since the request was captured and that any expiry you chose has
@@ -191,7 +195,7 @@ and revocations cannot be edited or deleted on their own; they go only with the 
 [company](#deleting-a-company) ([how company rows are protected](../engineering/security.md#company-rows)).
 An invitation that was never accepted can be deleted on its own.
 
-- Signup admission records the 2026-11-22 authority and Terms declaration. Invitation acceptance
+- Signup admission records the accepted 2026-12-10 authority and Terms declaration. Invitation acceptance
   keeps its own 2026-10-04 declaration, as do the receipts of companies activated before activation
   was removed; a person accepting a limited invitation does not declare workspace administration. Earlier admitted declarations keep their
   original version and text.

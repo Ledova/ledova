@@ -139,6 +139,13 @@ not carry out these responsibilities for the company.” The other Terms paragra
 unchanged, including the company’s own identity checks, statutory record-keeping duties and
 the operator’s non-transferable obligations. Earlier versions remain published and existing
 acceptances are retained ([decision](../decisions.md#terms-without-identity-checks)).
+On 10 December 2026 the owner approved the [launch Terms](../decisions.md#launch-terms-draft)
+under #1586, including version 2026-12-10 and removal of the two blockchain sentences and the
+single fictional-preview sentence. The 2026-11-22 text remains unchanged at its dated route;
+no other substantive Terms paragraph changes. The owner also approved the Home, About and
+Privacy wording and server-side Expo delivery disabled by default. The version is an engineering
+identifier, not a launch date. This approval covers policy and source integration, not live
+deployment, migration, customer admission, native distribution or a new legal assessment.
 The [launch position](#registry-only-launch-preparation) records the remaining live
 supplier and legal assessment.
 

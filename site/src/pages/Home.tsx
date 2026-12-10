@@ -48,16 +48,11 @@ const STEPS = [
 ];
 
 const QUESTIONS = [
-  { question: 'Is Ledova free?', answer: 'The preview is currently free. It is experimental and uses fictional data.' },
+  { question: 'Is Ledova free?', answer: 'Ledova is free. It is experimental.' },
   {
     question: 'Does it replace our legal register?',
     answer:
       'Ledova mirrors company-supplied ownership records. Your company remains responsible for its legal register, approvals, historical records, lawful access arrangements and filings. Ledova does not review or approve them.',
-  },
-  {
-    question: 'Can I use real company data?',
-    answer:
-      'The current experimental preview is for fictional data only. Do not upload real identity documents, securities or personal information.',
   },
 ];
 
@@ -152,7 +147,6 @@ export function Home() {
         <p className="mx-auto max-w-[610px] text-pretty text-base leading-relaxed text-text-muted sm:text-lg">
           Organise share classes, shareholders and employee equity, and give people access to their records.
         </p>
-        <p className="mt-5 text-xs text-text-muted">Free during preview · Use fictional data</p>
         <ProductPreview />
       </section>
 

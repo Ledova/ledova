@@ -7,6 +7,8 @@ import type { PropsWithChildren } from 'react';
 import { ApiClientProvider } from '../../src/hooks/useApiClient';
 import { useSignupCompanyRegistration } from '../../src/hooks/useSignupCompanyRegistration';
 import { useSignupReview } from '../../src/hooks/useSignupReview';
+import { appointmentReceipt } from '../../src/utils/appointments';
+import type { OwnCompanyAppointment } from '../../src/types';
 import {
   COMPANY_AUTHORITY_DECLARATION,
   COMPANY_SIGNUP_DECLARATION,
@@ -260,6 +262,27 @@ it('accepts current company terms only on explicit completion, resumes setup wit
   expect(newKey).toHaveBeenCalledTimes(2);
   expect(completedProfiles()).toHaveLength(2);
   expect(finished).toHaveBeenCalledTimes(1);
+
+  const historicalAppointment: OwnCompanyAppointment = {
+    ...appointment(),
+    companyName: company.name,
+    companyStatus: 'active',
+    companyStatusDisplay: 'Active',
+    capabilities: ['admin'],
+    delegatableCapabilities: ['admin'],
+    source: 'initial',
+    status: 'active',
+    revokedAt: null,
+    revocationBlockedReason: null,
+    signupTerms: null,
+    declarationVersion: '2026-11-22',
+    declarationText:
+      'I am authorised to act for this company, including setting up and administering its workspace and users, and I accept the Terms of Service (version 2026-11-22) on its behalf. The company is responsible for its records and decisions, its legal and regulatory obligations, who may hold its shares and the identity checks it needs, and Ledova does not review or approve them.',
+  };
+  expect(appointmentReceipt(historicalAppointment)).toBe(true);
+  expect(appointmentReceipt({ ...historicalAppointment, declarationVersion: COMPANY_SIGNUP_DECLARATION_VERSION })).toBe(
+    false,
+  );
 
   mounted.unmount();
   query.clear();

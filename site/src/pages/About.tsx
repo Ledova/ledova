@@ -53,10 +53,10 @@ export function About() {
 
       <section className="border-t border-border-subtle">
         <div className={`${PAGE_SECTION} flex flex-col gap-4`}>
-          <h2 className={SECTION_HEADING}>Free during preview</h2>
+          <h2 className={SECTION_HEADING}>Free</h2>
           <p className="text-base leading-relaxed text-text-muted lg:text-lg">
-            The current preview is free, experimental and unaudited. Explore it with fictional data only; do not submit
-            real funds, securities, identity documents or personal information.
+            Ledova is free, experimental and unaudited. It records company-supplied information; it does not accept
+            investment money, hold assets or execute trades. Do not upload identity documents or private keys.
           </p>
           <p className="text-base leading-relaxed text-text-muted lg:text-lg">
             Ledova&apos;s source code is published on{' '}
