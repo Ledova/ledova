@@ -11,6 +11,7 @@ from companies.identity import officeholder_declaration
 from companies.querysets.company import CompanyQuerySet
 from companies.validators import (
     ABN_DOES_NOT_CARRY_ACN,
+    REGISTERED_ACN_CONSTRAINT,
     abn_carries_acn,
     validate_abn,
     validate_acn,
@@ -49,7 +50,7 @@ class Company(BaseModel):
         default=CompanyType.PROPRIETARY,
     )
 
-    acn = models.CharField(max_length=11, unique=True, validators=[validate_acn])
+    acn = models.CharField(max_length=11, validators=[validate_acn])
     abn = models.CharField(max_length=14, blank=True, validators=[validate_abn])
 
     status = models.CharField(
@@ -98,6 +99,11 @@ class Company(BaseModel):
         verbose_name = "Company"
         verbose_name_plural = "Companies"
         ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["acn"], condition=~models.Q(status=CompanyStatus.DRAFT), name=REGISTERED_ACN_CONSTRAINT
+            )
+        ]
 
     def __str__(self):
         return f"{self.name} ({self.acn})"

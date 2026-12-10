@@ -18,6 +18,7 @@ from rest_framework.test import APIClient, APITransactionTestCase
 from companies.models import (
     Company,
     CompanyAppointment,
+    CompanyAuthorityRequest,
     CompanyCapability,
     CompanyDisposal,
     CompanySignupTermsAcceptance,
@@ -651,11 +652,36 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
         company = Company.objects.get(pk=response.json()["company"]["uuid"])
         profile.refresh_from_db()
         self.assertEqual((company.owner_id, company.status, profile.full_name), (user.pk, "draft", "Ada Example"))
+        other, _ = person("duplicate-draft")
+        self.client.force_authenticate(other)
+        duplicate = self.client.post(
+            "/api/v1/companies/",
+            {
+                "name": "Synthetic Other Pty Ltd",
+                "acn": company.acn,
+                "companyType": "pty",
+                "primaryContact": {"firstName": "Lee", "lastName": "Example"},
+            },
+            format="json",
+        )
+        self.assertEqual(duplicate.status_code, 201, duplicate.content)
+        self.assertNotEqual(duplicate.json()["company"]["uuid"], str(company.pk))
+        self.assertEqual(Company.objects.filter(acn=company.acn, status="draft").count(), 2)
 
     def test_representative_declaration_activates_the_company_with_current_authority(self):
         user, _ = person("representative")
         with use_migrate():
             company = Company.objects.create(owner=user, name="Synthetic Declared Pty Ltd", acn="123456780")
+        competitor, _ = person("competing-representative")
+        with use_migrate():
+            competing = Company.objects.create(owner=competitor, name="Synthetic Competing Pty Ltd", acn=company.acn)
+        competing_request, _ = submit_authority_request(
+            requester=competitor,
+            company_id=competing.pk,
+            idempotency_key=uuid4(),
+            requested_capabilities=[CompanyCapability.ADMIN],
+            delegatable_capabilities=list(CompanyCapability.values),
+        )
         self.client.force_authenticate(user)
         self.scanner.reset_mock()
         request = {
@@ -722,6 +748,46 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
             format="json",
         )
         self.assertEqual(invited.status_code, 201, invited.content)
+        self.client.force_authenticate(competitor)
+        conflict = self.client.post(
+            f"/api/v1/company-authority/requests/{competing_request.pk}/admit/", declaration, format="json"
+        )
+        self.assertEqual(conflict.status_code, 400, conflict.content)
+        self.assertIn("This ACN is already registered.", str(conflict.json()["acn"]))
+        competing.refresh_from_db()
+        self.assertEqual((competing.status, competing.lifecycle_revision, competing.activated_at), ("draft", 0, None))
+        self.assertFalse(CompanyAppointment.objects.filter(company=competing).exists())
+        self.assertTrue(CompanyAuthorityRequest.objects.filter(pk=competing_request.pk).exists())
+        company.refresh_from_db()
+        self.assertEqual((company.status, company.acn), ("active", "123456780"))
+        corrected = self.client.patch(f"/api/v1/companies/{competing.pk}/", {"acn": "987654320"}, format="json")
+        self.assertEqual(corrected.status_code, 200, corrected.content)
+        stale = self.client.post(
+            f"/api/v1/company-authority/requests/{competing_request.pk}/admit/", declaration, format="json"
+        )
+        self.assertEqual(stale.status_code, 409, stale.content)
+        withdrawn = self.client.post(
+            f"/api/v1/company-authority/requests/{competing_request.pk}/withdraw/", {}, format="json"
+        )
+        self.assertEqual(withdrawn.status_code, 200, withdrawn.content)
+        replacement = self.client.post(
+            "/api/v1/company-authority/requests/",
+            {**request, "company": str(competing.pk), "idempotency_key": str(uuid4())},
+            format="json",
+        )
+        self.assertEqual(replacement.status_code, 201, replacement.content)
+        completed = self.client.post(
+            f"/api/v1/company-authority/requests/{replacement.json()['uuid']}/admit/", declaration, format="json"
+        )
+        self.assertEqual(completed.status_code, 200, completed.content)
+        edit_conflict = self.client.patch(f"/api/v1/companies/{competing.pk}/", {"acn": company.acn}, format="json")
+        self.assertEqual(edit_conflict.status_code, 400, edit_conflict.content)
+        with patch("companies.serializers.company.an_acn_no_registered_company_holds", return_value=company.acn):
+            raced_edit = self.client.patch(f"/api/v1/companies/{competing.pk}/", {"acn": company.acn}, format="json")
+        self.assertEqual(raced_edit.status_code, 400, raced_edit.content)
+        self.assertIn("This ACN is already registered.", str(raced_edit.json()["acn"]))
+        competing.refresh_from_db()
+        self.assertEqual((competing.status, competing.acn), ("active", "987654320"))
 
     def test_company_status_changes_need_the_staff_change_permission(self):
         staff, _ = person("core-staff")

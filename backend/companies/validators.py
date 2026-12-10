@@ -1,4 +1,7 @@
+from contextlib import contextmanager
+
 from django.core.exceptions import ValidationError
+from django.db import IntegrityError
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
 ACN_WEIGHTS = (8, 7, 6, 5, 4, 3, 2, 1)
@@ -10,6 +13,7 @@ ABN_MODULUS = 89
 ACN_MALFORMED = "An ACN is exactly 9 digits."
 ACN_CHECK_FAILED = "This is not a valid ACN: its last digit does not check out against the other eight."
 ACN_ALREADY_REGISTERED = "This ACN is already registered."
+REGISTERED_ACN_CONSTRAINT = "companies_registered_acn_unique"
 ABN_MALFORMED = "An ABN is exactly 11 digits."
 ABN_CHECK_FAILED = "This is not a valid ABN: it does not satisfy the ABN check."
 ABN_DOES_NOT_CARRY_ACN = (
@@ -67,18 +71,29 @@ def checked_acn(value):
     return acn
 
 
-def an_acn_no_other_company_holds(value, other_than=None):
-    from companies.models import Company
+def an_acn_no_registered_company_holds(value, other_than=None):
+    from companies.models import Company, CompanyStatus
     from shared.db import use_operator
 
     acn = checked_acn(value)
     with use_operator():
-        holders = Company.objects.filter(acn=acn)
+        holders = Company.objects.filter(acn=acn).exclude(status=CompanyStatus.DRAFT)
         if other_than is not None:
             holders = holders.exclude(pk=other_than.pk)
         if holders.exists():
             raise DRFValidationError(ACN_ALREADY_REGISTERED)
     return acn
+
+
+@contextmanager
+def registered_acn_conflicts():
+    try:
+        yield
+    except IntegrityError as error:
+        constraint = getattr(getattr(error.__cause__, "diag", None), "constraint_name", None)
+        if constraint == REGISTERED_ACN_CONSTRAINT:
+            raise DRFValidationError({"acn": ACN_ALREADY_REGISTERED}) from None
+        raise
 
 
 def checked_abn(value):
