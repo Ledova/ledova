@@ -10,3 +10,12 @@ class AuthenticationConfig(AppConfig):
 
     def ready(self):
         import_module("authentication.schema")
+        from django.contrib import admin
+        from rest_framework_simplejwt.token_blacklist.models import (
+            BlacklistedToken,
+            OutstandingToken,
+        )
+
+        for model in (OutstandingToken, BlacklistedToken):
+            if admin.site.is_registered(model):
+                admin.site.unregister(model)
