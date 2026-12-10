@@ -110,7 +110,16 @@ class CustomUserAdmin(UserAdmin):
         fields = super().get_readonly_fields(request, obj)
         if request.user.is_superuser:
             return fields
-        return (*fields, "password", "is_staff", "is_superuser", "groups", "user_permissions")
+        return (
+            *fields,
+            "email",
+            "is_email_verified",
+            "password",
+            "is_staff",
+            "is_superuser",
+            "groups",
+            "user_permissions",
+        )
 
     def get_fieldsets(self, request, obj=None):
         fieldsets = super().get_fieldsets(request, obj)
@@ -129,6 +138,11 @@ class CustomUserAdmin(UserAdmin):
     def save_model(self, request, obj, form, change):
         with atomic():
             previous = CustomUser.objects.select_for_update(no_key=True).get(pk=obj.pk) if change else None
+            if previous is not None:
+                obj.password = previous.password
+                if not request.user.is_superuser:
+                    for field in ("email", "is_email_verified", "is_staff", "is_superuser"):
+                        setattr(obj, field, getattr(previous, field))
             email_changed = previous is not None and previous.email != obj.email
             if email_changed:
                 obj.is_email_verified = False

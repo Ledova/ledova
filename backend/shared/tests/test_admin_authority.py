@@ -5,6 +5,7 @@ from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APIClient, APITransactionTestCase
 
+from authentication.admin.user import CustomUserAdmin
 from authentication.models.user import CustomUser
 from authentication.services.tokens import TokenService
 from shared.db import use_operator
@@ -133,8 +134,81 @@ class AdminAuthorityTest(APITransactionTestCase):
             self.assertEqual(list(self.subject.groups.values_list("pk", flat=True)), [existing_group.pk])
             self.assertEqual(list(self.subject.user_permissions.values_list("pk", flat=True)), [view_permission.pk])
             self.assertFalse(CustomUser.objects.filter(email="forged-admin@example.test").exists())
+            self.superuser.is_email_verified = False
+            self.superuser.save(update_fields=["is_email_verified"])
+            original_email = self.superuser.email
+        redirected = self.staff_client.post(
+            reverse("admin:authentication_customuser_change", args=[self.superuser.pk]),
+            {**self.user_payload(self.superuser), "email": "forged-recovery@example.test", "is_email_verified": "on"},
+        )
+        self.assertEqual(redirected.status_code, 302, redirected.content)
+        with use_operator():
+            self.superuser.refresh_from_db()
+            self.assertEqual(
+                (
+                    self.superuser.email,
+                    self.superuser.is_email_verified,
+                    self.superuser.is_staff,
+                    self.superuser.is_superuser,
+                ),
+                (original_email, False, True, True),
+            )
         self.assertEqual(self.superuser_client.get("/admin/token_blacklist/outstandingtoken/").status_code, 404)
         self.assertEqual(self.superuser_client.get("/admin/token_blacklist/blacklistedtoken/").status_code, 404)
+        with use_operator():
+            self.subject.is_staff = True
+            self.subject.is_superuser = True
+            self.subject.save(update_fields=["is_staff", "is_superuser"])
+        updated_user = CustomUser(email="updated-admin@example.test")
+        updated_user.set_password(NEW_PASSWORD)
+        concurrent_changes = {
+            "email": updated_user.email,
+            "password": updated_user.password,
+            "is_email_verified": False,
+            "is_staff": False,
+            "is_superuser": False,
+        }
+        original_save = CustomUserAdmin.save_model
+
+        def save_after_account_update(model_admin, request, obj, form, change):
+            CustomUser.objects.filter(pk=obj.pk).update(**concurrent_changes)
+            return original_save(model_admin, request, obj, form, change)
+
+        with patch.object(CustomUserAdmin, "save_model", save_after_account_update):
+            stale = self.staff_client.post(user_change, self.user_payload(self.subject))
+        self.assertEqual(stale.status_code, 302, stale.content)
+        with use_operator():
+            self.subject.refresh_from_db()
+            self.assertEqual(
+                (
+                    self.subject.email,
+                    self.subject.password,
+                    self.subject.is_email_verified,
+                    self.subject.is_staff,
+                    self.subject.is_superuser,
+                ),
+                (updated_user.email, updated_user.password, False, False, False),
+            )
+        updated_user.set_password("Synthetic-later-password-789!")
+        concurrent_changes = {"password": updated_user.password}
+        with patch.object(CustomUserAdmin, "save_model", save_after_account_update):
+            stale = self.superuser_client.post(
+                user_change,
+                {
+                    **self.user_payload(self.subject),
+                    "email": "allowed-admin@example.test",
+                    "is_staff": "on",
+                    "is_superuser": "on",
+                },
+            )
+        self.assertEqual(stale.status_code, 302, stale.content)
+        with use_operator():
+            self.subject.refresh_from_db()
+            self.assertEqual(self.subject.password, updated_user.password)
+            self.assertEqual(
+                (self.subject.email, self.subject.is_email_verified, self.subject.is_staff, self.subject.is_superuser),
+                ("allowed-admin@example.test", False, True, True),
+            )
 
     def test_admin_password_change_and_deactivation_revoke_only_the_target_sessions(self):
         def session(user):
@@ -196,3 +270,6 @@ class AdminAuthorityTest(APITransactionTestCase):
         revoked(staff_api, staff_refresh)
         self.assertEqual(self.staff_client.get(reverse("admin:index")).status_code, 200)
         self.assertEqual(other_client.get("/api/user-profiles/").status_code, 200)
+
+
+from unittest.mock import patch

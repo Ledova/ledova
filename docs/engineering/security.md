@@ -53,8 +53,12 @@ files, retains and purges them, and validates uploads. For engineers; the settin
   ([company authority boundaries](README.md#company-authority-boundaries)).
 - Share classes are read-only in the admin, including for superusers; company commands own their
   creation and changes. Only superusers may create accounts, set another user's password or edit
-  staff status, superuser status, groups and direct permissions there. The JWT token and blacklist
-  models have no admin pages, so stored refresh tokens and revocations are not exposed there.
+  email addresses, verification, staff status, superuser status, groups and direct permissions there.
+  Protecting email and verification also prevents redirecting another account's password reset.
+  Ordinary change-form saves preserve the locked row's current password; non-superuser saves
+  also preserve its protected account fields, so an older form cannot restore those values.
+  The JWT token and blacklist models have no admin pages, so stored refresh tokens and revocations
+  are not exposed there.
   Staff can still change their own password with its current value; this revokes their JWT
   sessions while preserving Django's current admin session.
 
