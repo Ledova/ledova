@@ -3658,7 +3658,7 @@ export interface ApiComponents {
       email?: string;
     };
     RoleEnum: 'investor' | 'company' | 'both';
-    ServiceTermsVersionEnum: '2026-11-22';
+    ServiceTermsVersionEnum: '2026-12-10';
     ShareRegister: {
       formerMembers: ApiComponents['schemas']['FormerMember'][];
       formerMembersAsAt: string | null;

@@ -139,6 +139,11 @@ not carry out these responsibilities for the company.” The other Terms paragra
 unchanged, including the company’s own identity checks, statutory record-keeping duties and
 the operator’s non-transferable obligations. Earlier versions remain published and existing
 acceptances are retained ([decision](../decisions.md#terms-without-identity-checks)).
+The [launch Terms draft](../decisions.md#launch-terms-draft) under #1586 implements the owner's
+later instruction to remove the two blockchain sentences and the single fictional-preview
+sentence together. It uses provisional identifier 2026-12-10, retains the 2026-11-22 text unchanged
+at its dated route and changes no other substantive Terms paragraph. This is an offline source
+revision, not a launch date, release approval or new legal assessment.
 The [launch position](#registry-only-launch-preparation) records the remaining live
 supplier and legal assessment.
 
