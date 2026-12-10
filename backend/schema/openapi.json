@@ -1680,6 +1680,7 @@
                 "$ref": "#/components/schemas/CompanyStatusEnum"
               }
             ],
+            "default": "draft",
             "readOnly": true
           },
           "statusDisplay": {
@@ -1790,6 +1791,7 @@
                 "$ref": "#/components/schemas/CompanyStatusEnum"
               }
             ],
+            "default": "draft",
             "readOnly": true
           },
           "statusDisplay": {
