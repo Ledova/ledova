@@ -60,35 +60,39 @@ export function useSettings() {
     }
   }, []);
 
-  const deleteUserAccount = useCallback(async (): Promise<boolean> => {
-    setIsDeleting(true);
-    try {
-      await deleteAccount(apiClient);
-    } catch {
-      setIsDeleting(false);
-      return false;
-    }
+  const deleteUserAccount = useCallback(
+    async (currentPassword: string): Promise<string | null> => {
+      setIsDeleting(true);
+      try {
+        await deleteAccount(apiClient, { currentPassword });
+      } catch (error: unknown) {
+        setIsDeleting(false);
+        const failed = 'Your account could not be deleted. Try again or contact the deployment operator.';
+        return apiErrorSentence(error, failed, failed);
+      }
 
-    const retired = await clearTokens().then(
-      () => true,
-      () => false,
-    );
-    queryClient.clear();
-
-    navigation.reset({
-      index: 0,
-      routes: [{ name: 'SignIn' }],
-    });
-
-    setIsDeleting(false);
-    if (!retired) {
-      Alert.alert(
-        'Account Deleted',
-        'Your account was deleted, but this device could not confirm that your saved sign-in was removed.',
+      const retired = await clearTokens().then(
+        () => true,
+        () => false,
       );
-    }
-    return true;
-  }, [navigation, queryClient]);
+      queryClient.clear();
+
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'SignIn' }],
+      });
+
+      setIsDeleting(false);
+      if (!retired) {
+        Alert.alert(
+          'Account Deleted',
+          'Your account was deleted, but this device could not confirm that your saved sign-in was removed.',
+        );
+      }
+      return null;
+    },
+    [navigation, queryClient],
+  );
 
   return {
     changeUserPassword,

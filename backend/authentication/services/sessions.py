@@ -14,6 +14,7 @@ from authentication.services.passwords import validate_new_password
 from authentication.services.tokens import TokenService
 from shared.db import atomic
 from shared.db.principal import set_principal
+from users.models import DeviceToken
 
 User = get_user_model()
 logger = logging.getLogger(__name__)
@@ -148,3 +149,4 @@ class SessionService:
     def logout_all(user_id):
         user = User.objects.select_for_update().get(pk=user_id)
         TokenService.revoke_all(user)
+        DeviceToken.objects.filter(user=user).update(is_active=False)
