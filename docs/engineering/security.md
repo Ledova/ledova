@@ -15,7 +15,10 @@ files, retains and purges them, and validates uploads. For engineers; the settin
   before authentication, including actions that do not otherwise read a body. The unused DRF
   session-login route is not mounted.
 - Sessions are simplejwt refresh tokens with the `token_blacklist` app. A refresh rotates and
-  blacklists the token presented; `signout` revokes one session, `signout-all` every session. The
+  blacklists the token presented; `signout` revokes the authenticated access token's session,
+  ignoring any supplied refresh value. Anonymous sign-out only clears cookies. `signout-all`
+  revokes every session under the same account lock as refresh, so a refresh that races it
+  either completes first and is revoked or waits and is refused. The
   access token carries its refresh's jti (`rjti`), and every request checks that session is live,
   so revocation takes effect on the next request. An admin email or password change or account deactivation
   (`authentication/admin/user.py`), an account deletion and a signup email change (`restart-signup`;
@@ -403,6 +406,18 @@ company-register assumption; it does not erase older names/addresses embedded in
 imports, decisions or evidence. Deleting a company removes its supported company-scoped records and
 current storage; retained archives and supplier copies need their own reviewed treatment. The live supplier/retention assessment remains a release gate. No
 implementation here authorises real-data use.
+
+## Request body limits
+
+Non-upload requests are limited to 2,621,440 bytes (2.5 MiB), matching Django's
+`DATA_UPLOAD_MAX_MEMORY_SIZE`. The ASGI gateway refuses an oversized declared body before reading
+and counts actual received bytes before Django spools them, including bodies without Content-Length
+and falsely small declarations. Oversized bodies receive 413 with a JSON explanation. The same
+ceiling remains in JSON parsing, and its size exception also receives 413.
+
+WSGI checks declared size and bounds reads; upstream buffering and blocked socket reads remain
+the server's responsibility. The separate upload allowance and upload timeout below are unchanged.
+These per-request bounds do not limit aggregate concurrent traffic.
 
 ## Upload validation
 
