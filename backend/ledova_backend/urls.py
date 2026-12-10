@@ -27,7 +27,6 @@ urlpatterns = [
     path("api/v1/tokens/", include("tokens.urls", namespace="tokens")),
     path("api/", include(router.urls)),
     path("admin/", admin.site.urls),
-    path("api-auth/", include("rest_framework.urls", namespace="rest_framework")),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

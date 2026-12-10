@@ -3841,8 +3841,6 @@ export interface ApiOperations {
     requestBody: {
       content: {
         'application/json': ApiComponents['schemas']['ChangePasswordRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['ChangePasswordRequest'];
-        'multipart/form-data': ApiComponents['schemas']['ChangePasswordRequest'];
       };
     };
     responses: {
@@ -3932,8 +3930,6 @@ export interface ApiOperations {
     requestBody: {
       content: {
         'application/json': ApiComponents['schemas']['EmailVerificationRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['EmailVerificationRequest'];
-        'multipart/form-data': ApiComponents['schemas']['EmailVerificationRequest'];
       };
     };
     responses: {
@@ -4096,8 +4092,6 @@ export interface ApiOperations {
     requestBody: {
       content: {
         'application/json': ApiComponents['schemas']['PasswordResetConfirmRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['PasswordResetConfirmRequest'];
-        'multipart/form-data': ApiComponents['schemas']['PasswordResetConfirmRequest'];
       };
     };
     responses: {
@@ -4121,8 +4115,6 @@ export interface ApiOperations {
     requestBody: {
       content: {
         'application/json': ApiComponents['schemas']['PasswordResetRequestRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['PasswordResetRequestRequest'];
-        'multipart/form-data': ApiComponents['schemas']['PasswordResetRequestRequest'];
       };
     };
     responses: {
@@ -4146,8 +4138,6 @@ export interface ApiOperations {
     requestBody?: {
       content: {
         'application/json': ApiComponents['schemas']['ResendVerificationRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['ResendVerificationRequest'];
-        'multipart/form-data': ApiComponents['schemas']['ResendVerificationRequest'];
       };
     };
     responses: {
@@ -4171,8 +4161,6 @@ export interface ApiOperations {
     requestBody: {
       content: {
         'application/json': ApiComponents['schemas']['SignupRestartRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['SignupRestartRequest'];
-        'multipart/form-data': ApiComponents['schemas']['SignupRestartRequest'];
       };
     };
     responses: {
@@ -4198,8 +4186,6 @@ export interface ApiOperations {
     requestBody: {
       content: {
         'application/json': ApiComponents['schemas']['UserSigninRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['UserSigninRequest'];
-        'multipart/form-data': ApiComponents['schemas']['UserSigninRequest'];
       };
     };
     responses: {
@@ -4244,8 +4230,6 @@ export interface ApiOperations {
     requestBody?: {
       content: {
         'application/json': ApiComponents['schemas']['AuthSignoutRequestRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['AuthSignoutRequestRequest'];
-        'multipart/form-data': ApiComponents['schemas']['AuthSignoutRequestRequest'];
       };
     };
     responses: {
@@ -4269,8 +4253,6 @@ export interface ApiOperations {
     requestBody: {
       content: {
         'application/json': ApiComponents['schemas']['UserSignupRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['UserSignupRequest'];
-        'multipart/form-data': ApiComponents['schemas']['UserSignupRequest'];
       };
     };
     responses: {
@@ -4296,8 +4278,6 @@ export interface ApiOperations {
     requestBody?: {
       content: {
         'application/json': ApiComponents['schemas']['AuthRefreshRequestRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['AuthRefreshRequestRequest'];
-        'multipart/form-data': ApiComponents['schemas']['AuthRefreshRequestRequest'];
       };
     };
     responses: {

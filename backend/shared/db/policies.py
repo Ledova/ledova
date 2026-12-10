@@ -126,9 +126,7 @@ FRAMEWORK = {
     "authentication_customuser": "The user table itself. A principal is a row here, so scoping it by the "
     "principal would make authentication depend on the answer it is trying to produce.",
     "django_session": "Session rows keyed by a cookie rather than a user and loaded lazily inside a view. The admin "
-    "reads and writes them on the operator connection; the LoginView and LogoutView of rest_framework.urls, at "
-    "api-auth/, write and delete them on the app connection before any principal exists. API views authenticate "
-    "by token and never load them.",
+    "reads and writes them on the operator connection. API views authenticate by token and never load them.",
     "token_blacklist_outstandingtoken": "Issued refresh tokens, read during authentication, before a "
     "principal exists.",
     "token_blacklist_blacklistedtoken": "Revoked refresh tokens, read during authentication for the same reason.",
