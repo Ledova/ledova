@@ -1,7 +1,7 @@
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from companies.models import Company, CompanyCapability
+from companies.models import Company, CompanyCapability, CompanyStatus
 from companies.services.administration import (
     company_administrative_access,
     company_contact,
@@ -9,8 +9,9 @@ from companies.services.administration import (
 from companies.services.company import register_company
 from companies.services.editing import update_company
 from companies.validators import (
-    an_acn_no_other_company_holds,
+    an_acn_no_registered_company_holds,
     checked_abn,
+    checked_acn,
     with_matching_identifiers,
 )
 
@@ -160,6 +161,7 @@ class CompanyRegistrationSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Company
+        extra_kwargs = {"acn": {"validators": []}}
         fields = [
             "name",
             "trading_name",
@@ -170,7 +172,7 @@ class CompanyRegistrationSerializer(serializers.ModelSerializer):
         ]
 
     def validate_acn(self, value):
-        return an_acn_no_other_company_holds(value)
+        return checked_acn(value)
 
     def validate_abn(self, value):
         return checked_abn(value)
@@ -189,6 +191,7 @@ class CompanyUpdateSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Company
+        extra_kwargs = {"acn": {"validators": []}}
         fields = [
             "name",
             "trading_name",
@@ -207,7 +210,9 @@ class CompanyUpdateSerializer(serializers.ModelSerializer):
         ]
 
     def validate_acn(self, value):
-        return an_acn_no_other_company_holds(value, other_than=self.instance)
+        if self.instance.status == CompanyStatus.DRAFT:
+            return checked_acn(value)
+        return an_acn_no_registered_company_holds(value, other_than=self.instance)
 
     def validate_abn(self, value):
         return checked_abn(value)

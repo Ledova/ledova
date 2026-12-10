@@ -1,4 +1,4 @@
-import { COMPANY_TYPES, FIELD_LIMITS } from '@ledova/shared';
+import { COMPANY_TYPES, FIELD_LIMITS, COMPANY_DRAFT_ACN_NOTICE } from '@ledova/shared';
 import {
   AuthCard,
   AuthInput,
@@ -143,6 +143,8 @@ export function CompanyRegistrationForm({
               />
             </AuthField>
           </div>
+
+          <p className="text-sm text-text-subtle">{COMPANY_DRAFT_ACN_NOTICE}</p>
 
           <AuthSubmit busy={isSubmitting} busyLabel="Saving…" disabled={isSubmitting || !canSubmit}>
             Continue

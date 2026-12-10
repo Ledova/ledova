@@ -182,7 +182,9 @@ export function useSignupCompanyAuthority(
                     authorityRequest.requestedExpiresAt,
                   )
                 ? 'Your saved setup uses previous permissions or an expiry. Update the saved setup to continue.'
-                : null;
+                : !authorityReady && authorityRequest && authorityRequest.companyIdentityRaw.acn !== company?.acn
+                  ? 'Your company details changed. Update the saved setup to continue.'
+                  : null;
   const currentTerms = (appointment: OwnCompanyAppointment) => {
     const receipt = appointment.signupTerms;
     return (
