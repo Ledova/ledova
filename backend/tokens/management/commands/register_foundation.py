@@ -3,6 +3,7 @@ from datetime import date
 from pathlib import Path
 from uuid import UUID
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 from rest_framework.exceptions import APIException
@@ -18,9 +19,7 @@ from tokens.services.register_events import (
 
 
 class Command(BaseCommand):
-    help = (
-        "Load a synthetic register opening or verify stored event and holding integrity. Does not activate API reads."
-    )
+    help = "Load a synthetic register opening in development, or verify stored event and holding integrity."
 
     def add_arguments(self, parser):
         parser.add_argument("action", choices=["load-synthetic-opening", "verify"])
@@ -29,6 +28,8 @@ class Command(BaseCommand):
         parser.add_argument("--actor", type=int)
 
     def handle(self, *args, **options):
+        if options["action"] == "load-synthetic-opening" and not settings.DEBUG:
+            raise CommandError("Synthetic register openings require DEBUG=True and a development database.")
         try:
             with use_operator(), atomic():
                 token = ShareToken.objects.get(pk=options["token"])
