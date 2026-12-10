@@ -202,9 +202,8 @@ def accept_team_invitation(*, requester, code, declaration_version, accept_decla
 def company_team(*, requester, company_id):
     _require_requester(requester)
     with use_operator(), _requester_principal(requester.pk), atomic():
-        if not Company.objects.filter(pk=company_id).exists():
-            raise NotFound("No CompanyAppointment matches the given query.")
-        Company.objects.select_for_update().get(pk=company_id)
+        _require_admin(requester, company_id)
+        get_object_or_404(Company.objects.select_for_update(), pk=company_id)
         actor, _profile = _locked_actor(requester)
         _require_admin(actor, company_id)
         return list(
@@ -217,7 +216,15 @@ def company_team(*, requester, company_id):
 def revoke_company_appointment(*, requester, appointment_id):
     _require_requester(requester)
     with use_operator(), _requester_principal(requester.pk), atomic():
-        target = get_object_or_404(CompanyAppointment, pk=appointment_id)
+        administered = (
+            CompanyAppointment.objects.current_of(requester, at=timezone.now())
+            .holding_any([CompanyCapability.ADMIN])
+            .values("company_id")
+        )
+        target = get_object_or_404(
+            CompanyAppointment.objects.filter(Q(appointee=requester) | Q(company_id__in=administered)),
+            pk=appointment_id,
+        )
         get_object_or_404(Company.objects.select_for_update(), pk=target.company_id)
         actor, _profile = _locked_actor(requester)
         if target.appointee_id != actor.pk:

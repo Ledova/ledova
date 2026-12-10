@@ -266,6 +266,10 @@ Recording an award also refuses `imported_register_required`.
 What an import mirrors: [bringing in existing
 records](../business/register.md#bringing-in-existing-records). `POST register-imports/` prepares a
 mirror opening or, with `correction_of` naming the latest applied snapshot, an opening correction.
+The complete JSON request must fit the [2.5 MiB non-upload body limit](security.md#request-body-limits).
+The separate limits of 10,000 current members and 10,000 former members do not guarantee that a
+payload fits: names, addresses and optional allotment history all consume the same byte budget.
+An oversized request is refused with 413 before preparation; no partial opening is recorded.
 The schema leaves `members` and `former_members` free-form. A member row has exactly `member`,
 `name`, `residential_address`, `shares`, `entered_on` and `allotments`; an allotment exactly
 `allotted_on`, `shares`, `share_reference`, `certificate_reference`, `amount_paid`, `amount_unpaid`,

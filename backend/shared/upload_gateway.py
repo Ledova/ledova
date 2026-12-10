@@ -21,14 +21,19 @@ def is_upload_request(path, method):
     )
 
 
-def refused_body(status):
-    detail = "The upload request timed out." if status == 408 else "The upload request is too large."
+REQUEST_TOO_LARGE = "The request body is too large. Reduce its size and try again."
+
+
+def refused_body(status, upload):
+    detail = REQUEST_TOO_LARGE
+    if upload:
+        detail = "The upload request timed out." if status == 408 else "The upload request is too large."
     return json.dumps({"detail": detail}).encode()
 
 
-def declared_size_is_allowed(value):
+def declared_size_is_allowed(value, limit):
     try:
-        return 0 <= int(value or 0) <= settings.UPLOAD_MAX_REQUEST_BYTES
+        return 0 <= int(value or 0) <= limit
     except (TypeError, ValueError):
         return False
 
@@ -41,31 +46,39 @@ def asgi_path_info(scope):
     return path
 
 
-class BoundedUploadASGI:
+class BoundedRequestASGI:
     def __init__(self, application):
         self.application = application
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or not is_upload_request(asgi_path_info(scope), scope["method"]):
+        if scope["type"] != "http":
             return await self.application(scope, receive, send)
+        upload = is_upload_request(asgi_path_info(scope), scope["method"])
+        limit = settings.UPLOAD_MAX_REQUEST_BYTES if upload else settings.DATA_UPLOAD_MAX_MEMORY_SIZE
         headers = dict(scope.get("headers", []))
-        rejected = None if declared_size_is_allowed(headers.get(b"content-length")) else 413
+        rejected = None if declared_size_is_allowed(headers.get(b"content-length"), limit) else 413
         received = 0
         body_finished = False
-        deadline = time.monotonic() + settings.UPLOAD_BODY_SECONDS
+        deadline = time.monotonic() + settings.UPLOAD_BODY_SECONDS if upload else None
 
         async def bounded_receive():
             nonlocal received, rejected, body_finished
             if body_finished:
                 return await receive()
             try:
-                message = await asyncio.wait_for(receive(), max(0, deadline - time.monotonic()))
+                message = (
+                    await receive()
+                    if deadline is None
+                    else await asyncio.wait_for(receive(), max(0, deadline - time.monotonic()))
+                )
             except TimeoutError:
+                if deadline is None:
+                    raise
                 rejected = 408
                 return {"type": "http.disconnect"}
             if message["type"] == "http.request":
                 received += len(message.get("body", b""))
-                if received > settings.UPLOAD_MAX_REQUEST_BYTES:
+                if received > limit:
                     rejected = 413
                     return {"type": "http.disconnect"}
                 body_finished = not message.get("more_body", False)
@@ -74,7 +87,7 @@ class BoundedUploadASGI:
         if rejected is None:
             await self.application(scope, bounded_receive, send)
         if rejected is not None:
-            body = refused_body(rejected)
+            body = refused_body(rejected, upload)
             await send(
                 {
                     "type": "http.response.start",
@@ -85,18 +98,19 @@ class BoundedUploadASGI:
             await send({"type": "http.response.body", "body": body})
 
 
-class BoundedUploadInput:
-    def __init__(self, stream):
+class BoundedRequestInput:
+    def __init__(self, stream, limit):
         self.stream = stream
+        self.limit = limit
         self.received = 0
 
     def _read(self, method, size):
-        remaining = settings.UPLOAD_MAX_REQUEST_BYTES + 1 - self.received
+        remaining = self.limit + 1 - self.received
         requested = remaining if size is None or size < 0 else min(size, remaining)
         data = getattr(self.stream, method)(requested)
         self.received += len(data)
-        if self.received > settings.UPLOAD_MAX_REQUEST_BYTES:
-            raise RequestDataTooBig("The upload request is too large.")
+        if self.received > self.limit:
+            raise RequestDataTooBig(REQUEST_TOO_LARGE)
         return data
 
     def read(self, size=-1):
@@ -125,17 +139,18 @@ class BoundedUploadInput:
         return line
 
 
-class BoundedUploadWSGI:
+class BoundedRequestWSGI:
     def __init__(self, application):
         self.application = application
 
     def __call__(self, environ, start_response):
-        if is_upload_request(environ.get("PATH_INFO", ""), environ.get("REQUEST_METHOD", "GET")):
-            if not declared_size_is_allowed(environ.get("CONTENT_LENGTH")):
-                body = refused_body(413)
-                start_response(
-                    "413 Content Too Large", [("Content-Type", "application/json"), ("Content-Length", str(len(body)))]
-                )
-                return [body]
-            environ["wsgi.input"] = BoundedUploadInput(environ["wsgi.input"])
+        upload = is_upload_request(environ.get("PATH_INFO", ""), environ.get("REQUEST_METHOD", "GET"))
+        limit = settings.UPLOAD_MAX_REQUEST_BYTES if upload else settings.DATA_UPLOAD_MAX_MEMORY_SIZE
+        if not declared_size_is_allowed(environ.get("CONTENT_LENGTH"), limit):
+            body = refused_body(413, upload)
+            start_response(
+                "413 Content Too Large", [("Content-Type", "application/json"), ("Content-Length", str(len(body)))]
+            )
+            return [body]
+        environ["wsgi.input"] = BoundedRequestInput(environ["wsgi.input"], limit)
         return self.application(environ, start_response)
