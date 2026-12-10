@@ -52,7 +52,7 @@ TRANSITIONS = {
         heading="Warning",
         intro=(
             "You are about to suspend the company {name}. "
-            "A suspended company cannot perform any operations until reactivated."
+            "This records the suspended status and reason. Company appointments and register access are unchanged."
         ),
         legend="Suspension Details",
         label="Suspension Reason",

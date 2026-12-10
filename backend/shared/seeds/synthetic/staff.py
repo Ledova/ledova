@@ -19,7 +19,6 @@ PERMISSIONS = {
         "companies.view_company",
         "companies.change_company",
         "tokens.view_sharetoken",
-        "tokens.change_sharetoken",
         "tokens.view_registerimport",
         "operators.view_operator",
         "operators.change_operator",
