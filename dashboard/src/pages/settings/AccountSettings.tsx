@@ -271,7 +271,12 @@ export function AccountSettings() {
 }
 
 export function AccountData() {
-  const { modal, setModal, deleteMutation, exportMutation } = useSettings();
+  const { modal, setModal, deleteMutation, exportMutation, closurePassword, setClosurePassword } = useSettings();
+  const closeDeletion = () => {
+    setModal(null);
+    setClosurePassword('');
+    deleteMutation.reset();
+  };
   return (
     <>
       <Section title="Your data">
@@ -302,6 +307,7 @@ export function AccountData() {
                 context="account"
                 onClick={() => {
                   deleteMutation.reset();
+                  setClosurePassword('');
                   setModal('delete');
                 }}
               />
@@ -330,12 +336,15 @@ export function AccountData() {
       </Modal>
       <Modal
         isOpen={modal === 'delete'}
-        onClose={() => setModal(null)}
+        onClose={closeDeletion}
         title="Delete account"
         showFooter
         confirmLabel="Delete"
         destructive
-        onConfirm={() => deleteMutation.mutate()}
+        confirmDisabled={!closurePassword || deleteMutation.isPending}
+        onConfirm={() => {
+          if (closurePassword && !deleteMutation.isPending) deleteMutation.mutate();
+        }}
         busy={deleteMutation.isPending}
         busyLabel="Deleting…"
       >
@@ -344,6 +353,15 @@ export function AccountData() {
           This ends sign-in and erases unnecessary account details. Company records, required security receipts and
           specific legal holds remain separate. Contact hello@ledova.io for privacy questions.
         </p>
+        <PasswordInput
+          id="closure-password"
+          label="Current password"
+          error={null}
+          value={closurePassword}
+          onChange={setClosurePassword}
+          autoComplete="current-password"
+          disabled={deleteMutation.isPending}
+        />
         {deleteMutation.isError && (
           <p role="alert" className="mt-3 text-sm text-error-light">
             {failureSentence(

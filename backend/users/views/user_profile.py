@@ -10,6 +10,7 @@ from users.models.user_profile import UserProfile
 from users.serializers import UserProfileSerializer
 from users.serializers.account_actions import (
     AccountExportDataSerializer,
+    DeleteAccountRequestSerializer,
     DeletedAccountResponseSerializer,
 )
 from users.services import lifecycle
@@ -50,10 +51,16 @@ class UserProfileViewSet(mixins.ListModelMixin, mixins.UpdateModelMixin, Authent
         lock_profile_save(request.user)
         return super().partial_update(request, *args, **kwargs)
 
-    @extend_schema(responses=DeletedAccountResponseSerializer)
+    @extend_schema(request=DeleteAccountRequestSerializer, responses=DeletedAccountResponseSerializer)
     @action(detail=False, methods=["post"], url_path="delete-account")
     def delete_account(self, request):
-        lifecycle.delete_account(request.user)
+        serializer = DeleteAccountRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        lifecycle.delete_account(
+            request.user,
+            current_password=serializer.validated_data["current_password"],
+            session_jti=request.auth.get("rjti") if request.auth else None,
+        )
         return Response({"message": "Your account has been closed and selected profile details removed."})
 
     @extend_schema(responses=AccountExportDataSerializer)

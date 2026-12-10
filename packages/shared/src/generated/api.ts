@@ -2332,6 +2332,9 @@ export interface ApiComponents {
     CompanyTypeEnum: 'pty' | 'public' | 'unlisted';
     CumulativeEnum: 'not_recorded' | 'cumulative' | 'non_cumulative';
     CurrencyEnum: 'AUD';
+    DeleteAccountRequestRequest: {
+      currentPassword: string;
+    };
     DeletedAccountResponse: {
       message: string;
     };
@@ -3786,13 +3789,6 @@ export interface ApiComponents {
       termsAndConditions?: boolean;
       uuid: string;
     };
-    UserProfileRequest: {
-      fullName?: string | null;
-      isSignupCompleted?: boolean;
-      residentialAddress?: string | null;
-      termsAndConditions?: boolean;
-      termsVersion?: ApiComponents['schemas']['ServiceTermsVersionEnum'];
-    };
     UserSigninRequest: {
       email: string;
       password: string;
@@ -4437,11 +4433,11 @@ export interface ApiOperations {
       path?: never;
       cookie?: never;
     };
-    requestBody?: {
+    requestBody: {
       content: {
-        'application/json': ApiComponents['schemas']['UserProfileRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['UserProfileRequest'];
-        'multipart/form-data': ApiComponents['schemas']['UserProfileRequest'];
+        'application/json': ApiComponents['schemas']['DeleteAccountRequestRequest'];
+        'application/x-www-form-urlencoded': ApiComponents['schemas']['DeleteAccountRequestRequest'];
+        'multipart/form-data': ApiComponents['schemas']['DeleteAccountRequestRequest'];
       };
     };
     responses: {
