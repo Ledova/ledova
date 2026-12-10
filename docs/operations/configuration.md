@@ -165,6 +165,14 @@ means accepted for sending, not delivered to an inbox.
 
 ## Push notifications
 
+Server delivery to Expo is disabled by default. Set `EXPO_PUSH_ENABLED=true` only after
+provider handling and the release have been approved; the setting accepts `true` or `false`.
+While disabled, notification jobs still save the in-app inbox record and complete with
+`push_disabled`, before selecting devices or contacting Expo. Existing device registrations
+remain unchanged. Suppressed deliveries are not retried when push is enabled later. Jobs that
+have not run yet use the setting when processed, so any future enablement must account for
+queued jobs, including draining them while delivery remains disabled.
+
 Push registration needs `extra.eas.projectId` in the Expo configuration (`mobile/app.json`), which
 is not set in this repository. On Android, remote push is unavailable in Expo Go from SDK 53 onward
 and needs a development or production build

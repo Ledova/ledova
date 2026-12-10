@@ -1,6 +1,8 @@
 import logging
 from typing import Any, Dict, Optional
 
+from django.conf import settings
+
 from integrations.expo_push import ExpoPushClient, ExpoPushError
 from shared.db import atomic
 from users.models import DeviceToken, Notification
@@ -32,6 +34,9 @@ class NotificationService:
                 notification_type=notification_type,
                 data=data or {},
             )
+
+            if not settings.EXPO_PUSH_ENABLED:
+                return {"status": "push_disabled", "sent": 0, "failed": 0}
 
             device_tokens = list(DeviceToken.objects.filter(user=user, is_active=True))
 

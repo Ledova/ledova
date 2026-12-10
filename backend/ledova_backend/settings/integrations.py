@@ -1,6 +1,10 @@
 import os
 
+from ledova_backend.environment import read_bool
+
 from .base import DEBUG
+
+EXPO_PUSH_ENABLED = read_bool("EXPO_PUSH_ENABLED", default=False)
 
 SENDGRID_API_KEY = os.getenv("SENDGRID_API_KEY", "")
 SENDGRID_API_URL = os.getenv("SENDGRID_API_URL", "")
