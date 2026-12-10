@@ -11,7 +11,7 @@ from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken
 from rest_framework_simplejwt.tokens import AccessToken
 
 from authentication.services.tokens import TokenService
-from shared.db import OPERATOR_ALIAS, use_operator
+from shared.db import OPERATOR_ALIAS, configured, use_operator
 from shared.tests.core_fixtures import person
 from users.models import DeviceToken
 
@@ -123,7 +123,7 @@ class SignoutTest(APITransactionTestCase):
             try:
                 stale = APIClient()
                 stale.force_authenticate(user=self.owner, token=AccessToken(access))
-                with connections[OPERATOR_ALIAS].execute_wrapper(observe_registration):
+                with connections[configured(OPERATOR_ALIAS)].execute_wrapper(observe_registration):
                     return stale.post("/api/device-tokens/register/", registration, format="json")
             finally:
                 registration_finished.set()
