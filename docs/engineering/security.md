@@ -401,6 +401,18 @@ imports, decisions or evidence. Deleting a company removes its supported company
 current storage; retained archives and supplier copies need their own reviewed treatment. The live supplier/retention assessment remains a release gate. No
 implementation here authorises real-data use.
 
+## Request body limits
+
+Non-upload requests are limited to 2,621,440 bytes (2.5 MiB), matching Django's
+`DATA_UPLOAD_MAX_MEMORY_SIZE`. The ASGI gateway refuses an oversized declared body before reading
+and counts actual received bytes before Django spools them, including bodies without Content-Length
+and falsely small declarations. Oversized bodies receive 413 with a JSON explanation. The same
+ceiling remains in JSON parsing, and its size exception also receives 413.
+
+WSGI checks declared size and bounds reads; upstream buffering and blocked socket reads remain
+the server's responsibility. The separate upload allowance and upload timeout below are unchanged.
+These per-request bounds do not limit aggregate concurrent traffic.
+
 ## Upload validation
 
 Every upload is byte-bounded, scanned by ClamAV and decoded as PDF, PNG or JPEG before permanent
