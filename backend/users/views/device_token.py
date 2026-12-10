@@ -32,6 +32,7 @@ class DeviceTokenViewSet(AuthenticatedGenericViewSet):
             request.user,
             serializer.validated_data["push_token"],
             serializer.validated_data["device_type"],
+            session_jti=request.auth.get("rjti") if request.auth else None,
         )
 
         return Response(

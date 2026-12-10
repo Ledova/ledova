@@ -251,10 +251,12 @@ export function AccountData() {
   const settings = useSettings();
   const [modal, setModal] = useState<'export' | 'delete' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [currentPassword, setCurrentPassword] = useState('');
   const busy = settings.isExporting || settings.isDeleting;
   const open = (kind: typeof modal) => {
     if (!busy) {
       setError(null);
+      setCurrentPassword('');
       setModal(kind);
     }
   };
@@ -262,6 +264,7 @@ export function AccountData() {
     if (busy) return;
     setModal(null);
     setError(null);
+    setCurrentPassword('');
   };
   const exportData = async () => {
     if (busy) return;
@@ -271,10 +274,14 @@ export function AccountData() {
     else setModal(null);
   };
   const deleteAccount = async () => {
-    if (busy) return;
+    if (busy || !currentPassword) return;
     setError(null);
-    if (await settings.deleteUserAccount()) setModal(null);
-    else setError('Your account could not be deleted. Try again or contact the deployment operator.');
+    const failure = await settings.deleteUserAccount(currentPassword);
+    if (failure) setError(failure);
+    else {
+      setCurrentPassword('');
+      setModal(null);
+    }
   };
   return (
     <>
@@ -337,7 +344,7 @@ export function AccountData() {
           <Action
             label={settings.isDeleting ? 'Deleting…' : 'Delete'}
             destructive
-            disabled={busy}
+            disabled={busy || !currentPassword}
             onPress={() => void deleteAccount()}
           />
         }
@@ -348,6 +355,17 @@ export function AccountData() {
           inbox notifications. Company records and documents and session-security records remain. Contact
           hello@ledova.io for other privacy requests.
         </Text>
+        <Field
+          label="Current password"
+          value={currentPassword}
+          onChange={setCurrentPassword}
+          editable={!busy}
+          secureTextEntry
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="current-password"
+          maxLength={255}
+        />
         {error && (
           <Text accessibilityRole="alert" style={styles.error}>
             {error}

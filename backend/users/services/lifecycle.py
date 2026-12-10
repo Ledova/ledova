@@ -7,6 +7,7 @@ from django.db.models import Q
 from django.db.models.deletion import Collector, ProtectedError, RestrictedError
 from django.utils import timezone
 from rest_framework import serializers
+from rest_framework.exceptions import AuthenticationFailed
 
 from authentication.email import normalize_email
 from authentication.managers.user import EmailLookupState
@@ -29,7 +30,17 @@ from users.services.accounts import lock_active_profile
 logger = logging.getLogger(__name__)
 
 
-def delete_account(user):
+def delete_account(user, *, current_password, session_jti):
+    with atomic():
+        user.refresh_from_db(from_queryset=user.__class__.objects.select_for_update(no_key=True))
+        if not user.is_active or not TokenService.is_session_live(session_jti):
+            raise AuthenticationFailed("Your session has expired. Sign in again.")
+        if not user.check_password(current_password):
+            raise serializers.ValidationError({"current_password": ["Current password is incorrect."]})
+        _erase_account(user)
+
+
+def _erase_account(user):
     with atomic():
         logger.info("Account deletion requested")
 
@@ -222,7 +233,7 @@ def purge_abandoned_signups(now=None):
                     collector.collect([user])
                 except (ProtectedError, RestrictedError):
                     continue
-                delete_account(user)
+                _erase_account(user)
                 removed += 1
                 if removed >= 100:
                     break

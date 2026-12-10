@@ -489,3 +489,45 @@ test.describe('the signed-in sidebar and compact account footer', () => {
       });
     }
 });
+
+test('confirms account closure with the current password and preserves a refused session', async ({ page }) => {
+  await serveASignedInAccount(page, 'investor');
+  const passwords: unknown[] = [];
+  let signedIn = true;
+  await page.route('**/api/auth/verify/', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ valid: signedIn }) }),
+  );
+  await page.route('**/api/user-profiles/delete-account/', (route) => {
+    const body = route.request().postDataJSON();
+    passwords.push(body);
+    if (body.currentPassword !== ' Current-Password-837! ')
+      return route.fulfill({
+        status: 400,
+        contentType: 'application/json',
+        body: JSON.stringify({ currentPassword: ['Current password is incorrect.'] }),
+      });
+    signedIn = false;
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ message: 'Closed.' }),
+    });
+  });
+  await page.goto('/settings#data');
+  await page.getByRole('button', { name: 'Delete (account)', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Delete account', exact: true });
+  await expect(dialog.getByRole('button', { name: 'Delete', exact: true })).toBeDisabled();
+  await dialog.getByLabel('Current password', { exact: true }).fill('discarded password');
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await page.getByRole('button', { name: 'Delete (account)', exact: true }).click();
+  await expect(dialog.getByLabel('Current password', { exact: true })).toHaveValue('');
+  expect(passwords).toEqual([]);
+  await dialog.getByLabel('Current password', { exact: true }).fill('wrong');
+  await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(dialog.getByRole('alert')).toHaveText('Current password is incorrect.');
+  await expect(page).toHaveURL(/\/settings(?:\?[^#]*)?#data$/);
+  await dialog.getByLabel('Current password', { exact: true }).fill(' Current-Password-837! ');
+  await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(page).toHaveURL(/\/signin$/);
+  expect(passwords).toEqual([{ currentPassword: 'wrong' }, { currentPassword: ' Current-Password-837! ' }]);
+});

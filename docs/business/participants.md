@@ -113,7 +113,8 @@ action and what it does on the left, with **Export** or **Delete** on the right.
 - **Delete account** ends sign-in and erases personal profile and financial answers, preferences,
   device tokens and inbox notifications. Company particulars, documents and history remain
   separate.
-  The confirmation explains this scope; the browser clears account data after success. See
+  The confirmation explains this scope and requires the current password on web and mobile. A
+  refused password leaves the account signed in; successful closure clears account data. See
   [account erasure](../engineering/security.md#account-closure-and-export) for exact clocks.
   Deleting a company is separate ([Deleting a company](companies.md#deleting-a-company)).
 
