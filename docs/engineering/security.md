@@ -14,7 +14,7 @@ files, retains and purges them, and validates uploads. For engineers; the settin
 - Sessions are simplejwt refresh tokens with the `token_blacklist` app. A refresh rotates and
   blacklists the token presented; `signout` revokes one session, `signout-all` every session. The
   access token carries its refresh's jti (`rjti`), and every request checks that session is live,
-  so revocation takes effect on the next request. An admin email change
+  so revocation takes effect on the next request. An admin email or password change or account deactivation
   (`authentication/admin/user.py`), an account deletion and a signup email change (`restart-signup`;
   both in `users/services/lifecycle.py`) revoke every session; a password change
   (`authentication/views/user.py`) keeps only its own (`keep_jti`).
@@ -51,6 +51,16 @@ files, retains and purges them, and validates uploads. For engineers; the settin
 - The Django admin uses ordinary Django sessions, not the JWT stack; company users use the client
   transport, and authentication confers no company mandate
   ([company authority boundaries](README.md#company-authority-boundaries)).
+- Share classes are read-only in the admin, including for superusers; company commands own their
+  creation and changes. Only superusers may create accounts, set another user's password or edit
+  email addresses, verification, staff status, superuser status, groups and direct permissions there.
+  Protecting email and verification also prevents redirecting another account's password reset.
+  Ordinary change-form saves preserve the locked row's current password; non-superuser saves
+  also preserve its protected account fields, so an older form cannot restore those values.
+  The JWT token and blacklist models have no admin pages, so stored refresh tokens and revocations
+  are not exposed there.
+  Staff can still change their own password with its current value; this revokes their JWT
+  sessions while preserving Django's current admin session.
 
 ## Browser headers
 
