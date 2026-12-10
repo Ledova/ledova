@@ -37,6 +37,7 @@ from tokens.services.register_authority import (
     current_register_reader,
     register_appointment,
     register_command,
+    require_register_company,
 )
 from tokens.services.register_transfers import register_people
 
@@ -66,6 +67,7 @@ def used_people(company_id):
 
 
 def company_people(*, actor, company_id):
+    require_register_company(actor, company_id)
     with register_command(actor, company_id, "register_people_read") as (company, actor, profile):
         current_register_reader(company, actor, profile)
         used = used_people(company.pk)
@@ -104,6 +106,7 @@ def person_rows(member):
 
 
 def delete_person(*, actor, company_id, member_id):
+    require_register_company(actor, company_id, [CompanyCapability.ADMIN, CompanyCapability.PREPARE])
     with register_command(actor, company_id, "register_person_delete") as (company, current, _profile):
         appointment, expires_at = current_appointment(
             current, company.pk, [CompanyCapability.ADMIN, CompanyCapability.PREPARE]
@@ -152,6 +155,7 @@ def delete_person(*, actor, company_id, member_id):
 
 
 def add_person(*, actor, operation_id, company, appointment, member, name, residential_address):
+    require_register_company(actor, company, [CompanyCapability.ADMIN, CompanyCapability.PREPARE])
     with register_command(actor, company, "register_person_add") as (company, actor, profile):
         source = register_appointment(company, actor, profile, appointment, CompanyCapability.PREPARE)
         expected = {
