@@ -336,7 +336,9 @@ class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
         token = serializer.validated_data["token"]
         email = serializer.validated_data["email"]
 
-        user, access_token, refresh_token = SessionService.verify_email(email, token)
+        user, access_token, refresh_token = SessionService.verify_email(
+            email, token, serializer.validated_data["password"]
+        )
         return self.session_response(
             request, EmailVerificationSerializer(instance=user).data, access_token, refresh_token
         )

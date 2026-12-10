@@ -13,12 +13,14 @@ export default function SignupEmailConfirmation() {
   const {
     email,
     verificationCode,
+    password,
     errors,
     generalError,
     successMessage,
     isLoading,
     isResending,
     setVerificationCode,
+    setPassword,
     handleVerify,
     handleResend,
   } = useSignupEmailConfirmation();
@@ -44,12 +46,14 @@ export default function SignupEmailConfirmation() {
 
       <EmailConfirmationForm
         verificationCode={verificationCode}
+        password={password}
         errors={errors}
         generalError={generalError}
         successMessage={successMessage}
         isLoading={isLoading}
         isResending={isResending}
         setVerificationCode={setVerificationCode}
+        setPassword={setPassword}
         onSubmit={handleSubmitVerification}
         onResendCode={handleResend}
         onBack={handleBack}

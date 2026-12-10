@@ -329,7 +329,7 @@ export function SignUpScreen() {
                       error={generalError ? null : errors.password?.join(' ')}
                       below={
                         <View style={styles.passwordRequirements}>
-                          <Text style={styles.requirementsTitle}>Password must:</Text>
+                          <Text style={styles.requirementsTitle}>New passwords must:</Text>
                           <View style={styles.requirement}>
                             <View
                               style={[
@@ -367,16 +367,7 @@ export function SignUpScreen() {
                     />
                   </View>
 
-                  <PrimaryButton
-                    onPress={handleSignUp}
-                    loading={isLoading}
-                    disabled={
-                      (!passwordValidation.lengthValid && form.password.length > 0) ||
-                      (!passwordValidation.notNumeric && form.password.length > 0)
-                    }
-                    fullWidth
-                    style={styles.signUpButton}
-                  >
+                  <PrimaryButton onPress={handleSignUp} loading={isLoading} fullWidth style={styles.signUpButton}>
                     Continue
                   </PrimaryButton>
                 </>

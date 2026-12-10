@@ -22,8 +22,10 @@ from authentication.services.password_reset import (
 )
 from authentication.services.tokens import TokenService
 from authentication.tasks import send_password_reset_email
+from companies.models import Company
 from shared.db import use_operator
 from shared.tests.core_fixtures import PASSWORD, person
+from users.models import UserProfile
 
 REQUEST_PATH = "/api/password-reset/request/"
 CONFIRM_PATH = "/api/password-reset/confirm/"
@@ -123,7 +125,9 @@ class PasswordResetTest(APITransactionTestCase):
         )
         self.assertEqual(refreshed.status_code, 401, refreshed.content)
         previous_email_code = APIClient().post(
-            "/api/email-verification/", {"email": self.owner.email, "token": "123456"}, format="json"
+            "/api/email-verification/",
+            {"email": self.owner.email, "token": "123456", "password": NEW_PASSWORD},
+            format="json",
         )
         self.assertEqual(previous_email_code.status_code, 400, previous_email_code.content)
         old_password = APIClient().post(
@@ -145,6 +149,13 @@ class PasswordResetTest(APITransactionTestCase):
         )
         self.assertEqual(wrong_current.status_code, 400, wrong_current.content)
         self.assertIn("currentPassword", wrong_current.json())
+        common = current_client.post(
+            "/api/change-password/",
+            {**current_change, "newPassword": "password", "newPasswordConfirm": "password"},
+            format="json",
+        )
+        self.assertEqual(common.status_code, 400, common.content)
+        self.assertIn("newPassword", common.json())
         with use_operator():
             old_successor, _ = TokenService.issue(get_user_model().objects.get(pk=self.owner.pk))
         changed = current_client.post("/api/change-password/", current_change, format="json")
@@ -199,18 +210,17 @@ class PasswordResetTest(APITransactionTestCase):
         self.assertEqual(expired.status_code, 400, expired.content)
         self.assertEqual(expired.json(), {"detail": INVALID_RESET})
 
-        for field in ("is_active", "is_email_verified"):
-            with use_operator():
-                get_user_model().objects.filter(pk=self.owner.pk).update(**{field: False})
-            response = self.client.post(CONFIRM_PATH, {**proof, "newPassword": NEW_PASSWORD}, format="json")
-            self.assertEqual(response.status_code, 400, response.content)
-            self.assertEqual(response.json(), {"detail": INVALID_RESET})
-            _, ineligible = self.request_reset(self.owner.email)
-            self.sender.reset_mock()
-            send_password_reset_email(**ineligible.args)
-            self.sender.assert_not_called()
-            with use_operator():
-                get_user_model().objects.filter(pk=self.owner.pk).update(**{field: True})
+        with use_operator():
+            get_user_model().objects.filter(pk=self.owner.pk).update(is_active=False)
+        response = self.client.post(CONFIRM_PATH, {**proof, "newPassword": NEW_PASSWORD}, format="json")
+        self.assertEqual(response.status_code, 400, response.content)
+        self.assertEqual(response.json(), {"detail": INVALID_RESET})
+        _, ineligible = self.request_reset(self.owner.email)
+        self.sender.reset_mock()
+        send_password_reset_email(**ineligible.args)
+        self.sender.assert_not_called()
+        with use_operator():
+            get_user_model().objects.filter(pk=self.owner.pk).update(is_active=True)
 
         for failure, code in (((False, 60), 429), (RedisConnectionError(), 503)):
             quota = SimpleNamespace(take_rate_slot=Mock())
@@ -233,3 +243,90 @@ class PasswordResetTest(APITransactionTestCase):
         self.assertTrue(other.check_password(PASSWORD))
         self.assertTrue(unchanged.is_active)
         self.assertTrue(unchanged.is_email_verified)
+
+    def test_verification_binds_the_password_and_recovery_preserves_unfinished_signup(self):
+        email = "unfinished@example.test"
+        signup = {"email": email, "password": PASSWORD, "passwordConfirm": PASSWORD}
+        for password in ("tiny", "password", "168239475012", "unfinished@example.test"):
+            with self.subTest(password=password):
+                refused = self.client.post(
+                    "/api/signup/", {**signup, "password": password, "passwordConfirm": password}, format="json"
+                )
+                self.assertEqual(refused.status_code, 400, refused.content)
+                self.assertIn("password", refused.json())
+        with use_operator():
+            self.assertFalse(get_user_model().objects.filter(email=email).exists())
+        with patch.object(EmailCodeService, "generate", return_value="123456"):
+            created = self.client.post("/api/signup/", signup, format="json")
+        self.assertEqual(created.status_code, 201, created.content)
+        proof_data = {"email": email, "token": "123456", "password": "incorrect"}
+        wrong_password = self.client.post("/api/email-verification/", proof_data, format="json")
+        self.assertEqual(wrong_password.status_code, 400, wrong_password.content)
+        self.assertNotIn(settings.AUTH_COOKIE["access"], wrong_password.cookies)
+        with use_operator():
+            user = get_user_model().objects.get(email=email)
+            self.assertFalse(user.is_email_verified)
+            self.assertIsNotNone(user.email_verification_token)
+        verified = self.client.post("/api/email-verification/", {**proof_data, "password": PASSWORD}, format="json")
+        self.assertEqual(verified.status_code, 200, verified.content)
+        self.assertTrue(verified.json()["isEmailVerified"])
+        self.assertNotIn("password", verified.json())
+
+        with use_operator():
+            user.refresh_from_db()
+            user.set_password("1234")
+            user.is_email_verified = False
+            user.save(update_fields=["password", "is_email_verified"])
+            profile = UserProfile.objects.get(user=user)
+            profile.full_name = "Synthetic unfinished person"
+            profile.save(update_fields=["full_name"])
+            company = Company.objects.create(owner=user, name="Saved draft", acn="123456789")
+            old_access, old_refresh = TokenService.issue(user)
+        with patch.object(EmailCodeService, "generate", return_value="654321"):
+            resumed = APIClient().post(
+                "/api/signup/", {**signup, "password": "1234", "passwordConfirm": "1234"}, format="json"
+            )
+        self.assertEqual(resumed.status_code, 201, resumed.content)
+        self.assertEqual(resumed.json()["uuid"], str(profile.uuid))
+        self.assertEqual(
+            APIClient().post("/api/signin/", {"email": email, "password": "1234"}, format="json").status_code,
+            400,
+        )
+        _, job = self.request_reset(email, APIClient())
+        reset_proof = self.delivered_proof(job)
+        recovered = APIClient().post(CONFIRM_PATH, {**reset_proof, "newPassword": NEW_PASSWORD}, format="json")
+        self.assertEqual(recovered.status_code, 200, recovered.content)
+        self.assertEqual(set(recovered.json()), {"message"})
+        self.assertEqual(recovered.cookies[settings.AUTH_COOKIE["access"]].value, "")
+        with use_operator():
+            user.refresh_from_db()
+            profile.refresh_from_db()
+            company.refresh_from_db()
+            self.assertTrue(user.is_email_verified)
+            self.assertTrue(user.check_password(NEW_PASSWORD))
+            self.assertIsNone(user.email_verification_token)
+            self.assertIsNone(user.email_verification_sent_at)
+            self.assertEqual(user.email_verification_attempts, 0)
+            self.assertEqual(profile.full_name, "Synthetic unfinished person")
+            self.assertFalse(profile.is_signup_completed)
+            self.assertEqual(company.owner_id, user.pk)
+            self.assertEqual(company.name, "Saved draft")
+        stale = APIClient()
+        stale.credentials(HTTP_AUTHORIZATION=f"Bearer {old_access}")
+        self.assertEqual(stale.get("/api/auth/verify/").json(), {"valid": False})
+        rotated = APIClient().post(
+            "/api/token/refresh/", {"refresh": old_refresh}, format="json", HTTP_X_AUTH_TRANSPORT="bearer"
+        )
+        self.assertEqual(rotated.status_code, 401, rotated.content)
+        cache.clear()
+        cleared_code = APIClient().post(
+            "/api/email-verification/",
+            {"email": email, "password": NEW_PASSWORD, "token": "654321"},
+            format="json",
+        )
+        self.assertEqual(cleared_code.status_code, 400, cleared_code.content)
+        replay = APIClient().post(CONFIRM_PATH, {**reset_proof, "newPassword": NEW_PASSWORD}, format="json")
+        self.assertEqual(replay.status_code, 400, replay.content)
+        signed_in = APIClient().post("/api/signin/", {"email": email, "password": NEW_PASSWORD}, format="json")
+        self.assertEqual(signed_in.status_code, 200, signed_in.content)
+        self.assertEqual(signed_in.json()["uuid"], str(profile.uuid))
