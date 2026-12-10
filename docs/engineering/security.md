@@ -130,6 +130,10 @@ caller's principal, lock the company before the live account, profile and appoin
 the clock after the wait. Policies scope authority requests to their
 requester, appointments to their appointee and invitations to their inviter; team reads go
 through the administration check and exclude private identity, financial and authority evidence.
+Register-people reads and changes check the caller's current company capability before locking
+the company, then check it again under the lock. Team reads admit a current administrator before
+locking; appointment revocation first admits that administrator or the appointment's own appointee.
+Unavailable and missing targets have the same refusal within each of these routes.
 Triggers attached in `companies/database_guards.sql`, with functions there and in
 `companies/authority_guards.sql`, refuse any update or deletion of authority requests, withdrawals,
 appointments, invitations, revocations and legacy-owner sources, except when the whole company is
