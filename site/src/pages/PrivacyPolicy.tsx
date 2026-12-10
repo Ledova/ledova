@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { PageHeader } from '../components/PageHeader';
-import { GITHUB_URL } from '../appLinks';
 import { INLINE_LINK, PAGE_SECTION } from '../styles';
 
 const CONTACT = (
@@ -27,26 +26,14 @@ export function PrivacyPolicy() {
     <>
       <PageHeader
         title="Privacy policy"
-        lead="For the ledova.io preview and the public source code · Updated 10&nbsp;December&nbsp;2026"
+        lead="For ledova.io and the public source code · Updated 10&nbsp;December&nbsp;2026"
       />
       <section className="border-t border-border-subtle">
         <div className={`${PAGE_SECTION} space-y-8 text-base leading-relaxed text-text-muted`}>
           <Section title="Who runs ledova.io">
             <p>
-              Blueberry Money Pty Ltd (&ldquo;we&rdquo;) operates the experimental ledova.io preview. It is still for
-              trying the software with fictional records, not for real company or personal information. Questions and
+              Blueberry Money Pty Ltd (&ldquo;we&rdquo;) operates the experimental ledova.io service. Questions and
               privacy requests go to {CONTACT}.
-            </p>
-          </Section>
-          <Section title="Use fictional data only">
-            <p>
-              The preview is for exploring Ledova with made-up companies and people. Don&apos;t enter real identity
-              documents, financial details, private keys or other people&apos;s real personal information. The demo
-              accounts in the{' '}
-              <a href={`${GITHUB_URL}/blob/main/docs/demo-accounts.md`} className={INLINE_LINK}>
-                project&apos;s guide
-              </a>{' '}
-              are shared publicly, so anyone can sign in to them and see or change what they hold.
             </p>
           </Section>
           <Section title="What we collect">
@@ -61,7 +48,8 @@ export function PrivacyPolicy() {
               </li>
               <li>
                 <strong className={LABEL}>What you record:</strong> company details, share classes, holdings and awards,
-                the names, addresses and email addresses of people you add or invite, and documents you upload.
+                the names, addresses and email addresses of people you add or invite, and documents you upload. Do not
+                upload identity documents or private keys.
               </li>
               <li>
                 <strong className={LABEL}>When you use the site:</strong> the server&apos;s logs record requests to the
@@ -86,7 +74,7 @@ export function PrivacyPolicy() {
           <Section title="Where it's kept and who can see it">
             <ul className={LIST}>
               <li>
-                The preview is configured to store application records and files with Amazon Web Services in Sydney,
+                The service is configured to store application records and files with Amazon Web Services in Sydney,
                 Australia. Uploaded files are checked by an operator-controlled malware scanner. Email you send to
                 hello@ledova.io is handled by Google Workspace and may be processed outside Australia.
               </li>
@@ -131,8 +119,7 @@ export function PrivacyPolicy() {
               administrator can delete the company with all its records and stored files in Settings. Each deletion
               leaves a short record of its kind, the company, who made it and when, but not the deleted contents, and we
               keep it indefinitely. Supplier copies, support correspondence, logs and archives need separate review and
-              treatment; this is not immediate erasure of every copy. Live data-handling acceptance remains pending. The
-              preview may still be reset; keep your own copies of useful test records.
+              treatment; this is not immediate erasure of every copy.
             </p>
           </Section>
           <Section title="Access, correction and complaints">
@@ -160,8 +147,8 @@ export function PrivacyPolicy() {
           </Section>
           <Section title="Changes">
             <p>
-              We&apos;ll update this policy when the preview changes what it collects or how it&apos;s run, and change
-              the date at the top. This policy explains how the preview works and isn&apos;t legal advice.
+              We&apos;ll update this policy when the service changes what it collects or how it&apos;s run, and change
+              the date at the top. This policy explains how the service works and isn&apos;t legal advice.
             </p>
           </Section>
         </div>
