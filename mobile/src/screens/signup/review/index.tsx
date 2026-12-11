@@ -154,7 +154,7 @@ export function ReviewScreen() {
           <AuthTopBar />
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color={theme.colors.interactive.active} />
-            <Text style={styles.loadingText}>Loading review data...</Text>
+            <Text style={styles.loadingText}>Loading review data…</Text>
           </View>
         </SafeAreaView>
       </GradientBackground>

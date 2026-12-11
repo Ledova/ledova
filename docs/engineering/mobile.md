@@ -540,8 +540,8 @@ missing, unknown or unreadable value, or a read pending after two seconds, means
 build's `ledova-theme` key is ignored. `useAppTheme()` returns one precomputed theme object per look
 (`mode`, semantic colours, spacing, radius, type, layout and icon scales, font families),
 `useThemedStyles` builds style sheets from it, and `useThemeChoice()` gives the Dark theme switch, in
-the menu and in the sign-in and sign-up top bar, the mode and a setter. The choice is written only when picked and stays on the device,
-not the account, through sign-out and restarts. One extra spacing step, `smd` (12), matches the
+the menu and in the sign-in and sign-up top bar, the mode and a setter. The choice is written only
+when picked and stays on the device, not the account, through sign-out and restarts. One extra spacing step, `smd` (12), matches the
 web's 12px.
 
 Roles match the web: brand text, icons, spinners and pull-to-refresh tints on a surface use

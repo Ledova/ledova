@@ -29,7 +29,9 @@ export function AccountRecovery({ email, disabled }: { email: string; disabled: 
   return (
     <AuthFooterText>
       Forgot your password?{' '}
-      <AuthLink onPress={() => !disabled && !sending && void recover()}>{sending ? 'Sending…' : 'Reset it'}</AuthLink>
+      <AuthLink disabled={disabled || sending} onPress={() => void recover()}>
+        {sending ? 'Sending…' : 'Reset it'}
+      </AuthLink>
     </AuthFooterText>
   );
 }

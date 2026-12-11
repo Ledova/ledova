@@ -342,7 +342,9 @@ export function SignUpScreen() {
                 <AuthFooter>
                   <AuthFooterText>
                     Already have an account?{' '}
-                    <AuthLink onPress={() => !isLoading && navigation.navigate('SignIn')}>Sign in</AuthLink>
+                    <AuthLink disabled={isLoading} onPress={() => navigation.navigate('SignIn')}>
+                      Sign in
+                    </AuthLink>
                   </AuthFooterText>
                 </AuthFooter>
               </>

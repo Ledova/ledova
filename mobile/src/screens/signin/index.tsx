@@ -250,7 +250,9 @@ export function SignInScreen() {
             <AuthFooter>
               <AuthFooterText>
                 Don&apos;t have an account?{' '}
-                <AuthLink onPress={() => !isLoading && navigation.navigate('SignUp')}>Get started</AuthLink>
+                <AuthLink disabled={isLoading} onPress={() => navigation.navigate('SignUp')}>
+                  Get started
+                </AuthLink>
               </AuthFooterText>
               <AccountRecovery email={form.email} disabled={isLoading || biometricLoading} />
             </AuthFooter>
