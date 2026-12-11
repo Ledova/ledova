@@ -1,7 +1,7 @@
 import { DESTINATIONS, REGISTER_IMPORT_COPY } from '@ledova/shared';
 import { pageTitle } from '@utils/destinations';
 import { Section } from '@components/Ledger';
-import { PageLink } from '@components/Page';
+import { Actions, PageLink } from '@components/Page';
 import { useCompanyContext } from '@hooks/useCompanyContext';
 
 export function GettingStarted() {
@@ -10,9 +10,9 @@ export function GettingStarted() {
   return (
     <Section title="Getting started">
       <p className="text-sm text-text-muted">{REGISTER_IMPORT_COPY.SETUP_NOTE}</p>
-      <div>
+      <Actions>
         <PageLink primary to={context?.companyPath(path) ?? path} label={pageTitle('companyRegisterSetup')} />
-      </div>
+      </Actions>
     </Section>
   );
 }

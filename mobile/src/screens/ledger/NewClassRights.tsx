@@ -63,10 +63,15 @@ export function NewClassRights({
   const editor = rights.editor;
   return (
     <View style={look.fields}>
+      <View style={look.terms}>
+        <Text accessibilityRole="header" style={look.title}>
+          Class rights
+        </Text>
+        {!editor && !revision && <Text style={look.muted}>No rights recorded.</Text>}
+      </View>
       {(editor || revision) && (
         <Text style={look.muted}>Company-recorded terms. The governing documents determine the rights.</Text>
       )}
-      {!editor && !revision && <Text style={look.muted}>No rights recorded.</Text>}
       {editor ? (
         <>
           {problems.map((problem) => (
