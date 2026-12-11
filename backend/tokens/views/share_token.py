@@ -221,7 +221,7 @@ class ShareTokenViewSet(
 
     @extend_schema(responses=ShareTokenListSerializer(many=True))
     @action(detail=False, methods=["get"])
-    def register(self, request):
+    def register(self, request, format=None):
         queryset = self.filter_queryset(self.get_queryset())
         page = self.paginate_queryset(queryset)
         return self.get_paginated_response(self.get_serializer(page, many=True).data)
@@ -233,7 +233,7 @@ class ShareTokenViewSet(
         responses=CompanyOwnershipSummarySerializer,
     )
     @action(detail=False, methods=["get"], pagination_class=None)
-    def ownership(self, request):
+    def ownership(self, request, format=None):
         query = CompanyOwnershipQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
         result = company_ownership(actor=request.user, company_id=query.validated_data["company"])
@@ -250,7 +250,7 @@ class ShareTokenViewSet(
         responses=ClassOwnershipHoldersSerializer,
     )
     @action(detail=True, methods=["get"], url_path="ownership-holders")
-    def ownership_holders(self, request, uuid=None):
+    def ownership_holders(self, request, uuid=None, format=None):
         query = ClassOwnershipQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
         result = class_ownership_holders(
@@ -282,7 +282,7 @@ class ShareTokenViewSet(
         },
     )
     @action(detail=True, methods=["get", "post"], url_path="class-rights")
-    def class_rights(self, request, uuid=None):
+    def class_rights(self, request, uuid=None, format=None):
         token = self.get_object()
         if request.method == "GET":
             query = ClassRightsQuerySerializer(data=request.query_params)
@@ -311,7 +311,7 @@ class ShareTokenViewSet(
         responses={(200, "*/*"): OpenApiTypes.BINARY},
     )
     @action(detail=True, methods=["get"], url_path="class-rights-file")
-    def class_rights_file(self, request, uuid=None):
+    def class_rights_file(self, request, uuid=None, format=None):
         token = self.get_object()
         query = ClassRightsFileQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
@@ -342,7 +342,7 @@ class ShareTokenViewSet(
         )
     )
     @action(detail=True, methods=["get"])
-    def holders(self, request, uuid=None):
+    def holders(self, request, uuid=None, format=None):
         token = self.get_object()
         register = stored_register(token)
         rows = register["rows"] if register else []
@@ -366,7 +366,7 @@ class ShareTokenViewSet(
 
     @extend_schema(responses=RegisterMembersSerializer)
     @action(detail=True, methods=["get"], url_path="register/members")
-    def register_members(self, request, uuid=None):
+    def register_members(self, request, uuid=None, format=None):
         return Response(RegisterMembersSerializer(register_members(self.get_object(), request.user)).data)
 
     @extend_schema(
@@ -379,7 +379,7 @@ class ShareTokenViewSet(
         ],
     )
     @action(detail=True, methods=["get"], url_path="register/entries")
-    def register_entries(self, request, uuid=None):
+    def register_entries(self, request, uuid=None, format=None):
         filters = RegisterCertificateEntriesQuerySerializer(data=request.query_params)
         filters.is_valid(raise_exception=True)
         try:
@@ -403,7 +403,7 @@ class ShareTokenViewSet(
         responses={204: None},
     )
     @action(detail=True, methods=["delete"], url_path=r"register/entries/(?P<entry>[^/.]+)")
-    def register_entry_delete(self, request, uuid=None, entry=None):
+    def register_entry_delete(self, request, uuid=None, entry=None, format=None):
         identifier = serializers.UUIDField().run_validation(entry)
         delete_register_entry(actor=request.user, token=self.get_object(), entry_id=identifier)
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -415,7 +415,7 @@ class ShareTokenViewSet(
         responses={(200, "text/csv"): OpenApiTypes.BINARY},
     )
     @action(detail=True, methods=["get", "post"], url_path="register/inspection-copy")
-    def register_inspection_copy(self, request, uuid=None):
+    def register_inspection_copy(self, request, uuid=None, format=None):
         token = self.get_object()
         if request.method == "GET":
             preview = preview_company_inspection_copy(actor=request.user, token=token)
@@ -430,7 +430,7 @@ class ShareTokenViewSet(
 
     @extend_schema(responses=RegisterInspectionCopiesSerializer)
     @action(detail=True, methods=["get"], url_path="register/inspection-copies")
-    def register_inspection_copies(self, request, uuid=None):
+    def register_inspection_copies(self, request, uuid=None, format=None):
         copies = inspection_copy_history(actor=request.user, token=self.get_object())
         return Response(RegisterInspectionCopiesSerializer({"copies": copies}).data)
 
@@ -445,7 +445,7 @@ class ShareTokenViewSet(
         responses={(200, "application/pdf"): OpenApiTypes.BINARY},
     )
     @action(detail=True, methods=["get", "post"], url_path="register/certificate")
-    def register_certificate(self, request, uuid=None):
+    def register_certificate(self, request, uuid=None, format=None):
         token = self.get_object()
         if request.method == "GET":
             serializer = RegisterCertificateSelectionSerializer(data=request.query_params)

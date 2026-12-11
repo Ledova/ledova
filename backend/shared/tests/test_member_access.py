@@ -126,7 +126,7 @@ class MemberAccessTest(CoreFixtures, APITransactionTestCase):
             "user_account": str(self.foreign_profile.user_account.pk),
             "confirmation": True,
         }
-        accepted = self.client.post("/api/v1/tokens/member-invitations/accept/", acceptance, format="json")
+        accepted = self.client.post("/api/v1/tokens/member-invitations/accept.json", acceptance, format="json")
         self.assertEqual(accepted.status_code, 200, accepted.content)
         self.assertEqual(
             self.client.post(preview_endpoint, {"code": invitation_code}, format="json").json()["status"], "accepted"

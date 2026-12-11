@@ -71,7 +71,7 @@ class RegisterMemberDocumentViewSet(AuthenticatedReadOnlyViewSet):
 
     @extend_schema(responses={(200, "*/*"): OpenApiTypes.BINARY})
     @action(detail=True, methods=["get"])
-    def file(self, request, uuid=None):
+    def file(self, request, uuid=None, format=None):
         document = self.get_object()
         evidence = document.evidence
         matching_bytes(evidence.file, document.snapshot["file_size"], document.snapshot["sha256"])

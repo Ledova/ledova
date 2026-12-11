@@ -131,7 +131,7 @@ class PasswordResetTest(APITransactionTestCase):
         )
         self.assertEqual(previous_email_code.status_code, 400, previous_email_code.content)
         old_password = APIClient().post(
-            "/api/signin/", {"email": self.owner.email, "password": PASSWORD}, format="json"
+            "/api/signin.json", {"email": self.owner.email, "password": PASSWORD}, format="json"
         )
         self.assertEqual(old_password.status_code, 400, old_password.content)
         current_client = APIClient()

@@ -80,7 +80,7 @@ class CompanyTeamInvitationViewSet(mixins.ListModelMixin, AuthenticatedGenericVi
 
     @extend_schema(request=CompanyTeamInvitationAcceptSerializer, responses={200: OwnCompanyAppointmentSerializer})
     @action(detail=False, methods=["post"])
-    def accept(self, request):
+    def accept(self, request, format=None):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         appointment = accept_team_invitation(requester=request.user, **serializer.validated_data)
@@ -125,7 +125,7 @@ class CompanyAppointmentViewSet(mixins.ListModelMixin, AuthenticatedGenericViewS
         responses={200: CompanyTeamAppointmentSerializer(many=True)},
     )
     @action(detail=False, methods=["get"], pagination_class=None)
-    def team(self, request):
+    def team(self, request, format=None):
         query = CompanyTeamQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
         appointments = company_team(requester=request.user, company_id=query.validated_data["company"])
@@ -133,7 +133,7 @@ class CompanyAppointmentViewSet(mixins.ListModelMixin, AuthenticatedGenericViewS
 
     @extend_schema(request=CompanyAppointmentRevokeSerializer, responses={200: OwnCompanyAppointmentSerializer})
     @action(detail=True, methods=["post"])
-    def revoke(self, request, uuid=None):
+    def revoke(self, request, uuid=None, format=None):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         appointment = revoke_company_appointment(requester=request.user, appointment_id=uuid)
@@ -144,7 +144,7 @@ class CompanyAppointmentViewSet(mixins.ListModelMixin, AuthenticatedGenericViewS
         responses={200: OwnCompanyAppointmentSerializer},
     )
     @action(detail=True, methods=["post"], url_path="signup-terms")
-    def signup_terms(self, request, uuid=None):
+    def signup_terms(self, request, uuid=None, format=None):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         appointment = accept_signup_terms(requester=request.user, appointment_id=uuid, **serializer.validated_data)

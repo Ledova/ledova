@@ -42,12 +42,12 @@ class NotificationViewSet(AuthenticatedListViewSet):
 
     @extend_schema(responses=UnreadCountResponseSerializer)
     @action(detail=False, methods=["get"], url_path="unread-count")
-    def unread_count(self, request):
+    def unread_count(self, request, format=None):
         count = self.get_queryset().unread().count()
         return Response({"unreadCount": count})
 
     @extend_schema(responses=MarkAllReadResponseSerializer)
     @action(detail=False, methods=["post"], url_path="mark-all-read")
-    def mark_all_read(self, request):
+    def mark_all_read(self, request, format=None):
         updated = self.get_queryset().mark_all_read()
         return Response({"marked": updated}, status=status.HTTP_200_OK)

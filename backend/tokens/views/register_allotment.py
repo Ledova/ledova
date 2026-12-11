@@ -90,19 +90,19 @@ class RegisterAllotmentViewSet(RegisterProposalViewSet):
 
     @extend_schema(responses={(200, "*/*"): OpenApiTypes.BINARY})
     @action(detail=True, methods=["get"])
-    def file(self, request, uuid=None):
+    def file(self, request, uuid=None, format=None):
         allotment = self.get_object()
         return self._private_file(allotment, allotment)
 
     @extend_schema(responses={(200, "*/*"): OpenApiTypes.BINARY})
     @action(detail=True, methods=["get"], url_path="agreement-file")
-    def agreement_file(self, request, uuid=None):
+    def agreement_file(self, request, uuid=None, format=None):
         allotment = self.get_object()
         return self._private_file(allotment, allotment.agreement)
 
     @extend_schema(responses={(200, "*/*"): OpenApiTypes.BINARY})
     @action(detail=True, methods=["get"], url_path="receipt-file")
-    def receipt_file(self, request, uuid=None):
+    def receipt_file(self, request, uuid=None, format=None):
         allotment = self.get_object()
         return self._private_file(allotment, allotment.contribution)
 
@@ -110,7 +110,7 @@ class RegisterAllotmentViewSet(RegisterProposalViewSet):
         request=RegisterAllotmentDecisionRequestSerializer, responses=RegisterAllotmentDecisionPreviewSerializer
     )
     @action(detail=True, methods=["post"], url_path="decision-preview")
-    def decision_preview(self, request, uuid=None):
+    def decision_preview(self, request, uuid=None, format=None):
         serializer = RegisterAllotmentDecisionRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         _, result = preview_allotment_decision(actor=request.user, allotment_id=uuid, **serializer.validated_data)
@@ -118,7 +118,7 @@ class RegisterAllotmentViewSet(RegisterProposalViewSet):
 
     @extend_schema(request=RegisterAllotmentDecideSerializer, responses=RegisterAllotmentSerializer)
     @action(detail=True, methods=["post"])
-    def decide(self, request, uuid=None):
+    def decide(self, request, uuid=None, format=None):
         serializer = RegisterAllotmentDecideSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         return self._respond(decide_allotment(actor=request.user, allotment_id=uuid, **serializer.validated_data))

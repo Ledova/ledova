@@ -40,7 +40,7 @@ class RegisterProposalViewSet(AuthenticatedReadOnlyViewSet):
 
     @extend_schema(responses={(200, "*/*"): OpenApiTypes.BINARY})
     @action(detail=True, methods=["get"])
-    def file(self, request, uuid=None):
+    def file(self, request, uuid=None, format=None):
         proposal = self.get_object()
         if not proposal.file:
             raise NotFound("This record keeps no uploaded document copy.")

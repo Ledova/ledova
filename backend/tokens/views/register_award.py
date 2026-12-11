@@ -75,7 +75,7 @@ class RegisterAwardViewSet(AuthenticatedReadOnlyViewSet):
 
     @extend_schema(responses={(200, "*/*"): OpenApiTypes.BINARY})
     @action(detail=True, methods=["get"])
-    def file(self, request, uuid=None):
+    def file(self, request, uuid=None, format=None):
         award = self.get_object()
         response = stream_stored_file(award.file, award.agreement_snapshot["mime_type"], as_attachment=True)
         try:
@@ -129,7 +129,7 @@ class RegisterAwardVestingViewSet(AuthenticatedReadOnlyViewSet):
 
     @extend_schema(responses={(200, "*/*"): OpenApiTypes.BINARY})
     @action(detail=True, methods=["get"])
-    def file(self, request, uuid=None):
+    def file(self, request, uuid=None, format=None):
         vesting = self.get_object()
         response = stream_stored_file(vesting.file, vesting.evidence_snapshot["mime_type"], as_attachment=True)
         try:

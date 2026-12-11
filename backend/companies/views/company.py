@@ -91,7 +91,7 @@ class CompanyViewSet(AuthenticatedModelViewSet):
 
     @extend_schema(request=CompanyPackRequestSerializer, responses={(200, "application/zip"): OpenApiTypes.BINARY})
     @action(detail=True, methods=["post"])
-    def pack(self, request, uuid=None):
+    def pack(self, request, uuid=None, format=None):
         company = self.get_object()
         serializer = CompanyPackRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -107,7 +107,7 @@ class CompanyViewSet(AuthenticatedModelViewSet):
 
     @extend_schema(responses=CompanyPacksSerializer)
     @action(detail=True, methods=["get"])
-    def packs(self, request, uuid=None):
+    def packs(self, request, uuid=None, format=None):
         packs = company_pack_history(actor=request.user, company_id=self.get_object().pk)
         return Response(CompanyPacksSerializer({"packs": packs}).data)
 
