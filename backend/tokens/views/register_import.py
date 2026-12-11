@@ -81,7 +81,7 @@ class RegisterImportViewSet(RegisterProposalViewSet):
 
     @extend_schema(responses={(200, "*/*"): OpenApiTypes.BINARY})
     @action(detail=True, methods=["get"], url_path="asic-file")
-    def asic_file(self, request, uuid=None):
+    def asic_file(self, request, uuid=None, format=None):
         proposal = self.get_object()
         if not proposal.asic_file:
             raise NotFound("This import keeps no ASIC extract copy.")
@@ -89,7 +89,7 @@ class RegisterImportViewSet(RegisterProposalViewSet):
 
     @extend_schema(request=RegisterImportDecisionRequestSerializer, responses=RegisterImportDecisionPreviewSerializer)
     @action(detail=True, methods=["post"], url_path="decision-preview")
-    def decision_preview(self, request, uuid=None):
+    def decision_preview(self, request, uuid=None, format=None):
         serializer = RegisterImportDecisionRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         _, preview = preview_import_decision(actor=request.user, import_id=uuid, **serializer.validated_data)
@@ -97,7 +97,7 @@ class RegisterImportViewSet(RegisterProposalViewSet):
 
     @extend_schema(request=RegisterImportDecideSerializer, responses=RegisterImportSerializer)
     @action(detail=True, methods=["post"])
-    def decide(self, request, uuid=None):
+    def decide(self, request, uuid=None, format=None):
         serializer = RegisterImportDecideSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         return self._respond(decide_import(actor=request.user, import_id=uuid, **serializer.validated_data))

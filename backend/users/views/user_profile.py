@@ -53,7 +53,7 @@ class UserProfileViewSet(mixins.ListModelMixin, mixins.UpdateModelMixin, Authent
 
     @extend_schema(request=DeleteAccountRequestSerializer, responses=DeletedAccountResponseSerializer)
     @action(detail=False, methods=["post"], url_path="delete-account")
-    def delete_account(self, request):
+    def delete_account(self, request, format=None):
         serializer = DeleteAccountRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         lifecycle.delete_account(
@@ -65,7 +65,7 @@ class UserProfileViewSet(mixins.ListModelMixin, mixins.UpdateModelMixin, Authent
 
     @extend_schema(responses=AccountExportDataSerializer)
     @action(detail=False, methods=["get"], url_path="export-data")
-    def export_data(self, request):
+    def export_data(self, request, format=None):
         response = Response(lifecycle.export_account_data(request.user))
         response["Cache-Control"] = "private, no-store"
         return response

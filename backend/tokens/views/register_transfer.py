@@ -91,7 +91,7 @@ class RegisterTransferViewSet(RegisterProposalViewSet):
 
     @extend_schema(responses={(200, "*/*"): OpenApiTypes.BINARY})
     @action(detail=True, methods=["get"], url_path="instrument-file")
-    def instrument_file(self, request, uuid=None):
+    def instrument_file(self, request, uuid=None, format=None):
         proposal = self.get_object()
         return stream_stored_file(
             proposal.instrument_file, proposal.instrument_snapshot["mime_type"], as_attachment=True
@@ -101,7 +101,7 @@ class RegisterTransferViewSet(RegisterProposalViewSet):
         request=RegisterTransferDecisionRequestSerializer, responses=RegisterTransferDecisionPreviewSerializer
     )
     @action(detail=True, methods=["post"], url_path="decision-preview")
-    def decision_preview(self, request, uuid=None):
+    def decision_preview(self, request, uuid=None, format=None):
         serializer = RegisterTransferDecisionRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         _, data = preview_transfer_decision(actor=request.user, transfer_id=uuid, **serializer.validated_data)
@@ -109,7 +109,7 @@ class RegisterTransferViewSet(RegisterProposalViewSet):
 
     @extend_schema(request=RegisterTransferDecideSerializer, responses=RegisterTransferSerializer)
     @action(detail=True, methods=["post"])
-    def decide(self, request, uuid=None):
+    def decide(self, request, uuid=None, format=None):
         serializer = RegisterTransferDecideSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         return self._respond(decide_transfer(actor=request.user, transfer_id=uuid, **serializer.validated_data))

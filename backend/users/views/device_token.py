@@ -24,7 +24,7 @@ class DeviceTokenViewSet(AuthenticatedGenericViewSet):
         responses={200: DeviceTokenSerializer, 201: DeviceTokenSerializer},
     )
     @action(detail=False, methods=["post"], url_path="register")
-    def register_token(self, request):
+    def register_token(self, request, format=None):
         serializer = RegisterDeviceTokenSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -48,7 +48,7 @@ class DeviceTokenViewSet(AuthenticatedGenericViewSet):
         },
     )
     @action(detail=False, methods=["post"], url_path="unregister")
-    def unregister_token(self, request):
+    def unregister_token(self, request, format=None):
         serializer = UnregisterDeviceTokenSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 

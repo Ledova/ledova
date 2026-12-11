@@ -91,19 +91,19 @@ class RegisterGrantViewSet(RegisterProposalViewSet):
 
     @extend_schema(responses={(200, "*/*"): OpenApiTypes.BINARY})
     @action(detail=True, methods=["get"])
-    def file(self, request, uuid=None):
+    def file(self, request, uuid=None, format=None):
         grant = self.get_object()
         return self._private_file(grant, grant.file, grant.evidence_snapshot["mime_type"])
 
     @extend_schema(responses={(200, "*/*"): OpenApiTypes.BINARY})
     @action(detail=True, methods=["get"], url_path="terms-file")
-    def terms_file(self, request, uuid=None):
+    def terms_file(self, request, uuid=None, format=None):
         grant = self.get_object()
         return self._private_file(grant, grant.terms_file, grant.terms_snapshot["mime_type"])
 
     @extend_schema(responses={(200, "*/*"): OpenApiTypes.BINARY})
     @action(detail=True, methods=["get"], url_path="acceptance-file")
-    def acceptance_file(self, request, uuid=None):
+    def acceptance_file(self, request, uuid=None, format=None):
         grant = self.get_object()
         if not grant.acceptance_required:
             raise NotFound("This grant's terms require no acceptance document.")
@@ -111,7 +111,7 @@ class RegisterGrantViewSet(RegisterProposalViewSet):
 
     @extend_schema(request=RegisterGrantDecisionRequestSerializer, responses=RegisterGrantDecisionPreviewSerializer)
     @action(detail=True, methods=["post"], url_path="decision-preview")
-    def decision_preview(self, request, uuid=None):
+    def decision_preview(self, request, uuid=None, format=None):
         serializer = RegisterGrantDecisionRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         _, preview = preview_grant_decision(actor=request.user, grant_id=uuid, **serializer.validated_data)
@@ -119,7 +119,7 @@ class RegisterGrantViewSet(RegisterProposalViewSet):
 
     @extend_schema(request=RegisterGrantDecideSerializer, responses=RegisterGrantSerializer)
     @action(detail=True, methods=["post"])
-    def decide(self, request, uuid=None):
+    def decide(self, request, uuid=None, format=None):
         serializer = RegisterGrantDecideSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         return self._respond(decide_grant(actor=request.user, grant_id=uuid, **serializer.validated_data))

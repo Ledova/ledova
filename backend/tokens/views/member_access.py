@@ -87,7 +87,7 @@ class MemberInvitationViewSet(MemberAccessViewSet):
         responses={201: schema.MemberInvitationEmailSerializer, 200: schema.MemberInvitationEmailSerializer},
     )
     @action(detail=False, methods=["post"], url_path="send-email")
-    def send_email(self, request):
+    def send_email(self, request, format=None):
         invitation, created = service.send_invitation_email(
             actor=request.user, **self.body(schema.MemberInvitationCreateSerializer)
         )
@@ -98,7 +98,7 @@ class MemberInvitationViewSet(MemberAccessViewSet):
         request=schema.MemberInvitationPreviewRequestSerializer, responses=schema.MemberInvitationPreviewSerializer
     )
     @action(detail=False, methods=["post"])
-    def preview(self, request):
+    def preview(self, request, format=None):
         invitation = service.preview_invitation(
             actor=request.user, **self.body(schema.MemberInvitationPreviewRequestSerializer)
         )
@@ -108,7 +108,7 @@ class MemberInvitationViewSet(MemberAccessViewSet):
 
     @extend_schema(request=schema.MemberInvitationAcceptSerializer, responses=schema.MemberAssociationSerializer)
     @action(detail=False, methods=["post"])
-    def accept(self, request):
+    def accept(self, request, format=None):
         association = service.accept_invitation(
             actor=request.user, **self.body(schema.MemberInvitationAcceptSerializer)
         )
@@ -131,7 +131,7 @@ class MemberAssociationViewSet(MemberAccessViewSet):
 
     @extend_schema(request=schema.MemberAssociationRevokeSerializer, responses=schema.MemberAssociationSerializer)
     @action(detail=True, methods=["post"])
-    def revoke(self, request, uuid=None):
+    def revoke(self, request, uuid=None, format=None):
         self.get_object()
         association = service.revoke_association(
             actor=request.user, association_id=uuid, **self.body(schema.MemberAssociationRevokeSerializer)
@@ -177,7 +177,7 @@ class MemberRecordViewSet(MemberAccessViewSet):
         responses=schema.MemberRecordEntriesSerializer,
     )
     @action(detail=True, methods=["get"])
-    def entries(self, request, uuid=None):
+    def entries(self, request, uuid=None, format=None):
         from rest_framework import serializers
 
         token = serializers.UUIDField().run_validation(request.query_params.get("token"))

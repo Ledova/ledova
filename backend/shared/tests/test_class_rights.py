@@ -268,7 +268,7 @@ class ClassRightsTest(CoreFixtures, APITransactionTestCase):
         self.assertEqual(invitation.status_code, 201, invitation.content)
         self.client.force_authenticate(self.foreign)
         accepted = self.client.post(
-            "/api/v1/company-authority/invitations/accept/",
+            "/api/v1/company-authority/invitations/accept.json/",
             {"code": invitation.json()["code"], "declaration_version": DECLARATION_VERSION, "accept_declaration": True},
             format="json",
         )
