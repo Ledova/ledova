@@ -700,11 +700,11 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
         self.assertEqual(replay.json()["uuid"], response.json()["uuid"])
         self.assertIsNone(response.json()["fileUrl"])
         self.assertEqual(response.json()["fileSize"], 0)
-        missing = self.client.get(f"/api/v1/company-authority/requests/{response.json()['uuid']}/file/")
+        missing = self.client.get(f"/api/v1/company-authority/requests/{response.json()['uuid']}/file.json")
         self.assertEqual(missing.status_code, 404, missing.content)
         declaration = {"declaration_version": SIGNUP_DECLARATION_VERSION, "accept_declaration": True}
         admitted = self.client.post(
-            f"/api/v1/company-authority/requests/{response.json()['uuid']}/admit/", declaration, format="json"
+            f"/api/v1/company-authority/requests/{response.json()['uuid']}/admit.json", declaration, format="json"
         )
         self.assertEqual(admitted.status_code, 200, admitted.content)
         appointment = admitted.json()["appointment"]["uuid"]
@@ -767,7 +767,7 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
         )
         self.assertEqual(stale.status_code, 409, stale.content)
         withdrawn = self.client.post(
-            f"/api/v1/company-authority/requests/{competing_request.pk}/withdraw/", {}, format="json"
+            f"/api/v1/company-authority/requests/{competing_request.pk}/withdraw.json", {}, format="json"
         )
         self.assertEqual(withdrawn.status_code, 200, withdrawn.content)
         replacement = self.client.post(
