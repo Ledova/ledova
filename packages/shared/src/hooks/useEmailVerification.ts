@@ -70,6 +70,7 @@ export function useEmailVerification(email: string, onVerified: (verification: V
         displayedFields: EMAIL_VERIFICATION_FIELDS,
         unanswered: SIGNUP_NETWORK_ERROR,
       });
+      if (reading.fieldErrors?.password) heldSignup = null;
       setGeneralError(reading.generalError ?? '');
       setErrors(reading.fieldErrors ?? {});
     } finally {
