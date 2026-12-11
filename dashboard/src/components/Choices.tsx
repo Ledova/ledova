@@ -26,7 +26,7 @@ export function Choices<T extends string>({
               value={option}
               checked={value === option}
               onChange={() => onChange(option)}
-              className="h-4 w-4"
+              className="h-4 w-4 accent-brand"
             />
             {label}
           </label>
