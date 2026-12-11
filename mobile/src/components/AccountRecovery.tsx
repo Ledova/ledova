@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import { apiErrorSentence, requestPasswordReset, useApiClient } from '@ledova/shared';
-import { PrimaryButton } from './buttons';
+import { AuthFooterText, AuthLink } from './auth/AuthFooter';
 
 export function AccountRecovery({ email, disabled }: { email: string; disabled: boolean }) {
   const apiClient = useApiClient();
@@ -9,7 +9,7 @@ export function AccountRecovery({ email, disabled }: { email: string; disabled: 
 
   async function recover() {
     if (!email.trim()) {
-      Alert.alert('Enter your email', 'Enter your account email above, then choose Forgot password.');
+      Alert.alert('Enter your email', 'Enter your account email above, then choose Reset it.');
       return;
     }
     setSending(true);
@@ -27,8 +27,11 @@ export function AccountRecovery({ email, disabled }: { email: string; disabled: 
   }
 
   return (
-    <PrimaryButton onPress={recover} disabled={disabled || sending} loading={sending} fullWidth>
-      Forgot password?
-    </PrimaryButton>
+    <AuthFooterText>
+      Forgot your password?{' '}
+      <AuthLink disabled={disabled || sending} onPress={() => void recover()}>
+        {sending ? 'Sending…' : 'Reset it'}
+      </AuthLink>
+    </AuthFooterText>
   );
 }

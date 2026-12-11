@@ -9,16 +9,14 @@ import {
   GearIcon,
   HouseIcon,
   ListIcon,
-  MoonIcon,
   SignOutIcon,
-  SunIcon,
   UsersThreeIcon,
   XIcon,
   type IconProps,
 } from 'phosphor-react-native';
-import { useAppTheme, useMemberRecordsState, useThemeChoice } from '../contexts';
+import { useAppTheme, useMemberRecordsState } from '../contexts';
 import { SignOutModal } from '../components/auth/SignOutModal';
-import { LogoMark } from '../components/LogoMark';
+import { AppearanceButton, Wordmark } from '../components/header';
 import { useSignOut } from '../hooks/useSignOut';
 import { useUserProfile } from '../hooks/useUserProfile';
 
@@ -109,27 +107,6 @@ const yours = (canManage: boolean): MenuItem[] => [
 
 const MENU_WIDTH = 208;
 
-function Wordmark() {
-  const theme = useAppTheme();
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-      <LogoMark width={28} />
-      <Text
-        allowFontScaling={false}
-        style={{
-          fontFamily: theme.fontFamily.display,
-          fontSize: 26,
-          letterSpacing: -0.26,
-          color: theme.colors.text.primary,
-          transform: [{ translateY: 3 }],
-        }}
-      >
-        Ledova
-      </Text>
-    </View>
-  );
-}
-
 export function MenuButton({ expanded, onPress }: { expanded: boolean; onPress: () => void }) {
   const theme = useAppTheme();
   return (
@@ -142,25 +119,6 @@ export function MenuButton({ expanded, onPress }: { expanded: boolean; onPress: 
       style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}
     >
       <ListIcon size={theme.icon.sizes.md} color={theme.colors.text.muted} />
-    </TouchableOpacity>
-  );
-}
-
-function AppearanceButton() {
-  const theme = useAppTheme();
-  const { mode, setMode } = useThemeChoice();
-  const dark = mode === 'dark';
-  const Icon = dark ? SunIcon : MoonIcon;
-  return (
-    <TouchableOpacity
-      accessibilityRole="switch"
-      accessibilityLabel="Dark theme"
-      accessibilityState={{ checked: dark }}
-      onPress={() => setMode(dark ? 'paper' : 'dark')}
-      hitSlop={2}
-      style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}
-    >
-      <Icon size={theme.icon.sizes.md} color={theme.colors.text.muted} />
     </TouchableOpacity>
   );
 }

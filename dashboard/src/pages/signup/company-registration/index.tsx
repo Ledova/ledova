@@ -47,7 +47,7 @@ export default function SignupCompanyRegistration() {
   return (
     <AuthLayout>
       <AuthHeader title="Company details" icon={<BuildingsIcon size={ICON_MD} className="text-text-muted" />}>
-        <p className="text-sm text-text-muted mt-1">
+        <p className="text-sm text-text-muted mt-2">
           Enter your company&apos;s basic information. Company information is provided by the company.
         </p>
       </AuthHeader>

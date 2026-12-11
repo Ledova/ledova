@@ -1,7 +1,6 @@
 import { View, Text, ScrollView, KeyboardAvoidingView, Platform, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GradientBackground } from '../../../components/GradientBackground';
-import { PrimaryButton } from '../../../components/buttons';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../navigation/AppNavigator';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -9,10 +8,13 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAuth, useSignupRestart, useSignupUser } from '@ledova/shared';
 import { useUserProfile } from '../../../hooks/useUserProfile';
 import { clearTokens } from '../../../services/tokenStorage';
-import { UserPlusIcon, EnvelopeSimpleIcon, LockIcon, WarningCircleIcon } from 'phosphor-react-native';
+import { UserIcon, EnvelopeSimpleIcon, LockIcon, WarningCircleIcon } from 'phosphor-react-native';
 import { layout } from '../../../styles';
 import { useAppTheme, useThemedStyles } from '../../../contexts';
-import { ScreenHeader, SignOutLink } from '../../../components/header';
+import { AuthTopBar, ScreenHeader } from '../../../components/header';
+import { AuthDivider } from '../../../components/auth/AuthDivider';
+import { AuthSubmit } from '../../../components/auth/AuthSubmit';
+import { AuthFooter, AuthFooterText, AuthLink } from '../../../components/auth/AuthFooter';
 import { PasswordToggle } from '../../../components/Input';
 import { Field } from '../../../components/Field';
 
@@ -28,13 +30,13 @@ export function SignUpScreen() {
     scrollContent: {
       flexGrow: 1,
       justifyContent: 'center',
-      paddingHorizontal: theme.spacing.sm,
+      paddingHorizontal: theme.spacing.md,
       paddingTop: theme.spacing.xs,
       paddingBottom: layout.screenBottomPadding,
     },
     formContainer: {
       backgroundColor: theme.colors.surface.raised,
-      borderRadius: theme.borderRadius.xl,
+      borderRadius: theme.borderRadius.lg,
       borderWidth: 1,
       borderColor: theme.colors.border.default,
       padding: theme.spacing.md,
@@ -105,42 +107,6 @@ export function SignUpScreen() {
       lineHeight: theme.lineHeight.normal * theme.fontSize.sm,
       marginBottom: theme.spacing.lg,
     },
-    signUpButton: {
-      marginTop: theme.spacing.md,
-      shadowColor: theme.colors.interactive.active,
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.4,
-      shadowRadius: 8,
-      elevation: 4,
-    },
-    divider: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      marginVertical: theme.spacing.xl,
-    },
-    dividerLine: {
-      flex: 1,
-      height: 1,
-      backgroundColor: theme.colors.border.default,
-    },
-    dividerText: {
-      marginHorizontal: theme.spacing.md,
-      fontSize: theme.fontSize.sm,
-      color: theme.colors.text.subtle,
-      fontWeight: theme.fontWeight.medium,
-    },
-    signInSection: {
-      alignItems: 'center',
-    },
-    signInText: {
-      fontSize: theme.fontSize.sm,
-      color: theme.colors.text.subtle,
-      textAlign: 'center',
-    },
-    signInLink: {
-      color: theme.colors.interactive.active,
-      fontWeight: theme.fontWeight.semibold,
-    },
   }));
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
 
@@ -189,7 +155,7 @@ export function SignUpScreen() {
   return (
     <GradientBackground>
       <SafeAreaView style={styles.container}>
-        <SignOutLink disabled={account.isSubmitting} />
+        <AuthTopBar signOutDisabled={account.isSubmitting} />
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboardView}>
           <ScrollView
             contentContainerStyle={styles.scrollContent}
@@ -198,7 +164,7 @@ export function SignUpScreen() {
           >
             <ScreenHeader
               icon={
-                <UserPlusIcon
+                <UserIcon
                   size={theme.icon.sizes.md}
                   color={theme.colors.text.muted}
                   weight={theme.icon.weights.regular}
@@ -276,14 +242,9 @@ export function SignUpScreen() {
                       </View>
                     </>
                   )}
-                  <PrimaryButton
-                    onPress={handleContinue}
-                    loading={account.isSubmitting}
-                    fullWidth
-                    style={styles.signUpButton}
-                  >
+                  <AuthSubmit busy={account.isSubmitting} busyLabel="Changing email…" onPress={handleContinue}>
                     {account.changed ? 'Change email and start again' : 'Continue'}
-                  </PrimaryButton>
+                  </AuthSubmit>
                 </>
               ) : (
                 <>
@@ -367,29 +328,25 @@ export function SignUpScreen() {
                     />
                   </View>
 
-                  <PrimaryButton onPress={handleSignUp} loading={isLoading} fullWidth style={styles.signUpButton}>
+                  <AuthSubmit busy={isLoading} busyLabel="Creating account…" onPress={handleSignUp}>
                     Continue
-                  </PrimaryButton>
+                  </AuthSubmit>
                 </>
               )}
             </View>
 
             {!isAuthenticated && (
               <>
-                <View style={styles.divider}>
-                  <View style={styles.dividerLine} />
-                  <Text style={styles.dividerText}>or</Text>
-                  <View style={styles.dividerLine} />
-                </View>
+                <AuthDivider />
 
-                <View style={styles.signInSection}>
-                  <Text style={styles.signInText}>
+                <AuthFooter>
+                  <AuthFooterText>
                     Already have an account?{' '}
-                    <Text style={styles.signInLink} onPress={() => !isLoading && navigation.navigate('SignIn')}>
+                    <AuthLink disabled={isLoading} onPress={() => navigation.navigate('SignIn')}>
                       Sign in
-                    </Text>
-                  </Text>
-                </View>
+                    </AuthLink>
+                  </AuthFooterText>
+                </AuthFooter>
               </>
             )}
           </ScrollView>

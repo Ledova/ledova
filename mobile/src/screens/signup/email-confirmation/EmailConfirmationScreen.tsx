@@ -2,17 +2,19 @@ import { useEffect } from 'react';
 import { View, Text, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GradientBackground } from '../../../components/GradientBackground';
-import { PrimaryButton } from '../../../components/buttons';
 import { StackActions, useIsFocused, useNavigation, NavigationProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../navigation/AppNavigator';
 import { useEmailConfirmation } from './useEmailConfirmation';
 import { formatVerificationToken, EMAIL_CONFIRMATION_VALIDATION, FIELD_LIMITS, useAuth } from '@ledova/shared';
-import { EnvelopeOpenIcon, CheckCircleIcon, WarningCircleIcon } from 'phosphor-react-native';
+import { EnvelopeIcon, CheckCircleIcon, KeyIcon, LockIcon, WarningCircleIcon } from 'phosphor-react-native';
 import { layout } from '../../../styles';
 import { useAppTheme, useThemedStyles } from '../../../contexts';
-import { ScreenHeader } from '../../../components/header';
+import { AuthTopBar, ScreenHeader } from '../../../components/header';
 import { Field } from '../../../components/Field';
 import { AccountRecovery } from '../../../components/AccountRecovery';
+import { AuthDivider } from '../../../components/auth/AuthDivider';
+import { AuthSubmit } from '../../../components/auth/AuthSubmit';
+import { AuthFooter, AuthFooterText, AuthLink } from '../../../components/auth/AuthFooter';
 
 export function EmailConfirmationScreen() {
   const theme = useAppTheme();
@@ -26,13 +28,13 @@ export function EmailConfirmationScreen() {
     scrollContent: {
       flexGrow: 1,
       justifyContent: 'center',
-      paddingHorizontal: theme.spacing.sm,
+      paddingHorizontal: theme.spacing.md,
       paddingTop: theme.spacing.xs,
       paddingBottom: layout.screenBottomPadding,
     },
     formContainer: {
       backgroundColor: theme.colors.surface.raised,
-      borderRadius: theme.borderRadius.xl,
+      borderRadius: theme.borderRadius.lg,
       borderWidth: 1,
       borderColor: theme.colors.border.default,
       padding: theme.spacing.md,
@@ -72,51 +74,6 @@ export function EmailConfirmationScreen() {
     fieldContainer: {
       marginBottom: theme.spacing.lg,
     },
-    code: {
-      fontFamily: theme.fontFamily.semibold,
-      fontSize: theme.fontSize.xxl,
-      textAlign: 'center',
-    },
-    verifyButton: {
-      marginTop: theme.spacing.md,
-      shadowColor: theme.colors.interactive.active,
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.4,
-      shadowRadius: 8,
-      elevation: 4,
-    },
-    divider: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      marginVertical: theme.spacing.xl,
-    },
-    dividerLine: {
-      flex: 1,
-      height: 1,
-      backgroundColor: theme.colors.border.default,
-    },
-    dividerText: {
-      marginHorizontal: theme.spacing.md,
-      fontSize: theme.fontSize.sm,
-      color: theme.colors.text.subtle,
-      fontWeight: theme.fontWeight.medium,
-    },
-    actionsSection: {
-      alignItems: 'center',
-      gap: theme.spacing.md,
-    },
-    actionsText: {
-      fontSize: theme.fontSize.sm,
-      color: theme.colors.text.subtle,
-      textAlign: 'center',
-    },
-    actionLink: {
-      color: theme.colors.interactive.active,
-      fontWeight: theme.fontWeight.semibold,
-    },
-    actionLinkDisabled: {
-      opacity: 0.5,
-    },
   }));
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
 
@@ -151,6 +108,7 @@ export function EmailConfirmationScreen() {
   return (
     <GradientBackground>
       <SafeAreaView style={styles.container}>
+        <AuthTopBar />
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboardView}>
           <ScrollView
             contentContainerStyle={styles.scrollContent}
@@ -159,7 +117,7 @@ export function EmailConfirmationScreen() {
           >
             <ScreenHeader
               icon={
-                <EnvelopeOpenIcon
+                <EnvelopeIcon
                   size={theme.icon.sizes.md}
                   color={theme.colors.text.muted}
                   weight={theme.icon.weights.regular}
@@ -196,7 +154,8 @@ export function EmailConfirmationScreen() {
                 <Field
                   filled
                   label="Verification code"
-                  placeholder="000000"
+                  icon={<KeyIcon size={theme.icon.sizes.md} color={theme.colors.text.subtle} />}
+                  placeholder="Enter verification code"
                   value={verificationCode}
                   onChange={(text) => {
                     const cleaned = formatVerificationToken(text).slice(0, EMAIL_CONFIRMATION_VALIDATION.TOKEN_LENGTH);
@@ -207,63 +166,51 @@ export function EmailConfirmationScreen() {
                   autoFocus
                   editable={!isLoading}
                   error={errors.token?.join(' ')}
-                  textStyle={styles.code}
                 />
               </View>
 
-              <Field
-                filled
-                label="Current password"
-                value={password}
-                onChange={setPassword}
-                secureTextEntry
-                autoCapitalize="none"
-                autoCorrect={false}
-                autoComplete="current-password"
-                maxLength={FIELD_LIMITS.PASSWORD}
-                editable={!isLoading}
-                error={errors.password?.join(' ')}
-              />
+              <View style={styles.fieldContainer}>
+                <Field
+                  filled
+                  label="Current password"
+                  icon={<LockIcon size={theme.icon.sizes.md} color={theme.colors.text.subtle} />}
+                  value={password}
+                  onChange={setPassword}
+                  secureTextEntry
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete="current-password"
+                  maxLength={FIELD_LIMITS.PASSWORD}
+                  editable={!isLoading}
+                  error={errors.password?.join(' ')}
+                />
+              </View>
 
-              <PrimaryButton
-                onPress={handleConfirm}
-                loading={isLoading}
-                disabled={verificationCode.length !== EMAIL_CONFIRMATION_VALIDATION.TOKEN_LENGTH || !password.trim()}
-                fullWidth
-                style={styles.verifyButton}
-              >
+              <AuthSubmit busy={isLoading} busyLabel="Verifying…" onPress={handleConfirm}>
                 Verify
-              </PrimaryButton>
+              </AuthSubmit>
+            </View>
+
+            <AuthDivider />
+
+            <AuthFooter>
               <AccountRecovery email={email} disabled={isLoading || isResending} />
-            </View>
-
-            <View style={styles.divider}>
-              <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>or</Text>
-              <View style={styles.dividerLine} />
-            </View>
-
-            <View style={styles.actionsSection}>
-              <Text style={styles.actionsText}>
-                <Text style={styles.actionLink} onPress={() => !isLoading && navigation.navigate('SignIn')}>
-                  Sign in after recovery
-                </Text>
-              </Text>
-              <Text style={styles.actionsText}>
+              <AuthFooterText>
+                Already reset it?{' '}
+                <AuthLink onPress={() => !isLoading && navigation.navigate('SignIn')}>Sign in</AuthLink>
+              </AuthFooterText>
+              <AuthFooterText>
                 Didn&apos;t receive the code?{' '}
-                <Text
-                  style={[styles.actionLink, (isResending || isLoading) && styles.actionLinkDisabled]}
-                  onPress={() => !isResending && !isLoading && handleResend()}
-                >
-                  {isResending ? 'Sending...' : 'Resend'}
-                </Text>
-              </Text>
-              <Text style={styles.actionsText}>
-                <Text style={styles.actionLink} onPress={() => !isLoading && navigation.navigate('SignUp')}>
+                <AuthLink disabled={isResending || isLoading} onPress={() => void handleResend()}>
+                  {isResending ? 'Sending…' : 'Resend'}
+                </AuthLink>
+              </AuthFooterText>
+              <AuthFooterText>
+                <AuthLink disabled={isLoading || isResending} onPress={() => navigation.navigate('SignUp')}>
                   Go back
-                </Text>
-              </Text>
-            </View>
+                </AuthLink>
+              </AuthFooterText>
+            </AuthFooter>
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>

@@ -50,13 +50,13 @@ it('requires the current password with the code and offers recovery without stor
   post.mockResolvedValueOnce({
     data: { message: 'If an eligible account exists, a password reset email will be sent.' },
   });
-  await fireEvent.press(screen.getByRole('button', { name: 'Forgot password?' }));
+  await fireEvent.press(screen.getByRole('link', { name: 'Reset it' }));
   await waitFor(() =>
     expect(alert).toHaveBeenCalledWith('Check your email', expect.stringContaining('return here to sign in')),
   );
   expect(post).toHaveBeenLastCalledWith('/api/password-reset/request/', { email: 'unfinished@example.test' });
   expect(storeTokens).not.toHaveBeenCalled();
-  await fireEvent.press(screen.getByText('Sign in after recovery'));
+  await fireEvent.press(screen.getByRole('link', { name: 'Sign in' }));
   expect(mockNavigate).toHaveBeenLastCalledWith('SignIn');
   expect(await AsyncStorage.getAllKeys()).toEqual(['signup_email']);
 

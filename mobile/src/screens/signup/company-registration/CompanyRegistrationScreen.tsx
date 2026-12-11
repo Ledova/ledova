@@ -13,7 +13,10 @@ import { BuildingsIcon } from 'phosphor-react-native';
 import { COMPANY_TYPES, FIELD_LIMITS, COMPANY_DRAFT_ACN_NOTICE, useSignupCompanyRegistration } from '@ledova/shared';
 import { GradientBackground } from '../../../components/GradientBackground';
 import { PrimaryButton } from '../../../components/buttons';
-import { ScreenHeader, SignOutLink } from '../../../components/header';
+import { AuthTopBar, ScreenHeader } from '../../../components/header';
+import { AuthDivider } from '../../../components/auth/AuthDivider';
+import { AuthSubmit } from '../../../components/auth/AuthSubmit';
+import { AuthFooter, AuthFooterText, AuthLink } from '../../../components/auth/AuthFooter';
 import { Field } from '../../../components/Field';
 import { SelectField } from '../../../components/SelectField';
 import { useAppTheme, useThemedStyles } from '../../../contexts';
@@ -30,10 +33,9 @@ export function CompanyRegistrationScreen() {
     content: {
       flexGrow: 1,
       justifyContent: 'center' as const,
-      paddingHorizontal: theme.spacing.sm,
+      paddingHorizontal: theme.spacing.md,
       paddingTop: theme.spacing.xs,
       paddingBottom: layout.screenBottomPadding,
-      gap: theme.spacing.md,
     },
     waiting: {
       flex: 1,
@@ -46,14 +48,13 @@ export function CompanyRegistrationScreen() {
       backgroundColor: theme.colors.surface.raised,
       borderColor: theme.colors.border.default,
       borderWidth: 1,
-      borderRadius: theme.borderRadius.xl,
+      borderRadius: theme.borderRadius.lg,
       padding: theme.spacing.md,
       gap: theme.spacing.lg,
     },
-    problem: { gap: theme.spacing.sm },
+    problem: { gap: theme.spacing.sm, marginBottom: theme.spacing.md },
     pair: { flexDirection: 'row' as const, gap: theme.spacing.md },
     half: { flex: 1 },
-    back: { alignSelf: 'center' as const, padding: theme.spacing.sm },
     link: {
       fontFamily: theme.fontFamily.medium,
       fontSize: theme.fontSize.sm,
@@ -80,7 +81,7 @@ export function CompanyRegistrationScreen() {
     return (
       <GradientBackground>
         <SafeAreaView style={styles.container}>
-          <SignOutLink />
+          <AuthTopBar />
           <View style={styles.waiting}>
             {isLoading ? (
               <>
@@ -107,7 +108,7 @@ export function CompanyRegistrationScreen() {
   return (
     <GradientBackground>
       <SafeAreaView style={styles.container}>
-        <SignOutLink disabled={isSubmitting} />
+        <AuthTopBar signOutDisabled={isSubmitting} />
         <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
             <ScreenHeader
@@ -190,23 +191,23 @@ export function CompanyRegistrationScreen() {
                 </View>
               </View>
               <Text style={formStyles.muted}>{COMPANY_DRAFT_ACN_NOTICE}</Text>
-              <PrimaryButton
-                loading={isSubmitting}
+              <AuthSubmit
+                busy={isSubmitting}
+                busyLabel="Saving…"
                 disabled={isSubmitting || !canSubmit}
                 onPress={() => void handleSubmit(() => navigation.navigate('Review'))}
-                fullWidth
               >
                 Continue
-              </PrimaryButton>
+              </AuthSubmit>
             </View>
-            <TouchableOpacity
-              accessibilityRole="button"
-              disabled={isSubmitting}
-              onPress={() => navigation.navigate('UserProfile')}
-              style={styles.back}
-            >
-              <Text style={styles.link}>Go back</Text>
-            </TouchableOpacity>
+            <AuthDivider />
+            <AuthFooter>
+              <AuthFooterText>
+                <AuthLink disabled={isSubmitting} onPress={() => navigation.navigate('UserProfile')}>
+                  Go back
+                </AuthLink>
+              </AuthFooterText>
+            </AuthFooter>
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>

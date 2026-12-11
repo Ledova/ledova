@@ -94,12 +94,6 @@ function SignInPage() {
             </button>
           </AuthField>
 
-          <div className="text-right text-sm">
-            <Link to={PASSWORD_RESET_PATH} className={AUTH_LINK_CLASS}>
-              Forgot password?
-            </Link>
-          </div>
-
           <AuthSubmit busy={isLoading} busyLabel="Signing in…">
             Sign in
           </AuthSubmit>
@@ -108,11 +102,17 @@ function SignInPage() {
 
       <AuthDivider />
 
-      <div className="text-center">
+      <div className="text-center space-y-3">
         <p className="text-sm text-text-subtle">
           Don&apos;t have an account?{' '}
           <Link to={SIGNUP_PATH} className={AUTH_LINK_CLASS}>
             Get started
+          </Link>
+        </p>
+        <p className="text-sm text-text-subtle">
+          Forgot your password?{' '}
+          <Link to={PASSWORD_RESET_PATH} className={AUTH_LINK_CLASS}>
+            Reset it
           </Link>
         </p>
       </div>

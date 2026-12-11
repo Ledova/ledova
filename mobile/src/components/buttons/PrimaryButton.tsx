@@ -5,6 +5,7 @@ import { useAppTheme, useThemedStyles } from '../../contexts';
 interface PrimaryButtonProps {
   disabled?: boolean;
   loading?: boolean;
+  busyLabel?: string;
   onPress: () => void;
   children: React.ReactNode;
   accessibilityLabel?: string;
@@ -15,6 +16,7 @@ interface PrimaryButtonProps {
 export function PrimaryButton({
   disabled = false,
   loading = false,
+  busyLabel,
   onPress,
   children,
   accessibilityLabel,
@@ -47,7 +49,7 @@ export function PrimaryButton({
     height: 48,
     paddingHorizontal: 24,
     backgroundColor: isDisabled ? theme.colors.interactive.disabled : theme.colors.brand.default,
-    borderRadius: theme.borderRadius.lg,
+    borderRadius: theme.borderRadius.md,
     borderWidth: 1,
     borderColor: 'transparent',
     ...(fullWidth && { width: '100%' }),
@@ -72,7 +74,10 @@ export function PrimaryButton({
       style={({ pressed }) => [buttonStyle, { opacity: pressed ? 0.7 : (buttonStyle.opacity ?? 1) }]}
     >
       {loading ? (
-        <ActivityIndicator size="small" color={theme.colors.utility.white} />
+        <View style={styles.content}>
+          <ActivityIndicator size="small" color={textStyle.color} />
+          {!!busyLabel && <Text style={textStyle}>{busyLabel}</Text>}
+        </View>
       ) : (
         <View style={styles.content}>
           <Text style={textStyle}>{children}</Text>

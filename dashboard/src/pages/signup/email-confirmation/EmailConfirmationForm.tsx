@@ -10,12 +10,13 @@ import {
   AuthField,
   AUTH_LINK_CLASS,
 } from '@components/auth';
-import { KeyIcon, CheckCircleIcon } from '@phosphor-icons/react';
+import { KeyIcon, LockIcon, CheckCircleIcon } from '@phosphor-icons/react';
 import type { FormErrors } from '@ledova/shared';
 import { ICON_MD } from '@components/iconSizes';
 import { ErrorSummary } from '@components/ErrorSummary';
 import { useFieldErrorSummary } from '@hooks/useErrorSummary';
 import { Link } from 'react-router-dom';
+import { PASSWORD_RESET_PATH, SIGNIN_PATH } from '@utils/paths';
 
 interface EmailConfirmationFormProps {
   verificationCode: string;
@@ -91,7 +92,12 @@ export function EmailConfirmationForm({
             />
           </AuthField>
 
-          <AuthField id={credential.id} label="Current password" error={credential.error}>
+          <AuthField
+            id={credential.id}
+            label="Current password"
+            icon={<LockIcon size={ICON_MD} className="text-text-subtle" />}
+            error={credential.error}
+          >
             <AuthInput
               type="password"
               name="password"
@@ -115,8 +121,15 @@ export function EmailConfirmationForm({
 
       <div className="text-center space-y-3">
         <p className="text-sm text-text-subtle">
-          <Link to="/reset-password" className={AUTH_LINK_CLASS}>
-            Forgot password? Recover your account
+          Forgot your password?{' '}
+          <Link to={PASSWORD_RESET_PATH} className={AUTH_LINK_CLASS}>
+            Reset it
+          </Link>
+        </p>
+        <p className="text-sm text-text-subtle">
+          Already reset it?{' '}
+          <Link to={SIGNIN_PATH} className={AUTH_LINK_CLASS}>
+            Sign in
           </Link>
         </p>
         <p className="text-sm text-text-subtle">

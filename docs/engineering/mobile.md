@@ -101,9 +101,12 @@ while a confirmed profile exists. Without one, or when the preferences recheck f
 its error, and a failed sign-in check returns to Sign in. After email verification, Account type
 offers **Individual investor** or **Company representative**. An investor continues through
 personal details and review; a representative continues through
-personal details, Company details and **Complete company setup**. Once signed in, each sign-up screen
-shows **Sign out** at the top right, as the web's public layout does, so an account still signing up
-can leave. The dashboard's routes and guards do not apply.
+personal details, Company details and **Complete company setup**. Sign in and each sign-up screen open
+with the web's public top bar (`AuthTopBar`): the logo, the Dark theme switch and, on the sign-up
+screens once signed in, **Sign out**, so an account still signing up can leave. Their headers, cards,
+fields, submit buttons with the web's busy labels, the "or" divider and footer links
+(`components/auth`) match the web's at phone width; the web's site footer (About, Contact, Terms and
+Privacy) is not shown. The dashboard's routes and guards do not apply.
 
 Company details uses `useSignupCompanyRegistration`, and review uses `useSignupReview` and
 `useSignupCompanyAuthority`, with the native session and request keys. They reuse saved company
@@ -536,9 +539,9 @@ The app has the web's Paper and Dark looks from the same tokens
 missing, unknown or unreadable value, or a read pending after two seconds, means Paper, and an older
 build's `ledova-theme` key is ignored. `useAppTheme()` returns one precomputed theme object per look
 (`mode`, semantic colours, spacing, radius, type, layout and icon scales, font families),
-`useThemedStyles` builds style sheets from it, and `useThemeChoice()` gives the menu's Dark theme
-switch the mode and a setter. The choice is written only when picked and stays on the device,
-not the account, through sign-out and restarts. One extra spacing step, `smd` (12), matches the
+`useThemedStyles` builds style sheets from it, and `useThemeChoice()` gives the Dark theme switch, in
+the menu and in the sign-in and sign-up top bar, the mode and a setter. The choice is written only
+when picked and stays on the device, not the account, through sign-out and restarts. One extra spacing step, `smd` (12), matches the
 web's 12px.
 
 Roles match the web: brand text, icons, spinners and pull-to-refresh tints on a surface use
