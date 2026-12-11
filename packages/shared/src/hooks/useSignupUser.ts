@@ -7,6 +7,7 @@ import type { FormErrors, SignupRequest } from '../types';
 import { describeFailure, readApiError } from '../utils/errors';
 import { validatePassword } from '../utils/validation';
 import { useApiClient } from './useApiClient';
+import { holdSignupPassword } from './useEmailVerification';
 
 const SIGNUP_USER_FIELDS: readonly (keyof SignupRequest)[] = ['email', 'password'];
 
@@ -76,6 +77,7 @@ export function useSignupUser(rememberEmail: (email: string) => Promise<void> | 
         passwordConfirm: form.password,
       });
 
+      holdSignupPassword(form.email, form.password);
       await rememberEmail(form.email);
 
       onSuccess();
