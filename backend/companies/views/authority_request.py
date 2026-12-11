@@ -70,7 +70,7 @@ class CompanyAuthorityRequestViewSet(
 
     @extend_schema(responses={(200, "*/*"): OpenApiTypes.BINARY})
     @action(detail=True, methods=["get"])
-    def file(self, request, uuid=None):
+    def file(self, request, uuid=None, format=None):
         proposal = self.get_object()
         return stream_stored_file(proposal.file, proposal.mime_type, proposal.original_filename, as_attachment=True)
 
@@ -78,7 +78,7 @@ class CompanyAuthorityRequestViewSet(
         request=CompanyAuthorityRequestWithdrawalSerializer, responses={200: CompanyAuthorityRequestSerializer}
     )
     @action(detail=True, methods=["post"])
-    def withdraw(self, request, uuid=None):
+    def withdraw(self, request, uuid=None, format=None):
         proposal = self.get_object()
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -90,7 +90,7 @@ class CompanyAuthorityRequestViewSet(
         request=CompanyAuthorityRequestAdmissionSerializer, responses={200: CompanyAuthorityRequestSerializer}
     )
     @action(detail=True, methods=["post"])
-    def admit(self, request, uuid=None):
+    def admit(self, request, uuid=None, format=None):
         proposal = self.get_object()
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -102,7 +102,7 @@ class CompanyAuthorityRequestViewSet(
         request=CompanyAuthorityRequestWithdrawalSerializer, responses={200: CompanyAuthorityRequestSerializer}
     )
     @action(detail=True, methods=["post"])
-    def revoke(self, request, uuid=None):
+    def revoke(self, request, uuid=None, format=None):
         proposal = self.get_object()
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
