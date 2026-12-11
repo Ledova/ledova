@@ -155,7 +155,7 @@ class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
         responses={201: AUTH_IDENTITY},
     )
     @action(detail=False, methods=["post"], url_path="signup")
-    def signup(self, request):
+    def signup(self, request, format=None):
         serializer = UserSignupSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 

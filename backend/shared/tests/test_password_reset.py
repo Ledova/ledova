@@ -245,6 +245,15 @@ class PasswordResetTest(APITransactionTestCase):
         self.assertTrue(unchanged.is_email_verified)
 
     def test_verification_binds_the_password_and_recovery_preserves_unfinished_signup(self):
+        empty = self.client.post("/api/signup/", {}, format="json")
+        self.assertEqual(empty.status_code, 400, empty.content)
+        self.assertEqual(set(empty.json()), {"email", "password", "passwordConfirm"})
+        json_suffix = self.client.post("/api/signup.json", {}, format="json")
+        self.assertEqual(json_suffix.status_code, 400, json_suffix.content)
+        self.assertEqual(json_suffix.json(), empty.json())
+        json_suffix_slash = self.client.post("/api/signup.json/", {}, format="json")
+        self.assertEqual(json_suffix_slash.status_code, 400, json_suffix_slash.content)
+        self.assertEqual(json_suffix_slash.json(), empty.json())
         email = "unfinished@example.test"
         signup = {"email": email, "password": PASSWORD, "passwordConfirm": PASSWORD}
         for password in ("tiny", "password", "168239475012", "unfinished@example.test"):
@@ -257,7 +266,7 @@ class PasswordResetTest(APITransactionTestCase):
         with use_operator():
             self.assertFalse(get_user_model().objects.filter(email=email).exists())
         with patch.object(EmailCodeService, "generate", return_value="123456"):
-            created = self.client.post("/api/signup/", signup, format="json")
+            created = self.client.post("/api/signup.json", signup, format="json")
         self.assertEqual(created.status_code, 201, created.content)
         proof_data = {"email": email, "token": "123456", "password": "incorrect"}
         wrong_password = self.client.post("/api/email-verification/", proof_data, format="json")
