@@ -2,7 +2,10 @@ import { View, Text, ScrollView, KeyboardAvoidingView, Platform, ActivityIndicat
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GradientBackground } from '../../../components/GradientBackground';
 import { PrimaryButton } from '../../../components/buttons';
-import { ScreenHeader, SignOutLink } from '../../../components/header';
+import { AuthTopBar, ScreenHeader } from '../../../components/header';
+import { AuthDivider } from '../../../components/auth/AuthDivider';
+import { AuthSubmit } from '../../../components/auth/AuthSubmit';
+import { AuthFooter, AuthFooterText, AuthLink } from '../../../components/auth/AuthFooter';
 import { Field } from '../../../components/Field';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../navigation/AppNavigator';
@@ -24,7 +27,7 @@ export function UserProfileScreen() {
     scrollContent: {
       flexGrow: 1,
       justifyContent: 'center',
-      paddingHorizontal: theme.spacing.sm,
+      paddingHorizontal: theme.spacing.md,
       paddingTop: theme.spacing.xs,
       paddingBottom: layout.screenBottomPadding,
     },
@@ -40,7 +43,7 @@ export function UserProfileScreen() {
     },
     formContainer: {
       backgroundColor: theme.colors.surface.raised,
-      borderRadius: theme.borderRadius.xl,
+      borderRadius: theme.borderRadius.lg,
       borderWidth: 1,
       borderColor: theme.colors.border.default,
       padding: theme.spacing.md,
@@ -63,42 +66,6 @@ export function UserProfileScreen() {
     },
     fieldContainer: {
       marginBottom: theme.spacing.lg,
-    },
-    continueButton: {
-      marginTop: theme.spacing.md,
-      shadowColor: theme.colors.interactive.active,
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.4,
-      shadowRadius: 8,
-      elevation: 4,
-    },
-    divider: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      marginVertical: theme.spacing.xl,
-    },
-    dividerLine: {
-      flex: 1,
-      height: 1,
-      backgroundColor: theme.colors.border.default,
-    },
-    dividerText: {
-      marginHorizontal: theme.spacing.md,
-      fontSize: theme.fontSize.sm,
-      color: theme.colors.text.subtle,
-      fontWeight: theme.fontWeight.medium,
-    },
-    backSection: {
-      alignItems: 'center',
-    },
-    backText: {
-      fontSize: theme.fontSize.sm,
-      color: theme.colors.text.subtle,
-      textAlign: 'center',
-    },
-    backLink: {
-      color: theme.colors.interactive.active,
-      fontWeight: theme.fontWeight.semibold,
     },
     errorStateContainer: {
       flex: 1,
@@ -137,7 +104,7 @@ export function UserProfileScreen() {
   if (isLoading || roleLoading) {
     return (
       <SafeAreaView style={styles.container}>
-        <SignOutLink />
+        <AuthTopBar />
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={theme.colors.interactive.active} />
           <Text style={styles.loadingText}>Loading profile data...</Text>
@@ -149,7 +116,7 @@ export function UserProfileScreen() {
   if (generalError && !form.fullName && !isSubmitting) {
     return (
       <SafeAreaView style={styles.container}>
-        <SignOutLink />
+        <AuthTopBar />
         <View style={styles.errorStateContainer}>
           <WarningCircleIcon
             size={theme.icon.sizes.md}
@@ -167,7 +134,7 @@ export function UserProfileScreen() {
   return (
     <GradientBackground>
       <SafeAreaView style={styles.container}>
-        <SignOutLink disabled={isSubmitting} />
+        <AuthTopBar signOutDisabled={isSubmitting} />
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboardView}>
           <ScrollView
             contentContainerStyle={styles.scrollContent}
@@ -217,24 +184,20 @@ export function UserProfileScreen() {
                 />
               </View>
 
-              <PrimaryButton onPress={handleContinue} loading={isSubmitting} fullWidth style={styles.continueButton}>
+              <AuthSubmit busy={isSubmitting} busyLabel="Saving…" onPress={handleContinue}>
                 Continue
-              </PrimaryButton>
+              </AuthSubmit>
             </View>
 
-            <View style={styles.divider}>
-              <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>or</Text>
-              <View style={styles.dividerLine} />
-            </View>
+            <AuthDivider />
 
-            <View style={styles.backSection}>
-              <Text style={styles.backText}>
-                <Text style={styles.backLink} onPress={() => !isSubmitting && handleBack()}>
+            <AuthFooter>
+              <AuthFooterText>
+                <AuthLink disabled={isSubmitting} onPress={handleBack}>
                   Go back
-                </Text>
-              </Text>
-            </View>
+                </AuthLink>
+              </AuthFooterText>
+            </AuthFooter>
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>

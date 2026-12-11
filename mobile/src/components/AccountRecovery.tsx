@@ -1,18 +1,9 @@
 import { useState } from 'react';
-import { Alert, Text, type StyleProp, type TextStyle } from 'react-native';
+import { Alert } from 'react-native';
 import { apiErrorSentence, requestPasswordReset, useApiClient } from '@ledova/shared';
+import { AuthFooterText, AuthLink } from './auth/AuthFooter';
 
-export function AccountRecovery({
-  email,
-  disabled,
-  textStyle,
-  linkStyle,
-}: {
-  email: string;
-  disabled: boolean;
-  textStyle: StyleProp<TextStyle>;
-  linkStyle: StyleProp<TextStyle>;
-}) {
+export function AccountRecovery({ email, disabled }: { email: string; disabled: boolean }) {
   const apiClient = useApiClient();
   const [sending, setSending] = useState(false);
 
@@ -36,11 +27,9 @@ export function AccountRecovery({
   }
 
   return (
-    <Text style={textStyle}>
+    <AuthFooterText>
       Forgot your password?{' '}
-      <Text accessibilityRole="link" style={linkStyle} onPress={() => !disabled && !sending && void recover()}>
-        {sending ? 'Sending…' : 'Reset it'}
-      </Text>
-    </Text>
+      <AuthLink onPress={() => !disabled && !sending && void recover()}>{sending ? 'Sending…' : 'Reset it'}</AuthLink>
+    </AuthFooterText>
   );
 }

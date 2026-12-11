@@ -3,40 +3,49 @@ import { View, Text } from 'react-native';
 import { useThemedStyles } from '../../contexts';
 
 interface ScreenHeaderProps {
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
   title: string;
   subtitle?: string;
+  review?: boolean;
 }
 
-export function ScreenHeader({ icon, title, subtitle }: ScreenHeaderProps) {
+export function ScreenHeader({ icon, title, subtitle, review = false }: ScreenHeaderProps) {
   const styles = useThemedStyles((theme) => ({
     header: {
       alignItems: 'center',
-      marginTop: theme.spacing.xs,
-      marginBottom: theme.spacing.md,
+      marginBottom: review ? theme.spacing.xl : theme.spacing.lg,
     },
     iconContainer: {
-      padding: theme.spacing.xs,
-      marginBottom: theme.spacing.sm,
+      padding: review ? theme.spacing.smd : theme.spacing.sm,
+      marginBottom: review ? theme.spacing.md : theme.spacing.smd,
+      borderRadius: theme.borderRadius.full,
+      borderWidth: 1,
+      borderColor: theme.colors.border.default,
+      backgroundColor: theme.colors.surface.raised,
     },
     title: {
-      fontSize: theme.fontSize.xl,
+      fontSize: theme.fontSize.xxxl,
+      lineHeight: 36,
       fontFamily: theme.fontFamily.display,
+      letterSpacing: -0.3,
       color: theme.colors.text.primary,
-      marginBottom: theme.spacing.sm,
+      textAlign: 'center',
     },
     subtitle: {
       fontFamily: theme.fontFamily.regular,
       fontSize: theme.fontSize.sm,
+      lineHeight: 20,
       color: theme.colors.text.muted,
       textAlign: 'center',
-      paddingHorizontal: theme.spacing.md,
+      marginTop: theme.spacing.sm,
     },
   }));
   return (
     <View style={styles.header}>
-      <View style={styles.iconContainer}>{icon}</View>
-      <Text style={styles.title}>{title}</Text>
+      {icon && <View style={styles.iconContainer}>{icon}</View>}
+      <Text accessibilityRole="header" style={styles.title}>
+        {title}
+      </Text>
       {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
     </View>
   );

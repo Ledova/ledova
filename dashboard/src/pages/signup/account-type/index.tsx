@@ -42,7 +42,7 @@ export default function SignupAccountType() {
   return (
     <AuthLayout>
       <AuthHeader title="Choose account type">
-        <p className="text-sm text-text-muted mt-1 px-4">How will you be using Ledova?</p>
+        <p className="text-sm text-text-muted mt-2">How will you be using Ledova?</p>
       </AuthHeader>
 
       {error && (

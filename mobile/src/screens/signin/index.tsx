@@ -4,16 +4,18 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, NavigationProp, useFocusEffect } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
 import { GradientBackground } from '../../components/GradientBackground';
-import { PrimaryButton } from '../../components/buttons';
 import { useSignIn } from './useSignIn';
 import { useAppLock, useAppTheme, useThemedStyles } from '../../contexts';
-import { LockIcon, EnvelopeSimpleIcon, WarningCircleIcon, ScanSmileyIcon, KeyIcon } from 'phosphor-react-native';
+import { LockIcon, EnvelopeSimpleIcon, WarningCircleIcon, ScanSmileyIcon } from 'phosphor-react-native';
 import { layout } from '../../styles';
 import type { RootStackParamList } from '../../navigation/AppNavigator';
-import { ScreenHeader } from '../../components/header';
+import { AuthTopBar, ScreenHeader } from '../../components/header';
 import { PasswordToggle } from '../../components/Input';
 import { Field } from '../../components/Field';
 import { AccountRecovery } from '../../components/AccountRecovery';
+import { AuthDivider } from '../../components/auth/AuthDivider';
+import { AuthSubmit } from '../../components/auth/AuthSubmit';
+import { AuthFooter, AuthFooterText, AuthLink } from '../../components/auth/AuthFooter';
 
 export function SignInScreen() {
   const theme = useAppTheme();
@@ -27,13 +29,13 @@ export function SignInScreen() {
     scrollContent: {
       flexGrow: 1,
       justifyContent: 'center',
-      paddingHorizontal: theme.spacing.sm,
+      paddingHorizontal: theme.spacing.md,
       paddingTop: theme.spacing.xs,
       paddingBottom: layout.screenBottomPadding,
     },
     formContainer: {
       backgroundColor: theme.colors.surface.raised,
-      borderRadius: theme.borderRadius.xl,
+      borderRadius: theme.borderRadius.lg,
       borderWidth: 1,
       borderColor: theme.colors.border.default,
       padding: theme.spacing.md,
@@ -57,14 +59,6 @@ export function SignInScreen() {
     fieldContainer: {
       marginBottom: theme.spacing.lg,
     },
-    signInButton: {
-      marginTop: theme.spacing.md,
-      shadowColor: theme.colors.interactive.active,
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.4,
-      shadowRadius: 8,
-      elevation: 4,
-    },
     buttonContent: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -74,36 +68,7 @@ export function SignInScreen() {
     signInButtonText: {
       color: theme.colors.utility.white,
       fontSize: theme.fontSize.base,
-      fontWeight: theme.fontWeight.semibold,
-    },
-    divider: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      marginVertical: theme.spacing.xl,
-    },
-    dividerLine: {
-      flex: 1,
-      height: 1,
-      backgroundColor: theme.colors.border.default,
-    },
-    dividerText: {
-      marginHorizontal: theme.spacing.md,
-      fontSize: theme.fontSize.sm,
-      color: theme.colors.text.subtle,
-      fontWeight: theme.fontWeight.medium,
-    },
-    signUpSection: {
-      alignItems: 'center',
-      gap: theme.spacing.md,
-    },
-    signUpText: {
-      fontSize: theme.fontSize.sm,
-      color: theme.colors.text.subtle,
-      textAlign: 'center',
-    },
-    getStartedLink: {
-      color: theme.colors.interactive.active,
-      fontWeight: theme.fontWeight.semibold,
+      fontFamily: theme.fontFamily.semibold,
     },
   }));
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
@@ -201,6 +166,7 @@ export function SignInScreen() {
   return (
     <GradientBackground>
       <SafeAreaView style={styles.container}>
+        <AuthTopBar allowSignOut={false} />
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboardView}>
           <ScrollView
             contentContainerStyle={styles.scrollContent}
@@ -262,48 +228,32 @@ export function SignInScreen() {
                 />
               </View>
 
-              <PrimaryButton
+              <AuthSubmit
                 accessibilityLabel="Sign in"
+                busy={isLoading || biometricLoading}
+                busyLabel="Signing in…"
                 onPress={handleSignIn}
-                loading={isLoading || biometricLoading}
-                fullWidth
-                style={styles.signInButton}
               >
-                <View style={styles.buttonContent}>
-                  {showBiometricLogin ? (
+                {showBiometricLogin ? (
+                  <View style={styles.buttonContent}>
                     <ScanSmileyIcon size={22} color={theme.colors.utility.white} weight="regular" />
-                  ) : (
-                    <KeyIcon size={22} color={theme.colors.utility.white} weight="regular" />
-                  )}
-                  <Text style={styles.signInButtonText}>Sign in</Text>
-                </View>
-              </PrimaryButton>
+                    <Text style={styles.signInButtonText}>Sign in</Text>
+                  </View>
+                ) : (
+                  'Sign in'
+                )}
+              </AuthSubmit>
             </View>
 
-            <View style={styles.divider}>
-              <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>or</Text>
-              <View style={styles.dividerLine} />
-            </View>
+            <AuthDivider />
 
-            <View style={styles.signUpSection}>
-              <Text style={styles.signUpText}>
+            <AuthFooter>
+              <AuthFooterText>
                 Don&apos;t have an account?{' '}
-                <Text
-                  accessibilityRole="link"
-                  style={styles.getStartedLink}
-                  onPress={() => !isLoading && navigation.navigate('SignUp')}
-                >
-                  Get started
-                </Text>
-              </Text>
-              <AccountRecovery
-                email={form.email}
-                disabled={isLoading || biometricLoading}
-                textStyle={styles.signUpText}
-                linkStyle={styles.getStartedLink}
-              />
-            </View>
+                <AuthLink onPress={() => !isLoading && navigation.navigate('SignUp')}>Get started</AuthLink>
+              </AuthFooterText>
+              <AccountRecovery email={form.email} disabled={isLoading || biometricLoading} />
+            </AuthFooter>
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>

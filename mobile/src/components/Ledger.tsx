@@ -5,14 +5,14 @@ import { useAppTheme, useThemedStyles } from '../contexts';
 
 const CARET_SIZE = 16;
 
-export function useCardStyles() {
+export function useCardStyles(inFrame = true) {
   return useThemedStyles((theme) => ({
     card: {
-      gap: theme.spacing.md,
+      gap: inFrame ? theme.spacing.md : theme.spacing.sm,
       padding: theme.spacing.md,
       borderWidth: 1,
       borderColor: theme.colors.border.default,
-      borderRadius: theme.borderRadius.xl,
+      borderRadius: inFrame ? theme.borderRadius.xl : theme.borderRadius.lg,
       backgroundColor: theme.colors.surface.raised,
     },
     title: {
@@ -25,8 +25,16 @@ export function useCardStyles() {
   }));
 }
 
-export function Section({ title, children }: { title: string; children: ReactNode }) {
-  const styles = useCardStyles();
+export function Section({
+  title,
+  inFrame = true,
+  children,
+}: {
+  title: string;
+  inFrame?: boolean;
+  children: ReactNode;
+}) {
+  const styles = useCardStyles(inFrame);
   return (
     <View style={styles.card}>
       <Text accessibilityRole="header" style={styles.title}>

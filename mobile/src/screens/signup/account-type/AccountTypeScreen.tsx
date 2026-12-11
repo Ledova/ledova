@@ -1,10 +1,12 @@
-import { View, Text, TouchableOpacity, Pressable } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 import { WarningCircleIcon, UserIcon, BuildingsIcon } from 'phosphor-react-native';
 import { useSignupAccountType } from '@ledova/shared';
 import { GradientBackground } from '../../../components/GradientBackground';
-import { SignOutLink } from '../../../components/header';
+import { AuthTopBar, ScreenHeader } from '../../../components/header';
+import { AuthDivider } from '../../../components/auth/AuthDivider';
+import { AuthFooter, AuthFooterText, AuthLink } from '../../../components/auth/AuthFooter';
 import type { RootStackParamList } from '../../../navigation/AppNavigator';
 import { useAppTheme, useThemedStyles } from '../../../contexts';
 
@@ -31,36 +33,28 @@ export function AccountTypeScreen() {
     },
     content: {
       flex: 1,
-      paddingHorizontal: theme.spacing.lg,
+      paddingHorizontal: theme.spacing.md,
       justifyContent: 'center',
-      gap: theme.spacing.lg,
-    },
-    header: {
-      alignItems: 'center',
-      gap: theme.spacing.xs,
-    },
-    title: {
-      fontFamily: theme.fontFamily.display,
-      fontSize: theme.fontSize.xl,
-      color: theme.colors.text.primary,
-    },
-    subtitle: {
-      fontSize: theme.fontSize.sm,
-      color: theme.colors.text.muted,
-      textAlign: 'center',
     },
     choices: {
-      gap: theme.spacing.md,
+      gap: theme.spacing.smd,
     },
     choice: {
       flexDirection: 'row',
       alignItems: 'flex-start',
       gap: theme.spacing.md,
-      padding: theme.spacing.lg,
+      padding: theme.spacing.md,
       borderWidth: 1,
       borderColor: theme.colors.border.default,
       borderRadius: theme.borderRadius.lg,
       backgroundColor: theme.colors.surface.raised,
+    },
+    choiceIcon: {
+      padding: theme.spacing.sm,
+      borderRadius: theme.borderRadius.full,
+      borderWidth: 1,
+      borderColor: theme.colors.border.default,
+      backgroundColor: theme.colors.surface.tertiary,
     },
     choiceContent: {
       flex: 1,
@@ -68,11 +62,15 @@ export function AccountTypeScreen() {
     },
     choiceTitle: {
       fontFamily: theme.fontFamily.display,
-      fontSize: theme.fontSize.lg,
+      fontSize: theme.fontSize.xl,
+      lineHeight: 28,
+      letterSpacing: -0.2,
       color: theme.colors.text.primary,
     },
     choiceDescription: {
+      fontFamily: theme.fontFamily.regular,
       fontSize: theme.fontSize.sm,
+      lineHeight: 20,
       color: theme.colors.text.muted,
     },
     disabled: {
@@ -86,20 +84,13 @@ export function AccountTypeScreen() {
       borderColor: theme.colors.form.borderError,
       borderRadius: theme.borderRadius.md,
       padding: theme.spacing.md,
+      marginBottom: theme.spacing.md,
     },
     errorText: {
       color: theme.colors.form.error,
       fontSize: theme.fontSize.sm,
       marginLeft: theme.spacing.sm,
       flex: 1,
-    },
-    footer: {
-      alignItems: 'center',
-    },
-    backLink: {
-      fontSize: theme.fontSize.sm,
-      fontWeight: theme.fontWeight.semibold,
-      color: theme.colors.interactive.active,
     },
   }));
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
@@ -108,14 +99,9 @@ export function AccountTypeScreen() {
   return (
     <GradientBackground>
       <SafeAreaView style={styles.container}>
-        <SignOutLink disabled={isSubmitting} />
+        <AuthTopBar signOutDisabled={isSubmitting} />
         <View style={styles.content}>
-          <View style={styles.header}>
-            <Text accessibilityRole="header" style={styles.title}>
-              Choose account type
-            </Text>
-            <Text style={styles.subtitle}>How will you be using Ledova?</Text>
-          </View>
+          <ScreenHeader title="Choose account type" subtitle="How will you be using Ledova?" />
 
           {error ? (
             <View style={styles.errorContainer}>
@@ -140,7 +126,9 @@ export function AccountTypeScreen() {
                   style={[styles.choice, isSubmitting || !account ? styles.disabled : null]}
                   onPress={() => void chooseRole(option.role, () => navigation.navigate('UserProfile'))}
                 >
-                  <Icon size={theme.icon.sizes.lg} color={theme.colors.text.muted} />
+                  <View style={styles.choiceIcon}>
+                    <Icon size={theme.icon.sizes.lg} color={theme.colors.text.muted} />
+                  </View>
                   <View style={styles.choiceContent}>
                     <Text style={styles.choiceTitle}>{option.title}</Text>
                     <Text style={styles.choiceDescription}>{option.description}</Text>
@@ -150,11 +138,15 @@ export function AccountTypeScreen() {
             })}
           </View>
 
-          <View style={styles.footer}>
-            <TouchableOpacity onPress={() => navigation.navigate('SignUp')} disabled={isSubmitting}>
-              <Text style={styles.backLink}>Go back</Text>
-            </TouchableOpacity>
-          </View>
+          <AuthDivider />
+
+          <AuthFooter>
+            <AuthFooterText>
+              <AuthLink disabled={isSubmitting} onPress={() => navigation.navigate('SignUp')}>
+                Go back
+              </AuthLink>
+            </AuthFooterText>
+          </AuthFooter>
         </View>
       </SafeAreaView>
     </GradientBackground>

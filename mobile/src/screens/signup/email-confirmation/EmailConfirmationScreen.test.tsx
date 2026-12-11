@@ -56,7 +56,7 @@ it('requires the current password with the code and offers recovery without stor
   );
   expect(post).toHaveBeenLastCalledWith('/api/password-reset/request/', { email: 'unfinished@example.test' });
   expect(storeTokens).not.toHaveBeenCalled();
-  await fireEvent.press(screen.getByText('Sign in after recovery'));
+  await fireEvent.press(screen.getByRole('link', { name: 'Sign in' }));
   expect(mockNavigate).toHaveBeenLastCalledWith('SignIn');
   expect(await AsyncStorage.getAllKeys()).toEqual(['signup_email']);
 

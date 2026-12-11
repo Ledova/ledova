@@ -2,10 +2,13 @@ import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator, Linking, A
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GradientBackground } from '../../../components/GradientBackground';
 import { PrimaryButton } from '../../../components/buttons';
-import { ScreenHeader, SignOutLink } from '../../../components/header';
+import { AuthTopBar, ScreenHeader } from '../../../components/header';
+import { AuthDivider } from '../../../components/auth/AuthDivider';
+import { AuthSubmit } from '../../../components/auth/AuthSubmit';
+import { AuthFooter, AuthFooterText, AuthLink } from '../../../components/auth/AuthFooter';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../navigation/AppNavigator';
-import { ClipboardIcon } from 'phosphor-react-native';
+import { ClipboardTextIcon } from 'phosphor-react-native';
 import { layout } from '../../../styles';
 import { useAppTheme, useThemedStyles } from '../../../contexts';
 import { useReview } from './useReview';
@@ -15,7 +18,7 @@ import { Fact, Rows, Section, useCardStyles } from '../../../components/Ledger';
 
 export function ReviewScreen() {
   const theme = useAppTheme();
-  const card = useCardStyles();
+  const card = useCardStyles(false);
   const styles = useThemedStyles((theme) => ({
     container: {
       flex: 1,
@@ -23,9 +26,14 @@ export function ReviewScreen() {
     scrollContent: {
       flexGrow: 1,
       justifyContent: 'center',
-      paddingHorizontal: theme.spacing.sm,
+      paddingHorizontal: theme.spacing.md,
       paddingTop: theme.spacing.xs,
       paddingBottom: layout.screenBottomPadding,
+    },
+    sections: {
+      gap: theme.spacing.md,
+    },
+    termsCard: {
       gap: theme.spacing.md,
     },
     loadingContainer: {
@@ -35,6 +43,7 @@ export function ReviewScreen() {
       gap: theme.spacing.md,
     },
     loadingText: {
+      fontFamily: theme.fontFamily.regular,
       fontSize: theme.fontSize.sm,
       color: theme.colors.text.muted,
     },
@@ -45,12 +54,13 @@ export function ReviewScreen() {
       paddingHorizontal: theme.spacing.xl,
     },
     errorTitle: {
+      fontFamily: theme.fontFamily.medium,
       fontSize: theme.fontSize.lg,
-      fontWeight: theme.fontWeight.medium,
       color: theme.colors.form.error,
       marginBottom: theme.spacing.sm,
     },
     errorMessage: {
+      fontFamily: theme.fontFamily.regular,
       fontSize: theme.fontSize.base,
       color: theme.colors.status.error.icon,
       textAlign: 'center',
@@ -59,49 +69,25 @@ export function ReviewScreen() {
       gap: theme.spacing.md,
     },
     errorText: {
+      fontFamily: theme.fontFamily.regular,
       fontSize: theme.fontSize.sm,
+      lineHeight: 20,
       color: theme.colors.status.error.icon,
     },
     termsText: {
+      fontFamily: theme.fontFamily.regular,
       fontSize: theme.fontSize.sm,
+      lineHeight: 22.75,
       color: theme.colors.text.body,
-      lineHeight: theme.lineHeight.normal * theme.fontSize.sm,
     },
     linkText: {
       color: theme.colors.interactive.active,
       textDecorationLine: 'underline',
     },
-    completeButton: {
-      shadowColor: theme.colors.interactive.active,
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.4,
-      shadowRadius: 8,
-      elevation: 4,
-    },
-    divider: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      marginVertical: theme.spacing.xl,
-    },
-    dividerLine: {
-      flex: 1,
-      height: 1,
-      backgroundColor: theme.colors.border.default,
-    },
-    dividerText: {
-      marginHorizontal: theme.spacing.md,
-      fontSize: theme.fontSize.sm,
-      color: theme.colors.text.subtle,
-      fontWeight: theme.fontWeight.medium,
-    },
-    backSection: {
-      alignItems: 'center',
-      paddingVertical: theme.spacing.md,
-    },
     backLink: {
+      fontFamily: theme.fontFamily.semibold,
       fontSize: theme.fontSize.sm,
       color: theme.colors.interactive.active,
-      fontWeight: theme.fontWeight.semibold,
     },
   }));
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
@@ -165,7 +151,7 @@ export function ReviewScreen() {
     return (
       <GradientBackground>
         <SafeAreaView style={styles.container}>
-          <SignOutLink />
+          <AuthTopBar />
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color={theme.colors.interactive.active} />
             <Text style={styles.loadingText}>Loading review data...</Text>
@@ -179,7 +165,7 @@ export function ReviewScreen() {
     return (
       <GradientBackground>
         <SafeAreaView style={styles.container}>
-          <SignOutLink />
+          <AuthTopBar />
           <View style={styles.errorContainer}>
             <Text style={styles.errorTitle}>Error loading data</Text>
             <Text style={styles.errorMessage}>{error}</Text>
@@ -195,12 +181,12 @@ export function ReviewScreen() {
   return (
     <GradientBackground>
       <SafeAreaView style={styles.container}>
-        <SignOutLink disabled={busy} />
+        <AuthTopBar signOutDisabled={busy} />
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
           <ScreenHeader
             icon={
-              <ClipboardIcon
-                size={theme.icon.sizes.md}
+              <ClipboardTextIcon
+                size={theme.icon.sizes.lg}
                 color={theme.colors.text.muted}
                 weight={theme.icon.weights.regular}
               />
@@ -211,129 +197,131 @@ export function ReviewScreen() {
                 ? 'Review your saved details. Documents and team setup can wait until your dashboard.'
                 : 'Please review your information before completing signup'
             }
+            review
           />
 
-          <Section title="Personal information">
-            {userProfile ? (
-              <Rows>
-                <Fact label="Full name" inline>
-                  {userProfile.fullName ?? ''}
-                </Fact>
-                {userProfile.residentialAddress ? (
-                  <Fact label="Address" inline>
-                    {userProfile.residentialAddress}
-                  </Fact>
-                ) : null}
-              </Rows>
-            ) : (
-              <Text style={styles.errorText}>No personal information found.</Text>
-            )}
-          </Section>
-
-          {isCompany ? (
-            <Section title="Company information">
-              {company ? (
+          <View style={styles.sections}>
+            <Section title="Personal information" inFrame={false}>
+              {userProfile ? (
                 <Rows>
-                  <Fact label="Company name" inline>
-                    {company.name}
+                  <Fact label="Full name" inline>
+                    {userProfile.fullName ?? ''}
                   </Fact>
-                  <Fact label="ACN" inline>
-                    {company.acn}
-                  </Fact>
-                  {company.abn ? (
-                    <Fact label="ABN" inline>
-                      {company.abn}
+                  {userProfile.residentialAddress ? (
+                    <Fact label="Address" inline>
+                      {userProfile.residentialAddress}
                     </Fact>
                   ) : null}
-                  <Fact label="Type" inline>
-                    {COMPANY_TYPES.find((type) => type.value === company.companyType)?.label ??
-                      company.companyType ??
-                      ''}
-                  </Fact>
                 </Rows>
               ) : (
-                <Text style={styles.errorText}>No company information found.</Text>
+                <Text style={styles.errorText}>No personal information found.</Text>
               )}
             </Section>
-          ) : null}
 
-          <View style={card.card}>
-            {isCompany && company ? (
-              <View style={styles.infoList}>
-                <Text style={styles.termsText}>
-                  By completing setup, you confirm that you are authorised to act for {company.name}, including
-                  administering its workspace and users, and accept the{' '}
-                  <Text style={styles.linkText} onPress={handleOpenTerms}>
-                    Terms of Service
-                  </Text>{' '}
-                  on its behalf. The company stays responsible for its records, decisions and legal obligations; Ledova
-                  does not review or approve them.
-                </Text>
-                {authorityError ? (
-                  <View style={styles.infoList}>
-                    <Text accessibilityRole="alert" style={styles.errorText}>
-                      {authorityError}
-                    </Text>
-                    {authorityRequest?.status === 'pending' ? (
+            {isCompany ? (
+              <Section title="Company information" inFrame={false}>
+                {company ? (
+                  <Rows>
+                    <Fact label="Company name" inline>
+                      {company.name}
+                    </Fact>
+                    <Fact label="ACN" inline>
+                      {company.acn}
+                    </Fact>
+                    {company.abn ? (
+                      <Fact label="ABN" inline>
+                        {company.abn}
+                      </Fact>
+                    ) : null}
+                    <Fact label="Type" inline>
+                      {COMPANY_TYPES.find((type) => type.value === company.companyType)?.label ??
+                        company.companyType ??
+                        ''}
+                    </Fact>
+                  </Rows>
+                ) : (
+                  <Text style={styles.errorText}>No company information found.</Text>
+                )}
+              </Section>
+            ) : null}
+
+            <View style={[card.card, styles.termsCard]}>
+              {isCompany && company ? (
+                <View style={styles.infoList}>
+                  <Text style={styles.termsText}>
+                    By completing setup, you confirm that you are authorised to act for {company.name}, including
+                    administering its workspace and users, and accept the{' '}
+                    <Text style={styles.linkText} onPress={handleOpenTerms}>
+                      Terms of Service
+                    </Text>{' '}
+                    on its behalf. The company stays responsible for its records, decisions and legal obligations;
+                    Ledova does not review or approve them.
+                  </Text>
+                  {authorityError ? (
+                    <View style={styles.infoList}>
+                      <Text accessibilityRole="alert" style={styles.errorText}>
+                        {authorityError}
+                      </Text>
+                      {authorityRequest?.status === 'pending' ? (
+                        <TouchableOpacity
+                          accessibilityRole="button"
+                          disabled={busy}
+                          onPress={() => void resetAuthorityRequest().catch(() => undefined)}
+                        >
+                          <Text style={styles.backLink}>Update saved setup</Text>
+                        </TouchableOpacity>
+                      ) : null}
                       <TouchableOpacity
                         accessibilityRole="button"
                         disabled={busy}
-                        onPress={() => void resetAuthorityRequest().catch(() => undefined)}
+                        onPress={() => void retryLoad().catch(() => undefined)}
                       >
-                        <Text style={styles.backLink}>Update saved setup</Text>
+                        <Text style={styles.backLink}>Try again</Text>
                       </TouchableOpacity>
-                    ) : null}
-                    <TouchableOpacity
-                      accessibilityRole="button"
-                      disabled={busy}
-                      onPress={() => void retryLoad().catch(() => undefined)}
-                    >
-                      <Text style={styles.backLink}>Try again</Text>
-                    </TouchableOpacity>
-                  </View>
-                ) : null}
-              </View>
-            ) : (
-              <Text style={styles.termsText}>
-                By completing signup, you accept the{' '}
-                <Text style={styles.linkText} onPress={handleOpenTerms}>
-                  Terms of Service
-                </Text>{' '}
-                and{' '}
-                <Text style={styles.linkText} onPress={handleOpenPrivacyPolicy}>
-                  Privacy Policy
+                    </View>
+                  ) : null}
+                </View>
+              ) : (
+                <Text style={styles.termsText}>
+                  By completing signup, you accept the{' '}
+                  <Text style={styles.linkText} onPress={handleOpenTerms}>
+                    Terms of Service
+                  </Text>{' '}
+                  and{' '}
+                  <Text style={styles.linkText} onPress={handleOpenPrivacyPolicy}>
+                    Privacy Policy
+                  </Text>
+                  .
                 </Text>
-                .
-              </Text>
-            )}
-            {!canCompleteSignup && (
-              <Text style={styles.errorText}>Please ensure all information is complete to proceed.</Text>
-            )}
-            {completionError && (
-              <Text accessibilityRole="alert" style={styles.errorText}>
-                {completionError}
-              </Text>
-            )}
-            <PrimaryButton
-              onPress={() => void finish()}
-              loading={busy}
-              disabled={!canCompleteSignup || busy}
-              fullWidth
-              style={styles.completeButton}
-            >
-              {isCompany ? 'Complete company setup' : 'Complete signup'}
-            </PrimaryButton>
+              )}
+              {!canCompleteSignup && (
+                <Text style={styles.errorText}>Please ensure all information is complete to proceed.</Text>
+              )}
+              {completionError && (
+                <Text accessibilityRole="alert" style={styles.errorText}>
+                  {completionError}
+                </Text>
+              )}
+              <AuthSubmit
+                busy={busy}
+                busyLabel="Completing…"
+                disabled={!canCompleteSignup || busy}
+                onPress={() => void finish()}
+              >
+                {isCompany ? 'Complete company setup' : 'Complete signup'}
+              </AuthSubmit>
+            </View>
           </View>
 
-          <View style={styles.divider}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>or</Text>
-            <View style={styles.dividerLine} />
-          </View>
+          <AuthDivider />
 
-          <TouchableOpacity style={styles.backSection} onPress={handleBack} disabled={busy}>
-            <Text style={styles.backLink}>Go back</Text>
-          </TouchableOpacity>
+          <AuthFooter>
+            <AuthFooterText>
+              <AuthLink disabled={busy} onPress={handleBack}>
+                Go back
+              </AuthLink>
+            </AuthFooterText>
+          </AuthFooter>
         </ScrollView>
       </SafeAreaView>
     </GradientBackground>

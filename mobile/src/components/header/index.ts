@@ -1,2 +1,4 @@
+export { AppearanceButton } from './AppearanceButton';
+export { AuthTopBar } from './AuthTopBar';
 export { ScreenHeader } from './ScreenHeader';
-export { SignOutLink } from './SignOutLink';
+export { Wordmark } from './Wordmark';
