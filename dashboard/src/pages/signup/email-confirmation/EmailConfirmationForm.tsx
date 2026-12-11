@@ -16,6 +16,7 @@ import { ICON_MD } from '@components/iconSizes';
 import { ErrorSummary } from '@components/ErrorSummary';
 import { useFieldErrorSummary } from '@hooks/useErrorSummary';
 import { Link } from 'react-router-dom';
+import { PASSWORD_RESET_PATH } from '@utils/paths';
 
 interface EmailConfirmationFormProps {
   verificationCode: string;
@@ -115,8 +116,9 @@ export function EmailConfirmationForm({
 
       <div className="text-center space-y-3">
         <p className="text-sm text-text-subtle">
-          <Link to="/reset-password" className={AUTH_LINK_CLASS}>
-            Forgot password? Recover your account
+          Forgot your password?{' '}
+          <Link to={PASSWORD_RESET_PATH} className={AUTH_LINK_CLASS}>
+            Reset it
           </Link>
         </p>
         <p className="text-sm text-text-subtle">

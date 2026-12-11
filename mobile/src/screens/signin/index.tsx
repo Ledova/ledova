@@ -94,6 +94,7 @@ export function SignInScreen() {
     },
     signUpSection: {
       alignItems: 'center',
+      gap: theme.spacing.md,
     },
     signUpText: {
       fontSize: theme.fontSize.sm,
@@ -277,7 +278,6 @@ export function SignInScreen() {
                   <Text style={styles.signInButtonText}>Sign in</Text>
                 </View>
               </PrimaryButton>
-              <AccountRecovery email={form.email} disabled={isLoading || biometricLoading} />
             </View>
 
             <View style={styles.divider}>
@@ -289,10 +289,20 @@ export function SignInScreen() {
             <View style={styles.signUpSection}>
               <Text style={styles.signUpText}>
                 Don&apos;t have an account?{' '}
-                <Text style={styles.getStartedLink} onPress={() => !isLoading && navigation.navigate('SignUp')}>
+                <Text
+                  accessibilityRole="link"
+                  style={styles.getStartedLink}
+                  onPress={() => !isLoading && navigation.navigate('SignUp')}
+                >
                   Get started
                 </Text>
               </Text>
+              <AccountRecovery
+                email={form.email}
+                disabled={isLoading || biometricLoading}
+                textStyle={styles.signUpText}
+                linkStyle={styles.getStartedLink}
+              />
             </View>
           </ScrollView>
         </KeyboardAvoidingView>

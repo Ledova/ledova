@@ -234,7 +234,6 @@ export function EmailConfirmationScreen() {
               >
                 Verify
               </PrimaryButton>
-              <AccountRecovery email={email} disabled={isLoading || isResending} />
             </View>
 
             <View style={styles.divider}>
@@ -244,6 +243,12 @@ export function EmailConfirmationScreen() {
             </View>
 
             <View style={styles.actionsSection}>
+              <AccountRecovery
+                email={email}
+                disabled={isLoading || isResending}
+                textStyle={styles.actionsText}
+                linkStyle={styles.actionLink}
+              />
               <Text style={styles.actionsText}>
                 <Text style={styles.actionLink} onPress={() => !isLoading && navigation.navigate('SignIn')}>
                   Sign in after recovery
@@ -255,7 +260,7 @@ export function EmailConfirmationScreen() {
                   style={[styles.actionLink, (isResending || isLoading) && styles.actionLinkDisabled]}
                   onPress={() => !isResending && !isLoading && handleResend()}
                 >
-                  {isResending ? 'Sending...' : 'Resend'}
+                  {isResending ? 'Sending…' : 'Resend'}
                 </Text>
               </Text>
               <Text style={styles.actionsText}>
