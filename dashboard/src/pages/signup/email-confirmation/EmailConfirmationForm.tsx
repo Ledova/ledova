@@ -21,6 +21,7 @@ import { PASSWORD_RESET_PATH, SIGNIN_PATH } from '@utils/paths';
 interface EmailConfirmationFormProps {
   verificationCode: string;
   password: string;
+  needsPassword: boolean;
   errors: FormErrors;
   generalError: string;
   successMessage: string;
@@ -36,6 +37,7 @@ interface EmailConfirmationFormProps {
 export function EmailConfirmationForm({
   verificationCode,
   password,
+  needsPassword,
   errors,
   generalError,
   successMessage,
@@ -47,7 +49,7 @@ export function EmailConfirmationForm({
   onResendCode,
   onBack,
 }: EmailConfirmationFormProps) {
-  const reported = useFieldErrorSummary(generalError ? {} : errors, ['token', 'password']);
+  const reported = useFieldErrorSummary(generalError ? {} : errors, needsPassword ? ['token', 'password'] : ['token']);
   const token = reported.field('token');
   const credential = reported.field('password');
   return (
@@ -92,24 +94,26 @@ export function EmailConfirmationForm({
             />
           </AuthField>
 
-          <AuthField
-            id={credential.id}
-            label="Current password"
-            icon={<LockIcon size={ICON_MD} className="text-text-subtle" />}
-            error={credential.error}
-          >
-            <AuthInput
-              type="password"
-              name="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              maxLength={FIELD_LIMITS.PASSWORD}
-              required
-              invalid={!!credential.error}
-              disabled={isLoading}
-            />
-          </AuthField>
+          {needsPassword && (
+            <AuthField
+              id={credential.id}
+              label="Current password"
+              icon={<LockIcon size={ICON_MD} className="text-text-subtle" />}
+              error={credential.error}
+            >
+              <AuthInput
+                type="password"
+                name="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                maxLength={FIELD_LIMITS.PASSWORD}
+                required
+                invalid={!!credential.error}
+                disabled={isLoading}
+              />
+            </AuthField>
+          )}
 
           <AuthSubmit busy={isLoading} busyLabel="Verifying…">
             Verify

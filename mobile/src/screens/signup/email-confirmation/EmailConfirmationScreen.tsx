@@ -81,6 +81,7 @@ export function EmailConfirmationScreen() {
     email,
     verificationCode,
     password,
+    needsPassword,
     errors,
     generalError,
     successMessage,
@@ -169,22 +170,24 @@ export function EmailConfirmationScreen() {
                 />
               </View>
 
-              <View style={styles.fieldContainer}>
-                <Field
-                  filled
-                  label="Current password"
-                  icon={<LockIcon size={theme.icon.sizes.md} color={theme.colors.text.subtle} />}
-                  value={password}
-                  onChange={setPassword}
-                  secureTextEntry
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  autoComplete="current-password"
-                  maxLength={FIELD_LIMITS.PASSWORD}
-                  editable={!isLoading}
-                  error={errors.password?.join(' ')}
-                />
-              </View>
+              {needsPassword && (
+                <View style={styles.fieldContainer}>
+                  <Field
+                    filled
+                    label="Current password"
+                    icon={<LockIcon size={theme.icon.sizes.md} color={theme.colors.text.subtle} />}
+                    value={password}
+                    onChange={setPassword}
+                    secureTextEntry
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    autoComplete="current-password"
+                    maxLength={FIELD_LIMITS.PASSWORD}
+                    editable={!isLoading}
+                    error={errors.password?.join(' ')}
+                  />
+                </View>
+              )}
 
               <AuthSubmit busy={isLoading} busyLabel="Verifying…" onPress={handleConfirm}>
                 Verify

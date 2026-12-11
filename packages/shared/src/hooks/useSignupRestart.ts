@@ -4,6 +4,7 @@ import { restartSignup } from '../services/auth';
 import type { FormErrors, SignupRestartRequest } from '../types';
 import { describeFailure, readApiError } from '../utils/errors';
 import { useApiClient } from './useApiClient';
+import { holdSignupPassword } from './useEmailVerification';
 
 const SIGNUP_RESTART_FIELDS: readonly (keyof SignupRestartRequest)[] = ['email', 'currentPassword'];
 
@@ -48,6 +49,7 @@ export function useSignupRestart(verifiedEmail: string, rememberEmail: (email: s
     clearErrors();
     try {
       await restartSignup(apiClient, { email: address, currentPassword });
+      holdSignupPassword(address, currentPassword);
     } catch (error: unknown) {
       console.error(`Signup restart failed: ${describeFailure(error)}`);
       const reading = readApiError(error, {

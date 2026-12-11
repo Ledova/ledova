@@ -2,7 +2,7 @@ import React from 'react';
 import { Alert } from 'react-native';
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ApiClientProvider } from '@ledova/shared';
+import { ApiClientProvider, holdSignupPassword } from '@ledova/shared';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { storeTokens } from '../../../services/tokenStorage';
 import { EmailConfirmationScreen } from './EmailConfirmationScreen';
@@ -19,11 +19,30 @@ jest.mock('@ledova/shared', () => ({
 }));
 jest.mock('../../../services/tokenStorage', () => ({ storeTokens: jest.fn() }));
 
-it('requires the current password with the code and offers recovery without storing credentials or signing in', async () => {
+it('sends the held sign-up password with the code, else requires it, and offers recovery without storing credentials', async () => {
   await AsyncStorage.clear();
   await AsyncStorage.setItem('signup_email', 'unfinished@example.test');
   const api = axios.create();
   const post = jest.spyOn(api, 'post');
+  holdSignupPassword('Unfinished@example.test', 'held-secret');
+  const held = await render(
+    <ApiClientProvider client={api}>
+      <EmailConfirmationScreen />
+    </ApiClientProvider>,
+  );
+  await waitFor(() => expect(held.getByText('Code sent to unfinished@example.test')).toBeTruthy());
+  expect(held.queryByLabelText('Current password')).toBeNull();
+  await fireEvent.changeText(held.getByLabelText('Verification code'), '654321');
+  post.mockResolvedValueOnce({ data: { tokens: [{ accessToken: 'held-access', refreshToken: 'held-refresh' }] } });
+  await fireEvent.press(held.getByRole('button', { name: 'Verify' }));
+  await waitFor(() => expect(mockNavigate).toHaveBeenLastCalledWith('AccountType'));
+  expect(post).toHaveBeenLastCalledWith('/api/email-verification/', {
+    email: 'unfinished@example.test',
+    token: '654321',
+    password: 'held-secret',
+  });
+  await cleanup();
+  jest.clearAllMocks();
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
   const screen = await render(
     <ApiClientProvider client={api}>

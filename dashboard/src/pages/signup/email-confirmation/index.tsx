@@ -14,6 +14,7 @@ export default function SignupEmailConfirmation() {
     email,
     verificationCode,
     password,
+    needsPassword,
     errors,
     generalError,
     successMessage,
@@ -47,6 +48,7 @@ export default function SignupEmailConfirmation() {
       <EmailConfirmationForm
         verificationCode={verificationCode}
         password={password}
+        needsPassword={needsPassword}
         errors={errors}
         generalError={generalError}
         successMessage={successMessage}

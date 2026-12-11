@@ -22,7 +22,7 @@ export { COMPANY_EDIT_FIELDS, useEditCompanyForm } from './useEditCompanyForm';
 export type { EditCompanyFormProps } from './useEditCompanyForm';
 export { useSignupUser } from './useSignupUser';
 export { useSignupRestart } from './useSignupRestart';
-export { useEmailVerification } from './useEmailVerification';
+export { holdSignupPassword, useEmailVerification } from './useEmailVerification';
 export { useSignupAccountType } from './useSignupAccountType';
 export { useSignupUserProfile } from './useSignupUserProfile';
 export { useSignupCompanyRegistration } from './useSignupCompanyRegistration';
