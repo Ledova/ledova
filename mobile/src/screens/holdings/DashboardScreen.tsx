@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Pressable, Text, View, type ViewInstance } from 'react-native';
+import { Pressable, Text, useWindowDimensions, View, type ViewInstance } from 'react-native';
 import { useNavigation, type NavigationProp, type RouteProp } from '@react-navigation/native';
-import { BuildingsIcon, CaretRightIcon } from 'phosphor-react-native';
+import { BuildingsIcon } from 'phosphor-react-native';
 import {
   DESTINATIONS,
   formatDate,
@@ -26,6 +26,7 @@ import { Action, Actions, Fact, LinkRow, LoadError, Rows, Section } from '../../
 import { MemberNotice, useMemberRefresh } from '../../components/MemberRecords';
 import { Page } from '../../components/Page';
 import { Pager } from '../../components/Pager';
+import { ShareClassRow } from '../../components/ShareClassRow';
 import { memberOf, useAppTheme, useMemberRecordsState, useThemedStyles } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
@@ -36,8 +37,6 @@ type Read = ReturnType<typeof useMemberRecords>;
 type Ownership = NonNullable<ReturnType<typeof ownershipView>>;
 type CompanyRead = ReturnType<typeof useCompanyOwnership>;
 type Place = { company: string; token: string; page: number };
-
-const LEDE = 'Explore your companies and their share ownership.';
 
 function useDashboardStyles() {
   return useThemedStyles((theme) => ({
@@ -54,29 +53,30 @@ function useDashboardStyles() {
       flexDirection: 'row' as const,
       flexWrap: 'wrap' as const,
       rowGap: theme.spacing.md,
-      paddingBottom: theme.spacing.md,
-      borderBottomWidth: 1,
-      borderBottomColor: theme.colors.border.subtle,
     },
-    metric: { width: '50%' as const, gap: 4, paddingRight: theme.spacing.sm },
-    wide: { width: '100%' as const },
-    metricLabel: { fontFamily: theme.fontFamily.regular, fontSize: 14, color: theme.colors.text.muted },
-    metricValue: { fontFamily: theme.fontFamily.medium, fontSize: 24, color: theme.colors.text.primary },
-    classRow: {
+    classList: { borderTopWidth: 1, borderTopColor: theme.colors.border.subtle },
+    metric: { width: '50%' as const, gap: 4 },
+    third: { width: '36%' as const },
+    last: { width: '28%' as const },
+    divider: { paddingLeft: 12, borderLeftWidth: 1, borderLeftColor: theme.colors.border.subtle },
+    inline: {
+      width: '100%' as const,
       flexDirection: 'row' as const,
-      alignItems: 'center' as const,
-      gap: theme.spacing.smd,
-      paddingHorizontal: theme.spacing.sm,
-      paddingVertical: 12,
-      borderRadius: theme.borderRadius.md,
+      flexWrap: 'wrap' as const,
+      alignItems: 'baseline' as const,
+      justifyContent: 'space-between' as const,
+      columnGap: 12,
     },
+    metricLabel: { fontFamily: theme.fontFamily.regular, fontSize: 13, lineHeight: 18, color: theme.colors.text.muted },
+    metricValue: {
+      fontFamily: theme.fontFamily.medium,
+      fontSize: 24,
+      fontVariant: ['tabular-nums' as const],
+      color: theme.colors.text.primary,
+    },
+    inlineValue: { fontSize: 17 },
     classSelected: { backgroundColor: theme.colors.surface.tertiary },
-    dot: { width: 10, height: 10, borderRadius: 5 },
-    className: { fontFamily: theme.fontFamily.medium, fontSize: 14, color: theme.colors.text.primary },
-    small: { fontFamily: theme.fontFamily.regular, fontSize: 12, color: theme.colors.text.muted },
-    classLine: { flexDirection: 'row' as const, alignItems: 'flex-start' as const, gap: theme.spacing.smd },
-    grow: { flex: 1, minWidth: 0 },
-    figure: { fontFamily: theme.fontFamily.regular, fontSize: 14, color: theme.colors.text.primary },
+    small: { fontFamily: theme.fontFamily.regular, fontSize: 13, lineHeight: 18, color: theme.colors.text.muted },
     holdersArea: { minHeight: 192 },
     loading: {
       paddingVertical: 12,
@@ -122,7 +122,7 @@ export function DashboardScreen({ route }: { route: RouteProp<SignedInStackParam
       route={route}
     />
   ) : (
-    <Page testID="dashboard-scroll" title="Dashboard" lede={LEDE}>
+    <Page testID="dashboard-scroll" title="Dashboard">
       <MemberNotice read={read} />
       <Text style={styles.muted}>Check your signed-in account before opening your holdings.</Text>
     </Page>
@@ -218,7 +218,6 @@ function Dashboard({
           </FilterPopover>
         ) : undefined
       }
-      lede={LEDE}
       refreshControl={refresh}
     >
       <MemberNotice read={read} />
@@ -352,15 +351,15 @@ function CompanyRegister({
               )
             ) : view ? (
               <>
-                <Section title="Ownership overview">
-                  <Text style={styles.muted}>
-                    {[
-                      company.canManage ? 'Company administrator' : company.canReadRegister ? 'Company access' : null,
-                      record ? 'Member' : null,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </Text>
+                <Section
+                  title="Ownership overview"
+                  subtitle={[
+                    company.canManage ? 'Company administrator' : company.canReadRegister ? 'Company access' : null,
+                    record ? 'Member' : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                >
                   <Metrics view={view} own={record ? ownTotal(view) : undefined} />
                   <OwnershipClasses view={view} chosen={chosen?.token ?? null} onChoose={onChoose} />
                 </Section>
@@ -519,8 +518,7 @@ function CompanyOwnership({
       {chosen && <Trail symbol={chosenClass?.symbol} onBack={() => onChoose(null)} />}
       {view ? (
         <>
-          <Section title="Ownership overview">
-            <Text style={styles.muted}>Member</Text>
+          <Section title="Ownership overview" subtitle="Member">
             <Metrics view={view} own={ownTotal(view)} />
             <OwnershipClasses view={view} chosen={chosen} onChoose={onChoose} />
           </Section>
@@ -545,7 +543,7 @@ function CompanyOwnership({
 function Metrics({ view, own }: { view: Ownership; own: string | undefined }) {
   const look = useDashboardStyles();
   const styles = useCompanyStyles();
-  const figures: [string, string][] = view.summary
+  const figures: [label: string, value: string, shortLabel?: string][] = view.summary
     ? [
         ...(own === undefined ? [] : [['Your shares', formatShareCount(own)] as [string, string]]),
         [
@@ -554,9 +552,10 @@ function Metrics({ view, own }: { view: Ownership; own: string | undefined }) {
         ],
         [
           'Current shareholders',
-          view.summary.totalHolders === null ? 'Not complete' : String(view.summary.totalHolders),
+          view.summary.totalHolders === null ? 'Not complete' : formatShareCount(String(view.summary.totalHolders)),
+          'Shareholders',
         ],
-        ['Share classes', String(view.summary.classes.length)],
+        ['Share classes', String(view.summary.classes.length), 'Classes'],
       ]
     : [
         ['Your issued shares', formatShareCount(view.total ?? '0')],
@@ -565,18 +564,28 @@ function Metrics({ view, own }: { view: Ownership; own: string | undefined }) {
           String(view.classes.filter(({ ownShares }) => ownShares !== null && BigInt(ownShares) > 0n).length),
         ],
       ];
-  const unopened = view.summary ? view.summary.classes.filter(({ initialized }) => !initialized).length : 0;
+  const { width, fontScale } = useWindowDimensions();
+  const columns = figures.length === 3 ? 3 : 2;
+  const inline =
+    width / fontScale < (columns === 3 ? 370 : 320) ||
+    figures.some(([, value]) => value.length > (columns === 3 ? 7 : 9));
+  const unopened = view.classes.filter(({ initialized }) => !initialized).length;
   return (
     <View accessibilityLabel="Company ownership summary" style={look.metrics}>
-      {figures.map(([label, value], index) => (
+      {figures.map(([label, value, shortLabel], index) => (
         <View
           key={label}
           accessible
           accessibilityLabel={`${label}: ${value}`}
-          style={[look.metric, index === 0 && figures.length === 3 && look.wide]}
+          style={[
+            look.metric,
+            columns === 3 && (index === 2 ? look.last : look.third),
+            !inline && index % columns !== 0 && look.divider,
+            inline && look.inline,
+          ]}
         >
-          <Text style={look.metricLabel}>{label}</Text>
-          <Text style={look.metricValue}>{value}</Text>
+          <Text style={look.metricLabel}>{shortLabel ?? label}</Text>
+          <Text style={[look.metricValue, inline && look.inlineValue]}>{value}</Text>
         </View>
       ))}
       {unopened > 0 && (
@@ -602,69 +611,53 @@ function OwnershipClasses({
   const look = useDashboardStyles();
   const theme = useAppTheme();
   const { classes, total, complete, personalOnly } = view;
+  if (!classes.length)
+    return (
+      <Text style={styles.muted}>
+        {personalOnly ? 'Company ownership is unavailable. You hold no issued shares.' : 'No share classes yet.'}
+      </Text>
+    );
   const shown = complete && total !== null && total !== '0';
   return (
     <>
-      <Text style={styles.muted}>
-        {personalOnly ? 'Your issued shares by class' : 'Company ownership by issued share count'}
-      </Text>
-      {!complete && classes.length > 0 && (
-        <Text style={styles.muted}>Company totals are incomplete until every class has an opened ledger.</Text>
-      )}
-      {total === '0' && <Text style={styles.muted}>No issued shares yet.</Text>}
-      <Rows>
-        {rankOwnershipClasses(classes).map((row: OwnershipClass) => (
-          <Pressable
-            key={row.uuid}
-            accessibilityRole="button"
-            accessibilityLabel={[
-              `Explore ${row.name} (${row.symbol})`,
-              row.issuedSupply === null
-                ? 'Not recorded'
-                : `${formatShareCount(row.issuedSupply)} ${personalOnly ? 'held by you' : 'issued shares'}`,
-              shown && row.issuedSupply !== null
-                ? `${sharePercentage(row.issuedSupply, total)} ${personalOnly ? 'of your shares in this company' : 'of company issued shares'}`
-                : null,
+      <View style={look.classList}>
+        <Rows>
+          {rankOwnershipClasses(classes).map((row) => {
+            const percentage = shown && row.issuedSupply !== null ? sharePercentage(row.issuedSupply, total) : null;
+            const held =
               !personalOnly && row.ownShares !== null && BigInt(row.ownShares) > 0n
                 ? `You: ${formatShareCount(row.ownShares)}`
-                : null,
-            ]
-              .filter(Boolean)
-              .join(', ')}
-            accessibilityState={{ selected: row.uuid === chosen }}
-            onPress={() => onChoose(row.uuid)}
-            style={[look.classRow, row.uuid === chosen && look.classSelected]}
-          >
-            <View style={[look.dot, { backgroundColor: theme.colors.chart[ownershipColorIndex(classes, row.uuid)] }]} />
-            <View style={look.grow}>
-              <View style={look.classLine}>
-                <Text style={[look.className, look.grow]}>{row.name}</Text>
-                <Text style={look.figure}>
-                  {row.issuedSupply === null ? 'Not recorded' : formatShareCount(row.issuedSupply)}
-                </Text>
-              </View>
-              <Text style={look.small}>
-                {[
-                  row.symbol,
-                  shown && row.issuedSupply !== null ? sharePercentage(row.issuedSupply, total) : null,
-                  !personalOnly && row.ownShares !== null && BigInt(row.ownShares) > 0n
-                    ? `You: ${formatShareCount(row.ownShares)}`
-                    : null,
+                : null;
+            return (
+              <ShareClassRow
+                key={row.uuid}
+                name={row.name}
+                shares={row.issuedSupply}
+                detail={[row.symbol, percentage, held].filter(Boolean).join(' · ')}
+                color={theme.colors.chart[ownershipColorIndex(classes, row.uuid)]}
+                accessibilityLabel={[
+                  `Explore ${row.name} (${row.symbol})`,
+                  row.issuedSupply === null
+                    ? 'Not recorded'
+                    : `${formatShareCount(row.issuedSupply)} ${personalOnly ? 'held by you' : 'issued shares'}`,
+                  percentage &&
+                    `${percentage} ${personalOnly ? 'of your shares in this company' : 'of company issued shares'}`,
+                  held,
                 ]
                   .filter(Boolean)
-                  .join(' · ')}
-              </Text>
-            </View>
-            <CaretRightIcon size={16} color={theme.colors.text.muted} />
-          </Pressable>
-        ))}
-      </Rows>
-      {classes.length === 0 && <Text style={styles.muted}>No share classes yet.</Text>}
-      <Text style={look.small}>
-        {personalOnly
-          ? 'Company ownership is unavailable. These figures show your issued shares.'
-          : 'Share counts show composition, not voting power or value.'}
-      </Text>
+                  .join(', ')}
+                selected={row.uuid === chosen}
+                onPress={() => onChoose(row.uuid)}
+              />
+            );
+          })}
+        </Rows>
+      </View>
+      {personalOnly ? (
+        <Text style={look.small}>Company ownership is unavailable. These figures show your issued shares.</Text>
+      ) : shown ? (
+        <Text style={look.small}>Percentages reflect issued shares, not voting power or value.</Text>
+      ) : null}
     </>
   );
 }

@@ -15,6 +15,16 @@ export function useCardStyles(inFrame = true) {
       borderRadius: inFrame ? theme.borderRadius.xl : theme.borderRadius.lg,
       backgroundColor: theme.colors.surface.raised,
     },
+    heading: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      justifyContent: 'space-between' as const,
+      gap: theme.spacing.sm,
+      marginVertical: -theme.spacing.sm,
+    },
+    headingAction: { minWidth: 44, minHeight: 44, justifyContent: 'center' as const, paddingLeft: 8 },
+    headingText: { flexShrink: 1 },
+    subtitle: { fontFamily: theme.fontFamily.regular, fontSize: 14, lineHeight: 21, color: theme.colors.text.muted },
     title: {
       fontFamily: theme.fontFamily.display,
       fontSize: theme.fontSize.xl,
@@ -27,19 +37,42 @@ export function useCardStyles(inFrame = true) {
 
 export function Section({
   title,
+  subtitle,
+  action,
   inFrame = true,
   children,
 }: {
   title: string;
+  subtitle?: string;
+  action?: ReactNode;
   inFrame?: boolean;
   children: ReactNode;
 }) {
   const styles = useCardStyles(inFrame);
+  const text = (
+    <Text accessibilityRole="header" style={styles.title}>
+      {title}
+    </Text>
+  );
+  const heading =
+    action || subtitle ? (
+      <View style={styles.headingText}>
+        {text}
+        {!!subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+      </View>
+    ) : (
+      text
+    );
   return (
     <View style={styles.card}>
-      <Text accessibilityRole="header" style={styles.title}>
-        {title}
-      </Text>
+      {action ? (
+        <View style={styles.heading}>
+          {heading}
+          <View style={styles.headingAction}>{action}</View>
+        </View>
+      ) : (
+        heading
+      )}
       {children}
     </View>
   );
