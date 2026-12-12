@@ -151,7 +151,7 @@ export function useSignupReview(
       ? apiErrorSentence(completeSignupMutation.error, SIGNUP_COMPLETION_FAILED, SIGNUP_NETWORK_ERROR)
       : null,
     completeSignup,
-    isSubmitting: completeSignupMutation.isPending,
+    isSubmitting: completeSignupMutation.isPending || completeSignupMutation.isSuccess,
     canCompleteSignup,
     retryLoad,
   };
