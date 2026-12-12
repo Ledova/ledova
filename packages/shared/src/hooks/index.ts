@@ -64,7 +64,7 @@ export { companyPacksKey, inspectionCopiesKey, useCompanyPacks, useInspectionCop
 export { useUserProfile } from './useUserProfile';
 export { useOperator } from './useOperator';
 export { readRegister, registersKey, registersQuery, useRegisters } from './useRegisters';
-export { allPeopleKey, peopleKey, readPeople, usePeople } from './usePeople';
+export { allPeopleKey, companyPeopleKey, peopleKey, readPeople, useCompanyPeople, usePeople } from './usePeople';
 export { entriesKey, useShareholder } from './useShareholder';
 export { usePersonRegistration } from './usePersonRegistration';
 export { INVITATION_FIELDS, useMemberAccessForm } from './useMemberAccessForm';

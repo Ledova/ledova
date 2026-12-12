@@ -215,10 +215,12 @@ function OwnTransfer({
     if (companyMatches && available) void registers.refetch();
     if (appointment && available) void members.refetch();
   };
-  const toTransfers = (params: SignedInStackParamList['TransferShares']) => {
+  const cancel = () => {
+    const params = { company, token };
     Keyboard.dismiss();
-    if (navigation.getState()?.routes.some(({ name }) => name === 'TransferShares'))
-      navigation.popTo('TransferShares', params);
+    const routes = navigation.getState()?.routes;
+    if (routes?.at(-2)?.name === 'Shareholders') navigation.goBack();
+    else if (routes?.some(({ name }) => name === 'TransferShares')) navigation.popTo('TransferShares', params);
     else navigation.replace('TransferShares', params);
   };
   const failure = (
@@ -265,7 +267,7 @@ function OwnTransfer({
               onRefused={retry}
               initialFrom={fromMember}
               onHeldChange={setHeld}
-              onCancel={() => toTransfers({ company, token })}
+              onCancel={cancel}
               onPrepared={setPrepared}
             />
           </Section>

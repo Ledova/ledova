@@ -351,10 +351,10 @@ no account, payment or application.
    ([choosing a person](#choosing-a-person)), and give the company transfer date. An
    existing company recipient keeps their member ID, including someone holding only another class,
    a former member returning from zero, or someone without shares. Register a first-time recipient
-   through **Add** on Shareholders before preparing the transfer. This creates particulars,
-   not shares or member access. If a returning member's particulars were lawfully purged, the
-   company supplies current ones against the same existing identity. The API keeps its existing
-   new-recipient path.
+   on Shareholders with **Add** on the web or **Add shareholder → Add person without shares** in
+   the app. This saves their particulars without issuing shares or granting access. If a returning
+   member's particulars were lawfully purged, the company supplies current ones against the same
+   existing identity. The API keeps its existing new-recipient path.
 3. In **Transfer documents**, give the separate dates the instrument was signed and lodged,
    the non-paid terms and the signed transfer instrument.
 4. In **Company authority and review**, check the transfer summary, choose the approving director,
@@ -516,8 +516,14 @@ Each flow keeps its own rule for who can be chosen:
 - register setup: everyone on the list;
 - invitations: current and former members and award recipients.
 
-**Add person**, opened with **Add** on Shareholders, records a company person's name and residential address without
-a class, shares, an award, a login or an invitation. People without shares remain separate from
+In the app, **Shareholders → Add shareholder** starts with the selected or only class. Otherwise
+choose a class, or add one if none exist. Record existing holdings during setup. For an opened class,
+**Issue new shares** increases the class total once recorded. **Transfer existing shares** moves
+shares between people and preserves the total. If the opening missed someone, **Review opening
+records** leads to Corrections, where the company can check whether it can correct the opening.
+
+**Add person without shares** in the app and **Add** on the web save a person's name and residential
+address without a class, shares, an award, a login or an invitation. People without shares remain separate from
 current shareholders and can be found with the same search. Recording a person does not add them
 to the legal register; a later confirmed opening, share issue or transfer records their holding.
 The company's current preparation or administration appointment is required. A retry retrieves

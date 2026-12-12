@@ -26,7 +26,7 @@ import { Page } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
 import { useAppTheme, useMemberRecordsState } from '../../contexts';
 import { useRetainedScope } from '../../hooks/useRetainedScope';
-import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
+import type { ClassOrigin, SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { SHARE_SHEET_FILES } from '../../services/documentCopies';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { ClassRights, ClassRightsEditAction, RightsSummary } from './ClassRights';
@@ -89,12 +89,12 @@ export function ShareClassScreen({
   );
 }
 
-function useClassFlow(company: string, token?: string, from?: 'IssueShares' | 'TransferShares' | 'Corrections') {
+function useClassFlow(company: string, token?: string, from?: ClassOrigin) {
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
-  const open = (place: 'Ledger' | 'IssueShares' | 'TransferShares' | 'Corrections') => {
+  const open = (place: 'Ledger' | ClassOrigin) => {
     Keyboard.dismiss();
     const listed = !!navigation.getState()?.routes.some(({ name }) => name === place);
-    if (place === 'Ledger') {
+    if (place === 'Ledger' || place === 'Shareholders') {
       if (listed) navigation.popTo(place);
       else navigation.replace(place);
     } else {

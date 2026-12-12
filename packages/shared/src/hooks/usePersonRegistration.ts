@@ -1,18 +1,19 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { READ_TIMING } from '../constants/api';
+import { useQueryClient } from '@tanstack/react-query';
 import { FIELD_LIMITS } from '../constants/business/field-limits';
-import { deleteCompanyPerson, getCompanyPeople, registerCompanyPerson } from '../services/register-people';
-import type { RegisterPersonRegistrationRequest } from '../types';
+import { deleteCompanyPerson, registerCompanyPerson } from '../services/register-people';
+import type { RegisterPersonRegistrationRequest, RegisterTransferMember } from '../types';
 import { createUserFriendlyError, failureSentence, failureStatus } from '../utils/errors';
 import { peopleFrom, type Person } from '../utils/people';
 import { appointmentForRegisterStep, hasCurrentRegisterReadAuthority } from '../utils/register-commands';
 import { isRegisterPersonRegistrationReceipt } from '../utils/register-people';
 import { useApiClient } from './useApiClient';
 import type { Problems } from './useErrorSummary';
-import { ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
-import { allPeopleKey } from './usePeople';
+import { ownAppointmentsKey, readOwnAppointments, useOwnAppointments } from './useOwnAppointments';
+import { allPeopleKey, companyPeopleKey, useCompanyPeople } from './usePeople';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
+
+const asPeople = (members: RegisterTransferMember[]) => peopleFrom({ members, awardRecipients: [] });
 
 export function usePersonRegistration({
   owner,
@@ -72,19 +73,7 @@ export function usePersonRegistration({
     appointments.isSuccess &&
     appointments.fetchStatus === 'idle' &&
     hasCurrentRegisterReadAuthority(appointments.data, company);
-  const query = useQuery({
-    queryKey: [...allPeopleKey(owner), 'company', company],
-    enabled: readable,
-    queryFn: async () => {
-      check();
-      const { data } = await getCompanyPeople(apiClient, company, config());
-      check();
-      if (data.company !== company) throw new Error('The people do not belong to this company.');
-      return peopleFrom({ ...data, awardRecipients: [] });
-    },
-    ...READ_TIMING,
-    refetchOnMount: 'always',
-  });
+  const query = useCompanyPeople(owner, company, check, readable, session, asPeople);
   const canPrepare =
     sourceReady &&
     appointments.isSuccess &&
@@ -126,11 +115,11 @@ export function usePersonRegistration({
       check();
       let command = pending.current;
       if (!command) {
-        const { data } = await appointments.refetch({ throwOnError: true });
+        const current = await readOwnAppointments(apiClient, check, session);
         check();
-        const appointment = appointmentForRegisterStep(data ?? [], company, 'prepare');
+        const appointment = appointmentForRegisterStep(current, company, 'prepare');
         if (!appointment) throw createUserFriendlyError('A current company preparation appointment is required.');
-        const currentPeople = client.getQueryState([...allPeopleKey(owner), 'company', company]);
+        const currentPeople = client.getQueryState(companyPeopleKey(owner, company));
         if (currentPeople?.status !== 'success' || currentPeople.fetchStatus !== 'idle')
           throw createUserFriendlyError('The current company people could not be confirmed. Try again.');
         command = {
@@ -236,6 +225,7 @@ export function usePersonRegistration({
     held,
     error,
     outcome,
+    clearOutcome: () => setOutcome(''),
     problems,
     save,
     remove,

@@ -221,8 +221,9 @@ limitations** and shares the ZIP; for any other register reader, the web's notic
 is required. Both pages show the web's loading, failure and empty states, and without register access
 for the selected company they read nothing and point to Dashboard. Pulling down rereads Certificates,
 Inspection copies or Company pack while no preparation is open.
-Shareholders (`mobile/src/screens/shareholders/ShareholdersScreen.tsx`) is the web's Shareholders view
-at phone width for a register reader of the selected company, read through the shared
+
+Shareholders (`mobile/src/screens/shareholders/ShareholdersScreen.tsx`) reads the selected company's
+registers through the shared
 `useRegisterClasses` and `useRegisters` with the app's session (`useCompanyRegisters.ts`) and listed by
 the shared `shareholderList`: Current shareholders, one row per person with each class they hold, such
 as "FND 5 · 62.50%", and Identity needs review where it applies, then People without shares, with the
@@ -231,10 +232,20 @@ web's unopened-class, identity-review, empty and no-match lines and a page at a 
 people**, which searches 300 ms after typing stops, with **Clear** and the web's match count, above
 **Share class**, which applies at once and closes the panel; the search, class and page are kept on the
 screen. Former shareholders follows, with each class's former-member history behind its **Show**
-toggle, a page at a time, and **Details** for a former member the register names. **Add** opens the
-web's Add person form beneath them, through the shared `usePersonRegistration`, with its retry of an uncertain save
-and the added person's name in its outcome line; while a save is unfinished the rows don't open. A row
-opens the shareholder's page (`ShareholderScreen.tsx`, their name as its title) through the shared
+toggle, a page at a time, and **Details** for a former member the register names.
+
+**Add shareholder** opens `AddShareholder.tsx` for a current preparer. It keeps the list filters,
+preselects the filtered or sole class and otherwise asks for a class. The [available actions](../business/register.md#choosing-a-person)
+reuse Ledger setup, Issue shares, non-paid transfer preparation and Corrections. Transfer requires
+a transferable class with holders. If the company has only one person, save the recipient first,
+then choose Transfer again. **Add person without shares** also works before any class exists.
+New-class setup and Shareholders read the same company people through `useCompanyPeople`. Someone
+saved before the first class exists can be selected by their existing member ID in setup.
+The shared `usePersonRegistration` checks current appointments directly before saving. Refreshing
+the directory's own query here would temporarily suspend the company screen. Uncertain saves retry
+the original request. The result stays visible even when the list filter excludes the new person.
+
+A row opens the shareholder's page (`ShareholderScreen.tsx`, their name as its title) through the shared
 `useShareholder`: Particulars with **Change particulars** or the profile note, Holdings with any
 former holding, History, Employee awards, and Access to their own records with **Invite**,
 which opens Member access with them chosen, each with the web's loading, failure and private
