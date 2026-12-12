@@ -546,8 +546,10 @@ With `userInterfaceStyle` `automatic` in `mobile/app.json`, the provider sets Re
 scheme and the root view's background (the page ground) when the look is first known, before the
 screens mount, and on every change, so alerts, switches and, on iOS, the keyboard and share sheet
 follow the in-app choice; the generated-project checks verify the Android `automatic`
-resource and both iOS `Automatic` settings. The status bar is dark on Paper and light on Dark;
-navigation uses React Navigation's light or dark theme with the token colours; the app-lock screen
+resource and both iOS `Automatic` settings. The app sets dark status bar icons on Paper and
+light icons on Dark. The native stack also sets the style because iOS asks the active view
+controller for it when changing themes or resuming. Navigation uses React Navigation's light or
+dark theme with the token colours. The app-lock screen
 draws the logo mark in `text.primary` and `brand.light`. Before JavaScript runs everything is Paper (splash
 screen, Android adaptive-icon background, iOS dark launch status bar), and Android's navigation bar
 buttons keep the launch style from the device setting.
