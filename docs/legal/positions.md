@@ -1,6 +1,6 @@
 # Legal positions taken without advice
 
-[Legal and regulatory](README.md) · [Regulatory pathway](../regulatory-pathway.md)
+[Legal and regulatory](README.md) · [Regulatory pathway](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/regulatory-pathway.md)
 
 **Current positions, recorded from 15 September 2026 and dated individually below.**
 The [3 October 2026 one-product decision](../plans/company-managed-registers/plan.md)
@@ -244,8 +244,8 @@ financial-services business. Systematic activity need not seek profit. No fee,
 commission or money handling helps describe our scope; none alone proves an exemption.
 
 **What the code does.** Trading and payments, then wallets and the chain, left the code on
-8 December 2026 ([planned trading](../business/trading.md),
-[planned wallets and the chain](../business/wallets-and-chain.md)): every share register is kept
+8 December 2026 ([planned trading](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/trading.md),
+[planned wallets and the chain](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/wallets-and-chain.md)): every share register is kept
 in Ledova's database. Company appointees record existing ownership, externally
 arranged capital, awards and company-authorised changes with retained authority,
 evidence and event dates. Ledova neither introduces investors nor collects the
@@ -281,7 +281,7 @@ Investment recommendations, offers or investor introductions, matching or tradin
 collecting money, custody and new chain execution stay outside this release. If a
 future feature involves a regulated activity, obtain its necessary permission or
 leave it unavailable; neither a free service nor a company's disclosure exception
-provides a general platform exemption. The [regulatory pathway](../regulatory-pathway.md)
+provides a general platform exemption. The [regulatory pathway](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/regulatory-pathway.md)
 records the earlier expansion routes and is not a requirement to commission an
 adviser before doing the current software work.
 
@@ -487,7 +487,7 @@ remaking it with the value cap raised to $2.5 million.
 
 **What the code does.** Ledova has no secondary market: the web Market page went on
 29 October 2026, and the trading API with the rest of its code on 8 December 2026
-([planned trading](../business/trading.md)). The register itself lets nobody post an offer.
+([planned trading](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/trading.md)). The register itself lets nobody post an offer.
 
 **The position.** A register of members, with transfers entered on instruction
 after the parties have agreed elsewhere, is not a facility through which offers
@@ -538,7 +538,7 @@ professional summaries, not from the amended Act.
 **Implementation and earlier service assumption.** The software records the
 company's own evidence of externally arranged capital. Identity checks, payments
 and token workflows have left it; payments and tokens are planned
-([trading](../business/trading.md), [wallets and the chain](../business/wallets-and-chain.md)).
+([trading](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/trading.md), [wallets and the chain](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/wallets-and-chain.md)).
 The earlier clerk-only service proposal assumed no movement of money or tokens;
 the retired deployment mode did not enforce that whole proposal. The replacement
 company-managed workflows and retained platform functions need their own
@@ -590,14 +590,14 @@ or $150,000 where custody is incidental and under ten per cent of revenue.
 
 **What the code does.** Ledova holds no key for anyone and has no wallets or
 share tokens: they left the code on 8 December 2026 and are
-[planned](../business/wallets-and-chain.md), on the self-custody terms of the
-[self-custody design](../business/wallets-and-chain.md#self-custody-and-ownership-records).
+[planned](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/wallets-and-chain.md), on the self-custody terms of the
+[self-custody design](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/wallets-and-chain.md#self-custody-and-ownership-records).
 
 **The position.** Ledova never possesses a token for or on behalf of a member,
 in either historical analysis: in a company-hosted instance the company must not
 hold tokens for its shareholders through the instance, and in a registry service
 the operator must not. Members either hold their own keys or there are no tokens
-in their hands at all. The [self-custody design](../business/wallets-and-chain.md#self-custody-and-ownership-records)
+in their hands at all. The [self-custody design](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/wallets-and-chain.md#self-custody-and-ownership-records)
 settles this as a design decision, not only a legal position: self-custody, with
 no Ledova-held key capable of seizing holdings. The moment a key for a member's
 holding sits with the operator, the operator is a custodian of a financial
@@ -784,7 +784,7 @@ value, and the interests held for three years. The Division 1A and concession
 details come from professional and ATO summaries, not the enacted text.
 
 **Implementation and earlier service assumption.** The
-[planned offerings flow](../business/offerings.md) would host offers; the earlier
+[planned offerings flow](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/offerings.md) would host offers; the earlier
 clerk-only service proposal assumed that it would not use that flow. Each
 grant, allotment and issue is approved by a company decision that retains the
 directors' authority document and names the approving director
@@ -840,5 +840,5 @@ licensing choice, not a general compliance finding. Runtime details are in
 
 [Product decisions](../decisions.md), [operator setup](../operations/operator-console.md),
 [retention configuration](../operations/configuration.md#storage-uploads-and-retention), [register design](../business/register.md),
-the [regulatory pathway](../regulatory-pathway.md),
+the [regulatory pathway](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/regulatory-pathway.md),
 and the authoritative [LICENSE](../../LICENSE).

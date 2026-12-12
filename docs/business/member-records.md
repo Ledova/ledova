@@ -394,9 +394,7 @@ of a bank payment or a lodged ASIC filing.
 
 The README ends with the owner's statement of what the pack grants
 ([decision](../decisions.md#the-company-pack)). The file layout is in
-[company pack format](../engineering/records.md#archive-and-manifest). The pack is format version 3;
-earlier packs also carried each class's stated authorised number, and version 1 packs each class's
-chain evidence and contract information ([planned](wallets-and-chain.md#the-register-and-the-chain)).
+[company pack format](../engineering/records.md#archive-and-manifest). The current format is version 3.
 
 ### What never leaves, and why
 

@@ -22,9 +22,7 @@ identifies them for an operator without putting an email in a log aggregator.
 
 Backend, second rule: no logging call may hand a whole provider response body to
 the formatter. A named field is a decision about what an operator needs; a whole
-body is whatever the provider chose to send, and for a KYC provider that is the
-applicant dossier - legal name, date of birth, residential address, document
-number, email address. The syntax that says "whole body" is a bare name from
+body can carry personal information. The syntax that says "whole body" is a bare name from
 BODY_NAMES, a `.text` / `.content` / `.data` / `.details` attribute, a `.json()`
 call, or a constant subscript or `.get()` of one of those keys, reached directly
 or through str(), repr(), json.dumps() or .format().

@@ -26,11 +26,10 @@ show what was tested at particular revisions.
 Partly paid allotments and calls, [splits and consolidations](business/issuing-shares.md#splits-and-consolidations)
 and integrated payment collection are outside the first release.
 
-The design notes for [offerings and applications](business/offerings.md),
-[trading and payments](business/trading.md) and [wallets and the chain](business/wallets-and-chain.md)
-preserve earlier work. None is available or scheduled for this release.
-The [removal decision](decisions.md#all-blockchain-code-removed) records why the
-register is database-only.
+The [database-only decision](decisions.md#all-blockchain-code-removed) defines the registry
+boundary. The earlier planned pages for [offerings](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/offerings.md),
+[trading](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/trading.md) and [wallets](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/wallets-and-chain.md) remain in
+Git history. Reconsidering any of them requires a new scope decision.
 
 ## Not on the roadmap
 

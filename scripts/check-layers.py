@@ -4,17 +4,10 @@
 The layers, what each owns and what each never contains are stated in
 docs/engineering/backend.md under "Backend layers". This script is the mechanical half
 of the "Never contains" column; keep the two in step.
-
-Every offender that exists today is listed in LEGACY, so the gate is green on
-the day it lands and blocks only new violations. LEGACY is the migration
-backlog made visible: delete an entry when the file is cleaned, and the gate
-holds the ground. An entry that no longer violates anything is reported as
-stale, so the list cannot quietly outlive the problem.
 """
 
 from __future__ import annotations
 
-import argparse
 import ast
 import sys
 from pathlib import Path
@@ -85,8 +78,6 @@ ALLOWED: dict[str, tuple[int, str]] = {
     ),
 }
 
-LEGACY: dict[str, int] = {}
-
 
 def layer_of(path: Path) -> str | None:
     parts = path.relative_to(BACKEND).parts
@@ -128,15 +119,6 @@ def backend_files():
         if any(part in SKIP_ANYWHERE for part in path.relative_to(BACKEND).parts):
             continue
         yield path
-
-
-def python_files():
-    for path in sorted(BACKEND.rglob("*.py")):
-        if any(part in SKIP_ANYWHERE for part in path.relative_to(BACKEND).parts):
-            continue
-        layer = layer_of(path)
-        if layer is not None:
-            yield path, layer
 
 
 def attribute_chain(node: ast.AST) -> str:
@@ -218,7 +200,7 @@ def chain_is_scoped(node: ast.AST, parents: dict) -> bool:
             current = parent
         else:
             # A scoping call can also arrive as an argument, as in
-            # `.filter(wallet__in=Wallet.objects.owned_by(user))`. It is part of
+            # `.filter(company__in=Company.objects.owned_by(user))`. It is part of
             # this expression, so it scopes it - unlike a mention elsewhere in the
             # function, which is what the per-function check used to accept.
             return bool(names_in(current) & SCOPING_CALLS)
@@ -358,28 +340,9 @@ def findings_for(tree: ast.AST, layer: str):
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--show-legacy", action="store_true")
-    arguments = parser.parse_args()
-
-    counts: dict[str, int] = {}
     lines: dict[str, list[str]] = {}
     checked = 0
     scanned = 0
-
-    for path, layer in python_files():
-        checked += 1
-        relative = path.relative_to(ROOT)
-        try:
-            tree = ast.parse(path.read_text(encoding="utf-8-sig", errors="replace"))
-        except SyntaxError as error:
-            print(f"{relative}: could not parse: {error}", file=sys.stderr)
-            return 1
-
-        for line, rule in findings_for(tree, layer):
-            key = f"{relative}:{rule}"
-            counts[key] = counts.get(key, 0) + 1
-            lines.setdefault(key, []).append(f"{relative}:{line}: {RULES[rule]}")
 
     for path in backend_files():
         scanned += 1
@@ -390,53 +353,37 @@ def main() -> int:
             print(f"{relative}: could not parse: {error}", file=sys.stderr)
             return 1
 
-        for line, rule in signal_findings(tree):
+        findings = list(signal_findings(tree))
+        layer = layer_of(path)
+        if layer is not None:
+            checked += 1
+            findings.extend(findings_for(tree, layer))
+        for line, rule in findings:
             key = f"{relative}:{rule}"
-            counts[key] = counts.get(key, 0) + 1
             lines.setdefault(key, []).append(f"{relative}:{line}: {RULES[rule]}")
 
-    def budget(key: str) -> int:
-        return ALLOWED[key][0] if key in ALLOWED else LEGACY.get(key, 0)
-
-    grown = sorted(key for key, seen in counts.items() if seen > budget(key))
-    stale = sorted(key for key, pinned in LEGACY.items() if counts.get(key, 0) < pinned)
-    stale += sorted(key for key in ALLOWED if counts.get(key, 0) < ALLOWED[key][0])
-    excused = sum(min(seen, LEGACY.get(key, 0)) for key, seen in counts.items())
-
-    if arguments.show_legacy:
-        for key in sorted(LEGACY):
-            for entry in lines.get(key, []):
-                print(entry)
-        print(f"\n{excused} excused finding(s) across {len(LEGACY)} legacy entries.\n")
-
+    stale = sorted(key for key, (limit, _) in ALLOWED.items() if len(lines.get(key, ())) < limit)
+    grown = sorted(key for key, entries in lines.items() if len(entries) > ALLOWED.get(key, (0, ""))[0])
     if stale:
         print(f"These pinned counts are higher than what is there ({len(stale)}):\n", file=sys.stderr)
         for key in stale:
-            pinned = ALLOWED[key][0] if key in ALLOWED else LEGACY[key]
-            where = "ALLOWED" if key in ALLOWED else "LEGACY"
-            print(f"  {key}: {where} pins {pinned}, found {counts.get(key, 0)}", file=sys.stderr)
+            print(f"  {key}: pins {ALLOWED[key][0]}, found {len(lines.get(key, ()))}", file=sys.stderr)
         print("\nLower the count, or delete the entry when it reaches zero.", file=sys.stderr)
         return 1
 
     if grown:
         print(f"Backend layer violations ({len(grown)} file/rule pairs):\n", file=sys.stderr)
         for key in grown:
-            where = "ALLOWED" if key in ALLOWED else "LEGACY"
-            print(f"  {key}: {where} pins {budget(key)}, found {counts[key]}", file=sys.stderr)
             for entry in lines[key]:
                 print(f"    {entry}", file=sys.stderr)
         print(
             "\nThe layer that owns this is named in docs/engineering/backend.md, "
-            '"Backend layers".\nMove the logic rather than raising a LEGACY count: '
-            "those only fall.",
+            '"Backend layers".',
             file=sys.stderr,
         )
         return 1
 
-    print(
-        f"Backend layers clean in {checked} files, signals clean in {scanned} "
-        f"({excused} known findings still in LEGACY, {len(ALLOWED)} stated exception(s))."
-    )
+    print(f"Backend layers clean in {checked} files, signals clean in {scanned} ({len(ALLOWED)} stated exceptions).")
     return 0
 
 

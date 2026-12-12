@@ -213,9 +213,6 @@ Follow a company and its participants through Ledova:
 5. [Member access and register outputs](member-records.md): member invitations,
    own records, inspection copies, certificates, notice figures and the company pack.
 
-Deferred designs include [offerings and applications](offerings.md),
-[trading and payments](trading.md) and [wallets and the chain](wallets-and-chain.md).
-
 Next: [company setup](companies.md) ·
 [engineering overview](../engineering/README.md) ·
 [operations](../operations/README.md) · [decisions](../decisions.md)

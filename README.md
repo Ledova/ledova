@@ -15,8 +15,8 @@ Ledova keeps a [mirror of the company's records](docs/product.md).
 
 The [roadmap](docs/roadmap.md) covers website and iOS acceptance for a free
 registry service under Blueberry Money Pty Ltd. See the [decisions](docs/decisions.md)
-for the scope and the [regulatory pathway](docs/regulatory-pathway.md) for
-conditions on operation with real participants.
+for the scope and the [legal positions](docs/legal/positions.md) for the
+current assessment and outstanding questions.
 
 ## Main components
 

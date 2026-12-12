@@ -12,6 +12,6 @@ members access to their own records. Start with [what works today](product.md).
 | Configure or administer the application | [Operations](operations/README.md) |
 | Plan the next release | [Roadmap](roadmap.md) · [Open issues](https://github.com/Ledova/ledova/issues) |
 | Check scope and rationale | [Register plan](plans/company-managed-registers/plan.md) · [Implementation index](plans/company-managed-registers/README.md) · [Decisions](decisions.md) |
-| Research the market or legal position | [Market and competition](market.md) · [Legal positions and sources](legal/README.md) · [Regulatory pathway](regulatory-pathway.md) |
+| Research the market or legal position | [Market and competition](market.md) · [Legal positions and sources](legal/README.md) |
 
 Hosting and deployment procedures live in private [Ledova/infra](https://github.com/Ledova/infra).

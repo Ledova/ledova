@@ -4,32 +4,6 @@
 The rule and its scope are stated in docs/engineering/gates.md under "The error body
 gate". This script is the mechanical half of that rule; keep the two in step.
 
-An `APIException` subclass raised with an argument is served to the caller as the
-response body by `shared/api/exceptions.py`. When that argument is built from a
-caught exception's text, the body is whatever the underlying library chose to
-say - and for a `requests` failure that is the request URL, which for this
-deployment carries the node provider's API key as a path segment. Measured on
-`main` in #243:
-
-    STATUS 500
-    BODY   {'detail': 'Transfer preparation failed: Max retries exceeded with url:
-            https://base-sepolia.g.alchemy.com/v2/<the key>'}
-
-`check-logging.py` already refuses handing a whole provider response body to a
-log formatter, on the reasoning that a whole body is whatever the provider chose
-to send. The same reasoning applies with more force to a response body, which
-reaches a caller rather than an operator.
-
-The rule is decidable from syntax. Inside an `except ... as name:` handler, an
-`APIException` subclass may not be constructed from `name`: not the bare name,
-not `str(name)`, not an f-string interpolating it, not `repr()` or `.format()`
-of it, and not a local assigned from any of those.
-
-Every subclass already carries a `default_detail`, so the fix is to raise it bare
-and log the diagnostic. What is lost is the part that was never for the caller:
-the reasons a caller can act on are separate exceptions raised above the generic
-branch, and they keep their messages.
-
 The subclass set is collected from the source rather than listed here, following
 `APIException` through subclassing, so a new exception module is covered without
 an edit.
@@ -60,24 +34,6 @@ RULES = {
         "Pass a fixed note and keep the diagnostic in the log and on the operator-facing record."
     ),
 }
-
-# The same rule one layer out, and the receiver is how it is decided: a method name
-# alone cannot say which model it is on. Each entry is a claim that this receiver
-# writes a field no client serializer exposes, and the claim has to be true. Empty
-# since the receivers it named left the code with the chain.
-ALLOWED_NOTE_RECEIVERS: dict[str, tuple[str, str]] = {}
-
-# Deriving a caller-safe message from an exception is allowed, but only through a
-# function that is about producing one: one that never returns the exception's own
-# text. Adding a name here is a claim about that function, and the claim has to be
-# true. Empty since the revert-reason decoder it named left the code with the chain.
-SANITISERS: set[str] = set()
-
-# Empty, and it is meant to stay that way. It held the five native and ERC-20 send
-# paths in wallets/services/transfers.py, which #274 fixed the same way as the
-# eighteen here - a fixed message and a logged diagnostic - so the count fell to
-# zero and the gate said so rather than letting a satisfied pin sit here forever.
-LEGACY: dict[str, int] = {}
 
 
 def api_exception_names() -> set[str]:
@@ -114,21 +70,6 @@ def api_exception_names() -> set[str]:
 def helpers_that_build_an_exception(subclasses: set[str]) -> dict[str, list[tuple[list[str], set[str]]]]:
     """Functions that construct an APIException subclass, and which parameters reach it.
 
-    A caught exception handed to one of these reaches a response body the same way
-    it would from the handler, and the gate sees neither end: at the call site the
-    callee is not a subclass, and inside the helper there is no handler for
-    `_derives_from` to be asked about. #390 measured that on
-    `whitelist/services/whitelist.py:_refuse`, where a rebase had restored the leak
-    and only a test noticed.
-
-    The parameter names are the whole of the precision, and the first version of
-    this rule did not have them. `_refuse` builds its exception from `tx_type`, a
-    safe enum, and logs `error` - so a bare "does this function build an exception
-    from a parameter" is true of it either way, and the call-site check fired on the
-    correct file as loudly as on the broken one. Omarch 5 measured that the output
-    was identical with and without the defect. Recording which parameters flow into
-    the construction is what makes the two different.
-
     One entry per name, each a list of variants, because two functions can share a
     name with different signatures. A call is a finding when the caught value lands
     on a tainting parameter of any variant.
@@ -162,20 +103,6 @@ def helpers_that_build_an_exception(subclasses: set[str]) -> dict[str, list[tupl
             if tainting:
                 helpers.setdefault(node.name, []).append((ordered, tainting))
     return helpers
-
-
-def allowlist_claims_that_are_false(exposed: dict[str, set[str]]) -> list[str]:
-    """Each allowlist entry claims a model and a field no client serializer exposes.
-
-    Omarch 5's note on #391: the entries stated claims this module could check and
-    nothing did. A claim a gate cannot check is a comment, and this one is checkable
-    from the same map the second rule is built on.
-    """
-    return [
-        f"{receiver}: claims {model}.{field} is not served, and a serializer exposes it"
-        for receiver, (model, field) in sorted(ALLOWED_NOTE_RECEIVERS.items())
-        if field in exposed.get(model, set())
-    ]
 
 
 def _lands_on_a_tainting_parameter(statement: ast.Call, variants, caught: str, tainted: set[str]) -> bool:
@@ -225,9 +152,8 @@ def fields_each_model_exposes() -> dict[str, set[str]]:
     return exposed
 
 
-def note_methods_a_client_reads(exposed=None) -> set[str]:
-    exposed = fields_each_model_exposes() if exposed is None else exposed
-    served = {name: set(fields) for name, fields in exposed.items()}
+def note_methods_a_client_reads() -> set[str]:
+    served = fields_each_model_exposes()
     models: dict[str, ast.ClassDef] = {}
     for path in sorted(BACKEND.rglob("models/*.py")):
         try:
@@ -264,7 +190,7 @@ def note_methods_a_client_reads(exposed=None) -> set[str]:
             while changed:
                 before = set(tainted)
                 for statement in assignments:
-                    if not _sanitised(statement.value) and _derives_from(statement.value, "", tainted):
+                    if _derives_from(statement.value, "", tainted):
                         tainted.update(target.id for target in statement.targets if isinstance(target, ast.Name))
                 changed = tainted != before
             candidates.append((node, tainted))
@@ -274,7 +200,7 @@ def note_methods_a_client_reads(exposed=None) -> set[str]:
                     if isinstance(target, ast.Attribute) and isinstance(target.value, ast.Name)
                     and target.value.id == "self"
                 }
-                if written & fields and not _sanitised(statement.value) and _derives_from(statement.value, "", tainted):
+                if written & fields and _derives_from(statement.value, "", tainted):
                     methods.add(node.name)
 
     changed = True
@@ -287,36 +213,20 @@ def note_methods_a_client_reads(exposed=None) -> set[str]:
                 if not isinstance(call.func.value, ast.Name) or call.func.value.id not in {"self", "cls"}:
                     continue
                 arguments = [*call.args, *(keyword.value for keyword in call.keywords)]
-                if call.func.attr in methods and any(
-                    not _sanitised(value) and _derives_from(value, "", tainted) for value in arguments
-                ):
+                if call.func.attr in methods and any(_derives_from(value, "", tainted) for value in arguments):
                     methods.add(node.name)
         changed = methods != before
     return methods
 
 
 def _derives_from(node: ast.AST, caught: str, tainted: set[str]) -> bool:
-    if _sanitised(node):
-        return False
-    if isinstance(node, ast.Name):
-        return node.id in ({caught} | tainted)
-    return any(_derives_from(child, caught, tainted) for child in ast.iter_child_nodes(node))
-
-
-def _sanitised(value: ast.AST) -> bool:
-    return (
-        isinstance(value, ast.Call)
-        and isinstance(value.func, ast.Name)
-        and value.func.id in SANITISERS
-    )
+    return any(isinstance(child, ast.Name) and (child.id == caught or child.id in tainted) for child in ast.walk(node))
 
 
 def _tainted_locals(handler: ast.ExceptHandler, caught: str) -> set[str]:
     tainted: set[str] = set()
     for statement in ast.walk(handler):
         if not isinstance(statement, ast.Assign):
-            continue
-        if _sanitised(statement.value):
             continue
         if _derives_from(statement.value, caught, tainted):
             for target in statement.targets:
@@ -356,44 +266,27 @@ def _call_findings(scope, caught, tainted, subclasses, notes, helpers, relative)
             )
         elif isinstance(statement.func, ast.Attribute) and statement.func.attr in notes:
             receiver = f"{ast.unparse(statement.func.value)}.{statement.func.attr}"
-            if receiver not in ALLOWED_NOTE_RECEIVERS:
-                findings.append(
-                    f"{relative}:{statement.lineno} {receiver}({caught}): {SERVES_EXCEPTION_TEXT_TO_A_FIELD}"
-                )
+            findings.append(f"{relative}:{statement.lineno} {receiver}({caught}): {SERVES_EXCEPTION_TEXT_TO_A_FIELD}")
     return findings
 
 
 def findings_in(tree, subclasses, notes, helpers, relative) -> list[str]:
     findings: list[str] = []
-    seen: set[str] = set()
-
     scopes = [tree] + [node for node in ast.walk(tree) if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))]
     for scope in scopes:
         for handler in _handlers_in(scope):
             caught = handler.name
             tainted = _tainted_locals(handler, caught)
-            # Inside the handler the caught name itself is live; the names assigned from
-            # it are the ones that outlive it, because Python unbinds `as name` on exit.
-            # A finding outside the handler is the same defect one statement later, and
-            # #366's capital-increase site was exactly that shape.
-            for finding in _call_findings(handler, caught, tainted, subclasses, notes, helpers, relative):
-                if finding not in seen:
-                    seen.add(finding)
-                    findings.append(finding)
-            if tainted and scope is not tree:
-                for finding in _call_findings(scope, caught, tainted, subclasses, notes, helpers, relative):
-                    if finding not in seen:
-                        seen.add(finding)
-                        findings.append(finding)
-    return findings
+            target = scope if tainted and scope is not tree else handler
+            findings.extend(_call_findings(target, caught, tainted, subclasses, notes, helpers, relative))
+    return list(dict.fromkeys(findings))
 
 
 def scan() -> tuple[list[str], int]:
     subclasses = api_exception_names()
-    exposed = fields_each_model_exposes()
-    notes = note_methods_a_client_reads(exposed)
+    notes = note_methods_a_client_reads()
     helpers = helpers_that_build_an_exception(subclasses)
-    findings: list[str] = list(allowlist_claims_that_are_false(exposed))
+    findings: list[str] = []
     checked = 0
 
     for path in sorted(BACKEND.rglob("*.py")):
@@ -420,31 +313,17 @@ def main() -> int:
 
     findings, checked = scan()
 
-    counts: dict[str, int] = {}
-    for finding in findings:
-        counts[finding.split(":")[0]] = counts.get(finding.split(":")[0], 0) + 1
-
-    new = {key: count for key, count in counts.items() if count > LEGACY.get(key, 0)}
-    stale = sorted(key for key, pinned in LEGACY.items() if counts.get(key, 0) < pinned)
-
-    if new:
-        offenders = [f for f in findings if f.split(":")[0] in new]
-        print(f"Caller-visible text built from an exception ({len(offenders)}):\n", file=sys.stderr)
-        for finding in offenders:
+    if findings:
+        print(f"Caller-visible text built from an exception ({len(findings)}):\n", file=sys.stderr)
+        for finding in findings:
             print(f"  {finding}", file=sys.stderr)
         for rule, explanation in RULES.items():
-            if any(finding.endswith(rule) for finding in offenders):
+            if any(finding.endswith(rule) for finding in findings):
                 print(f"\n  {rule}: {explanation}", file=sys.stderr)
         print(
             '\nThe rule and its scope are in docs/engineering/gates.md, "The error body gate".',
             file=sys.stderr,
         )
-        return 1
-
-    if stale:
-        print(f"These pinned counts are higher than what is there ({len(stale)}):\n", file=sys.stderr)
-        for key in stale:
-            print(f"  {key}: pinned {LEGACY[key]}, found {counts.get(key, 0)}", file=sys.stderr)
         return 1
 
     print(f"No API error body and no client-read field carries an exception's text, in {checked} files.")

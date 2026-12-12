@@ -21,7 +21,7 @@ class AHandBuiltSerializerIsAFinding(unittest.TestCase):
 
     def test_a_serializer_nested_in_an_envelope_is_found(self):
         node = method(
-            "def deploy(self, request):\n" "    return Response({'message': 'ok', 'token': DetailSerializer(x).data})\n"
+            "def preview(self, request):\n" "    return Response({'message': 'ok', 'holding': DetailSerializer(x).data})\n"
         )
 
         self.assertEqual(gate.serializers_returned(node), {"DetailSerializer"})

@@ -13,7 +13,7 @@ your first pull request.
 ## Ground rules
 
 - **Synthetic data only.** Never contribute code, configuration, tests or docs
-  that assume real funds, real securities, real personal data or a mainnet
+  that assume real funds, real securities, real personal data or a live
   deployment target. Example phone numbers are ones that
   [ACMA reserves for creative works](https://www.acma.gov.au/phone-numbers-use-tv-shows-films-and-creative-works),
   such as 0491 570 156. Example email addresses use a reserved domain, such as
@@ -57,7 +57,7 @@ Follow [local setup](docs/getting-started.md), then the
 
 ## Making changes
 
-1. Branch from `main` (`fix/whitelist-check`, `codex/quickstart`). Contributors
+1. Branch from `main` (`fix/class-code`, `codex/quickstart`). Contributors
    without repository write access use a fork.
 2. Keep pull requests small and focused: one logical change each.
 3. Follow the [minimum-test policy and binding suite caps](docs/engineering/testing.md):
@@ -80,7 +80,7 @@ Database changes follow the existing [migration rules](docs/engineering/backend.
 
 Every PR, including Dependabot and other automated PRs, has one owning issue in
 this repository. Use `type(#issue): description` for its title, for example
-`feat(#123): add portfolio export`, `fix(#124): reject expired signatures`, or
+`feat(#123): add register export`, `fix(#124): reject expired invitations`, or
 `deps(#518): update site dependencies`.
 
 | Type       | Change                        |

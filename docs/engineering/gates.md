@@ -150,9 +150,8 @@ It does not replace compilation. Install the correct workspace dependencies befo
 locking and logging, task transactions, admin row-action wrappers and Django signal imports.
 Follow the reference files named there. The convention that new/touched services use functions
 is enforced in review; historical class namespaces remain to be converted as touched, and stateful
-provider clients remain classes. The checker reads Python syntax and maintains rule-specific
-historical allowances; it does not enforce every layer rule or build a call graph, and a measured
-legacy site is not a general permission for new code.
+provider clients remain classes. The checker parses each file once. Only the policy queryset base and private-file
+deletion signal have counted exceptions. A missing or additional occurrence fails the gate.
 
 ## The connection-binding gate
 
@@ -189,11 +188,10 @@ establish assertion quality.
 ## The error body gate
 
 `make check-error-bodies` refuses caught exception text in API errors or public serialised failure
-fields. Raise the fixed API exception message or use an approved sanitizer, and keep bounded
-diagnostics in the log and on the operator-facing record under the logging rules. The checker
-follows caught exception values through local assignments, formatted messages and selected model
-failure writers, and resolves public serializer exposure. Sanitizer allowances assert a real safe
-transformation and need tests; moving text into a 200 response field does not make it safe to serve.
+fields. Use a fixed API message. Keep bounded diagnostics in the log under the logging
+rules. The checker follows caught exception values through local assignments, formatted
+messages, exception helpers and selected model methods that write fields exposed by serializers.
+It has no exempt receivers, message builders or files.
 The gate verifies selected receiver/serializer boundaries; it is not general interprocedural taint
 analysis.
 

@@ -36,14 +36,14 @@ stay here as history and are marked where they appear.
 | [Retired company review removed](#retired-company-review-removed)                                                  | 15 November 2026                               | Current; #1567; review states and fields deleted, companies left in them return to Draft                                                                         |
 | [The stored register](#the-stored-register)                                                                        | September 2026; staff review retired 5 October | Current; wallet links, chain reconciliation and register instructions removed 8 December 2026                                      |
 | [Register CSV download removed](#register-csv-download-removed)                                                    | 28 October 2026                                | Current; inspection copies kept under Documents                                                                                    |
-| [Company-scoped approvals](#company-scoped-approvals)                                                              | 19 September 2026                              | Superseded 8 December 2026; removed with the chain, [planned](business/wallets-and-chain.md#company-wallet-approvals)              |
+| [Company-scoped approvals](#company-scoped-approvals)                                                              | 19 September 2026                              | Superseded 8 December 2026; removed with the chain, [planned](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/wallets-and-chain.md#company-wallet-approvals)              |
 | [Shareholder publications](#shareholder-publications)                                                              | 23 September 2026                              | Superseded 2 November 2026; publications removed (#1489)                                                                           |
 | [Shareholder publications removed](#shareholder-publications-removed)                                              | 2 November 2026                                | Current; #1489                                                                                                                     |
 | [Splits and consolidations](#splits-and-consolidations)                                                            | 23 September 2026                              | Design only; deferred                                                                                                              |
 | [The company pack](#the-company-pack)                                                                              | 23 September 2026                              | Current; wallets and contract handover removed 8 December 2026, stated authorised numbers 10 December (format version 3)                                       |
 | [Essential registry and development workflow priority](#essential-registry-and-development-workflow-priority)      | 9 October 2026                                 | Register priority current; workflow superseded 11 October; web wallet and chain controls removed 31 October, backend 8 December    |
 | [Registry focus and cancelled expansion tickets](#registry-focus-and-cancelled-expansion-tickets)                  | 18 October 2026                                | Current; #869, #870 and #872 not planned                                                                                           |
-| [Offerings deferred from the first release](#offerings-deferred-from-the-first-release)                            | 29 October 2026                                | Current; code removed under #1421, design kept in [planned offerings](business/offerings.md); eligibility removed 2 November, sign-up acknowledgement 9 November, wallet approvals 8 December |
+| [Offerings deferred from the first release](#offerings-deferred-from-the-first-release)                            | 29 October 2026                                | Current; code removed under #1421, design kept in [planned offerings](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/offerings.md); eligibility removed 2 November, sign-up acknowledgement 9 November, wallet approvals 8 December |
 | [Wallets removed from the web app](#wallets-removed-from-the-web-app)                                              | 31 October 2026                                | Current; #1452; wallets and the chain left the backend 8 December 2026 (#1792)                                                     |
 | [All blockchain code removed](#all-blockchain-code-removed)                                                        | 8 December 2026                                | Current; #1792; trading and payments, wallets and the chain, and the contracts package removed                                     |
 | [Stated authorised numbers removed](#stated-authorised-numbers-removed) | 10 December 2026 | Current; #1799; issues stop only at the register's technical limit |
@@ -70,9 +70,9 @@ stay here as history and are marked where they appear.
 | [ledova.io rebuild of 30 October 2026](#ledovaio-rebuild-of-30-october-2026)                                       | 30 October 2026                                | Completed under #1431; no earlier records kept; old data and backups deleted                                                       |
 | [ledova.io open to the public](#ledovaio-open-to-the-public)                                                       | 30 October 2026                                | Current; #1437; `/admin/` still limited to the owner's addresses                                                                   |
 | [Backend migration baseline](#backend-migration-baseline)                                                          | 10 October 2026                                | Superseded 11 October                                                                                                              |
-| [Registry priority, crypto on-ramp and AUD payments](#registry-priority-crypto-on-ramp-and-aud-payments)           | 5 October 2026                                 | Payment scope superseded 9 October; on-ramp removed 8 December 2026, [planned](business/wallets-and-chain.md#buying-crypto)        |
-| [Payments and settlement](#payments-and-settlement)                                                                | 25 September to 2 October 2026                 | Removed 8 December 2026; designs kept as planned [trading](business/trading.md) and [wallets](business/wallets-and-chain.md)       |
-| [Assets and portfolio presentation](#assets-and-portfolio-presentation)                                            | 26 September 2026                              | Superseded 8 December 2026; removed with wallets, [planned](business/wallets-and-chain.md#assets-and-portfolios)                   |
+| [Registry priority, crypto on-ramp and AUD payments](#registry-priority-crypto-on-ramp-and-aud-payments)           | 5 October 2026                                 | Payment scope superseded 9 October; on-ramp removed 8 December 2026, [planned](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/wallets-and-chain.md#buying-crypto)        |
+| [Payments and settlement](#payments-and-settlement)                                                                | 25 September to 2 October 2026                 | Removed 8 December 2026; designs kept as planned [trading](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/trading.md) and [wallets](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/wallets-and-chain.md)       |
+| [Assets and portfolio presentation](#assets-and-portfolio-presentation)                                            | 26 September 2026                              | Superseded 8 December 2026; removed with wallets, [planned](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/wallets-and-chain.md#assets-and-portfolios)                   |
 | [The signed-in app](#the-signed-in-app)                                                                            | 26 September to 2 October 2026                 | Navigation superseded 11 October; one look superseded 14 October; mobile 26 October; web wallets removed 31 October                |
 | [Simpler signed-in journeys](#simpler-signed-in-journeys)                                                          | 11 October 2026                                | Web layout superseded 12 October; native journey superseded 26 October                                                             |
 | [Ownership dashboard and compact sidebar](#ownership-dashboard-and-compact-sidebar)                                | 12 to 29 October 2026                          | Current; company-centred Ownership browser replaces workspace selection (#1360); links, one-line labels and Market removal (#1416) |
@@ -545,7 +545,7 @@ The first offerings target wholesale and sophisticated investors. The
 classification categories and the deliberately excluded experienced-investor
 category are recorded in [legal positions](legal/positions.md#4b-activities-beyond-the-registry-scope);
 two remain since 29 October 2026, and the large-investment and associated-person
-categories are [planned with offerings](business/offerings.md#investor-access-and-eligibility).
+categories are [planned with offerings](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/offerings.md#investor-access-and-eligibility).
 Those positions were taken without advice; deployment stays on test networks
 with synthetic data pending the required advice.
 
@@ -571,7 +571,7 @@ prospectus or information memorandum, risk disclosure, business plan, financial
 statements, auditor report, constitution and shareholder agreement (owner
 decision, the same day). Offerings, and with them these document rules, left the
 code on 29 October 2026 ([offerings deferred](#offerings-deferred-from-the-first-release));
-[planned offerings](business/offerings.md) keeps them.
+[planned offerings](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/offerings.md) keeps them.
 
 The register leaves amount paid blank when it cannot be established exactly;
 zero would assert an amount that is not known. Classification evidence has a
@@ -929,7 +929,7 @@ redeploy.
 
 _As far as the code goes, company wallet approvals were removed on 8 December 2026
 ([all blockchain code removed](#all-blockchain-code-removed)); their design is kept as
-[planned wallets and the chain](business/wallets-and-chain.md#company-wallet-approvals)._
+[planned wallets and the chain](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/wallets-and-chain.md#company-wallet-approvals)._
 
 ## Shareholder publications
 
@@ -1268,7 +1268,7 @@ what we actually need and use today." The owner asked for no feature flags, plac
 additional abstractions for the deferred feature, and approved the boundary: "remove offerings,
 Directory, Applications, paid issues and the product-value category in two PRs (web first, then
 backend), keep sign-up unchanged, and consolidate the docs into a planned offerings page."
-[Planned offerings](business/offerings.md) keeps how they are expected to work and the decisions
+[Planned offerings](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/offerings.md) keeps how they are expected to work and the decisions
 behind them, and points to the last implementation in Git history. Company eligibility and its wallet
 approvals, external allotments and the investor sign-up acknowledgement stay.
 
@@ -1900,13 +1900,13 @@ funds.
 
 _As far as the code goes, the on-ramp and #920's guards were removed on 8 December 2026
 ([all blockchain code removed](#all-blockchain-code-removed)); if an on-ramp returns, the
-restriction and the guards return with it ([planned](business/wallets-and-chain.md#buying-crypto))._
+restriction and the guards return with it ([planned](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/wallets-and-chain.md#buying-crypto))._
 
 ## Payments and settlement
 
 _Trading and payments were removed from the code on 8 December 2026
 ([all blockchain code removed](#all-blockchain-code-removed)); their design is kept as
-[planned trading and payments](business/trading.md)._
+[planned trading and payments](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/trading.md)._
 
 The 9 October decision defers new integrated payment and secondary settlement
 work; the mechanisms below are the current experimental secondary protocol and
@@ -1940,7 +1940,7 @@ not cross the book, otherwise it is held back. Smallest change, no advanced
 trading mechanisms. A held order takes its next single match from a sweep every
 minute; a lapsed or reverted pair is never matched again, since re-pairing it
 would let the party who did not sign lock the other's order in fifteen-minute
-windows it could not cancel. [Secondary trading](business/trading.md#one-match-never-crossed)
+windows it could not cancel. [Secondary trading](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/trading.md#one-match-never-crossed)
 states the rule. The same day the owner removed four statuses no code ever
 wrote: an order's `executing`, `expired` and `failed`, and a mint request's
 `approved`. Answering the change's open questions, also on 2 October 2026, the
@@ -1962,7 +1962,7 @@ unchanged through a webhook or a poll. References use the operator prefix plus
 an eight-character Crockford code within an 18-character field. See
 [B7c](https://github.com/Ledova/ledova/issues/115#issuecomment-5574962513).
 These two paragraphs describe offering payments, removed from the code on
-29 October 2026 and [planned](business/offerings.md#payments-refunds-and-scale-back)
+29 October 2026 and [planned](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/offerings.md#payments-refunds-and-scale-back)
 ([offerings deferred](#offerings-deferred-from-the-first-release)).
 
 Shares are issued through allotment; generic wallet send endpoints refuse share
@@ -1973,12 +1973,12 @@ See [transfers](https://github.com/Ledova/ledova/blob/b98eb238be2f70e888304dc2f1
 
 _The wallet sends above were also removed from the code on 8 December 2026
 ([all blockchain code removed](#all-blockchain-code-removed)); their design is kept as
-[planned wallets and the chain](business/wallets-and-chain.md#wallets-and-wallet-sends)._
+[planned wallets and the chain](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/wallets-and-chain.md#wallets-and-wallet-sends)._
 
 ## Assets and portfolio presentation
 
 Share classes stay out of the general asset list. Discovery belonged to the
-eligible investor directory, now [planned](business/offerings.md), and holders
+eligible investor directory, now [planned](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/offerings.md), and holders
 read their own holdings.
 A share Asset has no current price: nominal issue price is not a market valuation
 of an unlisted security. A valuation sum must identify its value sources and
@@ -1992,7 +1992,7 @@ actions stay in Wallets. Superseded for the web by the
 
 _As far as the code goes, assets, valuations and portfolios were removed on 8 December 2026
 ([all blockchain code removed](#all-blockchain-code-removed)); their design is kept as
-[planned wallets and the chain](business/wallets-and-chain.md#assets-and-portfolios)._
+[planned wallets and the chain](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/wallets-and-chain.md#assets-and-portfolios)._
 
 ## Simpler signed-in journeys
 
