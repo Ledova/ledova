@@ -135,4 +135,4 @@ and the **Dark theme** switch, saved on the device.
 
 Next: [company setup](companies.md) ·
 [issuing shares](issuing-shares.md) ·
-[member records](member-records.md) · [trading design](trading.md)
+[member records](member-records.md)

@@ -1,6 +1,6 @@
 # Market and competition
 
-[Documentation](README.md) · [Product scope](product.md) · [Regulatory pathway](regulatory-pathway.md)
+[Documentation](README.md) · [Product scope](product.md) · [Legal positions](legal/positions.md)
 
 Research checked 20 October 2026. This is a working note for further market
 research, not an accepted implementation plan, pricing decision or finding that

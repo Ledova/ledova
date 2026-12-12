@@ -12,8 +12,7 @@ belong in private [Ledova/infra](https://github.com/Ledova/infra).
 
 The dashboard and mobile client call one Django API. Django stores application records, every
 share register among them, in PostgreSQL and queues background work through Procrastinate. Workers
-communicate with configured providers. Nothing talks to a chain: wallets and the chain are
-[planned](../business/wallets-and-chain.md). Django admin is the operator interface.
+communicate with configured providers. Django admin is the operator interface.
 
 ```mermaid
 flowchart LR

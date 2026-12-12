@@ -70,7 +70,7 @@ def environment(supplied):
         "PostgreSQL must use loopback or a Unix socket",
     )
     return inherited | {
-        "SECRET_KEY": "backend-checks-synthetic-only",
+        "SECRET_KEY": secrets.token_urlsafe(32),
         "STORAGE_BACKEND": "local",
         "POSTGRES_HOST": host,
         "POSTGRES_PORT": supplied.get("POSTGRES_PORT", "5432"),

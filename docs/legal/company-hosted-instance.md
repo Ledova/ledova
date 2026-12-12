@@ -1,6 +1,6 @@
 # Historical analysis A: a company-hosted instance
 
-[Legal and regulatory](README.md) · [Registry service](registry-service.md) · [Positions](positions.md) · [Regulatory pathway](../regulatory-pathway.md)
+[Legal and regulatory](README.md) · [Registry service](registry-service.md) · [Positions](positions.md) · [Regulatory pathway](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/regulatory-pathway.md)
 
 **Historical analysis A, first written 15 September 2026.** See the
 [folder note](README.md) on the product decisions that postdate it.
@@ -47,7 +47,7 @@ someone outside the company makes entries on its behalf, the
 
 On the readings in positions 4a, 4b, 6, 7, 9 and 11, subject to the software
 licence ([position 5](positions.md#5-software-licensing-and-commercial-permission))
-and the [live-operation conditions](../regulatory-pathway.md):
+and the [live-operation conditions](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/regulatory-pathway.md):
 
 - **Keep its register** in the instance as the register of members.
 - **Issue its own shares.** A body corporate's transaction relating only to its
@@ -101,7 +101,7 @@ and the [live-operation conditions](../regulatory-pathway.md):
 ## Getting a first company there
 
 A private company that wants to issue shares to an employee would first need to
-meet the [live-operation conditions](../regulatory-pathway.md). The sequence
+meet the [live-operation conditions](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/regulatory-pathway.md). The sequence
 below is the operating model on the positions as drafted.
 
 1. **Choose where the instance runs.** The company's own cloud account, or a

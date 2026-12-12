@@ -42,10 +42,6 @@ connection remains operator even when a task enters a captured user's app scope.
 | daily 03:40 | `purge_former_members_past_the_clock` |
 | daily 04:30 | `remove_old_jobs`                     |
 
-The trading, payment, wallet, chain, monitoring and asset tasks left the code on 8 December 2026,
-and the migrations that remove them delete their queued jobs that had not started
-([trading](../business/trading.md), [wallets and the chain](../business/wallets-and-chain.md)).
-
 ## Job records
 
 `remove_old_jobs` deletes finished job records, with their events, through Procrastinate's job

@@ -66,14 +66,6 @@ RULES = {
     ),
 }
 
-# Each entry is one category with a fix, not a count with a history: these actions
-# build their body with a ** spread, so which fields cross the layer is not
-# decidable from the source. Lowering an entry means giving that action a written
-# shape - by hand, because the spread is why it cannot be read off. A count that
-# only falls is a ratchet; a count with no stated way down is a hiding place.
-LEGACY: dict[str, int] = {}
-
-
 def decorator_names(node: ast.AST) -> list[str]:
     names = []
     for decorator in node.decorator_list:
@@ -266,22 +258,12 @@ def main() -> int:
 
     findings, checked = scan()
 
-    counts: dict[str, int] = {}
-    for finding in findings:
-        key = finding.split(" ")[0].rsplit(":", 1)[0] + ":" + finding.rsplit(": ", 1)[1]
-        counts[key] = counts.get(key, 0) + 1
-
-    allowed_counts = dict(LEGACY)
-    new = {key: count for key, count in counts.items() if count > allowed_counts.get(key, 0)}
-    stale = sorted(key for key, pinned in allowed_counts.items() if counts.get(key, 0) < pinned)
-
-    if new:
-        offenders = [f for f in findings if f.split(" ")[0].rsplit(":", 1)[0] + ":" + f.rsplit(": ", 1)[1] in new]
-        print(f"Views whose response the schema does not know ({len(offenders)}):\n", file=sys.stderr)
-        for finding in offenders:
+    if findings:
+        print(f"Views whose response the schema does not know ({len(findings)}):\n", file=sys.stderr)
+        for finding in findings:
             print(f"  {finding}", file=sys.stderr)
         print("", file=sys.stderr)
-        for rule in sorted({finding.rsplit(": ", 1)[1] for finding in offenders}):
+        for rule in sorted({finding.rsplit(": ", 1)[1] for finding in findings}):
             print(f"  {rule}: {RULES[rule]}", file=sys.stderr)
         print(
             '\nThe rule and its scope are in docs/engineering/gates.md, "The schema response gate".',
@@ -289,16 +271,7 @@ def main() -> int:
         )
         return 1
 
-    if stale:
-        print(f"These pinned counts are higher than what is there ({len(stale)}):\n", file=sys.stderr)
-        for key in stale:
-            print(f"  {key}: pinned {allowed_counts[key]}, found {counts.get(key, 0)}", file=sys.stderr)
-        return 1
-
-    print(
-        f"Every view response the schema documents is one a view states, in {checked} files "
-        f"({sum(LEGACY.values())} literal bodies still in LEGACY)."
-    )
+    print(f"Schema response declarations checked in {checked} files.")
     return 0
 
 

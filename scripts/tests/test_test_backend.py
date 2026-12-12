@@ -54,13 +54,13 @@ class BackendCommandTest(unittest.TestCase):
         env = BACKEND.environment(
             {
                 "POSTGRES_DB": "developer",
-                "BLOCKCHAIN_OPERATOR_KEY": "private",
-                "INFO_TRACK_PASSWORD": "private",
+                "SENDGRID_API_KEY": "private",
+                "AWS_SECRET_ACCESS_KEY": "private",
             }
         )
         self.assertNotIn("POSTGRES_DB", env)
-        self.assertNotIn("BLOCKCHAIN_OPERATOR_KEY", env)
-        self.assertNotIn("INFO_TRACK_PASSWORD", env)
+        self.assertNotIn("SENDGRID_API_KEY", env)
+        self.assertNotIn("AWS_SECRET_ACCESS_KEY", env)
 
     def test_real_nonzero_subprocess_is_a_named_failure(self):
         results = []

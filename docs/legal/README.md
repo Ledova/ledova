@@ -1,6 +1,6 @@
 # Legal and regulatory
 
-[Documentation](../README.md) · [Positions](positions.md) · [Regulatory pathway](../regulatory-pathway.md)
+[Documentation](../README.md) · [Positions](positions.md) · [Regulatory pathway](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/regulatory-pathway.md)
 
 **Folder index, first written 15 September 2026.** The
 [3 October 2026 one-product decision](../plans/company-managed-registers/plan.md)
@@ -15,7 +15,7 @@ guarantee. On 9 November the owner directed us to proceed without making a paid
 adviser a prerequisite. Record assumptions, evidence and unresolved risks in the
 existing positions; keep the process proportionate. Required legal permissions,
 privacy, safe disposal and operational checks remain. The
-[regulatory pathway](../regulatory-pathway.md) describes earlier expansion routes,
+[regulatory pathway](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/regulatory-pathway.md) describes earlier expansion routes,
 not a mandatory counsel engagement for the free registry-only software work.
 
 | Page | What it holds | Read it when |
@@ -23,7 +23,7 @@ not a mandatory counsel engagement for the free registry-only software work.
 | [Company-hosted instance](company-hosted-instance.md) | Historical analysis A: a company running its own instance; software permission, regulatory duties and earlier launch assumptions | When tracing the earlier hosting analysis; validate the current company-managed workflow separately |
 | [Registry service](registry-service.md) | Historical analysis B: a platform operator keeping company registers on instruction; the clerk boundary and earlier launch assumptions | When tracing the earlier staff-operated service analysis; validate the actual platform functions separately |
 | [Positions](positions.md) | Dated positions, sources, triggers, historical responsibility assumptions and sign-off status | Before changing anything that touches the register, evidence, licensing or the licence; reassess readings affected by the current plan |
-| [Regulatory pathway](../regulatory-pathway.md) | The route to lawful live operation: obligation allocation, open questions, operating routes, engagement sequence and launch conditions | Before talking to ASIC, applying for anything, or enabling any live regulated activity |
+| [Earlier regulatory pathway](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/regulatory-pathway.md) | Historical assessment of expansion beyond the registry | When researching the earlier proposal |
 | [LICENSE](../../LICENSE) | The Ledova Noncommercial License 1.0 the code is published under | Position 5 |
 
 ## Historical analyses A and B
@@ -240,5 +240,4 @@ markets, licensing and digital-asset platforms, follow the deferred #869 and
 | s708 | The exemptions from disclosure for offers to wholesale, sophisticated, professional and associated investors |
 | Tier 2 | The lighter tier of Australian market licence in RG 172 |
 
-Next: [positions](positions.md), then the
-[regulatory pathway](../regulatory-pathway.md).
+Next: [positions](positions.md).

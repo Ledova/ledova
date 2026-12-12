@@ -4,7 +4,7 @@
 
 Companies record their existing share classes and new issues in Ledova. The
 [product glossary](../product.md#terms-that-must-stay-distinct) distinguishes an award, a grant
-and an allotment. [Offerings and applications](offerings.md) are outside the current scope.
+and an allotment. The company arranges the investment outside Ledova.
 
 Contents:
 
@@ -410,4 +410,4 @@ of a holding on a register in use. A split could be carried out only as one issu
 consolidation not at all.
 
 Next: [register of members](register.md), [member records and register outputs](member-records.md),
-[investors and members](participants.md) and [offering design](offerings.md).
+and [investors and members](participants.md).

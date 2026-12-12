@@ -23,7 +23,7 @@ export const namingConventionRules = {
       leadingUnderscore: 'allow',
       filter: {
         regex:
-          '^(page|page_size|order_by|start_date|end_date|min_.*|max_.*|search_query|is_.*|has_.*|.*_uuid|.*_id|.*_at|.*_type|.*_status|.*_currency|.*_network|.*_reason|.*_profile|source_.*|account_type|transaction_type|bank_name|cash_account|asset_holding|document_type|short_name|country_code|exchange_short_name|settlement_.*_date|settlement_permission|contract_address|underlying_ticker|user_account|flow_type|snapshot_reason|verification_status|include_periods|include_benchmarks|reference_date)$',
+          '^(page_size|order_by|start_date|end_date|min_value|max_value|search_query|certificate_status|company_type|company_uuid|expected_updated_at|is_archived|is_read|notification_type|token_type)$',
         match: false,
       },
     },
@@ -38,8 +38,7 @@ export const restrictedTypeSyntaxRules = {
   'no-restricted-syntax': [
     'error',
     {
-      selector:
-        'TSInterfaceDeclaration[id.name=/^(?!Signin|Signup|EmailVerification|TokenRefresh|GenerateDocument).*Payload$/]',
+      selector: 'TSInterfaceDeclaration[id.name=/^(?!Signin|Signup|EmailVerification|TokenRefresh).*Payload$/]',
       message:
         'Avoid creating *Payload interfaces for entities. Use TypeScript utility types instead (e.g., Omit<Entity, "uuid">). See Resource Types Philosophy.',
     },

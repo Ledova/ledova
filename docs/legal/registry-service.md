@@ -1,6 +1,6 @@
 # Historical analysis B: a registry service
 
-[Legal and regulatory](README.md) · [Company-hosted instance](company-hosted-instance.md) · [Positions](positions.md) · [Regulatory pathway](../regulatory-pathway.md)
+[Legal and regulatory](README.md) · [Company-hosted instance](company-hosted-instance.md) · [Positions](positions.md) · [Regulatory pathway](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/regulatory-pathway.md)
 
 **Historical analysis B, first written 15 September 2026.** See the
 [folder note](README.md) on the product decisions that postdate it.
@@ -77,7 +77,7 @@ service. This model is the second line.
 | Regime | When the operator crosses it | What it then needs |
 | --- | --- | --- |
 | Market licensing | When holders can post offers to each other through the platform, whether or not it matches or settles them (s767A). | Registration with ASIC as a low-volume market, one registration per company; a crowd-funding intermediary already appears on ASIC's register that way ([position 7](positions.md#7-a-register-is-not-a-financial-market)). Matching or settling trades at scale needs a market licence and possibly a CS facility licence, the shape FCX holds. |
-| Financial services licensing | When the platform hosts a company's offer, checks investors' eligibility for it, introduces investors, takes money for shares, is paid per transaction, or holds shares, tokens or keys for holders. | An AFSL: dealing and arranging in securities, wholesale-only to begin, a responsible manager, base financial requirements, four to eight months; custody adds a $10m net tangible assets requirement. See the [pathway's operating routes](../regulatory-pathway.md#4-operating-routes-to-compare). |
+| Financial services licensing | When the platform hosts a company's offer, checks investors' eligibility for it, introduces investors, takes money for shares, is paid per transaction, or holds shares, tokens or keys for holders. | An AFSL: dealing and arranging in securities, wholesale-only to begin, a responsible manager, base financial requirements, four to eight months; custody adds a $10m net tangible assets requirement. See the [pathway's operating routes](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/regulatory-pathway.md#4-operating-routes-to-compare). |
 | AML/CTF | The Table 6 services in force since 1 July 2026 are not engaged by keeping a register on instruction; an AFS licensee that arranges any designated service is caught; exchanging, transferring or safekeeping virtual assets for customers has needed registration since 31 March 2026 ([position 8](positions.md#8-amlctf-obligations-of-the-operator)). | Nothing while a clerk; enrolment and a program once licensed; registration before touching stablecoins for a customer. Observing payments made straight to a company's own wallet is designed to stay outside. |
 | Digital assets, from 9 April 2027 | Possessing tokens for or on behalf of holders; INFO 225 already treats a token that represents a share as the share, so holding them is custody today ([position 9](positions.md#9-digital-assets-and-custody)). | Never hold them. |
 | Privacy | From the first real shareholder record: the operator holds other people's personal information for many companies ([position 10](positions.md#10-privacy)). | The Australian Privacy Principles built in regardless of the small-business exemption, data in Australia, and an agreement that allocates responsibility with each company. |
@@ -85,7 +85,7 @@ service. This model is the second line.
 ## Feature by feature
 
 "No permission" in this table refers to additional regulatory permission; the
-[live-operation conditions](../regulatory-pathway.md) still apply.
+[live-operation conditions](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/regulatory-pathway.md) still apply.
 
 | Feature | Status in this model |
 | --- | --- |
@@ -98,7 +98,7 @@ service. This model is the second line.
 | Finding investors, hosting an offer, checking eligibility | Licence: wholesale-only AFSL plus AML enrolment |
 | Taking stablecoin payments | Avoid handling them: observe payments to the company's wallet only, or register as a virtual-asset service |
 | Holding tokens or keys for holders | Avoid: custody licensing today, the 2027 regime after |
-| The ledger as the register of record | Relief or the 2027 sandbox, as the [pathway's routes](../regulatory-pathway.md#4-operating-routes-to-compare) set out |
+| The ledger as the register of record | Relief or the 2027 sandbox, as the [pathway's routes](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/regulatory-pathway.md#4-operating-routes-to-compare) set out |
 
 ## Getting an operator to market
 
@@ -106,7 +106,7 @@ This sequence belongs to the earlier clerk-only service assumption, not to the
 company-managed registers of the accepted [plan](../plans/company-managed-registers/plan.md).
 On the positions as drafted, a clerk-only service needs none of the financial
 services permissions below while it stays within that boundary, but must still
-meet the [live-operation conditions](../regulatory-pathway.md).
+meet the [live-operation conditions](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/regulatory-pathway.md).
 
 1. **Choose the operating entity.** Every contract, privacy obligation,
    enrolment and licence attaches to it.
@@ -180,5 +180,5 @@ questions:
 5. Whether to produce scheme reporting (issue date, price, market value) from
    the register for clients' ATO obligations, if clients want it.
 
-Next: the [regulatory pathway](../regulatory-pathway.md) for the route beyond
+Next: the [regulatory pathway](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/regulatory-pathway.md) for the route beyond
 the clerk boundary, and the [positions](positions.md) it rests on.

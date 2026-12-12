@@ -10,7 +10,7 @@ appointees later authorised wallet approvals through a company decision. The app
 with wallets and the chain on 8 December 2026
 ([decision](../decisions.md#all-blockchain-code-removed)), and the code now enforces none of §5's
 required behaviours. How the approvals worked is in
-[planned: wallets and the chain](../business/wallets-and-chain.md#company-wallet-approvals).
+[planned: wallets and the chain](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/business/wallets-and-chain.md#company-wallet-approvals).
 
 The full record is kept at
 [`b98eb238`](https://github.com/Ledova/ledova/blob/b98eb238be2f70e888304dc2f16b533ef9f90912/docs/operations/approval-controls.md):
