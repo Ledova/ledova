@@ -44,4 +44,4 @@ class RegisterProposalViewSet(AuthenticatedReadOnlyViewSet):
         proposal = self.get_object()
         if not proposal.file:
             raise NotFound("This record keeps no uploaded document copy.")
-        return stream_stored_file(proposal.file, proposal.evidence_snapshot["mime_type"], as_attachment=True)
+        return stream_stored_file(proposal.file, proposal.evidence_snapshot["mime_type"])

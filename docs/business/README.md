@@ -2,29 +2,23 @@
 
 [Documentation](../README.md) · [Product and terminology](../product.md)
 
-How Ledova's business processes work: what stays with the company, who may do what, how a
-company decision is made and recorded, and where each process is described. It is written for
-company representatives, product owners, support and platform staff, and engineers learning a
-domain. The product definition and capability status are in [product](../product.md). Each domain
-document also holds the staff procedures done on a company's written instruction, and how the
-rules are enforced is in the [engineering overview](../engineering/README.md).
+Use the [lifecycle map](#lifecycle-map) to find each company process and the staff procedures
+that require written instructions. The [engineering overview](../engineering/README.md) describes
+how Ledova enforces the rules.
 
 ## What Ledova does and what stays with the company
 
-Ledova operates the platform; each company operates its own share register. Routine register work
-is done by people the company appoints and never needs a Ledova employee to perform or approve it;
-[who does what](#who-does-what) lists the tasks platform staff still perform. For an existing
-company, Ledova mirrors the ownership records the company supplies
-([purpose](../product.md#purpose)), and this boundary holds throughout the product:
+The company's appointees manage its register without routine staff approval.
+[Ledova mirrors the ownership records the company supplies](../product.md#purpose).
 
 - The company keeps its legal register of members, historical records, lawful register access
   arrangements and filings where they already belong. Ledova does not label the mirror a statutory
   register, and neither a copied snapshot nor the stored register on its own establishes legal
   ownership or membership.
 - Opening the mirror records shares that already exist. It is never a fresh issue or a payment.
-- Company details, uploaded documents, member particulars, the ASIC totals a company states and the
-  source references it gives are shown as provided by the company, and Ledova staff verify none of
-  them ([decision](../decisions.md#company-documents-removed)).
+- The company supplies its details, evidence and member particulars. Linked members maintain
+  [their own name and address](member-records.md#particulars-from-profile). Ledova staff do not
+  verify these records, source references or company-stated ASIC totals.
 - The company is responsible for its records and decisions, its legal and regulatory obligations
   including its ASIC filings, who may hold its shares and the identity checks it needs, as the
   Terms a representative accepts at signup say. Ledova checks neither a company's identifiers
@@ -36,35 +30,23 @@ company, Ledova mirrors the ownership records the company supplies
   one; such a duty is raised with the owner rather than built
   ([representative verification decision](../decisions.md#company-representative-verification)).
 
-Ledova does not collect or verify the money behind an externally arranged allotment, sign
-certificates (the company executes them), or prepare or lodge filings; what else it does not do,
-such as holding money or giving investment advice, is in [product](../product.md). This repository
-is an experimental implementation: identities, companies and payments are synthetic
-([current capability boundaries](../product.md#current-capability-boundaries)).
-
-Deferred under the [9 October priority](../decisions.md#essential-registry-and-development-workflow-priority):
-new integrated AUD payments and marketplace settlement (#869; trading and payments were
-[removed](trading.md) on 8 December 2026), advanced governance such as
-company-run publications and voting (#870), and filing preparation and lodgement (#872). Staff
-publishing to members was [removed](../decisions.md#shareholder-publications-removed) on
-2 November 2026. Not built:
-splits and consolidations ([issuing shares](issuing-shares.md#splits-and-consolidations)). The
-[roadmap](../roadmap.md#deferred) orders the remaining work, and the
-[accepted company-managed register plan](../plans/company-managed-registers/plan.md) describes the
-target state.
+The company handles payments outside Ledova, executes certificates and lodges its own filings.
+The preview uses fictional data only. See the [current scope](../product.md#current-capability-boundaries)
+and [deferred work](../roadmap.md#deferred).
 
 ## Who does what
 
-Today the [users](../product.md#1-who-uses-ledova) act as follows.
+One person can hold several [roles](../product.md#roles-and-deployment). Each company appointment
+and member link applies to that company alone.
 
-| Who                                     | What they do today                                                                                                                                                                                                                                                                                                                                                         |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Company administrators and appointees   | People the company appoints, each with their own account. Within the capabilities their appointment records, they set up the company, appoint the team, record share classes through the API, run the register, record awards and allotments, invite members and prepare outputs.                                                                                          |
-| The registering account (company owner) | The account that registered the company. Ownership grants no appointment and supplies no register decision. It keeps one earlier owner-only workflow, opening Representative authority. Reading the register needs a current appointment.                                                                                                                                  |
-| Members                                 | People entered on a company's register, with or without an account. After accepting a company-issued invitation they read their own particulars, holdings, history and awards, ask the company for certificates, and keep their recorded name and address up to date from their Profile ([member records](member-records.md)). Being a member grants no company authority. |
-| Investors                               | People with an investing account ([participants](participants.md)). One person can be an investor, a member and a company appointee at once.                                                                                                                                                                                                                               |
-| Platform staff                          | Run hosting, security, integrations, background jobs and support, and recover technical failures. Staff permissions never count as a company appointment.                                                                                                                                                                                                                  |
-| Automation                              | Sends emails and push notifications and purges records past their retention clocks. It never supplies company authority.                                                                                                                                                                                                                                                   |
+| Who | What they do today |
+| --- | --- |
+| Company administrators and appointees | Within their appointments, manage the team, run the register, record awards and allotments, invite members and prepare outputs. |
+| The registering account (company owner) | Can open [Representative authority](companies.md#representative-authority-requests) and may qualify for the [draft setup exception](companies.md#the-draft-setup-exception). Register access requires an appointment. |
+| Members | After accepting an invitation, read [their records](member-records.md#what-a-member-can-read) and maintain their name and address in Profile. Ask the company directly for certificates. |
+| Investors | Have an [investing account](participants.md#investor-signup). A separate member link or appointment determines access to a company's records. |
+| Platform staff | Run the service, support users and recover technical failures. Staff permissions confer no company authority. |
+| Automation | Sends email, delivers notifications and purges records past their retention clocks. [Push delivery](../operations/configuration.md#push-notifications) is off by default. |
 
 Platform staff still perform these tasks, each described where linked:
 
@@ -85,7 +67,7 @@ account is active with a verified email and the appointment has neither expired 
 
 | Capability (app label)                                   | What it permits today                                                                                                                                                                                                                            |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Manage company information and team                      | Edit company information and documents, invite, read and revoke the team, invite members to member access and revoke it, and produce the core company pack. It also counts as each register capability below (prepare, approve, apply and read). |
+| Manage company information and team | Edit company information, manage the team and member access, record class rights and produce the core company pack. Includes all four register capabilities. |
 | Prepare register changes (includes reading the register) | Upload company evidence and prepare register changes, issues and other company commands.                                                                                                                                                         |
 | Approve register changes (includes reading the register) | Approve or reject a prepared change.                                                                                                                                                                                                             |
 | Apply authorised changes (includes reading the register) | Apply an approved change so that its effect is recorded.                                                                                                                                                                                         |
@@ -123,24 +105,24 @@ Investor-allotment and non-paid transfer reviews on the web and in the app combi
 application in one **Approve** action, requiring both capabilities (or administration) and recording
 the approval and ledger effect atomically ([external allotments](issuing-shares.md#external-investor-allotments),
 [transfers](register.md#non-paid-transfers-between-members)). They retain any existing current
-approval and create at most one entry. Other decision families keep the separate steps above.
+approval and create at most one entry. [Opening a register](register.md#bringing-in-existing-records)
+also offers combined confirmation to someone with both capabilities. Non-paid grants keep approval
+and application separate.
 
 Each step confirms an exact preview. If anything the step depends on changes before you confirm,
 such as the proposal, your appointment or the register, the step is refused and you review it
 again. Every step rechecks your appointment at the moment it is recorded, so a revocation that
 lands first refuses the step and records nothing.
 
-These company actions are taken in one step rather than prepared, approved and applied:
+Some changes need only one company action.
 
-- recording a share class through the API, with current personal administration or prepare
-  ([share classes](issuing-shares.md#share-classes));
-- recording employee awards and vesting events, with administration or prepare
-  ([issuing shares](issuing-shares.md#employee-awards-and-vesting));
-- changing a member's recorded name and residential address, with administration or one
-  appointment holding prepare, approve and apply
-  ([register](register.md#changing-a-members-particulars));
-- member invitations and revocations of member access, with administration
-  ([member records](member-records.md#member-access)).
+- A current preparer or administrator can create, edit and delete
+  [share classes](issuing-shares.md#share-classes) and record
+  [employee awards and vesting events](issuing-shares.md#employee-awards-and-vesting).
+- An administrator can save [class rights](issuing-shares.md#class-rights),
+  invite members and revoke [member access](member-records.md#member-access).
+- To [change an unlinked member's name or address](register.md#changing-a-members-particulars),
+  the person needs administration or one appointment holding prepare, approve and apply.
 
 ### Named directors
 
@@ -184,102 +166,45 @@ page stays open; leaving the page discards the unsent form
 
 ## The app at a glance
 
-The web dashboard reaches the records and workflows described here. The mobile app holds a person's
-own records and account, and lists the same companies as the web: a company's administrators and
-register readers see its ownership overview and each class's shareholders there, its share classes on
-Ledger with each class's page, class rights and shareholder documents, set up its ledger, prepare,
-approve and record its share issues and non-paid transfers under Issue shares and Transfer shares,
-delete a mistaken entry, bring in, review and confirm the opening records and read the
-particulars changes under Corrections, list its
-shareholders, open each one's page, add a person, change particulars, record employee awards and their
-vesting and manage member access under Shareholders, and prepare its certificates and inspection
-copies in Documents, where its administrators also prepare the company pack; Settings holds Team
-and representative authority
-([decision](../decisions.md#mobile-app-like-the-web-at-phone-width)). Account audience
-retains its existing route checks;
-company actions follow the person's current appointments, and
-the server decides what each person may read. Every page withholds stale records and their actions
-after a failed read, keeps an open draft without submitting it until a read succeeds, and closes
-open forms when the account, session or selected company changes, so an old confirmation or late
-reply never acts for the new one
-([clients](../engineering/frontend.md#clients-and-the-shared-package);
-[lists and forms](../engineering/frontend.md#lists-figures-and-currency)).
+On the web and in the mobile app, **Dashboard** opens a single company directly. With several,
+use **Switch company** to search and select one. A company appears once even if you both manage it
+and own shares in it. The selection follows you across pages. Current appointments and member
+links determine what you can see and do.
 
-On the web, one Dashboard explores all of the person's company relationships. Search and switch
-companies using the company name at the top; one company opens directly. That selection follows
-company-related pages, without repeated company choices. A person who both
-administers a company and holds its shares sees that company once, with their own position alongside
-the company information they may read. The sidebar keeps focused tasks for the selected company:
+Before the first register opens, a company administrator sees **Getting started**. **Set up your
+ledger** opens the same [Share classes](register.md#the-register-page) page as the Ledger menu.
+Other register readers see a note. Creating a class alone does not complete setup.
 
-- Ledger groups Share classes (the class overview), Issue shares, Transfer shares and Corrections,
-  with Set up your ledger first until an administrator's company has its first share class.
-  Shareholders groups All shareholders (the people list), Employee scheme and Member access.
-  Documents groups one Certificates page for company and member records, with Inspection copies and
-  Company pack where company access permits them.
-- Choosing a group opens or closes its pages; only the pages themselves open anything.
-- Settings comes last whatever company is selected. It keeps personal Profile, Account and Data and privacy, with company information and Team according
-  to current access.
+Once a register opens, company readers see issued shares, distinct current shareholders and class
+counts. Select a class in the list to see its holders, shares and percentages. The web Dashboard
+also offers an ownership ring when totals are complete and positive. An unopened class makes totals
+incomplete. Failed or inconsistent reads withhold figures and charts.
+Members see [their own records](member-records.md#what-a-member-can-read). A company can also
+share aggregate ownership without disclosing other shareholders' identities.
 
-The sidebar has no More group or Help & Support link. Investing pages without a sidebar
-item retain their access rules. The person's name and selected company sit together in the footer
-while the navigation scrolls above them.
+- **Ledger** covers [share classes and setup](register.md#bringing-in-existing-records),
+  [issues](issuing-shares.md#ways-to-issue-shares),
+  [transfers](register.md#non-paid-transfers-between-members) and
+  [corrections](register.md#changing-the-register-after-the-opening).
+- **Shareholders** covers [people](register.md#a-shareholders-page),
+  [employee awards](issuing-shares.md#employee-awards-and-vesting) and
+  [member access](member-records.md#member-access).
+- **Documents** holds
+  [certificates, inspection copies and company packs](member-records.md#outputs-at-a-glance)
+  according to your permissions.
+- **Settings** holds [personal and company details](participants.md#profile-and-settings) and
+  [Team](companies.md#team-invitations-and-appointments) where permitted.
 
-There is no workspace selector. Signing in opens the company the person used last in that browser,
-or the first in their list. Company selection grants no authority: appointments and real member
-associations still govern each task and record. The selected company stays visible, and the address
-retains company/class context for browser Back/Forward. Direct links and invitations remain usable.
-Failed reads offer retry, an edited form asks before a company change discards it, and held execution
-blocks context changes.
-
-The footer identifies the selected company. Until its register is set up, a personal
-administrator sees only **Getting started**: a note on what the Dashboard shows once the ledger is
-set up, and a **Set up your ledger** button
-([register setup](register.md#bringing-in-existing-records)). Other company readers see a one-line
-note instead. Both give way to the overview once the register of the company shown is opened, not
-when a class is merely created. A company is Active from the end of its signup, with no activation
-step ([company status](companies.md#company-status)).
-
-Once a register exists, the Dashboard shows the selected company's recorded ownership: issued
-shares, current shareholders (each person counted once across classes) and the number of share
-classes, then one ownership ring and linked class list. Choosing a class opens its paged holders
-with exact shares and percentages of that class's issued shares. A class without an opened
-register makes the company totals incomplete, and a failed or inconsistent read withholds totals
-and charts rather than showing zero. Detailed history and every action are on the
-[Ledger page](register.md#the-register-page).
-
-The same web Dashboard shows the person's own register records. A company can opt into sharing an
-aggregate ownership overview with its current linked members on the web: all class totals and each
-member's own position, without other shareholders' identities or private records. Mobile shows a
-register reader the same company overview and a member their own records, with any overview their
-company shares. Certificate records, a register reader's company records or a member's own, are in
-Documents → Certificates on the web and on mobile ([member records](member-records.md)).
-
-The mobile app has the web's phone frame: a top bar with the menu and the notifications bell, and a
-slide-out menu with the Dark theme switch. It opens on **Dashboard**, the selected company's ownership
-overview, as on the web; **Switch company** changes the company. **Ledger** opens that company's share
-classes, each row opening its class's page, with **Issue shares**, **Transfer shares** and **Corrections**
-beneath it, and
-**Shareholders** its people list, with **Employee scheme** and
-**Member access** beneath it, for a register reader, as on the web
-([the register page](register.md#the-register-page)). **Documents** holds that company's
-Certificates, with Inspection copies and Company pack for a register reader, as on the web, and
-**Settings** opens
-the web's Profile for that company, with Account (accepting an invitation and the app's own settings)
-and Data and privacy beneath it, then the web's Team where the company can be managed
-([Profile and Settings](participants.md#profile-and-settings)).
-The app's signup offers both account types, as the web does ([investor signup](participants.md#investor-signup),
-[company signup](companies.md#company-signup)).
-
-Each page is described in the domain document for its process below;
-[pages](../engineering/frontend.md#pages) lists every page with its route, its audience and the
-section that describes it.
+See [navigation](../engineering/frontend-ux.md#navigation), [web routes](../engineering/frontend.md#pages)
+and [mobile navigation](../engineering/mobile.md#navigation) for page access, direct links and
+how the clients protect unfinished work when switching companies.
 
 ## Lifecycle map
 
 Follow a company and its participants through Ledova:
 
 1. [Company setup and authority](companies.md): signup, the representative's
-   declaration, the team, company information and documents, and company status.
+   declaration, the team, company information and company status.
 2. [Investors and members](participants.md): accounts and the profile.
 3. [Register of members](register.md): opening the mirror from company records, deleting a mistaken
    entry, particulars, transfers and former members.
@@ -288,7 +213,7 @@ Follow a company and its participants through Ledova:
 5. [Member access and register outputs](member-records.md): member invitations,
    own records, inspection copies, certificates, notice figures and the company pack.
 
-Planned for a later release: [offerings and applications](offerings.md),
+Deferred designs include [offerings and applications](offerings.md),
 [trading and payments](trading.md) and [wallets and the chain](wallets-and-chain.md).
 
 Next: [company setup](companies.md) ·

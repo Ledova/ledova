@@ -10,7 +10,7 @@ import {
 } from '@components/auth';
 import { UserIcon } from '@phosphor-icons/react';
 import { FIELD_LIMITS } from '@ledova/shared';
-import type { FormErrors, UserProfileFormValidation, UserProfileFormData } from '@ledova/shared';
+import type { FormErrors, UserProfileFormData } from '@ledova/shared';
 import { ICON_MD } from '@components/iconSizes';
 import { ErrorSummary } from '@components/ErrorSummary';
 import { useFieldErrorSummary } from '@hooks/useErrorSummary';
@@ -20,7 +20,7 @@ interface UserProfileFormProps {
   errors: FormErrors;
   generalError: string;
   isSubmitting: boolean;
-  formValidation: UserProfileFormValidation;
+  fullNameValid: boolean;
   setFieldValue: (field: keyof UserProfileFormData, value: string) => void;
   onSubmit: (e: React.FormEvent) => Promise<void>;
   onBack: () => void;
@@ -31,7 +31,7 @@ export function UserProfileForm({
   errors,
   generalError,
   isSubmitting,
-  formValidation,
+  fullNameValid,
   setFieldValue,
   onSubmit,
   onBack,
@@ -58,10 +58,7 @@ export function UserProfileForm({
               maxLength={FIELD_LIMITS.PROFILE_NAME}
               value={form.fullName}
               onChange={(e) => setFieldValue('fullName', e.target.value)}
-              className={authFieldClass(
-                (formValidation && !formValidation.fullName.isValid && form.fullName) || errors.fullName,
-                'pl-10 pr-3',
-              )}
+              className={authFieldClass((!fullNameValid && form.fullName) || errors.fullName, 'pl-10 pr-3')}
               placeholder="John Doe"
               required
               invalid={!!fullName.error}

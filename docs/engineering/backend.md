@@ -29,17 +29,12 @@ modules re-exported by `settings/__init__.py`.
 | `users`          | Profiles, accounts, the `UserPreferences` row through which clients read the account summary, financial profiles, device tokens and notifications                                                                                 |
 | `companies`      | `Company`, its retained activation receipts (`CompanyActivation`), representative-authority request, appointment, invitation, signup-terms and retained revocation records, and the staff company-pack page                       |
 | `tokens`         | `ShareToken`, the stored register with its company decision records, employee award and vesting records, external capital and allotment records, member access and register outputs                                               |
-| `shareholders`   | No models since shareholder publications were [removed](../decisions.md#shareholder-publications-removed); the app keeps the migrations that created and dropped them ([migrations](#migrations))                                 |
-| `whitelist`      | Nothing: since wallets and the chain were [removed](../business/wallets-and-chain.md) it keeps only its migrations and the inert guard functions they replay ([migrations](#migrations))                                          |
-| `wallets`        | Nothing: since wallets and the chain were [removed](../business/wallets-and-chain.md) it stays installed only for its migrations ([migrations](#migrations))                                                                      |
-| `assets`         | Nothing: since wallets and the chain were [removed](../business/wallets-and-chain.md) it stays installed only for its migrations ([migrations](#migrations))                                                                      |
-| `portfolios`     | Nothing: since wallets and the chain were [removed](../business/wallets-and-chain.md) it stays installed only for its migrations ([migrations](#migrations))                                                                      |
-| `blockchain`     | Nothing: since wallets and the chain were [removed](../business/wallets-and-chain.md) it stays installed only for its migrations ([migrations](#migrations))                                                                      |
-| `compliance`     | Nothing: since wallets and the chain were [removed](../business/wallets-and-chain.md) it stays installed only for its migrations ([migrations](#migrations))                                                                      |
-| `documents`      | Nothing: since investor eligibility was removed it stays installed only for its migrations ([migrations](#migrations))                                                                                                            |
 | `integrations`   | SendGrid email and Expo push clients                                                                                                                                                                                              |
-| `feature_flags`  | Nothing: since trading was [removed](../business/trading.md) it stays installed only for its migrations ([migrations](#migrations))                                                                                               |
 | `shared`         | Base model, health-check middleware, PostgreSQL connection and principal helpers, the policy catalogue and database setup, private storage and upload validation, the task enqueue helper, seeds and the backend test suite       |
+
+Keep `shareholders`, `whitelist`, `wallets`, `assets`, `portfolios`, `blockchain`, `compliance`,
+`documents` and `feature_flags` installed for [migration replay](#migrations) only. Their
+former product features are gone. `whitelist` also retains inert guard functions for replay.
 
 ## Backend layers
 
@@ -406,8 +401,8 @@ Deleting a class follows the [company deletion](security.md#account-closure-and-
 depends on the class through its foreign keys, refuses any unsupported relationship, and deletes
 the rows the receipt lists in one transaction. A person's
 recorded particulars that came from the class stay, detached from that source, so the person keeps
-their name and address. Files only those rows referenced go after the commit. The receipt's trigger
-admits only a current preparer or administrator of that company. The
+their name and address. After commit, Ledova attempts to remove files referenced only by deleted
+rows. The receipt's trigger admits only a current preparer or administrator of that company. The
 [hard-delete migration](../../backend/tokens/migrations/0015_hard_delete_classes.py) removed the
 earlier deletion marker and the classes it had hidden. The
 [business rules](../business/issuing-shares.md#share-classes) define the edit and deletion limits.
@@ -495,7 +490,7 @@ needing both fields, `abn_carries_acn`
 
 ## Notifications
 
-Every `Notification` row is written through `NotificationService.notify_user`
+Application workflows write `Notification` rows through `NotificationService.notify_user`
 ([notifications.py](../../backend/users/services/notifications.py)) from the
 `send_push_notification` task in
 [users/tasks/notifications.py](../../backend/users/tasks/notifications.py). A sender only defers
@@ -515,16 +510,12 @@ Each notice names its kind as `data.type`, and the dashboard bell opens that kin
 | `award`            | `tokens/services/member_events.py`, when shares vest under a member's award             | Nothing        |
 | `holding`          | `tokens/services/member_events.py`, when a grant or allotment issues shares to a member | Nothing        |
 
-A notice of any other kind, including a notice sent before notices carried a type,
-`particulars` notices sent before members' particulars requests were removed and eligibility
-notices sent before investor eligibility was removed, stays in the inbox and opens nothing.
-The two member kinds go only to the member's current association and name the company, with the
-class for holding notices, but no quantities. Each carries `record` (the association), with `award`
-for a vesting and `token` for an issue. The mobile app opens these two kinds, from its inbox or a
-tapped push ([mobile](mobile.md)). A `certificate` notice sent before members' certificate requests
-were removed, and a `publication` notice sent before shareholder publications were removed, stays in
-the inbox and opens nothing, on the web and in the app. Push registration and its settings
-are in [configuration](../operations/configuration.md#push-notifications).
+Other kinds, including earlier particulars and eligibility notices, stay in the inbox without an
+action. Award and holding notices go only to the member's current association. They name the
+company and, for holdings, the class. They omit quantities. Each carries `record` (the association),
+with `award` for vesting or `token` for an issue. [Mobile](mobile.md) opens these two kinds from
+the inbox or a tapped push. [Server push delivery](../operations/configuration.md#push-notifications)
+is disabled by default. In-app notices still use the worker.
 
 Next: [security model](security.md), [records engine](records.md), [testing](testing.md) and
 [gates](gates.md).

@@ -1,11 +1,11 @@
-import type { PasswordValidation, EmailConfirmationValidation } from '../types';
+import type { PasswordValidation } from '../types';
 
 function isNumericOnly(str: string): boolean {
   return /^\d+$/.test(str);
 }
 
-export function validatePassword(password: string, minLength = 8): PasswordValidation {
-  const lengthValid = password.length >= minLength;
+export function validatePassword(password: string): PasswordValidation {
+  const lengthValid = password.length >= 8;
   const notNumeric = !isNumericOnly(password);
   return { isValid: lengthValid && notNumeric, lengthValid, notNumeric };
 }
@@ -34,20 +34,8 @@ export function formatVerificationToken(token: string): string {
   return token.trim().replace(/[^0-9]/g, '');
 }
 
-export function validateEmailConfirmation(token: string, exactLength = 6): EmailConfirmationValidation {
-  const formattedToken = formatVerificationToken(token);
-  const isValidFormat = new RegExp(`^[0-9]{${exactLength}}$`).test(formattedToken);
-  return {
-    isValid: formattedToken.length === exactLength && isValidFormat,
-    isEmpty: formattedToken.length === 0,
-    isValidFormat,
-  };
-}
-
-export function isValidFullName(fullName: string, minParts = 2): boolean {
-  const trimmedName = fullName.trim();
-  const nameParts = trimmedName.split(/\s+/);
-  return nameParts.length >= minParts && nameParts.every((part) => part.length > 0);
+export function isValidFullName(fullName: string): boolean {
+  return fullName.trim().split(/\s+/).length >= 2;
 }
 
 export function isUuid(value: string): boolean {

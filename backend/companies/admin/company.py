@@ -350,7 +350,7 @@ class CompanyAdmin(admin.ModelAdmin):
                 "activation": CompanyActivation.objects.filter(company=company).select_related("activated_by").first(),
             }
             return render(request, "admin/companies/company/transition_form.html", context)
-        kwargs = {spec["actor"]: request.user} if "actor" in spec else {}
+        kwargs = {}
         if "reason" in form.cleaned_data:
             kwargs["reason"] = form.cleaned_data["reason"]
         declaration = {

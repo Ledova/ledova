@@ -30,8 +30,7 @@ their holdings, the issued shares and former members.
 One member ID serves every class of a company, and names never merge members.
 
 A register is opened once, by an import of the company's records; until then it has no members and
-no inspection copy. Every later change is a register entry the company records. Share classes on a
-chain left the code on 8 December 2026 ([planned](wallets-and-chain.md#the-register-and-the-chain)).
+no inspection copy. Every later ownership change is a register entry the company records.
 Production retention of evidence, and undoing a mistaken opening import beyond the bounded
 correction, are decided before real data is admitted.
 
@@ -155,14 +154,10 @@ import records are applied, and the register keeps the particulars from their Pr
 ([particulars from Profile](member-records.md#particulars-from-profile)). Register setup is on the
 web and, at phone width, in the app:
 
-1. On web or mobile, open Ledger → **Share classes**. Choose **Add**, or select an unfinished
-   class to continue its setup on the same class page. The Dashboard's **Set up your ledger** and
-   the sidebar's **Share classes** both open this same selected-company Ledger page, regardless of
-   class count. Recorded classes show their summary, rights and documents; readers
-   keep their permitted read view.
-   Alternatively, choose Corrections, the class, then Bring records
-   under Opening records. Issue shares and Transfer shares also offer **Set up your ledger** for a
-   class not yet set up. Share classes are created only through register setup, in Ledger.
+1. Open **Ledger** → [Share classes](#the-register-page). Choose **Add** or select an unfinished
+   class. **Corrections** also offers **Bring records** under Opening records for the selected
+   class. **Issue shares** and **Transfer shares** offer **Set up your ledger** for an unopened
+   class.
 2. **Share class**: continue the selected unfinished class, or choose a common class (Ordinary
    ORD, Preference PRF or Redeemable preference REDP, ASIC's codes), which sets the class name, code and type, or Another
    class with the company's own name, code and type. A common class whose code the company already uses is not
@@ -170,17 +165,12 @@ web and, at phone width, in the app:
    card. **Edit** and **Delete** join Cancel/Continue in its bottom footer only on the Share class step.
    Existing class details use the inline editor where permitted. A current preparer sees disabled
    Edit with the server's reason when they are locked; saving those details is
-   separate from confirming the copied opening. The company choices come from current personal administrator or preparer appointments,
-   without granting access to private company Settings
-   ([share classes](issuing-shares.md#share-classes)). Repeat for each class.
-   **Continue** opens a separate
-   **Class rights** step, where a company administrator can optionally record
-   [Class rights](issuing-shares.md#class-rights) with a separate explicit save. Its **Continue**
-   moves to Shareholders; **Back** returns to Share class. Rights come from the company's governing
-   documents; continuing without rights records no assumed terms or revision. Both clients use
-   Share class → Class rights → Shareholders → Review.
-   With no classes yet, a preparer uses Ledger → Share classes and **Add** on web or mobile.
-   Preparation access does not change their initial landing page or account role.
+   separate from confirming the copied opening. Only a current company administrator or preparer can
+   [create a class](issuing-shares.md#share-classes). Preparation access alone leaves company
+   Settings private and does not change the person's account role or landing page.
+   **Continue** opens [Class rights](issuing-shares.md#class-rights), where an administrator can
+   save the company's existing terms separately. Continuing to Shareholders without saving rights
+   records no assumed terms.
 3. Shareholders, one at a time: choose a recorded person or New person
    ([choosing a person](#choosing-a-person); names never link records, and existing names and
    addresses are kept), then enter from this
@@ -331,7 +321,7 @@ page shows "They keep their name and address up to date in their Ledova profile.
 3. The change applies at once, dated today (UTC), and opens on its record in **Ledger** →
    **Corrections**, which reads Name changed, Address changed or Name and address changed, with the
    particulars before and after in its details. In the app it returns to the shareholder's page,
-   which says Particulars changed., and the change is listed under Corrections.
+   which shows **Particulars changed.** The change is also listed under Corrections.
 
 **Change particulars** is offered to an administrator, or to an appointment holding prepare, approve
 and apply: whoever could already finish a change alone
@@ -403,43 +393,25 @@ transfers are not built; a mistaken transfer is [deleted](#deleting-a-register-e
 
 ## The Register page
 
-The destination is **Ledger** on the web, with the subtitle **Share classes and current
-ownership.** On the web, Ledger is open to every signed-in account and shows the
-registers of companies where the person's current appointment includes register access. With
-none, it offers **Add** to someone who can prepare one and otherwise says there are none.
-The selected company follows Dashboard. Ledger's sidebar label opens the share-class
-overview; its separate caret expands Issue shares, Transfer shares and Corrections.
-Shareholders and Documents remain beside Ledger; Employee scheme is under Shareholders. Ledger and Shareholders
-keep their views on one page so switching between them preserves unfinished forms and recovery.
-Documents → Certificates has its own page for company and member records, while Inspection copies and
-Company pack retain their existing workflows ([the app at a glance](README.md#the-app-at-a-glance)). Ledger starts with the
-company's share classes and current structure; who holds the shares is on Shareholders
-([decision](../decisions.md#share-classes-shareholders-and-employee-awards)).
+On the web and in the app, **Ledger** → **Share classes** and Dashboard's **Set up your ledger**
+open the same overview for the selected company. A current register reader sees each class's name,
+issued shares, code and current shareholder count or unopened status. Choosing an unfinished class
+continues [setup](#bringing-in-existing-records) where the appointment permits it. A read-only
+appointee or anyone viewing an opened class sees its
+[details, rights and summary](#the-share-class-page). **Add** starts a new class for an
+administrator or preparer.
 
-The Ledger view shows:
+Selection appears when at least one class can be deleted. A single class has one checkbox.
+For multiple classes, **Select all** selects every class shown. **Delete** is available when at
+least one selected class can be deleted. Its confirmation names the classes to delete and explains
+which will be kept and why ([class deletion](issuing-shares.md#share-classes)).
 
-- a **Share classes** card with a compact row for each class: its name and issued shares, then one
-  line with its code and its current shareholders or that its ledger is not opened; each row opens
-  the class (owner, 5 November 2026);
-- **Add** below the card, aligned right, for someone who can prepare the register, opening
-  [register setup](#bringing-in-existing-records) for the selected company.
-
-On web and mobile, selection controls appear when at least one class can be deleted. Checkboxes
-select classes individually; for multiple classes, **Select all** selects every class shown. A single
-class needs only its own checkbox. **Delete** confirms which selected classes will be deleted with
-all their records and which will be kept, with their reasons
-([class deletion](issuing-shares.md#share-classes)).
-
-The mobile app's Ledger shows the same rows to a register reader of the selected company, and **Add**
-to someone who can prepare the register. Dashboard Set up your ledger and the menu's Share classes open that same overview. Selecting an unfinished class continues the clickable setup in its class workspace; an opened class shows its current ownership, rights and documents. Both clients expose the same details editing and deletion eligibility, including the reason when deletion is blocked. The menu lists Issue
-shares, Transfer shares and Corrections beneath it ([investor and non-paid issues](issuing-shares.md#ways-to-issue-shares),
-[non-paid transfers](#non-paid-transfers-between-members),
-[deleting a register entry](#deleting-a-register-entry)).
-
-Ledger's three web sidebar sub-items each open their own focused view, with a shared share-class
-selector and without the Share classes card: Issue shares
-([investor and non-paid issues](issuing-shares.md#ways-to-issue-shares)), Transfer shares
-([non-paid transfers](#non-paid-transfers-between-members)) and Corrections.
+The other Ledger pages each work with one class at a time. Use
+[Issue shares](issuing-shares.md#ways-to-issue-shares) to record new shares and
+[Transfer shares](#non-paid-transfers-between-members) to move existing ones. Use Corrections to
+review changes and [delete a mistaken entry](#deleting-a-register-entry).
+On the web, Ledger and Shareholders share a page so switching views preserves unfinished forms
+and recovery.
 
 Corrections starts with a full-width Changes card, newest entries first. Each entry is a compact
 row: its kind and short date ("Issue · 26 Oct 2026"), with a red Delete at the end of a row a current
@@ -471,9 +443,6 @@ class and exact request, and while one is held the company, task and class canno
 sidebar link lets the person return from another view to resume the same request. A failed read
 withholds the share classes and the shareholder list rather than implying holdings are zero.
 
-The focused views reuse the existing controllers, authority checks and original-request recovery.
-The web refinements were delivered under [#1165](https://github.com/Ledova/ledova/issues/1165).
-
 The mobile app's Corrections has the same compact Changes rows with their **Delete**, Opening
 records and Particulars changes at phone width, for a register reader of the selected company.
 **Share class** is in Filters and stays locked while a review or an uncertain decision is open, an
@@ -493,12 +462,8 @@ shows the same list, filters, pages, former shareholders and **Add** for a regis
 the selected company, keeping the search, class and page on the screen; each row opens the
 shareholder's page.
 
-The Employee share scheme view, Employee scheme under Shareholders, shows one class's
-[awards](issuing-shares.md#employee-awards-and-vesting) at a time, chosen with Share class,
-each listing its non-paid issues still in progress; Documents holds each class's inspection copy,
-unsigned certificate preparation and the company pack as compact choices, opening one preparation
-form at a time. The mobile app's Employee scheme shows the same view and each award's page for a
-register reader of the selected company ([employee awards](issuing-shares.md#employee-awards-and-vesting)).
+**Employee scheme** shows one class's [awards](issuing-shares.md#employee-awards-and-vesting)
+and the non-paid issues still in progress for each award.
 
 Issues are prepared in place under Issue shares, and each other preparation has its own page. Each
 keeps an uploaded document if the response is interrupted.

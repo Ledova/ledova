@@ -22,11 +22,9 @@ export {
   changePasswordProblems,
   newPasswordProblem,
   formatVerificationToken,
-  validateEmailConfirmation,
   isValidFullName,
   isUuid,
 } from './validation';
-export { validateUserProfileField } from './user-validation';
 export { assertNextPageAdvances, firstOfEach, getNextPageParam, readEveryPage } from './pagination';
 export {
   createUserFriendlyError,

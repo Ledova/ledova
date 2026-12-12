@@ -36,9 +36,8 @@ def create_identity(person, seeded):
             user.email_verification_token = hashlib.sha256(f"{user.pk}:{code:06d}".encode()).hexdigest()
             user.email_verification_attempts = 1
             user.save(update_fields=["email_verification_token", "email_verification_attempts"])
-        _, account, _ = ensure_defaults(user)
+        ensure_defaults(user)
     seeded.users[person.key] = user
-    seeded.accounts[person.key] = account
     return user
 
 
@@ -52,7 +51,6 @@ def _adopt_identity(person, user, seeded):
         UserAccount.objects.filter(pk=account.pk).update(created_at=person.joined_at)
         UserPreferences.objects.filter(pk=preferences.pk).update(created_at=person.joined_at)
     seeded.users[person.key] = user
-    seeded.accounts[person.key] = account
     return user
 
 

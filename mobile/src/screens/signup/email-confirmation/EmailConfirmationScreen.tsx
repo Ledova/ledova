@@ -5,7 +5,7 @@ import { GradientBackground } from '../../../components/GradientBackground';
 import { StackActions, useIsFocused, useNavigation, NavigationProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../navigation/AppNavigator';
 import { useEmailConfirmation } from './useEmailConfirmation';
-import { formatVerificationToken, EMAIL_CONFIRMATION_VALIDATION, FIELD_LIMITS, useAuth } from '@ledova/shared';
+import { formatVerificationToken, FIELD_LIMITS, useAuth } from '@ledova/shared';
 import { EnvelopeIcon, CheckCircleIcon, KeyIcon, LockIcon, WarningCircleIcon } from 'phosphor-react-native';
 import { layout } from '../../../styles';
 import { useAppTheme, useThemedStyles } from '../../../contexts';
@@ -159,7 +159,7 @@ export function EmailConfirmationScreen() {
                   placeholder="Enter verification code"
                   value={verificationCode}
                   onChange={(text) => {
-                    const cleaned = formatVerificationToken(text).slice(0, EMAIL_CONFIRMATION_VALIDATION.TOKEN_LENGTH);
+                    const cleaned = formatVerificationToken(text).slice(0, FIELD_LIMITS.VERIFICATION_CODE);
                     setVerificationCode(cleaned);
                   }}
                   keyboardType="number-pad"

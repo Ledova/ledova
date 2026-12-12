@@ -268,11 +268,10 @@ customer ownership selectors; refused staff receive 403, matching the change pag
 The dashboard opens a file by top-level navigation with its session cookie; mobile fetches with its
 bearer client ([document view copies](mobile.md#document-view-copies)).
 
-Admin downloads are attachments; customer serving is inline only for the allowed PDF, PNG and JPEG
-MIME types, and an attachment otherwise. `stream_stored_file`, which every customer
-file route uses, marks each response `Cache-Control: private, no-store`, so neither a shared cache
-nor the browser keeps a copy; admin downloads, the company pack among them, carry the same
-directives through the admin's `never_cache`.
+`stream_stored_file` serves private files as attachments with
+`Cache-Control: private, no-store`. The client decides how to display a permitted
+download. Admin downloads, including the company pack, also use the admin's
+`never_cache` directives.
 
 ### Read audit
 

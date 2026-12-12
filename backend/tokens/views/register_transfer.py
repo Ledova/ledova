@@ -93,9 +93,7 @@ class RegisterTransferViewSet(RegisterProposalViewSet):
     @action(detail=True, methods=["get"], url_path="instrument-file")
     def instrument_file(self, request, uuid=None, format=None):
         proposal = self.get_object()
-        return stream_stored_file(
-            proposal.instrument_file, proposal.instrument_snapshot["mime_type"], as_attachment=True
-        )
+        return stream_stored_file(proposal.instrument_file, proposal.instrument_snapshot["mime_type"])
 
     @extend_schema(
         request=RegisterTransferDecisionRequestSerializer, responses=RegisterTransferDecisionPreviewSerializer

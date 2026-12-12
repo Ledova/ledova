@@ -42,7 +42,8 @@ register reader the **Filters** icon opens a compact panel with **Share class** 
 than one, shareholder search and certificate status (**All**, **Can prepare** or **Reversed**);
 **Apply** filters the full permitted history and **Clear** removes search and status while keeping
 the class. A member's Filters hold only **Share class**, when they have more than one. Company pack
-covers the company. Supporting attachments stay with the person, share class or company Settings.
+covers the company. Find [shareholder documents](register.md#shareholder-documents) on the person's
+page and [class documents](issuing-shares.md#class-rights) with the class rights.
 
 | Output               | Who prepares it                        | Where                                 | What Ledova keeps                                        |
 | -------------------- | -------------------------------------- | ------------------------------------- | -------------------------------------------------------- |
@@ -58,9 +59,10 @@ admin. Platform staff read them all. **Inspection copies** lists a class's copie
 register readers, and **Company pack** lists the company's packs to its current administrators.
 Both show only outputs produced through the company's pages, never one produced in admin, such as a
 pack produced on a document that compels disclosure, and records made before the route was stored
-carry none and are not listed. Each list shows the latest 50. Records are kept for
-the register's seven-year floor
-(2,557 days) before the daily purge ([retention](../engineering/security.md#retention-clocks)). A
+carry none and are not listed. Each list shows the latest 50. The daily purge applies the
+[seven-year retention floor](../engineering/security.md#retention-clocks) (2,557 days) to records
+that remain. Deleting a [class](issuing-shares.md#share-classes) or
+[company](companies.md#deleting-a-company) removes its output records. A
 refused or failed output records nothing, and each output reads one consistent moment of the
 register ([decision](../decisions.md#the-stored-register)).
 
@@ -370,7 +372,7 @@ You need **Can change register outputs**.
 
 The company pack is the one archive in which a company's records leave Ledova: for the company's own
 administration, for a provider that takes over its register, or in answer to a lawful information
-request ([product §6](../product.md#6-privacy-and-portability);
+request ([privacy and portability](../product.md#privacy-and-portability);
 [decision](../decisions.md#the-company-pack)). Its figures are records with stated limits, not proof
 of a bank payment or a lodged ASIC filing.
 

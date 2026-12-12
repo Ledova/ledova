@@ -10,11 +10,8 @@ from shared.seeds.synthetic.clock import frozen
 
 def apply_company(plan, seeded):
     company = _register(plan, seeded)
-    seeded.companies[plan.key] = company
     for step in sorted(plan.steps, key=lambda step: step.at):
-        _transition(plan, step, seeded)
-    seeded.companies[plan.key] = Company.objects.get(pk=company.pk)
-    return seeded.companies[plan.key]
+        _transition(company.pk, step)
 
 
 def _details(plan):
@@ -53,8 +50,8 @@ def _register(plan, seeded):
         return register_company(owner, plan.name, plan.acn, {"first_name": first, "last_name": last}, **_details(plan))
 
 
-def _transition(plan, step, seeded):
-    company = Company.objects.get(pk=seeded.companies[plan.key].pk)
+def _transition(company_pk, step):
+    company = Company.objects.get(pk=company_pk)
     if step.method == "activate":
         with atomic(), frozen(step.at + timedelta(seconds=5)):
             _historical_transition(company, status=CompanyStatus.ACTIVE, activated_at=timezone.now())

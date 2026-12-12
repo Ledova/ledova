@@ -538,40 +538,33 @@ Recheck the account and current location before confirming navigation.
 The sidebar owns navigation between sections, with one pattern on web and app (owner, 15 November
 2026). A related group has one level of children. Choosing anywhere on a group's row opens or closes
 it, and the row opens no page; its caret only shows whether it is open. The group's pages are its
-children, its overview first, each listed once. On the web, Ledger groups **Share classes** (its
-overview), **Issue shares**, **Transfer shares** and **Corrections**. Share classes owns creation and
-continuing setup: selecting an unfinished class opens its existing clickable steps in the class
-workspace, while a recorded class shows its summary, rights and documents. Readers keep their
-permitted read view. The app still offers **Set up your ledger** first while a company
-administrator's company has no share class. Shareholders groups **All shareholders** (its
-people list), **Employee scheme** and **Member access**. Documents groups **Certificates** (at
-`/documents/certificates`), **Inspection copies** and **Company pack** where permitted. Do not add a
-separate Your certificates item or workspace switch. Settings groups **Profile**, **Account** and
-**Data and privacy**, for everyone, then **Team** where permitted; the app's menu has the same groups
-and pages under the same conditions. A group opens by itself while one of its pages, or a page
-under it, is shown; under a group's overview, such as on a share class or a shareholder's page, the
-overview is marked. A group with only one permitted page, such as Documents with only Certificates,
-is a plain link to that page, marked current there. Profile always holds personal information. Team and
-Company details follow current company access. Personal edits never change company-recorded particulars.
-Account has four cards: **Security** (the password with **Change** and, in the app, the biometric
-sign-in and App lock switches), **Account details** (**Member since** and **Last login**), **Invitations** (a
-**Shareholder invitation** row and a **Company officer invitation** row, each with **Accept**; the
-second opens Team's accept task) and **Your appointments**: your appointments across companies in
-Team's rows, with a compact **Representative authority** at its foot for a company's owner. Each row
-of the first three has its label on the left
-and its status, value, one compact text action or switch on the right, vertically centred at every
-width; Account details' **Member since** (a short date) and **Last login** use the same rows. Keep
-export and deletion on Data and privacy, in the same rows (Export data with **Export**, Delete
-account with **Delete**), with their existing confirmations. The
-theme switch sits beside Sign out in the sidebar's footer, not in Settings. Show company
-and member destinations from current access and context; Team stays available for accepting a company
-invitation.
-**Settings** comes last whatever company is selected.
-Each group opens on its routes and marks the current destination. Ledger, Shareholders and Documents
-remain siblings, and every web group appears in the small-screen drawer; native navigation is documented
-[separately](mobile.md#navigation). The sidebar has no More group or Help & Support link. Removing
-these links changes no underlying route, audience or permission. Representative authority is
-a contextual task in Account's Your appointments.
+children, its overview first, each listed once. Open the group for the current page and mark the
+nearest parent on contextual pages. A group with only one permitted page, such as Documents with
+only Certificates, links directly there. Keep the same groups in the web drawer and
+[native menu](mobile.md#navigation).
+
+- **Ledger** groups **Share classes**, **Issue shares**, **Transfer shares** and **Corrections**.
+  Dashboard's **Set up your ledger** opens Share classes on both clients. An unfinished class
+  opens its setup steps where permitted. Readers keep their read view.
+- **Shareholders** groups **All shareholders**, **Employee scheme** and **Member access**.
+- **Documents** groups **Certificates** (`/documents/certificates`), **Inspection copies** and
+  **Company pack** where permitted. Keep one Certificates page across roles.
+- **Settings** always comes last. It groups **Profile**, **Account** and **Data and privacy** for
+  everyone, then **Team** where permitted. Accepting a company invitation remains available from
+  Account. Representative authority stays in Your appointments for a company's owner.
+
+Profile always holds personal information. Editing it leaves company information alone. A saved
+full name or address updates
+[linked register particulars](../business/member-records.md#particulars-from-profile). Show company
+details only where authorised.
+
+Use compact, vertically centred rows for Security, Account details, Invitations and Data and privacy.
+Keep the label on the left and the status, value, action or switch on the right at every width.
+Use Team's rows for appointments. The web Account also shows the current Terms. Keep the
+[platform-specific actions and confirmations](../business/participants.md#settings), including
+the app's biometric sign-in and App lock switches. Removing a menu link leaves route and
+permission checks intact.
+
 Page controls start or complete work for that page or record: Add, Invite, Edit, Save, Confirm
 and contextual issue or transfer
 actions remain beside their records. Keep section navigation in the sidebar rather than repeating it
@@ -882,9 +875,8 @@ These lists add a short record reference only to options that would otherwise re
 as with people who share a name and address; a delegating appointment adds the time it was made
 instead.
 
-The web's Share classes list is the common entry from both the sidebar and Dashboard's
-**Set up your ledger**, with the selected company preserved. Class count does not change either
-navigation destination. Creating a new class remains the explicit **Add** action beneath Share classes.
+[Share classes](#navigation) keeps the selected company regardless of class count.
+Creating a new class remains the explicit **Add** action beneath Share classes.
 Creation keeps links to unfinished classes as recovery if an existing code is chosen; normal web
 continuation uses the class row. The app still offers classes already started but not opened as
 links in a sentence. Both clients offer the new class's kind as radio buttons, so choosing never

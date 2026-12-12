@@ -12,17 +12,8 @@ import { ICON_MD } from '@components/iconSizes';
 export default function SignupUserProfile() {
   const navigate = useNavigate();
   const { isCompany } = useRole();
-  const {
-    form,
-    errors,
-    generalError,
-    isLoading,
-    isSubmitting,
-    formValidation,
-    setFieldValue,
-    handleSubmit,
-    retryLoad,
-  } = useSignupUserProfile();
+  const { form, errors, generalError, isLoading, isSubmitting, fullNameValid, setFieldValue, handleSubmit, retryLoad } =
+    useSignupUserProfile();
 
   const handleSubmitProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,7 +43,7 @@ export default function SignupUserProfile() {
         errors={errors}
         generalError={generalError}
         isSubmitting={isSubmitting}
-        formValidation={formValidation}
+        fullNameValid={fullNameValid}
         setFieldValue={setFieldValue}
         onSubmit={handleSubmitProfile}
         onBack={handleBack}

@@ -28,6 +28,8 @@ Compose left last.
 
 Contents:
 
+- [Self-custody and ownership records](#self-custody-and-ownership-records)
+- [Verification and transaction controls](#verification-and-transaction-controls)
 - [How it fits](#how-it-fits)
 - [Wallets and wallet sends](#wallets-and-wallet-sends)
 - [Company wallet approvals](#company-wallet-approvals)
@@ -38,6 +40,36 @@ Contents:
 - [Assets and portfolios](#assets-and-portfolios)
 - [What the removal kept](#what-the-removal-kept)
 - [Decisions](#decisions)
+
+## Self-custody and ownership records
+
+These constraints apply only if the owner reopens the design. Investors would
+control their own keys on an established public blockchain or suitable public
+Layer 2. Transfer restrictions would be disclosed. Changing eligibility, blocking
+transfers, recovering holdings or upgrading contracts would require explicit,
+limited and auditable authority. No unrestricted Ledova key could seize holdings.
+
+Reconcile the [ownership mirror](../product.md#purpose) with the chain without
+issuing the same shares twice. Record discrepancies and the company's acknowledgement.
+The company's legal register remains authoritative.
+
+## Verification and transaction controls
+
+The proposed design requires the company or its provider to check identity,
+wallet control and eligibility. A replaceable screening provider would supply
+verifiable status or signed approvals. Providers, standards and formats remain open.
+
+- Check listing, acceptance and transfer where required. Bind each approval to the
+  participant, company, wallet and action. Enforce expiry, revocation and replay
+  protection across direct, delegated, administrative and recovery paths.
+- Refresh permissions when evidence or restrictions change. Document update delays.
+  Hold affected actions while required checks are stale, unavailable or unresolved.
+  Provide review, recovery and accountable correction of mistaken matches.
+- Keep private evidence off chain. Publish minimal proofs and retain the links
+  between terms, approvals, payment evidence and events for authorised review.
+
+The [regulatory pathway](../regulatory-pathway.md) records the questions this
+design would raise.
 
 ## How it fits
 

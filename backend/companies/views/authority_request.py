@@ -72,7 +72,7 @@ class CompanyAuthorityRequestViewSet(
     @action(detail=True, methods=["get"])
     def file(self, request, uuid=None, format=None):
         proposal = self.get_object()
-        return stream_stored_file(proposal.file, proposal.mime_type, proposal.original_filename, as_attachment=True)
+        return stream_stored_file(proposal.file, proposal.mime_type, proposal.original_filename)
 
     @extend_schema(
         request=CompanyAuthorityRequestWithdrawalSerializer, responses={200: CompanyAuthorityRequestSerializer}

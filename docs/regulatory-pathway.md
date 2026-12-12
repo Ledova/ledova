@@ -98,7 +98,7 @@ against functionality, scale, cost, control and portability.
 
 ## 5. Controls to present as part of the proposal
 
-The [product page](product.md#5-verification-and-transaction-controls)
+The [planned transaction controls section](business/wallets-and-chain.md#verification-and-transaction-controls)
 specifies behaviour. Here, establish whether the controls are sufficient, who
 is accountable and the required failure response.
 

@@ -316,9 +316,7 @@ class ShareTokenViewSet(
         query = ClassRightsFileQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
         with class_rights_file(actor=request.user, token=token, **query.validated_data) as (retained, snapshot):
-            return stream_stored_file(
-                retained.file, snapshot["mime_type"], filename=snapshot["name"], as_attachment=True
-            )
+            return stream_stored_file(retained.file, snapshot["mime_type"], filename=snapshot["name"])
 
     @extend_schema(
         responses=inline_serializer(

@@ -77,7 +77,7 @@ class RegisterAwardViewSet(AuthenticatedReadOnlyViewSet):
     @action(detail=True, methods=["get"])
     def file(self, request, uuid=None, format=None):
         award = self.get_object()
-        response = stream_stored_file(award.file, award.agreement_snapshot["mime_type"], as_attachment=True)
+        response = stream_stored_file(award.file, award.agreement_snapshot["mime_type"])
         try:
             self.get_object()
         except BaseException:
@@ -131,7 +131,7 @@ class RegisterAwardVestingViewSet(AuthenticatedReadOnlyViewSet):
     @action(detail=True, methods=["get"])
     def file(self, request, uuid=None, format=None):
         vesting = self.get_object()
-        response = stream_stored_file(vesting.file, vesting.evidence_snapshot["mime_type"], as_attachment=True)
+        response = stream_stored_file(vesting.file, vesting.evidence_snapshot["mime_type"])
         try:
             self.get_object()
         except BaseException:

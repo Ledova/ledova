@@ -85,7 +85,7 @@ class RegisterImportViewSet(RegisterProposalViewSet):
         proposal = self.get_object()
         if not proposal.asic_file:
             raise NotFound("This import keeps no ASIC extract copy.")
-        return stream_stored_file(proposal.asic_file, proposal.asic_snapshot["mime_type"], as_attachment=True)
+        return stream_stored_file(proposal.asic_file, proposal.asic_snapshot["mime_type"])
 
     @extend_schema(request=RegisterImportDecisionRequestSerializer, responses=RegisterImportDecisionPreviewSerializer)
     @action(detail=True, methods=["post"], url_path="decision-preview")

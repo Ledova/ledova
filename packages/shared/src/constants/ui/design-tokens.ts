@@ -157,10 +157,7 @@ export const DESIGN_TOKENS = {
   },
 
   layout: {
-    transparentHeaderPadding: 110,
     screenBottomPadding: 40,
-    bottomTabBarHeight: 100,
-    screenHeaderHeight: 160,
   },
 
   shadows: {

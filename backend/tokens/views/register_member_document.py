@@ -75,6 +75,4 @@ class RegisterMemberDocumentViewSet(AuthenticatedReadOnlyViewSet):
         document = self.get_object()
         evidence = document.evidence
         matching_bytes(evidence.file, document.snapshot["file_size"], document.snapshot["sha256"])
-        return stream_stored_file(
-            evidence.file, document.snapshot["mime_type"], filename=document.snapshot["name"], as_attachment=True
-        )
+        return stream_stored_file(evidence.file, document.snapshot["mime_type"], filename=document.snapshot["name"])

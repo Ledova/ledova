@@ -1,32 +1,29 @@
 # Ledova
 
-Ledova is a share registry for private companies. Companies administer their
-own registers and deal directly with their investors, shareholders and
-employees; Ledova supplies the records, workflows and tools. A private
-installation runs the same product. The [product page](docs/product.md) says
-what is built and what is planned; the [decisions log](docs/decisions.md)
-records why.
+Ledova helps Australian private companies and their shareholders understand
+who owns what and how ownership changes. Companies can bring in existing
+holdings, record issues and transfers, track employee awards and invite members
+to see their own records. An award counts towards ownership only when shares
+are issued.
 
-> **Experimental and unaudited.** Use only synthetic data. Ledova is not
-> production ready and must not be used with real funds, securities, companies,
-> identities, wallets or personal information. It makes no claim of regulatory
-> compliance or legal recognition.
+The company makes the decisions and maintains its legal register and filings.
+Ledova keeps a [mirror of the company's records](docs/product.md).
 
-Trading, payments, wallets, the chain integration and the contracts have left
-the code. Preparation of a registry-only release under Blueberry Money is
-tracked in [#1586](https://github.com/Ledova/ledova/issues/1586); the current
-preview remains synthetic-only. Operation with real participants follows the
-conditions in the [regulatory pathway](docs/regulatory-pathway.md), and releases
-require recorded human acceptance: the website's under #1586, then the iOS app's,
-on a physical iPhone, under [#1590](https://github.com/Ledova/ledova/issues/1590).
-The [roadmap](docs/roadmap.md) orients the remaining work.
+> **Experimental and unaudited.** Use fictional data only. This preview is
+> unsuitable for real companies, securities, funds or personal information.
+> Ledova makes no claim of regulatory compliance or legal recognition.
+
+The [roadmap](docs/roadmap.md) covers website and iOS acceptance for a free
+registry service under Blueberry Money Pty Ltd. See the [decisions](docs/decisions.md)
+for the scope and the [regulatory pathway](docs/regulatory-pathway.md) for
+conditions on operation with real participants.
 
 ## Main components
 
 | Component | Responsibility |
 | --- | --- |
 | `backend/` | Django API and admin, PostgreSQL data and background jobs |
-| `dashboard/` | React web interface for companies and investors |
+| `dashboard/` | React web interface for companies and members |
 | `mobile/` | Expo / React Native client |
 | `packages/` | Shared client types, services, hooks and design tokens |
 | `site/` | Public landing page and website |
