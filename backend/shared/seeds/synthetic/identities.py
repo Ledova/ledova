@@ -56,33 +56,6 @@ STREETS = (
 
 AREA_CODES = {"NSW": "2", "ACT": "2", "VIC": "3", "TAS": "3", "QLD": "7", "SA": "8", "WA": "8", "NT": "8"}
 
-OCCUPATIONS = (
-    "Software engineer",
-    "Civil engineer",
-    "Medical practitioner",
-    "Dentist",
-    "Pharmacist",
-    "Architect",
-    "Business owner",
-    "Company director",
-    "Financial planner",
-    "Data scientist",
-    "Mining engineer",
-    "Retired",
-    "Physiotherapist",
-    "Veterinarian",
-    "University lecturer",
-    "Project manager",
-    "Airline pilot",
-    "Chartered accountant",
-    "Orthopaedic surgeon",
-    "Barrister",
-    "Agronomist",
-    "Product designer",
-)
-
-HIGH_RISK_OCCUPATIONS = ("Real estate agent", "Precious metals dealer", "Money services operator")
-
 
 def slug(value):
     return re.sub(r"[^a-z0-9]", "", value.lower())
@@ -100,7 +73,7 @@ def email_for(first, last, taken):
 def home_address(rng):
     suburb, state, postcode = rng.choice(SUBURBS)
     unit = f"{rng.randint(1, 24)}/" if rng.random() < 0.25 else ""
-    return f"{unit}{rng.randint(2, 180)} {rng.choice(STREETS)}, {suburb} {state} {postcode}", state
+    return f"{unit}{rng.randint(2, 180)} {rng.choice(STREETS)}, {suburb} {state} {postcode}"
 
 
 def acn(number):

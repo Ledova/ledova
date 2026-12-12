@@ -9,7 +9,7 @@ CREATE_FIELDS = frozenset({"name", "symbol", "token_type", "decimals", "is_trans
 
 def create_share_token(*, actor, company_id, data):
     if actor is None or not actor.is_authenticated:
-        raise PermissionDenied("You must be associated with a company to create tokens.")
+        raise PermissionDenied("Sign in to create a share class.")
     if set(data) - CREATE_FIELDS:
         raise ValidationError("Only the validated share-class creation fields may be supplied.")
     with register_command(actor, company_id, "register_class_create") as (company, current_actor, _profile):

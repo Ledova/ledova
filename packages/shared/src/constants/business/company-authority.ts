@@ -39,7 +39,7 @@ export const COMPANY_AUTHORITY_CAPABILITIES = [
   { value: 'prepare', label: 'Prepare register changes (includes reading the register)' },
   { value: 'approve', label: 'Approve register changes (includes reading the register)' },
   { value: 'apply', label: 'Apply authorised changes (includes reading the register)' },
-  { value: 'finance', label: 'Manage company payments' },
+  { value: 'finance', label: 'Company finance (record only)' },
   { value: 'read_register', label: 'Read company register' },
 ] as const satisfies readonly { value: CompanyCapability; label: string }[];
 

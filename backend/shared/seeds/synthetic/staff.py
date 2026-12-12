@@ -37,7 +37,7 @@ def permissions(names):
     return found
 
 
-def seed_staff_member(member, seeded):
+def seed_staff_member(member):
     with atomic():
         user = User.objects.create_user(
             email=member.email,
@@ -49,11 +49,8 @@ def seed_staff_member(member, seeded):
             last_login=member.last_login,
         )
         user.user_permissions.set(permissions(PERMISSIONS[member.key]))
-    seeded.users[member.key] = user
-    return user
 
 
-def adopt_superuser(seeded, staff_joined):
+def adopt_superuser(staff_joined):
     superuser = User.objects.get(email=DEMO_ADMIN_EMAIL)
     User.objects.filter(pk=superuser.pk).update(date_joined=staff_joined - timedelta(days=3))
-    seeded.users["admin"] = superuser

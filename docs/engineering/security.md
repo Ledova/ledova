@@ -328,8 +328,9 @@ person's Terms receipts but is not every record companies hold about them.
 
 The legacy [financial-profile API](../../backend/users/views/financial_profile.py) only lists the
 caller's retained records. It accepts no new POST or PATCH collection; the retired detail route
-is absent. Existing model/admin records, account summary and account erasure remain. No web or
-native signup sends financial-profile answers.
+is absent. Staff with access can inspect earlier answers in admin. Neither admin form allows adding
+or changing them. Existing deletion permissions, account summary and account erasure remain.
+Signup and demo generation collect no financial answers.
 
 Signup, on the web and in the app, submits only the full name through the shared profile hook;
 birth date, phone and address are not requested or sent, including when resuming a profile that

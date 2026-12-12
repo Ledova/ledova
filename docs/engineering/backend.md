@@ -24,17 +24,18 @@ modules re-exported by `settings/__init__.py`.
 
 | App              | Owns                                                                                                                                                                                                                              |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `operators`      | The single `Operator` configuration row, `GET /api/operator/` (that configuration, read by signed-in clients), and the operator console: `configuration_health()` and `registrants()` rendered by `OperatorAdmin.changelist_view` |
+| `operators`      | The single `Operator` configuration row, `GET /api/operator/` (that configuration, read by signed-in clients), and the operator console for configuration checks and the active company list |
 | `authentication` | `CustomUser`, the `AuthViewSet`, JWT sessions, email verification codes                                                                                                                                                           |
-| `users`          | Profiles, accounts, the `UserPreferences` row through which clients read the account summary, financial profiles, device tokens and notifications                                                                                 |
+| `users`          | Profiles, accounts, the `UserPreferences` row through which clients read the account summary, retained financial answers, device tokens and notifications                                                                                 |
 | `companies`      | `Company`, its retained activation receipts (`CompanyActivation`), representative-authority request, appointment, invitation, signup-terms and retained revocation records, and the staff company-pack page                       |
 | `tokens`         | `ShareToken`, the stored register with its company decision records, employee award and vesting records, external capital and allotment records, member access and register outputs                                               |
 | `integrations`   | SendGrid email and Expo push clients                                                                                                                                                                                              |
 | `shared`         | Base model, health-check middleware, PostgreSQL connection and principal helpers, the policy catalogue and database setup, private storage and upload validation, the task enqueue helper, seeds and the backend test suite       |
 
-Keep `shareholders`, `whitelist`, `wallets`, `assets`, `portfolios`, `blockchain`, `compliance`,
-`documents` and `feature_flags` installed for [migration replay](#migrations) only. Their
-former product features are gone. `whitelist` also retains inert guard functions for replay.
+[`MIGRATION_ONLY_APPS`](../../backend/ledova_backend/settings/base.py) groups the empty app
+packages Django needs to resolve [applied migrations](#migrations). These apps use the default
+Django configuration and have no current models. Preserve the historical labels and the inert
+guard definitions that earlier migrations install and later migrations drop.
 
 ## Backend layers
 
@@ -134,7 +135,7 @@ None is recorded.
 
 - Model changes require migrations; CI's drift step (`makemigrations --check --dry-run` in
   `make backend-test`) refuses a missing one.
-- Never edit an applied migration. A testnet migration known to be unapplied may be removed.
+- Never edit or delete an applied migration. Make subsequent changes in a forward migration.
 - A schema change that changes the live RLS catalogue needs its policy-install migration too
   ([policy catalogue](security.md#policy-catalogue)).
 - A change to the guard SQL needs a forward migration that replaces each changed function from the
@@ -381,8 +382,8 @@ company's files and grant no disclosure or certificate-verification status
 Share-class creation at `POST /api/v1/tokens/` keeps the existing request shape. Its company
 selector uses `register_preparable_by`, and the service rechecks the actor's current personal
 administrator/preparer authority inside `register_command` with the `register_class_create`
-operation. Company, actor, profile, operator settings and appointments are locked by the existing
-command; ownership and platform staff status supply no creation authority. Metadata creation makes
+operation. The command locks the company, actor, profile and the actor’s appointments for that
+company. Ownership and platform staff status supply no creation authority. Metadata creation makes
 no ownership entry; the opening and each issue retain their own actor and appointment records.
 
 Class metadata changes use `PATCH /api/v1/tokens/{uuid}/` with only `name`, `symbol`, `tokenType`
