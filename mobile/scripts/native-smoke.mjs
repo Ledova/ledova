@@ -326,7 +326,7 @@ function focus(name) {
 }
 
 function checkAndroidArtifact(artifact) {
-  const aapt = path.join(sdk, 'build-tools/36.0.0/aapt2');
+  const aapt = path.join(sdk, 'build-tools/37.0.0/aapt2');
   const resources = execFileSync(aapt, ['dump', 'resources', artifact], {
     encoding: 'utf8',
     maxBuffer: 8 * 1024 * 1024,
@@ -362,7 +362,7 @@ function checkAndroidArtifact(artifact) {
       assert.match(xml, /path="SecureStore"/);
     }
   }
-  execFileSync(path.join(sdk, 'build-tools/36.0.0/zipalign'), ['-c', '-P', '16', '4', artifact], {
+  execFileSync(path.join(sdk, 'build-tools/37.0.0/zipalign'), ['-c', '-P', '16', '4', artifact], {
     timeout: 10000,
     killSignal: 'SIGKILL',
   });
@@ -457,7 +457,10 @@ try {
     );
     fs.copyFileSync(path.join(mobile, 'android/build.gradle'), path.join(directory, 'native-repositories.txt'));
   } else {
-    const provider = path.join(mobile, 'ios/build/generated/ios/RCTModulesConformingToProtocolsProvider.mm');
+    const provider = path.join(
+      mobile,
+      'ios/build/generated/ios/ReactCodegen/RCTModulesConformingToProtocolsProvider.mm',
+    );
     assert.match(fs.readFileSync(provider, 'utf8'), /LedovaHTTPRequestHandler/);
   }
   await launch('ordinary');

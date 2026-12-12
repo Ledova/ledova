@@ -10,6 +10,8 @@ import {
   Text,
   View,
   type RefreshControlProps,
+  type ScrollViewInstance,
+  type TextInstance,
 } from 'react-native';
 import { SafeAreaInsetsContext, initialWindowMetrics } from 'react-native-safe-area-context';
 import { overlayColors, useThemedStyles } from '../../contexts';
@@ -43,7 +45,7 @@ interface CustomModalProps {
   dismissLabel?: string;
   cancelLabel?: string;
   refreshControl?: ReactElement<RefreshControlProps>;
-  scrollRef?: Ref<ScrollView>;
+  scrollRef?: Ref<ScrollViewInstance>;
   actions?: ReactNode;
   contentKey?: Key;
 }
@@ -93,7 +95,7 @@ export function CustomModal({
   const close = () => {
     if (!busy) onClose();
   };
-  const heading = useRef<Text>(null);
+  const heading = useRef<TextInstance>(null);
   const shown = useRef({ contentKey, visible });
   useEffect(() => {
     const replaced = shown.current.visible && visible && shown.current.contentKey !== contentKey;

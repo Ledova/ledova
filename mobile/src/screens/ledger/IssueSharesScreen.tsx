@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { Keyboard, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Keyboard, RefreshControl, Text, View, type ScrollViewInstance, type ViewInstance } from 'react-native';
 import { useNavigation, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
@@ -91,8 +91,8 @@ function CompanyIssues({
 }) {
   const theme = useAppTheme();
   const look = useLedgerStyles();
-  const page = useRef<ScrollView>(null);
-  const content = useRef<View>(null!);
+  const page = useRef<ScrollViewInstance>(null);
+  const content = useRef<ViewInstance>(null);
   const source = useCompanyRegisters(owner, currentOwner, company, TITLE, available);
   const [chosen, setChosen] = useState(request?.token ?? '');
   const [busy, setBusy] = useState(false);
@@ -101,7 +101,7 @@ function CompanyIssues({
   const registers = source.registers ?? [];
   const register = registers.find(({ token }) => token.uuid === chosen) ?? registers[0];
   const toTop = useCallback(() => page.current?.scrollTo({ y: 0, animated: false }), []);
-  const focusRecord = useCallback((record: View) => {
+  const focusRecord = useCallback((record: ViewInstance) => {
     if (!content.current) return;
     try {
       record.measureLayout(
@@ -230,7 +230,7 @@ function ClassIssues({
   refreshRef: RefObject<() => Promise<unknown>>;
   onBusyChange: (busy: boolean) => void;
   onOpen: () => void;
-  onFocusRecord: (record: View) => void;
+  onFocusRecord: (record: ViewInstance) => void;
 }) {
   const card = useCardStyles();
   const look = useLedgerStyles();

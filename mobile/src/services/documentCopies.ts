@@ -5,7 +5,6 @@ import { UPLOAD_TYPES, uploadType, type FileDelivery } from '@ledova/shared';
 import { assertSessionEpoch, getSessionEpoch, subscribeSession } from './sessionScope';
 
 const PICKER_NAME = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(\.[a-z0-9_-]{0,32})?$/i;
-const PICKING_CANCELLED = ['ERR_FILE_PICKING_CANCELLED', 'ERR_PICKER_CANCELLED'];
 const picked = new Set<string>();
 let viewing: number | undefined;
 
@@ -95,26 +94,12 @@ async function writeViewCopy(
   sweepViewCopies();
   const copy = new File(viewDirectory(), name);
   copy.create({ intermediates: true, overwrite: true });
-  copy.write(bytes);
+  copy.writeSync(bytes);
   return { uri: copy.uri, type };
 }
 
-const SHARE_HANDOVER_MS = 1500;
-
-export async function shareFile(uri: string, options: Sharing.SharingOptions): Promise<void> {
-  const sharing = Sharing.shareAsync(uri, options);
-  sharing.catch(() => undefined);
-  let handover: ReturnType<typeof setTimeout> | undefined;
-  try {
-    await Promise.race([
-      sharing,
-      new Promise<void>((resolve) => {
-        handover = setTimeout(resolve, SHARE_HANDOVER_MS);
-      }),
-    ]);
-  } finally {
-    clearTimeout(handover);
-  }
+export function shareFile(uri: string, mimeType: string): Promise<void> {
+  return Platform.OS === 'ios' ? Sharing.shareAsync(uri) : Sharing.shareAsync(uri, { mimeType });
 }
 
 export async function shareDocumentCopy(
@@ -134,16 +119,8 @@ export async function shareDocumentCopy(
 
 export async function pickDocument(): Promise<PickedDocument | null> {
   const epoch = getSessionEpoch();
-  let uri: string | undefined;
-  try {
-    const choice = await File.pickFileAsync();
-    uri = (Array.isArray(choice) ? choice[0] : choice)?.uri;
-  } catch (failure) {
-    if (PICKING_CANCELLED.includes((failure as { code?: string } | null)?.code ?? '')) return null;
-    throw failure;
-  }
-  if (!uri) return null;
-  const file = new File(uri);
+  const { result: file } = await File.pickFileAsync();
+  if (!file) return null;
   picked.add(file.uri);
   if (epoch !== getSessionEpoch()) {
     discardDocument(file.uri);
@@ -165,10 +142,6 @@ export const SHARE_SHEET_FILES: FileDelivery = {
     if (!(data instanceof ArrayBuffer)) throw new Error('The file could not be read.');
     const sessionEpoch = getSessionEpoch();
     if (!(await Sharing.isAvailableAsync())) throw new Error('Sharing is not available on this device.');
-    await shareDocumentCopy(
-      sessionEpoch,
-      async () => ({ name, type, bytes: new Uint8Array(data) }),
-      (uri, mimeType) => shareFile(uri, { mimeType }),
-    );
+    await shareDocumentCopy(sessionEpoch, async () => ({ name, type, bytes: new Uint8Array(data) }), shareFile);
   },
 };

@@ -82,6 +82,11 @@ function packageOf(specifier) {
 
 const sites = new Map();
 const failures = [];
+const sdk = resolver('expo/bundledNativeModules.json');
+for (const name of ['react', 'react-native']) {
+  const actual = resolver(`${name}/package.json`).version;
+  if (actual !== sdk[name]) failures.push(`Expo expects ${name} ${sdk[name]}, found ${actual}.`);
+}
 
 for await (const file of bundledFiles()) {
   const text = await readFile(file, 'utf8');

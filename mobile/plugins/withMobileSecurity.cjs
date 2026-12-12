@@ -75,12 +75,12 @@ module.exports = function withMobileSecurity(config) {
         'gradle-wrapper.properties',
       );
       const properties = fs.readFileSync(wrapper, 'utf8');
-      if (!properties.includes('gradle-8.14.3-bin.zip'))
+      if (!properties.includes('gradle-9.4.1-bin.zip'))
         throw new Error('Review the Gradle distribution before updating its checksum.');
       if (!properties.includes('distributionSha256Sum=')) {
         fs.appendFileSync(
           wrapper,
-          '\ndistributionSha256Sum=bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531\n',
+          '\ndistributionSha256Sum=2ab2958f2a1e51120c326cad6f385153bb11ee93b3c216c5fccebfdfbb7ec6cb\n',
         );
       }
       return config;
@@ -99,18 +99,15 @@ module.exports = function withMobileSecurity(config) {
     const source = config.modResults.contents;
     const anchor = /^[ \t]*post_install do \|installer\|[ \t]*$/m;
     const hooks = [...source.matchAll(new RegExp(anchor.source, 'gm'))];
-    if (hooks.length !== 1)
-      throw new Error('Cannot install the iOS post-install helpers: expected one post_install hook.');
+    if (hooks.length !== 1) throw new Error('Cannot set iOS deployment targets: expected one post_install hook.');
     const indent = `${hooks[0][0].match(/^[ \t]*/)[0]}  `;
     config.modResults.contents = CodeGenerator.mergeContents({
       src: source,
       newSrc: [
-        `${indent}require_relative '../plugins/native/codegen-inputs'`,
-        `${indent}LedovaCodegen.remove_directory_input(installer)`,
         `${indent}require_relative '../plugins/native/deployment-targets'`,
         `${indent}LedovaDeploymentTargets.raise_to_podfile_platform(installer)`,
       ].join('\n'),
-      tag: 'ledova-codegen-inputs',
+      tag: 'ledova-deployment-targets',
       anchor,
       offset: 1,
       comment: '#',

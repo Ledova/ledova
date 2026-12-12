@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View, type ViewInstance } from 'react-native';
 import { CaretDownIcon, CaretUpIcon } from 'phosphor-react-native';
 import type { UseMutationResult } from '@tanstack/react-query';
 import {
@@ -77,11 +77,11 @@ export function RecordShell({
   hidden: boolean;
   ruled: boolean;
   focusKey?: string;
-  onFocus?: (record: View) => void;
+  onFocus?: (record: ViewInstance) => void;
   children: ReactNode;
 }) {
   const look = useLedgerStyles();
-  const item = useRef<View>(null);
+  const item = useRef<ViewInstance>(null);
   const focused = useRef('');
   useEffect(() => {
     if (!focusKey || hidden || focused.current === focusKey || !item.current) return;

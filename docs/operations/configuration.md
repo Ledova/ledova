@@ -176,7 +176,7 @@ queued jobs, including draining them while delivery remains disabled.
 Push registration needs `extra.eas.projectId` in the Expo configuration (`mobile/app.json`), which
 is not set in this repository. On Android, remote push is unavailable in Expo Go from SDK 53 onward
 and needs a development or production build
-([SDK 54 notifications](https://docs.expo.dev/versions/v54.0.0/sdk/notifications/)). The in-app
+([SDK 58 notifications](https://docs.expo.dev/versions/v58.0.0/sdk/notifications/)). The in-app
 inbox works without push configuration but needs a running worker
 ([notifications](../engineering/backend.md#notifications)).
 

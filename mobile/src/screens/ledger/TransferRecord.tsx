@@ -1,5 +1,5 @@
 import { useCallback, type ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { Text, View, type ViewInstance } from 'react-native';
 import {
   REGISTER_TRANSFER_COPY as COPY,
   REGISTER_TRANSFER_DECISIONS,
@@ -117,7 +117,7 @@ export function TransferRecord({
   visible: boolean;
   onHeldChange?: (uuid: string, held: boolean) => void;
   focusKey?: string;
-  onFocus?: (record: View) => void;
+  onFocus?: (record: ViewInstance) => void;
   outcome?: string;
   reviewing: string | null;
   onReviewChange: (uuid: string, open: boolean) => void;

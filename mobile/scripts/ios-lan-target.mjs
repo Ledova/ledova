@@ -32,7 +32,7 @@ export function installLANTestTarget(ios, appName, source) {
       GENERATE_INFOPLIST_FILE: 'YES',
       TEST_HOST: `"$(BUILT_PRODUCTS_DIR)/${appName}.app/${appName}"`,
       BUNDLE_LOADER: '"$(TEST_HOST)"',
-      IPHONEOS_DEPLOYMENT_TARGET: '15.1',
+      IPHONEOS_DEPLOYMENT_TARGET: '16.4',
       TARGETED_DEVICE_FAMILY: '"1,2"',
       CLANG_ENABLE_MODULES: 'YES',
       CLANG_ENABLE_OBJC_ARC: 'YES',

@@ -48,7 +48,7 @@ async function shareEvidence(data: ArrayBuffer, request: CompanyAuthorityRequest
   await shareDocumentCopy(
     sessionEpoch,
     async () => ({ name: request.originalFilename, type: request.mimeType, bytes: new Uint8Array(data) }),
-    (uri, type) => shareFile(uri, { mimeType: type }),
+    shareFile,
   );
 }
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { Text, View, type ViewInstance } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   REGISTER_GRANT_COPY as COPY,
@@ -60,7 +60,7 @@ export function useNonPaidIssues({
   onClosed: (recorded?: boolean) => void;
   reviewing: string | null;
   onReviewChange: (uuid: string, open: boolean) => void;
-  onFocusRecord: (record: View) => void;
+  onFocusRecord: (record: ViewInstance) => void;
 }) {
   const look = useLedgerStyles();
   const client = useQueryClient();

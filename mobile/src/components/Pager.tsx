@@ -1,5 +1,5 @@
 import { useContext, type RefObject } from 'react';
-import { Text, View } from 'react-native';
+import { Text, View, type ViewInstance } from 'react-native';
 import { formatShareCount, pageOf } from '@ledova/shared';
 import { useThemedStyles } from '../contexts';
 import { useCompanyStyles } from '../hooks/useCompanyStyles';
@@ -19,7 +19,7 @@ export function Pager({
   count: number;
   noun: readonly [string, string];
   onPage: (page: number) => void;
-  top?: RefObject<View | null>;
+  top?: RefObject<ViewInstance | null>;
 }) {
   const reveal = useContext(PageScroll);
   const styles = useCompanyStyles();

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Keyboard, RefreshControl, Text, View, type ScrollView } from 'react-native';
+import { Keyboard, RefreshControl, Text, View, type ScrollViewInstance } from 'react-native';
 import { usePreventRemove, type RouteProp } from '@react-navigation/native';
 import { randomUUID } from 'expo-crypto';
 import {
@@ -81,7 +81,7 @@ function CompanyMemberAccess({
   inviteMember?: string;
 }) {
   const theme = useAppTheme();
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
   const source = useCompanyRegisters(owner, currentOwner, company, 'member access', available);
   const [refreshing, setRefreshing] = useState(false);
   const [open, setOpen] = useState(false);

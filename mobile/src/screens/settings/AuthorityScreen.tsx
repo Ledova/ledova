@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Keyboard, RefreshControl, Text, View, type ScrollView } from 'react-native';
+import { Keyboard, RefreshControl, Text, View, type ScrollViewInstance } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
@@ -74,7 +74,7 @@ function OwnAuthorityRequests({
   });
   const [preparing, setPreparing] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
   useEffect(() => {
     if (preparing) scroll.current?.scrollTo({ y: 0, animated: false });
   }, [preparing]);

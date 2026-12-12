@@ -6,12 +6,6 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#f6f3ec"
-    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "org.example.ledova",
@@ -26,11 +20,18 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#f6f3ec"
       },
-      "edgeToEdgeEnabled": true,
       "package": "org.example.ledova",
       "allowBackup": true
     },
     "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#f6f3ec"
+        }
+      ],
       [
         "expo-secure-store",
         {
@@ -45,16 +46,15 @@
           "android": {
             "usesCleartextTraffic": false,
             "minSdkVersion": 24,
-            "compileSdkVersion": 36,
+            "compileSdkVersion": 37,
             "targetSdkVersion": 36
           },
           "ios": {
-            "deploymentTarget": "15.1"
+            "deploymentTarget": "16.4"
           }
         }
       ],
-      "./plugins/withMobileSecurity.cjs",
-      "./plugins/withSceneLifecycle.cjs"
+      "./plugins/withMobileSecurity.cjs"
     ],
     "experiments": {
       "typedRoutes": true

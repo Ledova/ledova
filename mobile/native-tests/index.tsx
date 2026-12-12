@@ -165,17 +165,18 @@ async function run(): Promise<Check[]> {
     try {
       for (const fixture of [earlier, unowned]) {
         fixture.create({ intermediates: true, overwrite: true });
-        fixture.write('synthetic-fixture');
+        fixture.writeSync('synthetic-fixture');
       }
       requireTrue(earlier.info().exists && unowned.info().exists);
+      const bytes = new Uint8Array([37, 80, 68, 70]);
       let shared = '';
       await shareDocumentCopy(
         getSessionEpoch(),
-
-        async () => ({ name: 'latest-view.pdf', type: 'application/pdf', bytes: new Uint8Array([37, 80, 68, 70]) }),
+        async () => ({ name: 'latest-view.pdf', type: 'application/pdf', bytes }),
         async (uri) => {
           shared = uri;
-          requireTrue(new File(uri).info().exists);
+          const contents = new File(uri).bytesSync();
+          requireTrue(contents.length === bytes.length && contents.every((byte, index) => byte === bytes[index]));
         },
       );
       requireTrue(shared === latest.uri);

@@ -76,7 +76,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['app.config.js', 'babel.config.js', 'jest.config.js', 'jest.setup.js'],
+    files: ['app.config.js', 'jest.config.js', 'jest.setup.js'],
     languageOptions: {
       sourceType: 'commonjs',
       globals: {

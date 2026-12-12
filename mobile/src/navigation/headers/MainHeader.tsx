@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Keyboard, TouchableOpacity, View, Text } from 'react-native';
+import { Keyboard, TouchableOpacity, View, Text, type ViewInstance } from 'react-native';
 import { ArrowLeftIcon, BellIcon } from 'phosphor-react-native';
 import { StackActions, type NavigationProp } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,7 +18,7 @@ function NotificationsButton({
 }) {
   const theme = useAppTheme();
   const anchorOf = useAnchor();
-  const button = useRef<View>(null);
+  const button = useRef<ViewInstance>(null);
   const badgeText = unreadCount > 99 ? '99+' : String(unreadCount);
   return (
     <TouchableOpacity

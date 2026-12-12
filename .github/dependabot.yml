@@ -47,10 +47,7 @@ updates:
       root-and-workspaces:
         patterns: ["*"]
 
-  # The Expo and React Native toolchain is deliberately excluded, not grouped.
-  # Its version is entangled with the client work in flight, and an SDK upgrade
-  # is a deliberate change someone owns rather than an automated batch. Drop the
-  # ignore block when Phase 1 settles and someone takes the upgrade.
+  # Upgrade the Expo SDK, native modules and renderer together after native verification.
   - package-ecosystem: npm
     directory: /mobile
     schedule:
@@ -65,12 +62,7 @@ updates:
       - dependency-name: "@react-native/*"
       - dependency-name: metro
       - dependency-name: metro-*
-      # The same reason as the block above, for names the `react-native-*` glob
-      # misses. Expo pins these to an exact version per SDK in its own
-      # bundledNativeModules.json - SDK 54 wants async-storage 2.2.0, which is
-      # what package.json holds - and jest-expo's major tracks the SDK, so
-      # jest-expo 57 is an SDK 57 preset. Dependabot proposed them in #138 while
-      # `expo` itself stayed on 54.
+      # The SDK pins async-storage in bundledNativeModules.json and sets the Jest preset.
       - dependency-name: "@react-native-async-storage/*"
       - dependency-name: jest-expo
       # The ESLint 10 block from the root entry applies here too, and the root
@@ -86,14 +78,12 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@eslint/js"
         update-types: ["version-update:semver-major"]
-      # React and its renderer must match Expo SDK 54's 19.1.0 exactly; newer
-      # React breaks that pair. Move both with the SDK, not in a routine batch.
+      # SDK 58 pins React 19.3.0 to the native renderer. Keep the preset's test renderer
+      # aligned and allow only patch updates to the React types.
       - dependency-name: react
-      - dependency-name: react-test-renderer
-      # SDK 54 expects the 19.1 React types. Keep patch updates in that line;
-      # remove this bound when the SDK adopts a newer React minor.
+      - dependency-name: test-renderer
       - dependency-name: "@types/react"
-        versions: [">=19.2.0"]
+        versions: [">=19.4.0"]
       # typescript-eslint 8.73 peers TypeScript <6.1.0, so TypeScript 7 makes
       # npm ci fail before checks. Drop this when the supported compiler moves
       # with both the SDK and the ESLint toolchain.

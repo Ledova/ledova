@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { Appearance, Platform, StyleSheet } from 'react-native';
+import { Appearance, Platform, StyleSheet, type ViewStyle, type TextStyle, type ImageStyle } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SystemUI from 'expo-system-ui';
 import { DESIGN_TOKENS, THEMES, THEME_STORAGE_KEY, parseTheme, type ThemeName } from '@ledova/shared';
@@ -79,7 +79,9 @@ export function useThemeChoice() {
   return { mode: useContext(ThemeContext).mode, setMode: useContext(ThemeChoiceContext) };
 }
 
-export function useThemedStyles<T extends StyleSheet.NamedStyles<T>>(stylesFn: (theme: ThemeObject) => T): T {
+export function useThemedStyles<T extends Record<string, ViewStyle | TextStyle | ImageStyle>>(
+  stylesFn: (theme: ThemeObject) => T,
+): T {
   const theme = useContext(ThemeContext);
   return useMemo(() => StyleSheet.create(stylesFn(theme)), [stylesFn, theme]);
 }
