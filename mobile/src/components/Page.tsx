@@ -1,16 +1,23 @@
-import { createContext, useCallback, useContext, useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
-import { ScrollView, Text, View, type ScrollViewProps } from 'react-native';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  type ReactNode,
+  type Ref,
+  type RefObject,
+} from 'react';
+import { ScrollView, Text, View, type ScrollViewProps, type ScrollViewInstance, type ViewInstance } from 'react-native';
 import { useNavigation, type NavigationProp, type NavigationState, type ParamListBase } from '@react-navigation/native';
 import { useThemedStyles } from '../contexts';
 import { InSignedInFrame, type FrameOptions } from './InSignedInFrame';
 
-export const PageScroll = createContext<(node: View | null) => void>(() => {});
+export const PageScroll = createContext<(node: ViewInstance | null) => void>(() => {});
 
-type PageProps = Pick<
-  ScrollViewProps,
-  'testID' | 'refreshControl' | 'showsVerticalScrollIndicator' | 'innerViewRef'
-> & {
-  ref?: Ref<ScrollView>;
+type PageProps = Pick<ScrollViewProps, 'testID' | 'refreshControl' | 'showsVerticalScrollIndicator'> & {
+  ref?: Ref<ScrollViewInstance>;
+  innerViewRef?: RefObject<ViewInstance | null>;
   title: string;
   titleAction?: ReactNode;
   links?: ReactNode;
@@ -68,12 +75,12 @@ export function Page({
     lede: { fontFamily: theme.fontFamily.regular, fontSize: 14, lineHeight: 20, color: theme.colors.text.muted },
   }));
   const ledeText = !!lede && <Text style={styles.lede}>{lede}</Text>;
-  const view = useRef<ScrollView | null>(null);
-  const ownInner = useRef<View>(null!);
+  const view = useRef<ScrollViewInstance | null>(null);
+  const ownInner = useRef<ViewInstance>(null);
   const inner = innerViewRef ?? ownInner;
   const offset = useRef(0);
   const reveal = useCallback(
-    (node: View | null) => {
+    (node: ViewInstance | null) => {
       if (!node || !inner.current) return;
       node.measureLayout(inner.current, (_x, y) => {
         if (y < offset.current) view.current?.scrollTo({ y: Math.max(0, y - 8), animated: false });

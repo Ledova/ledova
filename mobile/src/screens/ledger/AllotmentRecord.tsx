@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { Text, View } from 'react-native';
+import { Text, View, type ViewInstance } from 'react-native';
 import {
   ISSUE_GROUPS,
   REGISTER_ALLOTMENT_COPY as COPY,
@@ -51,7 +51,7 @@ export function AllotmentRecord({
   visible: boolean;
   onHeldChange?: (uuid: string, held: boolean) => void;
   focusKey?: string;
-  onFocus?: (record: View) => void;
+  onFocus?: (record: ViewInstance) => void;
   reviewing: string | null;
   onReviewChange: (uuid: string, open: boolean) => void;
   ruled: boolean;

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { RefreshControl, Text, View, type ScrollViewInstance } from 'react-native';
 import { useNavigation, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
@@ -98,7 +98,7 @@ function CompanyCorrections({
   const look = useLedgerStyles();
   const client = useQueryClient();
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
-  const page = useRef<ScrollView>(null);
+  const page = useRef<ScrollViewInstance>(null);
   const source = useCompanyRegisters(owner, currentOwner, company, TITLE, available);
   const [chosen, setChosen] = useState(landing?.token ?? '');
   const [answered, setAnswered] = useState(landing);

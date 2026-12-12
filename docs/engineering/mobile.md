@@ -87,7 +87,11 @@ copy of each peer, `react` and `@tanstack/react-query`: `mobile/metro.config.js`
 imported from `mobile/index.ts`, `mobile/jest.config.js` maps them to the mobile app’s `node_modules` directory, and
 `mobile/scripts/shared-peer-resolution.mjs`, the last step of `check-resolution.mjs`, fails if real
 Metro resolutions from `App.tsx` and from a shared hook disagree. Run
-`npm --prefix mobile run check:resolution` after dependency changes; `make check` runs it too.
+`npm --prefix mobile run check:resolution` after dependency changes. It also checks the installed
+React and React Native versions against the SDK and verifies renderer peer dependencies with npm.
+`make check` runs it too. With both workspaces installed, Expo Doctor follows the shared source
+link to the dashboard's separate React installation. Check the actual Metro paths and both
+platform bundles before treating a duplicate report as a workspace-only finding.
 
 ### Navigation
 
@@ -542,8 +546,10 @@ With `userInterfaceStyle` `automatic` in `mobile/app.json`, the provider sets Re
 scheme and the root view's background (the page ground) when the look is first known, before the
 screens mount, and on every change, so alerts, switches and, on iOS, the keyboard and share sheet
 follow the in-app choice; the generated-project checks verify the Android `automatic`
-resource and both iOS `Automatic` settings. The status bar is dark on Paper and light on Dark;
-navigation uses React Navigation's light or dark theme with the token colours; the app-lock screen
+resource and both iOS `Automatic` settings. The app sets dark status bar icons on Paper and
+light icons on Dark. The native stack also sets the style because iOS asks the active view
+controller for it when changing themes or resuming. Navigation uses React Navigation's light or
+dark theme with the token colours. The app-lock screen
 draws the logo mark in `text.primary` and `brand.light`. Before JavaScript runs everything is Paper (splash
 screen, Android adaptive-icon background, iOS dark launch status bar), and Android's navigation bar
 buttons keep the launch style from the device setting.
@@ -611,8 +617,8 @@ account deletion is not reported as failed. Only a deliberate successful sign-in
 pair.
 
 Biometric sign-in stays optional, and its ready marker is retired and verified without prompting.
-Expo's iOS native deletion ignores Keychain deletion status, so prompt-free sign-out cannot verify
-erasure of the separately gated copy; the retired marker refuses its reads. The biometric read
+On iOS, SecureStore reports Keychain deletion errors. Sign-out does not prompt to read
+the separately gated copy back. The retired marker refuses its reads. The biometric read
 applies the retirement marker and the in-process refusal before prompting, so a sign-out whose
 retirement fails part-way cannot hand back the gated copy in that process, or after a restart once
 the marker was written.
@@ -626,26 +632,25 @@ device-transfer rules, with non-secret preference backups still enabled. iOS dev
 accessibility keeps the selected secrets off other devices but does not stop backups of the app
 container. SecureStore can survive an iOS uninstall and reinstall, and biometric enrolment or
 passcode changes can invalidate gated items
-([Expo SecureStore](https://docs.expo.dev/versions/v54.0.0/sdk/securestore/),
+([Expo SecureStore](https://docs.expo.dev/versions/v58.0.0/sdk/securestore/),
 [Android backup rules](https://developer.android.com/identity/data/autobackup)).
 
 ## Native dependencies and randomness
 
 Operation keys come from Expo Crypto's native `randomUUID`, and nothing falls back to `Math.random`.
-The app sets up no Node globals or shims. `buffer` stays a runtime dependency because
-`react-native-svg` imports it without declaring it, and `assert` and `util` arrive through
-`expo-notifications`. The resolution
-check confirms that the app's own imports reach declared runtime dependencies; imports inside
-`node_modules` are resolved by Metro when the app is bundled.
+The app sets up no Node globals or shims. The native probe imports `buffer` to decode its
+synthetic download fixture. The resolution check verifies that the app's own imports reach
+declared runtime dependencies. Metro resolves transitive imports when bundling the app.
 
 Make release builds from a [fresh prebuild](mobile-releases.md#building-from-a-clean-checkout).
 
 All forms pick evidence and supporting files with `FileField` and `expo-file-system`'s
-`File.pickFileAsync`. On iOS it hands over a copy in the temporary folder's `-Inbox` folder.
-Each form owns its selected file value, so hiding or remounting a field
-keeps the file and its name. Replaced, refused and late picks are discarded; accepted copies stay
-in the existing session registry until the session changes or the next app start. On Android it hands
-over the chosen document itself, which the app never deletes, named from its address. As on the web,
+`File.pickFileAsync`. Cancelling a pick preserves the previous selection. On iOS it hands
+over a copy in the temporary folder's `-Inbox` folder. Each form owns its selected file value.
+Hiding or remounting a field keeps the file and its name. Replaced, refused and late picks are
+discarded. Accepted copies stay in the session registry until the session changes or the next
+app start. On Android the picker returns the chosen document itself, named from its address.
+Ledova never deletes that original. As on the web,
 a file whose name ends in a PDF, PNG or JPEG extension that doesn't match its type is refused. Any
 other name, with no extension, as Android's names from an address usually are, or ending in something
 else, such as `Payslip 04.11.2026`, becomes `document` with its type's extension from the shared
@@ -675,23 +680,21 @@ and `useMemberDocuments`, an issue's documents through the shared `useAllotmentR
 and `useGrantRecordDownload`, a transfer's through `useTransferRecordDownload`, and an opening
 record's and a particulars change's through `useImportRecordDownload` and
 `useParticularsRecordDownload`, under their retained file names.
-Documents' outputs, an award's documents, a class's documents, an issue's, transfer's or Corrections'
-documents and the authority evidence, shared from their pages, go through `shareFile`: a
-sheet that fails to open reports the failure, and one still open after 1.5 seconds counts as
-delivered, because iOS never settles a cancelled Save to Files. Data and privacy's export instead
-waits for its sheet to close (`Sharing.shareAsync`): the sheet is presented from the export's dialog,
-a native modal that closes once the export succeeds and would dismiss the sheet with it, so on iOS a
-cancelled Save to Files leaves that dialog busy.
+
+The app writes the bytes synchronously after the session check, before handing over the URI.
+`shareFile` supplies the MIME type on Android. On iOS the share sheet infers it from the file
+URL, avoiding a second staged copy when a MIME type suggests a different extension. The account
+export keeps its dialog open until the sheet closes. Cancelling a follow-up action on iOS now
+settles the share promise too. Dismissal does not establish that a recipient saved the file.
 
 A view is bound to the session current when tapped: its download carries that epoch
 ([session scope](#session-scope)), and a session change before the write stops it without an alert.
 One view per session downloads and writes at a time, and an obsolete download never holds a
 successor session's view. Each new view, and session retirement, first empties the directory, even
 with a download pending, so the last document stays until the next view or sign-out, and a receiving
-app still reading it then loses access. Neither platform says when a receiver has finished
-(Android's chooser result does not wait, and the pinned iOS sharing module never settles a share
-whose follow-up dialog is cancelled), so the guard ends before the share opens and one unsettled
-share cannot block later views. Copies earlier builds wrote to the cache root are not found.
+app still reading it then loses access. The guard ends before
+the share sheet opens because neither platform tells the app when a receiver has finished
+reading. Copies earlier builds wrote to the cache root are not found.
 
 Next: [mobile releases](mobile-releases.md), [frontend](frontend.md) and
 [authentication](security.md#authentication-and-sessions).

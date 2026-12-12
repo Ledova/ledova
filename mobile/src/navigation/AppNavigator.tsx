@@ -46,6 +46,7 @@ export const AppNavigator = () => {
       <Stack.Navigator
         initialRouteName="SignIn"
         screenOptions={{
+          statusBarStyle: theme.mode === 'dark' ? 'light' : 'dark',
           headerStyle: {
             backgroundColor: theme.colors.surface.base,
           },

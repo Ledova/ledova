@@ -55,7 +55,7 @@ if (platform !== 'ios') {
     );
   }
   const wrapper = fs.readFileSync(path.join(root, 'android/gradle/wrapper/gradle-wrapper.properties'), 'utf8');
-  assert.match(wrapper, /distributionSha256Sum=bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531/);
+  assert.match(wrapper, /^distributionSha256Sum=2ab2958f2a1e51120c326cad6f385153bb11ee93b3c216c5fccebfdfbb7ec6cb$/m);
   const native = fs.readFileSync(
     path.join(root, 'android/app/src/main/java/org/example/ledova/MainApplication.kt'),
     'utf8',
@@ -89,18 +89,21 @@ if (platform !== 'android') {
   );
   assert.ok(builds.length >= 2);
   for (const build of builds) {
-    assert.ok(build.buildSettings.INFOPLIST_FILE.endsWith(build.name === 'Debug' ? 'Info-Debug.plist' : 'Info.plist'));
-    assert.equal(build.buildSettings.IPHONEOS_DEPLOYMENT_TARGET, '15.1');
+    const plistFile = IOSConfig.XcodeUtils.unquote(build.buildSettings.INFOPLIST_FILE);
+    assert.equal(
+      path.resolve(root, 'ios', plistFile),
+      path.join(source, build.name === 'Debug' ? 'Info-Debug.plist' : 'Info.plist'),
+    );
+    assert.equal(build.buildSettings.IPHONEOS_DEPLOYMENT_TARGET, '16.4');
   }
   const native = fs.readFileSync(path.join(source, 'LedovaHTTPRequestHandler.m'), 'utf8');
   assert.match(native, /completionHandler\(nil\)/);
   assert.match(native, /#if DEBUG/);
   assert.match(native, /NSURLErrorAppTransportSecurityRequiresSecureConnection/);
-  const generatedDelegate = path.join(source, 'LedovaSceneDelegate.m');
   checkSceneProject({
     plists: { 'Info.plist': release, 'Info-Debug.plist': debug },
-    generatedDelegate: fs.existsSync(generatedDelegate) ? fs.readFileSync(generatedDelegate, 'utf8') : undefined,
-    pluginDelegate: fs.readFileSync(path.join(root, 'plugins/native/LedovaSceneDelegate.m'), 'utf8'),
+    appDelegate: fs.readFileSync(path.join(source, 'AppDelegate.swift'), 'utf8'),
+    sceneDelegate: fs.readFileSync(path.join(source, 'SceneDelegate.swift'), 'utf8'),
     sources: project.pbxSourcesBuildPhaseObj(project.getFirstTarget().uuid).files.map(({ comment }) => comment),
   });
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));

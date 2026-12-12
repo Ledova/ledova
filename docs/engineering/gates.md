@@ -251,8 +251,8 @@ statements against source.
 ## Dependency advisories
 
 `make ci-checks` runs `npm audit --include=dev` for the root workspaces and site. Both must be
-clean. Mobile runs `--omit=dev` first and allows only the production exceptions in
-[SECURITY.md](../../SECURITY.md#dependency-advisories). A second mobile audit with
+clean. Mobile production (`--omit=dev`) must also be clean. There are no current
+[exceptions](../../SECURITY.md#dependency-advisories). A second mobile audit with
 `--include=dev` reports additional package and advisory ID pairs for review. These findings
 do not become production exceptions.
 

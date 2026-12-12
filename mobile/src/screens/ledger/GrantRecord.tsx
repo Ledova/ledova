@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { Text, View } from 'react-native';
+import { Text, View, type ViewInstance } from 'react-native';
 import {
   ISSUE_GROUPS,
   REGISTER_GRANT_COPY as COPY,
@@ -49,7 +49,7 @@ export function GrantRecord({
   onHeldChange?: (uuid: string, held: boolean) => void;
   newEffectGuard?: (kind: RegisterDecisionKind) => void;
   focusKey?: string;
-  onFocus?: (record: View) => void;
+  onFocus?: (record: ViewInstance) => void;
   classLabel: string;
   reviewing: string | null;
   onReviewChange: (uuid: string, open: boolean) => void;

@@ -62,7 +62,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react-native';
 import { useState } from 'react';
 import type { AxiosInstance } from 'axios';
-import { File } from 'expo-file-system';
+import { File, type PickSingleFileResult } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
@@ -148,7 +148,7 @@ jest.mock('expo-file-system', () => {
     static pickFileAsync = jest.fn(async () => {
       const file = new File('file:///cache/picked/synthetic.pdf');
       mockMissingCopies.delete(file.uri);
-      return file;
+      return { result: file, canceled: false };
     });
     get type() {
       return this.uri.endsWith('.txt') ? 'text/plain' : 'application/pdf';
@@ -158,7 +158,7 @@ jest.mock('expo-file-system', () => {
       return this.uri.split('/').pop() ?? '';
     }
     create() {}
-    write() {}
+    writeSync() {}
     info() {
       return { exists: !mockMissingCopies.has(this.uri) };
     }
@@ -1313,7 +1313,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
     const [file, setFile] = useState<PickedDocument | null>(null);
     return shown ? <FileField label="Retained file" value={file} onFile={setFile} disabled={false} /> : null;
   }
-  const picker = jest.mocked(File.pickFileAsync);
+  const picker = jest.mocked<() => Promise<PickSingleFileResult>>(File.pickFileAsync);
   const chosen = 'file:///cache/picked/synthetic.pdf';
   const picked = await render(<PickedFile shown />);
   await fireEvent.press(screen.getByRole('button', { name: 'Retained file. Choose file' }));
@@ -1321,11 +1321,13 @@ it('associates a member by invitation code, switches to their company on Dashboa
   await picked.rerender(<PickedFile shown={false} />);
   expect(mockDeletedCopies).not.toHaveBeenCalledWith(chosen);
   await picked.rerender(<PickedFile shown />);
+  picker.mockResolvedValueOnce({ result: null, canceled: true });
+  await fireEvent.press(screen.getByRole('button', { name: 'Retained file, synthetic.pdf. Choose file' }));
   expect(screen.getByRole('button', { name: 'Retained file, synthetic.pdf. Choose file' })).toBeTruthy();
   let finishPick: (file: File) => void = () => undefined;
   const delayedPick = () =>
-    new Promise<File>((resolve) => {
-      finishPick = resolve;
+    new Promise<PickSingleFileResult>((resolve) => {
+      finishPick = (file) => resolve({ result: file, canceled: false });
     });
   picker.mockImplementationOnce(delayedPick);
   await fireEvent.press(screen.getByRole('button', { name: 'Retained file, synthetic.pdf. Choose file' }));
@@ -1334,7 +1336,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
   expect(mockDeletedCopies).not.toHaveBeenCalledWith(chosen);
   await picked.rerender(<PickedFile shown />);
   const replacementFile = new File('file:///cache/picked/replacement.pdf');
-  picker.mockResolvedValueOnce(replacementFile);
+  picker.mockResolvedValueOnce({ result: replacementFile, canceled: false });
   await fireEvent.press(screen.getByRole('button', { name: 'Retained file, synthetic.pdf. Choose file' }));
   await screen.findByRole('button', { name: 'Retained file, replacement.pdf. Choose file' });
   expect(mockDeletedCopies.mock.calls.filter(([uri]) => uri === chosen)).toHaveLength(1);
@@ -1348,7 +1350,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
   await picked.rerender(<PickedFile shown />);
   expect(screen.getByRole('button', { name: 'Retained file, replacement.pdf. Choose file' })).toBeTruthy();
   const refusedFile = new File('file:///cache/picked/refused.txt');
-  picker.mockResolvedValueOnce(refusedFile);
+  picker.mockResolvedValueOnce({ result: refusedFile, canceled: false });
   await fireEvent.press(screen.getByRole('button', { name: 'Retained file, replacement.pdf. Choose file' }));
   await waitFor(() => expect(mockDeletedCopies).toHaveBeenCalledWith(refusedFile.uri));
   expect(mockDeletedCopies).toHaveBeenCalledWith(replacementFile.uri);
@@ -2870,12 +2872,12 @@ it('records an accepted officer invitation without changing the chosen company, 
       bytes,
     ],
   ]);
-  const sheet = (name: string, mimeType: string) => [`file:///cache/ledova-document-views-v1/${name}`, { mimeType }];
+  const sheet = (name: string) => [`file:///cache/ledova-document-views-v1/${name}`];
   expect(shares.mock.calls).toEqual([
-    sheet('certificate-FND-13.pdf', 'application/pdf'),
-    sheet('certificate-FND-13.pdf', 'application/pdf'),
-    sheet('register-FND-inspection-copy.csv', 'text/csv'),
-    sheet(`company-pack-${ADMINISTERED.uuid}.zip`, 'application/zip'),
+    sheet('certificate-FND-13.pdf'),
+    sheet('certificate-FND-13.pdf'),
+    sheet('register-FND-inspection-copy.csv'),
+    sheet(`company-pack-${ADMINISTERED.uuid}.zip`),
   ]);
   documentClasses = true;
   await act(async () => {
@@ -2944,7 +2946,7 @@ it('records an accepted officer invitation without changing the chosen company, 
   const document = supportingDocuments[1];
   await fireEvent.press(screen.getByRole('button', { name: 'Download (synthetic.pdf)' }));
   await waitFor(() => expect(shares.mock.calls).toHaveLength(5));
-  expect(shares.mock.calls[4]).toEqual(sheet('synthetic.pdf', 'application/pdf'));
+  expect(shares.mock.calls[4]).toEqual(sheet('synthetic.pdf'));
   expect(api.get.mock.calls).toContainEqual([URLS.REGISTER_MEMBER_DOCUMENT_FILE(document.uuid), bytes]);
   own = { ...ADMINISTRATION, capabilities: [] };
   await act(async () => {

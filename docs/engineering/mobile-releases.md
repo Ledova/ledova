@@ -19,28 +19,28 @@ is in [mobile](mobile.md).
 
 ## Toolchain and generated projects
 
-The app uses the versions `mobile/package-lock.json` resolves, currently Expo SDK 54 on React Native
-0.81. Native projects are generated from `mobile/app.json` and the config plugins in
+The app uses the versions `mobile/package-lock.json` resolves, currently Expo SDK 58, React Native
+0.88.2 and React 19.3.0. Native projects are generated from `mobile/app.json` and the config plugins in
 `mobile/plugins/` (with `mobile/app.config.js` for [iOS distribution configuration](#ios-distribution-configuration));
 `android/` and `ios/` are not committed.
 
 [mobile-native.yml](../../.github/workflows/mobile-native.yml) pins the toolchain, selecting
-[Xcode 16.4 on the macOS 15 runner](https://github.com/actions/runner-images/blob/main/images/macos/macos-15-Readme.md):
+[Xcode 26.6 on the macOS 26 runner](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-Readme.md):
 
 | Component                | Build baseline                                                              |
 | ------------------------ | --------------------------------------------------------------------------- |
 | Node / npm               | 22.22.2 / 11.5.2                                                            |
-| Android                  | JDK 17, SDK/target 36, minimum API 24, Build Tools 36.0.0                   |
-| Android native toolchain | NDK 27.1.12297006, CMake 3.22.1, Gradle 8.14.3                              |
-| iOS                      | Xcode 16.4, minimum deployment target 15.1, ad hoc signed simulator Release |
-| Runtime probes           | Android API 36 x86_64 emulator; iOS 18.5 simulator                          |
+| Android                  | JDK 17, compile 37, target 36, minimum API 24, Build Tools 37.0.0                   |
+| Android native toolchain | NDK 27.1.12297006, CMake 3.22.1, Gradle 9.4.1                              |
+| iOS                      | Xcode 26.6, minimum deployment target 16.4, ad hoc signed simulator Release |
+| Runtime probes           | Android API 36 x86_64 emulator; iOS 26.5 simulator                          |
 
-Minimum platform versions follow [Expo SDK 54](https://docs.expo.dev/versions/v54.0.0/). The Android
+Minimum platform versions follow [Expo SDK 58](https://docs.expo.dev/versions/v58.0.0/). The Android
 build includes ARM64 and x86_64; the probes run only x86_64. Installing the SDK may need JDK 21 with
 current command line tools; Gradle uses JDK 17.
 
-Install the table's SDK, NDK and CMake packages, platform-tools, emulator and
-`system-images;android-36;google_apis;x86_64`, and on macOS CocoaPods and the iOS 18.5 simulator
+Install the Android platform (`platforms;android-37.0`), NDK and CMake packages, platform-tools, emulator and
+`system-images;android-36;google_apis;x86_64`, and on macOS CocoaPods and the iOS 26.5 simulator
 runtime. On a shared machine keep the SDK, Gradle cache and AVDs in owned directories; never use a
 personal device or live development service. No EAS account or signing credentials are needed.
 
@@ -66,28 +66,15 @@ Debug LAN allowance ([native transport](mobile.md#native-transport)).
 
 iOS 27 stops an app built with the iOS 27 SDK at launch unless it uses the UIKit scene life cycle
 ([TN3187](https://developer.apple.com/documentation/technotes/tn3187-migrating-to-the-uikit-scene-based-life-cycle)).
-Expo 54 generates no scene delegate, so `mobile/plugins/withSceneLifecycle.cjs` declares a
-`UIApplicationSceneManifest` and adds `LedovaSceneDelegate`, which moves `AppDelegate`'s window into
-the connecting scene and forwards the URL, user-activity, foreground and background events UIKit no
-longer sends the app delegate. `check-native-projects.mjs` refuses a project without them, and the
-plugin refuses an `AppDelegate` whose window Objective-C cannot read (`var window: UIWindow?` on an
-`ExpoAppDelegate` subclass) or another scene manifest, so an Expo upgrade with its own scene
-delegate stops at prebuild until the plugin is removed.
-
-A link that opens the closed app does not reach JavaScript (UIKit delivers it with the connecting
-scene after React Native starts, so `Linking.getInitialURL()` returns null); one arriving while the
-app runs, such as an OAuth redirect, still reaches `Linking`'s `url` event. Nothing depends on this;
-a feature that needs it must first move to Expo SDK 58, which adds a scene delegate, or 57.0.23 with
-`ios.enableSceneSupport` ([expo/expo#47628](https://github.com/expo/expo/pull/47628)), either
-replacing the plugin.
+Expo SDK 58 generates the app's scene delegate. The native check verifies both manifests,
+the Expo app and scene delegates, and exactly one compiled `SceneDelegate.swift`. The
+`expo-splash-screen` config plugin supplies the launch image and background.
 
 ### CocoaPods post-install fixes
 
-React Native 0.81.5 can turn an empty app spec search into a codegen dependency on the whole iOS
-project directory, a cycle with Expo's generated provider. The post-install helper
-`mobile/plugins/native/codegen-inputs.rb` removes only the exact `${PODS_ROOT}/..` input from
-ReactCodegen's Generate Specs phase, leaving real spec inputs, generation commands and handler
-registration. Manual iOS builds keep the generated Podspec and Pods project for diagnosis.
+React Native generates the protocol provider under `ios/build/generated/ios/ReactCodegen/`.
+The Release probe checks that it includes Ledova's HTTP handler. Manual iOS builds keep the
+generated Podspec and Pods project for diagnosis.
 `mobile/plugins/native/deployment-targets.rb` raises any pod target whose
 `IPHONEOS_DEPLOYMENT_TARGET` is below the Podfile's platform to that platform, because Xcode 27
 refuses targets below iOS 15.0 and some third-party resource bundles still declare older minimums;
@@ -97,16 +84,20 @@ the manual native build checks the result.
 
 The lockfile keeps registry URLs and npm integrity values; the shared workspace is the intentional
 local link. Native CI installs with `--ignore-scripts`; the locked packages declaring install
-scripts are watcher, fsevents and unrs-resolver. There is no full transitive source audit.
+scripts are `@parcel/watcher` and `unrs-resolver`. There is no full transitive source audit.
+
+Keep React at the exact version in Expo's `bundledNativeModules.json`. Jest uses
+`test-renderer` with the SDK's preset. After dependency changes, run `npx expo install --check`,
+`npm run check:resolution` and the full mobile audit from `mobile/`. Recheck the npm overrides
+when upstream ranges change. Expo fingerprinting uses the patched minimatch, Jest and coverage
+use the patched glob and test-exclude, and the SVG parser uses the pinned css-what.
 
 Each native run records the resolved Android release dependency graph and repository configuration
 (Google Maven, Maven Central, JitPack) or the resolved Podfile.lock and generated iOS protocol
 provider, and `mobile/plugins/withMobileSecurity.cjs` pins the Gradle distribution by SHA-256. npm's
 lockfile does not pin every Maven or Pod artifact, so review native graphs when they change. The
 ordinary APK is checked for ZIP alignment and each native library's 16 KiB ELF load-segment
-alignment;
-[React Native 0.81's compatibility statement](https://reactnative.dev/blog/2025/08/12/react-native-0.81)
-does not replace checking third-party binaries.
+alignment, including third-party binaries.
 
 ## Native checks before a release
 

@@ -47,7 +47,7 @@ jobs:
           test -x "$native_command_tools/avdmanager"
           export PATH="$native_command_tools:$ANDROID_HOME/platform-tools:$PATH"
           printf '%s\n' "$native_command_tools" "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          sdkmanager 'platform-tools' 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.1.12297006' 'cmake;3.22.1' 'emulator' 'system-images;android-36;google_apis;x86_64'
+          sdkmanager 'platform-tools' 'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;27.1.12297006' 'cmake;3.22.1' 'emulator' 'system-images;android-36;google_apis;x86_64'
           mkdir -p "$ANDROID_AVD_HOME" "$ANDROID_USER_HOME"
           printf 'no\n' | avdmanager create avd --name ledova_native --package 'system-images;android-36;google_apis;x86_64' --device pixel_6
           sudo chmod a+rw /dev/kvm
@@ -103,14 +103,14 @@ jobs:
 
   ios:
     name: iOS ad hoc simulator Release and native probe
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 90
     env:
       CI: '1'
       EXPO_NO_DOTENV: '1'
       EXPO_NO_TELEMETRY: '1'
       EXPO_PUBLIC_DEV_API_HOST: '192.168.50.10'
-      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -128,9 +128,9 @@ jobs:
           node scripts/check-native-projects.mjs
           cd ios
           pod install
-      - name: Create an owned iOS 18.5 simulator
+      - name: Create an owned iOS 26.5 simulator
         run: |
-          native_udid=$(xcrun simctl create LedovaNative com.apple.CoreSimulator.SimDeviceType.iPhone-16 com.apple.CoreSimulator.SimRuntime.iOS-18-5)
+          native_udid=$(xcrun simctl create LedovaNative com.apple.CoreSimulator.SimDeviceType.iPhone-17 com.apple.CoreSimulator.SimRuntime.iOS-26-5)
           echo "IOS_SIMULATOR_UDID=$native_udid" >> "$GITHUB_ENV"
           xcrun simctl boot "$native_udid"
           xcrun simctl bootstatus "$native_udid" -b
@@ -152,8 +152,8 @@ jobs:
             mobile/ios/Podfile.lock
             mobile/ios/Podfile
             mobile/ios/Pods/Pods.xcodeproj/project.pbxproj
-            mobile/ios/build/generated/ios/ReactCodegen.podspec
-            mobile/ios/build/generated/ios/RCTModulesConformingToProtocolsProvider.mm
+            mobile/ios/build/generated/ios/ReactCodegen/ReactCodegen.podspec
+            mobile/ios/build/generated/ios/ReactCodegen/RCTModulesConformingToProtocolsProvider.mm
       - name: Remove the owned simulator and its test CA
         if: always()
         run: |

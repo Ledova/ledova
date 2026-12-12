@@ -1,6 +1,14 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { usePreventRemove } from '@react-navigation/native';
-import { AccessibilityInfo, Keyboard, Text, TouchableOpacity, View, type KeyboardTypeOptions } from 'react-native';
+import {
+  AccessibilityInfo,
+  Keyboard,
+  Text,
+  TouchableOpacity,
+  View,
+  type KeyboardTypeOptions,
+  type ViewInstance,
+} from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import {
   FIELD_LIMITS,
@@ -120,7 +128,7 @@ export function FormSteps({
   reachable?: (id: string) => boolean;
 }) {
   const selected = useRef<string | null>(null);
-  const active = useRef<View>(null);
+  const active = useRef<ViewInstance>(null);
   useLayoutEffect(() => {
     if (selected.current !== current) return;
     selected.current = null;

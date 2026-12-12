@@ -8,7 +8,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { RefreshControl, Text, View, type ScrollViewInstance, type ViewInstance } from 'react-native';
 import { useNavigation, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
@@ -99,8 +99,8 @@ function CompanyTransfers({
   const theme = useAppTheme();
   const look = useLedgerStyles();
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
-  const page = useRef<ScrollView>(null);
-  const content = useRef<View>(null!);
+  const page = useRef<ScrollViewInstance>(null);
+  const content = useRef<ViewInstance>(null);
   const source = useCompanyRegisters(owner, currentOwner, company, TITLE, available);
   const [chosen, setChosen] = useState(landing?.token ?? '');
   const [answered, setAnswered] = useState(landing);
@@ -114,7 +114,7 @@ function CompanyTransfers({
   const registers = source.registers ?? [];
   const register = registers.find(({ token }) => token.uuid === chosen) ?? registers[0];
   const toTop = useCallback(() => page.current?.scrollTo({ y: 0, animated: false }), []);
-  const focusRecord = useCallback((record: View) => {
+  const focusRecord = useCallback((record: ViewInstance) => {
     if (!content.current) return;
     try {
       record.measureLayout(
@@ -249,7 +249,7 @@ function ClassTransfers({
   refreshRef: RefObject<() => Promise<unknown>>;
   onBusyChange: (busy: boolean) => void;
   onOpen: () => void;
-  onFocusRecord: (record: View) => void;
+  onFocusRecord: (record: ViewInstance) => void;
   onPrepare: () => void;
   onSetup: () => void;
 }) {

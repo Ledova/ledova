@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, type ViewInstance } from 'react-native';
 import { FunnelIcon } from 'phosphor-react-native';
 import { useAppTheme, useThemedStyles } from '../contexts';
 import { AnchoredPanel, useAnchor, type Anchor } from './AnchoredPanel';
@@ -19,7 +19,7 @@ export function FilterPopover({
 }) {
   const theme = useAppTheme();
   const anchorOf = useAnchor();
-  const button = useRef<View>(null);
+  const button = useRef<ViewInstance>(null);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
   const styles = useThemedStyles((theme) => ({
     button: {

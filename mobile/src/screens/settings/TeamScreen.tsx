@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Keyboard, RefreshControl, Text, View, type ScrollView } from 'react-native';
+import { Keyboard, RefreshControl, Text, View, type ScrollViewInstance } from 'react-native';
 import { useNavigation, type NavigationProp, type RouteProp, usePreventRemove } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -143,7 +143,7 @@ function OwnTeam({
   const look = useTeamStyles();
   const navigation = useNavigation<NavigationProp<SignedInStackParamList, 'Team'>>();
   const { directory, companies, company: selected } = useMemberRecordsState();
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
   const [task, setTask] = useState<'invite' | null>(null);
   const [draftSource, setDraftSource] = useState<OwnCompanyAppointment | null>(null);
   const [refreshing, setRefreshing] = useState(false);

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Keyboard, RefreshControl, Text, View } from 'react-native';
+import { Keyboard, RefreshControl, Text, View, type ViewInstance } from 'react-native';
 import { useNavigation, usePreventRemove } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { randomUUID } from 'expo-crypto';
@@ -114,7 +114,7 @@ function CompanyShareholders({
   const [search, setSearch] = useState('');
   const [classFilter, setClassFilter] = useState('');
   const [page, setPage] = useState(1);
-  const listTop = useRef<View>(null);
+  const listTop = useRef<ViewInstance>(null);
   useEffect(() => {
     const text = typed.trim();
     if (text === search) return;
