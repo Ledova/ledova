@@ -2,10 +2,9 @@
 
 [Business processes](README.md) · [Documentation](../README.md)
 
-How a company sets up its share classes and issues new shares in Ledova, and what is not built. It
-is for company representatives, product owners, support staff and engineers learning the domain.
-Terms follow the [product glossary](../product.md#terms-that-must-stay-distinct). Offerings and
-applications are [planned for a later release](offerings.md).
+Companies record their existing share classes and new issues in Ledova. The
+[product glossary](../product.md#terms-that-must-stay-distinct) distinguishes an award, a grant
+and an allotment. [Offerings and applications](offerings.md) are outside the current scope.
 
 Contents:
 
@@ -19,47 +18,35 @@ Contents:
 
 ## Share classes
 
-In Ledova, a share class has a company-supplied name, a class code and a broad type
-(Ordinary, Preference or Redeemable); shares are whole units. Share classes on a
-chain left the code on 8 December 2026 ([planned](wallets-and-chain.md#share-classes-on-chain)).
+On the web and in the app, choose **Ledger** → **Share classes** → **Add** to start
+[register setup](register.md#bringing-in-existing-records). A current company administrator or
+preparer can create, edit and delete classes. The server rechecks the appointment under the company
+lock. Ownership and platform staff status alone give no authority.
 
-The class-creation API requires a current personal company administrator or preparer appointment,
-rechecked under the company lock. Ownership or platform staff status alone supplies no authority.
-[Register setup](register.md#bringing-in-existing-records) on the web lists companies from those
-appointments, including a preparer who is not the owner. Classes are created only through that
-setup: **Ledger**, **Add**, on the web or in the app.
-A class states no authorised number of shares
-([decision](../decisions.md#stated-authorised-numbers-removed)). Creation records no shares and no
-legal registration, and the class code and type do not define its economic rights.
-Class codes are one to five ASCII letters, saved in uppercase and unique among the company's
-classes. On the web, the same administrator or preparer can edit a
-class's name, code and type while it has no ownership activity or operational dependencies, including
-after a confirmed empty opening. Saved Class rights and their governing documents do not prevent
-these edits and remain unchanged. **Edit** stays
-visible for current preparers when locked, disabled with the server's reason; readers without that
-mandate get no Edit action. Reject any saved setup review first; the rejected draft stays recorded.
-Each saved change retains its previous and new name, code and type, the representative, appointment
-and time automatically, without adding a history section to the page. The original opening,
-decisions and hash remain unchanged. The company pack includes the full attributed details history.
-A zero balance after actual ownership activity does not permit editing.
-A share class's **Delete** deletes the class with all its records: its register and ownership,
-setup reviews and their decisions, issues, transfers, awards and vesting, corrections, Class rights,
-the class's shareholder-document links and its outputs
-([decision](../decisions.md#companies-may-delete-what-they-record)). One confirmation names the class
-and says this can't be undone. People stay, keeping the name and address the class recorded for them,
-and uploaded documents stay. The class code can then be reused. On a completed class
-page, this action sits below the ownership, rights and document cards, while Edit stays with Class
-details. If any part of a delete fails, nothing is deleted. These controls are also available in the
-native app. On the web, Share classes supports selecting classes individually or every visible class
-with **Select all**. **Delete** is available when at least one selected class can be deleted. Its
-confirmation names those classes and shows which will be kept and why. Each class is deleted
-separately, so a refusal or uncertain result stops the sequence and leaves unsent classes untouched;
-classes already deleted stay deleted. Deleting the whole company is separate
-([deleting a company](companies.md#deleting-a-company)). The register API can confirm a zero-issued
-opening for a genuinely unopened class without former members. It creates no shareholder, holding or
-ISSUE; a subsequent approved grant or investor allotment records the first shares. Setup, on the web
-and in the app, offers this empty-opening choice through the same draft, review and confirmation as copied holdings
-([register setup](register.md#bringing-in-existing-records)).
+The company supplies a name, a code and a broad type (Ordinary, Preference or Redeemable). Codes
+are one to five ASCII letters, stored in uppercase and unique within the company. Shares are whole
+units. Creating a class neither issues shares nor establishes legal ownership. The class has no
+[stated authorised number](../decisions.md#stated-authorised-numbers-removed), and its code and
+type imply no [rights](#class-rights).
+
+**Edit** changes the name, code or type only while there is no ownership activity or operational
+dependency. A confirmed empty opening, saved rights and their documents allow edits. A balance
+that returned to zero after ownership activity does not. Reject a pending setup review before
+editing. An authorised preparer sees the reason when Edit is disabled. Readers without preparation
+authority have no Edit action. Each change records the old and new details, representative,
+appointment and time. The [company pack](member-records.md#the-company-pack) includes this history.
+The original opening, decisions and hash stay unchanged.
+
+**Delete** removes the whole class after one confirmation that names it and warns the action is
+irreversible. This includes ownership, setup reviews and decisions, issues, transfers, awards and
+vesting, corrections, details and rights revisions, shareholder-document links and outputs
+([decision](../decisions.md#companies-may-delete-what-they-record)). People keep their recorded
+names and addresses. After the database change commits, Ledova attempts to remove files used only
+by the deleted records. Files still referenced elsewhere stay. The company can reuse the code.
+
+When [deleting several classes](register.md#the-register-page), each class is a separate transaction.
+A refusal or uncertain result stops the sequence. Earlier deletions stand and unsent classes are
+untouched. [Deleting a company](companies.md#deleting-a-company) is separate.
 
 ### Class rights
 
@@ -86,13 +73,12 @@ The company supplies the rights from its governing documents. Choosing a class d
 its rights, and the editor supplies no examples or legal templates. Leave rates, preference amounts,
 ranking and other unknown details unrecorded.
 
-Class rights are optional in setup. On the web they have their own step between Share class and
-Shareholders. The rights editor's **Save** is a separate explicit save, not part of moving between steps
-or confirming holdings. For a new class, it first creates or recovers that
-class, then records the rights, and stays on Class rights. If the later save fails, the class remains
+The optional **Class rights** step sits between Share class and Shareholders on both clients.
+**Save** records the rights separately from continuing setup or confirming holdings. For a new
+class, it first creates or recovers the class. If saving the rights then fails, the class remains
 and the original rights draft can be recovered. A preparer without administration authority can
-continue with rights **Not recorded**. A saved rights revision is retained history and does not
-prevent later class editing or deletion; neither those changes nor cancelling an opening erase it.
+continue with rights **Not recorded**. Editing class details or cancelling the opening leaves saved
+rights intact. [Deleting the class](#share-classes) removes its rights history.
 
 **Documents** uses actual supporting files; no upload is required. The file's name identifies the
 document, with no category to choose. Each document is linked to the class and the rights
@@ -424,4 +410,4 @@ of a holding on a register in use. A split could be carried out only as one issu
 consolidation not at all.
 
 Next: [register of members](register.md), [member records and register outputs](member-records.md),
-[investors and members](participants.md) and [planned offerings](offerings.md).
+[investors and members](participants.md) and [offering design](offerings.md).

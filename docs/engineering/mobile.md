@@ -70,8 +70,8 @@ and forms, representative authority's reads, actions
 and request form, Documents' class source, certificate records, preparations and prepared
 outputs, Shareholders' register, people and shareholder reads, list, Add person, particulars change
 and member access form, the employee scheme's award, vesting and grant reads, award, vesting and
-entitlement-change forms and award document downloads, a share class's read, class rights and
-shareholder documents, Issue shares' allotment and grant reads, preparation forms, decision steps
+entitlement-change forms and award document downloads, class details and rights,
+shareholder attachments, Issue shares' allotment and grant reads, preparation forms, decision steps
 and document downloads, Transfer shares' transfer read, preparation form and document download, and
 Corrections' entries, opening records and particulars changes reads, its entry delete and their
 document downloads, and register setup's preparation, new class,
@@ -131,28 +131,14 @@ anchored panel (`AnchoredPanel`) as `FilterPopover`. It has a Notifications head
 as read** while any are unread, and the web's rows with an unread dot and a dismiss button. It also has
 **Load more notifications** and the web's loading, failure and "No notifications yet." states
 (owner, 3 November 2026).
-The menu (`AppMenu`) slides in from the left like the
-web's phone drawer, 208 points wide: Dashboard, Ledger and Shareholders for a register reader of the
-selected company, Documents and Settings, and a footer
-with the person's name, the selected company as on the web, and Sign out, which asks first, beside the
-Dark theme switch. It closes when its screen
-loses focus, and it marks the section the page belongs to: Ledger for Ledger,
-Issue shares, Transfer shares and Corrections, Shareholders for Shareholders, Employee share scheme and
-Member access, Documents for Certificates, Inspection copies and Company pack,
-Settings for Profile, Account, Data and privacy and Team, Dashboard for Invitation. Choosing Dashboard
-returns to it. As on the web, Ledger, Shareholders, Documents and Settings are groups: choosing
-anywhere on a group's row opens or closes its pages beneath it, its caret showing which, and a group
-is open while one of its pages is shown.
-Ledger and Shareholders appear, as on the web, when the selected company's `canReadRegister` allows
-it. Ledger lists Share classes (its overview), Issue shares, Transfer shares and Corrections. There is no separate setup menu item.
-Shareholders lists All shareholders (its people list), Employee scheme (read out as Employee share
-scheme, the web's tooltip) and Member access.
-Documents lists Certificates, Inspection copies and Company pack when the selected company's
-`canReadRegister` allows it, as the web's sidebar does, and is otherwise one link to Certificates.
-Settings lists Profile, Account and Data and privacy, then Team when the selected company's `canManage`
-allows it, as on the web. On a Settings page
-the menu doesn't list,
-such as Team opened from Account, the Settings group opens with no page marked. Every other choice opens
+The menu (`AppMenu`) slides in from the left, 208 points wide, and closes on loss of focus.
+It follows the [shared navigation rules](frontend-ux.md#navigation). Its footer holds the person's
+name, selected company, Sign out with confirmation and the Dark theme switch. Dashboard returns
+to the root and is marked on Invitation. The selected company's `canReadRegister` controls
+Ledger, Shareholders and the full Documents group. Other users see Documents as a direct link
+to Certificates. Employee scheme is read out as Employee share scheme.
+Team appears under Settings when the selected company's `canManage` allows it. Opening an
+unlisted page such as Team from Account opens Settings with no child marked. Other menu pages open
 above Dashboard, so Android's Back returns there; iOS's swipe goes back too. Pages (`Page`) and their cards
 (`Section`) use the web's phone sizes: 16-point margins and gaps, and cards with 16-point padding and
 corners under a 20-point title; the page's own title is the top bar's. Dashboard
@@ -356,8 +342,11 @@ read. Class details uses the shared `useClassDetails` action/recovery hook and a
 **Edit** stays in Class details; **Delete** sits below all cards and opens its named
 confirmation. The server supplies edit/delete eligibility, including a confirmed empty class's
 audited editing, with a visible reason when either action is unavailable. The audit stays stored,
-without a class-details history panel. Original uncertain requests stay on the page for checking or retry, with navigation blocked until resolved. Successful deletion returns to Ledger; retained records are not erased. The class and setup reuse one owner-scoped ownership query. The class page's top bar has the back arrow ([navigation](#navigation)). Pulling
-down rereads either page while no form is open.
+without a class-details history panel. Original uncertain requests stay on the page for checking or
+retry, with navigation blocked until resolved. Successful
+[class deletion](../business/issuing-shares.md#share-classes) removes that class's records and
+returns to Ledger. The class and setup reuse one owner-scoped ownership query. The class page's
+top bar has the [back arrow](#navigation). Pulling down rereads either page while no form is open.
 Issue shares (`IssueSharesScreen.tsx`) is the web's Issue shares at phone width for a register reader
 of the selected company, read through `useCompanyRegisters.ts`, the shared `useRegisterAllotments` and
 `useRegisterGrants`, and sent through the shared `useAllotmentForm`, `useGrantPreparation` and
@@ -474,8 +463,8 @@ card shows the company's recorded details, and **Edit** opens the same eight fie
 ownership-sharing choice (`CompanyProfile.tsx`). Both clients save through the shared
 `useEditCompanyForm`, which sends only changed fields under the current administration check.
 Without that authority the card is absent and the app reads no company details. Pulling down
-refreshes the profile. Account (`Account`) has the web's four cards. Security
-has **Change** for the password, whose form applies the web's rules and shows the server's reply in the
+refreshes the profile. Account (`Account`) has four cards. Terms renewal is web-only.
+Security has **Change** for the password, whose form applies the web's rules and shows the server's reply in the
 form, and the app's biometric sign-in and App lock switches, with
 **Biometric security is not available on this device.** beneath them only where that applies; Account
 details shows member since and last login in the same one-line rows; and Invitations' **Shareholder invitation** row has
@@ -649,19 +638,11 @@ The app sets up no Node globals or shims. `buffer` stays a runtime dependency be
 check confirms that the app's own imports reach declared runtime dependencies; imports inside
 `node_modules` are resolved by Metro when the app is bundled.
 
-The document picker (`expo-document-picker`) went with the eligibility screens on 2 November 2026;
-the next native build drops its module, and a development app built with it still runs the current
-JavaScript. Make release builds from a fresh prebuild
-([building from a clean checkout](mobile-releases.md#building-from-a-clean-checkout)).
+Make release builds from a [fresh prebuild](mobile-releases.md#building-from-a-clean-checkout).
 
-A representative authority request's evidence, an employee award's agreement and the evidence for its
-vesting and entitlement changes, a share class's rights documents and shareholder documents, a
-share issue's authority, agreement, receipt, terms and acceptance documents, a register setup's
-source copies and shareholder documents, a share transfer's
-instrument and authority are picked with
-`expo-file-system`'s own picker (`File.pickFileAsync`,
-through `FileField`), so no picker module returns. On iOS it hands over a copy in the temporary
-folder's `-Inbox` folder. Each form owns its selected file value, so hiding or remounting a field
+All forms pick evidence and supporting files with `FileField` and `expo-file-system`'s
+`File.pickFileAsync`. On iOS it hands over a copy in the temporary folder's `-Inbox` folder.
+Each form owns its selected file value, so hiding or remounting a field
 keeps the file and its name. Replaced, refused and late picks are discarded; accepted copies stay
 in the existing session registry until the session changes or the next app start. On Android it hands
 over the chosen document itself, which the app never deletes, named from its address. As on the web,
@@ -689,7 +670,7 @@ in `mobile/src/services/documentCopies.ts`, the app's file delivery for the shar
 ([downloads](frontend.md#client-sessions-and-caches)): checked as on the web, by the response's
 content type, since React Native's Android blobs carry none, and shared under the web's file name. An
 award's agreement and event evidence take the same route through the shared `useAwardRecordDownload`,
-and a share class's rights documents and shareholder documents through the shared `useClassRights`
+and class rights documents and shareholder attachments through the shared `useClassRights`
 and `useMemberDocuments`, an issue's documents through the shared `useAllotmentRecordDownload`
 and `useGrantRecordDownload`, a transfer's through `useTransferRecordDownload`, and an opening
 record's and a particulars change's through `useImportRecordDownload` and

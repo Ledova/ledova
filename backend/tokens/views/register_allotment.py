@@ -80,7 +80,7 @@ class RegisterAllotmentViewSet(RegisterProposalViewSet):
         return self._respond(allotment, 201 if created else 200)
 
     def _private_file(self, allotment, source):
-        response = stream_stored_file(source.file, source.evidence_snapshot["mime_type"], as_attachment=True)
+        response = stream_stored_file(source.file, source.evidence_snapshot["mime_type"])
         try:
             self.get_object()
         except BaseException:

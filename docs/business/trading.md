@@ -33,7 +33,7 @@ Contents:
 Trading let a current participant sell shares they held on chain to another participant, through an
 order book that matched orders across accounts and an atomic swap that moved the shares and the
 payment together. Ledova was never buyer or seller, and investors kept their own wallet keys
-([product §4](../product.md#4-self-custody-and-ownership-records)). Trading was off by default on a
+([self-custody design](wallets-and-chain.md#self-custody-and-ownership-records)). Trading was off by default on a
 fresh installation, behind an operations switch, and being switched on never established that it was
 safe: a release still needed the human checks in [#624](https://github.com/Ledova/ledova/issues/624)
 and operation with real participants followed the [regulatory pathway](../regulatory-pathway.md).

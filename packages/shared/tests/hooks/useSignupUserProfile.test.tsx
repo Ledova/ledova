@@ -31,7 +31,7 @@ it('saves only the full name, requires it and leaves the existing address untouc
   const signup = renderHook(() => useSignupUserProfile(), { wrapper });
   await waitFor(() => expect(signup.result.current.isLoading).toBe(false));
   expect(signup.result.current.form).toEqual({ fullName: profile.fullName });
-  expect(signup.result.current.formValidation.isFormValid).toBe(true);
+  expect(signup.result.current.fullNameValid).toBe(true);
 
   act(() => signup.result.current.setFieldValue('fullName', ''));
   await act(() => signup.result.current.handleSubmit(saved));

@@ -591,13 +591,13 @@ or $150,000 where custody is incidental and under ten per cent of revenue.
 **What the code does.** Ledova holds no key for anyone and has no wallets or
 share tokens: they left the code on 8 December 2026 and are
 [planned](../business/wallets-and-chain.md), on the self-custody terms of the
-[product definition](../product.md#4-self-custody-and-ownership-records).
+[self-custody design](../business/wallets-and-chain.md#self-custody-and-ownership-records).
 
 **The position.** Ledova never possesses a token for or on behalf of a member,
 in either historical analysis: in a company-hosted instance the company must not
 hold tokens for its shareholders through the instance, and in a registry service
 the operator must not. Members either hold their own keys or there are no tokens
-in their hands at all. The [product definition](../product.md#4-self-custody-and-ownership-records)
+in their hands at all. The [self-custody design](../business/wallets-and-chain.md#self-custody-and-ownership-records)
 settles this as a design decision, not only a legal position: self-custody, with
 no Ledova-held key capable of seizing holdings. The moment a key for a member's
 holding sits with the operator, the operator is a custodian of a financial

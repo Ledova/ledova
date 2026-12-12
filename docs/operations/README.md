@@ -22,10 +22,6 @@ with that workflow.
 | Product image builds and publication                                     | [Image publication](../engineering/README.md#image-publication)                                                                                                                                                             |
 | Native builds and physical-device acceptance                             | [Mobile checks](../engineering/mobile-releases.md)                                                                                                                                                                          |
 
-## ledova.io
-
-ledova.io is run from the private [Ledova/infra](https://github.com/Ledova/infra) repository.
-
 ## Evidence
 
 Dated records of what an instance or a check actually did. They are historical evidence, not

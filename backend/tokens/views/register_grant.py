@@ -80,7 +80,7 @@ class RegisterGrantViewSet(RegisterProposalViewSet):
         return self._respond(grant, 201 if created else 200)
 
     def _private_file(self, grant, stored, mime_type):
-        response = stream_stored_file(stored, mime_type, as_attachment=True)
+        response = stream_stored_file(stored, mime_type)
         if grant.award_id is not None:
             try:
                 self.get_object()

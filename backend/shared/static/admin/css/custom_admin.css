@@ -66,25 +66,6 @@
     margin-bottom: 2px;
 }
 
-.alert p {
-    margin: 4px 0;
-}
-
-.alert ul {
-    margin: 6px 0 0;
-    padding-left: 20px;
-}
-
-.alert ul li {
-    margin-bottom: 3px;
-}
-
-.alert-success {
-    background: #d4edda;
-    color: #155724;
-    border-color: #c3e6cb;
-}
-
 .alert-danger {
     background: #f8d7da;
     color: #721c24;
@@ -104,12 +85,6 @@
 }
 
 @media (prefers-color-scheme: dark) {
-    .alert-success {
-        background: #1a3a2a;
-        color: #a3d9a5;
-        border-color: #2d5a3d;
-    }
-
     .alert-danger {
         background: #3a1a1e;
         color: #e8a0a6;
@@ -127,13 +102,6 @@
         color: #8ecad4;
         border-color: #2d4a52;
     }
-}
-
-html[data-theme="dark"] .alert-success,
-body.dark .alert-success {
-    background: #1a3a2a;
-    color: #a3d9a5;
-    border-color: #2d5a3d;
 }
 
 html[data-theme="dark"] .alert-danger,
@@ -201,16 +169,6 @@ body.dark .alert-info {
     cursor: not-allowed;
 }
 
-.btn-success {
-    background: #28a745;
-    color: #fff;
-}
-
-.btn-danger {
-    background: #dc3545;
-    color: #fff;
-}
-
 .btn-warning {
     background: #fd7e14;
     color: #fff;
@@ -263,10 +221,6 @@ body.dark .alert-info {
 }
 
 .form-group input[type="text"],
-.form-group input[type="number"],
-.form-group input[type="date"],
-.form-group input[type="email"],
-.form-group select,
 .form-group textarea {
     width: 100%;
     padding: 8px 10px;
@@ -279,7 +233,6 @@ body.dark .alert-info {
 }
 
 .form-group input:focus,
-.form-group select:focus,
 .form-group textarea:focus {
     outline: none;
     border-color: var(--header-bg, #417690);
@@ -291,29 +244,11 @@ body.dark .alert-info {
     min-height: 70px;
 }
 
-.form-group-checkbox {
-    margin-bottom: 14px;
-}
-
-.form-group-checkbox label {
-    display: inline;
-    font-weight: normal;
-    margin-left: 4px;
-}
-
 .help-text {
     font-size: 11px;
     color: var(--body-quiet-color, #999);
     margin-top: 3px;
     margin-bottom: 0;
-}
-
-.error-text {
-    font-size: 12px;
-    color: #dc3545;
-    margin-top: 3px;
-    margin-bottom: 0;
-    font-weight: 600;
 }
 
 .errorlist {
@@ -340,11 +275,7 @@ body.dark .alert-info {
 }
 
 .mt-0 { margin-top: 0 !important; }
-.mt-1 { margin-top: 8px !important; }
-.mt-2 { margin-top: 16px !important; }
 .mb-0 { margin-bottom: 0 !important; }
-.mb-1 { margin-bottom: 8px !important; }
-.mb-2 { margin-bottom: 16px !important; }
 
 .required::after {
     content: " *";

@@ -3,7 +3,7 @@
 [Operations](README.md) · [Documentation](../README.md)
 
 This page was the dated evidence record for
-[product §5](../product.md#5-verification-and-transaction-controls).
+[the earlier product §5](https://github.com/Ledova/ledova/blob/e1588882447a367d2df22a100db3f2863aa1f24e/docs/product.md#5-verification-and-transaction-controls).
 [#648](https://github.com/Ledova/ledova/issues/648) gave each company its own on-chain approval
 registry, with an expiry the share token enforced on both sides of every movement, and company
 appointees later authorised wallet approvals through a company decision. The approvals left the code

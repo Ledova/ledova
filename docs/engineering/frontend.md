@@ -49,9 +49,8 @@ pending actions to the selected company and the session.
 
 The dashboard is organised by page. Each page has a folder under `dashboard/src/pages/`, named and
 nested by its address, holding everything only that page uses; a top-level folder of `pages/` is an
-area. The tables below are the standard; where today's code differs, the gap is listed after them
-with the issue that closes it. The other folders hold what several areas, the route table or the
-frame share, and `packages/shared` holds what both clients share.
+area. Other folders hold code shared by several areas, the route table or the frame.
+`packages/shared` holds code both clients use.
 
 | `dashboard/src/`      | Owns                                                                                                                                                                                                                                                                                                                               |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -76,12 +75,12 @@ frame share, and `packages/shared` holds what both clients share.
 
 Where today's code differs from these standards:
 
-- Existing unscoped account-bound keys stay unchanged; broader account scoping needs the owner
-  decision on [#1065](https://github.com/Ledova/ledova/issues/1065).
+- Existing unscoped account-bound keys stay unchanged pending an owner decision. The original
+  audit records this exception in [#1065](https://github.com/Ledova/ledova/issues/1065).
+- [#1072](https://github.com/Ledova/ledova/issues/1072) records which mobile reads moved for
+  cache-key ownership and which data calls remained in components.
 
-Mobile maps onto the same layers, direction and placement, with `navigation/` for `routes/` and
-`screens/<area>/` for page folders. Its component data calls beyond the reads extracted for key
-ownership remain recorded on [#1072](https://github.com/Ledova/ledova/issues/1072). Shared native UI
+Mobile uses `navigation/` for `routes/` and `screens/<area>/` for page folders. Shared native UI
 and cross-area reads live outside screen internals ([mobile architecture](mobile.md#architecture)).
 Profile and operator reads live once in `packages/shared`; client adapters retain their current
 session, cache, labels and result policies. `site/src` is a separate flat app (one
@@ -92,8 +91,7 @@ package; only the file-naming rules apply to it.
 
 Each layer owns one kind of code and imports only the layers below it; code moves up only when a
 second user needs it, as on the [backend](backend.md#backend-layers). `pages/documents/certificates/`
-is the reference page. Where a rule and a file disagree, the rule wins and the file is the backlog;
-existing code is being brought in line under [#1065](https://github.com/Ledova/ledova/issues/1065).
+is the reference page. Follow the layer rules when an existing file differs.
 
 | Layer                                  | Owns                                                                                                                                         | Never contains                                                                                | Reference                                                                                                          |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -352,54 +350,29 @@ Class details and Ledger preparations use `dashboard/src/pages/company/ledger/sh
 to add the resolved record's company to an address that has none. A conflicting explicit company
 withholds that record and its form.
 
-The sidebar (`dashboard/src/components/Sidebar.tsx`) names every destination by its `DESTINATIONS`
-key. Dashboard is a link; Ledger, Shareholders, Documents and Settings are groups whose whole row
-opens or closes their pages ([navigation](frontend-ux.md#navigation)). Ledger lists Share classes
-(its overview), Issue shares (`#issue`), Transfer shares (`#transfer`) and Corrections
-(`#corrections`), marking the active child and opening on Ledger routes. Share classes owns class
-creation and continuing setup; the web has no separate setup menu item. The web replaces an incoming
-`#history` with `#corrections` without
-dropping company/class context; shared task names retain History. Shareholders lists All
-shareholders (its people list), Employee scheme and Member access.
-Documents lists one Certificates page (`/documents/certificates`), with Inspection copies and Company
-pack where company access permits them; for a member who reads no register, Documents is one link to
-Certificates. There is no separate Your certificates item. Legacy
-Dashboard `#documents` and company Ledger `#certificates` or `#documents` links redirect to Certificates,
-preserving company, class and navigation state. Each page is listed once, without an extra Overview
-page.
-Settings uses the same one-level pattern: Profile, Account and Data and privacy for everyone, then
-Team where permitted. Its default is Profile (`/settings#profile`), combining personal
-details and permitted company information. Account
-(`/settings#account`) has Security (the password with Change), Account
-details, Invitations and Your appointments cards, and Data and privacy (`/settings#data`) holds Export data and
-Delete account in the same rows, with **Export** and **Delete**. `settingsPage` (`dashboard/src/utils/destinations.ts`) gives each view its page title. These
-sections keep their separate records, editors and authority checks. Existing `/user-profile`,
-`/company` (whatever its hash) and `/settings#company-recorded-details` links, like any other Settings
-hash, redirect to Profile.
-`useSettingsNavigation` (`dashboard/src/hooks/useSettingsNavigation.ts`) supplies current access;
-Team remains available to everyone for company-invitation acceptance. Account's Invitations card always offers
-the Shareholder invitation row, which opens Member invitation, and the Company officer invitation
-row, which opens Team's accept form (Team's address with `#accept`). The sidebar has no More group or Help & Support link;
-pages without a sidebar item retain their existing audience and permission checks. Account's Your appointments
-card keeps Representative authority as a contextual task, with its existing owner and audience checks.
-Each group opens on its routes and marks the active destination. Ledger, Shareholders and Documents
-stay siblings where the selected company's current access permits them. Certificates combines the
-permitted company records and the person's own linked records in one list; company output actions
-still require register access, and member actions require a current association.
-Direct Settings children have their own active item
-and omit Back to Settings; a contextual page marks its nearest sidebar parent, such as Account
-on Representative authority and All shareholders on a shareholder's page. The register hashes switch the
-visible view without unmounting register forms or their recovery ([page mechanics](#page-mechanics)).
-The sidebar and phone drawer are 208 pixels wide (`lg:ml-52`), with page content beside them in a
-bounded grid. Its navigation scrolls between the brand header and footer. The footer shows the
-person's name and, below it, the selected company, both as small single-line text with ellipsis and
-full-name titles, retaining their stored capitalization. Its items are links, and below `lg` the
-drawer is a dialog
-([navigation](frontend-ux.md#navigation)). Native navigation is declared separately
-([navigation](mobile.md#navigation)).
-The footer owns the passive current-company label across signed-in pages. Functional pickers,
-company fields, multi-company records and exact legal or retained targets keep meaningful identities;
-page headings and collection wrappers do not repeat the context name.
+The sidebar (`dashboard/src/components/Sidebar.tsx`) uses `DESTINATIONS` keys and the shared
+[navigation rules](frontend-ux.md#navigation). Register views switch by hash without unmounting
+forms or their recovery ([page mechanics](#page-mechanics)).
+
+- Ledger's overview owns class creation and setup. Its tasks use `#issue`, `#transfer` and
+  `#corrections`. An incoming `#history` becomes `#corrections` with company and class preserved.
+  Shared task names retain History.
+- Legacy Dashboard `#documents` and Ledger `#certificates` or `#documents` links redirect to
+  `/documents/certificates`, preserving company, class and navigation state. Company output actions
+  require register access. Personal records require a current member association.
+- Settings defaults to Profile (`/settings#profile`). `/user-profile`, `/company` (any hash),
+  `/settings#company-recorded-details` and unknown Settings hashes redirect there. `settingsPage` in
+  `dashboard/src/utils/destinations.ts` titles Profile, Account (`#account`) and Data and privacy
+  (`#data`). `useSettingsNavigation` in `dashboard/src/hooks/useSettingsNavigation.ts` supplies current
+  access. Team's `#accept` remains available for invitation acceptance, and Representative authority
+  keeps its owner and audience checks.
+
+Direct Settings children mark their own item and omit Back to Settings. A contextual page marks
+its nearest sidebar parent, such as Account on Representative authority and All shareholders on
+a shareholder's page. The sidebar and phone drawer are 208 pixels wide (`lg:ml-52`), with page
+content beside them in a bounded grid. The [navigation standard](frontend-ux.md#navigation) covers
+the footer, company label and mobile drawer. [Native navigation](mobile.md#navigation) uses its
+own stack.
 
 ### Sign-up routes
 
@@ -416,7 +389,9 @@ Verified accounts never return to email confirmation: account type goes back to 
 user profile to account type, and the confirmation step sends a signed-in visitor to `/`. Sign-in
 sits under `PublicOnlyRoute`, which sends a signed-in visitor to `/`.
 
-Email verification and sign-up completion issue the session and await the explicit authentication
+On both clients, `useEmailVerification` reuses the password held in memory for the matching
+signup email and asks for it again when unavailable. Email verification and sign-up completion
+issue the session and await the explicit authentication
 refresh (sign-up completion a fresh profile too) before navigating, as sign-in does, so the steps
 read the profile once, before any form, and a later recheck cannot take away a step being filled in.
 A failed refresh keeps the review step open with its error and a retry
@@ -1060,13 +1035,9 @@ web-only routes declare the same guard beside their address ([guards](#routes-au
   `requestScopeLabels` (`packages/shared/src/utils/appointments.ts`) lists capabilities in the order
   the request recorded them, and the status tones (`AUTHORITY_REQUEST_TONES`) are shared too.
 - Company: reads the selected company's complete detail; an edit sends only changed fields.
-- Settings on web: the sidebar owns its destinations. Profile uses one standard workspace for
-  personal and company sections, keeping each editor's data and authority separate. Account's
-  Security, Account details, Invitations and Your appointments cards hold the password,
-  account dates, invitation acceptance and the person's appointments; Data and privacy holds export and deletion. Documents and Team
-  stay focused pages. Signup and mobile
-  Settings keep their own navigation.
-- Data and privacy on web: account deletion clears cached account data after the server confirms.
+- [Settings](../business/participants.md#settings) keeps personal and company Profile editors and
+  their authority checks separate. Account includes the current Terms on the web. Account deletion
+  in Data and privacy clears cached account data after server confirmation.
 - Signup on both clients collects only `fullName` through `useSignupUserProfile`, which validates
   and PATCHes that field alone, preserving an existing address. Profile shows full name, email and
   address on both clients, with editing for name and address.

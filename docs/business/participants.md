@@ -12,15 +12,14 @@ records is in [member records](member-records.md).
 Ledova does not verify anyone's identity
 ([decision](../decisions.md#identity-verification-removed)), and there are no investor
 classification claims, payslips or company eligibility decisions
-([decision](../decisions.md#verification-limited-to-id-checks)). Wallets, company wallet approvals
-and transaction monitoring left the code on 8 December 2026 ([planned](wallets-and-chain.md)).
+([decision](../decisions.md#verification-limited-to-id-checks)).
 
 ## Accounts
 
 ### Investor signup
 
-1. Create your account, verify your email with the emailed code and your current password,
-   and choose **Individual investor** as the account type.
+1. Create your account and enter the code sent to your email. Re-enter your password if prompted,
+   for example after reloading the page. Choose **Individual investor** as the account type.
    Company representatives follow [company signup](companies.md#company-signup).
 2. Complete your personal profile, review it and choose **Complete signup**, which accepts the
    Terms of Service and Privacy Policy. Signup asks no eligibility questions and collects no
@@ -90,9 +89,8 @@ postal; Ledova does not require every company administrator to provide a residen
 
 ### Settings
 
-On web, Dashboard selects the company used across company-related pages, without repeated company
-pickers or a workspace or role selector. Company appointments and actual member links determine the
-available records and actions; choosing a company grants neither.
+[Dashboard](README.md#the-app-at-a-glance) sets the company. Current appointments and member
+links determine access.
 
 Settings opens Profile, with **Account** and **Data and privacy** beside it for everyone. Team
 appears where company access permits. It remains reachable for accepting
@@ -104,12 +102,13 @@ under company [Shareholders](register.md#the-register-page), on the web and in t
 permissions; personal changes do not edit company information, but linked member particulars follow
 the Profile change described above.
 
-**Account** shows **Security** (the password with **Change**), **Account details** (**Member
+On the web, **Account** shows **Security** (the password with **Change**), **Account details** (**Member
 since**, such as "21 Oct 2026", and **Last login**, such as "2 Nov 2026, 1:38 pm"), **Terms of
 Service**, **Invitations** and **Your appointments**.
 Terms shows the accepted version’s timestamp or an explicit **Accept** action beside the
 versioned text; earlier booleans are not treated as acceptance. Invitations has a
-**Shareholder invitation** row whose **Accept** opens Member invitation, and a **Company officer
+**Shareholder invitation** row whose **Accept** opens
+[Member invitation](member-records.md#accepting-an-invitation), and a **Company officer
 invitation** row whose **Accept** opens Team's accept form (owner, 3 and 5 November 2026). Your
 appointments lists your company appointments, with **Show the declaration** where one was recorded
 and **Revoke** until it is revoked, and, for a company's owner, **Representative authority**
@@ -129,17 +128,11 @@ action and what it does on the left, with **Export** or **Delete** on the right.
   [account erasure](../engineering/security.md#account-closure-and-export) for exact clocks.
   Deleting a company is separate ([Deleting a company](companies.md#deleting-a-company)).
 
-On mobile, Settings has the same three pages for the selected company, then
-[Team](companies.md#team-invitations-and-appointments) where that company can be managed. Its current Account has **Security**, **Account details**,
-**Invitations** and **Your appointments**; the new web Terms renewal card is not yet a native screen.
-Security has **Change** for the password and the biometric sign-in (such as
-**Face ID sign-in**) and **App lock** switches, App lock asking for biometrics when you come back to
-the app. Invitations' **Shareholder invitation** row opens the app's member
-[invitation](member-records.md#accepting-an-invitation), and its **Company officer invitation** row
-opens Team's accept form, as on the web. On
-Data and privacy, **Export** saves or shares a private JSON file. **Sign out** and the **Dark
-theme** switch, saved on the device, are in the menu.
+Mobile uses the same Settings pages. Terms renewal in Account is web-only. Mobile Security adds
+biometric sign-in (such as **Face ID sign-in**) and **App lock**, which asks for biometrics when
+you return to the app. **Export** saves or shares a private JSON file. The menu holds **Sign out**
+and the **Dark theme** switch, saved on the device.
 
 Next: [company setup](companies.md) ·
 [issuing shares](issuing-shares.md) ·
-[member records](member-records.md) · [planned trading](trading.md)
+[member records](member-records.md) · [trading design](trading.md)

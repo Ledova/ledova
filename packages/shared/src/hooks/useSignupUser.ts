@@ -1,7 +1,6 @@
 import { useState, useMemo } from 'react';
 
 import { SIGNUP_NETWORK_ERROR } from '../constants/business/signup';
-import { PASSWORD_VALIDATION } from '../constants/utilities';
 import { signup } from '../services/auth';
 import type { FormErrors, SignupRequest } from '../types';
 import { describeFailure, readApiError } from '../utils/errors';
@@ -13,11 +12,7 @@ const SIGNUP_USER_FIELDS: readonly (keyof SignupRequest)[] = ['email', 'password
 
 export function useSignupUser(rememberEmail: (email: string) => Promise<void> | void) {
   const apiClient = useApiClient();
-  const [form, setForm] = useState<SignupRequest>({
-    email: '',
-    password: '',
-    passwordConfirm: '',
-  });
+  const [form, setForm] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState<FormErrors>({});
   const [generalError, setGeneralError] = useState<string>('');
   const [isLoading, setIsLoading] = useState(false);
@@ -31,15 +26,11 @@ export function useSignupUser(rememberEmail: (email: string) => Promise<void> | 
         notNumeric: true,
       };
     }
-    return validatePassword(form.password, PASSWORD_VALIDATION.MIN_LENGTH);
+    return validatePassword(form.password);
   }, [form.password]);
 
-  const setFieldValue = (field: keyof SignupRequest, value: string) => {
-    setForm((prev) => ({
-      ...prev,
-      [field]: value,
-      ...(field === 'password' ? { passwordConfirm: value } : {}),
-    }));
+  const setFieldValue = (field: keyof typeof form, value: string) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
     setErrors({});
     setGeneralError('');
   };

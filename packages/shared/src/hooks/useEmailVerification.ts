@@ -1,11 +1,11 @@
 import { useState } from 'react';
 
+import { FIELD_LIMITS } from '../constants/business/field-limits';
 import { SIGNUP_NETWORK_ERROR } from '../constants/business/signup';
-import { EMAIL_CONFIRMATION_VALIDATION } from '../constants/utilities';
 import { resendVerificationCode, verifyEmail } from '../services/auth';
 import type { FormErrors } from '../types';
 import { describeFailure, readApiError } from '../utils/errors';
-import { formatVerificationToken, validateEmailConfirmation } from '../utils/validation';
+import { formatVerificationToken } from '../utils/validation';
 import { useApiClient } from './useApiClient';
 
 type Verification = Awaited<ReturnType<typeof verifyEmail>>;
@@ -35,11 +35,10 @@ export function useEmailVerification(email: string, onVerified: (verification: V
   const needsPassword = Boolean(email) && !held;
 
   const handleVerify = async (onSuccess: () => void) => {
-    const validation = validateEmailConfirmation(verificationCode, EMAIL_CONFIRMATION_VALIDATION.TOKEN_LENGTH);
-
+    const token = formatVerificationToken(verificationCode);
     const problems: FormErrors = {};
-    if (!validation.isValid) {
-      problems.token = [`Please enter a valid ${EMAIL_CONFIRMATION_VALIDATION.TOKEN_LENGTH}-digit verification code`];
+    if (token.length !== FIELD_LIMITS.VERIFICATION_CODE) {
+      problems.token = [`Please enter a valid ${FIELD_LIMITS.VERIFICATION_CODE}-digit verification code`];
     }
     const credential = held || password;
     if (!credential.trim()) problems.password = ['Enter your current password.'];
@@ -53,11 +52,7 @@ export function useEmailVerification(email: string, onVerified: (verification: V
     setErrors({});
 
     try {
-      const verification = await verifyEmail(apiClient, {
-        email,
-        token: formatVerificationToken(verificationCode),
-        password: credential,
-      });
+      const verification = await verifyEmail(apiClient, { email, token, password: credential });
 
       heldSignup = null;
       setPassword('');

@@ -1,26 +1,15 @@
 import { USER_PROFILES_QUERY_KEY } from './useSignupReview';
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { SIGNUP_NETWORK_ERROR } from '../constants/business/signup';
 import { getUserProfiles, updateUserProfile } from '../services/users';
-import type { FormErrors, UserProfileFormData, UserProfileFormValidation } from '../types';
+import type { FormErrors, UserProfileFormData } from '../types';
 import { describeFailure, readApiError } from '../utils/errors';
-import { validateUserProfileField } from '../utils/user-validation';
 import { isValidFullName } from '../utils/validation';
 import { useApiClient } from './useApiClient';
 
 const PROFILE_FIELDS = ['fullName'] as const;
-
-const validateUserProfile = (form: UserProfileFormData): UserProfileFormValidation => {
-  const fullName = {
-    isValid: validateUserProfileField.fullName(form.fullName).isValid,
-    isEmpty: form.fullName.trim().length === 0,
-    hasValidFormat: isValidFullName(form.fullName),
-  };
-
-  return { fullName, isFormValid: fullName.isValid };
-};
 
 export function useSignupUserProfile() {
   const apiClient = useApiClient();
@@ -32,10 +21,6 @@ export function useSignupUserProfile() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [existingProfileUuid, setExistingProfileUuid] = useState<string | null>(null);
-
-  const formValidation = useMemo(() => {
-    return validateUserProfile(form);
-  }, [form]);
 
   const loadUserProfile = useCallback(async () => {
     try {
@@ -128,7 +113,7 @@ export function useSignupUserProfile() {
     generalError,
     isLoading,
     isSubmitting,
-    formValidation,
+    fullNameValid: isValidFullName(form.fullName),
     setFieldValue,
     handleSubmit,
     retryLoad,

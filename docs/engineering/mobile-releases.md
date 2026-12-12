@@ -316,8 +316,8 @@ only Android's write prompt does.
 
 ### Push delivery
 
-Push delivery needs the Expo project ID and a device build
-([push notifications](../operations/configuration.md#push-notifications)); supported emulators and
+[Server push delivery](../operations/configuration.md#push-notifications) is disabled by default.
+Testing delivery needs it enabled, the Expo project ID and a device build. Supported emulators and
 simulators can also exercise it.
 
 ## iOS distribution configuration

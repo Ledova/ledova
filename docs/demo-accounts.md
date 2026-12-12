@@ -1,4 +1,4 @@
-# Local demo accounts and handover
+# Local demo accounts
 
 [Documentation](README.md) · [Local setup](getting-started.md)
 
@@ -13,6 +13,10 @@ to the local API with these addresses and passwords. This is not a current hoste
 
 ## Where they work
 
+This Mac has a dedicated walkthrough database. On a fresh checkout follow
+[local setup](getting-started.md) instead. The default Compose setup serves the
+dashboard on port 5174 and the public site on 5173.
+
 | Where     | Sign in at                                     | Data                                                    |
 | --------- | ---------------------------------------------- | ------------------------------------------------------- |
 | This Mac  | **http://localhost:5173/signin**               | `ledova_walkthrough_20261021` in the local PostgreSQL   |
@@ -24,11 +28,10 @@ describes the hosted service's current email handling.
 
 ## Sign in
 
-Sign out before using another account. Locally, reuse the existing PostgreSQL database
-`ledova_walkthrough_20261021`; do not reset it or recreate accounts for a fresh chat. A deliberate
-reset can invalidate these credentials and fixtures. It was rebuilt from #1421's fresh migrations,
-keeping every earlier record except what #1421 removed, and the demo data below was added again on
-30 October 2026 (see the note there); the earlier copy is `ledova_walkthrough_20261021_before_1421`.
+Sign out before switching accounts. Reuse the existing `ledova_walkthrough_20261021`
+database. Resetting it or recreating accounts can invalidate the credentials and
+fixtures. The [fixture history](#other-walkthrough-records) covers the earlier
+database and the October rebuild.
 
 | Person              | Test role                             | Email                      | Password                                      | What to test                                                                     |
 | ------------------- | ------------------------------------- | -------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -69,8 +72,8 @@ flowchart LR
   administrator only.
 - **Taylor Demo:** shareholder/member in three companies; no company administration.
 - **Casey Demo:** employee shareholder/member in Purpose Demo only, with an award and issued shares.
-- **Quinn Investor Demo:** investor/member in Purpose Demo, for personal holdings and certificates;
-  no company administration.
+- **Quinn Investor Demo:** investor and member in Purpose Demo, with access to personal
+  holdings and no company administration.
 - Taylor, Casey and Quinn are active investors.
 - **Jordan Ellis:** a second Purpose Demo officer, added on 29 October 2026 to re-appoint Alex with
   prepare and approve.
@@ -105,132 +108,22 @@ Recorded 27 October 2026; use the running application for current balances and c
 
 Alex's Purpose member access was linked through invitation and acceptance for #1360; matching a
 display name alone grants no access. Taylor has three associations and Casey has one. Company
-aggregate sharing is enabled in the demo data. No genuine ABR check was fabricated.
+aggregate sharing is enabled in the demo data.
 
-### Demo data, 29 and 30 October 2026
+### Other walkthrough records
 
-At the owner's request, more records were added so that pages are not empty. Two steps were made
-directly in the local database through the backend's own services, because no identity provider runs
-locally: Jordan Ellis's account was created, and Taylor, Casey and Quinn, already identity-verified
-since 27 October, were made active. Every other record below went through the API as the real users.
-A hosted preview copy was made on 30 October 2026; that historical observation does not establish
-current hosted access or mail behaviour.
+The October walkthrough also included inspection copies and company packs,
+a fund and a family trust at Banksia, and employee awards and issues at
+Banksia and Harbour. Check the running application for current records.
 
-- **Purpose Demo:**
-  - Eligibility requests, each sharing the investor's name: Quinn's and Taylor's accepted, one of
-    Casey's refused and two pending, the newer one sent with a later certificate after the refusal.
-    `users/0003_remove_investor_eligibility` deletes them, with the investors' claims and evidence
-    ([decision](decisions.md#verification-limited-to-id-checks)).
-  - Certificate requests from Quinn and Casey, which `tokens/0005_remove_member_certificate_requests`
-    deletes ([decision](decisions.md#member-certificate-requests-removed)).
-  - A constitution, a shareholders agreement and financial statements under Company files, which
-    `companies/0004_remove_company_documents` deletes with their files
-    ([decision](decisions.md#company-documents-removed)).
-  - An inspection copy and a company pack.
-- **Banksia:**
-  - An allotment to a fund and a transfer to a family trust.
-  - Two employee awards, one with its first tranche vested and issued.
-  - A preference allotment entered as 2,500 shares, reversed by correction and recorded again as
-    2,000.
-  - An inspection copy and a company pack.
-- **Harbour:** an allotment, a transfer and an employee award with its first tranche issued.
-- Taylor's eligibility request to Banksia was withdrawn; the same migration deletes it.
-- Inspection copies and packs prepared before #1429 have no record of where they were produced, so
-  they stay unlisted.
-- On 30 October 2026 the files of these records were lost: the walkthrough API had run from a
-  worktree, and the uploads stored under its backend folder were deleted with it. The database was
-  rebuilt from `ledova_walkthrough_20261021_before_1421`. The two direct steps were repeated with the
-  same passwords, and every other record was added again through the API, so every record has its
-  file. The walkthrough now runs from the main checkout, which holds its uploads.
-
-## Historical handover — 7 November 2026
-
-The observations below describe earlier revisions, not current hosted access, email delivery or
-launch readiness. Read current GitHub claims and pull requests before editing; this dated handover
-does not replace the issues or the [engineering standards](engineering/README.md).
-
-**Delivered and checked:**
-
-- The signed-in web review covered company, investor and employee/member journeys. Its bounded
-  fixes are merged: Add person draft retention (#1570), common action/heading alignment (#1571),
-  import wording and in-flight confirmation (#1572), identity-check error handling (#1573), the
-  invited-company destination (#1574), Activation review retention (#1575), and unapplied
-  Certificates filter retention (#1576). Existing regression cases were extended within their caps.
-- Chrome checks on localhost at `aba54eeab` used real tab switches after the five-minute identity
-  freshness window. Certificates retained its unapplied choices; Activation retained the exact
-  open review form. Private content was briefly withheld during rechecking, with the frame intact
-  and no repeated flicker or page reload. The declaration stayed unchecked and no activation was
-  submitted; checked-acknowledgement retention is covered by the existing automated case.
-- The last observed ledova.io dashboard release is `aba54eeab`, on 7 November. Company-account
-  checks confirmed Purpose Demo's existing Active status and Certificates filtering and draft
-  retention after real tab switches. No new activation or certificate was submitted; member-only
-  Certificates were not exercised in production. Backend and site source/build inputs were
-  unchanged from the 5 November release at `a1ada30ee`, so their existing artifacts remained.
-  No migrations or backup operations ran. Release procedures and receipts stay in private
-  `Ledova/infra`.
-- Source main has since advanced through Claude's #1577–#1582 to `1ee5d4f51`: native error/access
-  wording, simpler Certificates, shared sign-in/sign-up presentation, unused-code removal,
-  native button/dialog cleanup and shared client logic. These newer commits are distinct from
-  the production revision above; this handover does not claim they have been deployed.
-
-**Ownership and what remains:**
-
-1. [#1567](https://github.com/Ledova/ledova/issues/1567) tracks Claude's Settings, Documents,
-   public/auth pages, shared page kit and native parity. Preserve Claude's checkout and check its
-   latest claim before touching those paths. Dashboard, Ledger, Shareholders and Employee scheme
-   remain coordinated under [#1453](https://github.com/Ledova/ledova/issues/1453). This wrap-up
-   changes documentation only and releases its documentation claim when merged.
-2. The owner requested a layout assessment, not implementation. At `aba54eeab`, Activation and
-   Certificates matched Dashboard, Ledger, Shareholders and Profile in workspace width, alignment,
-   typography and card styling. Keep the shared frame and page-heading filter placement.
-   Claude's #1578 has already removed the repeated Can prepare text and visible entry numbers;
-   do not implement those suggestions again.
-3. Recheck these remaining layout proposals against current main and agree the visual direction
-   before editing: a more compact Activation status summary; standard responsive spacing inside
-   its review; one selected-record summary during certificate preparation, without repeating its
-   shares and dates; and removal of the extra divider below preparation actions. Preserve distinct
-   company and ledger dates, retained audit facts, current authority and request recovery.
-   The extra divider comes from collection row dividers remaining while other rows are hidden;
-   retain the mounted rows and the normal action separator.
-4. Broader cleanup candidates and cache/guard ideas belong on #1567 and #1453. Re-verify callers
-   before removing anything; this pass authorises no global cache rewrite or new navigation model.
-   Keep mobile work for Claude/later in this continuation: use
-   [#1464](https://github.com/Ledova/ledova/issues/1464), without claiming it complete. The native identity
-   verification of [#1562](https://github.com/Ledova/ledova/issues/1562) is no longer needed: identity
-   verification was removed on 21 November 2026 ([decision](decisions.md#identity-verification-removed)).
-5. [#1555](https://github.com/Ledova/ledova/issues/1555) pagination remains deferred pending the
-   owner's direction. [#624](https://github.com/Ledova/ledova/issues/624) needs later human/device
-   release acceptance; the PDF licensing replacement is recorded in
-   [legal position 12](legal/positions.md#12-pymupdf-an-agpl-runtime-dependency).
-
-**Resume safely:**
-
-- Keep useful local evidence outside Git under `~/Developer/ledova-artifacts/`. The 6 November full
-  web review and draft-retention folders hold the dated observations and checks; the 7 November
-  layout-review folder holds measurements and screenshots of the assessed revision. These are
-  evidence, not uncommitted application changes or proof about later source revisions.
-- Use the demo accounts above and the local startup instructions below. Reuse running services;
-  preserve the shared walkthrough database, uploads and other agents' processes. Do not delete
-  another agent's checkout merely because its branch has merged. Do not reset data for a handover.
-- Read fresh Chrome state before acting. Certificate action labels changed in #1578, so older
-  entry-number locators and screenshots are historical. Upload and download through the server as
-  the owner requested; retain private files and authentication material outside Git.
-- Run `make preflight` before pushing. The last completed source/client preflight executed shared
-  **10**, dashboard **20**, mobile **7** and smoke **7** cases. Reconfirm counts on the new head;
-  dashboard remains at its 20-case cap. Existing cases must be replaced, or an explicit
-  cap increase approved, before adding a core case at capacity.
-- The walkthrough Python is **3.13.3**; local backend verification stops at its **3.13.15** pin.
-  Record that boundary on the PR and require backend CI. Do not report the local preflight as fully
-  passed. Use the pinned Node/npm environment from [local setup](getting-started.md).
-- Follow the usual focused PR, exact-head independent review, green current-with-main CI and
-  squash merge workflow in [CONTRIBUTING.md](../CONTRIBUTING.md). No direct main pushes.
-  A new live deployment, migration, chain signing, use of real funds or cost needs owner direction.
+The [fixture history and 7 November handover](https://github.com/Ledova/ledova/blob/e1588882447a367d2df22a100db3f2863aa1f24e/docs/demo-accounts.md#L110-L228)
+preserve the original setup, recovery notes and checks for that revision.
+For current work use [open issues](https://github.com/Ledova/ledova/issues)
+and the [testing guide](engineering/testing.md).
 
 ## Continue on this Mac
 
-Use this repository copy of the guide; the former copy under `~/Developer/ledova-artifacts/` has
-moved here. Pull current main, read AGENTS.md, CONTRIBUTING.md and the accepted plan/index before
-new work. Reuse any running servers and the database. Do not start another instance on an occupied
+Read [AGENTS.md](../AGENTS.md) before starting work. Reuse running servers and the database. Do not start another instance on an occupied
 port. The walkthrough servers are stopped between sessions; PostgreSQL, Redis and ClamAV run in Docker
 (`docker start ledova-postgres-1 ledova-redis-1 ledova-clamav-local` after a restart).
 
