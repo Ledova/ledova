@@ -20,6 +20,7 @@ const heldPassword = (email: string) =>
   heldSignup && email && heldSignup.email === email.trim().toLowerCase() ? heldSignup.password : '';
 
 const EMAIL_VERIFICATION_FIELDS = ['token', 'password'] as const;
+const WRONG_CODE = 'That code is wrong or has expired. Use the code in the latest email, or resend it.';
 
 export function useEmailVerification(email: string, onVerified: (verification: Verification) => Promise<void> | void) {
   const apiClient = useApiClient();
@@ -71,8 +72,10 @@ export function useEmailVerification(email: string, onVerified: (verification: V
         unanswered: SIGNUP_NETWORK_ERROR,
       });
       if (reading.fieldErrors?.password) heldSignup = null;
+      const fieldErrors =
+        held && reading.fieldErrors?.token ? { ...reading.fieldErrors, token: [WRONG_CODE] } : reading.fieldErrors;
       setGeneralError(reading.generalError ?? '');
-      setErrors(reading.fieldErrors ?? {});
+      setErrors(fieldErrors ?? {});
     } finally {
       setIsLoading(false);
     }
