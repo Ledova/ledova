@@ -33,6 +33,16 @@ it('sends the held sign-up password with the code, else requires it, and offers 
   await waitFor(() => expect(held.getByText('Code sent to unfinished@example.test')).toBeTruthy());
   expect(held.queryByLabelText('Current password')).toBeNull();
   await fireEvent.changeText(held.getByLabelText('Verification code'), '654321');
+  post.mockRejectedValueOnce({
+    response: { status: 400, data: { token: ['Invalid email, password or verification code.'] } },
+  });
+  await fireEvent.press(held.getByRole('button', { name: 'Verify' }));
+  await waitFor(() =>
+    expect(
+      held.getByText('That code is wrong or has expired. Use the code in the latest email, or resend it.'),
+    ).toBeTruthy(),
+  );
+  expect(held.queryByLabelText('Current password')).toBeNull();
   post.mockResolvedValueOnce({ data: { tokens: [{ accessToken: 'held-access', refreshToken: 'held-refresh' }] } });
   await fireEvent.press(held.getByRole('button', { name: 'Verify' }));
   await waitFor(() => expect(mockNavigate).toHaveBeenLastCalledWith('AccountType'));
