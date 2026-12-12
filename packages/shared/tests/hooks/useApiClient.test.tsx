@@ -1,5 +1,6 @@
-/** @jest-environment jsdom */
-import { renderHook } from '@testing-library/react';
+/** @vitest-environment jsdom */
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, renderHook } from '@testing-library/react';
 import type { AxiosInstance } from 'axios';
 import type { ReactNode } from 'react';
 import { createElement } from 'react';
@@ -13,6 +14,8 @@ const wrapWith = (instance: AxiosInstance) =>
   function Wrapper({ children }: { children: ReactNode }) {
     return createElement(ApiClientProvider, { client: instance, children });
   };
+
+afterEach(cleanup);
 
 describe('useApiClient', () => {
   it('gives each app its own instance rather than a module-level singleton', () => {

@@ -1,4 +1,5 @@
-/** @jest-environment jsdom */
+/** @vitest-environment jsdom */
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { focusManager, onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import axios from 'axios';
@@ -12,7 +13,7 @@ const clients: QueryClient[] = [];
 function harness(focus = true) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: focus } } });
   const apiClient = axios.create();
-  const get = jest.spyOn(apiClient, 'get').mockResolvedValue({ data: { valid: true } });
+  const get = vi.spyOn(apiClient, 'get').mockResolvedValue({ data: { valid: true } });
   clients.push(client);
   const wrapper = ({ children }: PropsWithChildren) => (
     <QueryClientProvider client={client}>
@@ -27,7 +28,7 @@ afterEach(() => {
   clients.splice(0).forEach((client) => client.clear());
   focusManager.setFocused(undefined);
   onlineManager.setOnline(true);
-  jest.restoreAllMocks();
+  vi.restoreAllMocks();
 });
 
 describe('shared authentication follows the client refetch policy', () => {

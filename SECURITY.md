@@ -18,9 +18,11 @@ The npm exceptions apply to `mobile/` only; the root and `site/` audits must
 stay completely clean. The original entries preserve the
 findings accepted on 5 October 2026, less `elliptic`, which left with the mobile
 wallet libraries, `node-forge`, which 1.4.2 fixes, and `brace-expansion`, which
-in-range updates fixed on 8 December 2026. All belong to the Expo and
-Metro developer toolchain, whose SDK upgrade remains separate work. The earlier toolchain risk acceptance does
-not authorise additional advisories in that category.
+in-range updates fixed on 8 December 2026. The update to `@expo/config-plugins`
+54.0.6 also removed the affected `uuid` dependency from `xcode`. The remaining
+exceptions cover the Expo and Metro developer toolchain. The SDK upgrade
+remains separate work. The earlier risk acceptance does not authorise
+additional advisories in that category.
 
 | Package      | Accepted advisory ID  |
 | ------------ | --------------------- |
@@ -55,7 +57,6 @@ not authorise additional advisories in that category.
 | `tar`        | `GHSA-rgjp-p5j7-w36x` |
 | `tar`        | `GHSA-wpwg-r92p-fjjh` |
 | `tar`        | `GHSA-xm6h-2993-3ch9` |
-| `uuid`       | `GHSA-w5hq-g745-h8pq` |
 
 The owner accepted the mobile-only `tar` advisories, `glob` / `GHSA-c6wh-w8c3-cv3g`
 and `minimatch` / `GHSA-c859-jr93-m5j4` on 8 December 2026, until the Expo SDK

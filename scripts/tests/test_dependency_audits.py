@@ -54,7 +54,7 @@ class DependencyAuditTest(unittest.TestCase):
         }
 
         def npm_validator(report):
-            return AUDIT.npm_findings(report, AUDIT.MOBILE_ACCEPTED)
+            return AUDIT.npm_findings(report, {("uuid", "GHSA-w5hq-g745-h8pq")})
 
         for report, validator, status in (
             (npm, npm_validator, 1),
@@ -109,8 +109,9 @@ class DependencyAuditTest(unittest.TestCase):
             ):
                 with self.assertRaises(AUDIT.AuditFailure):
                     npm_validator(changed)
-        with self.assertRaises(AUDIT.AuditFailure):
-            AUDIT.npm_findings(npm, set())
+        for accepted in (set(), AUDIT.MOBILE_ACCEPTED):
+            with self.assertRaises(AUDIT.AuditFailure):
+                AUDIT.npm_findings(npm, accepted)
         for package, identifier in (
             ("pytest", "PYSEC-2026-1845"),
             ("different-package", "PYSEC-2026-new"),

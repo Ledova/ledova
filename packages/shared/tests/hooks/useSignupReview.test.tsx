@@ -1,4 +1,5 @@
-/** @jest-environment jsdom */
+/** @vitest-environment jsdom */
+import { afterEach, expect, it, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import axios from 'axios';
@@ -17,7 +18,7 @@ import {
 
 afterEach(() => {
   cleanup();
-  jest.restoreAllMocks();
+  vi.restoreAllMocks();
 });
 
 it('accepts current company terms only on explicit completion, resumes setup without uploads and refuses completion after authority is lost', async () => {
@@ -74,7 +75,7 @@ it('accepts current company terms only on explicit completion, resumes setup wit
         ? termsReceipt()
         : retainedTerms,
   });
-  jest.spyOn(api, 'get').mockImplementation(async (url) => {
+  vi.spyOn(api, 'get').mockImplementation(async (url) => {
     if (url === '/api/auth/verify/') return { data: { valid: true } };
     if (url === '/api/user-preferences/') {
       if (preferencesMode === 'failed') throw new Error('Preferences refused');
@@ -92,7 +93,7 @@ it('accepts current company terms only on explicit completion, resumes setup wit
       return { data: { results: request?.status === 'admitted' ? [appointment()] : [] } };
     throw new Error('Unexpected read');
   });
-  const post = jest.spyOn(api, 'post').mockImplementation(async (url, body) => {
+  const post = vi.spyOn(api, 'post').mockImplementation(async (url, body) => {
     if (url === '/api/v1/companies/') {
       expect(body).toMatchObject({
         name: company.name,
@@ -142,7 +143,7 @@ it('accepts current company terms only on explicit completion, resumes setup wit
     }
     throw new Error('Unexpected mutation');
   });
-  const complete = jest.spyOn(api, 'patch').mockImplementation(async (url, body) => {
+  const complete = vi.spyOn(api, 'patch').mockImplementation(async (url, body) => {
     if (url === '/api/v1/companies/company-a/') {
       expect(body).toMatchObject({ name: company.name, acn: company.acn });
       return { data: company };
@@ -155,7 +156,7 @@ it('accepts current company terms only on explicit completion, resumes setup wit
     throw new Error('Unexpected update');
   });
   const completedProfiles = () => complete.mock.calls.filter(([url]) => url === '/api/user-profiles/profile-a/');
-  const continued = jest.fn();
+  const continued = vi.fn();
   let registration = renderHook(() => useSignupCompanyRegistration(), { wrapper });
   await waitFor(() => expect(registration.result.current.canSubmit).toBe(true));
   act(() => {
@@ -184,8 +185,8 @@ it('accepts current company terms only on explicit completion, resumes setup wit
   await act(async () => registration.result.current.retryLoad());
   await waitFor(() => expect(registration.result.current.canSubmit).toBe(true));
   registration.unmount();
-  const finished = jest.fn();
-  const newKey = jest
+  const finished = vi.fn();
+  const newKey = vi
     .fn()
     .mockReturnValueOnce('11111111-1111-4111-8111-111111111111')
     .mockReturnValue('22222222-2222-4222-8222-222222222222');

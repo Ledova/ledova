@@ -40,7 +40,6 @@ MOBILE_ACCEPTED = {
     ("tar", "GHSA-rgjp-p5j7-w36x"),
     ("tar", "GHSA-wpwg-r92p-fjjh"),
     ("tar", "GHSA-xm6h-2993-3ch9"),
-    ("uuid", "GHSA-w5hq-g745-h8pq"),
 }
 BACKEND_ACCEPTED: set[tuple[str, str]] = set()
 
