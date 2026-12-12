@@ -13,6 +13,9 @@ import { randomUUID } from 'expo-crypto';
 import {
   FIELD_LIMITS,
   REGISTER_ALLOTMENT_COPY as COPY,
+  REGISTER_ALLOTMENT_LABELS as LABELS,
+  REGISTER_ALLOTMENT_LIMITS as LIMITS,
+  REGISTER_ALLOTMENT_STEPS as STEPS,
   REGISTER_GRANT_COPY as GRANT_COPY,
   formatDate,
   formatMoney,
@@ -34,59 +37,8 @@ import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { useLedgerStyles } from './useLedgerStyles';
 
-const STEPS = [
-  {
-    id: 'person',
-    label: 'Person and shares',
-    fields: ['name', 'residentialAddress', 'shares', 'consideration'],
-  },
-  {
-    id: 'agreement',
-    label: 'Agreement and receipt',
-    fields: [
-      'agreementReference',
-      'agreementOn',
-      'terms',
-      'agreementDocument',
-      'receivedAmount',
-      'receivedOn',
-      'receiptDocument',
-    ],
-  },
-  {
-    id: 'review',
-    label: 'Company authority and review',
-    fields: ['companyEventOn', 'approvingDirector', 'authorityReference', 'reason', 'authorityDocument'],
-  },
-] as const;
-
 type Fields = ReturnType<typeof useAllotmentForm>['fields'];
 type FieldKey = Exclude<keyof Fields, 'name' | 'residentialAddress'>;
-
-const LABELS: Record<FieldKey, string> = {
-  shares: COPY.SHARES,
-  companyEventOn: COPY.COMPANY_EVENT_ON,
-  consideration: COPY.CONSIDERATION,
-  receivedAmount: COPY.RECEIVED_AMOUNT,
-  agreementReference: COPY.AGREEMENT_REFERENCE,
-  agreementOn: COPY.AGREEMENT_ON,
-  receivedOn: COPY.RECEIVED_ON,
-  terms: COPY.TERMS,
-  approvingDirector: COPY.DIRECTOR,
-  authorityReference: COPY.AUTHORITY_REFERENCE,
-  reason: COPY.REASON,
-};
-
-const LIMITS: Partial<Record<FieldKey, number>> = {
-  shares: FIELD_LIMITS.REGISTER_SHARES,
-  consideration: FIELD_LIMITS.AMOUNT,
-  receivedAmount: FIELD_LIMITS.AMOUNT,
-  agreementReference: FIELD_LIMITS.REFERENCE,
-  terms: FIELD_LIMITS.TERMS,
-  approvingDirector: FIELD_LIMITS.DIRECTOR,
-  authorityReference: FIELD_LIMITS.REFERENCE,
-  reason: FIELD_LIMITS.REASON,
-};
 
 const KEYBOARDS: Partial<Record<FieldKey, KeyboardTypeOptions>> = {
   shares: 'number-pad',
