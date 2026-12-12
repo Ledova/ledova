@@ -108,42 +108,16 @@ export function ReviewScreen() {
     isResettingAuthority,
   } = useReview();
   const busy = isSubmitting || isResettingAuthority;
-  const finish = async () => {
-    if (!canCompleteSignup || busy) return;
-    try {
-      await completeSignup();
-    } catch {
-      return;
-    }
-  };
 
   const handleBack = () => {
     if (!busy) navigation.navigate(isCompany ? 'CompanyRegistration' : 'UserProfile');
   };
 
-  const handleOpenTerms = async () => {
+  const openLink = async (url: string) => {
     try {
-      const supported = await Linking.canOpenURL(PUBLIC_LINKS.termsOfService);
-      if (supported) {
-        await Linking.openURL(PUBLIC_LINKS.termsOfService);
-      } else {
-        Alert.alert('Error', `Unable to open URL: ${PUBLIC_LINKS.termsOfService}`);
-      }
+      await Linking.openURL(url);
     } catch {
-      Alert.alert('Error', 'Failed to open Terms of Service');
-    }
-  };
-
-  const handleOpenPrivacyPolicy = async () => {
-    try {
-      const supported = await Linking.canOpenURL(PUBLIC_LINKS.privacyPolicy);
-      if (supported) {
-        await Linking.openURL(PUBLIC_LINKS.privacyPolicy);
-      } else {
-        Alert.alert('Error', `Unable to open URL: ${PUBLIC_LINKS.privacyPolicy}`);
-      }
-    } catch {
-      Alert.alert('Error', 'Failed to open Privacy Policy');
+      Alert.alert('Error', `Unable to open ${url}`);
     }
   };
 
@@ -251,7 +225,7 @@ export function ReviewScreen() {
                   <Text style={styles.termsText}>
                     By completing setup, you confirm that you are authorised to act for {company.name}, including
                     administering its workspace and users, and accept the{' '}
-                    <Text style={styles.linkText} onPress={handleOpenTerms}>
+                    <Text style={styles.linkText} onPress={() => void openLink(PUBLIC_LINKS.termsOfService)}>
                       Terms of Service
                     </Text>{' '}
                     on its behalf. The company stays responsible for its records, decisions and legal obligations;
@@ -284,11 +258,11 @@ export function ReviewScreen() {
               ) : (
                 <Text style={styles.termsText}>
                   By completing signup, you accept the{' '}
-                  <Text style={styles.linkText} onPress={handleOpenTerms}>
+                  <Text style={styles.linkText} onPress={() => void openLink(PUBLIC_LINKS.termsOfService)}>
                     Terms of Service
                   </Text>{' '}
                   and{' '}
-                  <Text style={styles.linkText} onPress={handleOpenPrivacyPolicy}>
+                  <Text style={styles.linkText} onPress={() => void openLink(PUBLIC_LINKS.privacyPolicy)}>
                     Privacy Policy
                   </Text>
                   .
@@ -306,7 +280,7 @@ export function ReviewScreen() {
                 busy={busy}
                 busyLabel="Completing…"
                 disabled={!canCompleteSignup || busy}
-                onPress={() => void finish()}
+                onPress={() => void completeSignup().catch(() => undefined)}
               >
                 {isCompany ? 'Complete company setup' : 'Complete signup'}
               </AuthSubmit>

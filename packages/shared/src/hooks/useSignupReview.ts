@@ -1,5 +1,5 @@
-import { AUTH_QUERY_ROOT } from './useAuth';
-import { USER_PREFERENCES_QUERY_KEY } from './useUserPreferences';
+import { AUTH_QUERY_ROOT, useAuth } from './useAuth';
+import { USER_PREFERENCES_QUERY_KEY, useUserPreferences } from './useUserPreferences';
 import { useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -67,7 +67,11 @@ export function useSignupReview(
 
   const data: ReviewData = { userProfile };
 
+  const auth = useAuth();
+  const preferences = useUserPreferences();
   const isLoading = Boolean(
+    auth.isLoading ||
+    preferences.isLoading ||
     userProfileQuery.isLoading ||
     (isCompany && (companyQuery.isLoading || detailQuery.isLoading || authority.authorityLoading)),
   );
@@ -151,7 +155,7 @@ export function useSignupReview(
       ? apiErrorSentence(completeSignupMutation.error, SIGNUP_COMPLETION_FAILED, SIGNUP_NETWORK_ERROR)
       : null,
     completeSignup,
-    isSubmitting: completeSignupMutation.isPending,
+    isSubmitting: completeSignupMutation.isPending || completeSignupMutation.isSuccess,
     canCompleteSignup,
     retryLoad,
   };
