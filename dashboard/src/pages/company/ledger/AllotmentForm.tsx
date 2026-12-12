@@ -6,8 +6,10 @@ import { Row, Rows, Failure } from '@components/Ledger';
 import { ErrorSummary } from '@components/ErrorSummary';
 import { useErrorSummary } from '@hooks/useErrorSummary';
 import {
-  FIELD_LIMITS,
   REGISTER_ALLOTMENT_COPY as COPY,
+  REGISTER_ALLOTMENT_LABELS as LABELS,
+  REGISTER_ALLOTMENT_LIMITS as LIMITS,
+  REGISTER_ALLOTMENT_STEPS as STEPS,
   formatDate,
   formatMoney,
   shareCount,
@@ -18,48 +20,11 @@ import {
 } from '@ledova/shared';
 import { PersonFields, PersonSelect } from '@pages/company/ledger/shared/PersonPicker';
 
-const LIMITS: Partial<Record<string, number>> = {
-  shares: FIELD_LIMITS.REGISTER_SHARES,
-  consideration: FIELD_LIMITS.AMOUNT,
-  receivedAmount: FIELD_LIMITS.AMOUNT,
-  agreementReference: FIELD_LIMITS.REFERENCE,
-  terms: FIELD_LIMITS.TERMS,
-  approvingDirector: FIELD_LIMITS.DIRECTOR,
-  authorityReference: FIELD_LIMITS.REFERENCE,
-  reason: FIELD_LIMITS.REASON,
-};
-
 const INPUT_MODES: Partial<Record<string, 'numeric' | 'decimal'>> = {
   shares: 'numeric',
   consideration: 'decimal',
   receivedAmount: 'decimal',
 };
-
-const STEPS = [
-  {
-    id: 'person',
-    label: 'Person and shares',
-    fields: ['name', 'residentialAddress', 'shares', 'consideration'],
-  },
-  {
-    id: 'agreement',
-    label: 'Agreement and receipt',
-    fields: [
-      'agreementReference',
-      'agreementOn',
-      'terms',
-      'agreementDocument',
-      'receivedAmount',
-      'receivedOn',
-      'receiptDocument',
-    ],
-  },
-  {
-    id: 'review',
-    label: 'Company authority and review',
-    fields: ['companyEventOn', 'approvingDirector', 'authorityReference', 'reason', 'authorityDocument'],
-  },
-] as const;
 
 export function AllotmentForm({
   company,
@@ -109,26 +74,7 @@ export function AllotmentForm({
   const stepIndex = STEPS.findIndex((item) => item.id === step);
   const recipient = people.find((person) => person.member === member);
   const field = (key: Exclude<keyof typeof fields, 'name' | 'residentialAddress'>, label?: string) => (
-    <Field
-      key={key}
-      {...checks.field(key)}
-      label={
-        label ??
-        {
-          shares: COPY.SHARES,
-          companyEventOn: COPY.COMPANY_EVENT_ON,
-          consideration: COPY.CONSIDERATION,
-          receivedAmount: COPY.RECEIVED_AMOUNT,
-          agreementReference: COPY.AGREEMENT_REFERENCE,
-          agreementOn: COPY.AGREEMENT_ON,
-          receivedOn: COPY.RECEIVED_ON,
-          terms: COPY.TERMS,
-          approvingDirector: COPY.DIRECTOR,
-          authorityReference: COPY.AUTHORITY_REFERENCE,
-          reason: COPY.REASON,
-        }[key]
-      }
-    >
+    <Field key={key} {...checks.field(key)} label={label ?? LABELS[key]}>
       {key === 'terms' ? (
         <TextArea
           rows={3}
