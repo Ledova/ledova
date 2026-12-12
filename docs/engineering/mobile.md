@@ -636,20 +636,19 @@ passcode changes can invalidate gated items
 ## Native dependencies and randomness
 
 Operation keys come from Expo Crypto's native `randomUUID`, and nothing falls back to `Math.random`.
-The app sets up no Node globals or shims. `buffer` stays a runtime dependency because
-`react-native-svg` imports it without declaring it, and `assert` and `util` arrive through
-`expo-notifications`. The resolution
-check confirms that the app's own imports reach declared runtime dependencies; imports inside
-`node_modules` are resolved by Metro when the app is bundled.
+The app sets up no Node globals or shims. The native probe imports `buffer` to decode its
+synthetic download fixture. The resolution check verifies that the app's own imports reach
+declared runtime dependencies. Metro resolves transitive imports when bundling the app.
 
 Make release builds from a [fresh prebuild](mobile-releases.md#building-from-a-clean-checkout).
 
 All forms pick evidence and supporting files with `FileField` and `expo-file-system`'s
-`File.pickFileAsync`. Cancelling a pick preserves the previous selection. On iOS it hands over a copy in the temporary folder's `-Inbox` folder.
-Each form owns its selected file value, so hiding or remounting a field
-keeps the file and its name. Replaced, refused and late picks are discarded; accepted copies stay
-in the existing session registry until the session changes or the next app start. On Android it hands
-over the chosen document itself, which the app never deletes, named from its address. As on the web,
+`File.pickFileAsync`. Cancelling a pick preserves the previous selection. On iOS it hands
+over a copy in the temporary folder's `-Inbox` folder. Each form owns its selected file value.
+Hiding or remounting a field keeps the file and its name. Replaced, refused and late picks are
+discarded. Accepted copies stay in the session registry until the session changes or the next
+app start. On Android the picker returns the chosen document itself, named from its address.
+Ledova never deletes that original. As on the web,
 a file whose name ends in a PDF, PNG or JPEG extension that doesn't match its type is refused. Any
 other name, with no extension, as Android's names from an address usually are, or ending in something
 else, such as `Payslip 04.11.2026`, becomes `document` with its type's extension from the shared
