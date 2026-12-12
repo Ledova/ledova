@@ -20,7 +20,6 @@ import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { ShareClasses } from './ShareClasses';
 
 const TITLE = DESTINATIONS.companyRegister.title;
-const LEDE = 'Share classes and current ownership.';
 
 export function LedgerScreen({ route }: { route: RouteProp<SignedInStackParamList, 'Ledger'> }) {
   const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
@@ -37,7 +36,7 @@ export function LedgerScreen({ route }: { route: RouteProp<SignedInStackParamLis
       />
     );
   return (
-    <Page testID="ledger-scroll" title={TITLE} lede={LEDE}>
+    <Page testID="ledger-scroll" title={TITLE}>
       {!owner ? (
         <AccountCheck />
       ) : directory.hasError ? (
@@ -84,7 +83,6 @@ function CompanyLedger({
     <Page
       testID="ledger-scroll"
       title={TITLE}
-      lede={LEDE}
       held={held}
       refreshControl={
         <RefreshControl

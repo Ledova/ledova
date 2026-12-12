@@ -4,16 +4,18 @@ import { useIsFocused, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   classFacts,
-  formatShareCount,
+  ownershipColorIndex,
+  shareCount,
   useClassDeletion,
   type CompanyShareTokenListItem,
   type OrderSubmissionOwner,
   type TokenHoldersResponse,
 } from '@ledova/shared';
 import { Checkbox } from '../../components/Field';
-import { Action, Actions, LinkRow, Outcome, Rows, Section } from '../../components/Ledger';
+import { Action, Actions, Outcome, Rows, Section } from '../../components/Ledger';
 import { CustomModal } from '../../components/modal';
-import { useThemedStyles } from '../../contexts';
+import { ShareClassRow } from '../../components/ShareClassRow';
+import { useAppTheme } from '../../contexts';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { useLedgerStyles } from './useLedgerStyles';
@@ -44,23 +46,14 @@ export function ShareClasses({
   onHeldChange: (held: boolean) => void;
 }) {
   const look = useLedgerStyles();
-  const controls = useThemedStyles(() => ({
-    row: { flexDirection: 'row' as const, alignItems: 'flex-start' as const, gap: 12 },
-    checkbox: {
-      width: 44,
-      minHeight: 44,
-      paddingVertical: 0,
-      alignItems: 'center' as const,
-      justifyContent: 'center' as const,
-    },
-    all: { minHeight: 44, alignItems: 'center' as const, paddingLeft: 12, gap: 24 },
-  }));
+  const theme = useAppTheme();
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
-  const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set());
+  const [selected, setSelected] = useState<ReadonlySet<string> | null>(null);
   const listed = classes.filter((row) => row.companyUuid === company);
   const hasControls = listed.some((row) => row.canDelete);
-  const selectedCount = listed.filter(({ uuid }) => selected.has(uuid)).length;
-  const deletableCount = listed.filter((row) => row.canDelete && selected.has(row.uuid)).length;
+  const selecting = hasControls && selected !== null;
+  const chosen = selected ? listed.filter(({ uuid }) => selected.has(uuid)) : [];
+  const deletableCount = chosen.filter((row) => row.canDelete).length;
   const deletion = useClassDeletion({
     owner,
     company,
@@ -77,6 +70,7 @@ export function ShareClasses({
   useEffect(() => {
     if (wasFocused.current && !focused) {
       dismiss();
+      setSelected(null);
       onNoticeClear();
     }
     wasFocused.current = focused;
@@ -84,107 +78,106 @@ export function ShareClasses({
   const outcome = deletion.outcome || notice;
   const locked = !!operation || !available || !ready;
   const close = async () => {
-    if (await deletion.close()) setSelected(new Set());
+    if ((await deletion.close()) && operation?.finished) setSelected(null);
   };
   return (
     <>
       <View style={[look.stack, !ready && look.hidden]}>
-        <Section title="Share classes">
+        <Section
+          title="Share classes"
+          action={
+            hasControls && (
+              <Action
+                compact
+                label={selecting ? 'Cancel' : 'Select'}
+                accessibilityLabel={selecting ? 'Cancel selection' : 'Select share classes'}
+                disabled={locked}
+                onPress={() => setSelected(selecting ? null : new Set())}
+              />
+            )
+          }
+        >
           {!!outcome && <Outcome>{outcome}</Outcome>}
-          {hasControls && listed.length > 1 && (
-            <Checkbox
-              label="Select all"
-              checked={selectedCount === listed.length}
-              indeterminate={selectedCount > 0 && selectedCount < listed.length}
-              disabled={locked}
-              error={null}
-              style={controls.all}
-              hitSlop={0}
-              onChange={(checked) => setSelected(new Set(checked ? listed.map(({ uuid }) => uuid) : []))}
-            />
-          )}
           {registers.length === 0 ? (
             <Text style={look.muted}>No share classes yet.</Text>
           ) : (
             <Rows>
+              {selecting && listed.length > 1 && (
+                <Checkbox
+                  label={`Select all, ${chosen.length} selected`}
+                  checked={chosen.length === listed.length}
+                  indeterminate={chosen.length > 0 && chosen.length < listed.length}
+                  disabled={locked}
+                  error={null}
+                  hitSlop={0}
+                  onChange={(checked) => setSelected(new Set(checked ? listed.map(({ uuid }) => uuid) : []))}
+                >
+                  <View style={[look.line, look.fill]}>
+                    <Text style={look.text}>Select all</Text>
+                    <Text accessibilityLiveRegion="polite" style={look.small}>
+                      {chosen.length} selected
+                    </Text>
+                  </View>
+                </Checkbox>
+              )}
               {registers.map((register) => {
-                const lifecycle = listed.find(({ uuid }) => uuid === register.token.uuid);
+                const { uuid, name } = register.token;
+                const reason = listed.find((row) => row.uuid === uuid)?.deletionBlockedReason;
                 const issued =
-                  register.issuedSupply === null ? 'Not recorded' : formatShareCount(register.issuedSupply);
+                  register.issuedSupply === null
+                    ? 'issued shares not recorded'
+                    : shareCount(register.issuedSupply, 'issued');
                 const facts = classFacts(register);
                 return (
-                  <View key={register.token.uuid} style={controls.row}>
-                    {hasControls && (
-                      <Checkbox
-                        label=""
-                        accessibilityLabel={`Select ${register.token.name}`}
-                        checked={selected.has(register.token.uuid)}
-                        disabled={locked}
-                        error={null}
-                        style={controls.checkbox}
-                        hitSlop={0}
-                        onChange={(checked) =>
-                          setSelected((current) => {
-                            const next = new Set(current);
-                            if (checked) next.add(register.token.uuid);
-                            else next.delete(register.token.uuid);
-                            return next;
-                          })
-                        }
-                      />
-                    )}
-                    <View style={look.fill}>
-                      <LinkRow
-                        label={register.token.name}
-                        accessibilityLabel={[
-                          register.token.name,
-                          register.issuedSupply === null ? 'issued shares not recorded' : `${issued} issued shares`,
-                          facts,
-                          lifecycle?.deletionBlockedReason,
-                        ]
-                          .filter(Boolean)
-                          .join(', ')}
-                        figure={issued}
-                        disabled={locked}
-                        onPress={() => navigation.navigate('ShareClass', { company, token: register.token.uuid })}
-                      >
-                        <Text style={look.small}>{facts}</Text>
-                        {!!lifecycle?.deletionBlockedReason && (
-                          <Text style={look.small}>{lifecycle.deletionBlockedReason}</Text>
-                        )}
-                      </LinkRow>
-                    </View>
-                  </View>
+                  <ShareClassRow
+                    key={uuid}
+                    name={name}
+                    shares={register.issuedSupply}
+                    detail={[facts, reason].filter(Boolean).join('\n')}
+                    color={theme.colors.chart[ownershipColorIndex(listed, uuid)]}
+                    accessibilityLabel={[selecting ? `Select ${name}` : name, issued, facts, reason]
+                      .filter(Boolean)
+                      .join(', ')}
+                    checked={selecting ? selected.has(uuid) : undefined}
+                    disabled={locked}
+                    onPress={() => {
+                      if (!selecting) return navigation.navigate('ShareClass', { company, token: uuid });
+                      setSelected((current) => {
+                        const next = new Set(current);
+                        if (next.has(uuid)) next.delete(uuid);
+                        else next.add(uuid);
+                        return next;
+                      });
+                    }}
+                  />
                 );
               })}
             </Rows>
           )}
         </Section>
-        {(hasControls || canAdd) && (
-          <Actions>
-            {hasControls && (
-              <Action
-                destructive
-                label="Delete"
-                accessibilityLabel="Delete (selected share classes)"
-                disabled={locked || deletableCount === 0}
-                onPress={() => {
-                  onNoticeClear();
-                  deletion.open(selected);
-                }}
-              />
+        {selecting
+          ? deletableCount > 0 && (
+              <Actions>
+                <Action
+                  label={`Review deletion (${deletableCount})`}
+                  disabled={locked}
+                  onPress={() => {
+                    onNoticeClear();
+                    deletion.open(selected);
+                  }}
+                />
+              </Actions>
+            )
+          : canAdd && (
+              <Actions>
+                <Action
+                  primary
+                  label="Add share class"
+                  disabled={locked}
+                  onPress={() => navigation.navigate('RegisterSetup', { company })}
+                />
+              </Actions>
             )}
-            {canAdd && (
-              <Action
-                primary
-                label="Add"
-                accessibilityLabel="Add (share class)"
-                disabled={locked}
-                onPress={() => navigation.navigate('RegisterSetup', { company })}
-              />
-            )}
-          </Actions>
-        )}
       </View>
       {!operation && !!deletion.error && (
         <Text accessibilityRole="alert" style={look.smallError}>

@@ -78,6 +78,7 @@ export function Field({
 
 export function Checkbox({
   label,
+  children,
   accessibilityLabel = label,
   checked,
   indeterminate = false,
@@ -89,6 +90,7 @@ export function Checkbox({
 }: {
   label: string;
   accessibilityLabel?: string;
+  children?: ReactNode;
   checked: boolean;
   indeterminate?: boolean;
   disabled: boolean;
@@ -105,6 +107,7 @@ export function Checkbox({
       gap: theme.spacing.sm,
       paddingVertical: theme.spacing.xs,
     },
+    record: { minHeight: 44, paddingVertical: 12, gap: 12 },
     box: {
       width: 20,
       height: 20,
@@ -135,7 +138,7 @@ export function Checkbox({
       disabled={disabled}
       hitSlop={hitSlop}
       onPress={() => onChange(indeterminate || !checked)}
-      style={[look.choice, disabled && look.disabled, style]}
+      style={[look.choice, !!children && look.record, disabled && look.disabled, style]}
     >
       <View style={[look.box, (checked || indeterminate) && look.ticked]}>
         {indeterminate ? (
@@ -144,7 +147,7 @@ export function Checkbox({
           <CheckIcon size={theme.icon.sizes.sm} color={theme.colors.utility.white} weight="bold" />
         ) : null}
       </View>
-      {!!label && <Text style={look.label}>{label}</Text>}
+      {children ?? (!!label && <Text style={look.label}>{label}</Text>)}
     </Pressable>
   );
 }

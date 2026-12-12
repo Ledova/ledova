@@ -1673,18 +1673,31 @@ it('associates a member by invitation code, switches to their company on Dashboa
   expect(mockNavigate).toHaveBeenLastCalledWith('ShareClass', founders);
   unopenedPreference = true;
   await act(async () => screen.getByTestId('ledger-scroll').props.refreshControl.props.onRefresh());
-  await fireEvent.press(await screen.findByRole('checkbox', { name: 'Select all' }));
-  expect(screen.getByRole('checkbox', { name: `Select ${FOUNDERS.name}` }).props.accessibilityState.checked).toBe(true);
-  expect(screen.getByRole('checkbox', { name: `Select ${PREFERENCE.name}` }).props.accessibilityState.checked).toBe(
+  const selectClasses = { name: 'Select share classes' };
+  const selectAll = (count: number) => screen.getByRole('checkbox', { name: `Select all, ${count} selected` });
+  const reviewDeletion = () => screen.getByRole('button', { name: 'Review deletion (1)', disabled: false });
+  expect(screen.queryByRole('checkbox')).toBeNull();
+  await fireEvent.press(await screen.findByRole('button', selectClasses));
+  expect(screen.queryByRole('button', { name: 'Add share class' })).toBeNull();
+  await fireEvent.press(screen.getByRole('checkbox', { name: /^Select Founders,/ }));
+  expect(selectAll(1).props.accessibilityState.checked).toBe('mixed');
+  expect(screen.queryByRole('button', { name: /^Review deletion/ })).toBeNull();
+  await fireEvent.press(selectAll(1));
+  expect(screen.getByRole('checkbox', { name: /^Select Preference shares,/ }).props.accessibilityState.checked).toBe(
     true,
   );
-  await fireEvent.press(screen.getByRole('button', { name: 'Delete (selected share classes)', disabled: false }));
+  expect(selectAll(2).props.accessibilityState.checked).toBe(true);
+  await fireEvent.press(reviewDeletion());
   expect(screen.getByText('Will be kept')).toBeTruthy();
   expect(screen.getAllByText('Issued shares keep this class in the register.').length).toBeGreaterThan(0);
   await fireEvent.press(screen.getByRole('button', { name: 'Cancel' }));
   expect(api.delete).not.toHaveBeenCalled();
-  await fireEvent.press(screen.getByRole('checkbox', { name: 'Select all' }));
-  await fireEvent.press(screen.getByRole('button', { name: 'Delete (selected share classes)', disabled: false }));
+  expect(selectAll(2).props.accessibilityState.checked).toBe(true);
+  await fireEvent.press(screen.getByRole('button', { name: 'Cancel selection' }));
+  await fireEvent.press(screen.getByRole('button', selectClasses));
+  expect(selectAll(0).props.accessibilityState.checked).toBe(false);
+  await fireEvent.press(selectAll(0));
+  await fireEvent.press(reviewDeletion());
   await fireEvent.press(screen.getByRole('button', { name: 'Delete', disabled: false }));
   await fireEvent.press(await screen.findByRole('button', { name: 'Close', disabled: false }));
   expect(api.delete).toHaveBeenCalledWith(
@@ -1692,9 +1705,9 @@ it('associates a member by invitation code, switches to their company on Dashboa
     expect.objectContaining({ params: { expected_updated_at: preferenceUpdatedAt } }),
   );
   expect(await screen.findByText('1 share class deleted.')).toBeTruthy();
-  expect(screen.queryByRole('checkbox', { name: `Select ${PREFERENCE.name}` })).toBeNull();
-  expect(screen.queryByRole('checkbox', { name: `Select ${FOUNDERS.name}` })).toBeNull();
-  await fireEvent.press(await screen.findByRole('button', { name: 'Add (share class)' }));
+  expect(screen.queryByRole('button', selectClasses)).toBeNull();
+  expect(screen.queryByRole('checkbox')).toBeNull();
+  await fireEvent.press(await screen.findByRole('button', { name: 'Add share class' }));
   expect(mockNavigate).toHaveBeenLastCalledWith('RegisterSetup', setup);
   await view.rerender(<ShareholdersScreen />);
   expect(await screen.findByText('FND 5 · 62.50%')).toBeTruthy();
@@ -2243,7 +2256,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
   await view.rerender(<LedgerScreen route={{ key: 'ledger', name: 'Ledger' }} />);
   expect(await screen.findByRole('button', { name: /^Founders, / })).toBeTruthy();
   await settled();
-  expect(screen.queryByRole('button', { name: 'Add (share class)' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Add share class' })).toBeNull();
   await view.rerender(<ShareClassScreen route={{ key: 'read-only-setup', name: 'RegisterSetup', params: bringing }} />);
   expect(await screen.findByText(REGISTER_IMPORT_COPY.READ_ONLY_NOTE)).toBeTruthy();
   expect(screen.queryByRole('button', { name: /^(Continue|Confirm)$/ })).toBeNull();

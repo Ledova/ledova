@@ -154,8 +154,8 @@ import records are applied, and the register keeps the particulars from their Pr
 ([particulars from Profile](member-records.md#particulars-from-profile)). Register setup is on the
 web and, at phone width, in the app:
 
-1. Open **Ledger** → [Share classes](#the-register-page). Choose **Add** or select an unfinished
-   class. **Corrections** also offers **Bring records** under Opening records for the selected
+1. Open **Ledger** → [Share classes](#the-register-page). Choose **Add** (**Add share class** in
+   the app) or select an unfinished class. **Corrections** also offers **Bring records** under Opening records for the selected
    class. **Issue shares** and **Transfer shares** offer **Set up your ledger** for an unopened
    class.
 2. **Share class**: continue the selected unfinished class, or choose a common class (Ordinary
@@ -398,13 +398,13 @@ open the same overview for the selected company. A current register reader sees 
 issued shares, code and current shareholder count or unopened status. Choosing an unfinished class
 continues [setup](#bringing-in-existing-records) where the appointment permits it. A read-only
 appointee or anyone viewing an opened class sees its
-[details, rights and summary](#the-share-class-page). **Add** starts a new class for an
-administrator or preparer.
+[details, rights and summary](#the-share-class-page). Administrators and preparers can add a class.
 
-Selection appears when at least one class can be deleted. A single class has one checkbox.
-For multiple classes, **Select all** selects every class shown. **Delete** is available when at
-least one selected class can be deleted. Its confirmation names the classes to delete and explains
-which will be kept and why ([class deletion](issuing-shares.md#share-classes)).
+When at least one class can be deleted, choose **Select** in the app or use the checkboxes on
+the web. For multiple classes, **Select all** includes protected classes too. **Review deletion**
+in the app counts only removable selections. On the web, choose **Delete**. Both open a
+[confirmation](issuing-shares.md#share-classes) naming the classes to delete and explaining
+which will be kept and why.
 
 The other Ledger pages each work with one class at a time. Use
 [Issue shares](issuing-shares.md#ways-to-issue-shares) to record new shares and

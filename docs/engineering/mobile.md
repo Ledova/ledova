@@ -126,7 +126,7 @@ Representative authority on an authority request, Back to Ledger on a share clas
 ledger, Back to Employee share scheme on an award, Back to Shareholders on a shareholder's page, Back to
 shareholder on a particulars change and Back to Transfer shares on a non-paid transfer. The arrow returns to the previous page, as Android's Back and the iOS
 swipe do, and reads Back; only a page with nothing beneath it in the stack opens that parent in its
-place, under the parent's name. The menu's pages replace the stack above Dashboard; Ledger's **Add** opens the class workflow above Ledger. A parent that needs
+place, under the parent's name. The menu's pages replace the stack above Dashboard; Ledger's **Add share class** opens the class workflow above Ledger. A parent that needs
 params for that fallback gets them from the page (`keepParams`). A non-paid transfer locks Cancel while a submission is
 unresolved, and sets `held` then, which hides its arrow so the bar shows the menu button instead. Inside the frame `Page` sets
 the title, action and `held` as the screen's options (`FrameOptions`) and starts with
@@ -145,7 +145,11 @@ Team appears under Settings when the selected company's `canManage` allows it. O
 unlisted page such as Team from Account opens Settings with no child marked. Other menu pages open
 above Dashboard, so Android's Back returns there; iOS's swipe goes back too. Pages (`Page`) and their cards
 (`Section`) use the web's phone sizes: 16-point margins and gaps, and cards with 16-point padding and
-corners under a 20-point title; the page's own title is the top bar's. Dashboard
+corners under a 20-point title. Dashboard and Ledger start with the first card below the top
+bar. Both use `components/ShareClassRow.tsx` with a consistent class colour, name and code,
+exact count or **Not recorded**, and a chevron while browsing. Counts can wrap below long names.
+
+Dashboard
 (`mobile/src/screens/holdings/DashboardScreen.tsx`) follows the web's per-company Dashboard. Its
 companies are the web's list from the shared `useOwnershipCompanies` (owner, 3 November 2026): every
 company the person administers, is appointed to or holds shares in, by name. The selected company is
@@ -157,7 +161,10 @@ current one ticked on the left and highlighted (owner, 3 November 2026). For a c
 the person may read, Dashboard is the web's officer view, read through the shared
 `useCompanyOwnership` with the class and holder page kept in the screen: Ownership overview with the
 person's role, issued shares, current shareholders and share classes (your shares first for a member)
-and the classes ranked by issued shares; choosing a class adds the trail and a class card with its
+and the classes ranked by issued shares. The role sits below the title. The three company totals
+share a row, with two columns for two or four figures. Narrow screens, larger text and long
+counts use label and value rows. Only a complete, positive total shows percentages.
+Choosing a class adds the trail and a class card with its
 current shareholders, largest first, a [page](frontend-ux.md#lists-search-filters-and-paging) at a time with the web's pager, and the member's own position
 and awards where they hold shares. It has the web's loading, incomplete-total, unopened-class, no
 shareholder and failure states with Try again, and the trail returns from a class the overview no
@@ -317,19 +324,21 @@ representative authority. **Issue vested shares**, beside the Entitlement action
 await issue, opens Issue shares for the award's class with its non-paid issue form, and each non-paid
 issue opens Issue shares at its record, as on the web. Pulling down rereads either page while no form is
 open or held.
-Ledger (`mobile/src/screens/ledger/LedgerScreen.tsx`) is the web's Ledger overview at phone width for
-a register reader of the selected company, read through `useCompanyRegisters.ts`: the web's Share
-classes card, a compact row per class with its name and issued shares, then its code, current
-shareholders and a short note while its ledger is not opened or issues or
-transfers wait or cannot be checked (`classFacts`); each row opens the class's page, which keeps the full notes. A company
-without classes shows No share classes yet. Selection controls appear only when at least one class
-is removable. Header and row checkboxes share a 44px column aligned to the class name, with 44px
-touch targets separate from the class links. Multiple-class lists have **Select all**, showing a mixed
-state for partial selection; it selects the visible classes, including protected records. **Delete**, beside **Add** below the card, uses the
-shared `useClassDeletion` to review removable classes and retained classes with their reasons,
-preserve partial results and recover uncertain requests before refreshing the remaining class set. The result line sits at the top of the card ([feedback](frontend-ux.md#feedback)).
-**Add**, for someone whose appointment allows preparation, opens Set
-up your ledger. A class's page (`ShareClassScreen.tsx`, the class's name as its title) is one workspace for details and setup, read
+
+Ledger (`mobile/src/screens/ledger/LedgerScreen.tsx`) reads the selected company's classes through
+`useCompanyRegisters.ts`. Each row opens a class and shows its code and current shareholder
+count or unopened status from `classFacts`, plus any reason deletion is blocked.
+**Add share class** opens setup for authorised preparers.
+
+When any class is removable, **Select** in the card header switches from browsing to selection.
+Tap anywhere on a row to toggle it. **Select all** includes protected classes and appears only
+for multiple classes. The count includes all selected classes. **Review deletion** counts only
+removable classes and appears when at least one is selected. The existing `useClassDeletion`
+review lists removals and reasons for keeping protected classes. It preserves partial results
+and recovers uncertain requests. Cancelling review keeps the selection. Cancelling selection
+returns to browsing. The result appears at the [top of the card](frontend-ux.md#feedback).
+
+A class's page (`ShareClassScreen.tsx`, the class's name as its title) is one workspace for details and setup, read
 through the shared `useShareClass`: an unfinished class with preparation, approval or application access opens the existing clickable setup; an opened class or a read-only appointee sees Class details,
 Class rights, then Summary with Issued shares,
 Current shareholders one line each, **Ledger not opened** while that
@@ -419,7 +428,7 @@ held decision is open, and pulling down rereads the classes, the person's appoin
 opening records and particulars changes while none is.
 Class setup (`ClassSetup.tsx`, rendered by `ShareClassScreen.tsx`) is the web's register setup at phone width, through the
 shared `useImportPreparation`, `useNewShareClass`, `useImportRegister` and `useStartedClasses`
-(`ImportForm.tsx`, `ImportShareholders.tsx`). Opened from Ledger's **Add**, it is the web's four
+(`ImportForm.tsx`, `ImportShareholders.tsx`). Opened from Ledger's **Add share class**, it is the web's four
 steps for a new class: Share class (Ordinary, Preference or Redeemable preference, which set their own name,
 code and type, or Another class with its name, code and type; any class already started, as links; and the record date), Class rights (the company's
 structured terms and governing documents, using the existing editor and the shared `useNewClassRights`

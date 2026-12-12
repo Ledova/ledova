@@ -83,14 +83,14 @@ full notes. A class whose ledger is not opened shows its setup only to
 someone who can open the setup form: a preparer, or an approver or confirmer with a saved review.
 Anyone else with register access sees the read page with Class rights and the Summary, which
 carries the class's code and type; the Class details card appears only for someone who may edit or delete.
-Selection controls appear only when at least one class is removable;
-**Select all** is omitted for a single class. Align header and row checkboxes in the same 44px column
-and with the class name, rather than centring against a multiline note. Partial selection has a mixed
-checkbox state. Protected rows remain selectable in a mixed list and keep their reasons. For company readers, the register pages (Ledger, Shareholders,
+Selection controls appear only when at least one class is removable. Omit **Select all** for
+a single class. Align the header and row checkboxes with the class names. Web keeps a separate
+44px checkbox column. In the app, **Select** switches to full-row checkboxes with a minimum
+44-point touch target. **Cancel** restores the class links. Partial selection has a mixed checkbox state. Protected rows remain selectable in a mixed list and keep their reasons. For company readers, the register pages (Ledger, Shareholders,
 Employee share scheme, Certificates and the register tasks) list share classes in the order they were created, oldest first, in their
 cards, columns, class choices and default class (owner, 28 October 2026). Dashboard ranks its class
 list by issued shares. Ownership dashboards put their overview and charts before
-record-management details, with awards separate from issued shares. The selected company uses one
+record-management details, with awards separate from issued shares. On the web the selected company uses one
 ownership ring beside a linked class list, with full class names before their secondary codes.
 Each class row is compact: the name with its issued count at the right, then one muted line with the
 class code, its share of the company's issued shares and, for a member, **You:** and their holding.
@@ -163,7 +163,7 @@ Ledger's **Add**, Issue shares' **Prepare** and Transfer shares' **Transfer** fo
 pattern. The first
 section follows at the same gap as between sections (`Page`
 is one flex column with a single gap; add no margin under the title). On mobile `Page` is a scroll
-view on the page ground with the web's phone sizes, starting with the lede. Every page's header is
+view with the web's phone sizes and an optional lede. Every page's header is
 the web's phone top bar: the menu button, the page's title (Newsreader, 20 points), its one contextual
 action and the bell. A page with a parent shows a back arrow in place of the menu button, as on the web
 ([back arrow](#navigation)), returning to the previous page as Android's Back and the iOS swipe do. A tap on a
@@ -177,8 +177,8 @@ The ledger blocks (`dashboard/src/components/Ledger.tsx`, `mobile/src/components
   things to act on are cards too; a group inside a card, such as a form or a record, gets a hairline
   rule above it or a small heading, never a nested card. An empty section keeps its real title, one
   muted sentence ("No share classes yet.") and at most one action; a state is never a
-  title. A card's title is a heading, such as Ledger's Share classes. The web's optional `actions` slot
-  keeps secondary record controls beside that heading; stepped setup keeps its contextual controls
+  title. A card's title is a heading, such as Ledger's Share classes. Use the web's `actions` or mobile's `action`
+  slot for a secondary control beside that heading. Stepped setup keeps contextual controls
   together in the bottom footer.
   On the web, every
   paragraph in a card, including its forms' notes but not flex, right-aligned or truncated rows, and a page's
