@@ -268,6 +268,9 @@ export function ReviewScreen() {
                   .
                 </Text>
               )}
+              {!canCompleteSignup && (
+                <Text style={styles.errorText}>Please ensure all information is complete to proceed.</Text>
+              )}
               {completionError && (
                 <Text accessibilityRole="alert" style={styles.errorText}>
                   {completionError}
