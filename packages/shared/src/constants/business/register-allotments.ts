@@ -1,4 +1,5 @@
 import type { RegisterDecisionKind } from '../../types';
+import { FIELD_LIMITS } from './field-limits';
 
 export const REGISTER_ALLOTMENT_COPY = {
   SUBMIT: 'Prepare allotment',
@@ -39,6 +40,57 @@ export const REGISTER_ALLOTMENT_COPY = {
   DECIDE_FAILED:
     'The decision response could not be confirmed. Recover its original receipt before starting another decision.',
   DECISION_RECEIPT_FAILED: 'The allotment decision receipt does not match the confirmed instruction.',
+};
+
+export const REGISTER_ALLOTMENT_STEPS = [
+  {
+    id: 'person',
+    label: 'Person and shares',
+    fields: ['name', 'residentialAddress', 'shares', 'consideration'],
+  },
+  {
+    id: 'agreement',
+    label: 'Agreement and receipt',
+    fields: [
+      'agreementReference',
+      'agreementOn',
+      'terms',
+      'agreementDocument',
+      'receivedAmount',
+      'receivedOn',
+      'receiptDocument',
+    ],
+  },
+  {
+    id: 'review',
+    label: 'Company authority and review',
+    fields: ['companyEventOn', 'approvingDirector', 'authorityReference', 'reason', 'authorityDocument'],
+  },
+] as const;
+
+export const REGISTER_ALLOTMENT_LABELS = {
+  shares: REGISTER_ALLOTMENT_COPY.SHARES,
+  companyEventOn: REGISTER_ALLOTMENT_COPY.COMPANY_EVENT_ON,
+  consideration: REGISTER_ALLOTMENT_COPY.CONSIDERATION,
+  receivedAmount: REGISTER_ALLOTMENT_COPY.RECEIVED_AMOUNT,
+  agreementReference: REGISTER_ALLOTMENT_COPY.AGREEMENT_REFERENCE,
+  agreementOn: REGISTER_ALLOTMENT_COPY.AGREEMENT_ON,
+  receivedOn: REGISTER_ALLOTMENT_COPY.RECEIVED_ON,
+  terms: REGISTER_ALLOTMENT_COPY.TERMS,
+  approvingDirector: REGISTER_ALLOTMENT_COPY.DIRECTOR,
+  authorityReference: REGISTER_ALLOTMENT_COPY.AUTHORITY_REFERENCE,
+  reason: REGISTER_ALLOTMENT_COPY.REASON,
+};
+
+export const REGISTER_ALLOTMENT_LIMITS: Partial<Record<keyof typeof REGISTER_ALLOTMENT_LABELS, number>> = {
+  shares: FIELD_LIMITS.REGISTER_SHARES,
+  consideration: FIELD_LIMITS.AMOUNT,
+  receivedAmount: FIELD_LIMITS.AMOUNT,
+  agreementReference: FIELD_LIMITS.REFERENCE,
+  terms: FIELD_LIMITS.TERMS,
+  approvingDirector: FIELD_LIMITS.DIRECTOR,
+  authorityReference: FIELD_LIMITS.REFERENCE,
+  reason: FIELD_LIMITS.REASON,
 };
 
 export const REGISTER_ALLOTMENT_UNMET_COPY: Record<string, string> = {
