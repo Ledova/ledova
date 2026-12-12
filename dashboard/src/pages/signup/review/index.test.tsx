@@ -58,6 +58,14 @@ it('reuses saved company details and clearly accepts authority and Terms through
     `/terms-of-service/${TERMS_VERSION}`,
   );
   expect(state.completeSignup).not.toHaveBeenCalled();
+  expect(screen.getByText('Please ensure all information is complete to proceed.')).toBeTruthy();
+  vi.mocked(useReview).mockReturnValue({ ...state, isSubmitting: true } as never);
+  view.rerender(
+    <MemoryRouter>
+      <SignupReview />
+    </MemoryRouter>,
+  );
+  expect(screen.queryByText('Please ensure all information is complete to proceed.')).toBeNull();
 
   vi.mocked(useReview).mockReturnValue({
     ...state,

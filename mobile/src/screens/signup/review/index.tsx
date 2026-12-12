@@ -268,7 +268,7 @@ export function ReviewScreen() {
                   .
                 </Text>
               )}
-              {!canCompleteSignup && (
+              {!canCompleteSignup && !isSubmitting && (
                 <Text style={styles.errorText}>Please ensure all information is complete to proceed.</Text>
               )}
               {completionError && (
