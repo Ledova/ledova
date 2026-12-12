@@ -54,40 +54,33 @@ export function ImportForm({
   const look = useLedgerStyles();
   const styles = useCompanyStyles();
   const { steps, blocked, correction, emptyOpeningAllowed = false, visible = true } = options;
-  const [after, setAfter] = useState<{ run: () => void } | null>(null);
+  const [onExit, setOnExit] = useState<() => void>();
   const model = useImportPreparation({
     ...options,
-    onFinished: () => setAfter({ run: options.onFinished }),
+    onFinished: () => setOnExit(() => options.onFinished),
     newKey: randomUUID,
     session: orderSubmissionSession,
   });
-  const [running, setRunning] = useState<string | null>(null);
-  const track = (key: string, work: Promise<unknown>) => {
-    setRunning(key);
-    void work.finally(() => setRunning(null));
+  const [running, setRunning] = useState(false);
+  const run = (work: Promise<unknown>) => {
+    setRunning(true);
+    void work.finally(() => setRunning(false));
   };
   const { draft, proposal, phase, mutable, canPrepare, busy, uncertain, recovery, deciding, autoApply, kind } = model;
   const locked = busy || uncertain || blocked;
-  const leaving = busy || deciding || (visible && (uncertain || !!recovery));
-  usePreventRemove(leaving, () => {});
+  const pending = running || autoApply || !!onExit;
+  const retry = !deciding && !pending && recovery;
+  const preventLeave = busy || deciding || (visible && (uncertain || !!recovery));
+  usePreventRemove(preventLeave, () => {});
   useEffect(() => {
-    if (!after || leaving) return;
-    setAfter(null);
-    after.run();
-  }, [after, leaving]);
+    if (!preventLeave) onExit?.();
+  }, [onExit, preventLeave]);
   const editable = visible && mutable && canPrepare;
   const reviewing = visible && !mutable && proposal?.status === 'submitted';
   const recorded = visible && !mutable && proposal?.status === 'applied';
-  const submit = () => {
+  const goTo = (step: typeof phase) => {
     Keyboard.dismiss();
-    if (phase === 'details') {
-      model.setAttempted(true);
-      if (!model.detailProblems.length && !blocked) {
-        model.setAttempted(false);
-        model.setPhase('rights');
-      }
-    } else if (phase === 'rights') model.goTo('shareholders');
-    else if (!model.holderEditor) void model.prepare();
+    model.goTo(step);
   };
   const total = proposal ? formatShareCount(registerImportTotals(proposal.members).total) : '';
   const source = proposal ? importSourceRecord(proposal) : null;
@@ -129,12 +122,12 @@ export function ImportForm({
           <Action label="Recover saved records" disabled={busy} onPress={() => void model.prepare(true)} />
         </View>
       )}
-      {!!recovery && (
+      {retry && (
         <View style={look.list}>
           <Text style={look.muted}>
             The confirmation result is uncertain. Recover the original request before continuing.
           </Text>
-          <Action label="Recover confirmation" disabled={deciding} onPress={() => void recovery.recover()} />
+          <Action label="Recover confirmation" onPress={() => run(retry.recover())} />
         </View>
       )}
       {model.errors.map((message, index) => (
@@ -161,23 +154,15 @@ export function ImportForm({
               label="Back"
               accessibilityLabel={phase === 'shareholders' ? 'Back (class rights)' : 'Back (share class)'}
               disabled={locked}
-              onPress={() => {
-                Keyboard.dismiss();
-                model.setAttempted(false);
-                model.setPhase(phase === 'shareholders' ? 'rights' : 'details');
-              }}
+              onPress={() => goTo(phase === 'shareholders' ? 'rights' : 'details')}
             />
           )}
           {editable && !uncertain && phase === 'rights' && rightsActions}
           {addAction}
-          {reviewing && !model.currentTarget && !recovery && (
+          {reviewing && !!model.decision.error && !recovery && !pending && (
             <Action
-              label={
-                running !== 'confirm' && model.decision.busy && !autoApply
-                  ? 'Loading confirmation…'
-                  : 'Load confirmation'
-              }
-              disabled={busy || deciding || autoApply || blocked || !steps[kind]}
+              label="Load confirmation"
+              disabled={busy || deciding || blocked || !steps[kind]}
               onPress={() => void model.loadPreview()}
             />
           )}
@@ -185,7 +170,7 @@ export function ImportForm({
             <Action
               label="Cancel"
               accessibilityLabel="Cancel (ledger setup)"
-              disabled={busy || uncertain || deciding || !!recovery || autoApply || model.editing}
+              disabled={preventLeave || pending || model.editing}
               onPress={() => {
                 Keyboard.dismiss();
                 onCancel();
@@ -197,29 +182,23 @@ export function ImportForm({
               primary
               label={phase === 'shareholders' && busy ? 'Saving draft…' : 'Continue'}
               disabled={locked}
-              onPress={submit}
+              onPress={() => goTo(phase === 'details' ? 'rights' : phase === 'rights' ? 'shareholders' : 'review')}
             />
           )}
-          {reviewing && !recovery && (
+          {reviewing && !retry && (
             <Action
               primary
-              label={
-                running === 'confirm' || (autoApply && deciding)
-                  ? 'Confirming…'
-                  : kind === 'approve' && !steps.apply
-                    ? 'Record review'
-                    : 'Confirm'
-              }
-              disabled={!model.ready || deciding || autoApply}
-              onPress={() => track('confirm', model.decision.confirm())}
+              label={pending ? 'Confirming…' : kind === 'approve' && !steps.apply ? 'Record review' : 'Confirm'}
+              disabled={!model.ready || deciding || pending}
+              onPress={() => run(model.decision.confirm())}
             />
           )}
           {recorded && (
             <Action
               primary
-              label={running === 'finish' ? 'Opening company ownership…' : 'View company ownership'}
-              disabled={running === 'finish'}
-              onPress={() => track('finish', model.finish())}
+              label={pending ? 'Opening company ownership…' : 'View company ownership'}
+              disabled={pending}
+              onPress={() => run(model.finish())}
             />
           )}
         </FormActions>
@@ -233,11 +212,8 @@ export function ImportForm({
           label="Ledger setup steps"
           steps={REGISTER_SETUP_STEPS}
           current={phase}
-          reachable={(step) => !classContentHeld && model.stepReachable(step as typeof phase)}
-          onSelect={(step) => {
-            Keyboard.dismiss();
-            model.goTo(step as typeof phase);
-          }}
+          reachable={(step) => !pending && !classContentHeld && model.stepReachable(step as typeof phase)}
+          onSelect={(step) => goTo(step as typeof phase)}
         />
       )}
       <View style={[look.fields, (!visible || phase !== 'details') && look.hidden]}>

@@ -434,8 +434,10 @@ for and the record date as stacked fields, with the existing inline metadata edi
 permitted. Edit/Delete join the workflow actions in the bottom footer only on Share class;
 Class rights groups Back, Add or Edit and Continue in the same footer, and
 Shareholders groups Back, Add and Continue, while an open
-shareholder editor keeps its own Cancel/Add or Save controls. Review keeps its decision controls. It replaces
-the separate Class details card during setup; completed and read-only class views keep their details.
+shareholder editor keeps its own Cancel/Add or Save controls. Review keeps **Confirming…** disabled
+through approval, recording and the return to Dashboard. **Recover confirmation** appears only after an
+uncertain result and retries the original request. The setup card replaces the separate Class details
+card during setup; completed and read-only class views keep their details.
 The metadata task's explicit Save/Cancel or recovery controls replace the opening footer while held;
 the opening fields stay mounted and hidden, and step changes are blocked without losing the draft.
 Class rights has its own step between Share class and Shareholders, with no examples or assumed
