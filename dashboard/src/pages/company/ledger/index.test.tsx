@@ -1356,6 +1356,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   let firstPreparation = true;
   let failNextPreview = false;
   let interruptNextApply = false;
+  let releaseApplyPreview: (() => void) | undefined;
   let releaseInterruptedApply: (() => void) | undefined;
   let proposal: RegisterImport | undefined;
   const retiredImports: RegisterImport[] = [];
@@ -1594,6 +1595,10 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
     expect(request.appointment).toBe(appointment.uuid);
     expect(appointment.capabilities).toContain(request.kind === 'reject' ? 'approve' : request.kind);
     if (url.endsWith('/decision-preview/')) {
+      if (request.kind === 'apply' && interruptNextApply)
+        await new Promise<void>((resolve) => {
+          releaseApplyPreview = resolve;
+        });
       if (failNextPreview) {
         failNextPreview = false;
         throw new Error('Interrupted preview response');
@@ -2192,6 +2197,10 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   const oneConfirm = await screen.findByRole('button', { name: 'Confirm' });
   await waitFor(() => expect((oneConfirm as HTMLButtonElement).disabled).toBe(false));
   fireEvent.click(oneConfirm);
+  await waitFor(() => expect(releaseApplyPreview).toBeTypeOf('function'));
+  expect(screen.getByRole('button', { name: 'Confirming…' }).matches(':disabled')).toBe(true);
+  expect(screen.queryByRole('button', { name: 'Load confirmation' })).toBeNull();
+  await act(async () => releaseApplyPreview!());
   await waitFor(() => expect(releaseInterruptedApply).toBeTypeOf('function'));
   expect(screen.getByRole('button', { name: 'Confirming…' }).matches(':disabled')).toBe(true);
   expect(screen.queryByText(/The confirmation result is uncertain/)).toBeNull();
