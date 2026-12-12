@@ -23,12 +23,12 @@
     "check:react-singleton": "node scripts/check-react-singleton.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/instrument-sans": "^5.3.0",
-    "@fontsource-variable/newsreader": "^5.3.0",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
     "@headlessui/react": "^2.2.10",
     "@ledova/shared": "*",
     "@phosphor-icons/react": "^2.1.10",
-    "@tanstack/react-query": "^5.108.5",
+    "@tanstack/react-query": "^5.108.7",
     "axios": "^1.22.0",
     "echarts": "6.1.0",
     "react": "19.3.1",
@@ -46,7 +46,7 @@
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^9.39.5",
-    "eslint-config-prettier": "^10.1.9",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
@@ -55,8 +55,8 @@
     "jsdom": "^31.0.1",
     "prettier": "^3.10.2",
     "typescript": "^5.9.2",
-    "typescript-eslint": "^8.74.0",
-    "vite": "^8.4.1",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2"
   },
   "optionalDependencies": {
