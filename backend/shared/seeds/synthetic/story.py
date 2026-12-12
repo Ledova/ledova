@@ -1,3 +1,4 @@
+import random
 from dataclasses import replace
 from datetime import timedelta
 from typing import NamedTuple
@@ -18,15 +19,11 @@ from shared.seeds.synthetic.plan import (
     SEED,
     CompanyPlan,
     Device,
-    Financial,
     Person,
     Plan,
     StaffMember,
-    Step,
-    stream,
 )
 
-PEOPLE_STREAM = "people"
 STAFF = (
     ("compliance", "helena.marsh", "Compliance officer", 198, None),
     ("operations", "grace.okafor", "Operations officer", 194, None),
@@ -42,13 +39,9 @@ JOIN_RANGES = {
     "unverified": (2, 24),
     "stalled": (8, 120),
 }
-STALLED_STEPS = ("account-type", "user-profile", "financial-profile")
-ROLE_DAYS = {"suspended": 60, "terminated": 90}
+STALLED_STEPS = ("account-type", "user-profile", "review")
+MINIMUM_JOIN_DAYS = {"suspended": 60, "terminated": 90}
 STATUS_CHANGE_DAYS = {"suspended": 36, "terminated": 52}
-RISKS = (("medium_occupation", 2), ("medium_sof", 2))
-FUND_SOURCES = ("employment_income", "savings", "investment_income", "sale_of_assets", "inheritance")
-OTHER_FUND_SOURCES = ("Distribution from a family trust", "Proceeds of a business sale settled in instalments")
-INTENDED_OTHER = "Building a position in companies I know personally"
 
 COMPANY_STREETS = ("Gantry Way", "Foundry Lane", "Harbourview Parade", "Commerce Rise", "Innovation Walk")
 
@@ -63,7 +56,7 @@ class CompanySpec(NamedTuple):
     founded_year: int
     state: str
     owner_days: int
-    target: str
+    active: bool
 
 
 DEMO_COMPANY = CompanySpec(
@@ -76,7 +69,7 @@ DEMO_COMPANY = CompanySpec(
     2021,
     "NSW",
     181,
-    "active",
+    active=True,
 )
 COMPANY_SPECS = (
     CompanySpec(
@@ -89,7 +82,7 @@ COMPANY_SPECS = (
         2019,
         "VIC",
         152,
-        "active",
+        active=True,
     ),
     CompanySpec(
         "coralgum",
@@ -101,7 +94,7 @@ COMPANY_SPECS = (
         2020,
         "QLD",
         118,
-        "active",
+        active=True,
     ),
     CompanySpec(
         "saltbush",
@@ -113,7 +106,7 @@ COMPANY_SPECS = (
         2022,
         "SA",
         44,
-        "draft",
+        active=False,
     ),
     CompanySpec(
         "bilbyline",
@@ -125,7 +118,7 @@ COMPANY_SPECS = (
         2023,
         "WA",
         16,
-        "new",
+        active=False,
     ),
 )
 
@@ -138,7 +131,7 @@ class Story:
     def __init__(self, now, investors, seed):
         if investors < MINIMUM_INVESTORS:
             raise ValueError(f"Seed at least {MINIMUM_INVESTORS} investors so that every state is represented.")
-        self.rng = stream(PEOPLE_STREAM, seed)
+        self.rng = random.Random(f"{seed}/people")
         self.calendar = Calendar(now)
         self.now = self.calendar.anchor
         self.ceiling = (self.now - timedelta(minutes=240)).replace(microsecond=0)
@@ -189,7 +182,7 @@ class Story:
 
     def _staff(self):
         members = []
-        for key, handle, title, days, left in STAFF:
+        for key, handle, _, days, left in STAFF:
             joined = self.moment(days, 9, 11)
             left_at = self.moment(left, 16, 17) if left else None
             last_login = self.before(left_at, 30, 300) if left_at else self.before(self.now, 20, 600)
@@ -197,7 +190,6 @@ class Story:
                 StaffMember(
                     key=key,
                     email=f"{handle}@{identities.EMAIL_DOMAIN}",
-                    title=title,
                     joined_at=joined,
                     last_login=last_login,
                     left_at=left_at,
@@ -209,89 +201,46 @@ class Story:
         first, last = self.pairs.pop()
         return f"{first} {last}", identities.email_for(first, last, self.taken)
 
-    def _address(self):
-        return identities.home_address(self.rng)[0]
-
-    def _financial(self, at, risk):
-        occupation = self.rng.choice(identities.OCCUPATIONS)
-        if risk == "medium_occupation":
-            occupation = identities.HIGH_RISK_OCCUPATIONS[0]
-        elif risk == "medium_sof":
-            occupation = self.rng.choice(identities.HIGH_RISK_OCCUPATIONS[1:])
-        sources = tuple(self.rng.sample(FUND_SOURCES, k=self.rng.choice((1, 1, 2))))
-        other = ""
-        if risk == "medium_sof":
-            sources, other = ("other",), self.rng.choice(OTHER_FUND_SOURCES)
-        intended = self.rng.choices(
-            ("long_term_investment", "savings", "trading_crypto", "other"), weights=(70, 15, 10, 5)
-        )[0]
-        return Financial(
-            occupation=occupation,
-            source_of_funds=sources,
-            intended_use=intended,
-            at=at,
-            source_other=other,
-            intended_other=INTENDED_OTHER if intended == "other" else "",
-        )
-
     def _cohorts(self):
         specials = [
             (name, max(1, round(count * self.investor_total / DEFAULT_INVESTORS))) for name, count in SPECIAL_COHORTS
         ]
-        green = self.investor_total - sum(count for _, count in specials)
-        roles = self._roles(green)
-        risks = self._risks(green)
-        entries = [(name, None, "low") for name, count in specials for _ in range(count)]
-        entries += [("green", roles.get(index), risks[index]) for index in range(green)]
+        completed = self.investor_total - sum(count for _, count in specials)
+        slots = list(range(completed))
+        self.rng.shuffle(slots)
+        statuses = dict(zip(slots, STATUS_CHANGE_DAYS))
+        entries = [(name, "pending") for name, count in specials for _ in range(count)]
+        entries += [("completed", statuses.get(index, "pending")) for index in range(completed)]
         return entries
 
-    def _roles(self, green):
-        free = list(range(green))
-        self.rng.shuffle(free)
-        return dict(zip(free, ROLE_DAYS))
-
-    def _risks(self, green):
-        risks = ["low"] * green
-        slots = list(range(green))
-        self.rng.shuffle(slots)
-        for name, count in RISKS:
-            for _ in range(count):
-                if slots:
-                    risks[slots.pop()] = name
-        return risks
-
-    def _join_days(self, cohort, role):
-        if cohort == "green":
-            low, high = max(5, ROLE_DAYS.get(role, 0)), 179
+    def _join_days(self, cohort, status):
+        if cohort == "completed":
+            low, high = MINIMUM_JOIN_DAYS.get(status, 5), 179
         else:
             low, high = JOIN_RANGES[cohort]
         return low + int((high - low) * self.rng.random() ** 1.7)
 
-    def _investor(self, index, cohort, role, risk):
+    def _investor(self, index, cohort, status):
         key = f"investor-{index:02d}"
         full_name, email = self._identity()
-        joined = self.moment(self._join_days(cohort, role), 6, 22)
+        joined = self.moment(self._join_days(cohort, status), 6, 22)
         if cohort == "unverified":
-            return Person(key=key, email=email, full_name=full_name, role="investor", joined_at=joined, cohort=cohort)
+            return Person(key=key, email=email, full_name=full_name, role="investor", joined_at=joined)
         step = STALLED_STEPS[index % len(STALLED_STEPS)] if cohort == "stalled" else None
         completed = None if cohort == "stalled" else self.after(joined, 18, 40)
-        profiled = step in (None, "financial-profile")
-        address = self._address() if profiled else None
-        financial = self._financial(self.after(joined, 14, 30), risk) if completed else None
-        status_changed = self.moment(STATUS_CHANGE_DAYS[role], 10, 16) if role else None
+        address = identities.home_address(self.rng) if completed else None
+        status_changed = self.moment(STATUS_CHANGE_DAYS[status], 10, 16) if status in STATUS_CHANGE_DAYS else None
         person = Person(
             key=key,
             email=email,
             full_name=full_name,
             role="investor",
             joined_at=joined,
-            cohort=cohort,
             email_verified_at=self.after(joined, 1, 4),
             signup_step=step,
             signup_completed_at=completed,
             address=address,
-            financial=financial,
-            account_status=role if status_changed else "pending",
+            account_status=status,
             status_changed_at=status_changed,
             last_login=self._last_login(completed, status_changed),
         )
@@ -336,11 +285,9 @@ class Story:
     def _finish(self, person):
         return replace(person, devices=self._devices(person.key, person.signup_completed_at))
 
-    def _company_steps(self, spec, ready):
-        return [Step("activate", self.after(ready, 180, 2880))] if spec.target == "active" else []
-
     def _company(self, spec, owner_key, registered, acn):
-        steps = self._company_steps(spec, self.after(registered, 1440, 7200))
+        ready = self.after(registered, 1440, 7200)
+        activated = self.after(ready, 180, 2880) + timedelta(seconds=5) if spec.active else None
         suburb, _, postcode = self.rng.choice(
             [entry for entry in identities.SUBURBS if entry[1] == spec.state] or identities.SUBURBS
         )
@@ -364,7 +311,7 @@ class Story:
             postcode=postcode,
             owner=owner_key,
             registered_at=registered,
-            steps=tuple(steps),
+            activated_at=activated,
             existing=spec.key == DEMO_COMPANY.key,
         )
 
@@ -376,7 +323,7 @@ class Story:
             full_name, email = self._identity()
         joined = self.moment(spec.owner_days, 8, 18)
         completed = self.after(joined, 20, 45)
-        address = self._address()
+        address = identities.home_address(self.rng)
         acn = DEMO_ACN if tester else self._new_acn()
         company = self._company(spec, key, self.after(joined, 12, 30), acn)
         person = Person(
@@ -385,12 +332,10 @@ class Story:
             full_name=full_name,
             role="company",
             joined_at=joined,
-            cohort="founder",
             email_verified_at=self.after(joined, 1, 3),
             signup_completed_at=completed,
             address=address,
             last_login=self._last_login(completed),
-            existing=tester,
         )
         return self._finish(person), company
 
@@ -402,17 +347,9 @@ class Story:
             full_name=DEMO_INVESTOR_NAME,
             role="investor",
             joined_at=joined,
-            cohort="tester",
             email_verified_at=self.after(joined, 1, 2),
             signup_completed_at=self.after(joined, 18, 24),
             address="27 Wattlebird Crescent, Lyrebird Downs NSW 2577",
-            financial=Financial(
-                occupation="Software engineer",
-                source_of_funds=("employment_income", "investment_income"),
-                intended_use="long_term_investment",
-                at=self.after(joined, 12, 16),
-            ),
             last_login=self.before(self.now, 120, 150),
-            existing=True,
         )
         return self._finish(person)

@@ -1,14 +1,7 @@
 from django.contrib import admin
 
-from users.models.financial_profile import FinancialProfile
+from users.admin.financial_profile import FinancialProfileInline
 from users.models.user_profile import UserProfile
-
-
-class FinancialProfileInline(admin.StackedInline):
-    model = FinancialProfile
-    extra = 0
-    readonly_fields = ("uuid", "created_at", "updated_at")
-    can_delete = False
 
 
 @admin.register(UserProfile)

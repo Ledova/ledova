@@ -1,5 +1,4 @@
 {% extends "admin/base_custom.html" %}
-{% load i18n admin_urls %}
 
 {% block breadcrumbs %}
 <div class="breadcrumbs">
@@ -18,46 +17,33 @@
     <div class="admin-card">
         <div class="admin-card-header">Configuration health</div>
         <div class="admin-card-body">
-            <table class="admin-table">
-                {% for check in health %}
-                <tr>
-                    <td class="label-col">{{ check.label }}</td>
-                    <td>
-                        {% if check.ok %}
-                        <span class="badge badge-success">OK</span>
-                        {% else %}
-                        <span class="badge badge-danger">Fix</span>
-                        {% endif %}
-                        {{ check.detail }}
-                    </td>
-                </tr>
-                {% endfor %}
-            </table>
+            {% if missing_fields %}
+            <span class="badge badge-danger">Fix</span>
+            Fill in {{ missing_fields|join:", " }} on the operator row.
+            {% else %}
+            <span class="badge badge-success">OK</span>
+            Identity and contact details are recorded.
+            {% endif %}
         </div>
     </div>
 
     <div class="admin-card">
-        <div class="admin-card-header">Company registers</div>
+        <div class="admin-card-header">Active companies</div>
         <div class="admin-card-body">
-            <p class="help-text mt-0">{{ registrant_note }}</p>
-            {% if registrants %}
             <table class="admin-table">
                 <tr>
                     <td class="label-col">Company</td>
                     <td class="label-col">ACN</td>
-                    <td class="label-col">Register kept by</td>
                 </tr>
-                {% for entry in registrants %}
+                {% for company in companies %}
                 <tr>
-                    <td>{{ entry.company }}</td>
-                    <td class="monospace">{{ entry.acn }}</td>
-                    <td>{{ entry.registrant }}</td>
+                    <td>{{ company.display_name }}</td>
+                    <td class="monospace">{{ company.acn }}</td>
                 </tr>
+                {% empty %}
+                <tr><td colspan="2">No active companies yet.</td></tr>
                 {% endfor %}
             </table>
-            {% else %}
-            <p class="mb-0">No active company on this deployment yet.</p>
-            {% endif %}
         </div>
     </div>
 

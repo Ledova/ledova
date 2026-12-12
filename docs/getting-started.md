@@ -65,8 +65,8 @@ synthetic people.
 Every run refreshes the tester accounts and makes sure the operator record exists. The investor and
 founder are `investor@ledova.io` and `founder@ledova.io`; the superuser is
 `admin@demo.ledova.test`. The command adopts any existing account at those addresses and resets its
-password, active flag and email verification. For the investor and founder it also overwrites the
-profile, role and status, and the founder becomes the owner of the active Demo Robotics company,
+password, active flag and email verification. For the investor and founder it also sets the
+demo name, signup completion, Terms flag and role, and the founder becomes the owner of the active Demo Robotics company,
 with an administrator appointment and an `ORD` share class whose register is not yet opened. Check
 that nobody uses the two `ledova.io` addresses on an environment before seeding it.
 
@@ -80,20 +80,17 @@ record; the main ones:
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `reference.py`               | The operator's blank identity fields, with an eleven-zero ABN                                                           |
 | `staff.py`                   | A compliance officer, an operations officer who can open the operator console, and a deactivated former staff member    |
-| `people.py`, `identities.py` | 60 investors unless `--investors` asks for at least 20, in every signup and standing state, with inactive device tokens |
+| `people.py`, `identities.py` | 60 investors by default (minimum 20), including incomplete signups, suspended and terminated accounts, and inactive devices |
 | `companies.py`               | Demo Robotics and two more active companies, and two companies whose signup is not complete                             |
 
-The founder and the investor both have a full profile.
+The founder and investor can both sign in. The generator creates no financial profiles.
 
-A later run finds the population, adds nothing and says so. Synthetic people use
+A later run refreshes the demo sign-ins and resets the password for accounts in the synthetic
+email domain. It skips generation when the population is present. Synthetic people use
 `@demo.ledova.test` email addresses and made-up addresses; the companies use fictional contact
 details and ACNs in the unissued 9xx range with matching ABNs. The seed sends nothing and queues no
 job: no email or push notification. To start over, run `make dev-clean`, then `make dev-up` and
 `make dev-seed`; a run that stopped part-way says to start over.
-
-The layers that seeded wallets, chain records, alerts, orders and swaps left the code on
-8 December 2026 with [trading](business/trading.md) and
-[wallets and the chain](business/wallets-and-chain.md).
 
 For a development database only, `register_foundation load-synthetic-opening` opens a share
 class's register from a JSON file with synthetic member UUIDs and whole-share amounts, attributed
@@ -165,7 +162,6 @@ Check the environment and the command's actual outcome before changing code.
 | Backend tests cannot start                                                 | Start PostgreSQL and supply the isolated test database and role settings; the backend suites run on PostgreSQL only.                                                                                          |
 | Backend `make lint` reports _No module named black_ (or isort, flake8)     | The lint tools are host development requirements, not in the backend image: run `make install-backend`, then `cd backend && make lint` ([backend verification](engineering/testing.md#backend-verification)). |
 | Type-check cannot find Expo configuration                                  | Install mobile dependencies inside `mobile/`, or run `make check`. A root package copy is not proof Metro can resolve it.                                                                                     |
-| `make check` reports `contracts/` files no tree reaches                    | Build output left from before the contracts were removed, which Git no longer ignores. Delete the leftover `contracts/` directory.                                                                            |
 | Many unrelated PostgreSQL failures                                         | Check alias and principal selection, role credentials and another runner sharing the same test database before blaming a policy. Use a separate database per worktree.                                        |
 | Missing rows only with `select_related`                                    | Check parent policy visibility ([policy catalogue](engineering/security.md#policy-catalogue)).                                                                                                                |
 | Database transaction remains aborted after a caught error                  | A caught permission or integrity error still aborts PostgreSQL's transaction. Verify the connection and the savepoint or rollback boundary.                                                                   |

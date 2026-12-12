@@ -3,8 +3,8 @@ from django.core.exceptions import PermissionDenied
 from django.shortcuts import render
 from django.urls import reverse
 
+from companies.models import Company
 from operators.models import Operator
-from operators.services import REGISTRANT_NOTE, configuration_health, registrants
 
 
 @admin.register(Operator)
@@ -26,9 +26,10 @@ class OperatorAdmin(admin.ModelAdmin):
             "title": "Operator console",
             "opts": self.model._meta,
             "configuration_url": reverse("admin:operators_operator_change", args=[operator.pk]),
-            "health": configuration_health(),
-            "registrants": registrants(),
-            "registrant_note": REGISTRANT_NOTE,
+            "missing_fields": [
+                field for field in ("name", "legal_name", "abn", "contact_email") if not getattr(operator, field)
+            ],
+            "companies": Company.objects.active().only("name", "trading_name", "acn").order_by("name"),
         }
         return render(request, "admin/operators/operator/console.html", context)
 

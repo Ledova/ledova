@@ -6,22 +6,16 @@ from django.contrib.auth import get_user_model
 from shared.db import atomic, use_migrate
 from shared.seeds.synthetic import keys
 from shared.seeds.synthetic.clock import frozen
-from users.models import (
-    DeviceToken,
-    FinancialProfile,
-    UserAccount,
-    UserPreferences,
-    UserProfile,
-)
+from users.models import DeviceToken, UserAccount, UserPreferences, UserProfile
 from users.services.setup import ensure_defaults
 
 User = get_user_model()
 
 
-def create_identity(person, seeded):
+def create_identity(person):
     user = User.objects.filter(email=person.email).first()
     if user is not None:
-        return _adopt_identity(person, user, seeded)
+        return _adopt_identity(person, user)
     with atomic(), frozen(person.joined_at):
         user = User.objects.create_user(
             email=person.email,
@@ -37,11 +31,10 @@ def create_identity(person, seeded):
             user.email_verification_attempts = 1
             user.save(update_fields=["email_verification_token", "email_verification_attempts"])
         ensure_defaults(user)
-    seeded.users[person.key] = user
     return user
 
 
-def _adopt_identity(person, user, seeded):
+def _adopt_identity(person, user):
     with atomic():
         User.objects.filter(pk=user.pk).update(
             date_joined=person.joined_at, email_verification_sent_at=person.joined_at + timedelta(seconds=6)
@@ -50,17 +43,14 @@ def _adopt_identity(person, user, seeded):
         UserProfile.objects.filter(pk=profile.pk).update(created_at=person.joined_at)
         UserAccount.objects.filter(pk=account.pk).update(created_at=person.joined_at)
         UserPreferences.objects.filter(pk=preferences.pk).update(created_at=person.joined_at)
-    seeded.users[person.key] = user
     return user
 
 
-def apply_person(person, seeded):
-    user = seeded.users[person.key]
+def apply_person(person, user):
     with use_migrate(), atomic():
         profile = UserProfile.objects.get(user=user)
         account = profile.user_account
         _sign_up(person, profile, account)
-        _financial_profile(person, profile)
         for device in person.devices:
             _device(device, user)
         if person.last_login:
@@ -78,31 +68,14 @@ def _sign_up(person, profile, account):
         with frozen(person.email_verified_at + timedelta(minutes=2)):
             account.role = person.role
             account.save(update_fields=["role", "updated_at"])
-    if person.profiled:
+    if person.signup_completed_at or person.signup_step == "review":
         profile.full_name = person.full_name
-        profile.residential_address = person.address
     if person.signup_completed_at:
+        profile.residential_address = person.address
         profile.terms_and_conditions = True
         profile.is_signup_completed = True
     with frozen(person.signup_completed_at or person.email_verified_at + timedelta(minutes=6)):
         profile.save()
-
-
-def _financial_profile(person, profile):
-    financial = person.financial
-    if financial is None:
-        return
-    with frozen(financial.at):
-        FinancialProfile.objects.update_or_create(
-            user_profile=profile,
-            defaults={
-                "occupation": financial.occupation,
-                "source_of_funds": list(financial.source_of_funds),
-                "source_of_funds_other_text": financial.source_other or None,
-                "intended_use": financial.intended_use,
-                "intended_use_other_text": financial.intended_other or None,
-            },
-        )
 
 
 def _device(device, user):

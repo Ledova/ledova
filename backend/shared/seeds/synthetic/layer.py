@@ -4,9 +4,9 @@ from dataclasses import dataclass
 from django.contrib.auth import get_user_model
 
 from shared.seeds.synthetic.companies import apply_company
-from shared.seeds.synthetic.context import Seeded
 from shared.seeds.synthetic.identities import EMAIL_DOMAIN
 from shared.seeds.synthetic.people import apply_person, create_identity
+from shared.seeds.synthetic.plan import Plan
 from shared.seeds.synthetic.reference import seed_reference
 from shared.seeds.synthetic.staff import adopt_superuser, seed_staff_member
 from shared.seeds.synthetic.story import STAFF, build_plan
@@ -22,7 +22,7 @@ SEALING_STAFF = "former"
 @dataclass(frozen=True)
 class Outcome:
     state: str
-    plan: object = None
+    plan: Plan | None = None
 
 
 def population_state():
@@ -43,37 +43,35 @@ def seed_population(now, investors):
     if state != ABSENT:
         return Outcome(state)
     plan = build_plan(now, investors)
-    seeded = Seeded(plan)
     seed_reference(plan)
-    adopt_superuser(seeded, min(member.joined_at for member in plan.staff))
+    adopt_superuser(min(member.joined_at for member in plan.staff))
     for member in plan.staff:
         if member.key != SEALING_STAFF:
-            seed_staff_member(member, seeded)
-    for person in (*plan.testers, *plan.people):
-        create_identity(person, seeded)
-    founders = [person for person in plan.everyone() if person.role == "company"]
-    for person in founders:
-        apply_person(person, seeded)
+            seed_staff_member(member)
+    people = plan.everyone()
+    users = {person.key: create_identity(person) for person in people}
+    for person in people:
+        if person.role == "company":
+            apply_person(person, users[person.key])
     for company in plan.companies:
-        apply_company(company, seeded)
-    for person in plan.everyone():
+        apply_company(company, users[company.owner], plan.person(company.owner).full_name)
+    for person in people:
         if person.role != "company":
-            apply_person(person, seeded)
-    seed_staff_member(plan.staff_member(SEALING_STAFF), seeded)
+            apply_person(person, users[person.key])
+    seed_staff_member(plan.staff_member(SEALING_STAFF))
     return Outcome(PRESENT, plan)
 
 
 def summary(plan):
     investors = [person for person in plan.people if person.role == "investor"]
     statuses = Counter(person.account_status for person in investors if person.signup_completed_at)
-    cohorts = Counter(person.cohort for person in investors)
     companies = Counter(company.status for company in plan.companies)
     return {
         "investors": len(investors),
         "pending": statuses["pending"],
         "suspended": statuses["suspended"],
         "terminated": statuses["terminated"],
-        "unfinished": cohorts["unverified"] + cohorts["stalled"],
+        "unfinished": len(investors) - statuses.total(),
         "owners": len(plan.people) - len(investors),
         "companies": dict(companies),
         "staff": len(plan.staff),

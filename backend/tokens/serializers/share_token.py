@@ -118,7 +118,7 @@ class ShareTokenCreateSerializer(serializers.ModelSerializer):
         if attrs.get("company") is None:
             companies = list(self.fields["company"].queryset[:2])
             if len(companies) != 1:
-                raise serializers.ValidationError({"company": "Select the company that issues this token."})
+                raise serializers.ValidationError({"company": "Select the company for this share class."})
             attrs["company"] = companies[0]
         return attrs
 

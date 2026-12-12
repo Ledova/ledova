@@ -1,4 +1,3 @@
-import random
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -7,28 +6,13 @@ DEFAULT_INVESTORS = 60
 MINIMUM_INVESTORS = 20
 
 
-def stream(name, seed=SEED):
-    return random.Random(f"{seed}/{name}")
-
-
 @dataclass(frozen=True)
 class StaffMember:
     key: str
     email: str
-    title: str
     joined_at: datetime
     last_login: datetime
     left_at: datetime | None = None
-
-
-@dataclass(frozen=True)
-class Financial:
-    occupation: str
-    source_of_funds: tuple
-    intended_use: str
-    at: datetime
-    source_other: str = ""
-    intended_other: str = ""
 
 
 @dataclass(frozen=True)
@@ -46,28 +30,14 @@ class Person:
     full_name: str
     role: str
     joined_at: datetime
-    cohort: str
     email_verified_at: datetime | None = None
     signup_step: str | None = None
     signup_completed_at: datetime | None = None
     address: str | None = None
-    financial: Financial | None = None
     account_status: str = "pending"
     status_changed_at: datetime | None = None
     last_login: datetime | None = None
     devices: tuple = ()
-    existing: bool = False
-
-    @property
-    def profiled(self):
-        return self.signup_step in (None, "financial-profile")
-
-
-@dataclass(frozen=True)
-class Step:
-    method: str
-    at: datetime
-    reason: str = ""
 
 
 @dataclass(frozen=True)
@@ -89,15 +59,12 @@ class CompanyPlan:
     postcode: str
     owner: str
     registered_at: datetime
-    steps: tuple = ()
+    activated_at: datetime | None = None
     existing: bool = False
 
     @property
     def status(self):
-        return STEP_STATUS[self.steps[-1].method] if self.steps else "draft"
-
-
-STEP_STATUS = {"activate": "active"}
+        return "active" if self.activated_at else "draft"
 
 
 @dataclass(frozen=True)

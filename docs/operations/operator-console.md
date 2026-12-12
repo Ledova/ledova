@@ -23,19 +23,13 @@ needs the add permission, and the row cannot be deleted.
 | ------------- | ------------------------------------------------------- |
 | Identity      | `name`, `legal_name`, `abn`, `contact_email`, `website` |
 
-The model normalises the ABN. Ledova holds no payment instructions: integrated AUD payments are
-deferred
-([9 October decision](../decisions.md#essential-registry-and-development-workflow-priority)), and
-externally arranged capital is recorded by the company as an
-[external allotment](../business/issuing-shares.md#external-investor-allotments). The settlement
-fields that configured trading left with it on 8 December 2026
-([planned](../business/trading.md#payments)).
+The model normalises the ABN. Companies record [external allotments](../business/issuing-shares.md#external-investor-allotments)
+separately from operator configuration.
 
 ## The operator console
 
-The configuration health strip checks the operator's identity fields. The Company registers card
-still names the operator as the keeper of each active company's register: a legacy label that
-neither allocates the register nor decides who carries the section 168 obligation.
+The console flags a missing name, legal name, ABN or contact email. It lists active companies
+by display name and ACN. Each company keeps its own [legal register](../product.md).
 
 Next: [recovery](recovery.md), [configuration](configuration.md)
 or [demo data](../getting-started.md#demo-data).
