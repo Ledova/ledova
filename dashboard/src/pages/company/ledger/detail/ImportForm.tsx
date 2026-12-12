@@ -71,6 +71,7 @@ export function ImportForm({
 }: ImportFormProps) {
   const { running, track } = useRunningAction();
   const navigate = useNavigate();
+  const [returning, setReturning] = useState<'recover' | 'finish'>();
   const preparationFormId = useId();
   const [tries, setTries] = useState(0);
   const focusedTry = useRef(0);
@@ -130,9 +131,15 @@ export function ImportForm({
     visible,
     onHeldChange,
     newKey: () => crypto.randomUUID(),
-    onFinished: () => navigate(COMPANY_DASHBOARD_PATH, { state: { registerCompany: company } }),
+    onFinished: () => {
+      setReturning(recovery ? 'recover' : 'finish');
+      void navigate(COMPANY_DASHBOARD_PATH, { state: { registerCompany: company } });
+    },
   });
 
+  const pending = !!running || autoApply || !!returning;
+  const retrying = running === 'recover' || returning === 'recover';
+  const showRecovery = retrying || (!!recovery && !deciding && !pending);
   const source = proposal ? importSourceRecord(proposal) : null;
   const recordFields = (
     <fieldset
@@ -193,7 +200,7 @@ export function ImportForm({
           label="Ledger setup steps"
           steps={REGISTER_SETUP_STEPS}
           current={phase}
-          reachable={(step) => !classContentHeld && stepReachable(step as typeof phase)}
+          reachable={(step) => !pending && !classContentHeld && stepReachable(step as typeof phase)}
           onSelect={(step) => {
             const target = step as typeof phase;
             if (
@@ -321,7 +328,9 @@ export function ImportForm({
                     {proposal.members.length}
                   </Row>
                 </Rows>
-                {classReview}
+                <fieldset disabled={pending} className="min-w-0">
+                  {classReview}
+                </fieldset>
                 {proposal.correctionOf && <p className="text-sm text-text-muted">Correction: {proposal.reason}</p>}
                 {hasSupportingRecords(proposal) && (
                   <ShowMore show="Show supporting records" hide="Hide supporting records">
@@ -428,22 +437,20 @@ export function ImportForm({
                       </ul>
                     ) : null}
                     <FormActions>
-                      {!currentTarget && !recovery && (
+                      {decision.error && !currentTarget && !showRecovery && !pending && (
                         <PageAction
                           label="Load confirmation"
-                          busy={running !== 'confirm' && decision.busy && !autoApply}
-                          busyLabel="Loading confirmation…"
-                          disabled={busy || deciding || autoApply || blocked || !steps[kind]}
+                          disabled={busy || deciding || blocked || !steps[kind]}
                           onClick={() => void loadPreview()}
                         />
                       )}
-                      {(!recovery || deciding) && (
+                      {!showRecovery && (
                         <PageAction
                           label={kind === 'approve' && !steps.apply ? 'Record review' : 'Confirm'}
-                          busy={running === 'confirm' || (autoApply && deciding)}
-                          busyLabel="Confirming…"
+                          busy={pending || decision.busy}
+                          busyLabel={pending ? 'Confirming…' : 'Loading confirmation…'}
                           primary
-                          disabled={!ready || deciding || autoApply}
+                          disabled={!ready || deciding || classContentHeld}
                           onClick={() => track('confirm', decision.confirm())}
                         />
                       )}
@@ -455,7 +462,8 @@ export function ImportForm({
                     <PageAction
                       label="View company ownership"
                       primary
-                      busy={running === 'finish'}
+                      busy={pending}
+                      disabled={classContentHeld}
                       busyLabel="Opening company ownership…"
                       onClick={() => track('finish', finish())}
                     />
@@ -510,12 +518,16 @@ export function ImportForm({
           <PageAction label="Recover saved records" disabled={busy} onClick={() => void prepare(true)} />
         </div>
       )}
-      {recovery && !deciding && (
+      {showRecovery && (
         <div className="space-y-2">
           <p className="text-sm text-text-muted">
             The confirmation result is uncertain. Recover the original request before continuing.
           </p>
-          <PageAction label="Recover confirmation" disabled={deciding} onClick={() => void recovery.recover()} />
+          <PageAction
+            label="Recover confirmation"
+            disabled={retrying || !recovery || classContentHeld}
+            onClick={() => recovery && track('recover', recovery.recover())}
+          />
         </div>
       )}
       {errors.map((message, index) => (
