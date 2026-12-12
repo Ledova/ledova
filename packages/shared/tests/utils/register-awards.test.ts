@@ -1,3 +1,4 @@
+import { expect, it, vi } from 'vitest';
 import type { AxiosInstance } from 'axios';
 import {
   hasValidRegisterAwardTotals,
@@ -278,7 +279,7 @@ it('confirms exact bound receipts and rejects foreign or impossible award quanti
       },
     ],
   };
-  const get = jest.fn();
+  const get = vi.fn();
   const api = { get } as unknown as AxiosInstance;
   const record = { ...MEMBER_RECORD, awards: [safeAward] };
   get.mockResolvedValue({ data: record });

@@ -53,23 +53,19 @@ class DependencyAuditTest(unittest.TestCase):
             "fixes": [],
         }
 
-        def npm_validator(report):
-            return AUDIT.npm_findings(report, AUDIT.MOBILE_ACCEPTED)
-
         for report, validator, status in (
-            (npm, npm_validator, 1),
+            (npm, AUDIT.npm_findings, 1),
             (pip, AUDIT.pip_findings, 0),
         ):
             with self.subTest(report=report):
                 result = subprocess.CompletedProcess([], status, json.dumps(report), "")
-                with patch.object(
-                    AUDIT.subprocess, "run", return_value=result
-                ), contextlib.redirect_stdout(io.StringIO()):
+                with patch.object(AUDIT.subprocess, "run", return_value=result):
                     AUDIT.audit(
                         ["synthetic-auditor"], SCRIPT.parent, validator, "synthetic"
                     )
                 for exit_code, output in (
                     (2, json.dumps(report)),
+                    (1 - status, json.dumps(report)),
                     (1, ""),
                     (0, "{}"),
                     (0, "not json"),
@@ -88,6 +84,47 @@ class DependencyAuditTest(unittest.TestCase):
                                     validator,
                                     "synthetic",
                                 )
+        clean = copy.deepcopy(npm)
+        clean["metadata"]["vulnerabilities"].update(low=0, total=0)
+        clean["vulnerabilities"].clear()
+
+        def run_node(*reports):
+            results = [
+                subprocess.CompletedProcess(
+                    [], int(bool(report["vulnerabilities"])), json.dumps(report), ""
+                )
+                for report in reports
+            ]
+            with (
+                patch.object(AUDIT.subprocess, "run", side_effect=results) as run,
+                contextlib.redirect_stdout(io.StringIO()) as output,
+                contextlib.redirect_stderr(io.StringIO()),
+            ):
+                status = AUDIT.main(["node"])
+            return status, output.getvalue(), run.call_args_list
+
+        status, output, calls = run_node(clean, clean, clean, npm)
+        self.assertEqual(status, 0)
+        self.assertIn("mobile development only: 1", output)
+        self.assertIn("uuid GHSA-w5hq-g745-h8pq", output)
+        self.assertEqual(
+            [(call.kwargs["cwd"], call.args[0][2]) for call in calls],
+            [
+                (AUDIT.ROOT, "--include=dev"),
+                (AUDIT.ROOT / "site", "--include=dev"),
+                (AUDIT.ROOT / "mobile", "--omit=dev"),
+                (AUDIT.ROOT / "mobile", "--include=dev"),
+            ],
+        )
+        for reports in ((npm,), (clean, npm), (clean, clean, npm)):
+            self.assertEqual(run_node(*reports)[0], 1)
+        accepted = {("uuid", "GHSA-w5hq-g745-h8pq")}
+        with patch.object(AUDIT, "MOBILE_ACCEPTED", accepted):
+            status, output, _ = run_node(clean, clean, npm, npm)
+            self.assertEqual(status, 0)
+            self.assertIn("mobile development only: 0", output)
+            self.assertEqual(output.count("uuid GHSA-w5hq-g745-h8pq"), 1)
+            self.assertEqual(run_node(clean, clean, npm, clean)[0], 1)
         for package, identifier, severity in (
             ("uuid", "GHSA-cfgh-jmpq-rvwx", "low"),
             ("different-package", "GHSA-w5hq-g745-h8pq", "low"),
@@ -107,10 +144,10 @@ class DependencyAuditTest(unittest.TestCase):
             with self.subTest(
                 package=package, identifier=identifier, severity=severity
             ):
-                with self.assertRaises(AUDIT.AuditFailure):
-                    npm_validator(changed)
-        with self.assertRaises(AUDIT.AuditFailure):
-            AUDIT.npm_findings(npm, set())
+                with patch.object(AUDIT, "MOBILE_ACCEPTED", accepted):
+                    self.assertEqual(run_node(clean, clean, changed)[0], 1)
+                if severity == "critical":
+                    self.assertEqual(run_node(clean, clean, clean, changed)[0], 1)
         for package, identifier in (
             ("pytest", "PYSEC-2026-1845"),
             ("different-package", "PYSEC-2026-new"),
@@ -121,9 +158,10 @@ class DependencyAuditTest(unittest.TestCase):
             with self.subTest(package=package, identifier=identifier):
                 with self.assertRaises(AUDIT.AuditFailure):
                     AUDIT.pip_findings(changed)
-        with patch.object(
-            AUDIT.subprocess, "run", side_effect=OSError
-        ), contextlib.redirect_stderr(io.StringIO()):
+        with (
+            patch.object(AUDIT.subprocess, "run", side_effect=OSError),
+            contextlib.redirect_stderr(io.StringIO()),
+        ):
             self.assertEqual(AUDIT.main(["node"]), 1)
 
 

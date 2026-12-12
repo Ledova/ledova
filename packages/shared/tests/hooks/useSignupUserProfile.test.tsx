@@ -1,4 +1,5 @@
-/** @jest-environment jsdom */
+/** @vitest-environment jsdom */
+import { afterEach, expect, it, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import axios from 'axios';
@@ -9,7 +10,7 @@ import { useSignupUserProfile } from '../../src/hooks/useSignupUserProfile';
 
 afterEach(() => {
   cleanup();
-  jest.restoreAllMocks();
+  vi.restoreAllMocks();
 });
 
 it('saves only the full name, requires it and leaves the existing address untouched', async () => {
@@ -25,9 +26,9 @@ it('saves only the full name, requires it and leaves the existing address untouc
     fullName: 'Example Director',
     residentialAddress: 'PO Box 123, Sydney NSW 2000',
   };
-  jest.spyOn(api, 'get').mockResolvedValue({ data: { count: 1, results: [profile] } });
-  const patch = jest.spyOn(api, 'patch').mockResolvedValue({ data: profile });
-  const saved = jest.fn();
+  vi.spyOn(api, 'get').mockResolvedValue({ data: { count: 1, results: [profile] } });
+  const patch = vi.spyOn(api, 'patch').mockResolvedValue({ data: profile });
+  const saved = vi.fn();
   const signup = renderHook(() => useSignupUserProfile(), { wrapper });
   await waitFor(() => expect(signup.result.current.isLoading).toBe(false));
   expect(signup.result.current.form).toEqual({ fullName: profile.fullName });

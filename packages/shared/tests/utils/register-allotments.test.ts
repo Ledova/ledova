@@ -1,3 +1,4 @@
+import { expect, it, vi } from 'vitest';
 import type { AxiosInstance } from 'axios';
 import {
   allotmentAud,
@@ -256,7 +257,7 @@ it('requires exact paid sources, reviewed transfers and actual applied receipts'
   ).toBeNull();
   const malformed = { ...investment, afterIssuedSupply: '12501' };
   const response = { data: malformed };
-  const api = { post: jest.fn().mockResolvedValue(response) } as unknown as AxiosInstance;
+  const api = { post: vi.fn().mockResolvedValue(response) } as unknown as AxiosInstance;
   const decision = { appointment: APPOINTMENT.uuid, kind: 'apply' as const };
   await expect(previewRegisterAllotmentDecision(api, row.uuid, decision)).rejects.toThrow(
     REGISTER_ALLOTMENT_COPY.OWNERSHIP_UNAVAILABLE,
@@ -364,7 +365,7 @@ it('requires exact paid sources, reviewed transfers and actual applied receipts'
     ),
   ).toBe(false);
   const transferResponse = { data: TRANSFER_PREVIEW };
-  const transferApi = { post: jest.fn().mockResolvedValue(transferResponse) } as unknown as AxiosInstance;
+  const transferApi = { post: vi.fn().mockResolvedValue(transferResponse) } as unknown as AxiosInstance;
   await expect(previewRegisterTransferDecision(transferApi, TRANSFER.uuid, transferRequest)).rejects.toThrow(
     REGISTER_TRANSFER_COPY.PREVIEW_FAILED,
   );

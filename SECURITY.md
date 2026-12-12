@@ -4,23 +4,17 @@ How to report a vulnerability in Ledova, and what is in scope.
 
 ## Dependency advisories
 
-CI fails on a new production advisory. The
-[dependency-advisory gate](docs/engineering/gates.md#dependency-advisories) says
-which commands run the npm and `pip-audit` checks and when; Dependabot's
-configuration remains separate from them.
+The [CI gate](docs/engineering/gates.md#dependency-advisories) rejects new
+production advisories and checks development dependencies at the JavaScript
+root and in `site/` just as strictly. CI reports additional mobile development
+findings separately for review. Critical npm findings in any scan, audit tool
+failures and incomplete or inconsistent reports always block CI.
 
-The gate accepts only the fixed package and advisory pairs below. A different
-package, a new advisory ID, a critical npm finding, an audit tool failure or
-missing or malformed output fails the check. It does not add exceptions from
-the current audit result.
-
-The npm exceptions apply to `mobile/` only; the root and `site/` audits must
-stay completely clean. The original entries preserve the
-findings accepted on 5 October 2026, less `elliptic`, which left with the mobile
-wallet libraries, `node-forge`, which 1.4.2 fixes, and `brace-expansion`, which
-in-range updates fixed on 8 December 2026. All belong to the Expo and
-Metro developer toolchain, whose SDK upgrade remains separate work. The earlier toolchain risk acceptance does
-not authorise additional advisories in that category.
+Only the exact pairs below are accepted in the mobile production audit.
+Since the original acceptance on 5 October 2026, removing the mobile wallet
+libraries removed `elliptic`, version 1.4.2 fixed `node-forge`, and in-range
+updates fixed `brace-expansion` on 8 December. Updating `@expo/config-plugins`
+to 54.0.6 removed the affected `uuid` dependency from `xcode`.
 
 | Package      | Accepted advisory ID  |
 | ------------ | --------------------- |
@@ -55,7 +49,6 @@ not authorise additional advisories in that category.
 | `tar`        | `GHSA-rgjp-p5j7-w36x` |
 | `tar`        | `GHSA-wpwg-r92p-fjjh` |
 | `tar`        | `GHSA-xm6h-2993-3ch9` |
-| `uuid`       | `GHSA-w5hq-g745-h8pq` |
 
 The owner accepted the mobile-only `tar` advisories, `glob` / `GHSA-c6wh-w8c3-cv3g`
 and `minimatch` / `GHSA-c859-jr93-m5j4` on 8 December 2026, until the Expo SDK
@@ -74,24 +67,13 @@ allow:
   require `^9`, and the fix is in 11.0.8. `minimatch.escape()` output can match
   more or less than its input.
 
-Reconsider these exceptions with the Expo SDK upgrade, and before a
-store-distributed build. They do not apply to the root or `site/` audits or to
-another advisory.
-
 The owner separately accepted the mobile-only `minimatch` / `GHSA-g3hv-75wg-m249`
-pair on 31 October 2026. The vulnerable `minimatch` 3.1.5 comes with mobile's
-development tooling: directly from ESLint and its React plugin, and through
-`glob` 7 from React Native 0.81 and its codegen, Jest and its coverage
-instrumentation, and a Chromium launcher's cleanup. These match patterns from
-project files only.
-`minimatch` 3 exports a different module API from the patched 11.0.1, so no
-override can apply it, and the 9.x copies come from Expo's own packages, which
-still require `^9`. Reconsider this exception with the React Native and Expo
-SDK upgrade, and before a store-distributed build. It does not apply to the web,
-backend or another advisory.
+pair on 31 October 2026. The [affected range](https://github.com/advisories/GHSA-g3hv-75wg-m249)
+includes the 9.x and 10.x copies in the mobile lockfile. Expo packages still
+require 9.x. The 3.x copy is outside this advisory's range.
 
-Every accepted exception must be revisited before any mainnet or
-store-distributed build.
+Revisit all accepted exceptions with the Expo SDK upgrade and before any
+mainnet or store-distributed build.
 
 ## Reporting a vulnerability
 

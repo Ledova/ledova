@@ -51,7 +51,7 @@ help:
 	@echo "  make check-client-operations  Check shared, dashboard and mobile HTTP operations against the snapshot"
 	@echo "  make check-error-bodies       Fail on an API error body built from an exception's text"
 	@echo "  make test-gates               Run the unit tests of the gate scripts"
-	@echo "  make audit                    Fail on a new production dependency advisory"
+	@echo "  make audit                    Check dependency advisories and report mobile development findings"
 	@echo "  make test                     Run workspace and mobile tests"
 	@echo "  make smoke                    Run the dashboard smoke tests against the built bundle"
 	@echo "  make dev-up                   Start the local Docker Compose stack"
