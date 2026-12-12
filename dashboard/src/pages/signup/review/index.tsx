@@ -163,7 +163,7 @@ export default function SignupReview() {
               .
             </p>
           )}
-          {!canCompleteSignup && (
+          {!canCompleteSignup && !isSubmitting && (
             <p className="text-sm text-error-light text-center mb-4">
               Please ensure all information is complete to proceed.
             </p>
