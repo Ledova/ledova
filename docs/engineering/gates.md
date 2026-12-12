@@ -250,15 +250,18 @@ statements against source.
 
 ## Dependency advisories
 
-`make ci-checks` runs `npm audit --omit=dev` for the root JavaScript workspaces, site and mobile.
-`make backend-test` runs `pip-audit` against the backend requirements. `make audit` runs both
-directly; preflight inherits each audit once from its CI group. Dependabot continues separately.
+`make ci-checks` runs `npm audit --include=dev` for the root workspaces and site. Both must be
+clean. Mobile runs `--omit=dev` first and allows only the production exceptions in
+[SECURITY.md](../../SECURITY.md#dependency-advisories). A second mobile audit with
+`--include=dev` reports additional package and advisory ID pairs for review. These findings
+do not become production exceptions.
 
-[The audit helper](../../scripts/audit-dependencies.py) accepts only the fixed package/advisory
-pairs recorded in [SECURITY.md](../../SECURITY.md#dependency-advisories). A new advisory, a critical
-npm finding, an incomplete report or a tool failure fails verification. Resolve the dependency
-finding or obtain an explicit, reviewed exception; do not accept every future finding in an existing
-category. Production dependency audits do not cover omitted development dependencies.
+[The audit helper](../../scripts/audit-dependencies.py) checks each complete report and its exit
+status before comparing results. Critical npm findings in any scan, missing production findings
+in the full mobile scan, malformed reports and tool failures block CI.
+
+`make backend-test` runs `pip-audit` on the backend requirements. `make audit` runs both groups
+directly. Preflight inherits them from CI. Dependabot runs separately.
 
 ## The API type drift gate
 

@@ -53,7 +53,7 @@ def require(condition, message="Malformed or incomplete dependency audit report"
         raise AuditFailure(message)
 
 
-def npm_findings(report, accepted):
+def npm_findings(report):
     require(report["auditReportVersion"] == 2 and "error" not in report)
     vulnerabilities = report["vulnerabilities"]
     counts = report["metadata"]["vulnerabilities"]
@@ -71,6 +71,7 @@ def npm_findings(report, accepted):
     references = {}
     direct = set()
     for name, item in vulnerabilities.items():
+        require(re.fullmatch(r"\S+", name))
         require(item["name"] == name and item["severity"] in SEVERITIES)
         require(
             item["severity"] != "critical", f"Critical npm advisory refused: {name}"
@@ -93,9 +94,7 @@ def npm_findings(report, accepted):
                 advisory["url"],
             )
             require(match is not None)
-            finding = (name, match[1])
-            require(finding in accepted, f"Unaccepted npm advisory: {name} {match[1]}")
-            findings.add(finding)
+            findings.add((name, match[1]))
             direct.add(name)
     actual = Counter(item["severity"] for item in vulnerabilities.values())
     require(all(counts[level] == actual[level] for level in SEVERITIES))
@@ -146,9 +145,38 @@ def audit(arguments, cwd, validator, name):
         result.returncode == bool(findings),
         f"Dependency audit status disagrees with its report: {name}",
     )
-    print(f"Dependency audit {name}: {len(findings)} accepted advisories", flush=True)
+    return findings
+
+
+def report(name, findings):
+    print(f"Dependency audit {name}: {len(findings)}", flush=True)
     for package, identifier in sorted(findings):
         print(f"  {package} {identifier}", flush=True)
+
+
+def audit_node(npm):
+    def scan(name, scope):
+        return audit(
+            [npm, "audit", scope, "--audit-level=info", "--json"],
+            ROOT if name == "root" else ROOT / name,
+            npm_findings,
+            name,
+        )
+
+    def check(name, findings, accepted):
+        unexpected = findings - accepted
+        if unexpected:
+            report(f"{name} unaccepted", unexpected)
+            raise AuditFailure(f"Unaccepted npm advisory in {name}")
+        report(name, findings)
+
+    for name in ("root", "site"):
+        check(name, scan(name, "--include=dev"), set())
+    production = scan("mobile", "--omit=dev")
+    check("mobile production", production, MOBILE_ACCEPTED)
+    full = scan("mobile", "--include=dev")
+    require(production <= full, "Mobile dependency audit reports disagree")
+    report("mobile development only", full - production)
 
 
 def main(argv=None):
@@ -160,16 +188,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.kind == "node":
-            for name in ("root", "site", "mobile"):
-                accepted = MOBILE_ACCEPTED if name == "mobile" else set()
-                audit(
-                    [args.npm, "audit", "--omit=dev", "--audit-level=low", "--json"],
-                    ROOT if name == "root" else ROOT / name,
-                    lambda report: npm_findings(report, accepted),
-                    name,
-                )
+            audit_node(args.npm)
         else:
-            audit(
+            findings = audit(
                 [
                     sys.executable,
                     "-m",
@@ -184,6 +205,7 @@ def main(argv=None):
                 pip_findings,
                 "backend",
             )
+            report("backend", findings)
         return 0
     except AuditFailure as error:
         print(str(error), file=sys.stderr)

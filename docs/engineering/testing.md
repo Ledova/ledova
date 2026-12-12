@@ -93,7 +93,7 @@ isolated PostgreSQL administrator connection available.
 | Small gate controls                               | `make test-gates`                                                          |
 | Client and shared tests                           | `make test`                                                                |
 | PostgreSQL backend verification                   | `make backend-test`                                                        |
-| Production dependency advisories                  | `make audit`                                                               |
+| Dependency advisories                             | `make audit`                                                               |
 | Browser bundle and Playwright smoke               | `make build && make smoke`                                                 |
 | Native builds before mobile release               | Manual [mobile native workflow](../../.github/workflows/mobile-native.yml) |
 
