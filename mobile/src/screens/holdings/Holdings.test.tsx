@@ -2606,21 +2606,24 @@ it('records an accepted officer invitation without changing the chosen company, 
     });
   });
   const posted = importPosts().length;
-  let releaseSetupClasses: () => void = () => undefined;
-  classesWait = new Promise<void>((resolve) => {
-    releaseSetupClasses = resolve;
-  });
-  try {
+  const withClassesPaused = async (check: () => Promise<void>) => {
+    const paused = Promise.withResolvers<void>();
+    classesWait = paused.promise;
+    try {
+      await check();
+    } finally {
+      await act(async () => {
+        classesWait = null;
+        paused.resolve();
+      });
+    }
+  };
+  await withClassesPaused(async () => {
     await view.rerender(<ShareClassScreen route={{ key: 'new-class', name: 'RegisterSetup', params: setup }} />);
     await waitFor(() => expect(client.getQueryState(registerClassesKey(owner))?.fetchStatus).toBe('fetching'));
     expect(screen.getByText('Loading the register…')).toBeTruthy();
     expect(screen.queryByText(/The selected company is unavailable for this page/)).toBeNull();
-  } finally {
-    await act(async () => {
-      classesWait = null;
-      releaseSetupClasses();
-    });
-  }
+  });
   await fireEvent.press(await screen.findByRole('radio', { name: 'Preference (PRF)' }));
   await settled();
   expect(screen.queryByRole('radio', { name: 'Redeemable' })).toBeNull();
@@ -2644,26 +2647,32 @@ it('records an accepted officer invitation without changing the chosen company, 
   expect(importPosts()).toHaveLength(posted);
   const newPreparations = preparePosts().length;
   const newClassNavigations = mockNavigate.mock.calls.length;
-  let releaseClasses: () => void = () => undefined;
-  classesWait = new Promise<void>((resolve) => {
-    releaseClasses = resolve;
-  });
   let newReview: ReturnType<typeof screen.getByLabelText> | undefined;
-  try {
+  await withClassesPaused(async () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
     await waitFor(() => expect(preparePosts()).toHaveLength(newPreparations + 1));
     newReview = screen.getByLabelText('Review ledger');
     expect(screen.queryByText('Loading the register…')).toBeNull();
     expect(screen.getByRole('button', { name: 'Confirm', disabled: true })).toBeTruthy();
-  } finally {
-    await act(async () => {
-      classesWait = null;
-      releaseClasses();
-    });
-  }
+  });
   await settled();
   expect(screen.getByLabelText('Review ledger') === newReview).toBe(true);
+  const interrupted = Promise.withResolvers<never>();
+  api.post.mockReturnValueOnce(interrupted.promise);
   await fireEvent.press(await screen.findByRole('button', { name: 'Confirm', disabled: false }));
+  expect(screen.queryByText(/The confirmation result is uncertain/)).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Recover confirmation' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Confirming…', disabled: true })).toBeTruthy();
+  await act(async () => interrupted.reject(new Error('Lost response')));
+  const retry = await screen.findByRole('button', { name: 'Recover confirmation', disabled: false });
+  expect(screen.queryByRole('button', { name: 'Confirm' })).toBeNull();
+  const original = importPosts().at(-1)![1];
+  await withClassesPaused(async () => {
+    await fireEvent.press(retry);
+    await waitFor(() => expect(client.getQueryState(registerClassesKey(owner))?.fetchStatus).toBe('fetching'));
+    expect(screen.getByRole('button', { name: 'Confirming…', disabled: true })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Load confirmation' })).toBeNull();
+  });
   await waitFor(() => expect(mockNavigate).toHaveBeenLastCalledWith('Dashboard'));
   expect(mockNavigate.mock.calls.slice(newClassNavigations)).toEqual([['Dashboard']]);
   const opened = imports[0];
@@ -2711,6 +2720,7 @@ it('records an accepted officer invitation without changing the chosen company, 
     ],
     [URLS.REGISTER_IMPORT_PREVIEW(opened.uuid), decision('approve'), expect.anything()],
     [URLS.REGISTER_IMPORT_DECIDE(opened.uuid), decided('approve'), expect.anything()],
+    [URLS.REGISTER_IMPORT_DECIDE(opened.uuid), original, expect.anything()],
     [URLS.REGISTER_IMPORT_PREVIEW(opened.uuid), decision('apply'), expect.anything()],
     [URLS.REGISTER_IMPORT_DECIDE(opened.uuid), decided('apply'), expect.anything()],
   ]);
