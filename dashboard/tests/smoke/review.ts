@@ -100,7 +100,21 @@ async function visit(viewport: (typeof views)[number], role: Role, count = 2, la
       if (count === 2) {
         await capture('Review a decision', 'Dashboard', decision);
         await decision.click();
-        await capture('Review a decision', 'Filtered activity', link(/Transfer · Synthetic/));
+        const transfer = link(/Transfer · Founder to Investor/);
+        await capture('Review a decision', 'Filtered activity', transfer);
+        await transfer.click();
+        const review = page.getByRole('button', { name: /^Review and approve [(]transfer/ });
+        await capture('Review a decision', 'Pending transfer', review);
+        await review.click();
+        await capture(
+          'Review a decision',
+          'Ownership impact',
+          page.getByRole('table', { name: 'Transfer ownership impact' }),
+        );
+        await button('Cancel').click();
+        await page.locator('a[href$="#activity"]:not([aria-disabled="true"])').first().waitFor({ state: 'attached' });
+        await page.goBack();
+        await transfer.waitFor();
         await page.goBack();
         await capture('Review a decision', 'Back', decision);
         const change = async (name: string) => {

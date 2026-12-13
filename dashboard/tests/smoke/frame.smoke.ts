@@ -120,7 +120,7 @@ async function openTheSidebar(page: Page, role: Role) {
     await ledger.getByRole('link', { name: 'Activity', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Activity', exact: true })).toBeVisible();
     await expect(page).toHaveURL(/company=company#activity$/);
-    const transfer = page.getByRole('link', { name: /Transfer · Synthetic Shareholder to Synthetic Recipient/ });
+    const transfer = page.getByRole('link', { name: /Transfer · Founder to Investor/ });
     await expect(transfer).toBeVisible();
     if (page.viewportSize()!.width < 1024)
       await expect(page.getByRole('heading', { level: 1, name: 'Activity', exact: true })).toBeFocused();

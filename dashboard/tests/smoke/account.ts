@@ -5,21 +5,6 @@ export type Role = 'investor' | 'company' | 'both';
 const EMPTY = { results: [], count: 0, next: null, previous: null };
 export const LONG_NAME = 'HARBOUR ROBOTICS AND AUTONOMOUS MARINE SYSTEMS HOLDINGS PTY LTD';
 export const LONG_PERSON = 'Ada Augusta Byron King Lovelace Harbour Robotics Company Administrator';
-const TRANSFER = {
-  uuid: 'transfer-a',
-  company: 'company',
-  token: 'ordinary',
-  fromMember: 'founder',
-  fromName: 'Synthetic Shareholder',
-  name: 'Synthetic Recipient',
-  shares: '10',
-  status: 'submitted',
-  stage: 'submitted',
-  providedBy: 'company',
-  companyEventOn: '2026-10-22',
-  createdAt: '2026-10-22T00:00:00Z',
-};
-
 export async function serveASignedInAccount(page: Page, role: Role, count = 2) {
   const holdings = [
     { member: 'founder', name: 'Founder', balance: '100' },
@@ -30,6 +15,31 @@ export async function serveASignedInAccount(page: Page, role: Role, count = 2) {
       balance: '10',
     })),
   ];
+  const transfer = {
+    uuid: 'transfer-a',
+    company: 'company',
+    token: 'ordinary',
+    fromMember: holdings[0].member,
+    fromName: holdings[0].name,
+    fromResidentialAddress: '1 Demo Street',
+    toMember: holdings[1].member,
+    name: holdings[1].name,
+    residentialAddress: '2 Demo Street',
+    shares: '10',
+    status: 'submitted',
+    stage: 'submitted',
+    providedBy: 'company',
+    preparedByName: 'Demo Preparer',
+    approvingDirector: 'Demo Director',
+    authorityReference: 'Resolution A',
+    reason: 'Company-approved gift',
+    terms: 'Gift of 10 ORD shares',
+    signedOn: '2026-10-21',
+    lodgedOn: '2026-10-22',
+    companyEventOn: '2026-10-22',
+    createdAt: '2026-10-22T00:00:00Z',
+    decisions: [],
+  };
   const total = holdings.reduce((sum, holder) => sum + Number(holder.balance), 0);
   const ordinary = {
     token: { uuid: 'ordinary', name: 'Ordinary shares', symbol: 'ORD' },
@@ -196,8 +206,24 @@ export async function serveASignedInAccount(page: Page, role: Role, count = 2) {
     if (path === '/api/v1/tokens/register-transfers/' && role === 'both') {
       const query = new URL(route.request().url()).searchParams;
       if (query.get('company') === 'company' || query.get('token') === 'ordinary')
-        return answer({ ...EMPTY, count: 1, results: [TRANSFER] });
+        return answer({ ...EMPTY, count: 1, results: [transfer] });
     }
+    if (role === 'both' && path === '/api/v1/tokens/register-transfers/transfer-a/decision-preview/')
+      return answer({
+        ...transfer,
+        completeTransfer: true,
+        applyAppointment: 'appointment',
+        effectiveOn: transfer.companyEventOn,
+        fromCurrentShares: '100',
+        fromAfterShares: '90',
+        toCurrentShares: '35',
+        toAfterShares: '45',
+        issuedSupply: ordinary.issuedSupply,
+        afterIssuedSupply: ordinary.issuedSupply,
+        canDecide: true,
+        unmetRequirements: [],
+        previewDigest: 'a'.repeat(64),
+      });
     if (path === '/api/v1/tokens/ownership/') return answer(ownership);
     if (path === '/api/v1/tokens/ordinary/holders/') return answer(ordinary);
     if (path === '/api/v1/tokens/preference/holders/')

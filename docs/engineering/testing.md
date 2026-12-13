@@ -193,8 +193,8 @@ verification.
 After installing dependencies and Chromium (`npm exec -- playwright install chromium`),
 run `npm run review:ux -w dashboard` from the repository root. Open the printed
 local HTML file. Run `npm run review:ux -w dashboard -- <run-id>` after a change
-to compare the same tasks side by side. Captures stay in the ignored
-`dashboard/.cache/ux/` directory. Keep the first run there until comparison.
+to compare the same tasks side by side. The walkthrough creates `.cache/ux/`
+inside the dashboard workspace. Keep the first run there until comparison.
 
 The walkthrough uses the signed-in smoke fixtures and local build, with simulated
 Sydney time, two phone widths and desktop Chromium. Check personal ownership,
