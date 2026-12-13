@@ -4,7 +4,7 @@
 
 How a company keeps the register of members of each share class in Ledova, and what the web Ledger
 page shows; of the register administration, the mobile app has the Ledger overview, each share class's
-page, Issue shares, Transfer shares, Corrections, Shareholders, a shareholder's page, the Employee share
+page, Activity, Issue shares, Transfer shares, Corrections, Shareholders, a shareholder's page, the Employee share
 scheme with each award's page, and Member access
 ([decision](../decisions.md#mobile-app-like-the-web-at-phone-width)). It is for company representatives,
 product owners, support staff and engineers learning the domain. Issuing shares is in
@@ -273,7 +273,7 @@ agreement or receipt evidence.
 
 ### Correcting the copied opening
 
-On the web or in the app, in Ledger's Corrections view, under Opening records, choose Correct copied
+On the web or in the app, under **Ledger → Activity → Corrections**, under Opening records, choose Correct copied
 opening to replace the latest applied import's shareholder rows in full, in the same forms and
 keeping each member ID, with a current source and a reason. Applying keeps the earlier snapshot,
 decisions and opening entry, adds a Copied opening correction entry for the exact difference (none
@@ -288,7 +288,7 @@ from the copied rows and the attachments they still have; attachments deleted si
 ### Deleting a register entry
 
 A mistaken issue, transfer or correction is deleted rather than reversed. On the web or in the app,
-in Ledger's Corrections view, a current preparer chooses **Delete** at the end of the entry's row and
+under **Ledger → Activity → Corrections**, a current preparer chooses **Delete** at the end of the entry's row and
 confirms once; it can't be undone. The entry goes with the record behind it: the allotment with its
 agreement and receipt, the grant, the transfer or the correction, with their approvals and any
 cessation the entry recorded. Particulars it recorded stay with the person, and its evidence stays
@@ -320,8 +320,7 @@ page shows "They keep their name and address up to date in their Ledova profile.
 2. The page re-reads the member's current recorded name and residential address and starts the form
    with them. Change the name or residential address, optionally give a reason, and choose
    **Save**.
-3. The change applies at once, dated today (UTC), and opens on its record in **Ledger** →
-   **Corrections**, which reads Name changed, Address changed or Name and address changed, with the
+3. The change applies at once, dated today (UTC), and opens on its record in **Ledger → Activity → Corrections**, which reads Name changed, Address changed or Name and address changed, with the
    particulars before and after in its details. In the app it returns to the shareholder's page,
    which shows **Particulars changed.** The change is also listed under Corrections.
 
@@ -347,7 +346,7 @@ Approved, not applied, with no action.
 A company can record a genuine non-paid transfer between members of an opened register. It creates
 no account, payment or application.
 
-1. On the web or in the app, in Ledger choose Transfer shares, the class, then **Transfer**, or
+1. On the web or in the app, open **Ledger → Activity → Transfer shares**, choose the class if asked, then **Transfer**, or
    open **Transfer** on a holding on the shareholder page, which chooses the transferor.
 2. In **People and shares**, choose the transferor, recipient and shares
    ([choosing a person](#choosing-a-person)), and give the company transfer date. An
@@ -408,7 +407,20 @@ in the app counts only removable selections. On the web, choose **Delete**. Both
 [confirmation](issuing-shares.md#share-classes) naming the classes to delete and explaining
 which will be kept and why.
 
-The other Ledger pages each work with one class at a time. Use
+**Ledger → Activity** lists investor and non-paid issues, transfers, copied openings,
+opening corrections and changes to shareholder details across the company. The newest
+preparations appear first. Each row shows the company date and current stage. Open the row
+to find the original record, documents and permitted actions. Choose **Filters → Share class**
+to narrow the list. Changes to shareholder details apply to the whole company and appear
+under **All classes**.
+
+**Needs attention** on Dashboard counts outstanding decisions for the current appointment.
+It appears only when there is work to review and opens Activity filtered to those records.
+An authorised person still checks the original instruction and evidence in the task before
+deciding. The count alone gives no assurance that a decision can proceed.
+
+To start a task from Activity, choose a class when asked. A class filter or a single share
+class selects it for you. Use
 [Issue shares](issuing-shares.md#ways-to-issue-shares) to record new shares and
 [Transfer shares](#non-paid-transfers-between-members) to move existing ones. Use Corrections to
 review changes and [delete a mistaken entry](#deleting-a-register-entry).

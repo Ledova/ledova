@@ -25,6 +25,7 @@ import { CompanyContextNotice } from '@components/CompanyContextNotice';
 import { useCompanyContext } from '@hooks/useCompanyContext';
 import { certificatesLocation } from '@utils/paths';
 
+import { Activity } from './Activity';
 import { ClassChanges } from './ClassChanges';
 import { ClassImports } from './ClassImports';
 import { ClassIssues } from './ClassIssues';
@@ -53,23 +54,25 @@ function RegisterPage({ sections, task, children }: { sections?: ReactNode; task
     <PageTitle.Provider value={title}>
       <Page
         lede={
-          shownTask === 'issue'
-            ? 'Record a company-approved share issue.'
-            : shownTask === 'transfer'
-              ? 'Record a transfer between shareholders.'
-              : shownTask === 'corrections'
-                ? 'Review the register’s changes and delete a mistaken entry.'
-                : hash === '#awards'
-                  ? 'Record employee entitlements and vesting. Shares are issued through a separate company decision.'
-                  : documents === 'inspection-copies'
-                    ? 'Prepare a copy of the register for someone who requests one.'
-                    : documents === 'company-pack'
-                      ? 'Prepare a package of the company’s records.'
-                      : hash === '#shareholders'
-                        ? 'Who holds shares and what they hold in each class.'
-                        : hash === '#member-access'
-                          ? 'Invite people to their records and manage their access.'
-                          : 'Share classes and current ownership.'
+          hash === '#activity'
+            ? 'Review issues, transfers, opening records and corrections.'
+            : shownTask === 'issue'
+              ? 'Record a company-approved share issue.'
+              : shownTask === 'transfer'
+                ? 'Record a transfer between shareholders.'
+                : shownTask === 'corrections'
+                  ? 'Review the register’s changes and delete a mistaken entry.'
+                  : hash === '#awards'
+                    ? 'Record employee entitlements and vesting. Shares are issued through a separate company decision.'
+                    : documents === 'inspection-copies'
+                      ? 'Prepare a copy of the register for someone who requests one.'
+                      : documents === 'company-pack'
+                        ? 'Prepare a package of the company’s records.'
+                        : hash === '#shareholders'
+                          ? 'Who holds shares and what they hold in each class.'
+                          : hash === '#member-access'
+                            ? 'Invite people to their records and manage their access.'
+                            : 'Share classes and current ownership.'
         }
       >
         {children}
@@ -144,13 +147,15 @@ function OwnRegister({
     registers: TokenHoldersResponse[];
   } | null>(null);
   const held = memberHeld || personHeld || heldClasses.size > 0;
+  const activity = hash === '#activity' && !held;
   const retained =
     held && retainedScope
       ? { company: retainedScope.company, tokens: retainedScope.registers.map(({ token }) => token.uuid) }
       : undefined;
   const guard = useMemo(() => ownerGuard(owner, currentOwner), [owner, currentOwner]);
   const listedClasses = useRegisterClasses(owner, guard);
-  const statedToken = typeof location.state?.registerToken === 'string' ? location.state.registerToken : '';
+  const statedToken =
+    !activity && typeof location.state?.registerToken === 'string' ? location.state.registerToken : '';
   const registerToken =
     listedClasses.isSuccess && !listedClasses.data.some(({ uuid }) => uuid === statedToken) ? '' : statedToken;
   const statedCompany =
@@ -159,7 +164,7 @@ function OwnRegister({
     new URLSearchParams(location.search).get('company') ??
     statedCompany ??
     (registerToken ? undefined : companyContext ? (companyContext.companyUuid ?? '') : undefined);
-  const includeCompanyAppointments = includeEmptyCompanies || !!companyContext?.companyUuid;
+  const includeCompanyAppointments = activity || includeEmptyCompanies || !!companyContext?.companyUuid;
   const { classes, companies, company, registers, companyAppointments } = useCompanyRegister(
     owner,
     guard,
@@ -167,6 +172,7 @@ function OwnRegister({
     includeCompanyAppointments,
     requestedCompany,
     registerToken,
+    !activity,
   );
   const companiesReady =
     !includeCompanyAppointments ||
@@ -178,7 +184,7 @@ function OwnRegister({
   const scope =
     held && retainedScope
       ? { company: retainedScope.company, registers: registers.data ?? retainedScope.registers }
-      : company && registers.data
+      : company && registers.data && (!activity || retainedScope?.company.uuid === company.uuid)
         ? { company, registers: registers.data }
         : null;
   const appointments = useOwnAppointments(owner, guard, { enabled: !!scope });
@@ -287,8 +293,9 @@ function OwnRegister({
   const landed: Landed | undefined = registerRecord
     ? { record: registerRecord, key: location.key, outcome: registerOutcome }
     : undefined;
-  const view =
-    hash === '#awards'
+  const view = activity
+    ? 'activity'
+    : hash === '#awards'
       ? 'awards'
       : documents
         ? 'documents'
@@ -332,7 +339,9 @@ function OwnRegister({
         ? 'transfer'
         : pinnedParts?.[0] === 'corrections'
           ? 'corrections'
-          : ledgerTask(localSelection?.task ?? (taskToken ? registerTask : undefined));
+          : ledgerTask(
+              localSelection?.task ?? (taskToken || registerTask === 'corrections' ? registerTask : undefined),
+            );
   const candidateToken =
     pinnedParts && pinnedParts[1] !== 'company'
       ? pinnedParts[1]
@@ -352,15 +361,25 @@ function OwnRegister({
     !!appointmentForRegisterStep(appointments.data, scope.company.uuid, 'prepare');
   useEffect(() => {
     setLedgerNavigation({
-      company: scope?.company.uuid,
-      token: selectedToken,
+      company: activity ? company?.uuid : scope?.company.uuid,
+      token: activity ? undefined : selectedToken,
       task: selectedTask,
       shareholderView: heldShareholderView,
-      blocked: held || !sourceReady,
+      blocked: held || (!activity && !sourceReady),
       held,
     });
     return () => setLedgerNavigation(null);
-  }, [setLedgerNavigation, scope?.company.uuid, selectedToken, selectedTask, heldShareholderView, held, sourceReady]);
+  }, [
+    setLedgerNavigation,
+    activity,
+    company?.uuid,
+    scope?.company.uuid,
+    selectedToken,
+    selectedTask,
+    heldShareholderView,
+    held,
+    sourceReady,
+  ]);
   const classSections = useRef(new Map<string, HTMLLIElement>());
   const focusedContext = useRef('');
   useEffect(() => {
@@ -473,7 +492,18 @@ function OwnRegister({
             </FilterPopover>
           </PageActions>
         )}
-      {preferenceRead.isError ? (
+      {activity && company && classes.isSuccess && !preferenceRead.isError ? (
+        <Activity
+          key={`activity/${company.uuid}`}
+          owner={owner}
+          company={company.uuid}
+          guard={guard}
+          classes={classes.data.filter((row) => row.companyUuid === company.uuid)}
+          available={
+            preferences?.status === 'success' && preferences.fetchStatus === 'idle' && classes.fetchStatus === 'idle'
+          }
+        />
+      ) : preferenceRead.isError ? (
         <LoadError retry={() => preferenceRead.refetch()} busy={preferenceRead.isFetching}>
           Your account could not be loaded.
         </LoadError>
@@ -598,7 +628,7 @@ function OwnRegister({
           </p>
         )}
       {scope && (
-        <ul hidden={includeEmptyCompanies} className="flex flex-col gap-6">
+        <ul hidden={activity || includeEmptyCompanies} className="flex flex-col gap-6">
           {scope.registers.map((register) => (
             <li
               key={register.token.uuid}
@@ -643,7 +673,7 @@ function OwnRegister({
                       onAllotmentHeld={allotmentHeld}
                       onGrantHeld={grantHeld}
                       request={
-                        register.token.uuid === requestedToken
+                        registerTask === 'issue' && register.token.uuid === requestedToken
                           ? { key: location.key, member: issueMember, award: issueAward, record: registerRecord }
                           : undefined
                       }
@@ -684,6 +714,7 @@ function OwnRegister({
                     </Section>
                     <Section title="Opening records">
                       <ClassImports
+                        landed={landed}
                         owner={owner}
                         guard={guard}
                         register={register}

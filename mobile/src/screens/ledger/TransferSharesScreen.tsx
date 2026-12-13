@@ -8,7 +8,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { RefreshControl, Text, View, type ScrollViewInstance, type ViewInstance } from 'react-native';
+import { RefreshControl, Text, View, type ViewInstance } from 'react-native';
 import { useNavigation, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
@@ -45,6 +45,7 @@ import type { SignedInStackParamList } from '../../navigation/SignedInNavigator'
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { GroupedRecords } from './GroupedRecords';
 import { TransferRecord } from './TransferRecord';
+import { useRecordFocus } from './useRecordFocus';
 import { useLedgerStyles } from './useLedgerStyles';
 
 const TITLE = DESTINATIONS.companyRegister.tasks.transfer;
@@ -99,8 +100,7 @@ function CompanyTransfers({
   const theme = useAppTheme();
   const look = useLedgerStyles();
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
-  const page = useRef<ScrollViewInstance>(null);
-  const content = useRef<ViewInstance>(null);
+  const { page, content, toTop, focusRecord } = useRecordFocus();
   const source = useCompanyRegisters(owner, currentOwner, company, TITLE, available);
   const [chosen, setChosen] = useState(landing?.token ?? '');
   const [answered, setAnswered] = useState(landing);
@@ -113,19 +113,6 @@ function CompanyTransfers({
   }
   const registers = source.registers ?? [];
   const register = registers.find(({ token }) => token.uuid === chosen) ?? registers[0];
-  const toTop = useCallback(() => page.current?.scrollTo({ y: 0, animated: false }), []);
-  const focusRecord = useCallback((record: ViewInstance) => {
-    if (!content.current) return;
-    try {
-      record.measureLayout(
-        content.current,
-        (_left, top) => page.current?.scrollTo({ y: top, animated: false }),
-        () => undefined,
-      );
-    } catch {
-      return;
-    }
-  }, []);
   return (
     <Page
       ref={page}

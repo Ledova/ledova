@@ -33,6 +33,7 @@ export function Section({
 export function LinkRow({
   to,
   state,
+  onNavigate,
   onClick,
   label,
   context,
@@ -48,7 +49,8 @@ export function LinkRow({
   disabled?: boolean;
   children?: ReactNode;
 } & (
-  { to: string; state?: Record<string, string>; onClick?: never } | { onClick: () => void; to?: never; state?: never }
+  | { to: string; state?: Record<string, string | undefined>; onClick?: never; onNavigate?: () => void }
+  | { onClick: () => void; to?: never; state?: never; onNavigate?: never }
 )) {
   const className = `min-w-0 break-words text-left font-medium text-text-primary after:absolute after:inset-0 ${disabled ? 'cursor-not-allowed' : 'group-hover:text-brand-light'}`;
   const content = (
@@ -72,6 +74,7 @@ export function LinkRow({
       state={state}
       onClick={(event) => {
         if (disabled) event.preventDefault();
+        else onNavigate?.();
       }}
       onAuxClick={(event) => {
         if (disabled) event.preventDefault();

@@ -16,6 +16,7 @@ export function useCompanyRegister(
   includeEmptyCompanies = false,
   requestedCompany?: string,
   requestedToken?: string,
+  withHoldings = true,
 ) {
   const classes = useRegisterClasses(owner, guard);
   const listed = classes.data ?? [];
@@ -46,6 +47,7 @@ export function useCompanyRegister(
   const empty = includeEmptyCompanies && !!company && uuids.length === 0;
   const registers = useQuery({
     ...registersQuery(apiClient, owner, uuids, guard),
+    enabled: withHoldings && uuids.length > 0,
     ...(empty
       ? {
           queryKey: [...registerHoldersKey(owner), 'empty', company.uuid],

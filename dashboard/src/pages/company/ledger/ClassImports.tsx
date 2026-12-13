@@ -18,6 +18,7 @@ import {
 } from '@ledova/shared';
 import { LinkRow, LoadError, Loading } from '@components/Ledger';
 
+import type { Landed } from './shared/registerPlace';
 import { ImportRecord } from './ImportRecord';
 
 export function ClassImports({
@@ -26,6 +27,7 @@ export function ClassImports({
   register,
   company,
   visible = true,
+  landed,
   onHeldChange,
 }: {
   owner: OrderSubmissionOwner;
@@ -33,6 +35,7 @@ export function ClassImports({
   register: TokenHoldersResponse;
   company: string;
   visible?: boolean;
+  landed?: Landed;
   onHeldChange?: (token: string, uuid: string, held: boolean) => void;
 }) {
   const token = register.token.uuid;
@@ -94,6 +97,7 @@ export function ClassImports({
           <ImportRecord
             key={proposal.uuid}
             proposal={proposal}
+            focusKey={landed?.record === proposal.uuid ? landed.key : undefined}
             visible={privateReady}
             onHeldChange={recordHeld}
             steps={steps ?? {}}

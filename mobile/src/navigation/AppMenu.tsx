@@ -25,9 +25,7 @@ export type Section = 'Dashboard' | 'Ledger' | 'Shareholders' | 'Documents' | 'S
 export type MenuRoute =
   | 'Dashboard'
   | 'Ledger'
-  | 'IssueShares'
-  | 'TransferShares'
-  | 'Corrections'
+  | 'Activity'
   | 'Shareholders'
   | 'EmployeeScheme'
   | 'MemberAccess'
@@ -60,9 +58,7 @@ const sections = (canReadRegister: boolean): MenuItem[] => [
           icon: BookOpenIcon,
           items: [
             { route: 'Ledger' as const, label: 'Share classes', overview: true },
-            { route: 'IssueShares' as const, label: 'Issue shares' },
-            { route: 'TransferShares' as const, label: 'Transfer shares' },
-            { route: 'Corrections' as const, label: 'Corrections' },
+            { route: 'Activity' as const, label: 'Activity' },
           ],
         },
         {

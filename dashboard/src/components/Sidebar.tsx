@@ -227,7 +227,6 @@ function LedgerGroup({ active, onNavigate }: { active: boolean; onNavigate?: () 
   const location = useLocation();
   const { state } = useLedgerNavigation();
   const path = DESTINATIONS.companyRegister.path;
-  const tasks = Object.entries(LEDGER_TASKS);
   const hashTask = location.pathname === path ? location.hash.slice(1) : '';
   const routedTask = ledgerTask(hashTask);
   const destination = destinationAt(location.pathname);
@@ -237,7 +236,7 @@ function LedgerGroup({ active, onNavigate }: { active: boolean; onNavigate?: () 
         ? state.task
         : (routedTask ?? state?.task)
       : destination && LEDGER_TASK_PARENTS[destination];
-  const selectedTask = tasks.some(([key]) => key === task);
+  const selectedTask = hashTask === 'activity' || !!task;
   const blocked = location.pathname === path && (!state || state.blocked);
   const blocks = (task?: string) => blocked && !(task && state?.task === task && !routedTask);
   const classPath =
@@ -273,13 +272,24 @@ function LedgerGroup({ active, onNavigate }: { active: boolean; onNavigate?: () 
           current: active && !selectedTask,
           blocked: blocks(),
         },
-        ...tasks.map(([key, label]) => ({
-          key,
-          label,
-          to: `${path}#${key}`,
-          current: task === key,
-          blocked: blocks(key),
-        })),
+        {
+          key: 'activity',
+          label: pageTitle('companyRegister', 'activity'),
+          to: `${path}#activity`,
+          current: selectedTask && !state?.held,
+          blocked: !!state?.held,
+        },
+        ...(state?.held && state.task
+          ? [
+              {
+                key: state.task,
+                label: LEDGER_TASKS[state.task],
+                to: `${path}#${state.task}`,
+                current: task === state.task,
+                blocked: blocks(state.task),
+              },
+            ]
+          : []),
       ]}
     />
   );

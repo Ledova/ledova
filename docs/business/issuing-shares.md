@@ -113,7 +113,7 @@ this increment.
 Every issue needs the class's register to be opened first, and each is a register entry.
 
 On the web and in the app, start from [Shareholders](register.md#choosing-a-person) or
-Ledger's **Issue shares** task.
+**Ledger → Activity → Issue shares**.
 Choose the class to read its issues in the **Share issues** card, with **Prepare** beneath it.
 Investor and non-paid issues are listed together in groups, newest company issue date first
 and undated issues last: **Needs a decision** holds each prepared or approved issue with its stage
@@ -175,7 +175,7 @@ Each path is a [company decision](README.md#how-a-company-decision-works); in ad
 A non-paid grant records a company-authorised issue as an Issue entry, with no application or
 payment.
 
-1. On the web or in the app, in Ledger choose Issue shares and the class, then Prepare and
+1. On the web or in the app, open **Ledger → Activity → Issue shares**, choose the class if asked, then Prepare and
    Non-paid issue; or choose Issue vested shares on an award in Employee share scheme.
 2. In **Person and shares**, check [who receives the shares](register.md#choosing-a-person),
    or choose New person and give their name and residential address. Enter the quantity and
@@ -295,7 +295,7 @@ issued shares, exercise prices, employee purchases, payment receipts and tax cal
 A company records an investment it arranged outside Ledova and the fully paid allotment it approves.
 No application or payment through Ledova is involved.
 
-1. On the web or in the app, in Ledger choose Issue shares and the class, then Prepare and
+1. On the web or in the app, open **Ledger → Activity → Issue shares**, choose the class if asked, then Prepare and
    Investor issue.
 2. Person and shares: choose who receives the shares, or New person with their particulars
    ([choosing a person](register.md#choosing-a-person)), then give the shares

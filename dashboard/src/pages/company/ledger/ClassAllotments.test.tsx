@@ -14,6 +14,7 @@ import {
   type OwnCompanyAppointment,
   ownAppointmentsKey,
   allotmentsKey,
+  transfersKey,
 } from '@ledova/shared';
 import { QueryClient } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
@@ -83,8 +84,8 @@ it('preserves original preparation and combined approval recovery through refres
       return {
         data: {
           results: [
-            { uuid: REGISTER.token.uuid, companyUuid: APPOINTMENT.company, companyName: APPOINTMENT.companyName },
-            { uuid: preference.token.uuid, companyUuid: APPOINTMENT.company, companyName: APPOINTMENT.companyName },
+            { ...REGISTER.token, companyUuid: APPOINTMENT.company, companyName: APPOINTMENT.companyName },
+            { ...preference.token, companyUuid: APPOINTMENT.company, companyName: APPOINTMENT.companyName },
           ],
           next: null,
         },
@@ -205,13 +206,14 @@ it('preserves original preparation and combined approval recovery through refres
     'Ledger',
     { entry: '/company/ledger', path: '/company/ledger' },
   );
-  await screen.findByRole('link', { name: 'Issue shares' });
-  const investorTask = () => screen.getByRole('link', { name: 'Issue shares' });
-  const transferTask = () => screen.getByRole('link', { name: 'Transfer shares' });
+  const activity = () => screen.getByRole('link', { name: 'Activity' });
+  fireEvent.click(await screen.findByRole('link', { name: 'Activity' }));
+  await screen.findByText('No activity to show.');
   expect(screen.queryByRole('link', { name: 'History' })).toBeNull();
-  const correctionsTask = () => screen.getByRole('link', { name: 'Corrections' });
-  await waitFor(() => expect(investorTask().getAttribute('aria-disabled')).toBeNull());
-  fireEvent.click(investorTask());
+  expect(screen.getByRole('button', { name: 'Corrections' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Transfer shares' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Issue shares' }));
+  fireEvent.click(screen.getByRole('link', { name: `${REGISTER.token.name} (${REGISTER.token.symbol})` }));
   expect(await screen.findByRole('heading', { level: 1, name: 'Issue shares' })).toBeTruthy();
   expect(screen.queryByRole('link', { name: /class details/ })).toBeNull();
   const taskClass = () => {
@@ -306,9 +308,9 @@ it('preserves original preparation and combined approval recovery through refres
   expect(allotments.getByRole('button', { name: 'Back' }).matches(':disabled')).toBe(true);
   expect(allotments.getByRole('button', { name: 'Cancel' }).matches(':disabled')).toBe(true);
   expect(taskClass().disabled).toBe(true);
-  expect(investorTask().getAttribute('aria-disabled')).toBe('true');
-  expect(transferTask().getAttribute('aria-disabled')).toBe('true');
-  expect(correctionsTask().getAttribute('aria-disabled')).toBe('true');
+  expect(screen.getByRole('link', { name: 'Issue shares' }).getAttribute('aria-disabled')).toBe('true');
+  expect(activity().getAttribute('aria-disabled')).toBe('true');
+  expect(screen.getByRole('link', { name: 'Share classes' }).getAttribute('aria-disabled')).toBe('true');
   fireEvent.click(screen.getByRole('link', { name: 'Dashboard' }));
   expect(screen.getByRole('heading', { level: 1, name: 'Issue shares' })).toBeTruthy();
   const preparedAllotment = rows[0];
@@ -348,7 +350,7 @@ it('preserves original preparation and combined approval recovery through refres
   expect(allotments.queryByRole('button', { name: 'Prepare (issue)' })).toBeNull();
   expect(document.activeElement).toBe(within(incomplete).getByRole('heading', { name: 'Review share issue' }));
   expect(taskClass().disabled).toBe(true);
-  expect(transferTask().getAttribute('aria-disabled')).toBe('true');
+  expect(activity().getAttribute('aria-disabled')).toBe('true');
   await within(incomplete).findByText(COPY.OWNERSHIP_UNAVAILABLE);
   expect((within(incomplete).getByRole('button', { name: 'Approve' }) as HTMLButtonElement).disabled).toBe(true);
   expect(rows[0].decisions).toHaveLength(0);
@@ -387,8 +389,8 @@ it('preserves original preparation and combined approval recovery through refres
   fireEvent.click(cancelUncertain);
   await allotments.findByRole('button', { name: /^Recover approve receipt/ });
   expect(taskClass().disabled).toBe(true);
-  expect(transferTask().getAttribute('aria-disabled')).toBe('true');
-  expect(correctionsTask().getAttribute('aria-disabled')).toBe('true');
+  expect(activity().getAttribute('aria-disabled')).toBe('true');
+  expect(screen.getByRole('link', { name: 'Share classes' }).getAttribute('aria-disabled')).toBe('true');
   pauseRead = true;
   failedRead = true;
   await refreshAllotments();
@@ -459,6 +461,18 @@ it('preserves original preparation and combined approval recovery through refres
   fireEvent.click(await allotments.findByRole('radio', { name: 'Investor issue' }));
   await allotments.findByLabelText('Name');
   fillForm('250');
+  fireEvent.click(activity());
+  fireEvent.click(await screen.findByRole('link', { name: /^Investor issue · / }));
+  await allotments.findByRole('heading', { name: 'Issued · 1' });
+  await waitFor(() => expect(client.isFetching()).toBe(0));
+  await waitFor(() =>
+    expect(document.activeElement).toBe(allotments.getByRole('button', { name: issueSummary }).closest('li')),
+  );
+  expect(allotments.queryByRole('radio', { name: 'Investor issue' })).toBeNull();
+  fireEvent.click(await allotments.findByRole('button', { name: 'Resume preparation (issue)' }));
+  expect(((await allotments.findByLabelText(COPY.AUTHORITY_REFERENCE)) as HTMLInputElement).value).toBe(
+    ALLOTMENT_REQUEST.authorityReference,
+  );
   fireEvent.click(allotments.getByRole('button', { name: COPY.SUBMIT }));
   await allotments.findByText(COPY.PREPARATION_RECEIPT_FAILED);
   appointments = [{ ...APPOINTMENT, uuid: 'replacement-preparation-appointment' }];
@@ -703,12 +717,17 @@ it('preserves original preparation and combined approval recovery through refres
     if (toggle.getAttribute('aria-expanded') !== 'true') fireEvent.click(toggle);
     return screen.getByRole('combobox', { name: 'Share class' }) as HTMLSelectElement;
   };
-  await screen.findByRole('link', { name: 'Transfer shares' });
-  const issueLink = () => screen.getByRole('link', { name: 'Issue shares' });
-  const correctionsLink = () => screen.getByRole('link', { name: 'Corrections' });
+  await screen.findByRole('link', { name: 'Activity' });
   expect(screen.queryByRole('link', { name: 'History' })).toBeNull();
   const openTransfer = () => screen.getByRole('button', { name: /^Review and approve [(]transfer/ });
   await screen.findByRole('button', { name: /^Review and approve [(]transfer/ });
+  fireEvent.click(activity());
+  const newTransfer = await screen.findByRole('link', { name: /^Transfer · Synthetic Transferor/ });
+  act(() => {
+    client.setQueryData(transfersKey(owner, REGISTER.token.uuid), []);
+  });
+  fireEvent.click(newTransfer);
+  await waitFor(() => expect(document.activeElement).toBe(openTransfer().closest('li')));
   const transferDecisionUrl = URLS.REGISTER_TRANSFER_DECIDE(transfer.uuid);
   const transferDecisionCalls = () => api.post.mock.calls.filter(([url]) => url === transferDecisionUrl);
   fireEvent.click(openTransfer());
@@ -721,8 +740,8 @@ it('preserves original preparation and combined approval recovery through refres
     within(within(transferImpact).getByRole('row', { name: /Synthetic Recipient/ })).getByText('10 shares'),
   ).toBeTruthy();
   expect(transferClass().disabled).toBe(true);
-  expect(issueLink().getAttribute('aria-disabled')).toBe('true');
-  expect(correctionsLink().getAttribute('aria-disabled')).toBe('true');
+  expect(activity().getAttribute('aria-disabled')).toBe('true');
+  expect(screen.getByRole('link', { name: 'Share classes' }).getAttribute('aria-disabled')).toBe('true');
   expect(transferDecisionCalls()).toHaveLength(0);
   expect(transfer.registerEntry).toBeNull();
   const transferConfirm = within(transferReview).getByRole('button', { name: 'Approve' });
@@ -739,7 +758,7 @@ it('preserves original preparation and combined approval recovery through refres
   fireEvent.click(cancelTransferReview);
   await screen.findByRole('button', { name: /^Recover approve receipt [(]transfer/ });
   expect(transferClass().disabled).toBe(true);
-  expect(issueLink().getAttribute('aria-disabled')).toBe('true');
+  expect(activity().getAttribute('aria-disabled')).toBe('true');
   fireEvent.click(await screen.findByRole('button', { name: /^Recover approve receipt [(]transfer/ }));
   await waitFor(() =>
     expect(screen.queryByRole('button', { name: /^Recover approve receipt [(]transfer/ })).toBeNull(),

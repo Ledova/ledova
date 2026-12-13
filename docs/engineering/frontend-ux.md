@@ -554,7 +554,8 @@ nearest parent on contextual pages. A group with only one permitted page, such a
 only Certificates, links directly there. Keep the same groups in the web drawer and
 [native menu](mobile.md#navigation).
 
-- **Ledger** groups **Share classes**, **Issue shares**, **Transfer shares** and **Corrections**.
+- **Ledger** groups **Share classes** and **Activity**. Activity links to **Issue shares**,
+  **Transfer shares** and **Corrections**. Keep a direct return to a held task on the web.
   Dashboard's **Set up your ledger** opens Share classes on both clients. An unfinished class
   opens its setup steps where permitted. Readers keep their read view.
 - **Shareholders** groups **All shareholders**, **Employee scheme** and **Member access**.

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Pressable, Text, useWindowDimensions, View, type ViewInstance } from 'react-native';
-import { useNavigation, type NavigationProp, type RouteProp } from '@react-navigation/native';
+import { useIsFocused, useNavigation, type NavigationProp, type RouteProp } from '@react-navigation/native';
 import { BuildingsIcon } from 'phosphor-react-native';
 import {
   formatDate,
@@ -11,6 +11,7 @@ import {
   REGISTER_IMPORT_COPY,
   sharePercentage,
   useCompanyOwnership,
+  useRegisterActivity,
   useSubmissionOwner,
   type ClassOwnershipHolders,
   type OrderSubmissionOwner,
@@ -182,6 +183,25 @@ function Dashboard({
     },
     orderSubmissionSession,
   );
+  const focused = useIsFocused();
+  const attention = useRegisterActivity(
+    owner,
+    company?.uuid ?? '',
+    ownership.overview.data?.classes ?? [],
+    guard,
+    focused &&
+      current &&
+      !!company?.canReadRegister &&
+      !directory.isRefreshing &&
+      !ownership.scopeError &&
+      ownership.classes.isSuccess &&
+      !ownership.classes.isFetching &&
+      ownership.overview.isSuccess &&
+      !ownership.overview.isFetching &&
+      !!ownership.overview.data.classes.length,
+    true,
+    orderSubmissionSession,
+  );
   const officer = !!company && (company.canReadRegister || company.memberUuids.length === 0);
   const retry = () => Promise.all([directory.retry(), ...(company?.canReadRegister ? [ownership.recover()] : [])]);
   const refresh = useMemberRefresh(read, 'dashboard-refresh', async () => {
@@ -246,6 +266,7 @@ function Dashboard({
           company={company}
           record={memberOf(company, directory.members)}
           ownership={ownership}
+          decisions={attention.rows.length}
           chosen={chosen}
           onChoose={choose}
           onPage={(page) => setPlace((value) => value && { ...value, page })}
@@ -292,6 +313,7 @@ function CompanyRegister({
   company,
   record,
   ownership,
+  decisions,
   chosen,
   onChoose,
   onPage,
@@ -301,6 +323,7 @@ function CompanyRegister({
   company: OwnershipCompany;
   record: OwnMemberRecord | undefined;
   ownership: CompanyRead;
+  decisions: number;
   chosen: Place | null;
   onChoose: (token: string | null) => void;
   onPage: (page: number) => void;
@@ -425,6 +448,14 @@ function CompanyRegister({
                 <Text accessibilityRole="alert" style={styles.muted}>
                   The current ownership figures could not be confirmed.
                 </Text>
+              </Section>
+            )}
+            {decisions > 0 && (
+              <Section title="Needs attention">
+                <LinkRow
+                  label={decisions === 1 ? '1 decision to review' : `${decisions} decisions to review`}
+                  onPress={() => navigation.navigate('Activity', { company: company.uuid, attention: true })}
+                />
               </Section>
             )}
             {record && <MemberAwards record={record} token={chosen?.token ?? null} />}

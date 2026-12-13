@@ -20,6 +20,7 @@ import {
   formatShortDate,
   memberDocumentsKey,
   importsKey,
+  grantsKey,
   ownAppointmentsKey,
   ownershipCompaniesKey,
   registerClassesKey,
@@ -87,6 +88,7 @@ import { destinationOf } from '../../components/notifications/NotificationsPanel
 import { CertificatesScreen } from '../documents/CertificatesScreen';
 import { CompanyPackScreen } from '../documents/CompanyPackScreen';
 import { InspectionCopiesScreen } from '../documents/InspectionCopiesScreen';
+import { ActivityScreen } from '../ledger/ActivityScreen';
 import { CorrectionsScreen } from '../ledger/CorrectionsScreen';
 import { IssueSharesScreen } from '../ledger/IssueSharesScreen';
 import { LedgerScreen } from '../ledger/LedgerScreen';
@@ -1521,10 +1523,11 @@ it('associates a member by invitation code, switches to their company on Dashboa
   expect(await screen.findByRole('button', { name: 'Documents', selected: true })).toBeTruthy();
   expect(
     screen.queryByRole('button', {
-      name: /Ledger|Issue shares|Transfer shares|Corrections|Inspection copies|Company pack|Documents navigation|Shareholders|Employee scheme|Member access/,
+      name: /Ledger|Activity|Issue shares|Transfer shares|Corrections|Inspection copies|Company pack|Documents navigation|Shareholders|Employee scheme|Member access/,
     }),
   ).toBeNull();
   for (const page of [
+    <ActivityScreen key="activity" route={{ key: 'activity', name: 'Activity', params: undefined }} />,
     <InspectionCopiesScreen key="copies" />,
     <CompanyPackScreen key="pack" />,
     <ShareholdersScreen key="shareholders" />,
@@ -2030,6 +2033,14 @@ it('associates a member by invitation code, switches to their company on Dashboa
   );
   const issueRecord = { company: ADMINISTERED.uuid, token: FOUNDERS.uuid, record: grant.uuid };
   expect(mockNavigate).toHaveBeenLastCalledWith('IssueShares', issueRecord);
+  await view.rerender(<ActivityScreen route={{ key: 'activity', name: 'Activity', params: undefined }} />);
+  const pendingGrant = await screen.findByRole('button', { name: /^Award issue · Synthetic Holder B/ });
+  client.setQueryData(grantsKey(owner, FOUNDERS.uuid), []);
+  await fireEvent.press(pendingGrant);
+  expect(mockNavigate).toHaveBeenLastCalledWith('IssueShares', issueRecord);
+  await view.rerender(<IssueSharesScreen route={{ key: 'record', name: 'IssueShares', params: founders }} />);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Prepare (issue)' }));
+  expect(await screen.findByRole('radio', { name: 'Investor issue' })).toBeTruthy();
   await view.rerender(<IssueSharesScreen route={{ key: 'record', name: 'IssueShares', params: issueRecord }} />);
   await fireEvent.press(
     await screen.findByRole('button', { name: /^Review and approve \(grant for Synthetic Holder B / }),

@@ -25,6 +25,21 @@ const ORDINARY = {
   })),
 };
 
+const TRANSFER = {
+  uuid: 'transfer-a',
+  company: 'company',
+  token: 'ordinary',
+  fromMember: 'founder',
+  fromName: 'Synthetic Shareholder',
+  name: 'Synthetic Recipient',
+  shares: '10',
+  status: 'submitted',
+  stage: 'submitted',
+  providedBy: 'company',
+  companyEventOn: '2026-10-22',
+  createdAt: '2026-10-22T00:00:00Z',
+};
+
 async function serveASignedInAccount(page: Page, role: Role) {
   const reads = { memberLists: 0, appointments: 0, companies: 0 };
   const company = {
@@ -66,7 +81,11 @@ async function serveASignedInAccount(page: Page, role: Role) {
     classes: [{ ...memberRecord.classes[0], uuid: 'other-ordinary', shares: '12' }],
   };
   const members = role === 'company' ? [] : role === 'both' ? [memberRecord, otherRecord] : [memberRecord];
-  const classes = ['ordinary', 'preference'].map((uuid) => ({ uuid, companyUuid: 'company', companyName: LONG_NAME }));
+  const classes = [ORDINARY.token, { uuid: 'preference', name: 'Preference shares', symbol: 'PRF' }].map((item) => ({
+    ...item,
+    companyUuid: 'company',
+    companyName: LONG_NAME,
+  }));
   const ownership = {
     company: company.uuid,
     companyName: LONG_NAME,
@@ -149,6 +168,11 @@ async function serveASignedInAccount(page: Page, role: Role) {
       });
     if (path === '/api/v1/tokens/register/')
       return answer({ ...EMPTY, count: role === 'both' ? classes.length : 0, results: role === 'both' ? classes : [] });
+    if (path === '/api/v1/tokens/register-transfers/' && role === 'both') {
+      const query = new URL(route.request().url()).searchParams;
+      if (query.get('company') === 'company' || query.get('token') === 'ordinary')
+        return answer({ ...EMPTY, count: 1, results: [TRANSFER] });
+    }
     if (path === '/api/v1/tokens/ownership/') return answer(ownership);
     if (path === '/api/v1/tokens/ordinary/holders/') return answer(ORDINARY);
     if (path === '/api/v1/tokens/preference/holders/')
@@ -240,6 +264,10 @@ async function openTheSidebar(page: Page, role: Role) {
     const summary = page.getByRole('region', { name: 'Company ownership summary' });
     await expect(summary).toContainText('Issued shares140');
     await expect(summary).toContainText('Current shareholders2');
+    await expect(page.getByRole('link', { name: '1 decision to review' })).toHaveAttribute(
+      'href',
+      '/company/ledger?company=company&attention=mine#activity',
+    );
     if (page.viewportSize()!.width >= 768)
       await expect(page.locator('main svg:not([aria-hidden="true"])')).toBeVisible();
     await page.getByRole('button', { name: 'Explore Ordinary shares (ORD)', exact: true }).click();
@@ -257,6 +285,7 @@ async function openTheSidebar(page: Page, role: Role) {
     await expect(page.getByRole('heading', { name: 'Ordinary shares', exact: true })).toBeFocused();
     await chooseCompany('second', /^Second Demo Pty Ltd/);
     await expect(page).toHaveURL(/\/home\?company=other-company$/);
+    await expect(page.getByRole('heading', { name: 'Needs attention' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Explore Ordinary shares (ORD)', exact: true })).toContainText('12');
     let aside = await visibleSidebar(page);
     await expect(aside.getByRole('button', { name: 'Ledger', exact: true })).toHaveCount(0);
@@ -309,19 +338,24 @@ async function openTheSidebar(page: Page, role: Role) {
       '/company/ledger?company=company',
     );
     await expect(ledger.getByRole('link', { name: 'Set up your ledger', exact: true })).toHaveCount(0);
-    for (const [name, hash] of [
-      ['Issue shares', 'issue'],
-      ['Transfer shares', 'transfer'],
-      ['Corrections', 'corrections'],
-    ])
-      await expect(aside.getByRole('link', { name, exact: true })).toHaveAttribute(
-        'href',
-        `/company/ledger?company=company#${hash}`,
-      );
-    await aside.getByRole('link', { name: 'Corrections', exact: true }).click();
+    await ledger.getByRole('link', { name: 'Activity', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Activity', exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/company=company#activity$/);
+    const transfer = page.getByRole('link', { name: /Transfer · Synthetic Shareholder to Synthetic Recipient/ });
+    await expect(transfer).toBeVisible();
+    if (page.viewportSize()!.width < 1024)
+      await expect(page.getByRole('heading', { level: 1, name: 'Activity', exact: true })).toBeFocused();
+    await page.getByRole('button', { name: 'Filters', exact: true }).click();
+    await page.getByRole('combobox', { name: 'Share class' }).selectOption('preference');
+    await expect(transfer).toHaveCount(0);
+    await page.getByRole('button', { name: 'Filters', exact: true }).click();
+    await page.getByRole('combobox', { name: 'Share class' }).selectOption('');
+    await page.getByRole('button', { name: 'Corrections', exact: true }).click();
+    await page.getByRole('link', { name: 'Preference shares (PRF)', exact: true }).click();
+    await expect(page.getByRole('paragraph').filter({ hasText: 'Preference shares · PRF' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 1, name: 'Corrections', exact: true })).toBeVisible();
     aside = await visibleSidebar(page);
-    await expect(aside.getByRole('link', { name: 'Corrections', exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect(aside.getByRole('link', { name: 'Activity', exact: true })).toHaveAttribute('aria-current', 'page');
     await (await openGroup(aside, 'Ledger')).getByRole('link', { name: 'Share classes', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Ledger', exact: true })).toBeVisible();
     await expect(page).toHaveURL(/\/company\/ledger\?company=company$/);
@@ -346,7 +380,7 @@ async function openTheSidebar(page: Page, role: Role) {
     aside = await visibleSidebar(page);
     await expect(aside.getByRole('link', { name: 'Certificates', exact: true })).toHaveAttribute(
       'href',
-      '/documents/certificates?company=company&class=ordinary',
+      '/documents/certificates?company=company&class=preference',
     );
     for (const [name, hash] of [
       ['Inspection copies', 'inspection-copies'],
