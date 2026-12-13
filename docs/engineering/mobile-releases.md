@@ -325,8 +325,10 @@ Signing, archive/export and upload procedures are maintained in the private
 
 ## App Store listing
 
-[`mobile/store/listing.md`](../../mobile/store/listing.md) holds what the App Store page shows, and
-`mobile/store/screenshots/` holds its iPhone screenshots. App Store Connect has the live copy.
+[`mobile/store/listing.md`](../../mobile/store/listing.md) and
+`mobile/store/screenshots/` hold the proposed listing. Check the selected build,
+copy and screenshots in App Store Connect before submission. An internal TestFlight
+upload does not update the App Store draft.
 
 - Change the listing in the pull request that changes what it describes. Once that merges, copy
   the text or screenshots into App Store Connect by hand, on the owner's direction.
