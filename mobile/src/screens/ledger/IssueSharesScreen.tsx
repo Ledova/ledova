@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { Keyboard, RefreshControl, Text, View, type ScrollViewInstance, type ViewInstance } from 'react-native';
+import { Keyboard, RefreshControl, Text, View, type ViewInstance } from 'react-native';
 import { useNavigation, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
@@ -28,6 +28,7 @@ import type { SignedInStackParamList } from '../../navigation/SignedInNavigator'
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { GroupedRecords } from './GroupedRecords';
 import { useInvestorIssues } from './useInvestorIssues';
+import { useRecordFocus } from './useRecordFocus';
 import { useLedgerStyles } from './useLedgerStyles';
 import { useNonPaidIssues } from './useNonPaidIssues';
 
@@ -47,7 +48,10 @@ export function IssueSharesScreen({ route }: { route: RouteProp<SignedInStackPar
   const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
   const { scope, choosing, directory } = useCompanyPageScope(owner, boundary.get);
   if (owner && scope.scope) {
-    const request = route.params?.company === scope.scope ? { key: route.key, ...route.params } : undefined;
+    const request =
+      route.params?.company === scope.scope
+        ? { key: `${route.key}/${route.params.record ?? ''}`, ...route.params }
+        : undefined;
     return (
       <CompanyIssues
         key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${scope.scope}`}
@@ -91,8 +95,7 @@ function CompanyIssues({
 }) {
   const theme = useAppTheme();
   const look = useLedgerStyles();
-  const page = useRef<ScrollViewInstance>(null);
-  const content = useRef<ViewInstance>(null);
+  const { page, content, toTop, focusRecord } = useRecordFocus();
   const source = useCompanyRegisters(owner, currentOwner, company, TITLE, available);
   const [chosen, setChosen] = useState(request?.token ?? '');
   const [busy, setBusy] = useState(false);
@@ -100,19 +103,6 @@ function CompanyIssues({
   const refreshIssues = useRef<() => Promise<unknown>>(async () => undefined);
   const registers = source.registers ?? [];
   const register = registers.find(({ token }) => token.uuid === chosen) ?? registers[0];
-  const toTop = useCallback(() => page.current?.scrollTo({ y: 0, animated: false }), []);
-  const focusRecord = useCallback((record: ViewInstance) => {
-    if (!content.current) return;
-    try {
-      record.measureLayout(
-        content.current,
-        (_left, top) => page.current?.scrollTo({ y: top, animated: false }),
-        () => undefined,
-      );
-    } catch {
-      return;
-    }
-  }, []);
   return (
     <Page
       ref={page}
@@ -245,6 +235,8 @@ function ClassIssues({
   const [award, setAward] = useState<string | undefined>();
   const [member, setMember] = useState('new');
   const [answered, setAnswered] = useState('');
+  const draft = preparing ? 'open' : kind ? 'paused' : 'closed';
+  const prepareLabel = draft === 'paused' ? 'Resume preparation' : 'Prepare';
   const [allotmentHeld, setAllotmentHeld] = useState(false);
   const [grantHeld, setGrantHeld] = useState(false);
   const close = () => {
@@ -264,8 +256,9 @@ function ClassIssues({
     onHeldChange: setAllotmentHeld,
     member,
     onMemberChange: setMember,
+    focusRecord: request?.record ? { key: request.key, uuid: request.record } : undefined,
     open: preparing && kind === 'investor',
-    kept: preparing,
+    draft,
     onClosed: close,
     reviewing,
     onReviewChange: reviewChanged,
@@ -285,7 +278,7 @@ function ClassIssues({
     award,
     focusRecord: request?.record ? { key: request.key, uuid: request.record } : undefined,
     open: preparing && kind === 'nonpaid',
-    kept: preparing,
+    draft,
     onClosed: close,
     reviewing,
     onReviewChange: reviewChanged,
@@ -295,8 +288,8 @@ function ClassIssues({
   const formShown = kind === 'investor' ? investor.formShown : kind === 'nonpaid' && nonPaid.formShown;
   const open = preparing || !!reviewing;
   useEffect(() => {
-    onBusyChange(open || held);
-  }, [onBusyChange, open, held]);
+    onBusyChange(open || held || draft === 'paused');
+  }, [onBusyChange, open, held, draft]);
   useEffect(() => () => onBusyChange(false), [onBusyChange]);
   useEffect(() => {
     if (open) onOpen();
@@ -313,7 +306,9 @@ function ClassIssues({
   });
   if (request && answered !== request.key && !held) {
     setAnswered(request.key);
-    if (request.award || request.member) {
+    if (request.record) {
+      setPreparing(false);
+    } else if (request.award || request.member) {
       setPreparing(true);
       setKind(request.award ? 'nonpaid' : '');
       setAward(request.award);
@@ -350,8 +345,8 @@ function ClassIssues({
         <Actions>
           <Action
             primary
-            label="Prepare"
-            accessibilityLabel="Prepare (issue)"
+            label={prepareLabel}
+            accessibilityLabel={`${prepareLabel} (issue)`}
             disabled={held || !sourceReady}
             onPress={() => setPreparing(true)}
           />

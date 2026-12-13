@@ -56,6 +56,8 @@ export function ClassIssues({
   const [award, setAward] = useState<string | undefined>();
   const [member, setMember] = useState('new');
   const [answered, setAnswered] = useState('');
+  const draft = preparing ? 'open' : kind ? 'paused' : 'closed';
+  const prepareLabel = draft === 'paused' ? 'Resume preparation' : 'Prepare';
   const close = (recorded = false) => {
     setPreparing(false);
     setReturnToAction(!recorded);
@@ -76,8 +78,9 @@ export function ClassIssues({
     onHeldChange: onAllotmentHeld,
     member,
     onMemberChange: setMember,
+    focusRecord: request?.record ? { key: request.key, uuid: request.record } : undefined,
     open: preparing && kind === 'investor',
-    kept: preparing,
+    draft,
     onClosed: close,
     reviewTarget,
     onReviewChange: reviewChanged,
@@ -95,7 +98,7 @@ export function ClassIssues({
     award,
     focusRecord: request?.record ? { key: request.key, uuid: request.record } : undefined,
     open: preparing && kind === 'nonpaid',
-    kept: preparing,
+    draft,
     onClosed: close,
     reviewTarget,
     onReviewChange: reviewChanged,
@@ -119,7 +122,10 @@ export function ClassIssues({
   }, [visible, preparing, returnToAction, sourceReady, investor.prepare]);
   if (request && answered !== request.key && !held) {
     setAnswered(request.key);
-    if (request.award || request.member) {
+    if (request.record) {
+      setPreparing(false);
+      setReturnToAction(false);
+    } else if (request.award || request.member) {
       setPreparing(true);
       setReturnToAction(false);
       setKind(request.award ? 'nonpaid' : '');
@@ -153,7 +159,7 @@ export function ClassIssues({
         <Actions>
           <PageAction
             ref={prepareAction}
-            label="Prepare"
+            label={prepareLabel}
             context="issue"
             primary
             disabled={held || !sourceReady}

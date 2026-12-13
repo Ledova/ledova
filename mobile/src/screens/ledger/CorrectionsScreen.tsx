@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { RefreshControl, Text, View, type ScrollViewInstance } from 'react-native';
+import { RefreshControl, Text, View, type ViewInstance } from 'react-native';
 import { useNavigation, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
@@ -43,6 +43,7 @@ import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { ClassEntries } from './ClassEntries';
 import { ImportRecord } from './ImportRecord';
 import { ParticularsChanges } from './ParticularsChanges';
+import { useRecordFocus } from './useRecordFocus';
 import { useLedgerStyles } from './useLedgerStyles';
 
 const TITLE = DESTINATIONS.companyRegister.tasks.corrections;
@@ -98,7 +99,7 @@ function CompanyCorrections({
   const look = useLedgerStyles();
   const client = useQueryClient();
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
-  const page = useRef<ScrollViewInstance>(null);
+  const { page, content, toTop, focusRecord } = useRecordFocus();
   const source = useCompanyRegisters(owner, currentOwner, company, TITLE, available);
   const [chosen, setChosen] = useState(landing?.token ?? '');
   const [answered, setAnswered] = useState(landing);
@@ -113,7 +114,6 @@ function CompanyCorrections({
   }
   const registers = source.registers ?? [];
   const register = registers.find(({ token }) => token.uuid === chosen) ?? registers[0];
-  const toTop = useCallback(() => page.current?.scrollTo({ y: 0, animated: false }), []);
   const refreshRecords = async () => {
     source.guard();
     await client.refetchQueries({ queryKey: ownAppointmentsKey(owner), exact: true });
@@ -124,6 +124,7 @@ function CompanyCorrections({
   return (
     <Page
       ref={page}
+      innerViewRef={content}
       testID="corrections-scroll"
       title={TITLE}
       lede={LEDE}
@@ -205,6 +206,8 @@ function CompanyCorrections({
           guard={source.guard}
           accountGuard={source.accountGuard}
           sourceReady={source.sourceReady}
+          record={landing?.token === register.token.uuid ? landing.record : undefined}
+          onFocusRecord={focusRecord}
           refreshRef={refreshClass}
           onBusyChange={setBusy}
           onReviewChange={setReviewing}
@@ -214,7 +217,7 @@ function CompanyCorrections({
           }
         />
       )}
-      {registers.length > 0 && (
+      {source.registers && (
         <ParticularsChanges
           owner={owner}
           company={company}
@@ -223,6 +226,8 @@ function CompanyCorrections({
           accountGuard={source.accountGuard}
           sourceReady={source.sourceReady}
           hidden={reviewing}
+          record={landing?.record}
+          onFocusRecord={focusRecord}
           refreshRef={refreshParticulars}
         />
       )}
@@ -237,6 +242,8 @@ function ClassChanges({
   guard,
   accountGuard,
   sourceReady,
+  record,
+  onFocusRecord,
   refreshRef,
   onBusyChange,
   onReviewChange,
@@ -249,6 +256,8 @@ function ClassChanges({
   guard: () => void;
   accountGuard: () => void;
   sourceReady: boolean;
+  record?: string;
+  onFocusRecord: (record: ViewInstance) => void;
   refreshRef: RefObject<() => Promise<unknown>>;
   onBusyChange: (busy: boolean) => void;
   onReviewChange: (open: boolean) => void;
@@ -431,6 +440,8 @@ function ClassChanges({
               <ImportRecord
                 key={proposal.uuid}
                 proposal={proposal}
+                focusKey={record === proposal.uuid ? record : undefined}
+                onFocus={onFocusRecord}
                 steps={steps ?? {}}
                 guard={importGuard}
                 visible={importsReady}

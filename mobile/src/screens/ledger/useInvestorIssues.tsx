@@ -37,8 +37,9 @@ export function useInvestorIssues({
   onHeldChange,
   member,
   onMemberChange,
+  focusRecord,
   open,
-  kept,
+  draft,
   onClosed,
   reviewing,
   onReviewChange,
@@ -54,8 +55,9 @@ export function useInvestorIssues({
   onHeldChange: (held: boolean) => void;
   member: string;
   onMemberChange: (member: string) => void;
+  focusRecord?: { key: string; uuid: string };
   open: boolean;
-  kept: boolean;
+  draft: 'open' | 'paused' | 'closed';
   onClosed: (recorded?: boolean) => void;
   reviewing: string | null;
   onReviewChange: (uuid: string, open: boolean) => void;
@@ -149,7 +151,7 @@ export function useInvestorIssues({
   }, []);
   const held = formHeld || Object.values(decisionHolds).some(Boolean);
   if (open && !editing && appointment && supported && privateReady && !blocked && !held) setEditing(appointment);
-  if (!kept && editing && !formHeld) setEditing(null);
+  if (draft === 'closed' && editing && !formHeld) setEditing(null);
   useEffect(() => {
     onHeldChange(held);
     return () => onHeldChange(false);
@@ -213,7 +215,7 @@ export function useInvestorIssues({
           )
             throw new Error('Refresh the register and your preparation appointment.');
         }}
-        blocked={blocked || members.isFetching}
+        blocked={!open || blocked || members.isFetching}
         visible={privateReady && members.isSuccess && !members.isFetching}
         onHeldChange={setFormHeld}
         onCancel={() => onClosed()}
@@ -251,7 +253,7 @@ export function useInvestorIssues({
     </>
   );
   const steps = registerSteps(appointments.isSuccess ? appointments.data : [], company);
-  const listed = privateReady && !kept;
+  const listed = privateReady && draft !== 'open';
   const records: RecordRow<ReactNode>[] = (allotments.data ?? []).map((allotment) => ({
     uuid: allotment.uuid,
     stage: allotment.stage,
@@ -266,7 +268,9 @@ export function useInvestorIssues({
         guard={financialGuard}
         visible={listed}
         collapsed={collapsed}
-        focusKey={prepared === allotment.uuid ? prepared : undefined}
+        focusKey={
+          focusRecord?.uuid === allotment.uuid ? focusRecord.key : prepared === allotment.uuid ? prepared : undefined
+        }
         onFocus={onFocusRecord}
         reviewing={reviewing}
         onReviewChange={onReviewChange}

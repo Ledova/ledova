@@ -1,5 +1,5 @@
 import { useCallback, type ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { Text, View, type ViewInstance } from 'react-native';
 import {
   REGISTER_COPY,
   REGISTER_IMPORT_COPY as COPY,
@@ -188,6 +188,8 @@ export function ImportRecord({
   guard,
   visible,
   ruled,
+  focusKey,
+  onFocus,
   reviewing,
   onReviewChange,
   onHeldChange,
@@ -199,6 +201,8 @@ export function ImportRecord({
   guard: () => void;
   visible: boolean;
   ruled: boolean;
+  focusKey?: string;
+  onFocus?: (record: ViewInstance) => void;
   reviewing: string | null;
   onReviewChange: (uuid: string, open: boolean) => void;
   onHeldChange?: (uuid: string, held: boolean) => void;
@@ -222,7 +226,12 @@ export function ImportRecord({
     ...(proposal.asicEvidence !== null ? [['asic', COPY.DOWNLOAD_ASIC] as const] : []),
   ];
   return (
-    <RecordShell hidden={!visible || (!!reviewing && !inReview)} ruled={ruled && !reviewing}>
+    <RecordShell
+      focusKey={focusKey}
+      onFocus={onFocus}
+      hidden={!visible || (!!reviewing && !inReview)}
+      ruled={ruled && !reviewing}
+    >
       {visible && (
         <View style={[look.summary, inReview && look.hidden]}>
           <RecordSummary

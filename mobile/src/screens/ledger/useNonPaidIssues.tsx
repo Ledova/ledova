@@ -42,7 +42,7 @@ export function useNonPaidIssues({
   award: awardUuid = '',
   focusRecord,
   open,
-  kept,
+  draft,
   onClosed,
   reviewing,
   onReviewChange,
@@ -60,7 +60,7 @@ export function useNonPaidIssues({
   award?: string;
   focusRecord?: { key: string; uuid: string };
   open: boolean;
-  kept: boolean;
+  draft: 'open' | 'paused' | 'closed';
   onClosed: (recorded?: boolean) => void;
   reviewing: string | null;
   onReviewChange: (uuid: string, open: boolean) => void;
@@ -165,7 +165,7 @@ export function useNonPaidIssues({
     (!formAppointment || (!formHeld && formAppointment.uuid !== appointment.uuid))
   )
     setFormAppointment(appointment);
-  if (!kept && formAppointment && !formHeld) setFormAppointment(null);
+  if (draft === 'closed' && formAppointment && !formHeld) setFormAppointment(null);
   const retry = async () => {
     await appointments.refetch();
     void client.invalidateQueries({ queryKey: registerHoldersKey(owner) });
@@ -202,7 +202,7 @@ export function useNonPaidIssues({
           member={member}
           onMemberChange={onMemberChange}
           appointment={formAppointment}
-          blocked={!ready || stale || busy}
+          blocked={!open || !ready || stale || busy}
           visible={formVisible}
           onHeldChange={setFormHeld}
           canPrepare={
@@ -234,7 +234,7 @@ export function useNonPaidIssues({
         Non-paid issues could not be loaded.
       </LoadError>
     ) : null;
-  const listed = privateReady && !kept;
+  const listed = privateReady && draft !== 'open';
   const records: RecordRow<ReactNode>[] = (grants.data ?? []).map((grant) => ({
     uuid: grant.uuid,
     stage: grant.stage,

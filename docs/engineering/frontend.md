@@ -354,7 +354,16 @@ The sidebar (`dashboard/src/components/Sidebar.tsx`) uses `DESTINATIONS` keys an
 [navigation rules](frontend-ux.md#navigation). Register views switch by hash without unmounting
 forms or their recovery ([page mechanics](#page-mechanics)).
 
-- Ledger's overview owns class creation and setup. Its tasks use `#issue`, `#transfer` and
+- Ledger's overview owns class creation and setup. Its Activity page uses `#activity`.
+  The shared `useRegisterActivity` reads the selected company's paginated proposals and
+  particulars, checks company and class membership, and sorts by preparation time.
+  Dashboard and the **Needs attention** filter request pending proposals only and check
+  current approval and recording authority. Opening Activity requires no holdings read.
+  Selecting a row invalidates just its task list for that account and class (company for
+  particulars). The task rereads the list with its usual access checks. A requested issue
+  takes precedence over an unfinished preparation. **Resume preparation** returns to its
+  draft. An operation awaiting recovery still blocks navigation.
+  Its tasks use `#issue`, `#transfer` and
   `#corrections`. An incoming `#history` becomes `#corrections` with company and class preserved.
   Shared task names retain History.
 - Legacy Dashboard `#documents` and Ledger `#certificates` or `#documents` links redirect to
@@ -884,7 +893,7 @@ web-only routes declare the same guard beside their address ([guards](#routes-au
   Choosing a class on Certificates reads that class's own entries. Active web reads follow
   [automatic data freshness](#automatic-data-freshness); the web takes no member action through it.
 - Ledger on the web (`dashboard/src/pages/company/ledger/index.tsx`): one page renders the
-  Ledger overview, Issue shares, Transfer shares, Corrections, Shareholders, Member access,
+  Ledger overview, Activity, Issue shares, Transfer shares, Corrections, Shareholders, Member access,
   Employee share scheme, Inspection copies and Company pack views by hash.
   Legacy certificate hashes redirect to the dedicated Certificates page.
   Ledger lists its share classes in one Share classes `Section`, a compact `LinkRow` per class with
@@ -977,7 +986,7 @@ web-only routes declare the same guard beside their address ([guards](#routes-au
   from an award names the award's recipient the same way; each flow filters the list by its own
   rule. On Ledger, navigation state `issueMember` opens Issue shares
   with Investor issue and that person chosen, `issueAward` opens it with Non-paid issue for that
-  award, and `registerRecord` focuses a listed non-paid issue. `fromMember` chooses a transfer's
+  award, and `registerRecord` focuses the selected record in the task. `fromMember` chooses a transfer's
   transferor. The app's Issue shares takes the same choices as route parameters (`member`, `award`,
   `record`), honoured only for the selected company and the named class, and scrolls a focused issue
   into view. Its transfer preparation takes `fromMember` as a route parameter for the route's

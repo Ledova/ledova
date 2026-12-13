@@ -18,7 +18,12 @@ export const DESTINATIONS = {
     path: '/company/ledger',
     title: 'Ledger',
     audience: 'everyone',
-    views: { shareholders: 'Shareholders', awards: 'Employee share scheme', documents: 'Documents' },
+    views: {
+      activity: 'Activity',
+      shareholders: 'Shareholders',
+      awards: 'Employee share scheme',
+      documents: 'Documents',
+    },
     tasks: { issue: 'Issue shares', transfer: 'Transfer shares', history: 'History', corrections: 'Corrections' },
   },
   companyRegisterSetup: { path: '/company/ledger/setup', title: 'Add share class', audience: 'everyone' },

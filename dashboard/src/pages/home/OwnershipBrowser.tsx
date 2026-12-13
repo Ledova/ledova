@@ -8,6 +8,7 @@ import {
   REGISTER_IMPORT_COPY,
   sharePercentage,
   useCompanyOwnership,
+  useRegisterActivity,
   useSubmissionOwner,
   type OrderSubmissionOwner,
 } from '@ledova/shared';
@@ -95,6 +96,14 @@ function SignedInOwnership({
   const ready = current && !!company && memberReady && registerReady;
   const record = ready && !memberInvalid && memberSummary ? member.data : undefined;
   const summary = ready && company?.canReadRegister ? ownership.overview.data : undefined;
+  const attention = useRegisterActivity(
+    owner,
+    companyUuid,
+    summary?.classes ?? [],
+    guard,
+    !!summary?.classes.length && !directory?.isRefreshing && !memberInvalid && !ownership.scopeError,
+    true,
+  );
   const view = useMemo(() => ownershipView(summary, record), [summary, record]);
   const registered = !!summary?.classes.some(({ initialized }) => initialized);
   const ledgerPending = ready && !!company?.canReadRegister && !registered;
@@ -388,6 +397,18 @@ function SignedInOwnership({
                     <p role="status" className="text-sm text-text-muted">
                       The current ownership figures could not be confirmed.
                     </p>
+                  </Section>
+                )}
+                {attention.rows.length > 0 && (
+                  <Section title="Needs attention">
+                    <LinkRow
+                      label={
+                        attention.rows.length === 1
+                          ? '1 decision to review'
+                          : `${attention.rows.length} decisions to review`
+                      }
+                      to={`${DESTINATIONS.companyRegister.path}?company=${company.uuid}&attention=mine#activity`}
+                    />
                   </Section>
                 )}
                 {record && <MemberAwards record={record} token={selected || null} />}

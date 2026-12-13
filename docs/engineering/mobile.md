@@ -123,7 +123,7 @@ the web's phone top bar (`TopBar`): the menu button, the page's title, its actio
 company or Filters) and the notifications bell. A page with a parent shows a back arrow in place of the
 menu button (`topBar` with a back target): Back to Account on Representative authority, Back to
 Representative authority on an authority request, Back to Ledger on a share class and Set up your
-ledger, Back to Employee share scheme on an award, Back to Shareholders on a shareholder's page, Back to
+ledger, Back to Activity on Issue shares, Transfer shares and Corrections, Back to Employee share scheme on an award, Back to Shareholders on a shareholder's page, Back to
 shareholder on a particulars change and Back to Transfer shares on a non-paid transfer. The arrow returns to the previous page, as Android's Back and the iOS
 swipe do, and reads Back; only a page with nothing beneath it in the stack opens that parent in its
 place, under the parent's name. The menu's pages replace the stack above Dashboard; Ledger's **Add share class** opens the class workflow above Ledger. A parent that needs
@@ -340,6 +340,10 @@ representative authority. **Issue vested shares**, beside the Entitlement action
 await issue, opens Issue shares for the award's class with its non-paid issue form, and each non-paid
 issue opens Issue shares at its record, as on the web. Pulling down rereads either page while no form is
 open or held.
+
+Activity (`ActivityScreen.tsx`) uses the [same company queries](frontend.md#routes-audiences-and-guards)
+as the web and the Dashboard count. It opens a selected task with its company, class and
+record. Issue shares, Transfer shares and Corrections use `useRecordFocus` to scroll to it.
 
 Ledger (`mobile/src/screens/ledger/LedgerScreen.tsx`) reads the selected company's classes through
 `useCompanyRegisters.ts`. Each row opens a class and shows its code and current shareholder

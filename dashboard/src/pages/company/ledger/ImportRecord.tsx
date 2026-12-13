@@ -63,6 +63,7 @@ export function ImportRecord({
   guard,
   onDecided,
   onRefused,
+  focusKey,
   visible = true,
   onHeldChange,
 }: {
@@ -71,6 +72,7 @@ export function ImportRecord({
   guard: () => void;
   onDecided: () => Promise<unknown>;
   onRefused: () => Promise<unknown>;
+  focusKey?: string;
   visible?: boolean;
   onHeldChange?: (uuid: string, held: boolean) => void;
 }) {
@@ -100,7 +102,7 @@ export function ImportRecord({
     </div>
   );
   return (
-    <RecordShell hidden={!visible}>
+    <RecordShell hidden={!visible} focusKey={focusKey}>
       {visible && (
         <RecordSummary
           name={proposal.correctionOf ? 'Copied opening correction' : 'Copied opening'}

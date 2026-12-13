@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
-import { Text, View } from 'react-native';
+import { Text, View, type ViewInstance } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   PARTICULARS_GROUPS,
@@ -60,6 +60,8 @@ function ParticularsRecord({
   visible,
   ruled,
   collapsed,
+  focusKey,
+  onFocus,
 }: {
   change: RegisterParticularsChange;
   member: string;
@@ -67,6 +69,8 @@ function ParticularsRecord({
   visible: boolean;
   ruled: boolean;
   collapsed: boolean;
+  focusKey?: string;
+  onFocus: (record: ViewInstance) => void;
 }) {
   const look = useLedgerStyles();
   const styles = useCompanyStyles();
@@ -74,7 +78,7 @@ function ParticularsRecord({
   const edit = !change.supportingEvidence;
   const downloadLabel = download.isPending ? 'Downloading…' : COPY.DOWNLOAD;
   return (
-    <RecordShell hidden={!visible || collapsed} ruled={ruled}>
+    <RecordShell focusKey={focusKey} onFocus={onFocus} hidden={!visible || collapsed} ruled={ruled}>
       {visible && (
         <RecordSummary
           name={member}
@@ -146,6 +150,8 @@ export function ParticularsChanges({
   accountGuard,
   sourceReady,
   hidden,
+  record,
+  onFocusRecord,
   refreshRef,
 }: {
   owner: OrderSubmissionOwner;
@@ -155,6 +161,8 @@ export function ParticularsChanges({
   accountGuard: () => void;
   sourceReady: boolean;
   hidden: boolean;
+  record?: string;
+  onFocusRecord: (record: ViewInstance) => void;
   refreshRef: RefObject<() => Promise<unknown>>;
 }) {
   const look = useLedgerStyles();
@@ -226,6 +234,8 @@ export function ParticularsChanges({
     render: ({ collapsed, ruled }) => (
       <ParticularsRecord
         change={change}
+        focusKey={record === change.uuid ? record : undefined}
+        onFocus={onFocusRecord}
         member={nameOf(change.member)}
         guard={recordGuard}
         visible={privateReady}
@@ -245,7 +255,12 @@ export function ParticularsChanges({
             Particulars changes could not be loaded.
           </LoadError>
         ) : null}
-        <GroupedRecords grouping={PARTICULARS_GROUPS} rows={rows} browsing />
+        <GroupedRecords
+          grouping={PARTICULARS_GROUPS}
+          rows={rows}
+          requested={record ? { key: record, record } : undefined}
+          browsing
+        />
       </Section>
     </View>
   );

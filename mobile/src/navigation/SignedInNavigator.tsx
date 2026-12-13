@@ -12,6 +12,7 @@ import { CompanyPackScreen } from '../screens/documents/CompanyPackScreen';
 import { InspectionCopiesScreen } from '../screens/documents/InspectionCopiesScreen';
 import { DashboardScreen } from '../screens/holdings/DashboardScreen';
 import { InvitationScreen } from '../screens/holdings/InvitationScreen';
+import { ActivityScreen } from '../screens/ledger/ActivityScreen';
 import { CorrectionsScreen } from '../screens/ledger/CorrectionsScreen';
 import { IssueSharesScreen } from '../screens/ledger/IssueSharesScreen';
 import { LedgerScreen } from '../screens/ledger/LedgerScreen';
@@ -41,10 +42,11 @@ export type SignedInStackParamList = {
     token: string;
     from?: ClassOrigin;
   };
+  Activity: { company: string; attention?: boolean } | undefined;
   IssueShares: { company: string; token: string; member?: string; award?: string; record?: string } | undefined;
   TransferShares: { company: string; token: string; record?: string; outcome?: string } | undefined;
   TransferPreparation: { company: string; token: string; fromMember?: string; toMember?: string };
-  Corrections: { company: string; token: string } | undefined;
+  Corrections: { company: string; token: string; record?: string } | undefined;
   RegisterSetup: {
     company: string;
     openingMember?: string;
@@ -115,8 +117,17 @@ export function SignedInNavigator() {
               component={ShareClassScreen}
               options={topBar('Ledger', { route: 'Ledger', label: 'Back to Ledger' })}
             />
-            <Stack.Screen name="IssueShares" component={IssueSharesScreen} options={topBar('Ledger')} />
-            <Stack.Screen name="TransferShares" component={TransferSharesScreen} options={topBar('Ledger')} />
+            <Stack.Screen name="Activity" component={ActivityScreen} options={topBar('Ledger')} />
+            <Stack.Screen
+              name="IssueShares"
+              component={IssueSharesScreen}
+              options={topBar('Ledger', { route: 'Activity', label: 'Back to Activity' })}
+            />
+            <Stack.Screen
+              name="TransferShares"
+              component={TransferSharesScreen}
+              options={topBar('Ledger', { route: 'Activity', label: 'Back to Activity' })}
+            />
             <Stack.Screen
               name="TransferPreparation"
               component={TransferPreparationScreen}
@@ -126,7 +137,11 @@ export function SignedInNavigator() {
                 keepParams: true,
               })}
             />
-            <Stack.Screen name="Corrections" component={CorrectionsScreen} options={topBar('Ledger')} />
+            <Stack.Screen
+              name="Corrections"
+              component={CorrectionsScreen}
+              options={topBar('Ledger', { route: 'Activity', label: 'Back to Activity' })}
+            />
             <Stack.Screen
               name="RegisterSetup"
               component={ShareClassScreen}
