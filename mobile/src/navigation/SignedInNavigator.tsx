@@ -43,10 +43,11 @@ export type SignedInStackParamList = {
   };
   IssueShares: { company: string; token: string; member?: string; award?: string; record?: string } | undefined;
   TransferShares: { company: string; token: string; record?: string; outcome?: string } | undefined;
-  TransferPreparation: { company: string; token: string; fromMember?: string };
+  TransferPreparation: { company: string; token: string; fromMember?: string; toMember?: string };
   Corrections: { company: string; token: string } | undefined;
   RegisterSetup: {
     company: string;
+    openingMember?: string;
     token?: string;
     from?: ClassOrigin;
   };

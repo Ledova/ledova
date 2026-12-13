@@ -76,7 +76,7 @@ export function TransferPreparationScreen({
 }: {
   route: RouteProp<SignedInStackParamList, 'TransferPreparation'>;
 }) {
-  const { company, token, fromMember } = route.params;
+  const { company, token, fromMember, toMember } = route.params;
   const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
   const preferences = useUserPreferences();
   const { directory, companies } = useMemberRecordsState();
@@ -84,7 +84,7 @@ export function TransferPreparationScreen({
   const scope = useRetainedScope(
     owner,
     boundary.get,
-    `${company}/${token}/${fromMember ?? ''}`,
+    `${company}/${token}/${fromMember ?? ''}/${toMember ?? ''}`,
     !preferences.isError &&
       !preferences.isFetching &&
       readable &&
@@ -103,6 +103,7 @@ export function TransferPreparationScreen({
         company={company}
         token={token}
         fromMember={fromMember ?? ''}
+        toMember={toMember ?? ''}
       />
     );
   return (
@@ -120,6 +121,7 @@ function OwnTransfer({
   company,
   token,
   fromMember,
+  toMember,
 }: {
   owner: OrderSubmissionOwner;
   currentOwner: () => OrderSubmissionOwner | null;
@@ -128,6 +130,7 @@ function OwnTransfer({
   company: string;
   token: string;
   fromMember: string;
+  toMember: string;
 }) {
   const look = useLedgerStyles();
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
@@ -219,7 +222,7 @@ function OwnTransfer({
     const params = { company, token };
     Keyboard.dismiss();
     const routes = navigation.getState()?.routes;
-    if (routes?.at(-2)?.name === 'Shareholders') navigation.goBack();
+    if (routes?.at(-2)?.name === 'Shareholders' || routes?.at(-2)?.name === 'Shareholder') navigation.goBack();
     else if (routes?.some(({ name }) => name === 'TransferShares')) navigation.popTo('TransferShares', params);
     else navigation.replace('TransferShares', params);
   };
@@ -266,6 +269,7 @@ function OwnTransfer({
               blocked={!formReady}
               onRefused={retry}
               initialFrom={fromMember}
+              initialTo={toMember}
               onHeldChange={setHeld}
               onCancel={cancel}
               onPrepared={setPrepared}

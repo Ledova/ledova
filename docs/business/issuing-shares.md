@@ -112,21 +112,23 @@ this increment.
 
 Every issue needs the class's register to be opened first, and each is a register entry.
 
-On the web and in the mobile app, these paths start from Ledger's **Issue shares** task.
+On the web and in the app, start from [Shareholders](register.md#choosing-a-person) or
+Ledger's **Issue shares** task.
 Choose the class to read its issues in the **Share issues** card, with **Prepare** beneath it.
 Investor and non-paid issues are listed together in groups, newest company issue date first
 and undated issues last: **Needs a decision** holds each prepared or approved issue with its stage
 and next action, then **Issued** and **Rejected** show five issues each, with **Show all** for the
 rest. Each issue is a compact row: the recipient and shares, then the kind and company issue date,
 with the AUD amount for an investor issue. Selecting the row shows or hides its details and
-documents. **Prepare** asks **What kind of issue?**:
+documents. **Prepare** asks **Was money received for these shares?**
 
-- **Investor issue** opens the external allotment form.
-- **Non-paid issue** opens the non-paid grant form, in place.
+- Choose **Investor issue** for an external AUD payment.
+- Choose **Non-paid issue** for a grant. To issue vested shares, start from the award.
 
-Preparation replaces the record list with the chosen form. Switching between the two keeps what
-was entered in each form until it is closed or an issue is prepared, when the records return with
-the new issue under Needs a decision. A group without issues isn't shown; while either kind of
+Preparation replaces the record list with the chosen form. Switching issue types keeps each
+draft for the same selected person. Choosing another person clears both drafts and their
+documents and returns to the first step. After preparation the new issue appears under
+Needs a decision. A group without issues isn't shown; while either kind of
 issue is loading or could not be read, the card says so.
 
 The mobile app's Issue shares has the same card, groups, rows, forms, reviews and decisions at phone
@@ -175,12 +177,15 @@ payment.
 
 1. On the web or in the app, in Ledger choose Issue shares and the class, then Prepare and
    Non-paid issue; or choose Issue vested shares on an award in Employee share scheme.
-2. Choose who receives the shares ([choosing a person](register.md#choosing-a-person)), or New person
-   with their name and residential address; names never link an account.
-3. Give the shares, the company issue date, the separate date of the terms, the non-paid terms, the
-   approving director, the authority reference and the reason, and upload the authority document,
-   the terms document and any acceptance the terms require.
-4. Choose Review and approve. On the web, the review replaces the records on the same page, showing
+2. In **Person and shares**, check [who receives the shares](register.md#choosing-a-person),
+   or choose New person and give their name and residential address. Enter the quantity and
+   company issue date. An award fixes the recipient and limits the quantity to available vested shares.
+3. In **Terms and acceptance**, give the separate terms date, terms and document, or check the
+   retained award agreement. Attach any acceptance the terms require.
+4. In **Authority and review**, check the person, class, quantity, dates and documents. Enter
+   the approving director, authority reference and reason. Upload the authority document and
+   prepare the grant. Back and Continue keep the draft and files. Preparation issues no shares.
+5. Choose Review and approve. On the web, the review replaces the records on the same page, showing
    the proposed shares, ownership impact, terms and company authority, with documents on demand.
    For an award-linked issue it also shows the award's promised, vested, issued and available shares.
    Cancel returns without approval. Approve the preview, then choose Record issue; approval alone

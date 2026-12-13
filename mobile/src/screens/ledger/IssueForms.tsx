@@ -17,6 +17,7 @@ import {
   REGISTER_ALLOTMENT_LIMITS as LIMITS,
   REGISTER_ALLOTMENT_STEPS as STEPS,
   REGISTER_GRANT_COPY as GRANT_COPY,
+  REGISTER_GRANT_STEPS as GRANT_STEPS,
   formatDate,
   formatMoney,
   shareCount,
@@ -172,7 +173,8 @@ export function AllotmentForm({
   onHeldChange,
   onCancel,
   visible,
-  initialMember,
+  member,
+  onMemberChange,
 }: {
   company: string;
   token: string;
@@ -186,14 +188,15 @@ export function AllotmentForm({
   onHeldChange: (held: boolean) => void;
   onCancel: () => void;
   visible: boolean;
-  initialMember?: string;
+  member: string;
+  onMemberChange: (member: string) => void;
 }) {
   const look = useLedgerStyles();
   const form = useAllotmentForm({
     company,
     token,
     people,
-    initialMember,
+    member,
     appointment,
     guard,
     newEffectGuard,
@@ -271,7 +274,8 @@ export function AllotmentForm({
           label="Issue to"
           people={people.filter((row) => row.particularsRetained)}
           value={form.member}
-          onChange={form.setMember}
+          error={checks.field('member').error}
+          onChange={onMemberChange}
           allowNew
           disabled={locked}
         />
@@ -372,14 +376,21 @@ export function AllotmentForm({
 }
 
 export function GrantForm({
+  classLabel,
+  onMemberChange,
   onCancel,
   visible,
   ...options
-}: Omit<GrantPreparationOptions, 'newKey' | 'session' | 'visible'> & { onCancel: () => void; visible: boolean }) {
+}: Omit<GrantPreparationOptions, 'newKey' | 'session' | 'visible'> & {
+  onCancel: () => void;
+  visible: boolean;
+  classLabel: string;
+  onMemberChange: (member: string) => void;
+}) {
   const look = useLedgerStyles();
   const { award, people, blocked, canPrepare = true } = options;
   const model = useGrantPreparation({ ...options, newKey: randomUUID, session: orderSubmissionSession })!;
-  const checks = useErrorSummary(model.problems);
+  const { checks, step } = model;
   const [awardDetails, setAwardDetails] = useState(false);
   const locked = model.busy || blocked || model.held || !canPrepare;
   usePreventRemove(model.busy || model.held, () => {});
@@ -396,9 +407,10 @@ export function GrantForm({
   );
   return (
     <View style={[look.form, !visible && look.hidden]}>
-      <View style={look.fields}>
+      <FormSteps label="Non-paid issue steps" steps={GRANT_STEPS} current={step} />
+      <View style={[look.fields, step !== 'person' && look.hidden]}>
         <Text accessibilityRole="header" style={look.heading}>
-          Issue details
+          Person and shares
         </Text>
         {award ? (
           <View style={look.terms}>
@@ -410,7 +422,8 @@ export function GrantForm({
             label="Issue to"
             people={people.filter((row) => row.particularsRetained)}
             value={model.member}
-            onChange={model.setMember}
+            error={checks.field('member').error}
+            onChange={onMemberChange}
             allowNew
             disabled={locked}
           />
@@ -453,6 +466,11 @@ export function GrantForm({
           error={checks.field('companyEventOn').error}
           onChange={model.setCompanyEventOn}
         />
+      </View>
+      <View style={[look.fields, step !== 'terms' && look.hidden]}>
+        <Text accessibilityRole="header" style={look.heading}>
+          Terms and acceptance
+        </Text>
         {award ? (
           <>
             <MoreToggle
@@ -506,8 +524,28 @@ export function GrantForm({
             {document('terms')}
           </>
         )}
+        <Checkbox
+          label={GRANT_COPY.ACCEPTANCE_REQUIRED}
+          checked={model.acceptanceRequired}
+          disabled={locked}
+          error={null}
+          onChange={model.setAcceptanceRequired}
+        />
+        {model.documentKinds.includes('acceptance') && document('acceptance')}
       </View>
-      <View style={[look.fields, look.ruled]}>
+      <View style={[look.fields, step !== 'review' && look.hidden]}>
+        <Text accessibilityRole="header" style={look.heading}>
+          Issue summary
+        </Text>
+        <Rows>
+          <Fact label="Issue to">{model.recipientName ?? ''}</Fact>
+          <Fact label="Share class">{classLabel}</Fact>
+          <Fact label="Shares">{shareCount(model.shares)}</Fact>
+          <Fact label={GRANT_COPY.COMPANY_EVENT_ON}>{formatDate(model.companyEventOn)}</Fact>
+          <Fact label={GRANT_COPY.TERMS_ON}>{formatDate(model.retainedDate)}</Fact>
+          <Fact label="Agreement">{award ? 'Retained award agreement' : (model.files.terms?.name ?? '')}</Fact>
+          {model.acceptanceRequired && <Fact label="Acceptance">{model.files.acceptance?.name ?? ''}</Fact>}
+        </Rows>
         <Text accessibilityRole="header" style={look.heading}>
           Company authority
         </Text>
@@ -538,14 +576,6 @@ export function GrantForm({
           onChange={model.setReason}
         />
         {document('authority')}
-        <Checkbox
-          label={GRANT_COPY.ACCEPTANCE_REQUIRED}
-          checked={model.acceptanceRequired}
-          disabled={locked}
-          error={null}
-          onChange={model.setAcceptanceRequired}
-        />
-        {model.documentKinds.includes('acceptance') && document('acceptance')}
       </View>
       <FormNote
         error={model.error}
@@ -556,6 +586,16 @@ export function GrantForm({
         }
       />
       <FormActions>
+        {step !== 'person' && (
+          <Action
+            label="Back"
+            disabled={locked}
+            onPress={() => {
+              Keyboard.dismiss();
+              model.back();
+            }}
+          />
+        )}
         <Action
           label="Cancel"
           accessibilityLabel="Cancel (non-paid issue)"
@@ -572,15 +612,16 @@ export function GrantForm({
               ? 'Preparing grant…'
               : model.held
                 ? 'Recover original grant preparation'
-                : award
-                  ? 'Prepare issue'
-                  : GRANT_COPY.SUBMIT
+                : step !== 'review'
+                  ? 'Continue'
+                  : award
+                    ? 'Prepare issue'
+                    : GRANT_COPY.SUBMIT
           }
           disabled={blocked || (!model.held && !canPrepare)}
           onPress={() => {
-            if (!model.held && !checks.check()) return;
             Keyboard.dismiss();
-            void model.submit();
+            model.advance();
           }}
         />
       </FormActions>

@@ -39,7 +39,8 @@ export function AllotmentForm({
   onHeldChange,
   onCancel,
   visible = true,
-  initialMember,
+  member,
+  onMemberChange,
 }: {
   company: string;
   token: string;
@@ -53,22 +54,22 @@ export function AllotmentForm({
   onHeldChange: (held: boolean) => void;
   onCancel: () => void;
   visible?: boolean;
-  initialMember?: string;
+  member: string;
+  onMemberChange: (member: string) => void;
 }) {
-  const { today, member, setMember, fields, setFiles, busy, held, error, problems, submit, setFields } =
-    useAllotmentForm({
-      company,
-      token,
-      people,
-      initialMember,
-      appointment,
-      guard,
-      newEffectGuard,
-      blocked,
-      onRecorded,
-      onHeldChange,
-      newKey: () => crypto.randomUUID(),
-    });
+  const { today, fields, setFiles, busy, held, error, problems, submit, setFields } = useAllotmentForm({
+    company,
+    token,
+    people,
+    member,
+    appointment,
+    guard,
+    newEffectGuard,
+    blocked,
+    onRecorded,
+    onHeldChange,
+    newKey: () => crypto.randomUUID(),
+  });
   const checks = useErrorSummary(problems);
   const [step, setStep] = useState<(typeof STEPS)[number]['id']>('person');
   const stepIndex = STEPS.findIndex((item) => item.id === step);
@@ -134,7 +135,8 @@ export function AllotmentForm({
               label="Issue to"
               people={people.filter((row) => row.particularsRetained)}
               value={member}
-              onChange={setMember}
+              {...checks.field('member')}
+              onChange={onMemberChange}
             />
             {member === 'new' && (
               <div className="grid items-start gap-4 sm:grid-cols-2">

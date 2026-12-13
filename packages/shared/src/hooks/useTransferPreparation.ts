@@ -51,6 +51,7 @@ export type TransferPreparationOptions = {
   onRefused: () => void;
   onPrepared: (uuid: string) => void;
   initialFrom?: string;
+  initialTo?: string;
   newKey: () => string;
   session?: OrderSubmissionSession;
 };
@@ -66,6 +67,7 @@ export function useTransferPreparation({
   onRefused,
   onPrepared,
   initialFrom = '',
+  initialTo = '',
   newKey,
   session,
 }: TransferPreparationOptions) {
@@ -78,7 +80,7 @@ export function useTransferPreparation({
     )
       ? initialFrom
       : '',
-    toMember: '',
+    toMember: people.some((person) => person.member === initialTo) ? initialTo : '',
     name: '',
     residentialAddress: '',
     shares: '',

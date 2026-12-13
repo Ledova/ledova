@@ -502,6 +502,9 @@ it('retains original award, vesting and linked issue preparations through interr
           company={APPOINTMENT.company}
           token={REGISTER.token.uuid}
           people={[]}
+          classLabel={REGISTER.token.name}
+          member={awards[0].member}
+          onMemberChange={() => {}}
           appointment={APPOINTMENT}
           blocked={false}
           canPrepare={canPrepare}
@@ -614,12 +617,6 @@ it('retains original award, vesting and linked issue preparations through interr
     fireEvent.change(screen.getByLabelText(GRANT.AUTHORITY_DOCUMENT), { target: { files: [FILE] } });
   };
   expect(screen.queryByLabelText(GRANT.TERMS_DOCUMENT)).toBeNull();
-  const agreementDetails = issues.getByRole('button', { name: 'Show award record details' });
-  expect(agreementDetails.getAttribute('aria-expanded')).toBe('false');
-  fireEvent.click(agreementDetails);
-  expect((screen.getByLabelText(GRANT.TERMS_ON) as HTMLInputElement).value).toBe(awards[0].termsOn);
-  expect((screen.getByLabelText(GRANT.TERMS) as HTMLTextAreaElement).disabled).toBe(true);
-  fireEvent.click(agreementDetails);
   expect((screen.getByLabelText(GRANT.COMPANY_EVENT_ON) as HTMLInputElement).value).toBe('');
   fillGrant();
   const beforeDraftPoll = api.get.mock.calls.filter(([url]) => url === URLS.REGISTER_GRANTS).length;
@@ -629,10 +626,19 @@ it('retains original award, vesting and linked issue preparations through interr
   expect((screen.getByLabelText(GRANT.COMPANY_EVENT_ON) as HTMLInputElement).value).toBe('2026-10-06');
   expect(submissions(URLS.REGISTER_GRANTS)).toHaveLength(0);
   fireEvent.change(screen.getByLabelText(GRANT.COMPANY_EVENT_ON), { target: { value: '' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Prepare issue' }));
+  const nextGrant = () => fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  nextGrant();
   expect(document.activeElement).toBe(screen.getByText('Before continuing:').parentElement);
   expect(screen.getByLabelText(GRANT.COMPANY_EVENT_ON).getAttribute('aria-invalid')).toBe('true');
   fireEvent.change(screen.getByLabelText(GRANT.COMPANY_EVENT_ON), { target: { value: '2026-10-06' } });
+  nextGrant();
+  const agreementDetails = issues.getByRole('button', { name: 'Show award record details' });
+  expect(agreementDetails.getAttribute('aria-expanded')).toBe('false');
+  fireEvent.click(agreementDetails);
+  expect((screen.getByLabelText(GRANT.TERMS_ON) as HTMLInputElement).value).toBe(awards[0].termsOn);
+  expect((screen.getByLabelText(GRANT.TERMS) as HTMLTextAreaElement).disabled).toBe(true);
+  fireEvent.click(agreementDetails);
+  nextGrant();
   fireEvent.click(screen.getByRole('button', { name: 'Prepare issue' }));
   const recover = await screen.findByRole('button', { name: 'Recover original grant preparation' });
   await waitFor(() => expect((recover as HTMLButtonElement).disabled).toBe(false));
@@ -866,6 +872,8 @@ it('retains original award, vesting and linked issue preparations through interr
   });
   const refusedView = render(preparation());
   fillGrant();
+  nextGrant();
+  nextGrant();
   fireEvent.click(screen.getByRole('button', { name: 'Prepare issue' }));
   const absentRecover = await screen.findByRole('button', { name: 'Recover original grant preparation' });
   await waitFor(() => expect((absentRecover as HTMLButtonElement).disabled).toBe(false));

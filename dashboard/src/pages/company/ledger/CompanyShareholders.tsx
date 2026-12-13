@@ -23,6 +23,7 @@ export function CompanyShareholders({
   visible,
   blocked = false,
   people = [],
+  onChange,
   onDelete,
   deleting = false,
 }: {
@@ -32,6 +33,7 @@ export function CompanyShareholders({
   visible: boolean;
   blocked?: boolean;
   people?: Person[];
+  onChange?: (member: string) => void;
   onDelete?: (person: Person) => void;
   deleting?: boolean;
 }) {
@@ -189,8 +191,17 @@ export function CompanyShareholders({
                   <li key={person.member} className="flex flex-col gap-1 py-3">
                     <span className="break-words text-sm text-text-primary">{person.name}</span>
                     <span className="break-words text-sm text-text-muted">{person.residentialAddress}</span>
-                    {onDelete && person.deletable && (
-                      <div className="flex justify-end">
+                    <div className="flex flex-wrap justify-end gap-2">
+                      {onChange && person.particularsRetained && (
+                        <PageAction
+                          compact
+                          label="New change"
+                          context={person.name}
+                          disabled={blocked || deleting}
+                          onClick={() => onChange(person.member)}
+                        />
+                      )}
+                      {onDelete && person.deletable && (
                         <PageAction
                           compact
                           destructive
@@ -199,8 +210,8 @@ export function CompanyShareholders({
                           disabled={blocked || deleting}
                           onClick={() => onDelete(person)}
                         />
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </li>
                 ))}
               </ul>

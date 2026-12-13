@@ -36,6 +36,7 @@ import {
 import { Action, Actions, LinkRow, LoadError, Loading, Outcome, Rows, Section } from '../../components/Ledger';
 import { Page } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
+import { AddShareholder } from './AddShareholder';
 import { ShareholderDocuments } from './ShareholderDocuments';
 import { useAppTheme, useMemberRecordsState } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
@@ -116,6 +117,7 @@ function OwnShareholder({
   const client = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
   const [documentsHeld, setDocumentsHeld] = useState(false);
+  const [changing, setChanging] = useState(false);
   const [navigationError, setNavigationError] = useState(false);
   const guard = useMemo(
     () => () => {
@@ -236,9 +238,6 @@ function OwnShareholder({
       : recorded?.name || former[0]?.row.name || REGISTER_PARTICULARS_COPY.UNNAMED_MEMBER;
     const current = access.access?.associations.find((row) => row.member === member && row.current);
     const invited = access.access?.invitations.find((row) => row.member === member && row.status === 'pending');
-    const issueClass = [...holdings.map(({ register }) => register), ...registers].find(
-      (register) => register.initialized,
-    )?.token.uuid;
     const className = (token: string) => {
       const register = registers.find((item) => item.token.uuid === token);
       return register ? `${register.token.name} · ${register.token.symbol}` : 'Share class';
@@ -316,22 +315,29 @@ function OwnShareholder({
                       {holder.holderType === 'unidentified' && (
                         <Text style={look.muted}>{REGISTER_COPY.UNIDENTIFIED_NOTE}</Text>
                       )}
-                      {prepare && register.initialized && (
-                        <Actions>
-                          <Action
-                            compact
-                            label="Transfer"
-                            accessibilityLabel={`Transfer shares (${register.token.name})`}
-                            onPress={() =>
-                              navigation.navigate('TransferPreparation', {
-                                company,
-                                token: register.token.uuid,
-                                fromMember: member,
-                              })
-                            }
-                          />
-                        </Actions>
-                      )}
+                      {prepare &&
+                        register.initialized &&
+                        recorded?.particularsRetained &&
+                        holder.holderType !== 'unidentified' &&
+                        data.classes.data?.some(
+                          (item) =>
+                            item.uuid === register.token.uuid && item.companyUuid === company && item.isTransferable,
+                        ) && (
+                          <Actions>
+                            <Action
+                              compact
+                              label="Transfer from this person"
+                              accessibilityLabel={`Transfer from this person (${register.token.name})`}
+                              onPress={() =>
+                                navigation.navigate('TransferPreparation', {
+                                  company,
+                                  token: register.token.uuid,
+                                  fromMember: member,
+                                })
+                              }
+                            />
+                          </Actions>
+                        )}
                     </View>
                   ))}
                 </Rows>
@@ -345,16 +351,22 @@ function OwnShareholder({
                 {row.correctedBy ? ' · cessation corrected' : ''}
               </Text>
             ))}
-            {prepare && issueClass && recorded?.particularsRetained && (
+            {prepare && recorded?.particularsRetained && !changing && (
               <Actions>
-                <Action
-                  compact
-                  label="Issue shares"
-                  onPress={() => navigation.navigate('IssueShares', { company, token: issueClass, member })}
-                />
+                <Action compact label="New change" onPress={() => setChanging(true)} />
               </Actions>
             )}
           </Section>
+          {prepare && recorded?.particularsRetained && changing && (
+            <AddShareholder
+              company={company}
+              classes={data.classes.data ?? []}
+              registers={registers}
+              member={member}
+              hasRecipient
+              onClose={() => setChanging(false)}
+            />
+          )}
           <Section title="History">
             {privately(data.entries, 'Their history', () =>
               data.entries.data?.length ? (

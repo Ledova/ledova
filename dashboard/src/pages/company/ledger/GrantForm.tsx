@@ -3,6 +3,8 @@ import { Field, TextArea, TextInput, FileField } from '@components/Field';
 import {
   FIELD_LIMITS,
   REGISTER_GRANT_COPY as COPY,
+  REGISTER_GRANT_STEPS as STEPS,
+  formatDate,
   shareCount,
   useGrantPreparation,
   type GrantDocumentKind,
@@ -10,11 +12,15 @@ import {
 } from '@ledova/shared';
 import { FormActions, PageAction } from '@components/Page';
 import { ErrorSummary } from '@components/ErrorSummary';
-import { useErrorSummary } from '@hooks/useErrorSummary';
+import { FormSteps } from '@components/FormSteps';
 import { PersonFields, PersonSelect } from '@pages/company/ledger/shared/PersonPicker';
-import { MoreToggle, Failure } from '@components/Ledger';
+import { MoreToggle, Failure, Row, Rows } from '@components/Ledger';
 
-type GrantFormProps = Omit<GrantPreparationOptions, 'newKey' | 'session'> & { onCancel?: () => void };
+type GrantFormProps = Omit<GrantPreparationOptions, 'newKey' | 'session'> & {
+  onCancel?: () => void;
+  classLabel: string;
+  onMemberChange: (member: string) => void;
+};
 
 const DOCUMENTS: Record<GrantDocumentKind, string> = {
   authority: COPY.AUTHORITY_DOCUMENT,
@@ -28,6 +34,9 @@ export function GrantForm({
   company,
   token,
   people,
+  member,
+  classLabel,
+  onMemberChange,
   appointment,
   blocked,
   onRefused,
@@ -45,6 +54,7 @@ export function GrantForm({
     company,
     token,
     people,
+    member,
     appointment,
     blocked,
     onRefused,
@@ -56,14 +66,14 @@ export function GrantForm({
     canPrepare,
     newKey: () => crypto.randomUUID(),
   });
-  const checks = useErrorSummary(model?.problems ?? {});
   const [awardDetails, setAwardDetails] = useState(false);
   const awardDetailsId = useId();
   if (model === null) return null;
   const {
     today,
-    member,
-    setMember,
+    checks,
+    step,
+    back,
     name,
     setName,
     address,
@@ -92,7 +102,7 @@ export function GrantForm({
     recipientAddress,
     retainedDate,
     retainedSummary,
-    submit,
+    advance,
   } = model;
   const document = (kind: GrantDocumentKind) => (
     <FileField
@@ -108,147 +118,171 @@ export function GrantForm({
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        if (held || checks.check()) void submit();
+        advance();
       }}
     >
+      <FormSteps label="Non-paid issue steps" steps={STEPS} current={step} />
       <ErrorSummary {...checks.summary} />
-      <fieldset
-        disabled={busy || blocked || held || !canPrepare}
-        className="grid min-w-0 items-start gap-6 lg:grid-cols-2"
-      >
-        <fieldset className="min-w-0 space-y-4">
-          <legend className="pb-4 text-base font-medium">Issue details</legend>
-          {award ? (
-            <div className="space-y-1">
-              <p className="text-base font-medium text-text-primary">{recipientName}</p>
-              <p className="text-sm text-text-muted">
-                {shareCount(award.availableShares, 'vested')} available to issue
-              </p>
-            </div>
-          ) : (
-            <PersonSelect
-              label="Issue to"
-              people={people.filter((row) => row.particularsRetained)}
-              value={member}
-              onChange={setMember}
-            />
-          )}
-          {!award && member === 'new' && (
-            <div className="grid items-start gap-4 sm:grid-cols-2">
-              <PersonFields
-                name={name}
-                residentialAddress={address}
-                onName={setName}
-                onResidentialAddress={setAddress}
-                nameCheck={checks.field('name')}
-                addressCheck={checks.field('address')}
-              />
-            </div>
-          )}
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field {...checks.field('shares')} label={COPY.SHARES}>
-              <TextInput
-                maxLength={FIELD_LIMITS.REGISTER_SHARES}
-                inputMode="numeric"
-                value={shares}
-                onChange={(event) => setShares(event.target.value.trim())}
-              />
-            </Field>
-            <Field {...checks.field('companyEventOn')} label={COPY.COMPANY_EVENT_ON}>
-              <TextInput
-                type="date"
-                max={today}
-                value={companyEventOn}
-                onChange={(event) => setCompanyEventOn(event.target.value)}
-              />
-            </Field>
-          </div>
-          {award ? (
-            <div className="flex flex-col gap-3">
-              <MoreToggle
-                open={awardDetails || !!checks.field('termsOn').error || !!checks.field('terms').error}
-                controls={awardDetailsId}
-                disabled={!!checks.field('termsOn').error || !!checks.field('terms').error}
-                onToggle={() => setAwardDetails((current) => !current)}
-              >
-                {awardDetails || !!checks.field('termsOn').error || !!checks.field('terms').error
-                  ? 'Hide award record details'
-                  : 'Show award record details'}
-              </MoreToggle>
-              <div
-                id={awardDetailsId}
-                hidden={!(awardDetails || !!checks.field('termsOn').error || !!checks.field('terms').error)}
-                className="flex flex-col gap-4"
-              >
-                <p className="text-sm text-text-muted">{recipientAddress}</p>
-                <Field {...checks.field('termsOn')} label={COPY.TERMS_ON}>
-                  <TextInput type="date" max={today} value={retainedDate} disabled />
-                </Field>
-                <Field {...checks.field('terms')} label={COPY.TERMS}>
-                  <TextArea maxLength={FIELD_LIMITS.TERMS} rows={3} value={retainedSummary} disabled />
-                </Field>
+      <fieldset disabled={busy || blocked || held || !canPrepare} className="min-w-0">
+        <div hidden={step !== 'person'}>
+          <fieldset className="min-w-0 space-y-4">
+            <legend className="pb-4 text-base font-medium">Person and shares</legend>
+            {award ? (
+              <div className="space-y-1">
+                <p className="text-base font-medium text-text-primary">{recipientName}</p>
+                <p className="text-sm text-text-muted">
+                  {shareCount(award.availableShares, 'vested')} available to issue
+                </p>
               </div>
-            </div>
-          ) : (
-            <fieldset className="min-w-0 space-y-4">
-              <legend className="sr-only">Agreement</legend>
-              <Field {...checks.field('termsOn')} label={COPY.TERMS_ON}>
+            ) : (
+              <PersonSelect
+                label="Issue to"
+                people={people.filter((row) => row.particularsRetained)}
+                value={member}
+                {...checks.field('member')}
+                onChange={onMemberChange}
+              />
+            )}
+            {!award && member === 'new' && (
+              <div className="grid items-start gap-4 sm:grid-cols-2">
+                <PersonFields
+                  name={name}
+                  residentialAddress={address}
+                  onName={setName}
+                  onResidentialAddress={setAddress}
+                  nameCheck={checks.field('name')}
+                  addressCheck={checks.field('address')}
+                />
+              </div>
+            )}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field {...checks.field('shares')} label={COPY.SHARES}>
+                <TextInput
+                  maxLength={FIELD_LIMITS.REGISTER_SHARES}
+                  inputMode="numeric"
+                  value={shares}
+                  onChange={(event) => setShares(event.target.value.trim())}
+                />
+              </Field>
+              <Field {...checks.field('companyEventOn')} label={COPY.COMPANY_EVENT_ON}>
                 <TextInput
                   type="date"
                   max={today}
-                  value={retainedDate}
-                  onChange={(event) => setTermsOn(event.target.value)}
+                  value={companyEventOn}
+                  onChange={(event) => setCompanyEventOn(event.target.value)}
                 />
               </Field>
-              <Field {...checks.field('terms')} label={COPY.TERMS}>
+            </div>
+          </fieldset>
+        </div>
+        <div hidden={step !== 'terms'}>
+          <fieldset className="min-w-0 space-y-4">
+            <legend className="pb-4 text-base font-medium">Terms and acceptance</legend>
+            {award ? (
+              <div className="flex flex-col gap-3">
+                <MoreToggle
+                  open={awardDetails || !!checks.field('termsOn').error || !!checks.field('terms').error}
+                  controls={awardDetailsId}
+                  disabled={!!checks.field('termsOn').error || !!checks.field('terms').error}
+                  onToggle={() => setAwardDetails((current) => !current)}
+                >
+                  {awardDetails || !!checks.field('termsOn').error || !!checks.field('terms').error
+                    ? 'Hide award record details'
+                    : 'Show award record details'}
+                </MoreToggle>
+                <div
+                  id={awardDetailsId}
+                  hidden={!(awardDetails || !!checks.field('termsOn').error || !!checks.field('terms').error)}
+                  className="flex flex-col gap-4"
+                >
+                  <p className="text-sm text-text-muted">{recipientAddress}</p>
+                  <Field {...checks.field('termsOn')} label={COPY.TERMS_ON}>
+                    <TextInput type="date" max={today} value={retainedDate} disabled />
+                  </Field>
+                  <Field {...checks.field('terms')} label={COPY.TERMS}>
+                    <TextArea maxLength={FIELD_LIMITS.TERMS} rows={3} value={retainedSummary} disabled />
+                  </Field>
+                </div>
+              </div>
+            ) : (
+              <fieldset className="min-w-0 space-y-4">
+                <legend className="sr-only">Agreement</legend>
+                <Field {...checks.field('termsOn')} label={COPY.TERMS_ON}>
+                  <TextInput
+                    type="date"
+                    max={today}
+                    value={retainedDate}
+                    onChange={(event) => setTermsOn(event.target.value)}
+                  />
+                </Field>
+                <Field {...checks.field('terms')} label={COPY.TERMS}>
+                  <TextArea
+                    maxLength={FIELD_LIMITS.TERMS}
+                    rows={3}
+                    value={terms}
+                    onChange={(event) => setTerms(event.target.value)}
+                  />
+                </Field>
+                {document('terms')}
+              </fieldset>
+            )}
+            <label className="flex items-start gap-2 text-sm text-text-primary">
+              <input
+                type="checkbox"
+                checked={acceptanceRequired}
+                onChange={(event) => setAcceptanceRequired(event.target.checked)}
+              />
+              {COPY.ACCEPTANCE_REQUIRED}
+            </label>
+            {documentKinds.includes('acceptance') && document('acceptance')}
+          </fieldset>
+        </div>
+        <div hidden={step !== 'review'}>
+          <div className="grid min-w-0 items-start gap-6 lg:grid-cols-2">
+            {step === 'review' && (
+              <fieldset className="min-w-0">
+                <legend className="pb-4 text-base font-medium">Issue summary</legend>
+                <Rows>
+                  <Row label="Issue to">{recipientName}</Row>
+                  <Row label="Share class">{classLabel}</Row>
+                  <Row label="Shares">{shareCount(shares)}</Row>
+                  <Row label={COPY.COMPANY_EVENT_ON}>{formatDate(companyEventOn)}</Row>
+                  <Row label={COPY.TERMS_ON}>{formatDate(retainedDate)}</Row>
+                  <Row label="Agreement">{award ? 'Retained award agreement' : model.files.terms?.name}</Row>
+                  {acceptanceRequired && <Row label="Acceptance">{model.files.acceptance?.name}</Row>}
+                </Rows>
+              </fieldset>
+            )}
+            <fieldset className="min-w-0 space-y-4 border-t border-border-subtle pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+              <legend className="pb-4 text-base font-medium">Company authority</legend>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field {...checks.field('director')} label={COPY.DIRECTOR}>
+                  <TextInput
+                    maxLength={FIELD_LIMITS.DIRECTOR}
+                    value={approvingDirector}
+                    onChange={(event) => setApprovingDirector(event.target.value)}
+                  />
+                </Field>
+                <Field {...checks.field('reference')} label={COPY.AUTHORITY_REFERENCE}>
+                  <TextInput
+                    maxLength={FIELD_LIMITS.REFERENCE}
+                    value={authorityReference}
+                    onChange={(event) => setAuthorityReference(event.target.value)}
+                  />
+                </Field>
+              </div>
+              <Field {...checks.field('reason')} label={COPY.REASON}>
                 <TextArea
-                  maxLength={FIELD_LIMITS.TERMS}
+                  maxLength={FIELD_LIMITS.REASON}
                   rows={3}
-                  value={terms}
-                  onChange={(event) => setTerms(event.target.value)}
+                  value={reason}
+                  onChange={(event) => setReason(event.target.value)}
                 />
               </Field>
-              {document('terms')}
+              {document('authority')}
             </fieldset>
-          )}
-        </fieldset>
-        <fieldset className="min-w-0 space-y-4 border-t border-border-subtle pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-          <legend className="pb-4 text-base font-medium">Company authority</legend>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field {...checks.field('director')} label={COPY.DIRECTOR}>
-              <TextInput
-                maxLength={FIELD_LIMITS.DIRECTOR}
-                value={approvingDirector}
-                onChange={(event) => setApprovingDirector(event.target.value)}
-              />
-            </Field>
-            <Field {...checks.field('reference')} label={COPY.AUTHORITY_REFERENCE}>
-              <TextInput
-                maxLength={FIELD_LIMITS.REFERENCE}
-                value={authorityReference}
-                onChange={(event) => setAuthorityReference(event.target.value)}
-              />
-            </Field>
           </div>
-          <Field {...checks.field('reason')} label={COPY.REASON}>
-            <TextArea
-              maxLength={FIELD_LIMITS.REASON}
-              rows={3}
-              value={reason}
-              onChange={(event) => setReason(event.target.value)}
-            />
-          </Field>
-          {document('authority')}
-          <label className="flex items-start gap-2 text-sm text-text-primary">
-            <input
-              type="checkbox"
-              checked={acceptanceRequired}
-              onChange={(event) => setAcceptanceRequired(event.target.checked)}
-            />
-            {COPY.ACCEPTANCE_REQUIRED}
-          </label>
-          {documentKinds.includes('acceptance') && document('acceptance')}
-        </fieldset>
+        </div>
       </fieldset>
       <Failure>{error}</Failure>
       {held && (
@@ -257,11 +291,20 @@ export function GrantForm({
         </p>
       )}
       <FormActions>
+        {step !== 'person' && <PageAction label="Back" disabled={busy || blocked || held} onClick={back} />}
         {onCancel && <PageAction label="Cancel" disabled={busy || held} onClick={onCancel} />}
         <PageAction
           type="submit"
           primary
-          label={held ? 'Recover original grant preparation' : award ? 'Prepare issue' : COPY.SUBMIT}
+          label={
+            held
+              ? 'Recover original grant preparation'
+              : step !== 'review'
+                ? 'Continue'
+                : award
+                  ? 'Prepare issue'
+                  : COPY.SUBMIT
+          }
           busy={busy}
           busyLabel="Preparing grant…"
           disabled={blocked || (!held && !canPrepare)}

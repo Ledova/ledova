@@ -7,7 +7,7 @@ import {
   REGISTER_IMPORT_COPY as COPY,
   REGISTER_IMPORT_DECISIONS,
   REGISTER_SETUP_STEPS,
-  blankMember,
+  openingMemberDraft,
   formatDate,
   formatShareCount,
   formatShortDate,
@@ -30,6 +30,7 @@ import { useLedgerStyles } from './useLedgerStyles';
 
 type ImportFormProps = Omit<ImportPreparationOptions, 'newKey' | 'session' | 'initialShareholder'> & {
   fromShareholders?: boolean;
+  openingMember?: string;
   shareClass: { name: string; symbol: string; type?: string };
   classFields: ReactNode | ((recordFields: ReactNode) => ReactNode);
   classActions?: ReactNode;
@@ -44,6 +45,7 @@ type ImportFormProps = Omit<ImportPreparationOptions, 'newKey' | 'session' | 'in
 export function ImportForm({
   shareClass,
   fromShareholders,
+  openingMember,
   classFields,
   classActions,
   classHeld = false,
@@ -58,10 +60,8 @@ export function ImportForm({
   const styles = useCompanyStyles();
   const { steps, blocked, correction, emptyOpeningAllowed = false, visible = true } = options;
   const [initialShareholder] = useState(() => {
-    if (!fromShareholders || !options.register || options.saved) return;
-    const row = blankMember(randomUUID);
-    if (!options.companyMembers.length) row.identityChoice = 'new';
-    return row;
+    if (!fromShareholders || (!options.register && !openingMember) || options.saved) return;
+    return openingMemberDraft(options.companyMembers, openingMember, randomUUID);
   });
   const [onExit, setOnExit] = useState<() => void>();
   const model = useImportPreparation({
@@ -239,19 +239,21 @@ export function ImportForm({
         <Problems problems={model.attempted ? (phase === 'details' ? model.detailProblems : model.problems) : []} />
         <View style={[look.fields, phase !== 'shareholders' && look.hidden]}>
           {withShareholders && recordFields}
-          <ImportShareholders
-            initialShareholder={initialShareholder}
-            draft={draft}
-            locked={locked}
-            differs={model.differs}
-            update={model.update}
-            setMember={model.setMember}
-            companyMembers={model.knownMembers}
-            preserveParticulars={model.preserveParticulars}
-            validateMember={model.holderProblems}
-            onEditorChange={model.setHolderEditor}
-            footer={editable && phase === 'shareholders' ? footer : undefined}
-          />
+          {phase === 'shareholders' && (
+            <ImportShareholders
+              initialShareholder={initialShareholder}
+              draft={draft}
+              locked={locked}
+              differs={model.differs}
+              update={model.update}
+              setMember={model.setMember}
+              companyMembers={model.knownMembers}
+              preserveParticulars={model.preserveParticulars}
+              validateMember={model.holderProblems}
+              onEditorChange={model.setHolderEditor}
+              footer={editable ? footer : undefined}
+            />
+          )}
         </View>
       </View>
       <View style={[look.fields, (!visible || !mutable || phase !== 'rights' || classHeld) && look.hidden]}>

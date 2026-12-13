@@ -46,7 +46,7 @@ export const REGISTER_ALLOTMENT_STEPS = [
   {
     id: 'person',
     label: 'Person and shares',
-    fields: ['name', 'residentialAddress', 'shares', 'consideration'],
+    fields: ['member', 'name', 'residentialAddress', 'shares', 'consideration'],
   },
   {
     id: 'agreement',

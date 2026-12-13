@@ -110,7 +110,7 @@ function CompanyShareholders({
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
   const source = useCompanyRegisters(owner, currentOwner, company, 'Shareholders', available);
   const [held, setHeld] = useState(false);
-  const [adding, setAdding] = useState<string | null>(null);
+  const [adding, setAdding] = useState<{ member?: string; selected?: string } | null>(null);
   const [deleting, setDeleting] = useState<Person | null>(null);
   usePreventRemove(held, () => {});
   const [refreshing, setRefreshing] = useState(false);
@@ -283,15 +283,11 @@ function CompanyShareholders({
           <AddShareholder
             company={company}
             registers={registers}
-            selected={adding}
-            onSelect={setAdding}
-            transferable={
-              source.classes.data?.some(
-                (item) => item.uuid === adding && item.companyUuid === company && item.isTransferable,
-              ) ?? false
-            }
+            selected={adding.selected}
+            member={adding.member}
+            classes={source.classes.data ?? []}
             hasRecipient={people.length > 1}
-            onPerson={person.open}
+            onPerson={adding.member ? undefined : person.open}
             onClose={() => setAdding(null)}
           />
         ) : (
@@ -372,16 +368,30 @@ function CompanyShareholders({
                           <View key={row.member} style={look.row}>
                             <Text style={look.text}>{row.name}</Text>
                             <Text style={look.muted}>{row.residentialAddress}</Text>
-                            {person.canPrepare && row.deletable && (
+                            {person.canPrepare && (
                               <Actions>
-                                <Action
-                                  compact
-                                  destructive
-                                  label="Delete"
-                                  accessibilityLabel={`Delete (${row.name})`}
-                                  disabled={held || person.busy}
-                                  onPress={() => setDeleting(row)}
-                                />
+                                {row.particularsRetained && (
+                                  <Action
+                                    compact
+                                    label="New change"
+                                    accessibilityLabel={'New change (' + row.name + ')'}
+                                    disabled={held || person.busy}
+                                    onPress={() => {
+                                      person.clearOutcome();
+                                      setAdding({ member: row.member });
+                                    }}
+                                  />
+                                )}
+                                {row.deletable && (
+                                  <Action
+                                    compact
+                                    destructive
+                                    label="Delete"
+                                    accessibilityLabel={`Delete (${row.name})`}
+                                    disabled={held || person.busy}
+                                    onPress={() => setDeleting(row)}
+                                  />
+                                )}
                               </Actions>
                             )}
                           </View>
@@ -410,7 +420,7 @@ function CompanyShareholders({
                 disabled={held || !person.peopleReady}
                 onPress={() => {
                   person.clearOutcome();
-                  setAdding(list.classFilter || (registers.length === 1 ? registers[0].token.uuid : ''));
+                  setAdding({ selected: list.classFilter });
                 }}
               />
             </Actions>

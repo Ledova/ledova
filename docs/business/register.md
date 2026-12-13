@@ -498,7 +498,7 @@ Details show only while the account, the classes and the holdings read are curre
 withholds them rather than showing stale ownership. Particulars, history and awards also need a
 current company register appointment and settled reads, as on Ledger. The app's shareholder page shows
 the same sections and **Change particulars**, with award rows opening their pages and **Open Employee
-share scheme**, **Issue shares** and, on a holding, **Transfer**, and the same supporting
+share scheme**, **New change** and, on a transferable holding, **Transfer from this person**, and the same supporting
 Documents across their classes.
 
 ### Choosing a person
@@ -518,8 +518,10 @@ Each flow keeps its own rule for who can be chosen:
 - register setup: everyone on the list;
 - invitations: current and former members and award recipients.
 
-On the web and in the app, **Shareholders → Add shareholder** starts with the filtered class or
-the only class. Otherwise choose a class, or add one if none exist.
+On the web and in the app, choose **Add shareholder** from Shareholders or **New change**
+beside a saved person under People without shares or under Holdings on a person's page. Answer **Where do the shares come from?** The class filter
+applies when starting from the list. If several classes qualify for the chosen action, choose
+one. If only one qualifies, its name appears with the action. Add a class if none exist.
 
 **Record existing holdings** copies shares the company has already recorded. Select a saved person
 or enter a new one, the date they joined the register and their share count. Saved people are
@@ -532,10 +534,15 @@ For someone missed at opening, the same action checks whether the company can st
 reason for the correction before review. If the opening is protected, follow **Corrections**
 to inspect the records.
 
-For a change since the opening, use **Other actions**.
-**Issue new shares** increases the class total once recorded. **Transfer existing shares** moves
-shares between people and preserves the total. It requires a transferable class with holdings.
-If there is only one person, save the recipient first and choose Transfer again.
+**Issue new shares** increases the class total once recorded. A selected person stays chosen
+for either an investor or a non-paid issue. For a grant against a vested award, open the award
+and choose **Issue vested shares**.
+
+**Transfer existing shares** moves shares between people and preserves the total. It requires
+a transferable class with holdings. If there is only one person, save the recipient first and
+choose Transfer again. **Transfer shares to this person** selects them as recipient.
+**Transfer from this person** on a transferable holding selects them as transferor for that
+class. This requires an identified holder with retained particulars.
 
 **Add person without shares** saves a person's name and residential
 address without a class, shares, an award, a login or an invitation. People without shares remain separate from
@@ -553,9 +560,7 @@ access they have to their records; removing access needs a current administrator
 An award recipient without shares has a person record from their first award. Every flow uses
 their member ID and current particulars, so an issue, a transfer or another award reaches the same
 person, and the company corrects their particulars with an ordinary particulars change (a linked
-recipient corrects them in their Profile). On a shareholder's
-page, **Issue shares** and, on each holding, **Transfer** start those flows with the
-person chosen.
+recipient corrects them in their Profile).
 
 ### The Share class page
 

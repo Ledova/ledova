@@ -100,6 +100,26 @@ export function blankMember(newKey: () => string = randomKey): MemberDraft {
   };
 }
 
+export function openingMemberDraft(
+  people: RegisterTransferMember[],
+  member?: string,
+  newKey: () => string = randomKey,
+): MemberDraft {
+  const row = blankMember(newKey);
+  if (!member) {
+    if (!people.length) row.identityChoice = 'new';
+    return row;
+  }
+  const selected = people.find((person) => person.member === member);
+  return {
+    ...row,
+    member,
+    identityChoice: selected?.onRegister === false ? 'award' : 'existing',
+    name: selected?.name ?? '',
+    residentialAddress: selected?.residentialAddress ?? '',
+  };
+}
+
 export function initialMembers(
   register: TokenHoldersResponse,
   correction?: RegisterImport,

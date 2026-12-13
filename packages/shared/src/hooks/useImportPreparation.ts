@@ -111,7 +111,7 @@ export function useImportPreparation({
   const reuseSavedCopies = !!saved?.preparingAppointment && saved.preparingAppointment === appointment?.uuid;
   const addition = register && !saved ? initialShareholder : undefined;
   const openingMembers = () => {
-    if (!register) return [];
+    if (!register) return initialShareholder ? [initialShareholder] : [];
     const rows =
       !saved && !correction && (emptyOpeningAllowed || (addition && !register.initialized))
         ? []
