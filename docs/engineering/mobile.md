@@ -2,22 +2,15 @@
 
 [Engineering](README.md) · [Documentation](../README.md)
 
-How the Expo React Native app consumes the shared package, navigates, themes itself, reaches the
-network and stores secrets, and how its temporary document copies respond to session changes. The
-app began as a shareholder app ([decision](../decisions.md#mobile-app-for-shareholders)) and is
-being rebuilt like the web at phone width
-([decision](../decisions.md#mobile-app-like-the-web-at-phone-width)). Shared page conventions are in
-[signed-in page conventions](frontend-ux.md#signed-in-page-conventions); builds, probes and device
-checks in [mobile releases](mobile-releases.md). Use a Ledova native build; Expo Go lacks its
-networking overrides.
+Use a Ledova native build. Expo Go lacks the app's networking overrides.
+See [mobile releases](mobile-releases.md) for builds, probes and device checks,
+[frontend UX standards](frontend-ux.md) for shared screen behaviour and
+[business processes](../business/README.md) for permissions and workflows.
 
-- [Architecture](#architecture)
+- [Architecture](#architecture) and [navigation](#navigation)
 - [Theme and appearance](#theme-and-appearance)
-- [Session scope](#session-scope)
-- [Native transport](#native-transport)
-- [Secret storage](#secret-storage)
-- [Native dependencies and randomness](#native-dependencies-and-randomness)
-- [Document view copies](#document-view-copies)
+- [Session scope](#session-scope), [native transport](#native-transport) and [secret storage](#secret-storage)
+- [Native dependencies and randomness](#native-dependencies-and-randomness) and [document view copies](#document-view-copies)
 
 ## Architecture
 
@@ -54,30 +47,10 @@ height with vertical padding cuts off letters such as "g" while the keyboard is 
 digits only, on a number pad, and adds the dashes itself (`YYYY-MM-DD`, ten characters at most), so
 a typed date can't hold letters or symbols; the web uses the browser's date control.
 
-The signed-in member records state is a context (`mobile/src/contexts/MemberRecordsContext.tsx`),
-with its notices and pull to refresh in `mobile/src/components/MemberRecords.tsx`, and the account
-check, company notice and register access notice that several areas show (`AccountCheck.tsx`,
-`CompanyContextNotice.tsx`, `RegisterAccess.tsx`) in `components/`. `RegisterAccess` shows loading
-while access is rechecked, and the notice
-only once the check settles. Member access, Shareholders, Employee scheme, Issue shares, Transfer
-shares, Corrections, Company pack and Inspection copies do the same through
-`hooks/useCompanyPageScope.ts`, including when one is opened during a reread. Ledger keeps showing
-the register from the cached company list while the company list is reread, and shows its own
-loading while the account is reread. Ledger and Shareholders read the selected company's classes
-and holders through `hooks/useCompanyRegisters.ts`. Production screens import no other area's internals.
-Profile, member, company list, appointment and company ownership reads, Team's reads
-and forms, representative authority's reads, actions
-and request form, Documents' class source, certificate records, preparations and prepared
-outputs, Shareholders' register, people and shareholder reads, list, Add person, particulars change
-and member access form, the employee scheme's award, vesting and grant reads, award, vesting and
-entitlement-change forms and award document downloads, class details and rights,
-shareholder attachments, Issue shares' allotment and grant reads, preparation forms, decision steps
-and document downloads, Transfer shares' transfer read, preparation form and document download, and
-Corrections' entries, opening records and particulars changes reads, its entry delete and their
-document downloads, and register setup's preparation, new class,
-register and started-class reads and draft checks live in `packages/shared`, with native session,
-result and transport policies kept in the client: the app passes its session to each shared read and
-request.
+Production screens import no other area's internals. Keep API operations, contract checks,
+query keys, register forms and decision logic in the [shared client layer](frontend.md#the-shared-register-client-layer).
+Pass the native session to shared reads and requests. The app supplies storage, transport,
+operation keys, file pickers, delivery and navigation after a result.
 
 ### Shared package resolution
 
@@ -95,470 +68,94 @@ platform bundles before treating a duplicate report as a workspace-only finding.
 
 ### Navigation
 
-`mobile/src/navigation` declares the root stack with sign-in and sign-up (`AppNavigator`, which
-always opens at sign-in: a stored session is never resumed without a typed or biometric sign-in, and
-sign-in clears the query cache on focus) and `SignupCompletionGate`. The gate returns an unfinished
-account to Account type, or a company account with saved personal details to Company details;
-once the app has opened, it stays mounted while the account and profile reread, so a
-pull to refresh keeps the screen and any unfinished work. A failed profile refresh keeps them too
-while a confirmed profile exists. Without one, or when the preferences recheck fails, the gate shows
-its error, and a failed sign-in check returns to Sign in. After email verification, Account type
-offers **Individual investor** or **Company representative**. An investor continues through
-personal details and review; a representative continues through
-personal details, Company details and **Complete company setup**. Sign in and each sign-up screen open
-with the web's public top bar (`AuthTopBar`): the logo, the Dark theme switch and, on the sign-up
-screens once signed in, **Sign out**, so an account still signing up can leave. Their headers, cards,
-fields, submit buttons with the web's busy labels, the "or" divider and footer links
-(`components/auth`) match the web's at phone width; the web's site footer (About, Contact, Terms and
-Privacy) is not shown. The dashboard's routes and guards do not apply.
+`mobile/src/navigation/AppNavigator.tsx` starts at Sign in. Even with stored credentials,
+require typed or biometric sign-in. Focusing Sign in clears the query cache. `AuthTopBar`
+keeps Sign out available during authenticated signup. The dashboard's route guards do not run here.
 
-Company details uses `useSignupCompanyRegistration`, and review uses `useSignupReview` and
-`useSignupCompanyAuthority`, with the native session and request keys. They reuse saved company
-details, retain the authority request and Terms outcome across interrupted replies, and finish
-only after a current administrator appointment is confirmed. Company types come from
-`packages/shared/src/constants/business/company-types.ts` on both clients.
+`SignupCompletionGate` resumes an unfinished account at Account type, or Company details for a
+company account with a multi-word name. A failed session check returns to Sign in. If signup
+progress cannot be established, show the retry. Keep an open stack mounted through same-account
+rechecks, including a failed profile refresh with a confirmed completed profile.
+For [company signup](../business/companies.md#company-signup), `useSignupCompanyRegistration`,
+`useSignupReview` and `useSignupCompanyAuthority` reuse saved details and retain authority and
+Terms outcomes across interrupted replies. Confirm the current administrator appointment before
+finishing.
 
-The signed-in app (`SignedInNavigator`) is one stack with the web's phone frame. Every page shows
-the web's phone top bar (`TopBar`): the menu button, the page's title, its action (such as Switch
-company or Filters) and the notifications bell. A page with a parent shows a back arrow in place of the
-menu button (`topBar` with a back target): Back to Account on Representative authority, Back to
-Representative authority on an authority request, Back to Ledger on a share class and Set up your
-ledger, Back to Activity on Issue shares, Transfer shares and Corrections, Back to Employee share scheme on an award, Back to Shareholders on a shareholder's page, Back to
-shareholder on a particulars change and Back to Transfer shares on a non-paid transfer. The arrow returns to the previous page, as Android's Back and the iOS
-swipe do, and reads Back; only a page with nothing beneath it in the stack opens that parent in its
-place, under the parent's name. The menu's pages replace the stack above Dashboard; Ledger's **Add share class** opens the class workflow above Ledger. A parent that needs
-params for that fallback gets them from the page (`keepParams`). A non-paid transfer locks Cancel while a submission is
-unresolved, and sets `held` then, which hides its arrow so the bar shows the menu button instead. Inside the frame `Page` sets
-the title, action and `held` as the screen's options (`FrameOptions`) and starts with
-its lede. The bell opens the web's notifications panel beneath it (`NotificationsPanel`), the same
-anchored panel (`AnchoredPanel`) as `FilterPopover`. It has a Notifications header with **Mark all
-as read** while any are unread, and the web's rows with an unread dot and a dismiss button. It also has
-**Load more notifications** and the web's loading, failure and "No notifications yet." states
-(owner, 3 November 2026).
-The menu (`AppMenu`) slides in from the left, 208 points wide, and closes on loss of focus.
-It follows the [shared navigation rules](frontend-ux.md#navigation). Its footer holds the person's
-name, selected company, Sign out with confirmation and the Dark theme switch. Dashboard returns
-to the root and is marked on Invitation. The selected company's `canReadRegister` controls
-Ledger, Shareholders and the full Documents group. Other users see Documents as a direct link
-to Certificates. Employee awards opens Employee share scheme. Reports opens Inspection copies.
-Administrators can also choose Company pack. Settings groups Profile and Account together,
-with a separate Access entry for Member access or Team where permitted. Paired views replace
-one another on the stack. Other menu pages open
-above Dashboard, so Android's Back returns there; iOS's swipe goes back too. Pages (`Page`) and their cards
-(`Section`) use the web's phone sizes: 16-point margins and gaps, and cards with 16-point padding and
-corners under a 20-point title. Dashboard and Ledger start with the first card below the top
-bar. Both use `components/ShareClassRow.tsx` with a consistent class colour, name and code,
-exact count or **Not recorded**, and a chevron while browsing. Counts can wrap below long names.
+#### The signed-in stack
 
-Dashboard
-(`mobile/src/screens/holdings/DashboardScreen.tsx`) follows the web's per-company Dashboard. Its
-companies are the web's list from the shared `useOwnershipCompanies` (owner, 3 November 2026): every
-company the person administers, is appointed to or holds shares in, by name. The selected company is
-remembered per account under the web's key (`ledova.company.<user>.<account>`, in AsyncStorage), and
-is otherwise the first. With several companies, **Switch company** opens the web's company popover
-beneath its icon (`FilterPopover` with `CompanyPicker`): a search field ("Type a company name") over
-the companies, each with the web's detail (Company administrator or Company access, and Member), the
-current one ticked on the left and highlighted (owner, 3 November 2026). For a company whose register
-the person may read, Dashboard is the web's officer view, read through the shared
-`useCompanyOwnership` with the class and holder page kept in the screen: Ownership overview with the
-person's role, issued shares, current shareholders and share classes (your shares first for a member)
-and the classes ranked by issued shares. The role sits below the title. The three company totals
-share a row, with two columns for two or four figures. Narrow screens, larger text and long
-counts use label and value rows. Only a complete, positive total shows percentages.
-Choosing a class adds the trail and a class card with its
-current shareholders, largest first, a [page](frontend-ux.md#lists-search-filters-and-paging) at a time with the web's pager, and the member's own position
-and awards where they hold shares. It has the web's loading, incomplete-total, unopened-class, no
-shareholder and failure states with Try again, and the trail returns from a class the overview no
-longer lists. The class card ends with the web's **Class details** row, which opens the class's page.
-Until the register is set up, an administrator sees the web's **Getting started** in place of the
-overview, a short note with **Set up your ledger** or **Continue setup** opening Ledger → Share classes, and other readers see
-the web's one-line note.
-For a company where the person is only a member, the Ownership
-overview comes from the shared `ownershipView`, read from the member record's shared ownership, or
-from the member's own shares when the company does not share its totals: your shares, issued shares,
-current shareholders and share classes, then each class, ranked by the shared `rankOwnershipClasses`,
-with its issued count, percentage and your holding. Choosing a class adds the web's trail and class
-card (share class, issued shares, your shares and your share of the class) with **Certificates**, and
-the member's awards follow with the web's award status and details. Without any company it shows Your
-companies and Accept an invitation. Pulling down rereads the member records and, unless the person is
-only a member of the selected company, the company list and any register they may read. The
-Invitation screen takes the
-pasted invitation link or its code (the text after the last `#`, trimmed), previews the inviting
-company, the recorded shareholder, the invited email and the deadline, and accepts it through the
-member-records state, reporting acceptance only once the server does. Documents, and a class's
-**Certificates**, open the selected company's Certificates page
-(`mobile/src/screens/documents/CertificatesScreen.tsx`), the web's. For a company whose register the
-person may read (`canReadRegister`) it is the web's company view (`CompanyCertificates.tsx`), read
-through the shared `useCompanyCertificates` with the app's session and no member record: Certificate
-records for one share class, each issue or transfer newest first in the web's two-line rows: its
-shareholders and changes, then the kind, class and short date (and ledger date), with
-**Certificate:** None due, the entry was reversed on a reversed entry and a compact **Prepare**
-beneath one that can be prepared. Choose a class on the page when several are available.
-Filters holds the web's Shareholder and Certificate status fields. **Clear** keeps the class.
-**Apply** filters the full history on the server before paging. **Load more register entries**
-reads the next page, a failed one leaving the list marked incomplete. **Prepare** opens the
-web's form in its row, hiding the other rows and holding the filters (`ClassCertificate.tsx`, through
-the shared `useClassCertificate`): the share movements, company date, ledger date and
-recording time, **Preview**, which adds the PDF's page count, then **Download**, which shares the
-unsigned certificate ([document view copies](#document-view-copies)). For anyone else it is the member's own
-entries in one share class, newest first. Members with several classes use the same on-page
-class picker. Each record shows the
-kind and class with the change, then its date (and ledger date), with no action. A class the member
-is not recorded in says so, as does a company that records neither register access nor a member
-record for the person; a failed read offers Try again.
-Inspection copies (`InspectionCopiesScreen.tsx`) is the web's page for a register reader of the
-selected company. As on Certificates, a sole class opens automatically. Otherwise choose
-**Share class** above the Prepared copies card, read through the shared `useClassRegister`,
-`useInspectionCopies` and `useClassInspectionCopy`: each recipient, then one muted line with the
-short request date, any late delivery and who prepared it when, then the instruction. **Prepare**
-beneath the card opens the web's New inspection copy card. Its request date is typed as `YYYY-MM-DD` (Sydney), starting
-at today; **Preview** shows the request's rows and **Download** shares the
-CSV. Company pack (`CompanyPackScreen.tsx`) is the web's Company pack page, through
-the shared `useCompanyPackAuthority`, `useCompanyPacks` and `useCompanyPack`: for a current
-administrator, the Prepared packs card (each recipient, then who prepared it when and its share-class
-count, then the instruction) and **Prepare** beneath it, whose New company pack card takes the
-instruction and recipient, keeps the web's included records and limitations behind **Show included records and
-limitations** and shares the ZIP; for any other register reader, the web's notice that administration
-is required. Both pages show the web's loading, failure and empty states, and without register access
-for the selected company they read nothing and point to Dashboard. Pulling down rereads Certificates,
-Inspection copies or Company pack while no preparation is open.
+`SignedInNavigator.tsx` declares `SignedInStackParamList` and the parent fallbacks for one stack.
+`Page` supplies title, action and `held` through `FrameOptions`. Use the
+[shared navigation groups](frontend-ux.md#navigation) in `AppMenu`. The 208-point menu closes on
+loss of focus. Menu destinations replace the stack above Dashboard. Paired views replace each
+other. Contextual screens open over their list, preserving its search, filters and page.
 
-Shareholders (`mobile/src/screens/shareholders/ShareholdersScreen.tsx`) reads the selected company's
-registers through the shared
-`useRegisterClasses` and `useRegisters` with the app's session (`useCompanyRegisters.ts`) and listed by
-the shared `shareholderList`: Current shareholders, one row per person with each class they hold, such
-as "FND 5 · 62.50%", and Identity needs review where it applies, then People without shares, with the
-web's unopened-class, identity-review, empty and no-match lines and a page at a time under the web's pager
-(`mobile/src/components/Pager.tsx`, which Dashboard's class card also uses). Filters holds **Search
-people**, which searches 300 ms after typing stops, with **Clear** and the web's match count, above
-**Share class**, which applies at once and closes the panel; the search, class and page are kept on the
-screen. Former shareholders follows, with each class's former-member history behind its **Show**
-toggle, a page at a time, and **Details** for a former member the register names.
+The top-bar arrow pops the stack like Android Back and the iOS swipe. Only an empty history
+uses the named parent, with `keepParams` when it needs the record. An unresolved transfer hides
+the arrow and locks Cancel. `FilterPopover` and `NotificationsPanel` share `AnchoredPanel`.
+Use 16-point page margins, gaps, card padding and corners under the 20-point title.
 
-**Add shareholder** opens `AddShareholder.tsx` for a current preparer. It keeps the list filters,
-asks where the shares come from and offers the eligible classes for that action. The filtered or
-sole eligible class is shown directly. The [available actions](../business/register.md#choosing-a-person)
-reuse Ledger setup. **Record existing holdings** opens the shareholder editor with the record
-date or resumes the saved review for that class. An opened class needs an eligible copied opening.
-Otherwise the screen directs the preparer to Corrections. While entering a person, hide the step
-headings, other rows and company source copies. Restore the draft list and any required correction
-reason when the editor closes. **Add person without shares** also works before any class exists.
+| Area in `mobile/src/screens/` | Screen responsibilities |
+| --- | --- |
+| `holdings/` | Dashboard owns the selected class and holder page. Invitation previews a pasted link or code and accepts only on explicit action. |
+| `ledger/` | Ledger, Activity, share class and setup, issue, transfer and correction tasks. `useRecordFocus` scrolls to the requested record. |
+| `shareholders/` | People, particulars, shareholder documents, member access, employee scheme and individual awards. |
+| `documents/` | Certificates, Inspection copies and Company pack. Keep member history separate from register-reader queries. |
+| `settings/` | Profile, Account, Data and privacy, Team and representative authority. Account owns the device security switches. Terms renewal is web-only. |
 
-The same list includes issues and transfers for opened classes. Transfer requires a transferable
-class with holders. If the company has only one person, save the recipient first, then choose Transfer again.
-New-class setup and Shareholders read the same company people through `useCompanyPeople`. Someone
-saved before the first class exists can be selected by their existing member ID in setup.
-The shared `usePersonRegistration` checks current appointments directly before saving. Refreshing
-the directory's own query here would temporarily suspend the company screen. Uncertain saves retry
-the original request. The result stays visible even when the list filter excludes the new person.
+`MemberRecordsProvider` wraps the stack. It holds the directory, selected company, member records
+and the original code for an uncertain invitation acceptance, so leaving Invitation keeps its retry.
+Only the focused page selects a member record and class. Remember the company per account in
+AsyncStorage (`ledova.company.<user>.<account>`). An explicit target must resolve under current
+access. A vesting notification opens Dashboard for the award's company and an issue opens
+Certificates for the class. Show unavailable access when the association has gone. Unsupported
+historical notices open nothing.
 
-A row opens the shareholder's page (`ShareholderScreen.tsx`, their name as its title) through the shared
-`useShareholder`: Particulars with **Change particulars** or the profile note, Holdings with any
-former holding, History, Employee awards, and Access to their own records with **Invite**,
-which opens Member access with them chosen, each with the web's loading, failure and private
-states. **Change particulars** opens the web's Particulars change page (`ParticularsScreen.tsx`, the
-shareholder as its title, through the shared `useParticularsMember` and `useParticularsEdit`): the
-one-step form, which starts with their
-current particulars and returns to the shareholder's page saying Particulars changed., where the edit
-began. A member who keeps their own details in their profile gets Current particulars and the profile
-note instead of the form. The change is listed under Corrections' Particulars changes. Each Employee awards row opens that award's page, and
-**Open Employee share scheme** opens the scheme. **New change** under Holdings reuses
-the Add shareholder choices for a preparer when the person's particulars are retained. The
-selected person carries through to an opening, either issue or an incoming transfer.
-**Transfer from this person** on a transferable holding starts an outgoing transfer. **Documents**
-lists that person's retained supporting files across classes, with category, class, **Download**
-and, for current preparers, **Delete**. **Add**, for someone
-who can prepare the register, keeps the person fixed and offers **Share class** when they hold more
-than one class. `screens/shareholders/ShareholderDocuments.tsx` uses
-`useMemberDocuments`, with the same appointment checks and uncertain-save recovery. Picking a file
-locks its class, and pulling down waits while the editor or a save is open.
-Member access
-(`MemberAccessScreen.tsx`, through the shared `useMemberAccessForm`) has the web's People and
-Invitations in the web's two-line rows: each person's name and access, then their email and short
-linked date, with a compact **Revoke**, whose reason form and confirmation dialog send nothing
-until confirmed, and each invitation's name and status, then its email and short invited date, with
-any deadline beneath. **Invite** replaces them with the web's form, choosing the recipient from a
-searchable list of the company's members and award recipients (`PersonSelect.tsx`). Without register
-access to the company, these pages read no private company records and point to Dashboard. Pulling down rereads
-each of them while no form or action is open. An unresolved request (in flight, or unanswered and waiting for its
-original retry) blocks leaving its page by the back gesture, the back arrow or the menu
-(`usePreventRemove`), so its retry is not dropped. The guard sits where the request's state lives
-and is true only for the request, not for an open form or confirmation. It covers the Ledger and
-class pages; a class's opening records and their decisions, including a copied opening in
-Corrections; adding a person on Shareholders; a shareholder's documents; Member access; Employee
-scheme and an award; preparing and deciding share issues and transfers; deleting a register entry;
-Change
-particulars; Team's invitation create, accept and revoke; a representative authority request and
-its withdraw, revoke and admit; Inspection copies; Company pack; and the company details form. The pages that
-leave by themselves after a save (preparing a transfer, Change particulars, saving
-or applying opening records) do so only once the request has settled, so the guard does not cancel
-that step. A decision or opening-records retry blocks only while its record is on screen; once its
-review is closed, or the form is hidden (a company switch, a failed reread, lost authority), only a
-request in flight blocks, and leaving then drops that retry. The block is silent, except that
-**Choose company on Dashboard** says when a request on this page or an earlier one stops it. A retry
-that stays unanswered (offline, or repeated server errors) keeps the page until it is answered or
-the app is closed. A member invitation's retry lives above the
-pages, so leaving never drops it. Closing or
-backgrounding the app cannot be blocked.
+Check route parameters against the selected company and class before using a preselected person,
+award or record. `RegisterSetup` and `ShareClass` use the same `ShareClassScreen.tsx` and
+`ClassSetup.tsx` for creation, resumed reviews and explicit opening corrections. Preserve the
+server-validated identity choice on reopening. Treat missing choices as ambiguous. Keep the
+form mounted through the save into Review. A jump waits for the saved review or opens the invalid
+step. Show **Confirming…** through recording and return to Dashboard. Offer **Recover confirmation**
+only for an uncertain result. Cancelling setup returns to its opener, including Shareholders.
 
-Company registry tasks keep an existing form mounted during a same-account access reread or failure:
-Team, shareholder records and member access, the employee scheme and awards, share classes, issues,
-transfers, particulars changes, ledger setup, Company pack and Inspection copies. `useRetainedScope.ts` in
-`mobile/src/hooks` retains only the confirmed company/record scope under the exact account and
-session epoch. `Page` hides private content and its accessibility tree while showing the access
-status in the same frame; actions and private reads stay blocked by live guards. A changed account,
-session, explicit company selection or record discards the old form; losing access alone keeps it hidden. Current appointment reads remain account-bound,
-so a failed company-access reread can recover. `useCompanyRegisters.ts` keeps the last confirmed
-register snapshot inside the current owner/company component; private queries and actions still
-require live source readiness. A held command keeps its original company, person, class, appointment
-and idempotency key rather than being rebound to newly read authority.
-Company pack and Inspection copies key forms by their source identity, not transient readiness or
-an entire register snapshot, and keep their drafts while their sources are rechecked.
-Employee share scheme (`EmployeeSchemeScreen.tsx`) is the web's view at phone width for a register
-reader of the selected company, read through `useCompanyRegisters.ts` and the shared
-`useRegisterAwards`. The list includes every class unless filtered by **Share class**. With
-one class it opens directly. Preparation pins the selected class until the draft or recovery closes.
-Each award uses the web's two-line row (the recipient with its promised shares at the right, then the
-agreement date and its vested and issued shares), or
-the web's empty, read-only, loading and failure lines. **Record an employee award**, below the card for
-someone who can prepare the register of an opened class, replaces the list with the web's form
-(`AwardForms.tsx`, through the shared `useAwardForm`): the recipient from a searchable list of the
-class's people whose particulars are retained, with **New person** first and its
-name and address, the promised shares, then Agreement (date, document and terms) and Vesting (the
-schedule), with its retry of an uncertain recording. A row opens the award's page
-(`EmployeeAwardScreen.tsx`, the recipient as its title, the class as its lede and a compact
-**Recipient details** above it), read through the shared `useRegisterAward`, `useRegisterGrants` and the
-award's events, as on the web: Entitlement (the web's chart with **Record vesting** and **End unissued
-rights**), Agreement (its date with **Download**, and the terms, schedule and recorded line
-behind **Show terms and vesting schedule**), Vesting history (the latest five, with **Show all**, each a
-compact row with **Download** and, only while the event can be corrected, **Correct**),
-Entitlement changes with their downloads, and the non-paid issues still in progress with their stage.
-Recording vesting, ending rights and correcting a
-vesting open the web's forms in the Entitlement card (through the shared `useAwardVestingForm` and
-`useAwardAdjustmentForm`), and someone without preparation authority gets the web's read-only note
-instead of actions. Dates are typed as `YYYY-MM-DD` (UTC), and documents are picked as for
-representative authority. **Issue vested shares**, beside the Entitlement actions while vested shares
-await issue, opens Issue shares for the award's class with its non-paid issue form, and each non-paid
-issue opens Issue shares at its record, as on the web. Pulling down rereads either page while no form is
-open or held.
+Issue, transfer and correction reviews replace the records in place. Keep the selected class
+fixed during preparation, review and recovery. Transfer preparation has its own screen and
+returns to the class's transfers. A particulars edit returns to its shareholder. When selecting
+classes for deletion, **Select** changes whole rows into checkboxes. Cancelling review keeps the
+selection and cancelling selection restores links. Count protected rows in the selection but
+exclude them from the removal count and commands.
 
-Activity (`ActivityScreen.tsx`) uses the [same company queries](frontend.md#routes-audiences-and-guards)
-as the web and the Dashboard count. It opens a selected task with its company, class and
-record. Issue shares, Transfer shares and Corrections use `useRecordFocus` to scroll to it.
+#### Access, drafts and pending requests
 
-Ledger (`mobile/src/screens/ledger/LedgerScreen.tsx`) reads the selected company's classes through
-`useCompanyRegisters.ts`. Each row opens a class and shows its code and current shareholder
-count or unopened status from `classFacts`, plus any reason deletion is blocked.
-**Add share class** opens setup for authorised preparers.
+`useCompanyPageScope` and `RegisterAccess` distinguish checking from denied access. Show a notice
+only after the check settles. Keep account-wide invitation acceptance independent of company access.
+Team can open directly in acceptance mode and retains the receipt while the first company loads.
+Fetch company details or team appointments only with current administration access.
 
-When any class is removable, **Select** in the card header switches from browsing to selection.
-Tap anywhere on a row to toggle it. **Select all** includes protected classes and appears only
-for multiple classes. The count includes all selected classes. **Review deletion** counts only
-removable classes and appears when at least one is selected. The existing `useClassDeletion`
-review lists removals and reasons for keeping protected classes. It preserves partial results
-and recovers uncertain requests. Cancelling review keeps the selection. Cancelling selection
-returns to browsing. The result appears at the [top of the card](frontend-ux.md#feedback).
+`mobile/src/hooks/useRetainedScope.ts` keeps a confirmed company or record through a same-account
+access recheck or failure. `Page` hides private content and its accessibility tree behind the
+access state. Losing access keeps the form hidden. Changing account, session epoch, explicit
+company selection or record discards it. Keep appointment queries account-bound so checks can
+recover. `useCompanyRegisters` retains a snapshot only within the confirmed owner and company.
+Private reads and actions still require live source readiness. Key inspection and pack forms
+by source identity so transient checks preserve drafts and stale previews cannot be used.
 
-A class's page (`ShareClassScreen.tsx`, the class's name as its title) is one workspace for details and setup, read
-through the shared `useShareClass`: an unfinished class with preparation, approval or application access opens the existing clickable setup; an opened class or a read-only appointee sees Class details,
-Class rights, then Summary with Issued shares,
-Current shareholders one line each, **Ledger not opened** while that
-applies and the non-transferable note; Class rights (`ClassRights.tsx`, through the
-shared `useClassRights`) with the structured rights one line each, Additional terms, the effective
-date on one line, the documents with **Download**, the recorded
-line and **Show previous versions**, and **Add**, or **Edit** once rights are recorded, when the server names a current
-administration appointment, which opens the web's form in the card: the six rights groups with the fields their
-choice needs, Additional terms, the effective date typed as `YYYY-MM-DD` (UTC) and the documents, with
-the web's retry of an uncertain save. Shareholder attachments stay on each shareholder's page;
-the class page keeps only its class-wide governing documents in Class rights. Without register access to the company, both
-pages read nothing and point to Dashboard, and a class of another company is not in a register you can
-read. Class details uses the shared `useClassDetails` action/recovery hook and an inline name/code/type editor.
-**Edit** stays in Class details; **Delete** sits below all cards and opens its named
-confirmation. The server supplies edit/delete eligibility, including a confirmed empty class's
-audited editing, with a visible reason when either action is unavailable. The audit stays stored,
-without a class-details history panel. Original uncertain requests stay on the page for checking or
-retry, with navigation blocked until resolved. Successful
-[class deletion](../business/issuing-shares.md#share-classes) removes that class's records and
-returns to Ledger. The class and setup reuse one owner-scoped ownership query. The class page's
-top bar has the [back arrow](#navigation). Pulling down rereads either page while no form is open.
-Issue shares (`IssueSharesScreen.tsx`) is the web's Issue shares at phone width for a register reader
-of the selected company, read through `useCompanyRegisters.ts`, the shared `useRegisterAllotments` and
-`useRegisterGrants`, and sent through the shared `useAllotmentForm`, `useGrantPreparation` and
-`useRegisterDecision`: the selected class's name, with **Share class** in Filters when there is more
-than one, then the Share issues card with the web's groups
-(Needs a decision, Issued and Rejected, from the shared `recordGroups`). Each investor and non-paid
-issue is the web's compact row (recipient and shares, then kind, short company issue date and any AUD
-amount), a button that shows or hides the stage, decision trail, particulars, terms and the documents'
-downloads, which go to the share sheet; a prepared or approved issue adds its status and the
-record's actions: **Reject** and **Review and approve**, and **Record issue** for an approved non-paid
-issue, only for the steps the person's appointments hold. Both clients open a newly prepared
-[grant](../business/issuing-shares.md#non-paid-grants) for review when the preparer can approve and issue.
-Reviewing replaces the records with the web's Review share issue: the preview, ownership impact, company
-records and unmet requirements, Cancel and the confirmation. For an investor issue, **Approve** records
-the approval and the issue together. For a non-paid issue, **Approve and issue** does the same with
-both permissions. An approval-only delegate sees **Approve** and an authorised recorder completes the
-approved issue using **Record issue**. **Prepare**, beneath the card, asks whether money was received.
-Investor issue opens the web's three steps (Person and shares, Agreement and receipt, Company authority and
-review). Non-paid issue uses Person and shares, Terms and acceptance, then Authority and review,
-with an employee award's recipient, available
-vested shares and retained agreement when it was opened from the award. Each keeps its retry of an
-uncertain preparation or decision, a read-only appointment gets the web's notes and no actions, and a
-class with an unopened register says so, with **Set up your ledger** to someone who can prepare
-it. Share
-class is locked while a preparation, review or held decision is open, since the app keeps only the
-selected class's issues on the screen. Pulling down rereads the classes, the person's appointments and
-the issues while none is open.
-Transfer shares (`TransferSharesScreen.tsx`) is the web's Transfer shares at phone width for a register
-reader of the selected company, read through `useCompanyRegisters.ts` and the shared
-`useRegisterTransfers` and decided through `useRegisterDecision`: the selected class's name, with
-**Share class** in Filters as on Issue shares, then the Share transfers card with the web's groups
-(Needs a decision, Transferred and Rejected). Each transfer is the web's compact row (transferor to
-recipient and shares, then "Non-paid transfer" and the short company transfer date), a button that shows
-or hides the details and the documents' downloads to the share sheet; an unfinished transfer adds its
-status and **Reject** and **Review and approve**, only for the steps the person's appointments hold.
-Review share transfer replaces the records, and **Approve** records the approval and
-the transfer together, as on the web. An unopened class offers **Set up your ledger**, as on Issue
-shares. **Transfer**, beneath the card,
-opens the web's three-step form on its own page (`TransferPreparationScreen.tsx`, through the shared
-`useTransferPreparation`, keeping its retry of an uncertain preparation). Preparing or Cancel returns to
-the class's transfers, with a prepared transfer in view and marked as prepared, as on the web. A
-read-only appointment gets the web's note and no actions, and a class with an unopened register
-says so.
-Share class is locked while a review or held decision is open, and pulling down rereads the classes, the
-person's appointments and the transfers while none is.
-Corrections (`CorrectionsScreen.tsx`) is the web's Corrections at phone width for a register reader
-of the selected company, read through `useCompanyRegisters.ts` and the shared `useRegisterEntries`,
-`useRegisterImports` and `useRegisterParticulars`, with opening-record decisions through
-`useRegisterDecision`: the selected class's name, with **Share class** in Filters as on Transfer
-shares, then Changes, the class's register entries newest first (`ClassEntries.tsx`), each the web's
-compact row: its kind and short date, with a red **Delete**, a compact destructive `Action`, at the
-end of a row a current preparer can delete, then any ledger date, reversal or entry it corrects, and
-its first two signed share movements with **Show all** for the rest, with **Load more register
-entries** for later pages. **Delete** asks once in the web's dialog, which names the entry and its
-people, through the shared `useRegisterEntryDeletion`; the outcome or refusal shows under the list.
-Opening records (`ImportRecord.tsx`) lists the class's copied openings as the
-web's summaries (kind and shares, then record date and members), each opening its details, **Show
-the shareholders** (each shareholder's allotments and documents behind **Show allotments**) and the
-register and ASIC downloads; an unfinished one adds its status and **Reject**, **Review** and
-**Confirm** for the steps the person's appointments hold, and a rejected one shows its status; a decision replaces the records with the
-web's Review, Confirm or Reject import, its preview of each member against the stored ledger and,
-when confirming opens the register, the web's note that it issues no shares. For someone who can
-prepare the register it starts with **Bring records**, or **Correct copied opening** once an applied
-opening may be corrected, which opens Set up your ledger for the class. Particulars changes
-(`ParticularsChanges.tsx`) follows for the whole company, five at a time with **Show all N
-changes**, each the web's summary (the member, then what changed and its as-at date) opening who
-made it and when, the particulars before and after, and an earlier change's supporting document.
-A read-only appointment gets the web's notes and no actions. Share class is locked while a review or
-held decision is open, and pulling down rereads the classes, the person's appointments, the entries,
-opening records and particulars changes while none is.
-Class setup (`ClassSetup.tsx`, rendered by `ShareClassScreen.tsx`) is the web's register setup at phone width, through the
-shared `useImportPreparation`, `useNewShareClass`, `useImportRegister` and `useStartedClasses`
-(`ImportForm.tsx`, `ImportShareholders.tsx`). Opened from Ledger's **Add share class**, it is the web's four
-steps for a new class: Share class (Ordinary, Preference or Redeemable preference, which set their own name,
-code and type, or Another class with its name, code and type; any class already started, as links; and the record date), Class rights (the company's
-structured terms and governing documents, using the existing editor and the shared `useNewClassRights`
-for a new class, with its own explicit save and recovery), Shareholders (each opening
-shareholder chosen from the company's people or New person, with their name, address, first date and
-current shares, the optional **Allocation history** and **Documents**, and **Show company source copies** for the register copy and ASIC extract), then Review, where **Confirm** records the review
-and the confirmation together and returns to Dashboard. Class creation and resumed records use the same class workspace; the `RegisterSetup` stack route remains an entry for new classes and for bringing records or corrections into a class, not another implementation; a saved draft resumes from its class page. Opened
-for an unfinished class, or from Corrections, it brings records into its unopened register,
-or replaces the latest applied opening's shareholder rows in full with a reason, and resumes a saved
-draft for review. One **Ledger setup** card owns the steps: the first groups any name, code and type asked
-for and the record date as stacked fields, with the existing inline metadata editor and safe deletion where
-permitted. Edit/Delete join the workflow actions in the bottom footer only on Share class;
-Class rights groups Back, Add or Edit and Continue in the same footer, and
-Shareholders groups Back, Add and Continue, while an open
-shareholder editor keeps its own Cancel/Add or Save controls. Review keeps **Confirming…** disabled
-through approval, recording and the return to Dashboard. **Recover confirmation** appears only after an
-uncertain result and retries the original request. The setup card replaces the separate Class details
-card during setup; completed and read-only class views keep their details.
-The metadata task's explicit Save/Cancel or recovery controls replace the opening footer while held;
-the opening fields stay mounted and hidden, and step changes are blocked without losing the draft.
-Class rights has its own step between Share class and Shareholders, with no examples or assumed
-terms. Its separate explicit Save/Cancel task hides the opening footer and prevents step changes
-while held. Skipping it records no rights revision; Review shows only the rights actually saved.
-Reopened Review keeps those validated rights readable while their edit and download actions stay blocked.
-Dates are typed as `YYYY-MM-DD` (UTC). Each save and decision keeps the web's retry
-of an uncertain result, and the step headings (`FormSteps` with `goTo`) move between steps as on the web,
-retiring a prepared draft for editing when chosen from Review. Reopened shareholders retain
-the saved, server-validated identity choice; a newly entered person stays selected
-after reopening. Older records without that choice remain ambiguous rather than silently becoming
-new people. Shareholders are
-compact rows (`MemberRow` in `ImportRecord.tsx`), with **Edit** and **Remove** in the draft and **Show
-allotments** on Review, whose record date, shares held and shareholders are one line each. **Continue**
-moves to the next step, saving the draft on the way to Review. Saving keeps the same page, for a new
-class as for a started one, and its retained form mounted while required reads refresh; the read-only Class details rows keep their
-layout, and Review stays visible, with actions blocked
-until current records and authority are ready. Read failures show Retry, and account or company
-changes still hide the previous scope. A valid jump from Share class to Review stays on the
-current step until its saved review is ready; invalid shareholder records open Shareholders.
-**Cancel** in the shareholder editor discards that edit and restores the draft. Cancelling setup
-returns to the page that opened it, including Shareholders. **Back** moves to the preceding step.
-The top bar's arrow returns to the previous page and falls back to Ledger when there is none.
+On screens with pull to refresh, defer conflicting reads during editing or recovery. Dashboard
+refreshes member records and, outside the member-only view, the directory and permitted register.
+Adding a person checks appointments directly to avoid suspending the directory. Selecting an
+attachment locks its share class.
 
-Settings has the web's three pages for everyone (`mobile/src/screens/settings/index.tsx`) and
-Team. Profile, the `Settings` route, is the web's Personal
-information card: the person's details on one-line rows, and **Edit** opens their form
-in the card. Above it, when the selected company's `canManage` is true, the web's Company details
-card shows the company's recorded details, and **Edit** opens the same eight fields and the
-ownership-sharing choice (`CompanyProfile.tsx`). Both clients save through the shared
-`useEditCompanyForm`, which sends only changed fields under the current administration check.
-Without that authority the card is absent and the app reads no company details. Pulling down
-refreshes the profile. Account (`Account`) has four cards. Terms renewal is web-only.
-Security has **Change** for the password, whose form applies the web's rules and shows the server's reply in the
-form, and the app's biometric sign-in and App lock switches, with
-**Biometric security is not available on this device.** beneath them only where that applies; Account
-details shows member since and last login in the same one-line rows; and Invitations' **Shareholder invitation** row has
-**Accept**, which opens the Member invitation page, and, as on the web, the **Company officer
-invitation** row has **Accept**, which opens Team on its accept form. Your appointments
-(`mobile/src/screens/settings/Appointments.tsx`) lists the person's appointments across companies in
-Team's rows, with **Show the declaration** and **Revoke**, which asks first in the web's
-dialog. The first three cards' rows follow the web's: the label on the left, and its status, value, one compact action
-or switch on the right. Data and privacy (`DataPrivacy`) has the same rows and compact actions: Export data, whose **Export**
-saves or shares the file, and Delete account with **Delete**; a screen reader hears the row and then the action, named
-Export data or Delete account. The theme is the menu's switch. The pages share one state
-(`MemberRecordsProvider`, in `contexts/`) holding the company list, the selected company and the member records, so an
-invitation acceptance whose outcome is uncertain stays recoverable,
-with its original code, after leaving the page, and the pages show a loading line rather than an
-empty one while the list rereads. Only the focused page selects its record and class.
-Team (`mobile/src/screens/settings/TeamScreen.tsx`, its forms in `TeamForms.tsx`) is the web's Team
-page at phone width, read and sent through the shared `useCompanyTeam`, `useAcceptInvitationForm`
-and `useTeamInvitationForm` with the selected company: the company's Appointments, **Invite** and
-Invitations you issued, with the web's rows, wording, loading, empty and failure states. Appointments are read only with a
-current own administration appointment for that company; otherwise it says that authority is required.
-Accepting and inviting replace the page with the web's inline form, and the invitation keeps its
-draft when closed. Team opens on accepting at once from Account's **Company officer invitation**, and
-for someone with no appointments who owns no company once their appointments load. Acceptance is an
-account task, independent of the selected company's access. It keeps its receipt while the first
-company loads; **Done** opens the current company's Team. The capabilities are
-checkboxes, the invitation deadline and appointment expiry are typed as `YYYY-MM-DD` (UTC) with the
-web's checks, and the one-time code shows once as selectable text to copy. **Revoke**
-asks first in the web's dialog. Pulling down rereads the page while no form or revocation is open.
-Your appointments' **Representative authority**, shown as on the web to a company account that owns a company,
-opens the web's Representative authority page (`AuthorityScreen.tsx`), read and sent through the
-shared `useAuthorityRequests` and `useAuthorityRequestForm`: Authority requests, each a compact
-row with the company and the request's status, then its ACN and short submission date, then
-**Request**, which replaces the list with the web's New authority request form
-(`AuthorityRequestForm.tsx`) for the
-selected company when it is a draft the person owns, and otherwise the web's notice to choose a
-company on Dashboard. The capabilities are checkboxes, the expiry is typed as `YYYY-MM-DD` (UTC)
-with the web's check, and **Choose file** picks the supporting document through `expo-file-system`'s
-own picker (`pickDocument` in `mobile/src/services/documentCopies.ts`), checked as on the web. A
-request opens its page (`AuthorityRequestScreen.tsx`, the company's name as its title): the web's
-Request and Appointment cards, each fact on one line with its label on the left and its value on the
-right (`inline` `Fact`s), the declaration and Terms for an admin request still pending,
-**Show the declaration**, **Download**, which shares the file
-([document view copies](#document-view-copies)), **Withdraw** and **Establish**
-while pending, and **Revoke**. Withdrawing and revoking ask first in the web's dialogs.
-Pulling down rereads the requests while no request form is open and no action is running.
-Its top bar's back arrow, like the request page's, returns to the previous page, as Android's Back
-and the iOS swipe do.
-A notification, tapped in that list or as a push, opens its screen: vested shares open Dashboard on
-the award's company (with its class, where the overview lists it) and issued shares Certificates for
-that class, each saying so when that company no longer records you. A certificate-ready notice sent
-before members' certificate requests were removed, and a publication notice sent before shareholder
-publications were removed, opens nothing.
-Screens set their own titles inside the page.
+Use `usePreventRemove` where the screen owns a pending request. Block the back gesture, arrow and
+menu while the request is in flight or awaiting its original retry. Opening a form or confirmation
+alone does not hold the screen. Keep the original company, person, class, appointment and operation
+key through [recovery](frontend.md#recovering-a-submitted-company-request). Navigate after a save
+only when the request settles.
+
+Decision and opening-record retries block removal only while their record is visible. With the
+review closed or form hidden, only an in-flight request blocks removal and leaving loses that retry.
+A held request may keep a screen open through repeated network failures. **Choose company on
+Dashboard** reports when this or an earlier screen prevents navigation. The app cannot block
+backgrounding or termination.
 
 ## Theme and appearance
 
@@ -703,25 +300,17 @@ cleanup also covers a process that stopped before its session cleanup ran.
 
 ## Document view copies
 
-Viewing a document downloads it into the app-owned `ledova-document-views-v1` cache directory and
-hands the copy to the share sheet (`shareDocumentCopy`). Data and privacy shares the
-[account-data export](records.md#account-data-export) this way, as one JSON copy, and a
-representative authority request's page its evidence, under its original file name. Documents'
-unsigned certificate, inspection copy and company pack arrive as bytes, through `SHARE_SHEET_FILES`
-in `mobile/src/services/documentCopies.ts`, the app's file delivery for the shared output hooks
-([downloads](frontend.md#client-sessions-and-caches)): checked as on the web, by the response's
-content type, since React Native's Android blobs carry none, and shared under the web's file name. An
-award's agreement and event evidence take the same route through the shared `useAwardRecordDownload`,
-and class rights documents and shareholder attachments through the shared `useClassRights`
-and `useMemberDocuments`, an issue's documents through the shared `useAllotmentRecordDownload`
-and `useGrantRecordDownload`, a transfer's through `useTransferRecordDownload`, and an opening
-record's and a particulars change's through `useImportRecordDownload` and
-`useParticularsRecordDownload`, under their retained file names.
+`shareDocumentCopy` in `mobile/src/services/documentCopies.ts` hands an app-owned copy in
+`ledova-document-views-v1` to the share sheet. This includes the
+[JSON account export](records.md#account-data-export) and representative evidence.
+Shared [download hooks](frontend.md#client-sessions-and-caches) pass output and evidence bytes
+through `SHARE_SHEET_FILES` under the generated or retained filename. Check the response
+content type because React Native's Android blobs carry none.
 
 The app writes the bytes synchronously after the session check, before handing over the URI.
 `shareFile` supplies the MIME type on Android. On iOS the share sheet infers it from the file
 URL, avoiding a second staged copy when a MIME type suggests a different extension. The account
-export keeps its dialog open until the sheet closes. Cancelling a follow-up action on iOS now
+export keeps its dialog open until the sheet closes. Cancelling a follow-up action on iOS
 settles the share promise too. Dismissal does not establish that a recipient saved the file.
 
 A view is bound to the session current when tapped: its download carries that epoch

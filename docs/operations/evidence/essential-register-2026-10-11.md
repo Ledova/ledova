@@ -91,5 +91,5 @@ The original web journey took about 13m27s including driver pauses; this is not
 a CI timing. Final preflight/CI timings and unchanged suite counts are recorded
 on the PR. Protected source/build, action, output and cleanup receipts were kept
 outside Git. On 14 October the owner authorised removal of all local journey
-artefacts under the [signup simplification decision](../../decisions.md#simple-signup-documents-and-team-after-registration);
+artefacts under the [signup simplification decision](https://github.com/Ledova/ledova/blob/e277ce0881fc5bb5359d37f0e4257f9ef1bbb3c7/docs/decisions.md#simple-signup-documents-and-team-after-registration);
 this dated observation and its Git history remain.

@@ -66,7 +66,7 @@ carry none and are not listed. Each list shows the latest 50. The daily purge ap
 that remain. Deleting a [class](issuing-shares.md#share-classes) or
 [company](companies.md#deleting-a-company) removes its output records. A
 refused or failed output records nothing, and each output reads one consistent moment of the
-register ([decision](../decisions.md#the-stored-register)).
+register ([decision](../decisions.md#register-outputs)).
 
 ## Member access
 
@@ -151,7 +151,7 @@ the same page for that class.
 ### Particulars from Profile
 
 While the link is current, the register takes the member's name and residential address from their
-Profile ([decision](../decisions.md#register-particulars-follow-the-linked-members-profile)). Saving a
+Profile ([decision](../decisions.md#member-invitations-and-account-association)). Saving a
 full name or residential address on Profile updates every company register the person is linked to,
 in the same save: each records one particulars change dated today (UTC), with the particulars it
 replaced, marked as provided by the member. A Profile field left empty keeps what the register holds,
@@ -233,10 +233,10 @@ retire a prepared request, and a failed preview delivers no file.
 A company must have a certificate ready within 2 months after an issue and 1 month after a transfer
 is lodged (s1071H). A register reader requests the unsigned file for the company;
 the company executes and delivers it, and platform staff do not prepare certificates
-([decision](../decisions.md#the-stored-register)). Members do not request certificates through
+([decision](../decisions.md#register-outputs)). Members do not request certificates through
 Ledova: the issue or transfer starts the company's duty, and a member who needs one, such as a
 replacement for a lost or destroyed certificate (s1070D), asks the company
-([decision](../decisions.md#member-certificate-requests-removed)).
+([decision](../decisions.md#register-outputs)).
 
 ### What a certificate shows
 
@@ -289,7 +289,7 @@ changes to its members and share structure with that notice or otherwise within 
 s178C and s178D). Platform staff prepare the figures in admin, only on the company's written
 instruction. The company, or the accountant who lodges its notices, decides which notices they
 support and lodges them: Ledova prepares figures, not a notice, and names no ASIC form
-([decision](../decisions.md#the-stored-register)). Moving notice figures to company appointments is
+([decision](../decisions.md#register-outputs)). Moving notice figures to company appointments is
 not built.
 
 ### What the figures contain
@@ -375,7 +375,7 @@ You need **Can change register outputs**.
 The company pack is the one archive in which a company's records leave Ledova: for the company's own
 administration, for a provider that takes over its register, or in answer to a lawful information
 request ([privacy and portability](../product.md#privacy-and-portability);
-[decision](../decisions.md#the-company-pack)). Its figures are records with stated limits, not proof
+[decision](../decisions.md#register-outputs)). Its figures are records with stated limits, not proof
 of a bank payment or a lodged ASIC filing.
 
 ### What the pack carries
@@ -395,7 +395,7 @@ of a bank payment or a lodged ASIC filing.
 - A README that explains the files and how to check them.
 
 The README ends with the owner's statement of what the pack grants
-([decision](../decisions.md#the-company-pack)). The file layout is in
+([decision](../decisions.md#register-outputs)). The file layout is in
 [company pack format](../engineering/records.md#archive-and-manifest). The current format is version 3.
 
 ### What never leaves, and why
@@ -435,7 +435,7 @@ broader pack.
 
 Platform staff produce the full pack only on the company's written instruction naming who it is
 for, or on a document that legally compels disclosure, referenced in its place
-([decision](../decisions.md#the-company-pack)). You need an active staff account with **Can change
+([decision](../decisions.md#register-outputs)). You need an active staff account with **Can change
 company pack** and **Can view company pack**; company permissions include neither.
 
 1. Keep the instruction or the compelling document, and note its reference and who the pack is for.

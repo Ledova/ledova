@@ -563,10 +563,10 @@ source and an owned account for acceptance; and exact current company revocation
 association. Constraint triggers recheck identity and authority at commit.
 `tokens/0003_remove_member_particulars_requests` drops the members' particulars requests, their
 guards and the change's `member_request` link from existing databases
-([decision](../decisions.md#member-particulars-requests-removed)), and
+([decision](../decisions.md#member-invitations-and-account-association)), and
 `tokens/0005_remove_member_certificate_requests` drops the members' certificate requests,
 withdrawals and fulfilments with their guards, deleting each fulfilment's stored PDF and keeping its
-`certificate` export record ([decision](../decisions.md#member-certificate-requests-removed)).
+`certificate` export record ([decision](../decisions.md#register-outputs)).
 
 ### Operator transaction boundary
 
@@ -625,7 +625,7 @@ refused or failed output records nothing. Check constraints
 require each kind's fields and refuse another kind's:
 
 - `register_csv`: the head's sequence and the member rows exported. No longer produced since the
-  plain CSV download was removed ([decision](../decisions.md#register-csv-download-removed)); earlier
+  plain CSV download was removed ([decision](../decisions.md#register-outputs)); earlier
   rows stay until their purge.
 - `inspection_copy`: as the CSV, with the SHA-256 of the bytes served, the instruction, request
   date, recipient and late flag.
@@ -695,7 +695,7 @@ every value. The shared [PDF renderer](../../backend/shared/pdf.py) embeds subse
 Pango's script shaping and installed Noto fallbacks, and fits each person's content to one A4 page.
 Transfers still produce at most two pages. Resource URLs are refused: the renderer accepts only the
 application's escaped templates, not uploaded HTML. It is imported only when rendering is needed
-([legal position 12](../legal/positions.md#12-pymupdf-an-agpl-runtime-dependency)). The file carries
+([legal position 12](../legal/positions.md#12-pdf-and-font-licensing)). The file carries
 no creation date or random identifier, so the same entry gives the same bytes while the register,
 particulars, renderer dependencies and installed fonts stay the same. A generated certificate
 separates its actual entry recording timestamp from the company event
@@ -747,7 +747,7 @@ list](../business/member-records.md#the-due-list)).
 
 What the pack is for, who produces it, what it carries and what never leaves, and why: [the company
 pack](../business/member-records.md#the-company-pack) and its
-[decision](../decisions.md#the-company-pack). What each file holds, and how a reader checks it, is
+[decision](../decisions.md#register-outputs). What each file holds, and how a reader checks it, is
 written for the recipient in the pack's README, rendered from
 [company_pack_readme.md](../../backend/tokens/templates/tokens/company_pack_readme.md); this part
 covers how the builder produces and guards it.
@@ -926,7 +926,7 @@ or an empty list. Not in it: notifications and register particulars.
 ### Why the export is not recorded
 
 The export writes no export record and no audit row: it carries only the requester's own data and
-goes only to them ([decision](../decisions.md#the-account-data-export)), whereas register outputs
+goes only to them ([decision](../decisions.md#register-outputs)), whereas register outputs
 carry other people's particulars and are recorded ([export records](#export-records)).
 
 ### Export limits

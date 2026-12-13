@@ -24,11 +24,11 @@ The caps are binding and count every executed case, including each parameterised
 capacity, a new core test replaces an existing case or needs an explicit owner-approved cap
 increase in the same PR; never exceed a cap temporarily. The PR records before and after counts and
 the replaced cases or the approval, and independent review checks them
-([binding caps](../decisions.md#binding-caps-and-backup-authorisation)).
+([binding caps](../decisions.md#minimum-tests-and-fresh-migrations)).
 
 The per-case time limits are binding too: 15 seconds for a Dashboard or mobile case. A case that
 nears its limit in CI loses checks or is made faster; the limit is not raised
-([binding caps](../decisions.md#binding-caps-and-backup-authorisation)).
+([binding caps](../decisions.md#minimum-tests-and-fresh-migrations)).
 
 Backend accounting conservatively includes both discovered methods and every `subTest` row:
 43 methods plus 38 rows = 81, including the five real-app-login methods. The rows are the Terms
@@ -194,7 +194,7 @@ Every pull request, main and manual CI run uses the same lean checks on GitHub's
 `Source and client checks` runs `make ci-checks` and `Backend verification` runs
 `make backend-test`. These execution jobs use an explicit OS release so a floating runner-label
 upgrade cannot change their system dependency environment. There is no file-based routing and no self-hosted pool
-([decision](../decisions.md#github-runners-and-mac-retirement)). The verdict fails closed: a
+([decision](../decisions.md#minimum-tests-and-fresh-migrations)). The verdict fails closed: a
 failed, cancelled or missing required job is a failure, and no rerun is automatic. The
 [PR metadata gate](gates.md#the-pr-metadata-gate) runs as its own workflow. The `main` ruleset
 requires `Django verdict` and the gate's `PR type and issue` check

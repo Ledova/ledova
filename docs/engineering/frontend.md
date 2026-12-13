@@ -2,11 +2,9 @@
 
 [Engineering](README.md) · [Documentation](../README.md)
 
-How the web dashboard, the public site and the shared TypeScript package are organised and built,
-and the rules frontend code follows. The conventions every signed-in page follows on web and mobile,
-and the standard way to make each common choice, are in [frontend UX standards](frontend-ux.md). The
-mobile app's own architecture is in [mobile](mobile.md); what each page does is in the business
-section linked from [Pages](#pages).
+Use this guide for web and shared code. See [frontend UX standards](frontend-ux.md) for
+interaction rules, [mobile](mobile.md) for native behaviour and [Pages](#pages) for routes
+and their business guides.
 
 - [Clients and the shared package](#clients-and-the-shared-package)
 - [Frontend layout](#frontend-layout)
@@ -47,64 +45,34 @@ pending actions to the selected company and the session.
 
 ## Frontend layout
 
-The dashboard is organised by page. Each page has a folder under `dashboard/src/pages/`, named and
-nested by its address, holding everything only that page uses; a top-level folder of `pages/` is an
-area. Other folders hold code shared by several areas, the route table or the frame.
-`packages/shared` holds code both clients use.
+`dashboard/src/main.tsx` mounts styles, fonts and the query, API and router providers.
+`App.tsx` keeps the member-record provider around `Layout` and the route table.
+Organise `pages/` by address. A top-level page folder is an area.
 
-| `dashboard/src/`      | Owns                                                                                                                                                                                                                                                                                                                               |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `main.tsx`, `App.tsx` | `main.tsx` mounts the providers (`QueryClientProvider`, `ApiClientProvider` with the `apiClient` singleton, `RouterProvider` from `createBrowserRouter`, whose `LoadFailure` error page offers Try again), fonts and stylesheets; `App.tsx` keeps the member-record provider around `Layout` and the route table                   |
-| `routes/`             | The whole route table (`PAGES` with `signedInRoutes`, the sign-up and public routes, each page loaded on demand from `lazyPages.ts` under one `Suspense` with `RouteLoading`) and the guards (`ProtectedRoute`, `SignupRoute`, `RootRedirect`, `PublicOnlyRoute`) with their waiting and failure states                            |
-| `pages/`              | One folder per page with its `index.tsx` entry and its own files, sub-pages nested inside it, and a `shared/` folder for files several pages under one folder use                                                                                                                                                                  |
-| `components/`         | The UI kit (`Page` and `PageAction`, `Ledger`, `Modal`, `Field`, `iconSizes`), the signed-in frame (`Layout`, `Sidebar`, `MobileHeader`, `NotificationBell`) and public layout (`AuthLayout`, `Footer`) with their parts and contexts, group folders such as `auth/`, and single components several areas show (`AwardStatus.tsx`) |
-| `hooks/`              | App-wide hooks with no JSX: profile, role and sign-up state, register classes, sign-out, theme                                                                                                                                                                                                                                    |
-| `services/`           | Browser bindings, whatever their users: the axios instance with its interceptors (`apiClient.ts`), the query client it reads the session from (`queryClient.ts`) and the device stores built from the shared store factories                                                                                                       |
-| `utils/`              | Browser and pure helpers used by more than one area or the frame (`siteUrl.ts`, `saveFile.ts`, the session resets) and the web-only paths (`paths.ts`)                                                                                                                                                                             |
-| `styles/`             | `index.css` and the generated `tokens.css` ([design tokens](#design-tokens-and-themes))                                                                                                                                                                                                                                            |
-| `testSupport/`        | Render helpers for tests in more than one folder, and the one import path to `packages/shared/tests/fixtures`                                                                                                                                                                                                                      |
+`packages/shared/src/` holds `constants/` (endpoints, timing, destinations, tokens and business
+copy), `generated/api.ts` (OpenAPI output, never hand-edited), `types/` (derived contracts),
+`services/` (one function per API operation), `hooks/` (shared queries and `ApiClientProvider`)
+and `utils/` (pure helpers and store factories with injected storage). Profile and operator reads
+live here. Clients retain platform-specific session, cache and result policies.
 
-| `packages/shared/src/` | Owns                                                                                                                                                   |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `constants/`           | Endpoints, cache and read timing and the page size (`api.ts`), `DESTINATIONS` and the design tokens (`ui/`), copy and business constants (`business/`) |
-| `generated/`           | `api.ts`, generated from the OpenAPI schema and never edited                                                                                           |
-| `types/`               | Domain types derived from the generated contracts (`domain/`) and request, contract and validation types                                               |
-| `services/`            | One function per API operation, taking the caller's axios instance first                                                                               |
-| `utils/`               | Pure logic both clients run: pagination, proposal checks, share arithmetic, formatting, error reading, store factories over an injected storage        |
-| `hooks/`               | TanStack Query hooks both clients use, and `ApiClientProvider` with `useApiClient`                                                                     |
-
-Where today's code differs from these standards:
-
-- Existing unscoped account-bound keys stay unchanged pending an owner decision. The original
-  audit records this exception in [#1065](https://github.com/Ledova/ledova/issues/1065).
-- [#1072](https://github.com/Ledova/ledova/issues/1072) records which mobile reads moved for
-  cache-key ownership and which data calls remained in components.
-
-Mobile uses `navigation/` for `routes/` and `screens/<area>/` for page folders. Shared native UI
-and cross-area reads live outside screen internals ([mobile architecture](mobile.md#architecture)).
-Profile and operator reads live once in `packages/shared`; client adapters retain their current
-session, cache, labels and result policies. `site/src` is a separate flat app (one
-file per page in `pages/`, `components/`, `styles.ts`) that cannot import the shared
-package; only the file-naming rules apply to it.
+Use [mobile architecture](mobile.md#architecture) for native folder names. The standalone
+`site/src/` uses a flat `pages/` folder, `components/` and `styles.ts`. Only the file naming
+conventions apply to the site.
 
 ## Frontend layers
 
-Each layer owns one kind of code and imports only the layers below it; code moves up only when a
-second user needs it, as on the [backend](backend.md#backend-layers). `pages/documents/certificates/`
-is the reference page. Follow the layer rules when an existing file differs.
+Use `dashboard/src/pages/documents/certificates/` as the reference page.
 
-| Layer                                  | Owns                                                                                                                                         | Never contains                                                                                | Reference                                                                                                          |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Route table and guards (`routes/`)     | `PAGES` keyed by `DESTINATIONS`, the sign-up and public routes, guards with their waiting and failure states, where an account lands         | A page's files other than its entry; page content; reads beyond the session and access checks | `dashboard/src/routes/pages.tsx`                                                                                   |
-| Page entry (`index.tsx`)               | One route: its parameters, hash and navigation state, the owner boundary, and `Page` with its title row and sections fed by hooks            | `useQuery`, `useMutation`, `apiClient` or a service call; another page's files                | `dashboard/src/pages/documents/certificates/index.tsx`                                                             |
-| Page files (beside the entry)          | The page's sections and dialogs, its hooks and its pure helpers, told apart by file name                                                     | `components/` or `hooks/` subfolders; a file a second page imports                            | `dashboard/src/pages/documents/certificates/CertificateRecords.tsx`, `dashboard/src/pages/home/ownershipColors.ts` |
-| Shared page code (`shared/`)           | Files that two or more pages under that page folder import                                                                                   | Route entries; a file one page alone uses                                                     | `dashboard/src/pages/company/shared/RegisterDecisions.tsx`                                                         |
-| UI kit and frame (`components/`)       | The kit, the frame and public layout with their contexts, and group folders or single components for UI that several areas or the frame show | Imports of `pages/` or `routes/`; in kit files, queries or domain rules                       | `dashboard/src/components/Ledger.tsx`, `dashboard/src/components/auth/`                                            |
-| Data hooks (`use<Thing>.ts`)           | `useQuery` and `useMutation`, the exported key factory, the owner guard, cache timing and invalidation; values and actions ready to render   | JSX; another module's key written out; raw error text                                         | `packages/shared/src/hooks/useOwnershipCompanies.ts`                                                               |
-| Services (`services/`)                 | `apiClient` (CSRF retry, the submission guard, friendly network errors) and the browser device stores                                        | API call functions; React                                                                     | `dashboard/src/services/apiClient.ts`                                                                              |
-| Utils (`utils/`)                       | Client-only helpers and web-only paths used by more than one area or the frame                                                               | React; API calls; logic mobile also needs on the same libraries                               | `dashboard/src/utils/siteUrl.ts`                                                                                   |
-| Types                                  | A type beside its only user; API-derived and cross-client types in `packages/shared/src/types`                                               | Hand-written API shapes; a dashboard `types/` folder; client prop types in the shared package | `packages/shared/src/types/domain/member-access.ts`                                                                |
-| Shared package (`packages/shared/src`) | What both clients need (query hooks, pure utils, constants, contract types) and every API call function, even one only one client calls      | JSX beyond `ApiClientProvider`; DOM or native APIs (stores take an injected storage)          | `packages/shared/src/services/member-access.ts`                                                                    |
+| Dashboard layer | Responsibility |
+| --- | --- |
+| `routes/` | Route tables, guards, access reads and guard states. Import only page entries. |
+| Page `index.tsx` | Route parameters, hash, navigation state, owner boundary and `Page` sections. Read through hooks. |
+| Beside the entry | That page's sections, dialogs, hooks and helpers. Move common files to the nearest enclosing `shared/`. |
+| `components/` | Frame, public layout, cross-area UI groups and kit. Keep queries and domain rules outside the kit. |
+| `hooks/` | App-wide hooks without JSX, including identity, sign-out and theme. |
+| `services/` | Browser bindings, including `apiClient`, `queryClient` and device stores. Keep API operations in the shared package. |
+| `utils/` | Web paths, browser helpers and session resets. No React or API calls. |
+| `styles/` and `testSupport/` | Stylesheets and cross-folder test helpers respectively. Only test support reaches shared fixtures. |
 
 ### Dependency direction and placement
 
@@ -158,9 +126,7 @@ The [principles](README.md#principles) apply; in particular, do not add:
   owner guard and invalidation, lives in a `use<Thing>.ts` hook, and only `main.tsx`, hooks and
   `services/` import `apiClient`. A thin read hook may return its query as it is; a hook that shapes
   its result names the fields `isLoading`, `hasError`, `isRefreshing` and `retry`
-  (`packages/shared/src/hooks/useOwnershipCompanies.ts`). Older hooks still use other names, such as
-  `useSettingsNavigation` (`isError`, `isFetching`), the dashboard's `useUserProfile` (`isError`,
-  `isFetching`, `refreshProfile`) and `useRegisterEntries` (`isPending`, `isFetching`).
+  (`packages/shared/src/hooks/useOwnershipCompanies.ts`). Older hooks may expose different names.
 - **Account boundary.** Work bound to the signed-in account takes its owner from
   `useSubmissionOwner`, and the page renders it in an inner component keyed by the owner, so pending
   work never crosses accounts. Its query keys carry the owner and every request passes
@@ -170,23 +136,18 @@ The [principles](README.md#principles) apply; in particular, do not add:
   ([session scope](mobile.md#session-scope)).
 - **API client.** Shared services take the axios instance first. Shared hooks read it with
   `useApiClient()` and never take it as an argument; dashboard hooks import the `apiClient`
-  singleton, which `main.tsx` also gives `ApiClientProvider`. While a signed-in session is being
-  rechecked (authentication or user preferences fetching, failed or invalidated), the web client
-  refuses every request other than a GET with "Your session is being checked. Try again in a
-  moment.", except the session's own calls: signing in, signing out, signing up, email verification
-  and its resend, and token refresh (`dashboard/src/services/apiClient.ts`, reading
-  `services/queryClient.ts`).
-  Every endpoint a client calls has its function in `packages/shared/src/services`;
-  [the API type drift gate](gates.md#the-api-type-drift-gate) accounts for each operation, not for
-  where it is called.
+  singleton provided in `main.tsx`. While authentication or preferences are fetching, failed
+  or invalidated for a confirmed session, `dashboard/src/services/apiClient.ts` blocks non-GET
+  requests except `SESSION_CALLS` (sign-in, sign-out, signup, password reset, email verification,
+  resend and token refresh). Keep the submission guard on the single CSRF retry.
 - **Query keys.** The module that owns a query keeps its key or key factory local until another
   module needs it, then exports that single definition. Every other
   reader and invalidation imports it; a key both clients use is exported from the shared hook, as
   `AUTH_QUERY_KEY` is. A key is its resource's root (kebab-case for a new root), then the owner for
   account-bound data (anything read or written for the signed-in account), then parameters. It never
   starts with another resource's root, and an invalidation names the narrowest prefix that covers
-  the change. Every signed-in company list starts with `ownCompaniesKey(owner)`, so a company rename or
-  status change refreshes them all.
+  the change. Every signed-in company list starts with `ownCompaniesKey(owner)`.
+  Leave existing unscoped account-bound keys unchanged pending an owner decision.
 - **Paths and titles.** Link and navigate with `DESTINATIONS` paths, filling parameters with React
   Router's `generatePath`, or with the web-only paths in `utils/paths.ts` (the company dashboard,
   sign-in, sign-up and `SIGNUP_STEPS`); source writes no literal path. Titles come from
@@ -271,158 +232,52 @@ folder under `pages/signup/`, added to `SIGNUP_STEPS` and to the step map in `ro
 
 ## Routes, audiences and guards
 
-`DESTINATIONS` (`packages/shared/src/constants/ui/destinations.ts`) lists the signed-in pages with
-their address, title and audience. The whole dashboard route table is in
-`dashboard/src/routes/AppRoutes.tsx`, using `signedInRoutes` from `PAGES`
-(`dashboard/src/routes/pages.tsx`), a map keyed by that table, so
-TypeScript refuses an entry without a page or a page without an entry. Every page is a
-`React.lazy` import in `dashboard/src/routes/lazyPages.ts`, so the browser downloads only the
-pages it opens. The routes share one `Suspense` whose fallback, `RouteLoading`, shows a spinner
-without a heading on a first load. Every signed-in route, the company dashboard route included,
-renders through `signedInPage`, so a navigation between them keeps
-the same guard and the current page until the next one is ready, and focus then moves to its heading.
-An error while rendering a page, such as an old file that no longer downloads after a release, shows
-`LoadFailure` with Try again, which reloads. Each route, detail pages included, gets the entry's title through
-`PageTitle`. The web-only `pageTitle` mapping
-(`dashboard/src/utils/destinations.ts`) titles `home` Dashboard; the other titles, Ledger and its
-tasks included, are the shared ones. `/member-records` is an alias of `/home`, and `companyRegisterSetup` and
-`companyRegisterImport` render the same page. Outside the table sit the
-[sign-up steps](#sign-up-routes) and `/company/dashboard` (`COMPANY_DASHBOARD_PATH` in
-`dashboard/src/utils/paths.ts`, routed in `dashboard/src/routes/AppRoutes.tsx` through `signedInPage`
-with audience `everyone` and title Dashboard).
+`dashboard/src/routes/AppRoutes.tsx` combines the typed signed-in map with signup,
+`/signin`, `/reset-password`, `/member-invitation`, `/company/dashboard` and the not-found route.
+One `Suspense` uses `RouteLoading` on first load. `signedInPage` keeps the guard and page while
+the next lazy page loads. `LoadFailure` offers a reload on rendering or import failure.
 
-`canOpen(role, audience)` lets an investor open `everyone` and `investing` pages, a company
-`everyone` and `company` pages, and a dual-role account all; a role outside the API's list opens
-only `everyone` pages. `landingFor(role)` is `/company/ledger` for a company or dual-role account
-and `/home` otherwise. It receives a refused address (replacing it), a signed-in visitor on the
-create-account page and a finished non-company account that opens a sign-up step.
+`canOpen` admits each audience to `everyone` and its own pages. Dual-role accounts can open both
+audiences and unknown roles only `everyone`. `ProtectedRoute` waits for authentication, profile
+and the signed-in frame, redirects signed-out visitors to sign-in and unfinished accounts to
+`SIGNUP_RESUMES_AT`. A refused address is replaced by `landingFor(role)`, Ledger for a company
+or dual-role account and Home otherwise. The API checks row access independently and returns
+404 for a refused row.
 
-`/` (`RootRedirect`) sends a signed-out visitor to sign in and an unfinished account into sign-up:
-to `/signup/company-registration` when the account may open company pages and its full name has more
-than one word, otherwise to `SIGNUP_RESUMES_AT`. A finished account opens the unified Dashboard.
-Pending member invitations take precedence. Sign-in navigates to `/`.
-After accepting or reopening an accepted member invitation, View my shares opens Dashboard
-with that invitation's company query, overriding the previously selected company.
+`RootRedirect` at `/` is the destination after sign-in. It resumes an unfinished account at
+Account type, or Company registration for company access with a multi-word name. A pending
+member invitation takes precedence over Dashboard for a finished account. **View my shares**
+carries the invitation's company even when another was previously selected.
 
-`ProtectedRoute` (`dashboard/src/routes/ProtectedRoute.tsx`) guards each signed-in route with its
-entry's audience:
-
-- A signed-out visitor goes to sign in.
-- A session check that fails is not a sign-out. `/auth/verify` answers `valid: false` to anyone
-  signed out; that answer, or a 401, means signed out. `useAuth`
-  (`packages/shared/src/hooks/useAuth.ts`) retries any other failure once, then reports
-  `isUnavailable`, and this guard, `RootRedirect` and the sign-up guard show `SessionUnavailable`
-  ("We could not check your session") with Try again, keeping the address; the member invitation
-  page says its session could not be checked, with Try again, and the sign-in form is its own
-  recovery. A failed re-check of a confirmed
-  session shows the same message, and a check paused offline or in a hidden tab still counts as
-  checking. Mobile doesn't read `isUnavailable`: a failed check still returns it to Sign in.
-- The session check shows until the profile is known, so no page appears on the way. The role comes
-  with the user preferences the profile already needs.
-- An unreadable profile (`AccountUnavailable`) shows an error with Try again rather than a guess. Every
-  reader shares one profile read, so a failed refresh of a profile already read keeps the frame and
-  the page, with the last confirmed profile, and only the profile's own sections show the error and
-  hold their saves.
-- A profile without `isSignupCompleted` returns to `SIGNUP_RESUMES_AT`, the account-type step,
-  because email verification issues a full session before sign-up finishes; later steps refill their
-  forms from what was saved.
-- A person who cannot open the page goes to `landingFor(role)`.
-
-The guard decides pages, not data: the API decides which rows a person sees, answering 404 for a
-refused row.
-
-The web frame has no workspace selector or personal mode; it remembers only each account's last
-company in the browser ([choosing a company](frontend-ux.md#choosing-a-company)).
-`CompanyContextProvider` (`dashboard/src/components/CompanyContextProvider.tsx`) and
-`useCompanyContext` (`dashboard/src/hooks/useCompanyContext.ts`) share the selected company with the
-Dashboard and task navigation. Dashboard is the only company switcher; task pages inherit its
-selection without another picker. The address's `company` query identifies it; an explicit record's
-company context takes precedence. An address that names no company opens the remembered company, or
-the first in the person's list. When the named company is unavailable, company-specific content uses
-`CompanyContextNotice` (`dashboard/src/components/CompanyContextNotice.tsx`) to link to Dashboard.
-Account-wide Profile, own appointments and invitation acceptance stay available. Company
-relationships come from current company access, appointments and real member associations,
-including draft companies with no classes. Selection changes neither account audience nor authority.
-Company changes confirm before discarding an edited, still-open form, including browser Back and
-Forward through React Router’s `useBlocker`; held Ledger or member work prevents those changes. The confirmation is bound to the current account
-and location. Authorised deep links and invitations remain usable without visiting Dashboard first.
-Class details and Ledger preparations use `dashboard/src/pages/company/ledger/shared/useRecordCompany.ts`
-to add the resolved record's company to an address that has none. A conflicting explicit company
-withholds that record and its form.
-
-The sidebar (`dashboard/src/components/Sidebar.tsx`) uses `DESTINATIONS` keys and the shared
-[navigation rules](frontend-ux.md#navigation). Register views switch by hash without unmounting
-forms or their recovery ([page mechanics](#page-mechanics)).
-
-- Ledger's overview owns class creation and setup. Its Activity page uses `#activity`.
-  The shared `useRegisterActivity` reads the selected company's paginated proposals and
-  particulars, checks company and class membership, and sorts by preparation time.
-  Dashboard and the **Needs attention** filter request pending proposals only and check
-  current approval and recording authority. Opening Activity requires no holdings read.
-  Selecting a row invalidates just its task list for that account and class (company for
-  particulars). The task rereads the list with its usual access checks. A requested issue
-  takes precedence over an unfinished preparation. **Resume preparation** returns to its
-  draft. An operation awaiting recovery still blocks navigation.
-  Its tasks use `#issue`, `#transfer` and
-  `#corrections`. An incoming `#history` becomes `#corrections` with company and class preserved.
-  Shared task names retain History.
-- Legacy Dashboard `#documents` and Ledger `#certificates` or `#documents` links redirect to
-  `/documents/certificates`, preserving company, class and navigation state. Company output actions
-  require register access. Personal records require a current member association.
-- Settings defaults to Profile (`/settings#profile`). `/user-profile`, `/company` (any hash),
-  `/settings#company-recorded-details` and unknown Settings hashes redirect there. `settingsPage` in
-  `dashboard/src/utils/destinations.ts` titles Profile, Account (`#account`) and Data and privacy
-  (`#data`). `useSettingsNavigation` in `dashboard/src/hooks/useSettingsNavigation.ts` supplies current
-  access. Team's `#accept` remains available for invitation acceptance, and Representative authority
-  keeps its owner and audience checks.
-
-Related pages use the shared workspace groups for Profile, Access and Reports. Each marks its parent. A contextual page marks
-its nearest sidebar parent, such as Profile on Representative authority and All shareholders on
-a shareholder's page. The sidebar and phone drawer are 208 pixels wide (`lg:ml-52`), with page
-content beside them in a bounded grid. The [navigation standard](frontend-ux.md#navigation) covers
-the footer, company label and mobile drawer. [Native navigation](mobile.md#navigation) uses its
-own stack.
+`CompanyContextProvider` and `useCompanyContext` share the
+[company selection](frontend-ux.md#choosing-a-company). Carry `company` in the address and task
+links. `useRecordCompany` adds a resolved record's company when absent. Withhold the record and
+form if an explicit company conflicts. `useBlocker` protects edits on company changes, including
+Back and Forward. Bind confirmation to the account and location. Held Ledger or member work
+blocks the change.
 
 ### Sign-up routes
 
-`SIGNUP_STEPS` (`dashboard/src/utils/paths.ts`) lists the steps after the create-account form:
-email confirmation, account type, user profile, company registration and review.
-Signup has no financial questionnaire, and `useSignupReview` reads no financial profile, on the web
-or in the app, and no step verifies identity. The step map in
-`dashboard/src/routes/AppRoutes.tsx` uses the named `SIGNUP_PATHS`, and `signupRoutes` wraps each,
-with `/signup`, in `SignupRoute`, which sends a finished company account to the company dashboard
-and other finished accounts to `landingFor(role)`, lets an unfinished account or a signed-out
-visitor through, and shows `AccountUnavailable` when the profile cannot be read. `/signup` shows
-the create-account form when signed out and **Your account** (`useSignupRestart`) when signed in.
-Verified accounts never return to email confirmation: account type goes back to `/signup`,
-user profile to account type, and the confirmation step sends a signed-in visitor to `/`. Sign-in
-sits under `PublicOnlyRoute`, which sends a signed-in visitor to `/`.
+`SIGNUP_PATHS` and `SIGNUP_STEPS` in `dashboard/src/utils/paths.ts` supply the step map.
+`SignupRoute` admits signed-out and unfinished accounts, forwarding completed accounts to the
+pending invitation or their dashboard. `/signup` shows account creation or `useSignupRestart`.
+Verified users skip email confirmation on Back. `PublicOnlyRoute` sends a signed-in visitor
+from sign-in to `/`.
 
-On both clients, `useEmailVerification` reuses the password held in memory for the matching
-signup email and asks for it again when unavailable. Email verification and sign-up completion
-issue the session and await the explicit authentication
-refresh (sign-up completion a fresh profile too) before navigating, as sign-in does, so the steps
-read the profile once, before any form, and a later recheck cannot take away a step being filled in.
-A failed refresh keeps the review step open with its error and a retry
-([company signup](../business/companies.md#company-signup)). Sign-in and sign-up share the
-header, card, divider, alert, labelled field (`AuthField`), input, **Go back** and link styles in
-`dashboard/src/components/auth/`, retaining the review header's spacing. Their review step uses the
-page kit's `Rows`, and a read failure on any step uses `signup/shared/ErrorState.tsx`. `AuthHeader`
-sets the tab title the way `Page` does, through `hooks/useTabTitle.ts`.
+On both clients `useEmailVerification` reuses only an in-memory password for the matching email.
+Ask again when absent. `useSignupUserProfile` patches `fullName` alone, preserving the address.
+Await explicit authentication refresh after sign-in, verification and completion. Completion
+also waits for a fresh profile. A failed refresh leaves Review open with a retry
+([company signup](../business/companies.md#company-signup)). Web auth pages share
+`dashboard/src/components/auth/`, `useTabTitle` and the signup steps' `ErrorState`.
 
 ## The signed-in frame
 
-The frame (`dashboard/src/components/Layout.tsx`) appears only for a signed-in account that has
-finished sign-up (`useSignupFinished`); everything else uses the public layout, which has a footer.
-The frame is only the sidebar, or the phone's top bar, with the notification bell.
-
-The frame marks itself with `InSignedInFrame`, and a guarded page renders only inside it. The guard
-can admit a page a moment before the frame appears (it hears the same queries separately and
-re-renders when the role arrives), so the page shows the session check until then rather than
-rendering once in the public layout. The not-found page waits the same way, then shows inside the
-frame with a link to `landingFor(role)`, or in the public layout with a link to sign in or back into
-sign-up. The public layout gives any signed-in visitor Sign out (`AuthLayoutAction`), so an account
-still signing up can always leave.
+`dashboard/src/components/Layout.tsx` shows the sidebar or phone bar and bell only after
+`useSignupFinished`. Wait for `InSignedInFrame` before rendering guarded content, even when
+the guard resolves first. The not-found page also waits, then links to the appropriate landing,
+signup or sign-in page. The public layout keeps its footer and `AuthLayoutAction` so signed-in
+users can leave during signup. See [navigation](frontend-ux.md#navigation).
 
 ## Client sessions and caches
 
@@ -435,154 +290,71 @@ and an award's document downloads (`useAwardRecordDownload`) deliver their file 
 the app's `SHARE_SHEET_FILES` asks for the bytes and shares them
 ([document view copies](mobile.md#document-view-copies)).
 
-The session itself is in [authentication](security.md#authentication-and-sessions);
-`packages/shared/src/hooks/useAuth.ts` owns the authentication query (`AUTH_QUERY_KEY`).
-`ApiClientProvider` gives the shared hooks the client's API instance ([API
-client](#frontend-rules)); the web authentication and user-preferences identity queries revalidate on focus and reconnect,
-separately from page-data reads, while mobile's `QueryClient` (`mobile/App.tsx`) turns off focus revalidation and wires no online manager. Authentication retries a failed request once,
-except a 401; a later mount may recheck. The hook exposes fetching, including a paused check,
-separately from the first session check, so a retry does not restore initial loading, and public
-forms keep their nested authentication consumers mounted so a failure cannot create a remount loop.
-The protected route hides protected content while a cached negative is rechecked, redirects after a
-negative answer or a 401, and otherwise shows `SessionUnavailable`.
+See [authentication](security.md#authentication-and-sessions) for the session protocol.
+`useAuth` owns `AUTH_QUERY_KEY`. A negative verification or 401 signs the visitor out.
+Retry other failures once, then show `SessionUnavailable` with a retry at the same address.
+A paused check still counts as fetching. Keep protected content hidden while rechecking a
+cached negative and public form consumers mounted to avoid remount loops. `useUserPreferences`
+waits for authentication and hides cached preferences when it is lost. A missing profile shows
+`AccountUnavailable`. A failed profile refresh can retain the frame with the last confirmed
+profile while affected sections show errors and suspend saves.
 
-On the web, signing in and verifying an email (which also signs a new person in) remove every cached
-query except the authentication root, then await an exact authentication refetch. Signing out and
-account deletion mark authentication invalid before clearing the whole cache. These two reset
-sequences share `dashboard/src/utils/session.ts`. Mobile clears the whole cache whenever the sign-in screen gains focus, and on sign-out and
-account deletion. A new person is never guarded by, or signs up against, the previous person's
-account. Mobile adds a session epoch to every read and write ([session scope](mobile.md#session-scope)).
-
-The shared `useUserPreferences` query starts only after authentication, and cached preferences are
-hidden again when authentication is lost.
+On web, sign-in and email verification remove all queries except the authentication root,
+then await an exact authentication refetch. Sign-out and account deletion invalidate authentication
+before clearing the cache (`dashboard/src/utils/session.ts`). Mobile clears on Sign in focus,
+sign-out and deletion and adds a [session epoch](mobile.md#session-scope).
 
 ## Automatic data freshness
 
-Pages have no routine Refresh or Sync button for their lists. Read on entry and when the person
-selects another company, class or record. Invalidate the narrowest related query keys after a
-successful change, using existing TanStack Query hooks and cache timings. Do not clear the whole
-cache, refetch unrelated resources or introduce a second store or event system. Session resets
-remain the exception described above.
+Read on entry and on company, class or record changes. Invalidate the narrowest affected
+keys after a change. Reuse TanStack Query timings. Reserve full cache resets for session
+changes. Web page data has no routine Refresh, idle polling or focus/reconnect refresh.
+Changes by others appear on re-entry or reload. Web authentication and preferences still
+recheck identity on focus and reconnect. Mobile disables focus revalidation and wires no
+online manager. Token renewal and bounded checks of running uploads are separate. Stop
+status checks on completion or close. A status read must never repeat a write or upload.
 
-Signed-in web pages do not poll while idle or refetch because of window focus, visibility or
-reconnection. Web query defaults enforce that page-data policy. Another person's changes appear on a later
-entry read or browser reload; the interface does not promise live synchronisation. Keep loaded
-content stable until a relevant read is needed, without mounting another workflow's reads behind
-an overview. Certificates re-reads the member list on entry and reads only while open; Profile
-reads no member records. Ledger pages wait for the company appointment read to settle before showing
-an unavailable company when no share class confirms that access.
-
-`dashboard/src/pages/company/ledger/useIssueEntryRead.ts` confirms settled account, class and
-appointment reads before refreshing issue records. `dashboard/src/pages/company/ledger/ClassAwards.tsx`
-refreshes stale award records on entry, deferring that read while an award editor or
-original-request recovery is open.
-
-Authentication and user-preferences identity checks, token renewal and checks of a genuinely running
-operation are separate from idle page freshness. Authentication verification alone confirms validity,
-so user preferences still recheck the signed-in identity on focus and reconnect. While a recheck of
-the same account runs, the frame stays, and the web API client refuses every write until it finishes
-([API client](#frontend-rules)). Pages whose records wait for the recheck show a loading line meanwhile,
-such as the Ledger's "Loading the register…" or "Loading your account…" on member records. Shareholders'
-Add person controller stays mounted for the same account and company, with its private fields, rows
-and header controls hidden until ownership is confirmed again. Changing account or company discards
-that scope's draft. While the Certificates page remains mounted, its unapplied filters also survive
-same-account/company directory and class-access checks, including failed or paused reads. Its private
-rows and header controls stay hidden until access is confirmed. Account, company or
-company-reader/member-only access changes reset the choices; certificate source changes still retire
-previews. Leaving or unmounting the page resets its draft.
-A failed
-check or a changed account withholds
-private content, including after an account changes in another tab. Mobile clears its cache whenever
-the account changes, so its rechecks are always of the same account. Keep bounded status checks for a submitted upload,
-stopping when the operation finishes or its view closes. A status read must never
-repeat a write, upload or share issue.
-
-Every read and command retains its account, company, association, appointment and source guards.
-Cached client authority never replaces the server's check. A failed or inconsistent read withholds
-private records, decision controls and ownership totals. Preserve drafts and original submitted
-commands during revalidation, following [request recovery](#recovering-a-submitted-company-request).
-
-A failed read offers Try again through `LoadError`; this is error recovery, not routine freshness.
-Keep bounded request retries and genuine failures visible. An intentionally cancelled Axios request
-is still rejected unchanged but is not logged as an API failure; never hide network, server or
-authorisation failures or turn a cancelled read into an empty successful result.
+- Wait for settled identity, company, association, appointment and source checks. Withhold
+  private records, totals and actions on failed or inconsistent reads. Recheck authority on
+  the server. Do not mount unrelated reads behind an overview.
+- Preserve drafts and [original requests](#recovering-a-submitted-company-request) through
+  same-scope checks, hiding private fields and header actions. A changed account or company
+  discards its drafts. Shareholders keeps Add person mounted. Certificates retains unapplied
+  filters through paused or failed checks, resetting them on scope or access-mode changes.
+  Source changes retire previews.
+- Ledger waits for appointments before declaring an empty company unavailable.
+  `useIssueEntryRead` waits for account, class and appointment reads. `ClassAwards` defers
+  stale entry reads during editing or recovery.
+- Use bounded retries and [visible failures](frontend-ux.md#loading-empty-and-error-states).
+  Reject cancelled Axios requests unchanged without logging them as failures. Never suppress
+  genuine network, server or authority errors.
 
 ## Lists, figures and currency
 
-Every list follows these rules:
+Follow [list and paging conventions](frontend-ux.md#lists-search-filters-and-paging).
+`readEveryPage` in `packages/shared/src/utils/pagination.ts` starts at page 1, follows
+`next` by number in order and fails the whole read on an error or a link that does not
+advance. Incremental lists check `assertNextPageAdvances`. Keep known rows on later-page
+failure with an incomplete warning (`useLaterPages`). A failed refresh hides stale rows
+and actions. Distinguish a delivery failure from an unavailable stored document.
 
-- Web list filters use the UI-only `FilterPopover`
-  (`dashboard/src/components/FilterPopover.tsx`); pages retain their data and field state. Certificates
-  keeps Apply/Clear drafts through same-scope access rechecks while its page is mounted; Shareholders' class filter
-  retains immediate selection. Shareholders keeps Search people inside
-  its panel above the class selector, with its existing debounce, Clear and match counts.
-  Every filter icon sits in the page heading's top-right actions, without a separate row or
-  card-specific placement ([UX](frontend-ux.md#lists-search-filters-and-paging)). Page-level
-  owners pass `Page.actions`; deeper owners use `PageActions`
-  (`dashboard/src/components/Page.tsx`), a UI-only portal to the stable header target supplied by
-  `PageActionsTarget` (`dashboard/src/components/PageTitle.ts`). Filter state stays under its owner.
-  Hidden retained views explicitly omit their header contribution; their controllers remain mounted.
-- `Table` and aligned collections share `TABLE_SCROLL_CLASS` and `TABLE_HEADER_CLASS`
-  from `dashboard/src/components/List.tsx` for horizontal overflow and muted, transparent headers.
-  Keep collections flat within their outer `Section`, with subtle row dividers and no inner rounded
-  border or shaded header. Native table cells retain their padding; aligned lists retain their
-  column grid. Preserve numeric alignment, semantics, detail lifetimes and unboxed editors.
-- It pages as [lists, search, filters and paging](frontend-ux.md#lists-search-filters-and-paging)
-  describes. A failed first read offers a retry, not an empty list.
-- A failed later page keeps the known rows and labels the list incomplete (`useLaterPages`).
-- A failed refresh withholds stale rows and their actions until a retry succeeds; a failed or
-  inconsistent read withholds totals and charts.
-- An open form keeps its draft through a failed refresh but holds its write until a read succeeds.
-- A failed file delivery is distinguished from an unavailable stored document.
+Keep decimal strings exact. Use `wholeShares` and the [shared formatters](frontend-ux.md#dates-numbers-and-identifiers).
+Mark unsafe legacy counts unavailable. Only normalised drawing coordinates use JavaScript numbers.
 
-`readEveryPage` (`packages/shared/src/utils/pagination.ts`) asks for page 1, follows each `next`
-link by the page number it names and returns the rows in page order. It fails whole when a page
-fails or a `next` link names no later page, so a stalled or malformed link is never taken for the
-end. Lists loaded on request check each link with `assertNextPageAdvances`.
+`useCompanyOwnership` reads one company's aggregates, then server-paged holders for the
+selected class in largest-first order. Bind details to the overview's register sequence,
+rereading it if the sequence changed. Reuse the owner-scoped holdings key family. Avoid
+fetching every holder to draw the overview. Withhold totals and ring for unopened classes
+and the overview itself for inconsistent reads.
 
-Share counts, prices and amounts stay exact decimal strings; a legacy count outside JavaScript's
-safe range is marked unavailable, not rounded. Share arithmetic uses whole integers
-(`wholeShares`).
+`useOwnershipMember` reads only the selected association. Optional shared aggregates come
+from that read, never a holder endpoint. Exclude other holders' identities and private records.
+Clear the view during revalidation, scope changes or failures and remove shared figures when
+sharing ends. See [member visibility](../business/member-records.md#what-a-member-can-read).
 
-Every amount names its currency (`formatMoney`).
-
-The company ownership ring uses Apache ECharts, with only its pie chart and SVG renderer
-loaded when the desktop overview is visible. Use one ring and a linked class list, with the existing
-design tokens and a bounded chart area. Hover or keyboard focus links each list row to its segment;
-the centre shows the exact total or highlighted class quantity. Keep class colours consistent across
-the ring and the list, including search and paging. Use a small segment lift and short hover/focus
-transitions, without an entrance animation that could replay during fresh reads.
-Keep hover feedback in the centre and linked list rather than a duplicate floating tooltip; honour
-reduced motion, including changes while the page is open. Every class remains selectable in the list,
-including classes with no issued shares; do not merge small classes into an artificial Other class.
-Long class lists use the shared search and the [standard pager](frontend-ux.md#lists-search-filters-and-paging). Narrow screens and a failed chart load keep
-the same list without the ring. Other delivered charts retain their existing SVG implementation.
-Do not add a second chart library or a general chart framework. Visible quantities and percentages
-use exact share arithmetic; only normalised drawing coordinates use JavaScript numbers. The ring
-represents issued share counts, not voting power or economic value.
-
-Company-authorised ownership overviews read company-scoped aggregates, then fetch the selected class's holders with
-server-side paging, on the web and in the app. The selected class uses one ranked horizontal bar list in the server's
-largest-first order, with exact quantities and within-class percentages always visible. Bars use the
-full class's issued shares on a shared 0–100% scale across pages; do not renormalise the
-visible subset, inflate tiny holdings or introduce an Other group. Do not fetch every shareholder in
-every class to draw an overview.
-Bind detail reads to the overview's register sequence; a changed sequence rereads the overview.
-Account, company and appointment guards and incomplete-read states remain in force; ownership reads
-share the owner-scoped holdings query family so ordinary register changes invalidate them together.
-Do not introduce periodic dashboard polling. Unopened classes withhold company
-totals and the ring; an inconsistent read withholds the overview. These rules are checked in review
-and the existing Ownership browser journey, within the dashboard suite cap.
-
-The member Dashboard receives an optional aggregate ownership summary within its existing
-association-bound record read. Sharing is off by default and changed only through current company
-administration; the server retains the latest actor and time. It exposes class totals and that
-member's own class quantities, with no other holder identity, position, private terms or documents.
-The web uses the same ring renderer and a page-owned class list; selecting a class highlights the
-member's position without reading other holders. Company holder endpoints remain company-authorised. Clear the shared view with
-the rest of the member record during revalidation, account/company changes and failed reads, and
-remove it when a fresh read reports sharing off. Reuse the existing member read lifecycle; add no
-timer or manual refresh control.
+Lazy-load only the Apache ECharts pie chart and SVG renderer for the visible desktop ring.
+Keep other charts on their existing SVG implementation. Use the [ownership display rules](frontend-ux.md#ownership)
+for scales, interaction and fallback.
 
 ## Recovering a submitted company request
 
@@ -614,147 +386,51 @@ The server side, including how identical and changed retries are answered, is th
 
 ## The shared register client layer
 
-`packages/shared` holds the client layer for the company-run register commands the web app runs
-(imports, particulars changes, grants, transfers and allotments) and the register entry delete. It
-has:
+Keep API operations, request and receipt validation, decision families and refusal copy in
+`packages/shared`. Validate every proposal field against its command (`isPreparedRegisterImport`
+and its siblings) and each one-step edit against its receipt (`isRegisterParticularsEditReceipt`).
 
-- a service for each list, preview, decision, preparation and document download;
-- a check of each prepared proposal against every field of its request
-  (`isPreparedRegisterImport` and siblings for grants, transfers and allotments), and
-  of a particulars change against its one-step edit (`isRegisterParticularsEditReceipt`);
-- the decision families for `useRegisterDecision` (`REGISTER_*_DECISIONS` in
-  `packages/shared/src/hooks/useRegisterDecision.ts`) with the generic receipt check;
-- copy with a sentence for every requirement a decision can leave unmet.
+- **Reads.** Pass the original owner guard through `useRegisterClasses` and `useRegisters`.
+  Check it before and after each request and pass it as `ledovaSubmissionGuard`. Web uses
+  `dashboard/src/pages/company/shared/ownerGuard.ts`. Reject foreign companies or classes,
+  unexpected entries, unreadable holdings and fractional movements. Load entries newest first,
+  deduplicate repeated rows and mark references to unread pages as pending.
+- **Decisions.** `useRegisterDecision` previews the exact effect and unmet requirements using
+  `REGISTER_*_DECISIONS`. Bind confirmation and retry key to the same preview and appointment.
+  Collect rejection reasons. If a refresh withdraws a step, explain it and disable confirmation.
+  Investor issue and transfer approvals each send one combined command. Preserve the distinct
+  [grant permissions](../business/issuing-shares.md#non-paid-grants). Never implement a combined
+  decision as two client calls.
+- **Classes.** `useShareClass` reads a class and holders. `useClassDetails` pins class,
+  company and `updatedAt` for edit or deletion. Use the server's independent eligibility and
+  refusal fields. Preserve the editor through checks. Invalidate class and ownership reads
+  after confirmation without refetching a deleted class. Refresh eligibility after setup decisions.
+- **Setup.** `useImportPreparation` owns steps and saved-review retirement. A form's own save
+  or retirement must retain its instance and step. A different selected record gets a new form.
+  Metadata, rights and opening confirmation are separate commands. Keep the rights editor outside
+  the opening HTML form. `useClassRights` owns reads, history, editing and downloads.
+  `useClassRightsWriter` validates uploads, keys and receipts. `useNewClassRights` binds class
+  creation and recovery to that writer with injected UUID and session policies. Require current
+  administration to save rights. Skipping the step creates no revision.
+- **Class deletion.** `useClassDeletion` pins eligible reviewed targets, versions and protected
+  rows with reasons. Send commands only for the eligible targets. Preserve partial successes,
+  pausing on uncertainty for original-result checking or explicit retry. Keep the operation held
+  through close until the current class list and exact holder set refresh, even if nothing was
+  removed. Mark old holdings stale without refetching removed classes. If refresh fails, keep the
+  result for another close attempt without resending deletions.
+- **People.** `useCompanyPeople` reads the directory even before a first class. `usePeople`
+  handles existing classes. Validate with `isRegisterImportMembers` and send stored member IDs
+  through `personRequest`, including award recipients without shares. `useShareholder` requires
+  current classes and holders. Confirm settled appointments and `hasCurrentRegisterReadAuthority`
+  for particulars, history and awards. `useParticularsEdit` sends the original name and address
+  as `expected`. Check `appointmentForParticularsEdit` and suppress editing for `followsProfile`.
+- **Attachments.** Setup and the person's page reuse `DocumentAttachments.tsx`. Upload member
+  evidence before preparation and keep company source copies at opening scope. `useMemberDocuments`
+  lists across classes. Validate company, member and class on responses, bind uploads to the chosen
+  class and use retained links with current permissions for [downloads](../business/register.md#shareholder-documents).
 
-The base class read (`packages/shared/src/hooks/useRegisterClasses.ts`) and the holder reads
-(`readRegister`, `registersQuery` and `useRegisters` in `packages/shared/src/hooks/useRegisters.ts`, which
-the web's Ledger combines in `dashboard/src/pages/company/shared/useCompanyRegister.ts`) receive their
-caller's original owner guard. Company register controllers use `dashboard/src/pages/company/shared/ownerGuard.ts`.
-The reads check the guard before and after each request and pass it as `ledovaSubmissionGuard`, so
-a late reply after an account change or reauthentication is discarded. Query keys and cache timing
-stay unchanged.
-
-The class workspace at `/company/ledger/:uuid` owns its summary, class rights and documents, and setup in
-`dashboard/src/pages/company/ledger/detail/`. An unfinished class opens the existing stepped form
-for current preparers, reviewers or executors; readers retain the summary and permitted documents.
-Setup embeds the existing class details content in the **Share class** step of one **Ledger setup**
-card, alongside the record date in the same responsive field grid. The bottom footer groups
-Edit/Delete with the first step's navigation; later steps show only their own relevant controls.
-The inline metadata task keeps its explicit save/recovery controls
-and blocks opening actions while held; it does not save through ledger confirmation. Completed
-classes order their cards as Class details, Class rights, then Summary. Shareholder attachments
-stay on each shareholder's page.
-Edit stays in Class details and **Delete** follows Summary in a right-aligned page footer.
-Unfinished setup stays first. Class rights
-has its own setup step between Share class and Shareholders, and retains its separate card for
-completed classes on both clients.
-Preparing and retiring the current form's own review keeps that form instance and its selected
-step; a different externally selected saved record still gets its own form.
-New classes at `/company/ledger/setup` and explicit imports at `/company/ledger/:uuid/import` use
-the same page entry. An explicit import keeps its saved-record or opening-correction context;
-ordinary class selection does not start a replacement opening. Setup chooses or creates a class,
-then prepares its mirror import, preserving exact-request recovery. Transfer stays under
-`/company/ledger/:uuid/transfer`, and particulars at
-`/company/ledger/members/:member/particulars`. The particulars
-change, titled with the shareholder's name, is one step: it sends the name and address the page read as `expected` and, once applied,
-lands on its record under Corrections (in the app, back on the shareholder's page). Its form logic is
-the shared `useParticularsEdit`, and the page finds the member through `useParticularsMember`. `appointmentForParticularsEdit` chooses its appointment: one
-holding `admin`, or `prepare`, `approve` and `apply`. A member row whose `followsProfile` is true
-gets no form: the page shows that the member keeps their particulars in their Ledova profile.
-Non-paid and employee-award grants are prepared inline in Issue shares.
-
-The web and native class pages' `ClassDetails.tsx` use the shared `useClassDetails` hook to edit name, code and type
-or delete a class using the API's `canEditDetails`, `editBlockedReason`, `canDelete` and
-`updatedAt`. On the web, a current preparer sees disabled Edit with `editBlockedReason` when details
-are locked; readers without preparation authority see no Edit action. An authorised
-preparer sees the API's `deletionBlockedReason`, when it gives one, beside a disabled **Delete**
-action. The confirmation says the class and all its records are deleted for
-everyone and that this can't be undone. They pin the
-original class, company and version when opening the action, preserve edits during source checks,
-and hold an uncertain request for explicit result checking rather than submitting a new target.
-Confirmed changes invalidate the related class and ownership reads; deletion does not refetch the
-removed class. Setup decisions refresh class availability, so rejecting a review can expose editing
-without a reload. Deleting a class removes it with all its records in one transaction
-([class deletion](backend.md#company-workflow-api)). An applied genuinely empty opening permits metadata editing
-when no other dependent records exist. Each actual edit automatically retains an immutable
-before/after revision and current actor/appointment at the database boundary. The opening and its
-hash are unchanged. The existing inline editor stays unchanged; retained revisions add no history
-section, query or dedicated history API to the page. Company packs include the full attribution.
-Past ownership activity still locks editing even if current supply is zero.
-Class rights retain their separate revision-based editor and permissions.
-The Class rights step owns an independent explicit save/cancel task, outside the opening HTML form
-on web; step navigation and the opening footer are unavailable while that task is held. New classes
-use the existing creation recovery before the rights editor's **Save**, staying on Class rights with the
-record date and shareholder draft retained. Skipping rights creates no empty revision. Current company
-administration, not preparation authority, is required to save them. The company supplies the structured
-attributes and terms; class selection supplies no rights. The recorded summary is also
-shown in Review without making the opening confirmation a rights amendment.
-The shared preparation controller includes the rights phase for both clients. Both reuse the same
-validation, draft retention and saved-review retirement.
-
-`packages/shared/src/hooks/useClassRightsWriter.ts` owns the shared rights upload, idempotency and
-receipt checks. `useClassRights` retains reads, history, editor state and downloads. Setup reuses
-the writer and each client's existing editor fields instead of a second rights command implementation.
-The shared `useNewClassRights` binds a new class's creation to that writer, with injected UUID and
-session policies.
-
-Both Share classes lists show selection controls only when a class is removable, with a 44px
-checkbox column aligned to the class name. Multiple-class lists have **Select all**, with a mixed
-state for partial selection; it selects every visible class in the current company, including protected records. Selection does not grant deletion
-permission. The list API supplies eligibility, blocked reasons and versions. **Delete** is
-available only when the selection includes a removable class and shares the bottom action area with
-**Add**. Confirmation pins the removable targets and the selected classes that will be
-kept, with their reasons; only reviewed removable targets receive delete commands. Earlier successes
-are retained if a later command is refused or uncertain; an uncertain original must be checked or
-explicitly retried before continuing.
-The interface reports partial results, retains audit history and does not imply an atomic batch.
-The shared `useClassDeletion` owns this operation; web supplies synchronous publication when
-closing the result, while native uses its normal state update.
-Closing the result keeps the operation held until the current class list returns. Holder reads are
-marked stale without refetching the old class set; the refreshed list selects the remaining classes.
-Refresh the exact current holder set too, including when no class was removed. If a refresh fails,
-retain the result for another close attempt without resending deletions.
-An empty company's initial load also refreshes older appointments once after its class-list read,
-so the same current-authority check can reveal the empty list and Add. This is a
-bounded source check, not polling.
-
-On the web, setup's shareholder editor and the shareholder's page share
-`dashboard/src/pages/company/ledger/shared/DocumentAttachments.tsx` for optional categorised
-files. Setup uploads supporting evidence before preparation and includes it in that member's
-proposal; company source copies stay at opening scope. The shared register-member-documents service
-validates each returned company, member and class against the query. Later attachment lists and
-downloads use these retained links, not a public storage URL
-([attachment rules](../business/register.md#shareholder-documents)).
-
-The web setup's **Allocation history** is independent of **Current shares held** and starts empty.
-Its **Add allocation** heading action keeps one editor open, retains unfinished input when switching
-and folds checked entries into compact summaries. Allocation, document and draft-row actions use
-the existing descriptive text buttons. Full-width entry fields have **Remove** beneath them;
-collapsed summaries have **Edit** and **Remove** together. **Add** or **Save**
-finishes the shareholder. Historical quantities
-neither set nor limit the current holding; new paid/unpaid blanks normalize to zero
-([form conventions](frontend-ux.md#forms)).
-
-Every decision uses the preview-first `useRegisterDecision`, in a dialog or the web's main-page
-issue and transfer reviews; the app's Issue shares, Transfer shares and Corrections replace their records with the same review. It previews the exact decision, its unmet requirements in
-words and its register effect, takes a rejection reason
-([how a company decision works](../business/README.md#how-a-company-decision-works)), and confirms
-with a retry key reused only for the same preview while the step's appointment is still the one
-previewed. The investor's final Approve and a transfer's Approve each send one combined command
-(approval with the issue, or approval with the transfer), never an approval followed by a
-client-side application request. A review in place stays open when a refresh withdraws its step,
-saying so with its confirmation disabled. Form inputs are described with each procedure in
-[the register of members](../business/register.md).
-
-The web register's repeated row wrappers, stage rows and download failures use
-`dashboard/src/pages/company/ledger/shared/RecordShell.tsx`, and the Ledger's records show their
-decisions through `dashboard/src/pages/company/ledger/DecisionTrail.tsx`; a particulars change shows its
-before and after instead, and an earlier one its retained decisions. Three records (import, particulars change and transfer) use
-`useRegisterTaskGuard.ts` for their existing visible-task check, while grant, allotment and award
-keep their distinct guards and wrappers. The preparation pages share `PreparationShell.tsx` for
-the account-check page and read-only paragraphs, and
-`useRegisterPreparationOwner.ts` for the same account boundary and preferences reads. Page and form
-keys, held work, specialised refusal states and the import title remain with their pages.
+See [company decisions](../business/README.md#how-a-company-decision-works) for approval rules and
+[request recovery](#recovering-a-submitted-company-request) for interrupted writes.
 
 ## Design tokens and themes
 
@@ -821,237 +497,63 @@ Retain factual product screenshots as captures.
 
 ## Pages
 
-Each page links to its business section. Shared destinations use their `DESTINATIONS` audience;
-web-only routes declare the same guard beside their address ([guards](#routes-audiences-and-guards)).
+The table maps routes to their business rules. All signed-in pages have audience `everyone`
+except the two representative authority routes (`company`). [Guards](#routes-audiences-and-guards)
+and current appointments still apply. Paths beginning with `#` below are views of `/company/ledger`.
 
-| Page and business section                                                                                    | Routes                                                                                                                                                   | Audience |
-| ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| [Dashboard](../business/README.md#the-app-at-a-glance)                                                       | `/home`, `/company/dashboard` and `/member-records` (web aliases); company/class query context                                                           | everyone |
-| [Certificates](../business/member-records.md#certificates)                                                   | `/documents/certificates`; legacy Dashboard `#documents` and `/company/ledger#certificates` or `#documents` redirect with company/class context          | everyone |
-| [Ledger, Shareholders, Employee share scheme and company outputs](../business/register.md#the-register-page) | `/company/ledger` and `#shareholders`, `#member-access`, `#awards`, `#inspection-copies` (legacy `#ledger-exports`), `#company-pack`; preparation routes | everyone |
-| [A shareholder's page](../business/register.md#a-shareholders-page)                                          | `/company/ledger/members/:member?company=`                                                                                                               | everyone |
-| [An employee award's page](../business/issuing-shares.md#employee-awards-and-vesting)                        | `/company/ledger/:uuid/awards/:award?company=`                                                                                                           | everyone |
-| [Share class](../business/register.md#the-share-class-page)                                                  | `/company/ledger/:uuid?company=`                                                                                                                         | everyone |
-| [Company information, Team](../business/companies.md#the-company-page)                                       | `/settings#profile`, `/company/authority` and `/company/authority/requests/:uuid` (company), `/company/team`                                             | everyone |
-| [Profile and member settings](../business/participants.md#profile-and-settings)                              | `/settings#profile` (default), `/settings#account`, `/settings#data`; aliases `/user-profile`, `/company`, `/settings#company-recorded-details`          | everyone |
+| Page | Web addresses |
+| --- | --- |
+| [Dashboard](../business/README.md#the-app-at-a-glance) | `/home`, `/company/dashboard`, `/member-records` |
+| [Ledger and Activity](../business/register.md#the-register-page) | `/company/ledger`, `#activity`, `#corrections` |
+| [Share class and setup](../business/register.md#the-share-class-page) | `/company/ledger/:uuid`, `/company/ledger/setup`, `/company/ledger/:uuid/import` |
+| [Issue shares](../business/issuing-shares.md#ways-to-issue-shares) and [transfers](../business/register.md#non-paid-transfers-between-members) | `#issue`, `#transfer`, `/company/ledger/:uuid/transfer` |
+| [Shareholders](../business/register.md#a-shareholders-page) | `#shareholders`, `/company/ledger/members/:member` and its `/particulars` child |
+| [Employee awards](../business/issuing-shares.md#employee-awards-and-vesting) | `#awards`, `/company/ledger/:uuid/awards/:award` |
+| [Member access](../business/member-records.md#member-access) | `#member-access`, `/member-invitation` (also reachable before sign-in) |
+| [Certificates and reports](../business/member-records.md#outputs-at-a-glance) | `/documents/certificates`, `#inspection-copies`, `#company-pack` |
+| [Profile and Settings](../business/participants.md#profile-and-settings) | `/settings#profile` (default), `/settings#account`, `/settings#data` |
+| [Team](../business/companies.md#team-invitations-and-appointments) | `/company/team`, `/company/team#accept` |
+| [Representative authority](../business/companies.md#representative-authority-requests) | `/company/authority`, `/company/authority/requests/:uuid` |
+
+Preserve company, class and navigation state when redirecting Dashboard `#documents` or
+Ledger `#certificates` and `#documents` to Certificates. Map `#history` to `#corrections` and
+`#ledger-exports` to inspection copies. `/user-profile`, `/company` and unknown Settings hashes
+open Profile.
 
 ### Page mechanics
 
-- Dashboard: `dashboard/src/pages/home/OwnershipBrowser.tsx` combines current company relationships,
-  opening the company last used in this browser (or the first in the person's list) and changing it
-  through `CompanyPicker` inside the page heading's top-right **Switch company** popover. It reuses
-  `FilterPopover` with a company icon and label, and lists the companies in the panel; the shared
-  presentation owns no company state. The switcher
-  hides for single-company accounts. The class details card has no filter: everyone switches class
-  through the class rows and returns through the trail's **Company ownership**. Company-authorised
-  readers get the paged holder list and a **Class details** `LinkRow`; a member without register
-  access gets a **Certificates** `LinkRow` for a class they hold.
-  An unavailable explicit company address keeps its refusal and offers **Open your company** when
-  only one company remains. Selection still uses `CompanyContextProvider` and its navigation guards.
-  Company and class context belong in the address, so browser Back/Forward and task links retain the
-  selected scope.
-  `packages/shared/src/hooks/useCompanyOwnership.ts` owns company aggregates and sequence-bound
-  holder reads for both clients; the web gives it the class and holder page from the address
-  (`useListParams`), and the app keeps them in the screen. `dashboard/src/pages/home/useOwnershipMember.ts`
-  reads only the selected member association. `packages/shared/src/hooks/useOwnershipCompanies.ts`
-  merges company and member indexes with current appointments (`useOwnAppointments`, beside it) for
-  the directory, which the app's Dashboard lists too ([navigation](mobile.md#navigation)). The overview keeps its ownership ring
-  (`dashboard/src/pages/home/OwnershipRing.tsx`), linked class list and exact metrics in the page folder. Company-authorised readers obtain sequence-bound, server-paged holder details;
-  members obtain only their own position and the optional shared aggregates from the existing
-  association-bound read. A real member link, not a matching name or company appointment, supplies
-  the personal position. No full-register reads are needed just to list companies.
-  Static, data-free placeholders reserve loading space, and confirmed figures appear directly.
-  Until the register is opened, the Ownership overview stays hidden unless the person has their own
-  member record: an administrator sees Getting started, a short note with a **Set up your ledger**
-  button that opens the same selected-company Ledger page as the sidebar's Share classes link.
-  Creation and unfinished setup are reached from that shared entry; the Dashboard does not choose
-  a different destination based on class count. Other readers see a one-line note. Read-only awards remain separate entitlements, with the promise and nonzero lifecycle
-  quantities above their full breakdown and terms in **Show award details**.
-- The Certificates page (`dashboard/src/pages/documents/certificates/index.tsx`) shows a register
-  reader the company's certificate preparation and a member who is not one their own entries, in one
-  class-selected list. Company rows and preparation require confirmed register access; member-only access
-  never reads the full company register, and a register reader's view uses no member record.
-  `CertificateRecords.tsx` renders aligned rows with the shareholder or change, shares, kind and
-  short date, and for a register reader a compact **Prepare**, or **None due, the
-  entry was reversed**, at the row's end. Below `md` each row
-  takes two lines, using the shared `certificateFacts` as the app does, and a reversed entry's
-  status is labelled **Certificate:**; rows don't expand. Each record keeps its class visible;
-  the page heading's top-right icon button with the accessible name and tooltip Filters opens
-  `FilterPopover`. A register reader's panel holds draft class, shareholder search and certificate
-  status; a member's holds only the class, and appears only when they have more than one. The
-  heading has no repeated filter summary or match count; dismissing the panel preserves the
-  unapplied draft. Apply writes `class`, `q` and `certificate_status` to the URL; Clear preserves the
-  class and removes search and status. Company entries are filtered on the server before paging;
-  own-member history is read fully. Preparation opens a focused main-page form.
-  `packages/shared/src/hooks/useCompanyCertificates.ts` reads a register reader's records for both
-  clients over `useClassRegister` beside it (the class list, the person's appointments with current
-  register-read authority, and the selected class's register), and `useClassCertificate` previews
-  and downloads one entry's certificate; the shared `isCertificateEntry`, `canPrepareCertificate` and
-  `certificateStatus` decide which rows are listed and preparable. The app's Certificates screen
-  renders the same records at phone width ([navigation](mobile.md#navigation)).
-- Certificates reads the member's records through an owner-bound member-records controller.
-  Choosing a class on Certificates reads that class's own entries. Active web reads follow
-  [automatic data freshness](#automatic-data-freshness); the web takes no member action through it.
-- Ledger on the web (`dashboard/src/pages/company/ledger/index.tsx`): one page renders the
-  Ledger overview, Activity, Issue shares, Transfer shares, Corrections, Shareholders, Member access,
-  Employee share scheme, Inspection copies and Company pack views by hash.
-  Legacy certificate hashes redirect to the dedicated Certificates page.
-  Ledger lists its share classes in one Share classes `Section`, a compact `LinkRow` per class with
-  its issued shares as the figure and `classFacts` (code, and current shareholders or a note while the
-  ledger is not opened) beneath; each row opens the class's page.
-  **Add** sits in a right-aligned row below the card, including the empty card. Task
-  views show their selected workflow rather than the ownership overview or header task switches.
-  It keeps every class's controllers for register decisions mounted, merely hidden, so changing
-  view, task or class (the Share class selector) keeps an unfinished request with its class, payload
-  and retry key. People and member controllers also stay mounted across the Shareholders views. Held
-  work disables its controls.
-  Controllers
-  report held work (an unfinished form, or a decision busy or awaiting recovery) under keys naming
-  their task, class and any record (`allotments/`, `transfer/`, `corrections/` for opening records, `awards/`, `grants/`;
-  member access separately). While anything is held, the page keeps its retained company and class
-  scope, prevents company changes, disables class selection and other sidebar tasks, and pins held task
-  work to its task and class. The held task's sidebar link remains available from a sibling view
-  so its original request can be resumed. `dashboard/src/components/LedgerNavigation.ts` carries
-  this scope and navigation readiness between the page and frame, including `shareholderView` for
-  held person saves and member actions. Direct navigation elsewhere offers a link back to the
-  original form or action. A selection lasts one navigation
-  (`location.key`). Links built by
-  `registerPlace` (`dashboard/src/pages/company/ledger/shared/registerPlace.ts`) pick the company
-  (or the class's company), class and task hash and focuses that class; with a record it focuses that
-  record instead and shows its outcome line. `inviteMember` chooses the invitation's recipient on
-  Member access.
-  Corrections shows recorded entries in rows that don't expand, each with **Delete** for a current
-  preparer, and retained supporting records as compact summaries that open their details and permitted
-  downloads, alongside their capability-guarded maintenance workflows. Register-read
-  access alone grants no mutation. Inspection copies keeps class inspection-copy preparation;
-  Company pack stays at company scope. Their forms and prepared lists use the shared
-  `useClassInspectionCopy`, `useCompanyPackAuthority`, `useCompanyPack`, `useInspectionCopies` and
-  `useCompanyPacks` (`inspectionCopiesKey`, `companyPacksKey`), with `inspectionCopyFacts` and
-  `companyPackFacts` wording each prepared row, as the app's Inspection copies and Company pack
-  screens do, the app reading the selected class through `useClassRegister`.
-  `documentTask` isolates one focused output form in the existing
-  frame. Its keyed forms retire previews when their context or source readiness changes; draft
-  retention depends on each form's lifetime. Current appointment and exact-source validation still
-  apply. Supporting attachments stay with their person or class. Employee share
-  scheme uses the
-  shared class-card spacing and shows only the selected class, with one preparation action below its records.
-  Share class selection lives in the page heading's Filters popover and locks while award preparation or its recovery is open; all class controllers stay
-  mounted. Preparation replaces that class's award list while preserving its controllers. Each award row
-  links to `pages/company/ledger/award`, which reads the award, its class register, grants and appointments,
-  hosts `AwardRecord`'s vesting and entitlement-change forms, and publishes its held state through
-  `LedgerNavigation` so `CompanyContextProvider` blocks leaving while an outcome is uncertain. The award
-  reads (`useRegisterAwards`, `useRegisterAward` and the award's vesting, ending and reversal reads), the
-  grant read (`useRegisterGrants`), the forms (`useAwardForm`, `useAwardVestingForm`,
-  `useAwardAdjustmentForm`) and the document downloads (`useAwardRecordDownload`) are shared, and the
-  app's Employee share scheme and award page render the same views at phone width
-  ([navigation](mobile.md#navigation)). Issue shares' allotment read (`useRegisterAllotments` with
-  `allotmentsKey`), its investor and non-paid forms (`useAllotmentForm`, `useGrantPreparation`), their
-  document downloads (`useAllotmentRecordDownload`, `useGrantRecordDownload`), `registerSteps` and the
-  class entries key (`entriesKey`) are shared too, and the app's Issue shares renders the same records,
-  forms and reviews at phone width, keeping only the selected class's issues mounted and locking Share
-  class while one is open ([navigation](mobile.md#navigation)). Transfer shares' read
-  (`useRegisterTransfers` with `transfersKey`), its preparation (`useTransferPreparation`, which hands the
-  prepared transfer to the page instead of navigating) and its document download
-  (`useTransferRecordDownload`) are shared the same way; the app's Transfer shares renders the same
-  records and reviews, with the preparation on its own page. Corrections' reads (`useRegisterEntries`,
-  `useRegisterImports` with `importsKey` and `useRegisterParticulars`), its entry delete
-  (`useRegisterEntryDeletion`), its record downloads (`useImportRecordDownload`,
-  `useParticularsRecordDownload`) and the entry helpers (`entryLabel`, `entryWithPeople` and their
-  siblings) are shared too; the app's Corrections renders the same rows and
-  records with their decisions. A
-  section whose
-  read succeeded empty is omitted, while a failed read keeps its
-  retry and an uncertain decision its recovery. Private content renders only while its view is
-  visible, its reads have settled and `hasCurrentRegisterReadAuthority` confirms a current
-  register-read appointment.
-- A share class's page on the web (`dashboard/src/pages/company/ledger/detail`) reads the class and
-  its current holders through the shared `useShareClass`, its Class rights through `useClassRights`
-  (whose rights groups, checks and summaries are in `packages/shared/src/utils/class-rights.ts`).
-  Its class-wide document downloads use the client's `FileDelivery`; shareholder attachments stay
-  on the shareholder's page. The app's Ledger overview and class page retain their existing views
-  at phone width ([navigation](mobile.md#navigation)).
-- Web setup for a new class reads the company directory with `useCompanyPeople`
-  (`register-people/`), so preparers can choose a saved person even before the first class exists.
-  Setup for an existing class, investor and non-paid issues, transfers and employee awards use
-  `usePeople` (`register/members/`). Both hooks in `packages/shared/src/hooks/usePeople.ts` use
-  responses validated by `isRegisterImportMembers`. These flows share the searchable
-  [person picker](frontend-ux.md#choosing-a-person) (`PersonSelect` and `PersonFields` in
-  `shared/PersonPicker.tsx`).
-  Member invitations give `PersonSelect` the company's holders and award recipients from
-  `invitationMembers`.
+- **Dashboard.** `pages/home/OwnershipBrowser.tsx` uses `useOwnershipCompanies` to merge
+  companies, appointments and member associations without downloading registers. A matching
+  name confers no personal position. Keep company, class and holder page in the address
+  ([ownership queries](#lists-figures-and-currency)).
+- **Ledger.** `dashboard/src/pages/company/ledger/index.tsx` switches views by hash. Keep
+  class decision, people and member controllers mounted. Render private content only in a
+  visible view with settled reads and current authority. `LedgerNavigation` publishes held
+  work by task, class and record, including `shareholderView` for people and member actions.
+  Pin company, class and task until resolved. Disable conflicting choices while keeping a
+  route back to the original action. Use `registerPlace` to focus a class or record and its
+  outcome. Consume selection once per `location.key`. Scope `issueMember`, `issueAward`,
+  `fromMember`, `toMember`, `openingMember`, `inviteMember` and `registerRecord` to that target.
+- **Activity.** `useRegisterActivity` validates company and class on proposals and particulars
+  and sorts by preparation time without reading holdings. Dashboard and **Needs attention**
+  read pending proposals and check current approval and recording authority. Invalidate only
+  the selected task list, then reread under its own checks. A requested issue takes precedence
+  over an unfinished preparation. Keep **Resume preparation** and respect held recovery.
+- **Class and award pages.** `ledger/detail/` owns setup, rights and class details. Preserve
+  explicit import or correction context. Ordinary selection never starts a replacement opening.
+  `ClassAwards` lists all classes unless filtered and locks the chosen class during preparation
+  and recovery. `ledger/award/` owns vesting and entitlement changes and publishes held work.
+  Reuse `RecordShell`, `DecisionTrail`, `PreparationShell` and `useRegisterPreparationOwner`
+  where applicable. Keep specialised task guards with their pages.
+- **Outputs.** `useCompanyCertificates` and `useClassCertificate` use `useClassRegister`
+  for register readers. Member-only history uses just the selected association. Never load the
+  full register for a member. Ledger's `documentTask` isolates inspection and pack forms.
+  Use `useClassInspectionCopy` for a class and `useCompanyPackAuthority` and `useCompanyPack`
+  for a company. Retire previews on source or scope changes.
+- **Account and access.** `useCompanyTeam` owns appointment, team and invitation keys and
+  revocation. Account uses `ownOnly`. Refresh shared appointments after revocations, refused
+  previews and decisions, and refresh register sources on imports. `useAuthorityRequests` and
+  `useAuthorityRequestForm` inject client file handling. Keep personal and company editors
+  separate, sending only changed company fields. Clear account data on confirmed deletion.
 
-  The list includes award recipients without shares, whose first award gave them a person record;
-  `on_register` false marks them. `personRequest` (`packages/shared/src/utils/people.ts`) sends a
-  chosen person under their member ID as an existing member, award recipients included, and a grant
-  from an award names the award's recipient the same way; each flow filters the list by its own
-  rule. On Ledger, navigation state `issueMember` opens Issue shares
-  with Investor issue and that person chosen, `issueAward` opens it with Non-paid issue for that
-  award, and `registerRecord` focuses the selected record in the task. `fromMember` chooses a transfer's
-  transferor. The app's Issue shares takes the same choices as route parameters (`member`, `award`,
-  `record`), honoured only for the selected company and the named class, and scrolls a focused issue
-  into view. Its transfer preparation takes `fromMember` as a route parameter for the route's
-  company, honoured when that company's register is readable and the class belongs to it.
-
-- A shareholder's page on web (`dashboard/src/pages/company/ledger/member`) and mobile
-  (`mobile/src/screens/shareholders/ShareholderScreen.tsx`) reads, through the shared
-  `useShareholder` (`packages/shared/src/hooks/useShareholder.ts`), the named
-  company's classes and holders through the same queries as Ledger, the company's recorded
-  particulars (`register/members/` of its first class), every page of the member's entries in each
-  class (`register/entries/` with `member`) and their awards (`register-awards/` with `member`). It
-  renders the person only while the account, classes and holders are current; particulars, history
-  and awards also need `hasCurrentRegisterReadAuthority` on settled appointments and their own settled
-  read. Documents reads the person's retained attachments across classes; the app's class details
-  retains the same links for its class. **Change particulars**, offered only when the member row's
-  `followsProfile` is not true, rechecks a current appointment that can change
-  particulars (`appointmentForParticularsEdit`), adding documents rechecks current preparation
-  authority, and attachment downloads require current register-read authority. While register work
-  is held, Shareholders' Details links are disabled. The app's Shareholders, a shareholder's page, its
-  particulars change and Member access render the same views at phone width through the shared
-  `shareholderList`, `usePersonRegistration`, `useShareholder`, `useParticularsMember`,
-  `useParticularsEdit` and `useMemberAccessForm` ([navigation](mobile.md#navigation)). Both clients
-  reuse `useMemberDocuments` for the person's documents across classes. The web UI lives beside its
-  page in `dashboard/src/pages/company/ledger/member/MemberDocuments.tsx`, and the native UI in
-  `mobile/src/screens/shareholders/ShareholderDocuments.tsx`. Neither class page duplicates these
-  attachments. The shared read is scoped to the person; the upload still binds the chosen share class.
-- Register reads: the web reads the person's appointments through the account-bound cache Team and Account
-  share and rereads them after a revocation on Team, Account or Representative authority, a refused decision or
-  preview and a recorded decision other than an import's (which refreshes the imports, the register
-  and its entries). Entries load newest first, a page per Load more: an entry a later page repeats
-  is listed once, a page with a non-whole share change fails, and a corrected or reversing entry
-  reads as not loaded yet until its page arrives. A proposal of another company or class, an
-  unreadable holding and an entry lookup answering with entries it was not asked for fail the
-  read. Each repeated control is named for screen readers after its visible label and its entry or
-  proposal.
-- Team (`dashboard/src/pages/company/team`, and the app's Team screen,
-  [navigation](mobile.md#navigation)): `packages/shared/src/hooks/useCompanyTeam.ts` reads the
-  person's appointments, the selected company's team and the invitations they issued, under keys that
-  carry the owner (`ownAppointmentsKey`, `companyTeamKey`, `teamInvitationsKey`), and holds the owner
-  guard, the revocation and its confirmation. `useAcceptInvitationForm` and `useTeamInvitationForm`
-  beside it send an acceptance and an invitation, and `packages/shared/src/utils/appointments.ts`
-  holds the appointment helpers both clients render with. Account's Your appointments
-  (`dashboard/src/pages/settings/YourAppointments.tsx`, `mobile/src/screens/settings/Appointments.tsx`)
-  calls the hook with `ownOnly`, which reads only the person's appointments, and renders Team's
-  appointment rows and revocation dialog. Each client passes the selected company:
-  the web from its company context (or the address's `company` without one), and the app from its
-  company list, with its session and Expo Crypto's `randomUUID` for invitation keys. The web's date
-  fields add `useIncompleteDates`.
-- Representative authority (`dashboard/src/pages/company/authority`, and the app's Representative
-  authority screens, [navigation](mobile.md#navigation)): `packages/shared/src/hooks/useAuthorityRequests.ts`
-  reads the person's requests (`authorityRequestsKey`) and their draft companies, withdraws, admits
-  and revokes, and fetches evidence for a save function each client supplies (the web's `saveFile`,
-  the app's share sheet). `useAuthorityRequestForm` beside it submits a request with any evidence
-  file, a browser `File` or the app's picked file (`UploadFile`). Each client passes the selected
-  company: the web from its company context (or the address's `company` without one), the app from
-  its company list, with its session and Expo Crypto's `randomUUID`. The request page's
-  `requestScopeLabels` (`packages/shared/src/utils/appointments.ts`) lists capabilities in the order
-  the request recorded them, and the status tones (`AUTHORITY_REQUEST_TONES`) are shared too.
-- Company: reads the selected company's complete detail; an edit sends only changed fields.
-- [Settings](../business/participants.md#settings) keeps personal and company Profile editors and
-  their authority checks separate. Account includes the current Terms on the web. Account deletion
-  in Data and privacy clears cached account data after server confirmation.
-- Signup on both clients collects only `fullName` through `useSignupUserProfile`, which validates
-  and PATCHes that field alone, preserving an existing address. Profile shows full name, email and
-  address on both clients, with editing for name and address.
-
-Next: [frontend UX standards](frontend-ux.md), [mobile](mobile.md), [authentication](security.md#authentication-and-sessions),
-[company workflow API](backend.md#company-workflow-api) and [testing](testing.md).
+See [frontend UX standards](frontend-ux.md), [mobile](mobile.md) and [testing](testing.md).

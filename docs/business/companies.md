@@ -2,22 +2,9 @@
 
 [Business processes](README.md) · [Documentation](../README.md)
 
-How a company joins Ledova and who may act for it: signup and the representative's declaration,
-team invitations and appointments, company information and company status. It is written
-for company representatives, support staff and anyone learning how company authority is established. The representative declares their own authority and Ledova does
-not verify it ([self-declaration decision](../decisions.md#company-representative-verification));
-who holds which capability is in [company capabilities](README.md#company-capabilities). All of it
-happens on the web, and the mobile app also has [company signup](#company-signup), the web's
-[Team](#team-invitations-and-appointments) and
-[Representative authority](#representative-authority-requests), and
-shows a company's administrators and register readers its ownership overview, its
-[Ledger](register.md#the-register-page) with each [share class's page](register.md#the-share-class-page),
-[Issue shares](issuing-shares.md#ways-to-issue-shares),
-[Transfer shares](register.md#non-paid-transfers-between-members) and
-[Corrections](register.md#deleting-a-register-entry), its [Shareholders](register.md#the-register-page) with its
-[Employee share scheme](issuing-shares.md#employee-awards-and-vesting) and
-[Member access](member-records.md#member-access), and its [Documents](member-records.md#outputs-at-a-glance)
-([decision](../decisions.md#mobile-app-like-the-web-at-phone-width)).
+Use this guide to set up a company and manage appointments on web and mobile.
+The representative [declares their authority](../decisions.md#company-representative-verification).
+[Company capabilities](README.md#company-capabilities) determine who can act.
 
 - [Company signup](#company-signup)
 - [Representative authority requests](#representative-authority-requests)
@@ -30,12 +17,8 @@ shows a company's administrators and register readers its ownership overview, it
 
 ## Company signup
 
-Company signup and the representative's initial authority finish in one flow on web and mobile
-([combined signup decision](../decisions.md#combined-company-signup-and-initial-authority),
-as amended the [same day](../decisions.md#simple-signup-documents-and-team-after-registration)).
-Ledova does not look the company up in the ABR or any other register
-([decision](../decisions.md#abr-company-check-removed)), and nobody at Ledova reviews or approves it
-([decision](../decisions.md#company-activation-removed)).
+Signup establishes the representative's initial authority. Ledova relies on the
+company's information without an ABR lookup or independent identity check.
 
 1. Create your account, verify your email and choose **Company representative** as the account
    type.
@@ -43,10 +26,9 @@ Ledova does not look the company up in the ABR or any other register
 3. Enter the company at **Company details** and continue. Saving creates the company as Draft.
 4. Review the saved information. A short statement beside **Complete company setup** says that
    choosing the button confirms you are authorised to act for this company, including administering
-   its workspace and users, and accepts the [Terms of Service](../decisions.md#launch-terms-draft)
+   its workspace and users, and accepts the [Terms of Service](../decisions.md#terms-and-software-rights)
    (version 2026-12-10) on its behalf. The company remains responsible for its decisions.
    Ledova does not review or approve them. No file, checkbox or delegation choice is needed.
-   Ledova does not check your identity ([decision](../decisions.md#identity-verification-removed)).
 5. Choose **Complete company setup**. This records your acceptance of that declaration, keeps a
    no-file authority request and admits it. Signup completes only once your initial appointment is
    confirmed.
@@ -61,13 +43,11 @@ The initial appointment gives you Manage company information and team personally
 capabilities as delegatable so that you can build the team afterwards. It records you, the company,
 the declaration version and text and the admission time.
 
-After signup, invite users at **Settings → Access → Team**. A company keeps no separate documents on Ledova;
-it uploads its own evidence with the register work that needs it
-([decision](../decisions.md#company-documents-removed)). Completing signup makes the company
-Active ([company status](#company-status)); registration does not incorporate a company with ASIC,
-appoint a director or issue shares. Until the company's register is set up, the company Dashboard
-shows its personal administrators only **Getting started**, with **Set up your ledger** or **Continue setup**
-([the Dashboard](README.md#the-app-at-a-glance)).
+After signup, invite people in **Settings → Access → Team**. Attach evidence to
+the relevant register work. Completing signup makes the company [Active](#company-status).
+It does not incorporate a company with ASIC, appoint a director or issue shares.
+The [Dashboard](README.md#the-app-at-a-glance) shows administrators **Set up your ledger**
+or **Continue setup** until the register is ready.
 
 Resuming an unfinished signup:
 
@@ -269,15 +249,10 @@ remains responsible for its own legal records, so download the
 
 ## Company status
 
-A company becomes **Active** when its signup completes, that is, when its first administrator's
-request is admitted ([decision](../decisions.md#company-activation-removed)). There is no separate
-activation step, and nobody at Ledova reviews or approves a company: Ledova provides the register
-software, and the company remains responsible for its details, its records and its legal
-obligations. A company whose signup is unfinished stays Draft. Companies activated before the step
-was removed keep their activation receipts as records.
-
-The earlier owner submission and platform-staff review was removed with its states and records
-([decision](../decisions.md#retired-company-review-removed)).
+A company stays **Draft** until admission of its first administrator makes it
+**Active**. There is no separate activation or Ledova approval. Companies retain
+responsibility for their details, records and legal obligations. Earlier activation
+receipts remain on file.
 
 ### Staff company controls
 
@@ -290,7 +265,7 @@ admin: there is no API for them, and the database refuses these status changes f
 without the change permission.
 
 Suspension records a status and reason. It does not freeze register work or revoke company
-appointments for this launch ([decision](../decisions.md#draft-company-numbers-and-recorded-suspension)).
+appointments for this launch ([decision](../decisions.md#company-representative-verification)).
 
 ## The Company page
 

@@ -2,523 +2,123 @@
 
 [Engineering](README.md) · [Documentation](../README.md)
 
-How signed-in screens look and behave on web and mobile: the conventions every page follows and the
-one standard way to make each common choice. How the clients are built is in [frontend](frontend.md)
-and [mobile](mobile.md); what each page does is in the business section.
+Use these conventions for signed-in web and mobile screens. See the
+[web route map](frontend.md#pages) for page ownership, [mobile](mobile.md) for native
+details and [business processes](../business/README.md) for permissions and procedures.
 
-- [Signed-in page conventions](#signed-in-page-conventions)
-- [Navigation](#navigation)
-- [Actions](#actions)
-- [Feedback](#feedback)
-- [Copy](#copy)
-- [Choosing a person](#choosing-a-person)
-- [Choosing a company](#choosing-a-company)
-- [Choosing from a short fixed list](#choosing-from-a-short-fixed-list)
-- [Choosing from a bounded list](#choosing-from-a-bounded-list)
-- [How the choice rules are enforced](#how-the-choice-rules-are-enforced)
-- [Lists, search, filters and paging](#lists-search-filters-and-paging)
-- [Loading, empty and error states](#loading-empty-and-error-states)
-- [Forms](#forms)
-- [Validation](#validation)
-- [Dates, numbers and identifiers](#dates-numbers-and-identifiers)
+- [Page conventions](#signed-in-page-conventions), [ownership](#ownership) and [navigation](#navigation)
+- [Actions](#actions), [feedback](#feedback) and [copy](#copy)
+- Choosing [people](#choosing-a-person), [companies](#choosing-a-company),
+  [fixed answers](#choosing-from-a-short-fixed-list) and [bounded options](#choosing-from-a-bounded-list)
+- [Lists and paging](#lists-search-filters-and-paging) and [read states](#loading-empty-and-error-states)
+- [Forms](#forms), [validation](#validation) and [formatting](#dates-numbers-and-identifiers)
 
 ## Signed-in page conventions
 
-Every signed-in page renders in `Page` (`dashboard/src/components/Page.tsx`,
-`mobile/src/components/Page.tsx`) under the page's title. Web form fields use `Field`
-([forms](#forms)). `Page narrow` bounds
-simple task forms and most detailed records, including compact tables. Profile, ownership dashboards,
-company shareholder records, top-level record and document collections, stepped Ledger preparation pages, signed-in member
-invitation reviews and wide tables take the standard workspace width. Inline preparation, review
-and result states retain their collection's frame. Tables scroll within their card on small screens,
-except Shareholders, which lists each person with only the classes they hold below `md`.
-A stepped preparation (register setup, an investor issue, a transfer) is one card: its title names the class or
-the task, `FormSteps` sits at its top, each step has a small heading unless it would repeat the step's name, as in
-register setup, and one primary action ends the step.
-Web and native register setup use one **Ledger setup** card, with **Share class**, **Class rights**,
-**Shareholders** and **Review** steps. The class name stays in the page header. The first step groups any name, code and type asked for
-and the record date, reusing the inline metadata editor rather than a separate Class details card or nested card.
-In its read view, name/code and type/date share a two-column grid on wide screens, with labels
-above values, stacking on phones. **Edit** and **Delete** appear only on the Share class step, alongside
-Cancel and Continue in one bottom-right workflow footer that fits one row at phone width. Later steps show only their own
-navigation and decision controls. Class rights groups **Back**, **Add** or **Edit**, and
-**Continue** in that footer when its explicit editor is closed (owner, 19 November 2026); continuing without rights
-creates no assumed terms or revision. On the web, closing the rights editor returns focus to that action. Shareholders groups **Back**, **Add** and
-**Continue** in that footer; an open shareholder editor keeps its own Cancel/Add or Save controls.
-Do not add a second class-action row or controls beside the setup heading.
-New classes show their editable fields; existing classes keep the server's edit/delete restrictions.
-New-class presets use one **Start with** radio group, one preset per line, leaving out a common class whose code
-the company already uses. A common class sets its own name, code and type, so Class name, Class code and Class type
-are asked only for **Another class**. Name/code and type/date then share the existing two-column form grid, stacking
-on phones. The Class rights step shows its status, with its Add or Edit action in the footer;
-the governing-document note appears with its editor or recorded terms.
-While a metadata task is open, its explicit Save/Cancel or recovery controls replace the opening's
-Cancel/Continue footer and block step changes without discarding the draft. Metadata saves and
-ledger confirmation remain separate commands. Class rights keeps its separate explicit Save/Cancel
-and recovery controls. Returning to it from Review retires the saved opening for editing before
-showing the selected step, preserving the copied date and shareholder draft. A recorded ledger shows
-its state as a `Status`.
-After a selected step opens, focus moves to its current-step label on web and native, including
-after a saved Review is retired. Validation errors keep their existing error-summary focus.
-Company information, authority records and company team use this workspace frame too.
-Team is the selected company's page: its Appointments, **Invite** and the invitations you
-issued (owner, 5 November 2026). Inviting replaces the collection with one focused inline task, a
-card titled **Invite a company user** that retains its mounted editors and drafts. Accepting a
-company invitation is the same kind of task, **Accept a company invitation**, opened at once from Account's
-**Company officer invitation** (Team's address with `#accept`), or for someone with no appointments
-who owns no company once their appointments load. Of the two tasks, only inviting, which draws on
-those appointments, shows their loading or failure. The invitation's appointment choice starts each option with
-its appointment date. Appointment rows are compact at every width: the company or person with the
-status at the right; one muted line with a team member's email and the actions (**All actions**
-when the appointment holds every one) and any delegation ("may delegate all of these" when it
-matches, "may delegate all actions" when it covers every one); and one with the source and short
-date, any revocation and the expiry. A compact **Revoke** sits at the right edge, on the
-line that holds an own appointment's **Show the declaration**. Issued invitations show the company,
-their actions, and their acceptance or deadline with the appointment's expiry. The app's Team has
-the same cards, rows and inline tasks at phone width.
-Ledger lists its share classes in one **Share classes** card, a compact row each (owner, 5 November
-2026): the class name with its issued shares at the right, then one muted line with its code and its
-current shareholders or a short note while its ledger is not opened (`classFacts`). Each row opens the class's page, which keeps the
-full notes. A class whose ledger is not opened shows its setup only to
-someone who can open the setup form: a preparer, or an approver or confirmer with a saved review.
-Anyone else with register access sees the read page with Class rights and the Summary, which
-carries the class's code and type; the Class details card appears only for someone who may edit or delete.
-Selection controls appear only when at least one class is removable. Omit **Select all** for
-a single class. Align the header and row checkboxes with the class names. Web keeps a separate
-44px checkbox column. In the app, **Select** switches to full-row checkboxes with a minimum
-44-point touch target. **Cancel** restores the class links. Partial selection has a mixed checkbox state. Protected rows remain selectable in a mixed list and keep their reasons. For company readers, the register pages (Ledger, Shareholders,
-Employee share scheme, Certificates and the register tasks) list share classes in the order they were created, oldest first, in their
-cards, columns and class choices (owner, 28 October 2026). Dashboard ranks its class
-list by issued shares. Ownership dashboards put their overview and charts before
-record-management details, with awards separate from issued shares. On the web the selected company uses one
-ownership ring beside a linked class list, with full class names before their secondary codes.
-Each class row is compact: the name with its issued count at the right, then one muted line with the
-class code, its share of the company's issued shares and, for a member, **You:** and their holding.
-Names wrap without displacing the count. Select a segment or class row to open an aligned class
-details card beneath the overview. A muted trailing chevron identifies class rows that open this
-detail; holder rows keep their highlight-only interaction. Show the relevant exact totals and own
-position, followed by the ranked holder list, a [page](#lists-search-filters-and-paging) at a time, only for company-authorised readers. The
-card has no **Filters**: the class rows switch classes, the trail's **Company ownership** returns to
-the overview, also from a class the overview no longer lists, and shareholder search stays on
-Shareholders (owner, 3 November 2026). For company-authorised readers, a **Class details** row at the
-end of the card opens the class's Ledger page, on the web and in the app. A member
-without register access gets a
-**Certificates** row there for a class they hold, as on mobile. Each
-compact holder row aligns the shareholder's name, a
-horizontal bar, exact shares and percentage of the class. Hover and keyboard focus emphasise the row
-with short transitions that honour reduced motion; keep all figures visible without a tooltip.
-Rows stack their name and figures above the bar on narrow screens. Hover and keyboard focus on the
-class list highlight the matching segment
-and its exact class quantity in the ring's centre; otherwise the centre shows the company total.
-The ring uses a fuller band without changing segment proportions. Its highlighted segment has a soft
-class-coloured glow and a short lift. Reduced motion keeps this emphasis static; no loading pulse or
-entrance animation is needed.
-Keep the ring aligned at the top beside its list, so a long list never pushes it below the overview.
-Keep class colours consistent in both views and through list search and paging. Long class lists
-use shared search and the standard [pager](#lists-search-filters-and-paging); small and zero-share classes remain directly selectable.
-Returning to the overview by the trail restores focus to the class row or class search.
-While company ownership loads, reserve the dashboard's summary and chart space with a static,
-data-free placeholder. The same neutral ring covers the lazy chart import. Show confirmed data
-directly when ready, without artificial waiting time, placeholder figures or entrance tracking.
-Keep a modest minimum-height holder area, showing a static loading status instead of stale holder
-figures while reading. Short results, empty states and errors retain that minimum area; preserve
-the existing access clearing and retry controls.
-Narrow screens show the linked list without squeezing the ring. A chart failure leaves the same
-list usable. Percentages name their denominator; issued share counts do not imply voting power,
-economic value or a fully diluted option pool. Preserve the sidebar for navigation to other pages
-and keep record actions there.
-The web Dashboard is one Ownership browser for a person's company relationships. With several
-companies, **Switch company** in the page heading chooses one ([choosing a company](#choosing-a-company));
-the overview uses the full workspace width. A single company opens directly. Show a company
-once even when the person both administers it and holds shares. Use the same ownership ring, linked
-class list and hover/focus treatment across relationships, with the person's own position beside the
-company figures they may read: a member's overview starts with **Your shares**, and a class row adds
-"You:" with their count only where they hold shares in it. Selection progresses from company to class
-to permitted detail; keep a breadcrumb and browser Back/Forward, with company and class in the
-address. On narrow screens, stack the levels rather than squeezing several columns together.
+Use `Page` in `dashboard/src/components/Page.tsx` and `mobile/src/components/Page.tsx`.
+Keep one title, contextual actions and an optional muted sentence that adds information.
+Use the page gap between title and sections. Use `Page narrow` for simple tasks and most
+record details. Profile, Dashboard, shareholder records, collections, stepped preparations,
+invitation reviews and wide tables take the workspace width. Keep that frame when a collection
+opens an inline task, review or result. On phones a tap acts even with the keyboard open.
 
-Company-authorised readers may open the class's paged holder breakdown. A member without that access
-sees only their own position and, where the company enables sharing, aggregate company/class totals.
-Other holders' identities and records stay private. Without shared figures, label the ring as the
-person's own shares by class; unavailable company totals are not zero. Keep company selection
-available after a selected-company read fails, while withholding that company's figures. Never
-combine different companies' shares into a single ownership percentage or imply a valuation.
+### Cards and rows
 
-Awards remain in a separate card below the ownership panel. Member awards show the promise and
-nonzero lifecycle quantities, each label above its number, with the full breakdown and terms under
-**Show award details**. An award that has issued shares notes that they are already included in the
-holding (owner, 3 November 2026). The Dashboard contains the overview and read-only
-awards; requests, documents and record-management actions stay on their focused pages.
-Profile holds Personal information, with **Edit** to open its form, and Company details for a company
-administrator, with **Edit**. Both use one-line rows with the action as compact text at the right edge;
-Profile shows no company's recorded particulars.
-Share history and certificate tracking belong in Documents.
-Section spacing is scoped to
-the frame; sign-up keeps its own presentation.
+Use the blocks in `dashboard/src/components/Ledger.tsx` and `mobile/src/components/Ledger.tsx`.
 
-The title row holds the title and contextual page actions, with a one-sentence muted lede under it
-only where it adds to the titles. On web card collections, the primary creation action follows the
-last card in one right-aligned, wrapping row, rather than the title row; keep its content width.
-Ledger's **Add**, Issue shares' **Prepare** and Transfer shares' **Transfer** follow this
-pattern. The first
-section follows at the same gap as between sections (`Page`
-is one flex column with a single gap; add no margin under the title). On mobile `Page` is a scroll
-view with the web's phone sizes and an optional lede. Every page's header is
-the web's phone top bar: the menu button, the page's title (Newsreader, 20 points), its one contextual
-action and the bell. A page with a parent shows a back arrow in place of the menu button, as on the web
-([back arrow](#navigation)), returning to the previous page as Android's Back and the iOS swipe do. A tap on a
-control acts at once, even while the keyboard is up.
+- `Section` is one raised card with a hairline border and a Newsreader heading. Web uses
+  `rounded-2xl` in the frame and `rounded-xl` outside it. Use a small heading or rule for
+  groups inside. Keep paragraphs and the lede at `max-w-prose`. Put secondary controls in the
+  heading's `actions` slot (`action` on mobile). A collection's primary creation action follows
+  its last card in a right-aligned wrapping row.
+- `Rows` holds labelled `Row` values (`Fact` on mobile). Use tabular figures. Stack labels
+  over values below `sm` unless `inline` keeps a right-aligned, wrapping value beside its
+  label. Use inline facts for authority requests, class summaries and setup review figures.
+- `LinkRow` makes the whole row interactive. Use a link for navigation and a button for an
+  inline task or action needing navigation state. Name the record or destination, show the
+  main figure at right and secondary facts below. Disable blocked rows during held work.
+  Use underlined links in prose or for external resources.
+- `Status` pairs a small decorative mark with words. Name the subject when the column
+  heading disappears. Keep one tone map per status family. Compact record actions sit at
+  the right edge, below the facts on phones unless the action fits their first line.
+- `MoreToggle` uses `aria-expanded`. `ShowMore` keeps optional content mounted while hidden.
+  Keep key facts, status, next action and relevant privacy, authority and recovery guidance
+  visible. Put long terms, history and optional documents behind disclosure controls.
+- Anchor compact secondary panels such as notifications and filters without shifting content.
+  Use Headless UI `Popover` on web and `AnchoredPanel` on mobile. Pages own the fields and state.
+- Mobile `SwitchRow` applies a setting immediately. Disable during save, retain the saved value
+  on refusal and show the error in the card. Use a checkbox for a choice saved with a form.
 
-The ledger blocks (`dashboard/src/components/Ledger.tsx`, `mobile/src/components/Ledger.tsx`) and
-`PageAction` (`dashboard/src/components/Page.tsx`) each enforce one rule:
+Use plain fields with a hairline border on the card surface, numbered steps and coloured text for
+warnings and errors. Avoid nested cards and tinted boxes. Sign-in and signup keep tinted fields
+and boxed outcomes. Use monospace for technical addresses and hashes.
 
-- `Section`: a raised card on the page ground (`bg-surface-raised`, a `border-border` hairline,
-  `rounded-2xl` in the frame, `rounded-xl` outside it) with its Newsreader title inside. Forms and
-  things to act on are cards too; a group inside a card, such as a form or a record, gets a hairline
-  rule above it or a small heading, never a nested card. An empty section keeps its real title, one
-  muted sentence ("No share classes yet.") and at most one action; a state is never a
-  title. A card's title is a heading, such as Ledger's Share classes. Use the web's `actions` or mobile's `action`
-  slot for a secondary control beside that heading. Stepped setup keeps contextual controls
-  together in the bottom footer.
-  On the web, every
-  paragraph in a card, including its forms' notes but not flex, right-aligned or truncated rows, and a page's
-  lede keep a readable width (`max-w-prose`).
-- `Rows` and `Row`: ruled label and value pairs for a record's labelled facts, such as an
-  imported shareholder's details or an import's supporting records. The web sets values in tabular numerals
-  and, below `sm`, puts each label above its value; the app's `Rows` hold `Fact`s, which do so by
-  default, left-aligned. With `inline`, a web `Row` or an app `Fact`
-  keeps its label on the left and its value on the right at every width, a long value wrapping right-aligned beside it;
-  an authority request's page uses it for every fact (owner, 5 November 2026), and a share class's page
-  for its summary figures, recorded rights and effective date, register setup for its review's figures and a class's
-  completed details. Setup groups its class facts and date as fields instead. Breakdowns of figures
-  (company ownership) and an award's chart legend keep their own layout, without tinted tiles.
-- `LinkRow` makes the whole row interactive. Use a link for a destination and a button for an
-  inline action or a task that needs the selected class passed in navigation state. Name it for
-  its destination or action, with optional detail lines, an optional `figure` at the right of the
-  title, such as an award's promised shares, and an aside. A step in a checklist, such
-  as "Set up your ledger", and a row that starts a task, such as "Correct copied
-  opening", are named for the step or the task; a record's row, such as a share class in Ledger,
-  for the record; and a row that opens a section of a page, such as "Documents", for that
-  section. Dashboard's class card ends with a **Class details** row, and each of Ledger's class rows
-  opens the class's page. While a held
-  Ledger action blocks leaving, `disabled` dims the row and keeps it from opening, as the sidebar
-  does. A title row never repeats a sidebar destination; an underlined link belongs to a sentence
-  or opens an external resource.
-- `PageAction` and `PageLink` (`Action` on mobile): a content-width action placed with what it acts
-  on: the title row for the page, a section for that section,
-  a row for that row's record alone. A web collection's primary creation action sits beneath its
-  cards, aligned right. Actions do not wait for a row to be selected.
-- `MoreToggle` (`dashboard/src/components/Ledger.tsx`): a plain text button with `aria-expanded`
-  that shows or hides long optional content in place, such as **Show all 5 share changes**.
-  `ShowMore` pairs it with the content it shows: an issue or transfer review starts with **Show
-  details and documents** closed, and
-  long lists sit behind **Show other shareholders (N)**, **Show former shareholders (N)** or **Show
-  the shareholders (N)**. People without shares show their address beneath their name.
-  Certificates, Corrections' **Changes**, Member access and Team rows don't expand:
-  each shows its facts and any status it needs, with its permitted action right-aligned at the row's
-  end. On wide screens the action has its own fixed-width column (from `xl` for Certificates and
-  Member access); on narrower screens, and for Team at every width, it sits beneath the row's facts,
-  still at the right edge, except Changes' compact red **Delete**, which stays at the end of the row's
-  first line. Member access's **Revoke**, Certificates' **Prepare** and Team's
-  **Revoke** are compact text actions, placed like the others.
-  A shareholder's Holdings and History rows don't expand either: the class, or the
-  entry's kind, with the shares at the right, then the facts in muted text, with a holding's compact
-  **Transfer** beneath them at the right edge. Register setup's shareholders and a copied opening's are
-  compact rows at every width (`MemberRow`): the name with the shares at the right, the address, then the facts, with
-  **Edit** and **Remove**, or **Allotments**, as compact text actions at the right edge. **Change particulars**, **Issue
-  shares**, **Open Employee share scheme** and **Invite** sit at the same edge as
-  compact text actions. The Account and Data and privacy rows and an action that stands on
-  its own follow the same edge on web and in the app: Try again after a failed read, **Retry
-  original member action**, and in the app the Invitation page's and empty Dashboard's actions. Load
-  more keeps its place.
-  Representative authority requests are compact `LinkRow`s that open each request's own page: the
-  company with the request's status at the right, top-aligned and capped at 45% of the line on both
-  platforms (the app's `LinkRow` takes a status element as its `figure`), then its ACN and short
-  submission date.
-- Optional content uses `ShowMore`, which keeps it mounted while hidden so unfinished input
-  survives. A sidebar group's whole row opens or closes it ([navigation](#navigation)).
-  Substantial record reviews use the main page; brief confirmations can use dialogs.
-- `Popover`: compact secondary controls, such as filters and notifications, may open an anchored
-  panel without moving page content. Filters use `FilterPopover`
-  (`dashboard/src/components/FilterPopover.tsx`), which shares Headless UI's `Popover`,
-  `PopoverButton` and `PopoverPanel` pattern with the notification bell and owns only the trigger,
-  panel, focus and viewport bounds. Pages keep their fields, data, drafts and validation. On
-  mobile, `FilterPopover` and the notifications panel open the same anchored panel
-  (`mobile/src/components/AnchoredPanel.tsx`).
-  The [filter rules](#lists-search-filters-and-paging) describe its interaction. Editing records,
-  preparation and substantial reviews stay on the main page.
-- `SwitchRow` (mobile): a setting that takes effect at once (biometric sign-in, App lock), as a native
-  switch named by its label, disabled while saving; a refusal keeps the saved value and shows an alert
-  in the card. The theme switch is the icon beside Sign out on web and in the app, not a row. A choice
-  saved with a form stays a checkbox.
-- `Status` is words after a small mark, read as words only. Each
-  status family has its own tone map. A status always names what it describes, and where a
-  column header is hidden at phone width, the row carries the label.
+### Editing and review
 
-On workflow collections, show the saved records first, with class context once where needed.
-The sidebar footer identifies the current company. Keep each recipient, status and key facts
-together, its details on demand, and its next action in a right-aligned footer after secondary
-actions.
-A particulars change from before the one-step edit keeps its supporting-document download in its
-details, with download errors beside it; a one-step change has no actions.
-Name a preview-opening action for that review, such as **Review and approve**; opening it is not approval.
-The creation action replaces the list with a focused preparation form. Return to the records
-on cancel or success, except when a newly prepared [grant](../business/issuing-shares.md#non-paid-grants)
-can open directly for review. Open it once, only for the saved record with current approval and
-issue permissions. Keep the controllers mounted so pending requests and recovery survive.
-Issue shares, Transfer shares and Employee share scheme follow this pattern. Award preparation
-keeps the selected class card and returns to its records after Cancel or a successful save.
-Show awards across all classes until filtered. A single class opens automatically. For multiple
-classes, choose **Share class** in the heading's Filters popover to narrow the list and prepare
-an award. Keep the selected class fixed throughout preparation and recovery. Its preparation,
-vesting and entitlement-change forms put Cancel beside the recording action in `FormActions`.
-Award preparation groups the recipient and promised shares, with new-person details beneath. Agreement
-and vesting use the existing responsive two-column grid, stacking on smaller screens, with short
-contextual labels and one vesting explanation. Employee share scheme has no background refresh; keep draft controls,
-selected-file display and focus stable through entry reads, explicit retries and post-save refreshes
-([read policy](frontend.md#automatic-data-freshness)). Its award list uses `LinkRow`: Recipient and
-agreement date, then Promised, Vested and Issued quantities and the trailing arrow; on small screens the
-promised shares sit at the right of the recipient, with the short agreement date and the vested and
-issued shares beneath as one line. Each row opens the award's own page, built like a
-shareholder's page: the recipient as its title, the class as its lede, the back arrow and a compact
-**Recipient details**, then headed cards without chevrons: **Entitlement** (the chart, whose legend keys
-each colour and lists only non-zero parts, one line each at phone width, and the award's actions),
-**Agreement** (its date with **Download** on one line, and the typed terms, schedule and
-recorded line behind **Show terms and vesting schedule**), **Vesting history** (the latest five events,
-with **Show all**, each a compact row: the shares vested with the date at the right, then **Download**
-and, only while the event can be corrected, **Correct**), **Entitlement changes** (the shares
-ended or reversed with the date at the right, the reason beneath and **Download**) and
-**Non-paid issues from this award**, which lists only issues still in progress; each of these last three
-shows only when it has records. The page shows what someone acts on and leaves the rest where it
-already lives (owner, 5 November 2026): the address on Recipient details, finished issues in the chart
-and on Issue shares, and who recorded each event in the Company pack. Record vesting, End unissued
-rights and Correct open their form inside the Entitlement card, keeping the agreement visible and hiding
-the other cards. While an action's outcome is uncertain the page reports
-held work, so leaving it is blocked as on Ledger.
-The app's Employee share scheme and an award's page have the same cards, rows, forms and states at
-phone width, the forms' fields stacked, and an award's top bar has the back arrow.
-Inline vesting uses one named field group with the event quantity, date and document, short contextual
-labels and the same responsive grid. While an award editor is open, its footer owns the actions;
-hide unrelated record actions instead of leaving a disabled row above the form.
-Non-paid issue preparation uses **Person and shares**, **Terms and acceptance** and
-**Authority and review**, with the issue summary beside company authority on wider screens.
-Show the award recipient and available vested shares on the first step. The agreement belongs
-behind **Show award record details**, with read-only validation targets that open on error. Ordinary non-paid terms stay
-editable fields. Keep the required fields and guards, without repeated descriptions or routine
-upload hints, and show recovery guidance only while the original preparation is held.
-Issue shares is one **Share issues** card with **Prepare** beneath it. Both kinds of
-issue sit together under small muted headings with counts: **Needs a decision** (prepared and
-approved issues), **Issued** and **Rejected**, each newest company issue date first and undated issues
-last (`recordGroups` with `ISSUE_GROUPS` in `packages/shared/src/utils/record-groups.ts`, listed by
-`GroupedRecords`). A group without issues isn't
-shown, one empty state stands for both kinds only once both are confirmed empty, and loading or
-failure is never an empty state. Issued and Rejected show five rows, then **Show all N issues** or
-**Show all N rejected issues**; a group opens by itself when a record beyond its first five was asked
-for, such as from a link to that record, or has a decision in progress. A row has no labels: the recipient
-and share count, then the kind and short company issue date (`formatShortDate`, "26 Oct 2026"), with
-an investor issue's amount on the right. The whole summary is the disclosure button, with a caret,
-for the longer state explanations, compliance responsibilities, terms, history and downloads; only a
-prepared or approved issue shows its status beneath it, followed by its decision actions. The app's
-Issue shares has the same card, groups and rows at phone width, the details' rows stacked as `Fact`s,
-the same forms with their fields stacked, and the same review in place of the records.
-Transfer shares is built the same way: one **Share transfers** card with **Transfer** beneath
-it, and the transfers under **Needs a decision** (prepared and approved),
-**Transferred** and **Rejected** (`TRANSFER_GROUPS`), newest company transfer date first, with **Show
-all N transfers** or **Show all N rejected transfers** after five. A row has no labels: the parties
-as "transferor to recipient" and the share count, then "Non-paid transfer" and the short company
-transfer date; the whole summary opens the particulars, terms, history and downloads. Only an
-unfinished transfer shows its status, followed by its decision actions. Emphasise the review for the
-current stage. The app's Transfer shares has the same card, groups and rows, and the same review in
-place of the records.
+Replace the read view in its card with one editor. Focus its first field, keep Cancel and Save
+at bottom right and return focus to Edit if still available. Keep the draft and file selection
+through same-scope checks. Never let a presentation change reset
+[unresolved work](frontend.md#recovering-a-submitted-company-request).
 
-Web Corrections starts with one full-width `Section` titled **Changes**. Below `md` each entry is
-two lines: the kind, then " · " and the short date in muted text (the company date for an issue or
-transfer, the ledger effective date for other kinds), with a red **Delete** at the end of a row a
-current preparer can delete; then the first two signed movements, with **Show all N share changes**
-for the rest. **Delete** is a compact destructive text action with a 44 px target (`compact` and
-`destructive` on `PageAction`, and on the app's `Action`), confirmed once in a dialog that names the
-entry and its people. A ledger date that differs and any correction or reversal recorded earlier,
-named by kind and date, sit in muted text beneath the first line. From `md` the rows keep their grid
-under **Change**, **Date** and **Share movements**, with **Delete** in its own column. Rows don't
-expand. The records below use Issue shares' summary: opening records, newest first, with the kind
-and shares, then the short record date and member count; and particulars changes under one untitled
-group (`PARTICULARS_GROUPS`), newest as-at date first, five then **Show all N changes**, with the
-member's name, then what changed (`particularsChanged`) and the short as-at date. Only an unfinished
-record, a rejected opening record, or a particulars change that was not applied shows its status
-beneath its summary, followed by any decision actions; its details hold the rest, its downloads
-included.
-Entries are never edited; current register readers can
-inspect retained supporting records and permitted downloads. The same view holds capability-guarded
-copied-opening and particulars workflows. Certificate
-preparation belongs in Documents. Keep maintenance controllers mounted so unfinished work and original-request recovery
-survive navigation. The app's Corrections has the same rows and records at phone width, with an
-opening record's decision reviewed in place of the records. Documents has one
-**Certificates** page for company and member records. **Reports** groups **Inspection copies**
-and **Company pack** where access permits. Certificates and Inspection copies read one class
-at a time. Open a sole class or a valid class link directly. Otherwise show **Share class** on
-the page before loading its history. Lock the choice during preparation.
-Keep the class visible on certificate rows. Register readers use the heading's **Filters**
-popover for shareholder search and certificate status. Omit a repeated filter summary and
-match count. **Apply** updates the URL and filters the full permitted history. **Clear** keeps
-the selected class. Members can choose among their own classes.
-Company pack stays at company scope. Each uses the existing workspace frame, cards, responsive
-field grid and action footer, opening one focused main-page preparation at a time. Certificate
-preparation uses the existing labelled summary rows for share movements, company date,
-ledger date, recording time and PDF page count after preview. No manual certificate reference is
-needed: the server records the exact-entry request when the file is generated. Keep one
-right-aligned Cancel/Preview or Cancel/Download row. Do not offer Edit when nothing is editable.
-**Prepared copies** and **Prepared packs** list what was prepared, with **Prepare** beneath the card as the page's primary action. It opens **New inspection copy** or **New company
-pack** as a card of its own; privacy and source guidance stays with the opened form or download. A new inspection copy
-shows editable request fields before preview and captured summary rows afterwards.
-Each prepared record reads "For" the recipient, then one muted line, then the instruction. A copy's line has the short request date, any
-late delivery and who prepared it when; a pack's has who prepared it when and its share-class count.
-An empty list reads **No inspection copies prepared yet.** or **No company packs prepared yet.**
-Correction and particulars forms use the same
-responsive field grid; their records group document and decision actions in one wrapping footer, left out when no action applies. Keep current source and appointment validation and error retries, without routine
-refresh controls.
+Open substantial reviews on the page in place of the collection and creation action. Focus the
+heading and return focus to the opener on cancel. Show the class, exact target, proposed effect,
+supporting facts and unmet requirements. Put evidence beside authority on wide screens and
+stack it in reading order on phones. Keep Cancel and confirmation together without a second
+dialog. Name the opener **Review and approve**. The confirmation must describe the
+[actual decision](../business/README.md#how-a-company-decision-works). Distinguish approval
+alone from approval with issue. Recheck the exact preview and permissions. A withdrawn step
+stays visible with its confirmation disabled.
 
-Certificates uses one list for the selected company and class. Register readers see the company's
-issue and transfer entries; a member who is not one sees only their own history. On wider screens
-each aligned row shows the shareholder or each party to a transfer with their shares, the kind and class
-beneath, and the short date (with the ledger date beneath when it differs); a register reader's row ends with
-**Prepare**, or **None due, the entry was reversed** when no certificate is due. At phone width each
-entry takes two lines: the same people and shares, then the kind, class and short date in muted text, with the
-ledger date when it differs. A member's own history doesn't repeat their name: the first line is the kind and
-class with the shares at the right. A member's empty class reads **No register entries for this class yet.**
-Rows don't expand.
+Use `Modal` on web and `CustomModal` on mobile for brief confirmations. Label by the heading
+and use `accessibilityViewIsModal` on mobile. Scroll the body inside. End with `ModalActions`,
+plain action first and primary last. Web `formId` lets Enter submit the body form. While busy,
+hold Cancel, backdrop, Escape or Android Back and name the work.
 
-The Shareholders parent opens the people and holdings list. For preparers, **Add shareholder**
-replaces the list and its filters with [choices for the class](../business/register.md#choosing-a-person).
-Keep the current filters and page when returning to the list. Ask where shares come from and
-offer opening, issue and transfer choices for eligible classes. **New change** on a person's page
-uses the same choices with the person selected. Show one footer action. **Back** from the
-class picker restores the choices, then **Cancel** or **Back to shareholders** returns to the
-starting view. If a transfer needs a saved recipient, collect their details before choosing
-a class. **Add person without shares** is a separate list action.
-Reuse the Ledger editor for opening holdings. While entering a person from this shortcut, hide
-inactive steps, other draft rows and company source copies. Restore them with the draft and ask
-for a reason only when correcting an opening. Saving a person alone confirms no shares were assigned.
-**Member access** in **Settings → Access** uses **People** and **Invitations** `Section` cards, in that order.
-On wider screens their rows align under Person, Linked or Invited, and Status, with headers matching
-the row columns. At phone width each row takes two lines: the name with the access or invitation
-status at the right, then the email and the short linked or invited date in muted text. People
-retains current and revoked access records; invitations remain separate records. The view uses the
-standard workspace width and Ledger's aligned change-row pattern. Show names, secondary emails
-or class context and genuine dates in the row, without repeating the page title inside a card.
-A current person's Member access row ends with a compact **Revoke**, which opens the reason form
-beneath the row; its confirmation says what revocation does. A pending or expired invitation shows its
-acceptance deadline, beneath the status on wider screens and beneath the email at phone width.
-Access and invitation records show no internal references, fingerprints or file sizes; these
-remain in the audit records. Keep unavailable reads and their retries distinct
-from confirmed empty collections.
-**Invite** sits in a right-aligned row beneath the Invitations card. Invitation preparation replaces
-the collection with a focused view across the workspace, with member and email fields in the existing
-responsive grid and Cancel and Send together at the bottom right. Keep invitation codes
-out of query keys and logs, and drop the email link's code from the address on arrival: the link opens
-one focused Member invitation page, continuing through sign-in or signup in the same tab. Opened without the link, the page takes a pasted link or its code
-in a field (owner, 3 November 2026), kept for the session like the link's. Show company, shareholder, intended email and expiry before an explicit
-Accept action; opening the link must never accept it. The company sees acceptance status
-and an honest sending result, with a retry on failure; provider acceptance is not inbox delivery.
-Show an action reason only for a selected revocation. Preserve drafts, current authority,
-failed-read retries and original-action recovery; there is no routine refresh control.
-The app's Shareholders, a shareholder's page and Member access have the same cards, rows, forms and
-revocation dialog at phone width, each row's action beneath its facts at the right edge.
+### Register screens
 
-For a substantial record review, replace the collection and its creation action with a focused review
-on the same page. Keep the class and exact decision target clear, then the issue or transfer summary, ownership
-impact and supporting facts. Agreement and receipt, or the transfer instrument, sit beside company
-authority on wider screens and stack on
-smaller screens; long terms, documents and audit references open on demand. Keep Cancel and the
-confirming action together at the bottom right, without another confirmation dialog. Opening the
-review focuses its heading; cancelling returns to its record's opener. Keep the record controllers
-mounted, and preserve current authority, exact preview binding, loading, errors and original-request
-recovery. For web investor allotments and non-paid transfers, a green **Review and approve** action
-opens this read-only review; its green **Approve** confirmation records approval and the ledger
-effect together. Require current approval and application capabilities and their appointments, bind
-the reviewed ownership, class, dates and evidence, and reuse a current earlier approval. A transfer
-already approved but awaiting its entry shows **Ready to complete**. Success shows **Approved** and
-the recorded outcome, without a separate Record issue or Apply action. Keep approval and entry as
-distinct retained facts, with atomic failure and same-request recovery that cannot duplicate the
-effect. Non-paid and employee-award issues use the same page review, with award quantities, ownership
-impact and company authority grouped, and terms and documents on demand. **Approve and issue** records
-both steps together when the reviewer holds both permissions. With approval authority alone, **Approve**
-leaves holdings unchanged. **Record issue** completes a currently approved issue under application
-authority. Rejection also uses page review.
-A web particulars change has no review: it applies in one step, and its record's details show the
-name, address and as-at date before and after in equal columns on wide screens, stacked on smaller
-screens, with any reason beneath. A change a linked member made in their Profile reads **Changed
-by** The member, in their Ledova profile. For a member who follows their profile, the shareholder's
-page and the particulars page show one muted line, "They keep their name and address up to date in
-their Ledova profile.", in place of **Change particulars** and its form.
-Other decision families and separate API decisions keep their existing workflow.
+| Screen | Interaction to preserve |
+| --- | --- |
+| [Share classes](../business/register.md#the-share-class-page) | List classes oldest first throughout register tasks. Use compact links with issued count and `classFacts`. Show selection only if a class is removable. Use a 44px checkbox column on web and 44-point targets on mobile. Select all includes protected rows, supports mixed state and appears only for multiple classes. Review removals and reasons for keeping others. Report partial outcomes. |
+| [Ledger setup](../business/register.md#opening-a-register) | One card with Share class, Class rights, Shareholders and Review. Omit presets whose code is used. Ask for custom fields only for Another class. Group class fields and record date in a responsive grid. Put step-specific actions together in the footer. Metadata and rights editors replace the footer and block step changes until saved, cancelled or recovered. |
+| [Completed class](../business/issuing-shares.md#class-rights) | Class details, Class rights, then Summary. Keep Edit with details and Delete below the cards. Hide deletion while editing. For authorised preparers link disabled actions to visible server reasons. Confirm the named class and irreversible loss of all its records for everyone. Rights groups start unrecorded. Reveal relevant fields on selection and collect extra conditions in Additional terms. |
+| [Shareholders](../business/register.md#choosing-a-person) | Below `md` list only classes held per person. Add shareholder and New change reuse the same choices. Preserve list filters and page. An opening shortcut hides unrelated steps, rows and source copies while editing a person. Restore the draft on return. Saving a person alone must say no shares were assigned. |
+| [Shareholder](../business/register.md#a-shareholders-page) | Keep holdings and history compact. Show profile-managed particulars in place of editing when applicable. Show changes before and after side by side or stacked. Documents belong to the person. Add appends files and needs a holding. Confirm deletion once. Keep class-wide documents with rights. |
+| [Member access](../business/member-records.md#member-access) | Separate People and Invitations, with dates, status and any deadline. Invite replaces the list. Ask for a reason only on the selected revocation. Distinguish provider acceptance from delivery. |
+| [Employee awards](../business/issuing-shares.md#employee-awards-and-vesting) | Show all classes until filtered. Lock the class through preparation and recovery. Link recipient, date and promised, vested and issued counts to the award. Keep Agreement visible while Entitlement hosts vesting or adjustment forms. Hide unrelated actions. Keep correction beside its eligible event. |
+| [Issues](../business/issuing-shares.md#ways-to-issue-shares) and [transfers](../business/register.md#non-paid-transfers-between-members) | Use `GroupedRecords` and shared `recordGroups`. Group by pending decision, completed or rejected, newest company date first, undated last. Expand the whole summary for details. Reveal a focused or pending record beyond the cap. Return to records after preparation, except a saved grant can open for review once with current approval and issue permissions. |
+| [Corrections](../business/register.md#deleting-a-register-entry) | Keep Changes rows flat with kind, date, signed movements and any different ledger date or reversal. Compact red Delete names entry and people in confirmation. Keep opening and particulars records separate, including retained downloads. |
+| [Certificates and reports](../business/member-records.md#outputs-at-a-glance) | Select one class for certificates and copies, opening a valid link or sole class directly. Lock it during preparation. Keep class and reversal status visible on certificate rows. Member-only rows have no company action. Packs use company scope. Show one focused preparation with captured preview facts, appropriate privacy guidance and a Cancel/Preview or Cancel/Download footer. |
 
-On the web, prefer editing a record's details in its existing card: replace the read view with the
-fields under the same heading, with Cancel and Save together at the bottom right. Focus the first
-field when editing opens and return focus to Edit when it ends, if that action is still available.
-Company information and personal Profile details follow this pattern.
-An eligible class uses the same inline Edit, Cancel and Save pattern for its name, code and type.
-A confirmed empty opening can still be edited if there are no other dependencies; actual ownership
-history remains protected. Keep the existing editor; metadata audit history is retained automatically
-and included in Company packs, without a visible history section or extra page controls.
-Current preparers see **Edit** even when editing is locked, disabled with the server's
-`editBlockedReason` visible beside it and linked as its accessible description. Readers without
-preparation authority see no Edit action. Do not infer editing eligibility from deletion eligibility.
-Keep the setup draft mounted while that editor is open. A completed web class page orders its cards
-as **Class details**, **Class rights**, then **Summary**. **Edit** stays
-in Class details; **Delete** sits after Summary, aligned right, because it acts on the
-whole class. Unfinished setup stays first, and the native layout is unchanged.
-Hide deletion while the metadata or rights editor is open; keep its trigger mounted
-while the deletion confirmation is open. Deletion asks for confirmation naming that class and says
-the class and all its records are deleted for everyone and that this can't be undone. When the API
-gives a reason deletion is refused, retain a disabled **Delete** action for authorised preparers
-with that plain reason visibly beside it and linked as its accessible description. A lost reply
-holds the original action for checking. After a deletion, from the class page or the Ledger's
-**Delete**, the `Outcome` line ("Share class deleted.") sits at the top of Ledger's Share classes
-card, on web and app, and clears when another deletion starts or the app leaves Ledger.
-A shareholder's page owns their **Documents** section; do not duplicate it on the web class page.
-Use **Add**, not Edit: uploads append linked attachments rather than overwrite stored
-files. Each attachment shows **Download** and, for current preparers, **Delete** with one
-confirmation ("This can’t be undone"). Keep **Add** visible to current preparers when no holding
-exists, disabled with
-**Record a shareholding before adding documents.** Class-wide governing documents stay with
-Class rights.
-Class rights follows this pattern: **Add**, or **Edit** once rights are recorded, replaces its read view and previous versions with six
-compact rights groups, one full-width Additional terms field, the known effective date and Documents
-in the same form. Keep one Class rights heading and focus the first field. Put relevant structured
-details beside their choice; combine conditions, exceptions and custom rights in Additional terms
-rather than repeating a Conditions field in each group. Groups start Not recorded; show further
-fields only for the selected terms. Do not infer values from a class label or treat an unanswered
-choice as No. The app's share class page has the same form in its Class rights card, its groups
-stacked at phone width.
-Attachments use the existing document controls with concise labels; they do not open another editor
-or repeat optional markers. Validation, pending-request holds,
-stale-record handling and original-save recovery still apply. Other existing dialogs keep their
-own workflow until separately refined.
+Keep invitation codes out of logs and query keys. Strip the code from the web address on arrival.
+Accept a pasted link or code and retain it through same-tab authentication. Preview the inviting
+company, shareholder, intended email and expiry. Only explicit acceptance may link an account.
+See [member access](../business/member-records.md#accepting-an-invitation).
 
-A dialog (`Modal` in `dashboard/src/components/Modal.tsx`; `CustomModal` in
-`mobile/src/components/modal`) is the same card over the dimmed page, labelled by its Newsreader
-title (on mobile a header with `accessibilityViewIsModal`, since React Native cannot make it the
-accessible name). Its body scrolls inside, and `ModalActions` ends it with one right-aligned,
-wrapping row of content-width actions: a plain Cancel, Close or Back, then the one primary action,
-which is destructive in a confirmation. On the web Escape and the backdrop close it. A dialog whose
-confirm action starts a request passes `busy` and `busyLabel`, so the action names its work while
-Escape, the backdrop and Cancel wait for the request to end. A form in its body can use the confirm
-action as its submit button (`formId`, as Change password does), so Enter in a field submits it.
-On mobile the backdrop closes it; a busy dialog holds the backdrop, Android Back and Cancel.
+### Ownership
 
-Inside cards and dialogs nothing is boxed: fields share the card's surface with a hairline border
-(`rounded-lg border border-border bg-surface-raised`; `useDialogStyles` on mobile), steps are
-numbered lines, and warnings (beside an icon) and errors are coloured text, not tinted boxes. The
-exceptions are sign-in and the sign-up steps, which keep
-tinted fields and boxed outcomes within the same cards and titles. Addresses and hashes
-use the monospaced face (`font-mono`; `theme.fontFamily.mono`).
+Show each company once and keep [switching](#choosing-a-company) available after failed reads.
+Never combine companies into a percentage. Label the denominator. Issued shares imply neither
+value nor voting power. A member sees their own position and permitted aggregates. With sharing
+off, label the chart as their own shares by class. Missing company totals are never zero.
+Keep awards separate below ownership, showing the promise and nonzero quantities with details
+on demand. Explain when issued shares already count in the holding.
 
-Show ownership, status and one primary next action directly, with labels beside their values and
-balanced field groups; keep audit references and optional detail behind detail controls; never
-repeat titles or general explanations or show read and edit views together. Action-specific
-authority, privacy, incomplete-data and recovery guidance stays visible where relevant, and a
-presentation change must not reset pending work, hide uncertainty or change what a confirmation
-authorises.
+- Place one ring at the top beside the class list on desktop. Keep the list usable on phones
+  or chart failure. Rank classes by issued count. Show full names, codes, counts, percentages
+  and any personal position. Preserve colours across search and paging. Keep small and zero-share
+  classes selectable. Never group them into Other.
+- Hover and keyboard focus link row and segment. Show the exact total or highlighted count in
+  the centre without another tooltip. Use short transitions and a small lift. Honour reduced
+  motion even when it changes. Reserve space with static, data-free placeholders while loading.
+  Show confirmed data directly without entrance animation.
+- Select a class by segment or row. Use a chevron for rows that open detail. Keep the company
+  and class trail, returning focus to the class row or search. No second class filter. Show
+  Class details for authorised readers and Certificates for members in a class they hold.
+- Only company-authorised readers see ranked holders. Keep exact quantities and percentages
+  visible beside bars, stacking above them on narrow screens. Use the full class on a fixed
+  0–100% scale across pages. Never inflate small holdings. Holder rows highlight only.
+  Keep a stable area for loading, short results and errors. Follow the
+  [ownership read rules](frontend.md#lists-figures-and-currency).
 
 ## Navigation
 
@@ -529,33 +129,17 @@ as a Headless UI `Dialog`: the button reports `aria-expanded`, focus stays insid
 is open, and Escape or a choice closes it. The first Tab on a signed-in page reaches "Skip to main
 content", which moves focus to the page's heading.
 
-The Dashboard selects company context; there is no workspace or role selector. Keep the selected
-company below the person's name in the sidebar footer and preserve its context in task links. Both
-names use small text (`text-xs`), retain stored capitalization and stay on one truncated line with
-the full name in a title. Below `lg`, where the sidebar is a drawer, the top bar holds the menu
-button (or a page's [back arrow](#navigation), where it has one), the page's title and its actions,
-then the bell (`PhoneBar`); the page keeps its `h1` for screen readers and starts with any `links`
-(such as an award's Recipient details) and its lede. The bar names no company. Dark theme sits beside Sign out in
-the sidebar's footer at every width. The navigation scrolls between the fixed
-brand header and footer.
-Do not repeat the current company name as a passive heading, subtitle or card label in signed-in
-content. Keep it where it identifies a functional company picker, a company Profile field, a record
-in a multi-company list or asset holding, or the exact legal, declaration, snapshot or recovery target.
-One person uses one account:
-company appointments and actual member associations independently determine the available tasks and
-records. Company context never grants authority or links someone to a same-named shareholder.
-The common Certificates page must identify whose records and actions each row permits. Preserve authorised
-direct links and invitations without forcing a visit through Dashboard. Protect edited forms before
-changing the company selection, and block those changes during held execution.
-Recheck the account and current location before confirming navigation.
+Keep the 208px sidebar's brand and footer fixed while navigation scrolls. Below `lg`, `PhoneBar`
+shows the menu or back arrow, title, contextual actions and bell. Keep the page `h1` accessible.
+Put Dark theme beside Sign out in the footer, with the company below the person's name.
+Keep each name on one `text-xs` line in its stored case, truncated with a title. Repeat the
+company only for a picker, profile field, multi-company record or exact legal or recovery target.
+Protect edits and held work on [company changes](#choosing-a-company). Company selection grants
+no authority.
 
-The sidebar owns navigation between sections, with one pattern on web and app (owner, 15 November
-2026). A related group has one level of children. Choosing anywhere on a group's row opens or closes
-it, and the row opens no page; its caret only shows whether it is open. The group's pages are its
-children, its overview first, each listed once. Open the group for the current page and mark the
-nearest parent on contextual pages. A group with only one permitted page, such as Documents with
-only Certificates, links directly there. Keep the same groups in the web drawer and
-[native menu](mobile.md#navigation).
+Use the same one-level groups in the drawer and [native menu](mobile.md#navigation).
+A group's whole row toggles it. List each page once, overview first. Expand the active group
+and show a direct link for a single permitted page.
 
 - **Ledger** groups **Share classes** and **Activity**. Activity links to **Issue shares**,
   **Transfer shares** and **Corrections**. Label the first two actions **Issue** and **Transfer**
@@ -574,58 +158,24 @@ when both views are available. Keep direct links, draft guards and the active pa
 view still checks its own authority. Accepting an invitation remains available in Account
 even without company access.
 
-Profile always holds personal information. Editing it leaves company information alone. A saved
-full name or address updates
-[linked register particulars](../business/member-records.md#particulars-from-profile). Show company
-details only where authorised.
+Keep personal Profile editing separate from company details. Use compact rows with the label
+at left and status, value or action at right for Account and Data and privacy. Use Team's
+appointment rows and keep [platform-specific confirmations](../business/participants.md#settings).
+Show delegation, source, relevant dates and revocation on appointments. Keep issued invitations
+separate. Invite and acceptance each open one inline task. Team's acceptance entry needs no
+inviting authority. Keep the invitation draft when closing the editor.
 
-Use compact, vertically centred rows for Security, Account details, Invitations and Data and privacy.
-Keep the label on the left and the status, value, action or switch on the right at every width.
-Use Team's rows for appointments. The web Account also shows the current Terms. Keep the
-[platform-specific actions and confirmations](../business/participants.md#settings), including
-the app's biometric sign-in and App lock switches. Removing a menu link leaves route and
-permission checks intact.
+Use `pageTitle` and `WEB_PARENTS` in `dashboard/src/utils/destinations.ts` with shared
+`DESTINATION_PARENTS`. Keep sidebar items on one line and section navigation out of page headers.
+Direct Settings links need no Back button. Elsewhere `BackArrow` precedes the title or replaces
+the phone menu. Name it Back and follow in-app history. With no history, use the named parent
+and label it **Back to** that parent. The link always points there for a new tab. Once a
+particulars edit resolves its shareholder, return to that person instead of Corrections on Back.
+Hide the arrow and lock Cancel for an unresolved transfer.
 
-Page controls start or complete work for that page or record: Add, Invite, Edit, Save, Confirm
-and contextual issue or transfer
-actions remain beside their records. Keep section navigation in the sidebar rather than repeating it
-in page headers or a Company administration link card.
-
-`DESTINATIONS` (`packages/shared/src/constants/ui/destinations.ts`) names the signed-in pages,
-including Ledger, its views (Shareholders, Employee share scheme, Documents) and tasks
-(Issue shares, Transfer shares, History, Corrections), Set up your ledger, Home's Documents
-view and Certificates. Old Dashboard and Ledger certificate links redirect to
-Certificates with their company and class. The web exposes
-only Issue shares, Transfer shares and Corrections,
-replacing an incoming `#history` with `#corrections` while retaining company/class context. The web sidebar,
-page titles and parent links use `pageTitle`
-(`dashboard/src/utils/destinations.ts`), which titles Home as Dashboard on the web. Dashboard is one
-company-centred explorer for all relationships, without a separate Your shares navigation mode.
-Sidebar items stay on one line (owner, 29 October 2026): Employee share scheme shows as Employee
-scheme, with the full name as the link's `title`. `DESTINATION_PARENTS`
-and the web parent overrides give each contextual task its parent. Direct Settings children omit
-Back to Settings because their sidebar links already provide navigation. Every other page with a
-parent shows a back arrow (owner, 5 November 2026): `BackArrow`, at the start of the phone top bar in
-place of the menu button, and just before the title on wider screens. Avoid a second button for
-page navigation. **Back to shareholders** closes the inline chooser and restores the list without
-changing pages. The arrow returns to the previous page in the app's own
-history, as browser Back does, and is named Back for screen readers. A page with nothing before it in
-the app, such as one opened from a link or in a new tab, goes to its parent instead, named "Back to" and
-the parent, and the arrow's link always points at that parent for opening in a new tab. `WEB_PARENTS`
-gives each route that parent: Representative authority has Account, an authority request
-Representative authority, a share class and Set up your ledger Ledger, an award Employee share
-scheme, a shareholder Shareholders, ledger maintenance Corrections and a non-paid transfer
-Transfer shares. Once a particulars change has found its shareholder, its parent is that
-shareholder by name, and until then Corrections. A non-paid transfer locks Cancel while a submission
-is unresolved, and hides its arrow then too, so the phone top bar shows the menu button instead.
-
-A way back to a Ledger class or task carries the place it means, built by `registerPlace`
-(`dashboard/src/pages/company/ledger/shared/registerPlace.ts`): a class's own page returns to Ledger and a non-paid transfer to that class's
-Transfer shares. A shareholder's page links back to Shareholders with its company through `Page`'s
-parent link. Making a particulars change lands on its new record under Corrections; a non-paid transfer lands under
-Transfer shares. Each keeps its class and task, with focus and one line naming what was prepared
-([feedback](#feedback)). A preparation started from a shareholder's page also lands on its record in
-Ledger, since a shareholder's page doesn't list prepared records.
+`registerPlace` retains company, class and task. On success a web particulars change or transfer
+preparation lands on the focused record with its [outcome](#feedback). **Back to shareholders**
+closes the inline chooser and restores the list.
 
 Each page's title is also the browser tab's title, "<page title> · Ledova", set by `Page`. A page
 titled with a person's or company's name (a shareholder's, an award's, an authority request's or a
@@ -642,107 +192,36 @@ fields and action buttons, keep their own focus rings.
 
 ## Actions
 
-`PageAction` (`dashboard/src/components/Page.tsx`) is the standard action on a signed-in page. It
-looks plain, primary (the one main action of its card or form) or destructive (red: every action that
-deletes something, such as the Ledger's and a share class's **Delete** or the account's **Delete**,
-and the confirm action of a confirmation; a compact text action shows it as red text), and comes in
-three forms:
+Use `PageAction` for buttons and `PageLink` for navigation (`Action` on mobile). Keep one
+primary action and style destructive actions red, including compact text buttons. Keep actions
+beside their target. Use `FormActions` for a rule and one right-aligned wrapping row, plain
+actions before the primary submit. Run work in the form submit handler so Enter respects a
+disabled submit. `Actions` omits the rule. Below `sm` keep 44px tap targets including
+`MoreToggle`'s overlay.
 
-- **A button** runs its action on click.
-- **A submit button** (`type="submit"`) ends every page form, inside `FormActions`: a rule, then one
-  right-aligned row with any plain actions first and the primary submit last. The form's own submit
-  handler does the work, so Enter in a field submits the form unless the submit button is disabled.
-  Mobile's `FormActions` draws the same rule and row. `Actions`, on both platforms, is that row without
-  the rule, for an action that stands on its own: a collection's primary action beneath its cards, or a
-  card's compact text action.
-- **A link** (`PageLink`, same looks, optional router state) is an action that only goes somewhere:
-  the Ledger's Add, a shareholder's Details, Issue shares. While a
-  held Ledger action blocks leaving, `disabled` shows it as a disabled action instead.
+Prefer one verb where the object is obvious. Begin the accessible name with the visible label
+and include the object through `context` or `accessibilityLabel`. Keep the object visible for
+ambiguous actions, destinations, recovery, Load more, preparation and decision confirmations.
+Explain irreversible consequences in the confirmation.
 
-All three are at least 44 px tall below `sm`, so they are easy to tap on a phone; wider screens keep
-the compact size. `MoreToggle`'s "Show …" text links get a 44 px tap area from an `after:` overlay,
-which moves nothing.
+Web actions starting requests use `busy` and `busyLabel` to disable and name the action,
+including an individual download. Use `useRunningAction` if a hook reports only shared activity.
+Rejection previews have their own loading line. Try again and recovery keep their labels unless
+also submitting a form. Native `Action` has no busy variant.
 
-**Labels are short** (owner, 19 November 2026). An action says only what its card, step, form or
-dialog doesn't already say: usually one verb, such as **Edit**, **Delete**, **Add** or **Save**, so a
-form's actions fit on one row at phone width. The accessible name starts with that label and keeps
-the object, through `context` on the web and `accessibilityLabel` in the app, such as "Delete (share
-class)". Keep the object in the label where the verb alone would be unclear: two kinds of addition
-in one form (**Add allocation**, **Add document**), actions on different objects in one card (an
-award's **Record vesting** and **Issue vested shares**), or an action with no heading naming what it
-acts on. These also keep their wording: recovery actions that retry the original request (**Retry
-original save**); links named after the page they open (**Open Employee share scheme**, **Change
-particulars**); the app Dashboard's **Accept invitation**, whose card doesn't name an invitation; a
-feed's **Load more …** ([Feeds](#lists-search-filters-and-paging)); the register forms' submits that
-name what they prepare or record (**Prepare allotment**, **Prepare transfer**, **Prepare grant**,
-**Prepare issue**, **Record award**, **Record vesting**, setup's **Record
-review**); a register decision's confirm, which names the decision (**Reject transfer**, **Record
-issue**, **Confirm import** and the like). An irreversible step says so in its
-dialog, not its button: **Revoke** answers "Revoke appointment permanently?".
-
-`busy` and `busyLabel` disable an action and name its work, such as "Preparing allotment…" or
-"Saving…". Every page form's submit button uses them, and so does every action that starts a
-request, on pages and in dialogs, including:
-
-- downloads ("Downloading…", on the one document being fetched);
-- previews and preparations;
-- establishing an appointment;
-- member invitations and access;
-- register setup's review step (editing the records, loading and confirming the decision).
-
-Read on entry and after relevant actions under the [freshness standard](frontend.md#automatic-data-freshness),
-without idle, focus or reconnect page refreshes.
-Do not add a routine Refresh action; Try again belongs to a failed read.
-
-Where a shared hook only reports that some command is running, `useRunningAction`
-(`dashboard/src/hooks`) names the action that was clicked. A few actions show their work another
-way:
-
-- A register decision's rejection preview shows "Loading the preview…".
-
-A load error's Try again and recovery actions keep their label while they run; a form's submit
-button that also recovers an earlier attempt keeps its busy label. Icon buttons keep their own controls, and dialog footers use the
-same order as `FormActions`. Mobile's `Action` has no busy form; its destructive form matches the web's
-(owner, 19 November 2026).
-
-An action that deletes, withdraws or revokes something saved asks first, in a dialog that names the
-consequence, with Cancel and a destructive action that repeats the verb, such as "Withdraw" or
-"Revoke". `Confirmation` (`dashboard/src/components/Modal.tsx`) is that dialog:
-its text is the dialog's description, its action needs whatever enabled the action that opened it,
-and it stays open and busy until the request ends. It confirms withdrawing a representative
-authority request and revoking member access.
-Deleting the account and revoking a company appointment use the
-same destructive dialog with their own text. Reversible actions, such as signing out, turning a switch off or removing a row from
-an unsaved form, aren't confirmed. Dismissing a notification archives it at once. Register
-decisions, such as rejecting a proposal, and evidence forms, such as ending unissued rights, are
-confirmed by their own review, dialog or form. The dashboard uses no browser `confirm` or `alert`
-(ESLint's `no-alert`). Mobile asks first before deleting the account, and also before signing out
-and, in a native alert, before turning off biometric sign-in.
+Ask before deleting, withdrawing or revoking a saved item. `Confirmation` names the consequence,
+offers Cancel and repeats the destructive verb. Keep the original eligibility checks and stay
+busy until settled. Register decisions and evidence forms use their own reviews. No browser
+`alert` or `confirm`. Unsaved rows, notification dismissal and web sign-out need no confirmation.
+Mobile asks before sign-out and disabling biometric sign-in.
 
 ## Feedback
 
-`Outcome` (`dashboard/src/components/Ledger.tsx`) says what just happened in one line: a
-`role="status"` sentence in the primary text colour, after the mark `Status` uses for done. It sits
-under the change or on the record you land on, and stays until the next action replaces it; there
-are no toasts. Its status region stays in place, empty and visually hidden, before there is anything
-to report, so a screen reader announces the sentence when it arrives; a preparation's line arrives
-with the record it lands on and is read because focus moves to that record. It names the record
-rather than its identifier. It reports:
-
-- a changed password and saved personal details;
-- the downloaded unsigned certificate, inspection copy and company pack;
-- a recorded team invitation, an accepted invitation and a representative authority request;
-- member access's recorded invitation;
-- deleted share classes, at the top of Ledger's Share classes card;
-- a prepared non-paid transfer, or a made particulars change, on the record you land
-  on in Ledger.
-
-Sign-in and sign-up keep their boxed outcomes.
-Ledger's other forms don't use `Outcome`. Mobile reports saved personal details, Documents'
-downloads, an added person, member access's recorded invitation and deleted share classes with
-`Outcome` as the web does, a
-made particulars change on the shareholder's page it returns to, and a changed password, some failures
-and a few warnings in native alerts.
+Use `Outcome` for a one-line result under the change or on the record reached. Name the record
+in words and keep the line until the next action. Mount an empty, visually hidden `role="status"`
+region before the update, or focus the destination record. Avoid toasts. Class deletion reports
+at the top of Share classes. Sign-in and signup keep boxed outcomes. Mobile uses native alerts
+for password changes and some failures and warnings.
 
 ## Copy
 
@@ -758,26 +237,11 @@ Copy and tone maps meant for both clients live in `packages/shared`.
 
 ## Choosing a person
 
-No web flow lists people in a native select, because a dropdown of every person does not scale to a
-large register. Each one uses a searchable list built on Headless UI's `Combobox`:
-
-Selecting an existing record and creating one are separate choices. The shared search control
-keeps the same appearance and keyboard behaviour; each workflow explicitly decides whether it
-offers **New person**. Typing a name never creates or identifies a record by itself: a selection
-keeps the company's stored member ID. Company scope and current authority remain server checks. A person need not have a login or shares in the selected class.
-
-On the web, both transfer parties are existing company people. A transferor holds shares in the
-class; a recipient may hold another class, be a former holder, have an award or have no shares yet.
-**Add person without shares** opens the inline form for a name and residential address, before or
-after the first class is added. People without
-shares are distinguished from current shareholders, with no invented holding or award. A person
-without shares whom nothing on the register names shows a compact red **Delete** to a current
-preparer (to an administrator when it would remove their access), with one confirmation. In
-Corrections, each issue, transfer or correction entry a current preparer can delete ends its row with
-a compact red **Delete** and one confirmation; a refusal names the later entry, with its people, to delete first. Initial
-ledger setup, investor and non-paid issues and employee awards keep their explicit new-person
-paths; invitations select existing records. A named director in external authority evidence is
-not automatically a shareholder or a Ledova user and remains a documentary field.
+Use a searchable Headless UI `Combobox` for company people. Separate selecting an existing
+member ID from explicit creation. Typing alone never identifies or creates a person. Keep
+unavailable choices disabled with a reason. A director in documentary evidence is a text field.
+See [choosing a person](../business/register.md#choosing-a-person) for eligible records.
+Both transfer parties on web must already exist.
 
 - **`PersonSelect`** (`dashboard/src/pages/company/ledger/shared/PersonPicker.tsx`) is used where a
   flow names one person:
@@ -828,7 +292,7 @@ How the list behaves:
   `packages/shared/src/utils/search.ts`.
 
 The 50-match rendering limit bounds the displayed list, not the download. Search currently runs
-over the people already read. The owner's recorded switch to server search is at about 2,000
+over the people already read. Switch to server search at about 2,000
 company people, or earlier if measured loading or typing costs warrant it. Keep the same selector
 when switching: delay requests while typing, cap results, discard replies for superseded queries
 or account/company scopes, retain the selected record, and show loading, no-match and failure
@@ -856,7 +320,7 @@ company only closes it.
 A single company opens directly and hides the switcher. With several companies, an address that names
 no company, including sign-in, opens the company the person used last in this browser (remembered per
 account by `dashboard/src/utils/lastCompany.ts`), or the first company in their list when that one is
-no longer available or none was chosen yet (owner, 28 October 2026). If an explicit address names an
+no longer available or none was chosen yet. If an explicit address names an
 unavailable company, Dashboard offers **Open your company** when only one company remains, without
 silently replacing the address's scope. Other company-related pages inherit the selection through their
 address and task links; the sidebar footer identifies it without another company picker or passive
@@ -915,157 +379,67 @@ control fits which list is checked in review against this page.
 
 ## Lists, search, filters and paging
 
-Browsing records is a list or table, never a picker. Tables page by number and feeds load more, and
-a list that grows with a company reads one page at a time, with its search and filters run by the
-server:
+Separate record browsing from selection. Page growing lists on the server and search the full
+permitted result set. Use these patterns on both clients.
 
-- **Search box:** `ListSearch` (`dashboard/src/components/List.tsx`) is a labelled search field
-  with Clear while it holds text.
-  It searches 300 ms after typing stops. The server matches every typed word, ignoring case. While
-  a search or filter applies, a polite status line counts the matches, such as "3 shareholders match
-  your search" or "No shareholders match".
-- **Compact filters:** secondary filters use `FilterPopover`: an icon button named **Filters** with
-  a tooltip, opening an anchored panel. Place its icon in the page heading's top-right actions on
-  every filtered page, without a separate row or another control in a card heading. Page owners use
-  `Page.actions`; deeper owners contribute through `PageActions` in
-  `dashboard/src/components/Page.tsx`. Keep filter state with its owner and explicitly omit header
-  controls for hidden retained views; a header contribution escapes its original hidden container.
-  Keep the
-  selected class visible in the task or class heading. Class changes close the panel and retain
-  the existing editor and unfinished-work locks.
-  Shareholders puts Search people inside the panel above Share class, keeping
-  its 300 ms debounce, Clear and match counts, in the app too. The controls and record rows can identify the applied
-  scope without repeating it in a header summary or badge. Certificates keeps labelled
-  draft fields and one Clear/Apply row: incidental dismissal retains drafts without changing results;
-  Apply and Clear close the panel and return focus to its button. Shareholders' class filter
-  applies immediately, closing the panel on selection. Escape and an outside click dismiss
-  it, and all controls remain keyboard
-  accessible. Fit the panel within the viewport, scrolling inside when needed rather than
-  overflowing or shifting the table. Preserve each page's URL, paging, full-history matching and
-  loading/error rules; opening the panel or editing a draft does not start a new results read.
-- **The address:** `useListParams` (`dashboard/src/hooks/useListParams.ts`) keeps the search
-  (`q`), the filters and the page in the URL, so Back, a refresh or a shared link keep them. Typing
-  replaces the history entry, while a filter or page change adds one. Any change but the page
-  returns to the first page. On a list paged by the server, a page that no longer exists is replaced
-  by the first; a list searched in the browser shows its last page instead.
-- **Tables:** `Table` is the markup for lists on these controls: a flat table that scrolls
-  sideways within its card, with a screen-reader caption, a header row of `scope="col"` cells and
-  each row named by its first cell as a row header. Aligned record lists, such as
-  Certificates, reuse `TABLE_SCROLL_CLASS` and `TABLE_HEADER_CLASS` from
-  `dashboard/src/components/List.tsx` for overflow and small muted headers on the card's own surface.
-  Use one outer `Section`, subtle row dividers and right-aligned tabular quantities, without an
-  inner rounded border or shaded header. Native table cells keep their padding; aligned lists
-  keep their column grid, with dates and status in muted text.
-  Keep their list semantics and editor lifetimes;
-  focused editors remain unboxed. `Pager` under a paged table gives the rows shown, such as
-  "1–10 of 1,240 requests", and Previous, the page number and Next when there is more than one
-  page. While new results load, the shown rows stay, dimmed and marked busy, and the pager stays
-  in place; the Dashboard's class holders instead show their loading line, since ownership figures
-  are withheld while they reread, but keep the pager. With a class selected, the Dashboard's class
-  list keeps its own page and search; the address's page is the holders', so a class search returns
-  the holders to their first page. After a page change, a list whose top has scrolled out of view scrolls back to it,
-  on web and app (the app's `Page` provides `PageScroll` for that).
-- **Keeping your place:** the web keeps the page in the address, and on the app a record opens over
-  its list, which stays mounted with its page, so returning comes back to the same page. A change
-  to search or filters returns to the first page.
-- **Feeds:** `LoadMore` ends a feed with "Load more notifications" (or
-  entries and so on), which names its work while it runs. When a later page fails, the shown
-  rows stay and a [load error](#loading-empty-and-error-states) says the list is incomplete. Each
-  platform has one `LoadMore` (`dashboard/src/components/List.tsx`, `mobile/src/components/Ledger.tsx`),
-  and every feed uses it.
-- **Capped groups:** a short section within a page shows its first `RECORD_GROUP_CAP` (5) rows,
-  then **Show all N …** and **Show fewer …** from `moreLabel` in
-  `packages/shared/src/utils/record-groups.ts`: the record groups on Issue shares, Transfer shares
-  and Corrections (including the company's particulars changes), and an award's vesting events. An entry's share changes are lines within one
-  row, so they show `ENTRY_CHANGES_CAP` (2) with the same wording.
-- **Page size:** 10 rows at every width on web and app (owner, 18 November 2026), so a first page
-  fits about one phone screen. `PAGE_SIZE` in `packages/shared` is the single size, and `pageOf`
-  (`packages/shared/src/utils/paging.ts`) is the single page calculation: both pagers and every
-  list with numbered pages in the client use it. The API's own default stays 25 and accepts `page_size` up to 100.
-- **Which pattern:** numbered pages for a list people scan and return to, Load more for a
-  newest-first feed, and a short capped group with Show all only for a section within a page. The pager sits under its list,
-  inside the card and above the page's main action.
+- **Search.** `ListSearch` in `dashboard/src/components/List.tsx` is labelled, shows Clear,
+  waits 300 ms after typing and matches every word ignoring case. Announce matches politely.
+  Shareholders filters its already-loaded register locally with accent-insensitive `searchRows`.
+  Dashboard searches classes locally and pages holders on the server.
+- **Filters.** Place `FilterPopover` in the heading's top-right actions. Name and title its
+  icon **Filters**. Use `Page.actions` or contribute through the `PageActions` portal. Hidden
+  views must explicitly omit header controls. Keep state with its owner. Support keyboard,
+  Escape and outside dismissal, scrolling inside viewport bounds. Opening the panel or editing
+  a draft starts no new results read. Keep the class visible and respect unfinished work.
+- **Applying filters.** Shareholders puts Search people above Share class and applies class
+  changes immediately. Certificates retains dismissed drafts. Apply writes `class`, `q`
+  and `certificate_status` to the address. Clear keeps the class. Both close the panel and
+  return focus to its button. Filter company entries on the server before paging.
+- **Address.** `useListParams` keeps search (`q`), filters and page in the URL. Typing replaces
+  the history entry, changing filter or page adds one. Reset to page one when narrowing. An
+  unavailable server page returns to the first, a local list shows its last. Native detail
+  screens keep the underlying list mounted. Dashboard keeps class search and paging separate
+  from the selected class's holder page.
+- **Tables.** Use `Table` with a screen-reader caption, `scope="col"` headers and row headers
+  in the first cell. Keep horizontal scrolling inside one `Section`. Aligned lists use
+  `TABLE_SCROLL_CLASS` and `TABLE_HEADER_CLASS`. Keep muted headers on the card surface, subtle
+  dividers, right-aligned tabular quantities, native cell padding or aligned column grids.
+- **Numbered pages.** Use `Pager` inside the card below a list people return to. Show the
+  range, then Previous, page number and Next for multiple pages. Keep the pager while loading.
+  Dim existing rows and mark them busy during paging. Withhold ownership figures until reread.
+  Scroll back to an off-screen list top on page change (`PageScroll` in the app). Use
+  shared `PAGE_SIZE` (10) and `pageOf` (`packages/shared/src/utils/paging.ts`) on clients.
+  The API defaults to 25 and permits up to 100.
+- **Feeds.** Use `LoadMore` for newest-first notifications, entries and former shareholders.
+  Name the resource and work while loading. Preserve earlier rows and label incomplete results
+  on [failure](#loading-empty-and-error-states). Lists bounded by one person read every page.
+- **Short groups.** Use `moreLabel` in `packages/shared/src/utils/record-groups.ts` for
+  **Show all N …** and **Show fewer …**. Cap applicable issue, transfer and correction groups
+  and vesting events at `RECORD_GROUP_CAP` (5), movements inside a row at `ENTRY_CHANGES_CAP` (2).
 
-Shareholders searches and pages the register the page has already read in
-full, since its ownership totals need every holding: Search people and the class filter share the
-popover, with the same search timing and pager. Search matches every word, ignoring case and accents
-(`searchRows` in `packages/shared/src/utils/search.ts`); selecting a class applies it immediately and
-closes the panel.
-
-The feeds are the notification bell, a class's register entries and each class's former
-shareholders, shown a page at a time from the register already read. A list bounded by one person
-reads every page. Other lists still read every page
-([frontend](frontend.md#lists-figures-and-currency)).
-
-**The register's records are the one stated exception.** Each share class's allotments, transfers,
+**Keep register decisions mounted.** Each share class's allotments, transfers,
 imports, particulars changes, awards and grants, and company member access, read every
 page. Each record keeps its own recovery for an uncertain reply, and a newer record shifting the
 pages would unmount the oldest loaded one and lose it; these lists grow only with one company's
-register decisions. The owner chose this on 21 October 2026,
-to revisit if registers grow large ([decision](../decisions.md#frontend-ux-standards)).
+register decisions. Revisit this if registers grow large ([decision](../decisions.md#clients-and-api-types)).
 
-Every table uses `Table`, apart from dashboard chart legends, which keep a compact layout with
-their own captions and header scopes. The company ring compares issued share counts across classes;
-its selected-class bar list keeps server search and the standard pager, showing percentages of the full
-class even when only some holders are visible. A member's own-only chart shows the composition of
-their holdings; a company-enabled overview adds aggregate class totals and their own position.
-Neither chart implies voting power or value. An import's member snapshot opens each member's allotments in a dialog named Allotments, so Details always opens a
-record's own page.
+Use `Table` except for compact chart legends with their own captions and header scopes.
+Open an import snapshot's allotments in the Allotments dialog. Reserve Details for a record page.
 
 ## Loading, empty and error states
 
-A page that shows nothing until its first read renders `<Page loading>`. A section that is still
-loading shows `Loading` (`dashboard/src/components/Ledger.tsx`): one muted `role="status"` line
-that names what it loads, such as "Loading imports…" or "Loading the register…". A spinner
-that stands for a whole step carries a status role with its words, such as the session check and
-sign-up's steps.
-
-A read that fails shows `LoadError` (`dashboard/src/components/Ledger.tsx`): one `role="alert"`
-block with a sentence in the primary text colour and a Try again action at its right edge. The sentence names what
-failed, such as "Imports could not be loaded." or "The register or your appointments could
-not be loaded.", and adds a second sentence only for what the block can't otherwise say: a
-consequence, such as "The list is incomplete.", or a likely cause, such as "It may be unavailable
-to this account." Try again is described by that sentence, so a screen reader says which read it
-retries, and it stays disabled while the read runs again. Shared copy passes through unchanged. A
-page that waits for the
-signed-in account shows `AccountCheck` (`dashboard/src/components/AccountCheck.tsx`): "Loading your
-account…" while preferences load or refresh, then "Your account could not be loaded." with Try
-again.
-
-A failed read shows this block, not an empty state. The notification bell, which used to show an
-empty state, now shows the failure. A failed refresh
-shows the same block. Its sentence says what could not be loaded or refreshed. The block provides the retry
-where the affected records would appear; a separate Refresh action is unnecessary. Automatic reads
-and their recovery follow the [freshness standard](frontend.md#automatic-data-freshness).
-
-Member access and Home's member records read through shared hooks that also keep a reason of
-their own. While a read fails they show the block, with any such reason under it,
-such as "Your award records could not be confirmed. Refresh before continuing.", and no empty line.
-
-An empty list says it has none yet in one muted sentence, such as "No requests yet." or "No
-register entries yet.", sometimes followed by where to add or find them, and an empty section keeps at
-most one action ([signed-in page conventions](#signed-in-page-conventions)). An
-empty class import instead invites bringing in the company's existing records. A list narrowed by
-a search or filter says what matched instead, such as "No shareholders match your search." or "No
-requests match."
-
-A class's awards, imports and non-paid transfers take their empty sentence from
-shared copy in `packages/shared/src/constants/business/`. On the web, a section with no
-register entries or particulars changes is hidden instead. Other empty sentences are each client's
-own. A sentence that reports a state rather than an empty list keeps its own words, such as "No
-current holding." A class's awards, grants, allotments and non-paid transfers, and an award's
-vesting and entitlement changes, can't be made on every class or award, so theirs says none has
-been recorded or prepared for it, such as "No employee award has been recorded for this share
-class."
-
-Some messages keep their own form:
-
-- Sign-up keeps its own presentation, including its error blocks with Try again and its actions'
-  labels; these standards cover signed-in pages.
-- The route guard's checks, an unreadable profile or role, keep their own message and Try again
-  ([routes, audiences and guards](frontend.md#routes-audiences-and-guards)).
-- Recoveries of an interrupted action, such as "Retry original member action", keep their own
-  wording.
+- Use `<Page loading>` for a first read, `Loading` for a section and a labelled status spinner
+  for a whole step. Name the resource in a muted `role="status"` line. `AccountCheck` covers
+  preferences. [Route guards](frontend.md#routes-audiences-and-guards) and signup use their own
+  checks and retries.
+- A failed read or refresh shows `LoadError` where the rows would appear, including notifications.
+  Name the failure in `role="alert"`, adding a consequence or cause only when useful. Attach that
+  description to Try again and disable it during retry. Keep shared reasons and original-action
+  recovery text visible. Follow [data freshness](frontend.md#automatic-data-freshness).
+- Show an empty state only after a complete read. Keep the section title, one muted sentence
+  scoped to the class or record and at most one action. Describe no matches for narrowed results.
+  Use shared copy in `packages/shared/src/constants/business/`. Suppress empty web register entry
+  and particulars sections where appropriate.
 
 ## Forms
 
@@ -1100,44 +474,22 @@ Some messages keep their own form:
   wherever the server has a rule, and its label or message names the time zone where it matters. The
   base styles (`dashboard/src/styles/index.css`) turn off WebKit's own date styling, so iOS Safari keeps
   a date field at the width and height of the other fields.
-- **Stepped forms.** Long workflows use the existing Ledger setup step indicator through
-  `FormSteps` (`dashboard/src/components/FormSteps.tsx`), with one step visible at a time. Ledger setup
-  passes `onSelect` and `reachable`, from the shared `useImportPreparation`'s `goTo` and `stepReachable`,
-  so its steps are buttons (owner, 15 November 2026). An earlier step opens directly and a later one runs
-  the current step's checks first. Each step's main button is **Continue**, and reaching Review saves
-  the draft, so there is no separate save button. From Review an earlier step retires the saved draft
-  for editing, then opens that exact step with the draft retained. Updates to a form's own saved
-  record must not remount it and reset the requested step: saving the draft keeps the same page, so
-  Review renders in place while the records refresh behind it.
-  Show class context once above the form; the footer identifies the current company. Keep exact
-  company names in declarations or captured review targets, without a duplicate information card or
-  routine technical and upload descriptions. Transfer preparation follows the investor pattern:
-  People and shares, Transfer documents, then Company authority and review.
-  Keep the same fields, card, typography and `FormActions`: Back and Continue for local
-  navigation, with the actual save or preparation action on the final step. Continue checks only
-  the current step and performs no upload or write. Keep inactive fields mounted so values and
-  selected files survive Back; final validation opens the first step needing attention. A short
-  review uses the existing `Rows` and `Row`, not another card style. A submitted request stays
-  held for its original recovery rather than allowing edits or backward navigation.
-  Related groups within a step use named fieldsets and the existing responsive grid, side by side
-  when there is room and stacked in reading order otherwise. Use short contextual labels instead
-  of repeating each group's name; keep their validation messages specific to the affected record.
-  Keep the issue summary beside its company-authority fields in the review step, using `Rows` and
-  the same grid without nested cards or a visible heading that repeats the step indicator.
-- **Repeated allocations.** Web ledger setup separates **Current shares held** from **Allocation
-  history**, which starts empty. **Add allocation** beside the section heading opens its first entry. It keeps
-  one editor expanded. Adding another
-  validates the current entry, folds it into a compact date, shares, paid and unpaid summary with
-  **Edit** and **Remove**, then opens an unfinished entry or a new blank one. Actions use descriptive
-  text buttons with contextual accessible names. Open allocation and document fields share the full-width
-  grid, with **Remove** beneath the entry, aligned right; section add actions sit beside their headings.
-  Fields never collapse on
-  blur or simply because they look complete. Editing or switching entries preserves unfinished input;
-  validation opens the entry needing attention. **Add**, or **Save** when editing,
-  completes the shareholder and their optional history, with Cancel beside it. These main actions
-  share the same button typography and spacing, with the main action alone emphasised. Historical quantities never set or limit current
-  holdings; there is no remaining-share counter or equality requirement. New paid/unpaid fields
-  default to zero, including when cleared; stored unknown amounts are not rewritten.
+- **Stepped forms.** Show one step in one card. Keep inactive fields mounted through Back.
+  Use named fieldsets in a responsive grid, stacking in reading order. Put the issue summary
+  beside company authority. Keep exact company names on declarations and review targets.
+  Focus the new step's label after navigation unless validation needs focus. For issue and
+  transfer preparation, Continue checks only the current step without writing or uploading.
+  Final validation opens the first invalid step. Hold submitted requests for recovery.
+- **Ledger steps.** `FormSteps` takes `onSelect` and `reachable` from `useImportPreparation`'s
+  `goTo` and `stepReachable`. Earlier steps open directly and later ones check the current
+  step first. Reaching Review saves the draft. Going back retires that review for editing,
+  then opens the chosen step with the draft intact. Never remount on the form's own save.
+- **Allocation history.** Start empty. Keep one web editor expanded. **Add allocation**
+  validates the active entry and folds it into a date, shares, paid and unpaid summary with
+  Edit and Remove. Preserve unfinished input on switching and open the invalid entry on
+  error. Never collapse on blur. Put Remove below open allocation or document fields.
+  Add or Save completes the shareholder. Historical quantities neither set nor limit current
+  holdings. New paid and unpaid blanks default to zero. Preserve stored unknown amounts.
 - **UTC dates.** Register and company dates are UTC calendar dates: `utcToday`
   (`packages/shared/src/utils/date.ts`) is their default and their `max`, so a date the server
   would refuse as in the future can't be picked. A team invitation's deadline and appointment
@@ -1149,82 +501,38 @@ Some messages keep their own form:
 
 ## Validation
 
-This section covers how a form reports a problem: when it is submitted, and when its request fails.
+Validate on submit, keeping submit enabled unless busy or unavailable. Explain unavailable
+actions. Check only fields the action needs. Filters keep their own rules. An identical retry
+of an interrupted request skips fresh form validation.
 
-- **Checking on submit.** Web forms check their fields when submitted. Filters that only narrow a
-  list keep their own rules.
-  - **Summary and fields.** A problem shows twice. `ErrorSummary` (`dashboard/src/components/`)
-    lists each problem at the top of the form as `role="alert"` and takes focus, each item linking
-    to its field. The field shows the same sentence as its error and turns `aria-invalid`; on
-    sign-up, a registered email's error there also links to sign-in.
-    `useErrorSummary` (`packages/shared/src/hooks/useErrorSummary.ts`)
-    reads the form's problems, keyed by field, and forms that share one summary, such as Member
-    access's invitation, revocation and certificate instruction, check only the fields their action
-    needs. The app's Team, representative authority, inspection copy, company pack, Add
-    person, particulars change, member access, employee award, vesting and entitlement-change and
-    class rights forms use it too, showing each problem under its field without a summary.
-    A box that must be ticked is a `CheckboxField`. Register import names each shareholder and allotment in its summary instead of linking
-    to a field, and lists the problems current at the time. Its shareholder editor lists the problems
-    with the shareholder being edited. A summary link focuses the control the field's label points
-    to, or else the field's first control.
-  - **Sign-in and sign-up** keep the rules in `packages/shared`, which both clients use: sign-up's
-    hooks and `useSignInForm` for sign-in. The hook reports its field errors when the form is
-    submitted, and the server's come back the same way.
-    `useFieldErrorSummary` lists them in the same summary, which takes focus after each submit.
-  - **In these forms submit stays enabled** unless the form is busy or the action is unavailable,
-    such as without company authority or with nothing changed, and the page says why. An unchanged
-    retry of an interrupted request is not checked again.
-  - **Shared wording.** A rule both clients apply has one sentence in `packages/shared`: a new
-    password (`PASSWORD_PROBLEMS`, which sign-up's shared hook and `changePasswordProblems` give both) and an
-    invitation code
-    (`INVITATION_CODE_PROBLEM`, used by team invitations on both clients and mobile's Invitation
-    screen).
-    A pasted code is trimmed before its length limit applies; web member invitations use email links
-    instead of a code field. The web's new-person fields take their
-    sentences from `NEW_PERSON_PROBLEMS`.
-  - **The summary keeps the last press.** It lists the problems found when submit was last pressed
-    that still fail, so it shrinks as they are fixed, and it clears when a check passes or the form
-    is reset. It takes focus only on a new press.
-  - **Incomplete dates.** Without browser validation, a date or date-time typed only in part reads
-    as empty, so an optional one would be dropped silently. `useIncompleteDates`
-    (`dashboard/src/hooks/useIncompleteDates.ts`) notes the browser's `badInput` on each keystroke,
-    input and blur, and the form treats it as a problem: the team invitation's deadline and
-    appointment expiry and a representative authority request's expiry. The app's Team and
-    representative authority request take these dates as typed `YYYY-MM-DD` text, which the same
-    checks read as written, as do its inspection copy's request date, its employee award forms'
-    dates and a class's rights effective date.
-
-- **Request errors.** A failure reads as one `role="alert"` sentence, `Failure`
-  (`dashboard/src/components/Ledger.tsx`, which renders nothing without a sentence), from
-  `failureSentence` (`packages/shared/src/utils/errors.ts`), never the transport's "Request failed
-  with status code 400". When the server answered, the sentence is its own words with each field
-  error included (`apiErrorSentence`), or else the caller's fallback, which names what failed ("Your
-  personal details could not be saved. Try again."). A failure that never reached the server shows
-  its own message, such as "Unable to connect to our servers…" or "Your signed-in account changed.
-  Reopen company team.", or the fallback when it has none. Pages that still read with
-  `apiErrorSentence`, such as the register preparation forms, documents and sign-up, show their
-  fallback for such a failure instead; those that pass the fallback twice still show a message
-  thrown with `createUserFriendlyError`. Sign-in, sign-up, company details and change password place
-  the server's field errors on their fields with `readApiError`; other forms show them in the one
-  sentence.
-- **Refusal codes.** The server names unmet requirements and refusals as codes. Each family's copy
-  map in `packages/shared/src/constants/business/` turns them into sentences: `refusalSentences` for
-  a preview's or record's list, and `refusalSentence` for a refused request, before any other
-  reading. A code the map lacks reads as "Another requirement is not met. Refresh before
-  continuing.", or as the caller's fallback for a refused register decision. `readApiError` never
-  reads a code list as a sentence, so a code never reaches the screen.
+- **Fields.** `useErrorSummary` keys problems by field. Web `ErrorSummary` takes focus on
+  each submit and lists links in a `role="alert"` region. Focus the labelled control or
+  first control. Repeat each error on its field with `aria-invalid`. Use `CheckboxField`
+  for required acknowledgements. Remove resolved problems as the user edits. Clear the
+  summary on success or reset. Register import names shareholders and allotments instead
+  of linking. Mobile forms using the hook show inline errors without the summary.
+- **Shared rules.** Use `useSignInForm`, signup hooks and `useFieldErrorSummary` for auth.
+  A registered email error links to sign-in. Reuse `PASSWORD_PROBLEMS`, `INVITATION_CODE_PROBLEM`
+  and `NEW_PERSON_PROBLEMS`. Trim a pasted code before applying the length limit.
+- **Dates.** `useIncompleteDates` tracks `badInput` on keystrokes, input and blur so a
+  partial optional deadline or expiry cannot disappear as an empty field. Check mobile dates
+  as typed `YYYY-MM-DD` values.
+- **Requests.** Render `Failure` with one `role="alert"` sentence from `failureSentence` in
+  `packages/shared/src/utils/errors.ts`. Include server field errors via `apiErrorSentence`
+  or a safe message naming the failed operation. Never expose raw transport text. Sign-in,
+  signup, company details and password changes also map server errors to fields via `readApiError`.
+- **Refusals.** Resolve codes first with `refusalSentences` for unmet requirements and
+  `refusalSentence` for a refused request. Use family copy in `packages/shared/src/constants/business/`.
+  An unknown code gets the generic requirement message or caller's fallback. Never render
+  code lists as sentences.
 
 ## Dates, numbers and identifiers
 
 Figures, amounts and dates are formatted only by the shared formatters in `packages/shared`, never
 by a local helper or a browser `toLocale…` call:
 
-- **Dates** use `formatDate`: "20 October 2026". A calendar date is read in UTC, so it shows the day
-  the server recorded. The compact rows of Issue shares, Transfer shares, Corrections, a shareholder's
-  page, Employee share scheme, Certificates, Member access, prepared inspection
-  copies, appointments and issued invitations, Account details' Member since, authority requests, Set up your ledger's record date and shareholder rows, and an
-  award's agreement and event dates use `formatShortDate`, "20 Oct 2026", read the same way; allotment
-  details and an award's Original vesting keep `formatDate`.
+- **Dates** use `formatDate` ("20 October 2026") or `formatShortDate` in compact rows
+  ("20 Oct 2026"). Read calendar dates in UTC to preserve the recorded day.
 - **Date-times** use `formatDateTime`: "20 Oct 2026, 2:30 pm", in the viewer's local time and the
   same in the browser and the app. It builds the text from the date's own fields with three-letter
   month names, so no engine's joining word ("at") or month abbreviation ("Sept") reaches the screen.
@@ -1245,21 +553,10 @@ by a local helper or a browser `toLocale…` call:
   server's `statusDisplay` where a record carries one (companies), else a
   shared label map (`packages/shared/src/constants/business/labels.ts` for member invitations and
   appointments, and `REGISTER_ENTRY_COPY.ENTRY_KINDS` for register entry kinds). Mobile shows no status codes and uses the same shared maps.
-- **Identifiers.** Records show names, dates and amounts. Issue, transfer, award and import
-  records, former shareholders, certificates, inspection copies, member access, Team,
-  representative authority and Profile show no internal references, register
-  sequences, block numbers, gas or fingerprints, and have no **Record details** or **Technical
-  details** section; an award shows who recorded it and when as one muted line under
-  **Show terms and vesting schedule**. Where only an
-  identifier tells records apart, such as two shareholders with one name or two options that read
-  the same, the screen shows `shortReference` (`packages/shared/src/utils/formatting.ts`, the first
-  eight characters), never the full UUID, including in choices and screen-reader context. Internal
-  user numbers are not shown. Corrections names each change by its kind and date, with no register
-  sequence: a correction recorded earlier reads **Corrects the issue of …**, a reversed change
-  **Reversed on …**, and
-  the copied opening sits in its own **Opening records** card, its decisions reading **Review** and
-  **Confirm**, its history **Reviewed** and **Confirmed**, and its shareholders behind **Show the
-  shareholders**. No page shows a company's ID.
+- **Identifiers.** Show names, dates and amounts. Hide internal references, user numbers,
+  company IDs, register sequences and fingerprints. When only a reference distinguishes two
+  options, use `shortReference` (the first eight characters) in visible and accessible names.
+  Name entry corrections and reversals by kind and date. Keep attribution in record details.
 - **Enforcement.** An ESLint rule in `dashboard/eslint.config.js` refuses `toLocaleString`,
   `toLocaleDateString` and `toLocaleTimeString` in the dashboard's source, beside the rule that
   refuses inline ISO date slicing ([forms](#forms)). Mobile's ESLint configuration has neither

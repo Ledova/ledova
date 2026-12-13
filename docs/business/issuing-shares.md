@@ -26,7 +26,7 @@ lock. Ownership and platform staff status alone give no authority.
 The company supplies a name, a code and a broad type (Ordinary, Preference or Redeemable). Codes
 are one to five ASCII letters, stored in uppercase and unique within the company. Shares are whole
 units. Creating a class neither issues shares nor establishes legal ownership. The class has no
-[stated authorised number](../decisions.md#stated-authorised-numbers-removed), and its code and
+[stated authorised number](../decisions.md#existing-register-mirror-and-simple-setup), and its code and
 type imply no [rights](#class-rights).
 
 **Edit** changes the name, code or type only while there is no ownership activity or operational
@@ -416,7 +416,7 @@ Not built. A split multiplies every holding in a class by one ratio; a consolida
 Neither moves value between members or changes anyone's proportion, but both change the issued
 shares. The design lives in
 [#649](https://github.com/Ledova/ledova/issues/649), any implementation belongs to a later issue,
-and the 9 October scope excludes it ([decision](../decisions.md#splits-and-consolidations)). A later
+and the 9 October scope excludes it ([decision](../decisions.md#essential-registry-and-development-workflow-priority)). A later
 implementation would be prepared and approved by company appointees.
 
 Shares are whole units, with no fraction to round into and no cash rail to pay one out, so a

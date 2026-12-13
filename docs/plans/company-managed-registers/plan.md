@@ -44,10 +44,10 @@ flowchart TD
 ### Representative verification
 
 The [initial representative declares authority](../../decisions.md#company-representative-verification)
-at signup. The company [becomes active](../../decisions.md#company-activation-removed)
+at signup. The company [becomes active](../../decisions.md#company-representative-verification)
 on completion. Company information is supplied by the company. Ledova performs
-neither [representative identity checks](../../decisions.md#identity-verification-removed)
-nor [ABR lookups](../../decisions.md#abr-company-check-removed).
+neither [representative identity checks](../../decisions.md#company-representative-verification)
+nor [ABR lookups](../../decisions.md#company-representative-verification).
 
 The declaration approves no pending instruction. Other representatives receive
 [scoped appointments](../../business/companies.md#what-an-appointment-records)
