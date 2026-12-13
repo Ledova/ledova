@@ -2,17 +2,10 @@
 
 [Business processes](README.md) · [Documentation](../README.md)
 
-How people take part in Ledova: accounts and the self-reported profile. It is written for
-investors, support staff and engineers learning the domain. Members' access to their own register
-records is in [member records](member-records.md).
-
-- [Accounts](#accounts)
-- [Profile and Settings](#profile-and-settings)
-
-Ledova does not verify anyone's identity
-([decision](../decisions.md#identity-verification-removed)), and there are no investor
-classification claims, payslips or company eligibility decisions
-([decision](../decisions.md#verification-limited-to-id-checks)).
+This guide covers [accounts](#accounts) and [personal settings](#profile-and-settings).
+See [member records](member-records.md) for access to a company's register.
+Ledova relies on [self-reported details](../decisions.md#accounts-and-sessions).
+It does not verify identity, collect payslips or decide investor eligibility.
 
 ## Accounts
 
@@ -75,7 +68,7 @@ request a birth date, phone or address.
 Profile shows Personal information: full name, email and address. Personal-details editing opens
 inline, with aligned Cancel and save actions. Account-only phone, birth date, citizenship and
 residence country details have been removed, including their stored values
-([decision](../decisions.md#account-only-profile-details-removed)).
+([decision](../decisions.md#accounts-and-sessions)).
 
 To change your full name or address, choose **Edit**, change
 them and choose **Save**. These details are self-reported. A Profile save creates no company

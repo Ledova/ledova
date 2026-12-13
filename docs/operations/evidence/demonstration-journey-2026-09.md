@@ -53,7 +53,7 @@ Each test starts from the same synthetic company:
 calls one step method for each step of the definition and each step asserts its
 own result. The payment is recorded before the offer is accepted. That is the
 requirement: the owner decided on 25 September 2026 that a secondary buyer funds
-before placing an offer ([decision](../../decisions.md#payments-and-settlement)).
+before placing an offer ([decision](https://github.com/Ledova/ledova/blob/e277ce0881fc5bb5359d37f0e4257f9ef1bbb3c7/docs/decisions.md#payments-and-settlement)).
 The buy order checks the buyer's balance on the node when it is created, and
 the remaining steps run in the definition's order.
 

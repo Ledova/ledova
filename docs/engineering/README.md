@@ -118,8 +118,10 @@ How selectors, policies and database guards enforce these boundaries is in the
 - Current behaviour belongs in [the product description](../product.md) and the business and
   engineering documents, planned outcomes in the
   [accepted register plan](../plans/company-managed-registers/plan.md) and the GitHub
-  issues, and enduring rationale in [decisions](../decisions.md). Preserve the distinction
-  between available, disabled and planned capabilities.
+  issues, and rules still in force in [decisions](../decisions.md). Link to the guide that
+  owns a workflow instead of repeating it. Leave closed work in GitHub and superseded text
+  in Git. Use a commit permalink where historical context matters. Preserve evidence,
+  permissions, licence terms and the distinction between available, disabled and planned work.
 - Overviews introduce a topic; procedures state prerequisites, steps and expected results;
   references state invariants and limits.
 - Give each page a parent and useful next links. Use descriptive link labels and headings that can

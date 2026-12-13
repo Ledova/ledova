@@ -12,26 +12,26 @@ Company appointments authorise register decisions; platform-staff permissions do
 Staff procedures that carry out a business workflow on a company's written instruction belong
 with that workflow.
 
-| Reference                                                                | Guide                                                                                                                                                                                                                       |
-| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Software settings, database roles and provider inputs                    | [Configuration](configuration.md)                                                                                                                                                                                           |
-| Local workers, job schedule, private files, scanner and upload behaviour | [Jobs and storage](jobs-and-storage.md)                                                                                                                                                                                     |
-| Operator record and operator console                                     | [Operator console](operator-console.md)                                                                                                                                                                                     |
-| Unresolved application work and record verification                      | [Application recovery](recovery.md)                                                                                                                                                                                         |
-| Notice figures, due list and company pack on written instruction         | [Notice figures](../business/member-records.md#preparing-notice-figures), [due list](../business/member-records.md#working-the-due-list), [company pack](../business/member-records.md#producing-the-broader-pack-in-admin) |
-| Product image builds and publication                                     | [Image publication](../engineering/README.md#image-publication)                                                                                                                                                             |
-| Native builds and physical-device acceptance                             | [Mobile checks](../engineering/mobile-releases.md)                                                                                                                                                                          |
+| Reference | Guide |
+| --- | --- |
+| Software settings, database roles and provider inputs | [Configuration](configuration.md) |
+| Local workers, job schedule, private files, scanner and upload behaviour | [Jobs and storage](jobs-and-storage.md) |
+| Operator record and operator console | [Operator console](operator-console.md) |
+| Unresolved application work and record verification | [Application recovery](recovery.md) |
+| Notice figures, due list and company pack on written instruction | [Notice figures](../business/member-records.md#preparing-notice-figures), [due list](../business/member-records.md#working-the-due-list), [company pack](../business/member-records.md#producing-the-broader-pack-in-admin) |
+| Product image builds and publication | [Image publication](../engineering/README.md#image-publication) |
+| Native builds and physical-device acceptance | [Mobile checks](../engineering/mobile-releases.md) |
 
 ## Evidence
 
 Dated records of what an instance or a check actually did. They are historical evidence, not
 descriptions of current behaviour.
 
-| Record                                                                                     | What it records                                                                              |
-| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| [Essential journey, 11 October 2026](evidence/essential-register-2026-10-11.md)            | The fresh-schema company and member observation and its substitutions                        |
-| [Demonstration journey, September 2026](evidence/demonstration-journey-2026-09.md)         | The original synthetic chain journey                                                         |
-| [Approval controls](approval-controls.md)                                                  | The company-scoped approval controls, removed on 8 December 2026, and their Base Sepolia run |
-| [Base Sepolia observations, 25 September 2026](evidence/base-sepolia-2026-09-25/README.md) | Checksummed public-chain snapshots behind the approval-control evidence                      |
+| Record | What it records |
+| --- | --- |
+| [Essential journey, 11 October 2026](evidence/essential-register-2026-10-11.md) | The fresh-schema company and member observation and its substitutions |
+| [Demonstration journey, September 2026](evidence/demonstration-journey-2026-09.md) | The original synthetic chain journey |
+| [Approval controls](approval-controls.md) | The company-scoped approval controls, removed on 8 December 2026, and their Base Sepolia run |
+| [Base Sepolia observations, 25 September 2026](evidence/base-sepolia-2026-09-25/README.md) | Checksummed public-chain snapshots behind the approval-control evidence |
 
 Next: [configuration](configuration.md) or [application recovery](recovery.md).

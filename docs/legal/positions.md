@@ -2,35 +2,16 @@
 
 [Legal and regulatory](README.md) · [Regulatory pathway](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/regulatory-pathway.md)
 
-**Current positions, recorded from 15 September 2026 and dated individually below.**
-The [3 October 2026 one-product decision](../plans/company-managed-registers/plan.md)
-and the [4 October 2026 minimal-involvement decision](../decisions.md#company-representative-verification)
-postdate the historical readings on this page. Position 4 was reassessed for
-the registry-only scope on 9 November; other positions retain their own dates. Neither product decision establishes a
-legal conclusion, and platform payment, crypto and support functions must be
-assessed on what they actually do. Where a position's "What the code does"
-names platform staff, the [current capability boundaries](../product.md#current-capability-boundaries)
-say what staff still do; register entries run under company appointments. The
-4 October decision also sets
-the rule that no impersonation or fraud verification is added unless a legal
-duty on Ledova requires it, and sends any such duty here to be raised with the
-owner with its source.
+Use the [current capabilities](../product.md#current-capability-boundaries) and
+[company-managed register plan](../plans/company-managed-registers/plan.md) to
+interpret these dated positions. Company appointments govern entries. Any legal
+duty requiring Ledova to add identity or fraud checks must be raised with the
+owner with its source. Actual activities determine which questions to revisit.
 
-These are the project's positions from primary sources, not professional opinions.
-Each position has the [same parts](README.md#how-a-position-is-written).
-Read the provision before relying on a summary of it; the
-[sources](README.md#sources) are listed once.
-
-Positions 1 to 5 were carried over from the previous [legal note](https://github.com/Ledova/ledova/blob/6ddae7f87ba05d6d7271b43225d261a42b25e111/docs/legal.md) and
-reviewed on 2026-09-15; position 4 was rewritten because a registry that only
-records changes its shape. Position 5 records the owner-directed licence change
-of 2026-09-20. Positions 7 to 9 and 11 retain their dated draft status. Position 6
-records the owner-approved mirror wording of 22 November; statutory sufficiency remains
-unestablished. Position 4 was reassessed on 9 November; position 10 records the
-accepted privacy direction.
-Neither owner acceptance nor source review is professional legal clearance.
-Position 12 records the 9 November 2026 replacement of the earlier PyMuPDF dependency;
-its historical licensing analysis remains in Git history.
+Read the [sources](README.md#sources) before relying on a summary. Follow the
+[position format](README.md#how-a-position-is-written) and keep review dates
+and sign-off status explicit. Owner acceptance and source review give no
+professional legal clearance.
 
 The "Binds" column names the [historical analysis](README.md#historical-analyses-a-and-b)
 that engaged each position; where the earlier reading differs between them, the
@@ -40,16 +21,16 @@ position says so.
 | --- | ---------------------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------- |
 | 1   | s169(7) retention of former members                  | The first real company's first real member                                      | A and B                                                          | Reviewed                                                      |
 | 2   | s168, who is obliged to keep the register            | The same moment, plus the terms between operator and company                    | B; in A the company keeps it itself                              | Reviewed; analysis A sentence awaiting sign-off               |
-| 3   | Evidence retention period                            | The first real identity document held                                           | A and B, once investor onboarding or the issuer KYC switch is on | Reviewed                                                      |
+| 3   | Historical identity evidence retention | Revisit before collecting identity documents again | Historical A and B | Reviewed in 2026. The original controls have been removed. |
 | 4   | Financial-services boundaries | Actual real-data activity, before any fee | Current service; historical A/B | Source-based assessment, 2026-11-09 |
 | 5   | Software licensing and commercial permission         | Any commercial use or use of the code for a competing product or service        | A, B and third-party users                                       | Licence policy approved by owner 2026-09-20; not legal advice |
 | 6   | Where and in what form the register is kept          | The first real register                                                         | Current mirror; historical A/B                                   | Mirror wording approved 2026-11-22; statutory sufficiency unestablished |
 | 7   | Whether a register is a financial market             | Any feature where holders post offers to one another                            | A and B, with a different registrant                             | Drafted                                                       |
 | 8   | AML/CTF obligations of the operator                  | Acting for a company in a transaction; holding an AFSL; touching virtual assets | B; a company acting for itself is not engaged                    | Drafted                                                       |
 | 9   | Digital assets and custody                           | Any wallet whose keys Ledova holds for a member                                 | A and B                                                          | Drafted                                                       |
-| 10  | Privacy                                              | The first real member's personal information                                    | A and B                                                          | Drafted                                                       |
+| 10  | [Privacy](#10-privacy) | Processing personal information | Current service and historical A and B | Policy accepted 2026-11-09. Remaining checks under [#1586](https://github.com/Ledova/ledova/issues/1586). |
 | 11  | The company's own fundraising and scheme obligations | The first issue recorded for a real company                                     | A and B                                                          | Drafted                                                       |
-| 12  | PDF runtime licensing | Backend builds and distributions | A, B and third-party users | PyMuPDF replaced 2026-11-09 |
+| 12  | PDF runtime licensing | Backend builds and distributions | A, B and third-party users | See current dependencies and notices |
 
 Position 4 distinguishes the current recordkeeping assessment from regulated
 expansion. Required legal permissions remain necessary if an activity reaches
@@ -100,7 +81,7 @@ says the register may be kept on computer, pointing to s1306.
 
 **The position.** The company carries the obligation and the platform keeps the
 register as its agent. That is the plain reading. In a
-[company-hosted instance](company-hosted-instance.md) there is no agent: the
+[company-hosted instance](README.md#historical-analyses-a-and-b) there is no agent: the
 company keeps the register itself, and the agreement below is not needed;
 historical analyses A and B therefore differ on this point.
 The current plan removes the software modes and assigns ordinary register work
@@ -119,7 +100,7 @@ records, beyond staff checking the retained directors' instructions they apply
 against the directors' approval. The company takes responsibility for its
 records, decisions, regulatory compliance, shareholder eligibility and identity
 checks, with an indemnity for claims arising from its own records or breach
-([decision](../decisions.md#terms-as-technology-infrastructure)). The Terms say
+([decision](https://github.com/Ledova/ledova/blob/e277ce0881fc5bb5359d37f0e4257f9ef1bbb3c7/docs/decisions.md#terms-as-technology-infrastructure)). The Terms say
 that using Ledova does not make Blueberry Money the company's agent or register
 keeper, but a contract cannot settle what the operator actually does. Nor can
 it remove the operator's own obligations: privacy law, the Australian Consumer
@@ -131,15 +112,15 @@ On 21 November 2026 the owner approved Terms v2026-11-21, also prepared without
 legal review, once companies could delete what they record. They describe
 deletion in the service, keep the company's record-keeping duty for anything it
 deletes, and extend the exclusion and indemnity to deleted records
-([decision](../decisions.md#terms-for-companies-deleting-records)).
+([decision](https://github.com/Ledova/ledova/blob/e277ce0881fc5bb5359d37f0e4257f9ef1bbb3c7/docs/decisions.md#terms-for-companies-deleting-records)).
 On 22 November 2026 the owner approved Terms v2026-11-22 under
 [#1753](https://github.com/Ledova/ledova/issues/1753). They replace the former conditional
 identity-check sentences with “We do not check anyone’s identity.” and “Ledova’s features do
 not carry out these responsibilities for the company.” The other Terms paragraphs remain
 unchanged, including the company’s own identity checks, statutory record-keeping duties and
 the operator’s non-transferable obligations. Earlier versions remain published and existing
-acceptances are retained ([decision](../decisions.md#terms-without-identity-checks)).
-On 10 December 2026 the owner approved the [launch Terms](../decisions.md#launch-terms-draft)
+acceptances are retained ([decision](https://github.com/Ledova/ledova/blob/e277ce0881fc5bb5359d37f0e4257f9ef1bbb3c7/docs/decisions.md#terms-without-identity-checks)).
+On 10 December 2026 the owner approved the [launch Terms](../decisions.md#terms-and-software-rights)
 under #1586, including version 2026-12-10 and removal of the two blockchain sentences and the
 single fictional-preview sentence. The 2026-11-22 text remains unchanged at its dated route;
 no other substantive Terms paragraph changes. The owner also approved the Home, About and
@@ -179,13 +160,13 @@ conventional Australian answer and the reason 2557 days was chosen.
 former-member setting;
 [file lifecycles](../engineering/security.md#deletion-and-retention) owns the serving and
 purge rules. The classification-evidence and payslip clocks went with investor
-eligibility on 2 November 2026 ([decision](../decisions.md#verification-limited-to-id-checks)).
+eligibility on 2 November 2026 ([decision](https://github.com/Ledova/ledova/blob/e277ce0881fc5bb5359d37f0e4257f9ef1bbb3c7/docs/decisions.md#verification-limited-to-id-checks)).
 
 **The position.** Seven years, from review or expiry, while Ledova kept
 classification evidence and payslips. It keeps neither now: on 2 November 2026
 the removal migrations deleted every retained evidence file and payslip, with
 their records, whatever remained of each clock
-([decision](../decisions.md#verification-limited-to-id-checks)). The basis was the
+([decision](https://github.com/Ledova/ledova/blob/e277ce0881fc5bb5359d37f0e4257f9ef1bbb3c7/docs/decisions.md#verification-limited-to-id-checks)). The basis was the
 convergence of the two obligations above rather than a considered view of which
 one governs, and that was the weakness: they are different obligations with
 different triggers, and it is possible that neither ran from the moment the
@@ -206,7 +187,7 @@ analysis is an identity document collected until investor onboarding is
 switched on; this position is engaged only then. The `issuer_kyc_required`
 setting, added to this note on 2026-09-21, was removed with identity
 verification on 2026-11-21
-([decision](../decisions.md#identity-verification-removed)).
+([decision](../decisions.md#company-representative-verification)).
 
 ## 4. Financial-services boundaries
 
@@ -497,9 +478,9 @@ them. At that moment the choice is registration as a low-volume market — ASIC'
 register of 8 September 2026 shows one registration per issuer as an accepted
 shape, including a crowd-funding intermediary that names the companies whose
 shares trade through it — or a market licence. In a
-[company-hosted instance](company-hosted-instance.md) the company itself is the
+[company-hosted instance](README.md#historical-analyses-a-and-b) the company itself is the
 operator of such a board and the registrant; in a
-[registry service](registry-service.md) the operator registers one market per
+[registry service](README.md#historical-analyses-a-and-b) the operator registers one market per
 company.
 
 **What would show this wrong.** ASIC treating a members-only notice board inside
@@ -507,9 +488,7 @@ a registry as a market; or the remade instrument narrowing who may register.
 
 **Which way to be wrong.** Operating an unlicensed market is an offence; the
 feature is not offered for real use until a registration or licence covers it.
-The experimental deployment runs on synthetic data only, which does not engage
-this trigger; see
-[what bites now](README.md#what-bites-now-and-what-does-not).
+The [current registry](README.md#current-scope) has no facility for posting offers.
 
 **Trigger.** Any feature where holders post offers to one another.
 
@@ -554,7 +533,7 @@ exchanges, transfers or safekeeps stablecoins or tokens for a customer. Payment
 in stablecoin straight to the company's own wallet, with Ledova only observing
 the chain, is designed to stay outside that. A company running its own instance
 is not a reporting entity for issuing its own shares or keeping its own
-register, so this position binds the [registry service](registry-service.md).
+register, so this position binds the [registry service](README.md#historical-analyses-a-and-b).
 
 **What would show this wrong.** AUSTRAC guidance treating the registration of
 a share transfer on instruction as "assisting in the execution" of it under
@@ -681,7 +660,7 @@ name after email verification. Address can be supplied later for linked member p
 phone and DOB are not solicited. Existing values are preserved, and native collection is
 unchanged pending its separate release work. This follows the APP 3 minimisation approach,
 not an assumption that every account holder needs to supply statutory register particulars.
-The later [22 November decision](../decisions.md#account-only-profile-details-removed) removes
+The later [22 November decision](../decisions.md#accounts-and-sessions) removes
 account-only phone, birth date, citizenship and residence country; this dated checkpoint remains
 an account of the earlier collection and supplier review.
 
@@ -809,19 +788,16 @@ documents.
 
 **Status.** Drafted 2026-09-15, awaiting the owner's sign-off.
 
-## 12. PyMuPDF, an AGPL runtime dependency
+## 12. PDF and font licensing
 
-**Status: superseded by the replacement under #1589, 9 November 2026.** New
-backend builds no longer install PyMuPDF. WeasyPrint renders escaped certificate
-HTML; pypdf checks uploads inside the existing resource-limited worker. Both
-[WeasyPrint](https://github.com/Kozea/WeasyPrint/blob/main/LICENSE) and
-[pypdf](https://github.com/py-pdf/pypdf/blob/main/LICENSE) use BSD-3-Clause.
-Existing certificate bytes and history remain stored unchanged. This replacement
-needs neither an Artifex commercial licence nor the PyMuPDF 2 adoption proposed
-in [#1160](https://github.com/Ledova/ledova/issues/1160).
+[Certificate rendering](../engineering/records.md#certificate-format) uses
+[WeasyPrint](https://github.com/Kozea/WeasyPrint/blob/main/LICENSE).
+[Upload validation](../engineering/security.md#upload-validation) uses
+[pypdf](https://github.com/py-pdf/pypdf/blob/main/LICENSE). Both use BSD-3-Clause.
+The [earlier licensing assessment](https://github.com/Ledova/ledova/blob/e277ce0881fc5bb5359d37f0e4257f9ef1bbb3c7/docs/legal/positions.md#12-pymupdf-an-agpl-runtime-dependency)
+is preserved in Git. Check the [operator's own permission](#5-software-licensing-and-commercial-permission)
+separately.
 
-This removes the PDF-specific AGPL dependency, not every software-licensing duty
-or the [operator's own permission](#5-software-licensing-and-commercial-permission).
 Retain installed Python licence files and system library/font copyright notices
 when distributing images. Native shaping libraries remain dynamically supplied;
 [Pyphen](https://github.com/Kozea/Pyphen/blob/main/LICENSE) offers GPL/LGPL/MPL
@@ -829,12 +805,6 @@ alternatives with dictionary notices, and
 [Noto fonts](https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/LICENSE)
 use OFL 1.1. Do not describe the entire dependency graph as BSD or apply Ledova's
 licence to it. Font embedding does not put the certificate itself under OFL.
-
-The historical [22 September decision](../decisions.md)
-and earlier text remain in Git history. The replacement is a technical and
-licensing choice, not a general compliance finding. Runtime details are in
-[upload validation](../engineering/security.md#upload-validation) and
-[certificate rendering](../engineering/records.md#certificate-format).
 
 ## Related documents
 

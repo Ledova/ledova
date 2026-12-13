@@ -1,92 +1,40 @@
 # Legal and regulatory
 
-[Documentation](../README.md) · [Positions](positions.md) · [Regulatory pathway](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/regulatory-pathway.md)
+[Documentation](../README.md) · [Positions](positions.md) · [Software licence](../../LICENSE)
 
-**Folder index, first written 15 September 2026.** The
-[3 October 2026 one-product decision](../plans/company-managed-registers/plan.md)
-and the [4 October 2026 minimal-involvement decision](../decisions.md#company-representative-verification)
-postdate the historical analyses in this folder. Position 4 was reassessed against
-the registry-only scope on 9 November; other positions keep their individual dates. Neither product decision establishes a
-legal conclusion.
+Use the [positions](positions.md) to check assumptions, evidence, unresolved risks
+and owner decisions before changing the registry. These are dated readings of
+sources. They give no professional advice or compliance guarantee.
 
-This folder records what the project has decided about the law it operates
-under, why, and what it still has to find out. It records source-based positions, not professional legal advice or a compliance
-guarantee. On 9 November the owner directed us to proceed without making a paid
-adviser a prerequisite. Record assumptions, evidence and unresolved risks in the
-existing positions; keep the process proportionate. Required legal permissions,
-privacy, safe disposal and operational checks remain. The
-[regulatory pathway](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/regulatory-pathway.md) describes earlier expansion routes,
-not a mandatory counsel engagement for the free registry-only software work.
+## Current scope
 
-| Page | What it holds | Read it when |
-| --- | --- | --- |
-| [Company-hosted instance](company-hosted-instance.md) | Historical analysis A: a company running its own instance; software permission, regulatory duties and earlier launch assumptions | When tracing the earlier hosting analysis; validate the current company-managed workflow separately |
-| [Registry service](registry-service.md) | Historical analysis B: a platform operator keeping company registers on instruction; the clerk boundary and earlier launch assumptions | When tracing the earlier staff-operated service analysis; validate the actual platform functions separately |
-| [Positions](positions.md) | Dated positions, sources, triggers, historical responsibility assumptions and sign-off status | Before changing anything that touches the register, evidence, licensing or the licence; reassess readings affected by the current plan |
-| [Earlier regulatory pathway](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/regulatory-pathway.md) | Historical assessment of expansion beyond the registry | When researching the earlier proposal |
-| [LICENSE](../../LICENSE) | The Ledova Noncommercial License 1.0 the code is published under | Position 5 |
+Blueberry Money opened the [registry website](../roadmap.md) on 11 December 2026.
+Companies supply their own records and authorise entries. Keep development and
+demonstration data fictional. Check the [current product](../product.md) before
+applying any earlier analysis. Real records and actual activities can trigger
+obligations even when the service is free. The [licence](../../LICENSE) applies
+from the outset.
+
+The owner decided on 9 November to proceed without requiring a paid adviser.
+Legal permissions, privacy, disposal and operational checks still apply.
+Keep open questions about transfers, employee schemes, duties and privacy with
+their relevant positions. Revisit the [earlier regulatory research](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/regulatory-pathway.md)
+only if the scope expands.
 
 ## Historical analyses A and B
 
-The positions were written against two scenarios, each with its own page:
-[A, the company-hosted instance](company-hosted-instance.md), where a private
-company runs its own instance and its own officers make every entry, and
-[B, the registry service](registry-service.md), where one operator keeps the
-registers of many companies on their written instructions and is a second
-legal person with an agreement per company. The pivot between them is who
-makes the entries, not who hosts the servers. A and B are retained research
-labels, not product modes; the "Binds" column in the [positions](positions.md)
-says which analysis engaged each position.
+The “Binds” column in the positions table uses two historical scenarios.
+In [A, a company-hosted instance](https://github.com/Ledova/ledova/blob/e277ce0881fc5bb5359d37f0e4257f9ef1bbb3c7/docs/legal/company-hosted-instance.md),
+the company's officers made entries. In [B, a registry service](https://github.com/Ledova/ledova/blob/e277ce0881fc5bb5359d37f0e4257f9ef1bbb3c7/docs/legal/registry-service.md),
+a separate operator made entries on written instructions. Keep these scenarios
+distinct from the [company-managed register](../plans/company-managed-registers/plan.md).
 
 ## How a position is written
 
-Every position has the same parts, so a reader can tell a decision from a
-silence:
-
-- **What the source says** — the section, regulation, guide or instrument, read
-  in full, with its number so it can be reread.
-- **What the code does** — the implementation the position describes or
-  constrains, linked.
-- **The position** — the reading the project acts on.
-- **What would show it wrong** — the fact or ruling that would overturn it.
-- **Which way to be wrong** — where one error is a defect and the other is an
-  offence, the position leans towards the defect.
-- **Trigger** — the event that must happen before the question is engaged.
-- **Status** — the sign-off state, dated. _Reviewed_ positions were carried
-  over from the previous page and reviewed; _Rewritten_ and _Reframed_ ones
-  were carried over and changed, and await sign-off; _Drafted_ ones were
-  written by the assistant and are not yet confirmed by the owner; position 5
-  carries _Licence policy approved_, the owner's decision of 2026-09-20, which
-  is not legal advice. A draft is a reading written down; confirming it means
-  the owner removes the marker in a later change. Product and legal decisions
-  remain the owner's.
-
-## Conventions
-
-- **Positions, not open questions.** A document that records questions nothing
-  will close is worse than one that records a decision with its trigger; every
-  position says what would show it wrong and which way to be wrong.
-- **Never state a legal conclusion as fact.** It is the owner's reading; the
-  owner signs off; the assistant drafts and marks drafts.
-- **Answer what primary sources can settle; do not assemble a confident
-  paragraph where being wrong is an offence.** Position 4b is deliberately
-  reached only by licence, registration or relief.
-- **Less is more.** Favour the simpler option; where a trade-off is meaningful,
-  recommend and ask. Remove what a change makes redundant, in the same change.
-- **Product and legal decisions remain the owner's.**
-
-## What bites now, and what does not
-
-The platform runs with synthetic data and uses no chain, and has never held a
-real security, a real investor's money or a real company's register. A question
-about how a register must be kept is not engaged by a register of fictional
-members.
-
-Each position therefore names its trigger. Relevant triggers include the first real
-company/member record and the actual financial-service activity, not merely
-the first fee. Free or publicly readable software has no automatic exemption. The software licence applies from the
-outset, synthetic data or not
-([position 5](positions.md#5-software-licensing-and-commercial-permission)).
+Cite the primary source and section, link the relevant implementation, then state
+the interpretation, its trigger, what would overturn it and the risk of error.
+Date each review and distinguish a draft from owner sign-off. Product and legal
+decisions remain the owner's. Record when a primary text has not been checked.
 
 ## Sources
 
@@ -150,66 +98,10 @@ Read the provision before relying on a summary of it.
   for who is covered despite the exemption.
 - [ATO: employee share scheme start-up concession](https://www.ato.gov.au/businesses-and-organisations/corporate-tax-measures-and-assurance/employee-share-schemes/employers/types-of-ess/concessional-ess/start-up-concession-interests-acquired-after-30-june-2015).
 
-**Licences**
+**Software licences**
 
-- [GNU Affero General Public License, version 3](https://www.gnu.org/licenses/agpl-3.0.html),
-  sections 0, 2, 4 to 6 and 13, behind the historical reading in position 12.
-- PyMuPDF's package metadata and project description, which declare its dual
-  licence, and [Artifex's licensing page](https://artifex.com/licensing) for the
-  commercial terms, which were not read.
-- [WeasyPrint](https://github.com/Kozea/WeasyPrint/blob/main/LICENSE),
-  [pypdf](https://github.com/py-pdf/pypdf/blob/main/LICENSE),
-  [Pyphen](https://github.com/Kozea/Pyphen/blob/main/LICENSE) and
-  [Noto fonts](https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/LICENSE),
-  for the replacement's direct licences and retained notices.
-
-What does not exist, and is worth knowing rather than searching for: community
-legal centres and legal aid do not take commercial financial-services work.
-Fixed-fee opinions are affordable only on questions already made precise, which
-is what the positions page is for.
-
-**How the research is done.** Statute is read section by section from AustLII,
-which sits behind a browser challenge, so scripted fetches fail; open one
-AustLII page in a real browser and fetch other sections same-origin from there.
-The Federal Register of Legislation renders instrument text only in a browser.
-Regulatory guides and reports are downloaded as PDFs and converted with
-`pdftotext`; the summaries a fetch tool returns for PDFs are unreliable. Where
-a primary text was not read, the position or pathway page says so.
-
-## Next investigations
-
-In the order they unblock work; each says what it settles. Items 7 to 12, on
-markets, licensing and digital-asset platforms, follow the deferred #869 and
-#870 work ([9 October priority](../decisions.md#essential-registry-and-development-workflow-priority)).
-
-1. **The Corporations Regulations on the details a proper instrument of
-   transfer must show**, and whether Part 1.2AA reaches it. Settles whether an
-   in-app signature satisfies s1071B, before the first transfer is registered.
-2. **Division 1A of Part 7.12** and the ATO's start-up concession pages in
-   full, to replace the summaries behind position 11.
-3. **State duties on unlisted share transfers**, which vary and were not
-   looked at.
-4. **The OAIC's reform page** for any legislated change to the small business
-   exemption.
-5. **The Digital Assets Framework Act text**: the definitions of digital
-   token, digital asset platform and tokenised custody platform, and the
-   small-scale exemption. Settles the wording of position 9.
-6. **AML/CTF Act designated services Table 1 items for dealing in securities,
-   and Table 6 in the amended Act**, rather than summaries. Settles position 8.
-7. **Part 2 of ASIC Corporations (Low Volume Financial Markets) Instrument
-   2016/888**, and the remade instrument after 1 October 2026. Settles the
-   operator's conditions for a low-volume market registration and whether it is
-   per company or per platform.
-8. **The Acacia instrument (F2025L00831) and its explanatory statement.**
-   Settles the exact shape of a pilot exemption.
-9. **RG 105 and RG 166** for what a responsible manager and the base-level
-   financial requirements actually demand of a wholesale-only licensee. Settles
-   whether licensing is affordable.
-10. **The Innovation Hub application form** and the Financial Innovation
-    Committee's membership process. Settles how engagement starts.
-11. **RG 261 and RG 262** in full, only if retail is ever wanted.
-12. **The FCX operating rules and licence conditions** as published, for what a
-    licensed venue is held to.
+See [PDF and font licensing](positions.md#12-pdf-and-font-licensing) for the
+runtime dependencies and notices to retain.
 
 ## Glossary
 

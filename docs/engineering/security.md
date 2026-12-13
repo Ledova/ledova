@@ -70,7 +70,7 @@ files, retains and purges them, and validates uploads. For engineers; the settin
   validators with the account's email context. Existing credentials used for sign-in, verification
   or resuming signup are checked against their stored password without applying a new strength
   policy. Signup continues to disclose an already registered address as accepted by the owner
-  ([decision](../decisions.md#password-bound-verification-and-account-recovery)).
+  ([decision](../decisions.md#accounts-and-sessions)).
 - The Django admin uses ordinary Django sessions, not the JWT stack; company users use the client
   transport. Its session cookie uses the same Secure setting as the token and CSRF cookies.
   Authentication confers no company mandate
@@ -300,7 +300,7 @@ migration's deletion missed, as it does under `companies/<uuid>/documents/` for 
 documents. It never deletes a file under `companies/<uuid>/publications/`
 (`RETAINED_STORAGE_PATHS` in [storage.py](../../backend/shared/storage.py)), where shareholder
 publications kept their documents and payment evidence: no model references them since publications
-were [removed](../decisions.md#shareholder-publications-removed), and a database whose removal
+were [removed](https://github.com/Ledova/ledova/blob/e277ce0881fc5bb5359d37f0e4257f9ef1bbb3c7/docs/decisions.md#shareholder-publications-removed), and a database whose removal
 migration refused still holds their rows. New private fields must be swept or explicitly
 classified as retained, with a reason.
 
@@ -337,7 +337,7 @@ birth date, phone and address are not requested or sent, including when resuming
 already holds an address. Profile edits only name and address on both clients. Account-only phone,
 birth date, citizenship and residence country fields are removed from the model, API, displays and
 export; a forward migration drops their stored values
-([decision](../decisions.md#account-only-profile-details-removed)). Address supports linked member
+([decision](../decisions.md#accounts-and-sessions)). Address supports linked member
 particulars and can be postal; it is not required of every company administrator. The migration
 does not erase copies in backups, support mail or earlier exports.
 
@@ -416,7 +416,7 @@ decision retains a private copy of the company's upload with its size, type and 
 one-step particulars change, which takes no upload; a particulars change also keeps its own copy of
 the recorded name and residential address and, when made in one step or from a linked member's
 Profile, of the particulars it replaced; and a staff-era proposal keeps its copy of the
-staff-verified company document, which was itself deleted when company documents were [removed](../decisions.md#company-documents-removed). The
+staff-verified company document, which was itself deleted when company documents were [removed](https://github.com/Ledova/ledova/blob/e277ce0881fc5bb5359d37f0e4257f9ef1bbb3c7/docs/decisions.md#company-documents-removed). The
 database refuses ordinary deletion of these rows. A current preparer or administrator can delete a
 proposal still awaiting a decision, with its decisions and its document copies, through a `proposal`
 receipt; the evidence uploads stay. Only copies left by a rolled-back or interrupted preparation fall

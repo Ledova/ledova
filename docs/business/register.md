@@ -6,7 +6,7 @@ How a company keeps the register of members of each share class in Ledova, and w
 page shows; of the register administration, the mobile app has the Ledger overview, each share class's
 page, Activity, Issue shares, Transfer shares, Corrections, Shareholders, a shareholder's page, the Employee share
 scheme with each award's page, and Member access
-([decision](../decisions.md#mobile-app-like-the-web-at-phone-width)). It is for company representatives,
+([decision](../decisions.md#clients-and-api-types)). It is for company representatives,
 product owners, support staff and engineers learning the domain. Issuing shares is in
 [share classes and issuing shares](issuing-shares.md); copies, certificates and member access are in
 [member records and register outputs](member-records.md).
@@ -326,7 +326,7 @@ page shows "They keep their name and address up to date in their Ledova profile.
 
 **Change particulars** is offered to an administrator, or to an appointment holding prepare, approve
 and apply: whoever could already finish a change alone
-([decision](../decisions.md#one-step-particulars-edit)). There is no supporting document, approval
+([decision](../decisions.md#member-invitations-and-account-association)). There is no supporting document, approval
 or application step, and the member is not notified.
 Each change is kept with who made it and when, its reason if given, and the particulars it
 replaced. A change is refused if the recorded particulars changed after the form read them (read

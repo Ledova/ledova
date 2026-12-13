@@ -293,7 +293,7 @@ member of a typed call's claimed response union to accept a generated successful
 operation it calls, and fails closed on unavailable operations, unresolved explicit types and
 unaccounted transports; untyped calls stay in the route census without a response-type proof. The
 checker does not establish which response branch a runtime request selects or certify external
-destination policy. The type-generation decision and its checkpoint are recorded in
+destination policy. The type-generation rule is in
 [decisions](../decisions.md#clients-and-api-types).
 
 Next: [testing](testing.md), [backend](backend.md) and [contributing](../../CONTRIBUTING.md).
