@@ -75,6 +75,7 @@ function started(row: MemberDraft) {
 }
 
 export function ImportShareholders({
+  initialShareholder,
   draft,
   locked,
   differs,
@@ -86,6 +87,7 @@ export function ImportShareholders({
   onEditorChange,
   footer,
 }: {
+  initialShareholder?: MemberDraft;
   draft: PreparationDraft;
   locked: boolean;
   differs: boolean;
@@ -99,7 +101,11 @@ export function ImportShareholders({
 }) {
   const look = useLedgerStyles();
   const styles = useCompanyStyles();
-  const [editor, setEditor] = useState<{ member: string; original: MemberDraft | null } | null>(null);
+  const [editor, setEditor] = useState<{ member: string; original: MemberDraft | null } | null>(() =>
+    initialShareholder && draft.members.includes(initialShareholder)
+      ? { member: initialShareholder.member, original: null }
+      : null,
+  );
   const [memberCheck, setMemberCheck] = useState<{ attempt: number; problems: string[] }>({ attempt: 0, problems: [] });
   const [session, setSession] = useState(0);
   const [keys] = useState(() => new Map<string, string>());
@@ -123,8 +129,7 @@ export function ImportShareholders({
     onEditorChange(editorOpen);
     return () => onEditorChange(false);
   }, [editorOpen, onEditorChange]);
-  const listed = draft.members.some((row) => started(row) && row.member !== editor?.member);
-  const count = draft.members.filter(started).length;
+  const count = editorOpen ? 0 : draft.members.filter(started).length;
   const edit = (member: string, original: MemberDraft | null) => {
     forget();
     setSession((current) => current + 1);
@@ -153,11 +158,11 @@ export function ImportShareholders({
               : `${count} ${count === 1 ? 'shareholder' : 'shareholders'} in this draft`}
           </Text>
         )}
-        {listed && (
+        {count > 0 && (
           <View accessibilityLabel="Draft shareholders">
             <Rows>
               {draft.members.map((row, index) =>
-                started(row) && row.member !== editor?.member ? (
+                started(row) ? (
                   <View key={row.member} style={look.row}>
                     <MemberRow
                       name={row.name || 'Shareholder details incomplete'}
@@ -174,14 +179,14 @@ export function ImportShareholders({
                         compact
                         label="Edit"
                         accessibilityLabel={`Edit (shareholder ${index + 1})`}
-                        disabled={locked || editorOpen}
+                        disabled={locked}
                         onPress={() => edit(row.member, row)}
                       />
                       <Action
                         compact
                         label="Remove"
                         accessibilityLabel={`Remove (shareholder ${index + 1})`}
-                        disabled={locked || editorOpen}
+                        disabled={locked}
                         onPress={() =>
                           update((current) => ({
                             ...current,
@@ -197,7 +202,7 @@ export function ImportShareholders({
           </View>
         )}
         {editing && (
-          <View style={[look.fields, listed && look.ruled]}>
+          <View style={look.fields}>
             <Text accessibilityRole="header" style={look.heading}>
               {editor?.original ? 'Edit shareholder' : 'Add shareholder'}
             </Text>
@@ -265,63 +270,65 @@ export function ImportShareholders({
           </FormActions>
         )}
       </View>
-      <ShowMore show="Show company source copies" hide="Hide company source copies">
-        {draft.earlierCopiesNotReused && (
-          <Text style={look.muted}>
-            Earlier source documents remain with their original record. Add replacement documents if needed.
-          </Text>
-        )}
-        <FileField
-          label="Current share register"
-          value={draft.registerFile}
-          hint={
-            draft.registerEvidence
-              ? `${UPLOAD_RULE.HINT} The retained source copy will be reused unless you choose another file.`
-              : UPLOAD_RULE.HINT
-          }
-          disabled={locked}
-          onFile={(file) => update((current) => ({ ...current, registerFile: file }))}
-        />
-        <FileField
-          label="ASIC extract"
-          value={draft.asicFile}
-          hint={
-            draft.asicEvidence
-              ? `${UPLOAD_RULE.HINT} The retained ASIC copy and figures will be reused unless you change them.`
-              : UPLOAD_RULE.HINT
-          }
-          disabled={locked}
-          onFile={(file) => update((current) => ({ ...current, asicFile: file }))}
-        />
-        {!!(draft.statedTotal || draft.statedCount) && (
-          <View style={[look.fields, look.ruled]}>
+      <View style={editorOpen ? look.hidden : look.fields}>
+        <ShowMore show="Show company source copies" hide="Hide company source copies">
+          {draft.earlierCopiesNotReused && (
             <Text style={look.muted}>
-              Earlier ASIC comparison
-              {!!draft.statedTotal && ` · ${formatShareCount(draft.statedTotal)} issued shares`}
-              {!!draft.statedCount &&
-                ` · ${formatShareCount(draft.statedCount)} ${draft.statedCount === '1' ? 'shareholder' : 'shareholders'} listed`}
+              Earlier source documents remain with their original record. Add replacement documents if needed.
             </Text>
-            {!draft.asicEvidence && !draft.asicFile && (
+          )}
+          <FileField
+            label="Current share register"
+            value={draft.registerFile}
+            hint={
+              draft.registerEvidence
+                ? `${UPLOAD_RULE.HINT} The retained source copy will be reused unless you choose another file.`
+                : UPLOAD_RULE.HINT
+            }
+            disabled={locked}
+            onFile={(file) => update((current) => ({ ...current, registerFile: file }))}
+          />
+          <FileField
+            label="ASIC extract"
+            value={draft.asicFile}
+            hint={
+              draft.asicEvidence
+                ? `${UPLOAD_RULE.HINT} The retained ASIC copy and figures will be reused unless you change them.`
+                : UPLOAD_RULE.HINT
+            }
+            disabled={locked}
+            onFile={(file) => update((current) => ({ ...current, asicFile: file }))}
+          />
+          {!!(draft.statedTotal || draft.statedCount) && (
+            <View style={[look.fields, look.ruled]}>
               <Text style={look.muted}>
-                Add a replacement ASIC extract above or leave out these earlier comparison figures.
+                Earlier ASIC comparison
+                {!!draft.statedTotal && ` · ${formatShareCount(draft.statedTotal)} issued shares`}
+                {!!draft.statedCount &&
+                  ` · ${formatShareCount(draft.statedCount)} ${draft.statedCount === '1' ? 'shareholder' : 'shareholders'} listed`}
               </Text>
-            )}
-            {differs && (
-              <Text accessibilityRole="alert" style={styles.error}>
-                The earlier comparison differs from the current shareholders. Check the source or leave out the
-                comparison before continuing.
-              </Text>
-            )}
-            <Actions>
-              <Action
-                label="Leave out ASIC comparison"
-                disabled={locked}
-                onPress={() => update((current) => ({ ...current, statedTotal: '', statedCount: '' }))}
-              />
-            </Actions>
-          </View>
-        )}
-      </ShowMore>
+              {!draft.asicEvidence && !draft.asicFile && (
+                <Text style={look.muted}>
+                  Add a replacement ASIC extract above or leave out these earlier comparison figures.
+                </Text>
+              )}
+              {differs && (
+                <Text accessibilityRole="alert" style={styles.error}>
+                  The earlier comparison differs from the current shareholders. Check the source or leave out the
+                  comparison before continuing.
+                </Text>
+              )}
+              <Actions>
+                <Action
+                  label="Leave out ASIC comparison"
+                  disabled={locked}
+                  onPress={() => update((current) => ({ ...current, statedTotal: '', statedCount: '' }))}
+                />
+              </Actions>
+            </View>
+          )}
+        </ShowMore>
+      </View>
       {footer?.(
         !editorOpen ? (
           <Action label="Add" accessibilityLabel="Add (shareholder)" disabled={locked} onPress={add} />

@@ -236,9 +236,14 @@ toggle, a page at a time, and **Details** for a former member the register names
 
 **Add shareholder** opens `AddShareholder.tsx` for a current preparer. It keeps the list filters,
 preselects the filtered or sole class and otherwise asks for a class. The [available actions](../business/register.md#choosing-a-person)
-reuse Ledger setup, Issue shares, non-paid transfer preparation and Corrections. Transfer requires
-a transferable class with holders. If the company has only one person, save the recipient first,
-then choose Transfer again. **Add person without shares** also works before any class exists.
+reuse Ledger setup. **Record existing holdings** opens the shareholder editor with the record
+date or resumes the saved review for that class. An opened class needs an eligible copied opening.
+Otherwise the screen directs the preparer to Corrections. While entering a person, hide the step
+headings, other rows and company source copies. Restore the draft list and any required correction
+reason when the editor closes. **Add person without shares** also works before any class exists.
+
+**Other actions** groups issues and transfers for an opened class. Transfer requires a transferable
+class with holders. If the company has only one person, save the recipient first, then choose Transfer again.
 New-class setup and Shareholders read the same company people through `useCompanyPeople`. Someone
 saved before the first class exists can be selected by their existing member ID in setup.
 The shared `usePersonRegistration` checks current appointments directly before saving. Refreshing
@@ -478,9 +483,10 @@ layout, and Review stays visible, with actions blocked
 until current records and authority are ready. Read failures show Retry, and account or company
 changes still hide the previous scope. A valid jump from Share class to Review stays on the
 current step until its saved review is ready; invalid shareholder records open Shareholders.
-**Cancel** returns to the page that
-opened it. **Back** returns to the preceding step, and a page that
-cannot show the form still offers it. The top bar's arrow returns to Ledger.
+**Cancel** in the shareholder editor discards that edit and restores the draft. Cancelling setup
+returns to the page that opened it, including Shareholders. **Back** moves to the preceding step.
+The top bar's arrow returns to the previous page and falls back to Ledger when there is none.
+
 Settings has the web's three pages for everyone (`mobile/src/screens/settings/index.tsx`) and
 Team. Profile, the `Settings` route, is the web's Personal
 information card: the person's details on one-line rows, and **Edit** opens their form
