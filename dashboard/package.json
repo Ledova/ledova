@@ -19,6 +19,7 @@
     "format:check": "prettier --check .",
     "type-check": "tsc -b --noEmit",
     "test": "vitest run",
+    "review:ux": "npm run build && node tests/smoke/review.ts",
     "test:smoke": "playwright test",
     "check:react-singleton": "node scripts/check-react-singleton.mjs"
   },
