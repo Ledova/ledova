@@ -43,16 +43,13 @@ Ledova does not look the company up in the ABR or any other register
 3. Enter the company at **Company details** and continue. Saving creates the company as Draft.
 4. Review the saved information. A short statement beside **Complete company setup** says that
    choosing the button confirms you are authorised to act for this company, including administering
-   its workspace and users, and accepts the Terms of Service (version 2026-12-10, which states the
-   company's responsibilities and that Ledova does not review or approve them) on its behalf. No file, checkbox or delegation choice is needed.
+   its workspace and users, and accepts the [Terms of Service](../decisions.md#launch-terms-draft)
+   (version 2026-12-10) on its behalf. The company remains responsible for its decisions.
+   Ledova does not review or approve them. No file, checkbox or delegation choice is needed.
    Ledova does not check your identity ([decision](../decisions.md#identity-verification-removed)).
 5. Choose **Complete company setup**. This records your acceptance of that declaration, keeps a
    no-file authority request and admits it. Signup completes only once your initial appointment is
    confirmed.
-
-The owner approved the [launch Terms](../decisions.md#launch-terms-draft) content and version
-2026-12-10 for source integration. The identifier is not a launch date; live deployment, migration
-and customer admission remain subject to separate direction.
 
 Admission checks that you still own the draft company, that its name, identifiers and type and your
 own email and name have not changed since the request was captured and that any expiry you chose has

@@ -2,20 +2,17 @@
 
 [Documentation](README.md) · [Current capabilities](product.md) · [Implementation index](plans/company-managed-registers/README.md)
 
-The immediate goal is a free registry for Australian private companies under
-Blueberry Money Pty Ltd. The [release decision](decisions.md#registry-only-public-release-under-blueberry-money)
-keeps the preview limited to fictional data until the owner authorises the launch.
-Use [open issues](https://github.com/Ledova/ledova/issues) for current tasks and claims.
+Blueberry Money Pty Ltd [opened the website to customers](decisions.md#registry-only-public-release-under-blueberry-money)
+on 11 December 2026. The registry is free for Australian private companies.
+The [Terms version](decisions.md#launch-terms-draft) is 2026-12-10.
 
 ## Remaining work
 
-1. **Website** · [#1586](https://github.com/Ledova/ledova/issues/1586) tracks private
-   operational checks, independent acceptance and the owner's launch decision.
-   The [approved Terms version](decisions.md#launch-terms-draft) identifies the
-   content to release. Its date does not establish when the service opens.
-2. **iOS** · [#1590](https://github.com/Ledova/ledova/issues/1590) tracks physical
-   iPhone acceptance, TestFlight distribution and App Review. Internal builds can
-   support testing while website acceptance is pending. Public release follows it.
+- [#1586](https://github.com/Ledova/ledova/issues/1586) tracks outstanding website
+  acceptance checks and the overall release, including iOS.
+- [#1590](https://github.com/Ledova/ledova/issues/1590) tracks the iOS app. Internal
+  TestFlight builds are available. Physical iPhone acceptance, external testing,
+  App Review and the owner's release decision remain outstanding.
 
 Keep hosting procedures and operational evidence in private
 [Ledova/infra](https://github.com/Ledova/infra). The [recorded walkthroughs](operations/README.md#evidence)

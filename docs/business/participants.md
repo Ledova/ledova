@@ -56,10 +56,9 @@ A successful reset verifies that email, clears old verification codes and signs 
 session. Saved signup progress and companies remain on the same account. Recovery does not
 reactivate an account, complete signup, change account standing or change company access.
 
-Delivery requires the installation's email sender and worker. The current hosted preview's
-delivery limitations remain separate from this software flow; provider acceptance alone does not
-establish inbox delivery. The app requests the recovery email; the emailed link opens the web
-password replacement page.
+Delivery requires the installation's email sender and worker. Provider acceptance alone
+does not establish inbox delivery. The app requests the recovery email, and the emailed
+link opens the web password replacement page.
 
 ### Account standing
 

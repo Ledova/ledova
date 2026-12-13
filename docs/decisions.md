@@ -12,7 +12,7 @@ stay here as history and are marked where they appear.
 
 | Decision                                                                                                           | Date                                           | Status                                                                                                                             |
 | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| [Registry-only public release under Blueberry Money](#registry-only-public-release-under-blueberry-money)          | 8 November 2026                                | Preparation authorised; website first, then TestFlight and App Store; current preview remains synthetic-only; retained-records clause and #1587 boundary superseded for the code 8 December 2026 |
+| [Registry-only public release under Blueberry Money](#registry-only-public-release-under-blueberry-money)          | 8 November 2026                                | Website opened 11 December 2026. iOS release separate. The 8 December decision superseded the retained-records clause and #1587 boundary for the code. |
 | [Company-managed registers and one product](#company-managed-registers-and-one-product)                            | 3 October 2026                                 | Current; replaces routine register work by platform staff                                                                          |
 | [Company-run register authority and evidence](#company-run-register-authority-and-evidence)                        | 5 October 2026                                 | Current; particulars rule amended 1 November (#1476) and for linked members 2 November (#1492); chain rules removed 8 December     |
 | [Company representative verification](#company-representative-verification)                                        | 4 October 2026                                 | Current; ABR lookup moved to activation by #1148, removed 2 November (#1491); identity check removed 21 November (#1739)                                          |
@@ -114,13 +114,18 @@ Existing work under #1464, #1562 and the relevant physical iPhone checks under #
 Deferred Android, signer and swap acceptance does not become part of this scoped launch.
 Operational preparation and confidential acceptance stay in private `Ledova/infra`.
 
-The current preview remains synthetic-only until its release gates are met and the owner directs
-the live launch. This decision does not establish regulatory approval, settle outstanding
+The November decision limited the preview to synthetic data until a separate launch decision.
+It did not establish regulatory approval, settle outstanding
 licensing or retention questions, enable a required identity check without its provider, or
 authorise a live change or new cost. Preparation follows the usual independent review and green CI.
 
 _As far as the code goes, the #1587 boundary was removed on 8 December 2026 with the wallet and
 chain code it guarded ([all blockchain code removed](#all-blockchain-code-removed))._
+
+**11 December 2026.** The owner separately authorised the website launch and continuous
+customer onboarding. The website opened that day under [Terms version 2026-12-10](#launch-terms-draft).
+The [iOS release](https://github.com/Ledova/ledova/issues/1590) still needs separate approval.
+Local development, tests and demonstrations continue to use fictional data.
 
 ## Company-managed registers and one product
 
@@ -3246,10 +3251,9 @@ receipts and company declarations remain unchanged. Existing accounts continue u
 earlier acceptance until explicit renewal in the web's **Settings → Account**. There is no forced
 renewal gate, completed-company signup renewal or mobile renewal control.
 
-A future release must coordinate the backend, dashboard, website and native signup build: an older
-app sending 2026-11-22 cannot finish new signup against this changed backend. Website launch,
-customer admission, native release and all live deployment and migration steps remain subject to
-separate direction.
+An older app sending 2026-11-22 cannot finish new signup against this backend.
+The [website launch](#registry-only-public-release-under-blueberry-money) followed on
+11 December. Native distribution, live deployments and migrations each require separate direction.
 
 ### Draft company numbers and recorded suspension
 

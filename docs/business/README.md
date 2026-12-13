@@ -31,7 +31,7 @@ The company's appointees manage its register without routine staff approval.
   ([representative verification decision](../decisions.md#company-representative-verification)).
 
 The company handles payments outside Ledova, executes certificates and lodges its own filings.
-The preview uses fictional data only. See the [current scope](../product.md#current-capability-boundaries)
+See the [current scope](../product.md#current-capability-boundaries)
 and [deferred work](../roadmap.md#deferred).
 
 ## Who does what
