@@ -388,7 +388,7 @@ Rows don't expand.
 
 The Shareholders parent opens the people and holdings list. For preparers, **Add shareholder**
 replaces the list and its filters with [choices for the class](../business/register.md#choosing-a-person).
-Keep the current filters and page when returning to the list. On the web, lead with **Record existing
+Keep the current filters and page when returning to the list. Lead with **Record existing
 holdings** and **Add person without shares**. Keep issues and transfers under **Other actions**.
 Reuse the Ledger editor for opening holdings. While entering a person from this shortcut, hide
 inactive steps, other draft rows and company source copies. Restore them with the draft and ask

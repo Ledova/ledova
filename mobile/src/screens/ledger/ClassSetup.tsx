@@ -399,6 +399,7 @@ export function ClassSetup({
   company,
   token,
   externalHeld,
+  fromShareholders,
   onHeldChange,
   onRecordsChanged,
   classFields,
@@ -418,6 +419,7 @@ export function ClassSetup({
   company: string;
   token: string;
   externalHeld: boolean;
+  fromShareholders: boolean;
   onHeldChange: (held: boolean) => void;
   onRecordsChanged: () => void;
   classFields: (recordFields: ReactNode) => ReactNode;
@@ -472,9 +474,11 @@ export function ClassSetup({
     available && !fetching && !stale && !!listed && readable && !!register.data && !!imports.data && !!members.data;
   const correctable =
     !!register.data &&
-    (!register.data?.initialized || !imports.data?.some((proposal) => proposal.status === 'applied') || !!correction);
+    (!register.data.initialized ||
+      !!correction ||
+      (!fromShareholders && !imports.data?.some((proposal) => proposal.status === 'applied')));
   const canPrepare = !!steps?.prepare && correctable;
-  const canOpen = saved ? saved.status !== 'rejected' || canPrepare : canPrepare;
+  const canOpen = canPrepare || (!!saved && saved.status !== 'rejected' && (!fromShareholders || correctable));
   const cannotOpen = !retaining && fresh && !!correctable && !canOpen;
   useEffect(() => {
     if (cannotOpen) onCannotOpen?.();
@@ -556,8 +560,8 @@ export function ClassSetup({
       content = (
         <Section title={`${listed.name} · ${listed.symbol}`}>
           <Text style={look.muted}>
-            This opening cannot be replaced safely because later entries or linked member records depend on it. Correct
-            individual entries in{' '}
+            This opening cannot be replaced safely. A correction needs the original opening and no later share or linked
+            member activity. Review the records in{' '}
             <Text accessibilityRole="link" style={link} onPress={() => flow.onOpen('Corrections')}>
               Corrections
             </Text>
@@ -609,6 +613,7 @@ export function ClassSetup({
             steps={steps ?? retained!.steps}
             correction={retained!.correction}
             saved={retained!.saved}
+            fromShareholders={fromShareholders}
             blocked={!fresh || !canOpen || externalHeld || classHeld}
             visible={showForm}
             onConflict={retry}

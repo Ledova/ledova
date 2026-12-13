@@ -7,6 +7,7 @@ import {
   REGISTER_IMPORT_COPY as COPY,
   REGISTER_IMPORT_DECISIONS,
   REGISTER_SETUP_STEPS,
+  blankMember,
   formatDate,
   formatShareCount,
   formatShortDate,
@@ -27,7 +28,8 @@ import { MemberRecords, MemberRow } from './ImportRecord';
 import { FormSteps } from './IssueForms';
 import { useLedgerStyles } from './useLedgerStyles';
 
-type ImportFormProps = Omit<ImportPreparationOptions, 'newKey' | 'session'> & {
+type ImportFormProps = Omit<ImportPreparationOptions, 'newKey' | 'session' | 'initialShareholder'> & {
+  fromShareholders?: boolean;
   shareClass: { name: string; symbol: string; type?: string };
   classFields: ReactNode | ((recordFields: ReactNode) => ReactNode);
   classActions?: ReactNode;
@@ -41,6 +43,7 @@ type ImportFormProps = Omit<ImportPreparationOptions, 'newKey' | 'session'> & {
 
 export function ImportForm({
   shareClass,
+  fromShareholders,
   classFields,
   classActions,
   classHeld = false,
@@ -54,9 +57,16 @@ export function ImportForm({
   const look = useLedgerStyles();
   const styles = useCompanyStyles();
   const { steps, blocked, correction, emptyOpeningAllowed = false, visible = true } = options;
+  const [initialShareholder] = useState(() => {
+    if (!fromShareholders || !options.register || options.saved) return;
+    const row = blankMember(randomUUID);
+    if (!options.companyMembers.length) row.identityChoice = 'new';
+    return row;
+  });
   const [onExit, setOnExit] = useState<() => void>();
   const model = useImportPreparation({
     ...options,
+    initialShareholder,
     onFinished: () => setOnExit(() => options.onFinished),
     newKey: randomUUID,
     session: orderSubmissionSession,
@@ -84,6 +94,8 @@ export function ImportForm({
   };
   const total = proposal ? formatShareCount(registerImportTotals(proposal.members).total) : '';
   const source = proposal ? importSourceRecord(proposal) : null;
+  const withShareholders = !!initialShareholder && phase === 'shareholders';
+  const enteringPerson = withShareholders && model.holderEditor;
   const recordFields = (
     <View style={[look.fields, (!editable || classHeld) && look.hidden]}>
       <Field
@@ -93,10 +105,10 @@ export function ImportForm({
         editable={!locked}
         onChange={(asAt) => model.update((current) => ({ ...current, asAt }))}
       />
-      {!!correction && (
+      {!!correction && !enteringPerson && (
         <>
           <Field
-            label="Reason for correcting the mirror"
+            label="Reason for correction"
             value={draft.reason}
             multiline
             rows={2}
@@ -104,10 +116,7 @@ export function ImportForm({
             editable={!locked}
             onChange={(reason) => model.update((current) => ({ ...current, reason }))}
           />
-          <Text style={look.muted}>
-            This corrects a copied opening. The earlier snapshot and evidence remain in history. It does not change the
-            company’s legal records.
-          </Text>
+          <Text style={look.muted}>This corrects the opening records. The earlier version stays in history.</Text>
         </>
       )}
     </View>
@@ -206,8 +215,8 @@ export function ImportForm({
     </>
   );
   return (
-    <Section title={COPY.SETUP_TITLE}>
-      {(!visible || proposal?.status !== 'applied') && (
+    <Section title={enteringPerson ? 'Opening holdings' : COPY.SETUP_TITLE}>
+      {!enteringPerson && (!visible || proposal?.status !== 'applied') && (
         <FormSteps
           label="Ledger setup steps"
           steps={REGISTER_SETUP_STEPS}
@@ -218,7 +227,7 @@ export function ImportForm({
       )}
       <View style={[look.fields, (!visible || phase !== 'details') && look.hidden]}>
         {typeof classFields === 'function' ? (
-          classFields(recordFields)
+          classFields(withShareholders ? null : recordFields)
         ) : (
           <>
             {classFields}
@@ -229,7 +238,9 @@ export function ImportForm({
       <View style={[look.fields, (!editable || classHeld || classContentHeld || phase === 'rights') && look.hidden]}>
         <Problems problems={model.attempted ? (phase === 'details' ? model.detailProblems : model.problems) : []} />
         <View style={[look.fields, phase !== 'shareholders' && look.hidden]}>
+          {withShareholders && recordFields}
           <ImportShareholders
+            initialShareholder={initialShareholder}
             draft={draft}
             locked={locked}
             differs={model.differs}

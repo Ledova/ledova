@@ -104,6 +104,7 @@ function useClassFlow(company: string, token?: string, from?: ClassOrigin) {
     }
   };
   return {
+    fromShareholders: from === 'Shareholders',
     onCancel: () => open(from ?? 'Ledger'),
     onOpen: open,
     onContinue: (started: string) => navigation.replace('ShareClass', { company, token: started }),

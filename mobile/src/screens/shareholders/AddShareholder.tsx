@@ -2,7 +2,7 @@ import { Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { TokenHoldersResponse } from '@ledova/shared';
-import { Action, FormActions, LinkRow, Rows, Section } from '../../components/Ledger';
+import { Action, FormActions, LinkRow, Rows, Section, ShowMore } from '../../components/Ledger';
 import { SelectField } from '../../components/SelectField';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { useShareholderStyles } from './useShareholderStyles';
@@ -39,7 +39,7 @@ export function AddShareholder({
           label="Share class"
           options={options}
           placeholder="Choose a class"
-          value={selected}
+          value={register?.token.uuid ?? ''}
           onChange={onSelect}
         />
       )}
@@ -52,18 +52,27 @@ export function AddShareholder({
             <Text style={look.muted}>Set up a class and record its first shareholders.</Text>
           </LinkRow>
         )}
-        {register && !register.initialized && (
+        {register && (
           <LinkRow
             label="Record existing holdings"
             onPress={() => navigation.navigate('RegisterSetup', { ...target, from: 'Shareholders' })}
           >
-            <Text style={look.muted}>Copy the shareholders and their shares into the opening ledger.</Text>
+            <Text style={look.muted}>
+              {register.initialized
+                ? 'Check whether you can add someone missed when this ledger opened.'
+                : 'Enter who already holds shares in this class and how many.'}
+            </Text>
           </LinkRow>
         )}
-        {register?.initialized && (
-          <>
+        <LinkRow label="Add person without shares" onPress={onPerson}>
+          <Text style={look.muted}>Save a name and address for later.</Text>
+        </LinkRow>
+      </Rows>
+      {register?.initialized && (
+        <ShowMore key={selected} show="Other actions" hide="Hide other actions">
+          <Rows>
             <LinkRow label="Issue new shares" onPress={() => navigation.navigate('IssueShares', target)}>
-              <Text style={look.muted}>Add to the class total for a new or existing person.</Text>
+              <Text style={look.muted}>Record a new company-approved issue that increases the class total.</Text>
             </LinkRow>
             {transfer && (
               <LinkRow
@@ -72,20 +81,14 @@ export function AddShareholder({
               >
                 <Text style={look.muted}>
                   {hasRecipient
-                    ? 'Move shares between recorded people without changing the total.'
+                    ? 'Move shares between people without changing the total.'
                     : 'Save the recipient first, then choose the shares to transfer.'}
                 </Text>
               </LinkRow>
             )}
-            <LinkRow label="Review opening records" onPress={() => navigation.navigate('Corrections', target)}>
-              <Text style={look.muted}>Check whether you can correct a missed holding.</Text>
-            </LinkRow>
-          </>
-        )}
-        <LinkRow label="Add person without shares" onPress={onPerson}>
-          <Text style={look.muted}>Save their details for later or before a transfer.</Text>
-        </LinkRow>
-      </Rows>
+          </Rows>
+        </ShowMore>
+      )}
       <FormActions>
         <Action label="Back to shareholders" onPress={onClose} />
       </FormActions>

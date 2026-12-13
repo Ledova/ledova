@@ -521,16 +521,16 @@ the only class. Otherwise choose a class, or add one if none exist.
 
 **Record existing holdings** copies shares the company has already recorded. Select a saved person
 or enter a new one, the date they joined the register and their share count. Saved people are
-available even when setting up the first class. On the web, an existing class opens directly at
+available even when setting up the first class. An existing class opens directly at
 Shareholders, or resumes a saved review. **Add** updates the draft. Check the full list before
 confirming.
 
-For someone missed at opening, the same web action checks whether the company can still
+For someone missed at opening, the same action checks whether the company can still
 [correct the opening](#correcting-the-copied-opening). Earlier rows stay in the draft. Give a
-reason for the correction before review. On mobile, choose **Review opening records** under
-Add shareholder to reach Corrections.
+reason for the correction before review. If the opening is protected, follow **Corrections**
+to inspect the records.
 
-For a change since the opening, use **Other actions** on the web or the matching action on mobile.
+For a change since the opening, use **Other actions**.
 **Issue new shares** increases the class total once recorded. **Transfer existing shares** moves
 shares between people and preserves the total. It requires a transferable class with holdings.
 If there is only one person, save the recipient first and choose Transfer again.

@@ -1732,12 +1732,15 @@ it('associates a member by invitation code, switches to their company on Dashboa
   await fireEvent.press(screen.getByRole('button', { name: 'Synthetic Holder A' }));
   expect(mockNavigate).toHaveBeenCalledWith('Shareholder', shareholder);
   await fireEvent.press(await screen.findByRole('button', { name: 'Add shareholder', disabled: false }));
+  const adding = { ...founders, from: 'Shareholders' as const };
+  expect(screen.queryByRole('button', { name: 'Issue new shares' })).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Record existing holdings' }));
+  expect(mockNavigate).toHaveBeenLastCalledWith('RegisterSetup', adding);
+  await fireEvent.press(screen.getByRole('button', { name: 'Other actions' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Issue new shares' }));
   expect(mockNavigate).toHaveBeenLastCalledWith('IssueShares', founders);
   await fireEvent.press(screen.getByRole('button', { name: 'Transfer existing shares' }));
   expect(mockNavigate).toHaveBeenLastCalledWith('TransferPreparation', founders);
-  await fireEvent.press(screen.getByRole('button', { name: 'Review opening records' }));
-  expect(mockNavigate).toHaveBeenLastCalledWith('Corrections', founders);
   await fireEvent.press(screen.getByRole('button', { name: 'Add person without shares' }));
   await fireEvent.changeText(screen.getByLabelText('Name'), 'Synthetic Recipient');
   await fireEvent.changeText(screen.getByLabelText('Residential address'), 'Synthetic address');
@@ -2216,11 +2219,20 @@ it('associates a member by invitation code, switches to their company on Dashboa
   ]);
   await fireEvent.press(screen.getByRole('button', { name: 'Correct copied opening (Founders)' }));
   expect(mockNavigate).toHaveBeenLastCalledWith('RegisterSetup', bringing);
+  await view.rerender(<ShareClassScreen key="add" route={{ key: 'add', name: 'RegisterSetup', params: adding }} />);
+  expect(await screen.findByText('Opening holdings')).toBeTruthy();
+  expect(screen.getByLabelText('Record date').props.value).toBe(OPENING.asAt);
+  expect(screen.getByLabelText('Current shares held').props.value).toBe('');
+  expect(screen.queryByLabelText('Reason for correction')).toBeNull();
+  expect(screen.queryByLabelText('Draft shareholders')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Show company source copies' })).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Cancel (shareholder edit)' }));
+  expect(screen.getByText('1 shareholder in this draft')).toBeTruthy();
+  expect(screen.getByText(HOLDER_A.name)).toBeTruthy();
+  expect(screen.getByLabelText('Reason for correction')).toBeTruthy();
+  expect(importPosts()).toHaveLength(4);
   await view.rerender(<ShareClassScreen route={{ key: 'opening', name: 'RegisterSetup', params: bringing }} />);
-  await fireEvent.changeText(
-    await screen.findByLabelText('Reason for correcting the mirror'),
-    'Synthetic opening correction',
-  );
+  await fireEvent.changeText(await screen.findByLabelText('Reason for correction'), 'Synthetic opening correction');
   await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
   expect(screen.getByLabelText('2. Class rights, current step')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
