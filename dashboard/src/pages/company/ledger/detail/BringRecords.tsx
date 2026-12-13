@@ -17,6 +17,7 @@ import { ShowMore, Failure } from '@components/Ledger';
 
 export function BringRecords({
   draft,
+  initialShareholder,
   busy,
   differs,
   update,
@@ -28,6 +29,7 @@ export function BringRecords({
   footer,
 }: {
   draft: PreparationDraft;
+  initialShareholder?: MemberDraft;
   busy: boolean;
   differs: boolean;
   update: (apply: (current: PreparationDraft) => PreparationDraft) => void;
@@ -38,7 +40,11 @@ export function BringRecords({
   onEditorChange: (open: boolean) => void;
   footer: (addAction: ReactNode) => ReactNode;
 }) {
-  const [editor, setEditor] = useState<{ member: string; original: MemberDraft | null } | null>(null);
+  const [editor, setEditor] = useState<{ member: string; original: MemberDraft | null } | null>(() =>
+    initialShareholder && draft.members.includes(initialShareholder)
+      ? { member: initialShareholder.member, original: null }
+      : null,
+  );
   const [memberCheck, setMemberCheck] = useState<{ attempt: number; problems: string[] }>({ attempt: 0, problems: [] });
   const editingIndex = draft.members.findIndex((row) => row.member === editor?.member);
   const editing = draft.members[editingIndex];
@@ -68,8 +74,7 @@ export function BringRecords({
           allotment.beneficiallyHeld !== null,
       )
     );
-  const listed = draft.members.some((row) => started(row) && row.member !== editor?.member);
-  const count = draft.members.filter(started).length;
+  const count = editorOpen ? 0 : draft.members.filter(started).length;
   const add = () => {
     if (busy || editorOpen) return;
     const blank = draft.members.find((row) => !started(row));
@@ -95,10 +100,10 @@ export function BringRecords({
               : `${count} ${count === 1 ? 'shareholder' : 'shareholders'} in this draft`}
           </p>
         )}
-        {listed && (
+        {count > 0 && (
           <ul aria-label="Draft shareholders" className="divide-y divide-border-subtle">
             {draft.members.map((row, index) =>
-              started(row) && row.member !== editor?.member ? (
+              started(row) ? (
                 <MemberRow
                   key={row.member}
                   name={row.name || 'Shareholder details incomplete'}
@@ -115,7 +120,7 @@ export function BringRecords({
                     compact
                     label="Edit"
                     context={`shareholder ${index + 1}`}
-                    disabled={busy || editorOpen}
+                    disabled={busy}
                     onClick={() => {
                       forget();
                       setEditor({ member: row.member, original: row });
@@ -125,7 +130,7 @@ export function BringRecords({
                     compact
                     label="Remove"
                     context={`shareholder ${index + 1}`}
-                    disabled={busy || editorOpen}
+                    disabled={busy}
                     onClick={() =>
                       update((current) => ({
                         ...current,
@@ -139,7 +144,7 @@ export function BringRecords({
           </ul>
         )}
         {editing && (
-          <div className={listed ? 'space-y-5 border-t border-border-subtle pt-5' : 'space-y-5'}>
+          <div className="space-y-5">
             <h3 className="text-base font-medium text-text-primary">
               {editor?.original ? 'Edit shareholder' : 'Add shareholder'}
             </h3>
@@ -194,52 +199,54 @@ export function BringRecords({
           </div>
         )}
       </fieldset>
-      <ShowMore show="Show company source copies" hide="Hide company source copies">
-        {draft.earlierCopiesNotReused && (
-          <p className="text-sm text-text-muted">
-            Earlier source documents remain with their original record. Add replacement documents if needed.
-          </p>
-        )}
-        <FileField
-          showUploadHint
-          label="Current share register"
-          hint={draft.registerEvidence && 'The retained source copy will be reused unless you choose another file.'}
-          onFile={(file) => update((current) => ({ ...current, registerFile: file }))}
-        />
-        <FileField
-          showUploadHint
-          label="ASIC extract"
-          hint={draft.asicEvidence && 'The retained ASIC copy and figures will be reused unless you change them.'}
-          onFile={(file) => update((current) => ({ ...current, asicFile: file }))}
-        />
-        {(draft.statedTotal || draft.statedCount) && (
-          <fieldset className="space-y-3 border-t border-border-subtle pt-3">
-            <legend className="sr-only">Earlier ASIC comparison</legend>
+      <div hidden={editorOpen}>
+        <ShowMore show="Show company source copies" hide="Hide company source copies">
+          {draft.earlierCopiesNotReused && (
             <p className="text-sm text-text-muted">
-              Earlier ASIC comparison
-              {draft.statedTotal && ` · ${formatShareCount(draft.statedTotal)} issued shares`}
-              {draft.statedCount &&
-                ` · ${formatShareCount(draft.statedCount)} ${draft.statedCount === '1' ? 'shareholder' : 'shareholders'} listed`}
+              Earlier source documents remain with their original record. Add replacement documents if needed.
             </p>
-            {!draft.asicEvidence && !draft.asicFile && (
+          )}
+          <FileField
+            showUploadHint
+            label="Current share register"
+            hint={draft.registerEvidence && 'The retained source copy will be reused unless you choose another file.'}
+            onFile={(file) => update((current) => ({ ...current, registerFile: file }))}
+          />
+          <FileField
+            showUploadHint
+            label="ASIC extract"
+            hint={draft.asicEvidence && 'The retained ASIC copy and figures will be reused unless you change them.'}
+            onFile={(file) => update((current) => ({ ...current, asicFile: file }))}
+          />
+          {(draft.statedTotal || draft.statedCount) && (
+            <fieldset className="space-y-3 border-t border-border-subtle pt-3">
+              <legend className="sr-only">Earlier ASIC comparison</legend>
               <p className="text-sm text-text-muted">
-                Add a replacement ASIC extract above or leave out these earlier comparison figures.
+                Earlier ASIC comparison
+                {draft.statedTotal && ` · ${formatShareCount(draft.statedTotal)} issued shares`}
+                {draft.statedCount &&
+                  ` · ${formatShareCount(draft.statedCount)} ${draft.statedCount === '1' ? 'shareholder' : 'shareholders'} listed`}
               </p>
-            )}
-            {differs && (
-              <Failure>
-                The earlier comparison differs from the current shareholders. Check the source or leave out the
-                comparison before continuing.
-              </Failure>
-            )}
-            <PageAction
-              label="Leave out ASIC comparison"
-              disabled={busy}
-              onClick={() => update((current) => ({ ...current, statedTotal: '', statedCount: '' }))}
-            />
-          </fieldset>
-        )}
-      </ShowMore>
+              {!draft.asicEvidence && !draft.asicFile && (
+                <p className="text-sm text-text-muted">
+                  Add a replacement ASIC extract above or leave out these earlier comparison figures.
+                </p>
+              )}
+              {differs && (
+                <Failure>
+                  The earlier comparison differs from the current shareholders. Check the source or leave out the
+                  comparison before continuing.
+                </Failure>
+              )}
+              <PageAction
+                label="Leave out ASIC comparison"
+                disabled={busy}
+                onClick={() => update((current) => ({ ...current, statedTotal: '', statedCount: '' }))}
+              />
+            </fieldset>
+          )}
+        </ShowMore>
+      </div>
       {!editorOpen && footer(<PageAction label="Add" context="shareholder" disabled={busy} onClick={add} />)}
     </>
   );

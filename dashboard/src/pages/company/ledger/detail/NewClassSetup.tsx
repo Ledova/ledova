@@ -16,13 +16,12 @@ import {
   type OwnCompanyAppointment,
   type OrderSubmissionOwner,
   type RegisterTransferMember,
-  type RegisterTransferMembers,
   registerClassesKey,
   useOwnAppointments,
   ownAppointmentsKey,
   useRegisterClasses,
-  peopleKey,
-  usePeople,
+  companyPeopleKey,
+  useCompanyPeople,
   registerSteps,
   useNewShareClass,
   useNewClassRights,
@@ -37,7 +36,7 @@ import { LoadError, Loading } from '@components/Ledger';
 import { NewClassRights, NewClassRightsAction } from './NewClassRights';
 import { RightsSummary } from './ClassRights';
 
-const NO_MEMBERS: RegisterTransferMembers = { members: [], awardRecipients: [] };
+const NO_MEMBERS: RegisterTransferMember[] = [];
 
 type FreshClassProps = {
   owner: OrderSubmissionOwner;
@@ -82,20 +81,20 @@ export function NewClassSetup({
   const retry = () => {
     void appointments.refetch();
     void classes.refetch();
-    if (anchor) void members.refetch();
+    if (steps?.prepare) void members.refetch();
   };
   const companyUuid = preferred ?? (companies.length === 1 ? companies[0].uuid : '');
   const company = companies.find((item) => item.uuid === companyUuid);
   const steps = company && appointments.data ? registerSteps(appointments.data, company.uuid) : null;
-  const anchor = classes.data?.find((token) => token.companyUuid === company?.uuid)?.uuid;
-  const members = usePeople(owner, anchor ?? '', guard, !!anchor && !!steps?.prepare);
+  const members = useCompanyPeople(owner, companyUuid, guard, !!steps?.prepare);
   const ready =
     classes.isSuccess &&
     !classes.isFetching &&
     appointments.isSuccess &&
     !appointments.isFetching &&
     !!steps?.prepare &&
-    (!anchor || (members.isSuccess && !members.isFetching));
+    members.isSuccess &&
+    members.fetchStatus === 'idle';
   if (
     !held &&
     ready &&
@@ -118,7 +117,7 @@ export function NewClassSetup({
       USER_PREFERENCES_QUERY_KEY,
       ownAppointmentsKey(owner),
       registerClassesKey(owner),
-      ...(anchor ? [peopleKey(owner, anchor)] : []),
+      companyPeopleKey(owner, companyUuid),
     ]) {
       const state = client.getQueryState(key);
       if (state?.status !== 'success' || state.fetchStatus !== 'idle')
@@ -145,7 +144,11 @@ export function NewClassSetup({
     </LoadError>
   );
   if ((!held || !context) && stale) return loadError;
-  if (!context && (!classes.data || !appointments.data)) return <Loading>Loading the register…</Loading>;
+  if (
+    (!context && (!classes.data || !appointments.data)) ||
+    (!held && steps?.prepare && !ready && retained?.company.uuid !== companyUuid)
+  )
+    return <Loading>Loading the register…</Loading>;
   return (
     <div className="space-y-5">
       {stale && loadError}
@@ -161,7 +164,7 @@ export function NewClassSetup({
           company={context.company}
           checkCurrent={checkCurrent}
           classes={(classes.data ?? []).filter((token) => token.companyUuid === context.company.uuid)}
-          companyMembers={(anchor ? (members.data ?? NO_MEMBERS) : NO_MEMBERS).members}
+          companyMembers={members.data ?? NO_MEMBERS}
           steps={steps ?? context.steps}
           ready={ready && company?.uuid === context.company.uuid}
           visible={!stale && !!steps?.prepare && company?.uuid === context.company.uuid && (held || ready)}

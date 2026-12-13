@@ -1,11 +1,12 @@
 import { useRunningAction } from '@hooks/useRunningAction';
 import { COMPANY_DASHBOARD_PATH } from '@utils/paths';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   FIELD_LIMITS,
   REGISTER_IMPORT_COPY,
   REGISTER_IMPORT_DECISIONS,
   REGISTER_SETUP_STEPS,
+  blankMember,
   formatDate,
   formatShareCount,
   formatShortDate,
@@ -29,7 +30,7 @@ import { BringRecords } from './BringRecords';
 import { registerPlace } from '@pages/company/ledger/shared/registerPlace';
 import { MemberRecords, MemberRow } from '@pages/company/ledger/shared/MemberRecords';
 
-type ImportFormProps = Omit<ImportPreparationOptions, 'onFinished' | 'newKey' | 'session'> & {
+type ImportFormProps = Omit<ImportPreparationOptions, 'onFinished' | 'newKey' | 'session' | 'initialShareholder'> & {
   shareClass?: { name: string; symbol: string; type?: string };
   classFields?: ReactNode;
   classDetails?: (recordFields: ReactNode) => ReactNode;
@@ -71,6 +72,14 @@ export function ImportForm({
 }: ImportFormProps) {
   const { running, track } = useRunningAction();
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const fromShareholders = state?.fromShareholders === company;
+  const [initialShareholder] = useState(() => {
+    if (!fromShareholders || !register || saved) return;
+    const row = blankMember();
+    if (!companyMembers.length) row.identityChoice = 'new';
+    return row;
+  });
   const [returning, setReturning] = useState<'recover' | 'finish'>();
   const preparationFormId = useId();
   const [tries, setTries] = useState(0);
@@ -124,6 +133,7 @@ export function ImportForm({
     onConflict,
     correction,
     saved,
+    initialShareholder,
     classProblems,
     resolveRegister,
     companyMembers,
@@ -141,11 +151,13 @@ export function ImportForm({
   const retrying = running === 'recover' || returning === 'recover';
   const showRecovery = retrying || (!!recovery && !deciding && !pending);
   const source = proposal ? importSourceRecord(proposal) : null;
+  const withShareholders = !!initialShareholder && phase === 'shareholders';
+  const enteringPerson = withShareholders && holderEditor;
   const recordFields = (
     <fieldset
       hidden={!canPrepare}
       disabled={!canPrepare || busy || uncertain || blocked || classHeld || classContentHeld}
-      className="space-y-3"
+      className={withShareholders ? 'grid items-start gap-4 sm:grid-cols-2' : 'space-y-3'}
     >
       <legend className="sr-only">Record date</legend>
       <Field label="Record date">
@@ -157,9 +169,9 @@ export function ImportForm({
           onChange={(event) => update((current) => ({ ...current, asAt: event.target.value }))}
         />
       </Field>
-      {correction && (
+      {correction && !enteringPerson && (
         <>
-          <Field label="Reason for correcting the mirror">
+          <Field label="Reason for correction">
             <TextArea
               form={preparationFormId}
               rows={2}
@@ -168,9 +180,8 @@ export function ImportForm({
               onChange={(event) => update((current) => ({ ...current, reason: event.target.value }))}
             />
           </Field>
-          <p className="text-sm text-text-muted">
-            This corrects a copied opening. The earlier snapshot and evidence remain in history. It does not change the
-            company’s legal records.
+          <p className="text-sm text-text-muted sm:col-span-full">
+            This corrects the opening records. The earlier version stays in history.
           </p>
         </>
       )}
@@ -194,8 +205,8 @@ export function ImportForm({
     />
   );
   return (
-    <Section title={REGISTER_IMPORT_COPY.SETUP_TITLE}>
-      {(!visible || proposal?.status !== 'applied') && (
+    <Section title={enteringPerson ? 'Opening holdings' : REGISTER_IMPORT_COPY.SETUP_TITLE}>
+      {!enteringPerson && (!visible || proposal?.status !== 'applied') && (
         <FormSteps
           label="Ledger setup steps"
           steps={REGISTER_SETUP_STEPS}
@@ -212,7 +223,9 @@ export function ImportForm({
           }}
         />
       )}
-      <div hidden={!visible || !mutable || phase !== 'details'}>{classDetails?.(recordFields)}</div>
+      <div hidden={!visible || !mutable || phase !== 'details'}>
+        {classDetails?.(withShareholders ? null : recordFields)}
+      </div>
       <div hidden={!visible || classHeld || classContentHeld}>
         <>
           {mutable ? (
@@ -249,9 +262,10 @@ export function ImportForm({
                     }
                   >
                     {phase === 'details' && classFields}
-                    {phase === 'details' && !classDetails && recordFields}
+                    {((phase === 'details' && !classDetails) || withShareholders) && recordFields}
                     {phase === 'shareholders' && (
                       <BringRecords
+                        initialShareholder={initialShareholder}
                         draft={draft}
                         busy={busy}
                         differs={differs}
@@ -491,6 +505,7 @@ export function ImportForm({
                   label="Cancel"
                   disabled={busy || blocked}
                   onClick={() => {
+                    if (fromShareholders) return void navigate(-1);
                     const place = registerPlace({ company, token: register?.token.uuid });
                     navigate(place.to, { state: place.state });
                   }}

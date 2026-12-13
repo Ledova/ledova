@@ -30,6 +30,7 @@ import { ClassImports } from './ClassImports';
 import { ClassIssues } from './ClassIssues';
 import { ClassAwards } from './ClassAwards';
 import { ClassTransfers } from './ClassTransfers';
+import { classOption } from './shared/shareholders';
 import { CompanyPeople } from './CompanyPeople';
 import { ClassInspectionCopy } from './ClassInspectionCopy';
 import { CompanyMemberAccess } from './CompanyMemberAccess';
@@ -453,10 +454,7 @@ function OwnRegister({
               {(close) => (
                 <SelectField
                   label="Share class"
-                  options={scope.registers.map(({ token }) => ({
-                    value: token.uuid,
-                    label: `${token.name} · ${token.symbol}`,
-                  }))}
+                  options={scope.registers.map(classOption)}
                   value={selectedToken}
                   disabled={held || (view === 'awards' && editingAwards.size > 0)}
                   onChange={(token) => {
@@ -549,6 +547,7 @@ function OwnRegister({
             owner={owner}
             guard={guard}
             registers={scope.registers}
+            classes={classes.data ?? []}
             company={scope.company.uuid}
             blocked={held}
             sourceReady={ownershipReady}

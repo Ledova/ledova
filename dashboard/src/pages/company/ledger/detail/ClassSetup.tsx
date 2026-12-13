@@ -1,7 +1,7 @@
 import { useRecordCompany } from '@pages/company/ledger/shared/useRecordCompany';
 import { PreparationNotice } from '@pages/company/ledger/shared/PreparationShell';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   REGISTER_IMPORT_COPY,
@@ -74,6 +74,7 @@ export function ClassSetup({
 }) {
   const client = useQueryClient();
   const [search] = useSearchParams();
+  const { state } = useLocation();
   const [held, setHeld] = useState(false);
   const keeping = held || classHeld || classContentHeld;
   const [retained, setRetained] = useState<Retained | null>(null);
@@ -110,9 +111,12 @@ export function ClassSetup({
     classes.isFetching || appointments.isFetching || register.isFetching || imports.isFetching || members.isFetching;
   const stale = classes.isError || appointments.isError || register.isError || imports.isError || members.isError;
   const fresh = !fetching && !stale && !!listed && readable && !!register.data && !!imports.data && !!members.data;
+  const adding = !!listed && state?.fromShareholders === listed.companyUuid;
   const correctable =
     !!register.data &&
-    (!register.data?.initialized || !imports.data?.some((proposal) => proposal.status === 'applied') || !!correction);
+    (!register.data.initialized ||
+      !!correction ||
+      (!adding && !imports.data?.some((proposal) => proposal.status === 'applied')));
   const canPrepare = !!steps?.prepare && correctable;
   const canOpen = saved ? saved.status !== 'rejected' || canPrepare : canPrepare;
   const cannotOpen = !keeping && fresh && !record && !!correctable && !canOpen;
@@ -203,8 +207,8 @@ export function ClassSetup({
       content = (
         <Section title={`${listed.name} · ${listed.symbol}`}>
           <p className="text-sm text-text-muted">
-            This opening cannot be replaced safely because later entries or linked member records depend on it. Correct
-            individual entries in{' '}
+            This opening cannot be replaced safely. A correction needs the original opening and no later share or linked
+            member activity. Review the records in{' '}
             <Link to={corrections.to} state={corrections.state} className="text-brand-light underline">
               Corrections
             </Link>

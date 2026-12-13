@@ -118,6 +118,7 @@ function OwnTransfer({
           initialFrom={fromMember}
           onHeldChange={setHeld}
           onCancel={() => {
+            if (state?.fromShareholders === listed.companyUuid) return void navigate(-1);
             const place = registerPlace({ company: listed.companyUuid, token: uuid, task: 'transfer' });
             navigate(place.to, { state: place.state });
           }}

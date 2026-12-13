@@ -33,6 +33,7 @@ export function Section({
 export function LinkRow({
   to,
   state,
+  onClick,
   label,
   context,
   figure,
@@ -40,16 +41,32 @@ export function LinkRow({
   disabled = false,
   children,
 }: {
-  to: string;
-  state?: Record<string, string>;
   label: string;
   context?: string;
   figure?: ReactNode;
   aside?: ReactNode;
   disabled?: boolean;
   children?: ReactNode;
-}) {
-  const link = (
+} & (
+  { to: string; state?: Record<string, string>; onClick?: never } | { onClick: () => void; to?: never; state?: never }
+)) {
+  const className = `min-w-0 break-words text-left font-medium text-text-primary after:absolute after:inset-0 ${disabled ? 'cursor-not-allowed' : 'group-hover:text-brand-light'}`;
+  const content = (
+    <>
+      {label}
+      {context && (
+        <>
+          {' '}
+          <span className="sr-only">({context})</span>
+        </>
+      )}
+    </>
+  );
+  const link = onClick ? (
+    <button type="button" className={className} disabled={disabled} onClick={onClick}>
+      {content}
+    </button>
+  ) : (
     <Link
       to={to}
       state={state}
@@ -60,15 +77,9 @@ export function LinkRow({
         if (disabled) event.preventDefault();
       }}
       aria-disabled={disabled || undefined}
-      className={`min-w-0 break-words font-medium text-text-primary after:absolute after:inset-0 ${disabled ? 'cursor-not-allowed' : 'group-hover:text-brand-light'}`}
+      className={className}
     >
-      {label}
-      {context && (
-        <>
-          {' '}
-          <span className="sr-only">({context})</span>
-        </>
-      )}
+      {content}
     </Link>
   );
   return (

@@ -961,11 +961,13 @@ web-only routes declare the same guard beside their address ([guards](#routes-au
   Its class-wide document downloads use the client's `FileDelivery`; shareholder attachments stay
   on the shareholder's page. The app's Ledger overview and class page retain their existing views
   at phone width ([navigation](mobile.md#navigation)).
-- Choosing a person on the web: register setup, investor and non-paid issues, transfers and employee
-  awards read one people list (`packages/shared/src/hooks/usePeople.ts`, the
-  `register/members/` read validated by `isRegisterImportMembers`) and render `PersonSelect` and
-  `PersonFields` (`shared/PersonPicker.tsx`), the searchable list in
-  [choosing a person](frontend-ux.md#choosing-a-person).
+- Web setup for a new class reads the company directory with `useCompanyPeople`
+  (`register-people/`), so preparers can choose a saved person even before the first class exists.
+  Setup for an existing class, investor and non-paid issues, transfers and employee awards use
+  `usePeople` (`register/members/`). Both hooks in `packages/shared/src/hooks/usePeople.ts` use
+  responses validated by `isRegisterImportMembers`. These flows share the searchable
+  [person picker](frontend-ux.md#choosing-a-person) (`PersonSelect` and `PersonFields` in
+  `shared/PersonPicker.tsx`).
   Member invitations give `PersonSelect` the company's holders and award recipients from
   `invitationMembers`.
 
