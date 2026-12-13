@@ -26,7 +26,7 @@ export function PrivacyPolicy() {
     <>
       <PageHeader
         title="Privacy policy"
-        lead="For ledova.io and the public source code · Updated 10&nbsp;December&nbsp;2026"
+        lead="For ledova.io and the public source code · Updated 13&nbsp;December&nbsp;2026"
       />
       <section className="border-t border-border-subtle">
         <div className={`${PAGE_SECTION} space-y-8 text-base leading-relaxed text-text-muted`}>
@@ -105,11 +105,19 @@ export function PrivacyPolicy() {
               personal answers, preferences, device tokens and inbox notifications. Minimal account references and Terms
               receipts remain where needed to explain genuine history. Expired session records are removed by daily
               maintenance. Uncompleted signup information without protected history is erased after 30 days without
-              activity. Unused uploads are eligible for cleanup after 24 hours; successful jobs after seven days and
-              unsuccessful jobs after 30 days. Server logs rotate at their configured size limit. Support correspondence
-              can also be kept in group history and recipient mailboxes, with no automatic expiry. Those copies need
-              separate review and deletion when their support, security or specific legal purpose ends, subject to
-              identified holds and recovery periods. Deleting a Ledova account does not delete them automatically.
+              activity. Successful jobs are eligible for cleanup after seven days and unsuccessful jobs after 30 days.
+              Server logs rotate at their configured size limit.
+            </p>
+            <p>
+              If an interrupted upload leaves a file without a record, the file can be cleaned up after 24 hours without
+              changes. Evidence saved to a company’s records has no automatic expiry, even if the company never uses it
+              in a proposal.
+            </p>
+            <p>
+              Support correspondence can also be kept in group history and recipient mailboxes, with no automatic
+              expiry. Those copies need separate review and deletion when their support, security or specific legal
+              purpose ends, subject to identified holds and recovery periods. Deleting a Ledova account does not delete
+              them automatically.
             </p>
             <p>
               Company records are separate from your sign-in. Their particulars, documents, decisions and copied history

@@ -293,7 +293,7 @@ Ordinary private-file deletion runs on commit, so a rollback cannot restore a ro
 are gone. The nightly orphan sweep
 (`sweep_private_uploads`) removes files that interrupted writes left without rows. It reads which files
 rows reference on the operator connection, whatever the process's default, and walks only
-`companies/`, `documents/` and `users/` and requiring 24 hours without a change to protect the
+`companies/`, `documents/` and `users/` and requires 24 hours without a change to protect the
 interval between file write and row commit. No current model stores files under `documents/` or
 `users/`; the sweep there removes any file of the removed investor evidence and payslips that its
 migration's deletion missed, as it does under `companies/<uuid>/documents/` for the removed company
@@ -409,9 +409,9 @@ The daily purge removes, once past the cutoff:
 - a member's recorded particulars, from the last date the member held shares in the company;
 - register export records, from the export.
 
-It removes nothing else of a register import, correction, particulars change, grant or direct
-transfer: during the synthetic experiment a proposal's document copies, decisions and identity
-snapshots, and the company's evidence uploads, used or not, have no automatic expiry. Every register
+The purge leaves proposal documents, decisions and identity snapshots in place.
+Saved company evidence has its own record and no automatic expiry, even when no proposal
+uses it. The 24-hour sweep applies to files left without a record. Every register
 decision retains a private copy of the company's upload with its size, type and SHA-256, except a
 one-step particulars change, which takes no upload; a particulars change also keeps its own copy of
 the recorded name and residential address and, when made in one step or from a linked member's
