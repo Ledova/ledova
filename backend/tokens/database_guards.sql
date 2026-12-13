@@ -57,13 +57,19 @@ DECLARE proposal tokens_registergrant; at_time timestamptz;
 BEGIN
     SELECT * INTO proposal FROM tokens_registergrant WHERE uuid = NEW.register_grant_id;
     at_time := clock_timestamp();
-    IF NOT tokens_register_appointment_current(NEW.appointment_id, proposal.company_id, NEW.decided_by_id,
+    IF (NEW.completion_approval_appointment_id IS NOT NULL AND (NEW.kind <> 'apply'
+            OR NOT tokens_register_appointment_current(NEW.completion_approval_appointment_id, proposal.company_id, NEW.decided_by_id, 'approve', at_time)))
+        OR NOT tokens_register_appointment_current(NEW.appointment_id, proposal.company_id, NEW.decided_by_id,
             CASE NEW.kind WHEN 'apply' THEN 'apply' ELSE 'approve' END, at_time)
         OR (NEW.kind = 'apply' AND NOT tokens_register_grant_approved(proposal.uuid, at_time))
     THEN
         RAISE EXCEPTION 'Register grant authority and approval must remain current at commit' USING ERRCODE = '23514';
     END IF;
-    IF (NEW.kind = 'approve' AND proposal.status <> 'submitted')
+    IF (NEW.kind = 'approve' AND proposal.status <> 'submitted' AND NOT (proposal.status = 'applied'
+            AND EXISTS (SELECT 1 FROM tokens_registergrantdecision completion
+                WHERE completion.register_grant_id = proposal.uuid AND completion.kind = 'apply'
+                    AND completion.completion_approval_appointment_id = NEW.appointment_id
+                    AND completion.decided_by_id = NEW.decided_by_id AND completion.decided_at >= NEW.decided_at)))
         OR (NEW.kind <> 'approve' AND (proposal.status <> CASE NEW.kind WHEN 'apply' THEN 'applied' ELSE 'rejected' END
             OR proposal.reviewed_by_id IS DISTINCT FROM NEW.decided_by_id OR proposal.reviewed_at IS DISTINCT FROM NEW.decided_at
             OR (NEW.kind = 'reject' AND proposal.rejection_reason IS DISTINCT FROM NEW.reason)))

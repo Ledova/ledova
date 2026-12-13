@@ -1,6 +1,12 @@
 import type {
   CompanyCapability,
   OwnCompanyAppointment,
+  RegisterAllotment,
+  RegisterAllotmentDecideRequest,
+  RegisterAllotmentDecisionPreview,
+  RegisterGrant,
+  RegisterGrantDecideRequest,
+  RegisterGrantDecisionPreview,
   RegisterDecideRequest,
   RegisterDecisionKind,
   RegisterEvidence,
@@ -119,4 +125,29 @@ export function isRegisterDecisionReceipt(proposal: RegisterProposal, uuid: stri
       proposal.rejectionReason === decision.reason
     );
   return proposal.status === 'submitted';
+}
+
+export function isIssueDecisionReceipt(
+  issue: RegisterGrant | RegisterAllotment,
+  uuid: string,
+  request: RegisterGrantDecideRequest | RegisterAllotmentDecideRequest,
+  preview?: RegisterGrantDecisionPreview | RegisterAllotmentDecisionPreview,
+) {
+  const completed = request.completeIssue === true;
+  const decision = issue.decisions.find((row) => row.idempotencyKey === request.idempotencyKey);
+  if (!completed && decision?.completeIssue) return false;
+  if (
+    completed &&
+    (request.kind !== 'approve' ||
+      preview?.completeIssue !== true ||
+      preview.applyAppointment !== (request.applyAppointment ?? request.appointment) ||
+      decision?.completeIssue !== true ||
+      decision.approvalAppointment !== request.appointment)
+  )
+    return false;
+  return isRegisterDecisionReceipt(
+    issue,
+    uuid,
+    completed ? { ...request, kind: 'apply', appointment: request.applyAppointment ?? request.appointment } : request,
+  );
 }

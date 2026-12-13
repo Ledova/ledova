@@ -6976,9 +6976,17 @@
       },
       "RegisterGrantDecideRequest": {
         "properties": {
+          "applyAppointment": {
+            "format": "uuid",
+            "type": "string"
+          },
           "appointment": {
             "format": "uuid",
             "type": "string"
+          },
+          "completeIssue": {
+            "default": false,
+            "type": "boolean"
           },
           "confirmation": {
             "type": "boolean"
@@ -7017,6 +7025,16 @@
             "format": "uuid",
             "readOnly": true,
             "type": "string"
+          },
+          "approvalAppointment": {
+            "format": "uuid",
+            "nullable": true,
+            "readOnly": true,
+            "type": "string"
+          },
+          "completeIssue": {
+            "readOnly": true,
+            "type": "boolean"
           },
           "decidedAt": {
             "format": "date-time",
@@ -7061,6 +7079,8 @@
         },
         "required": [
           "appointment",
+          "approvalAppointment",
+          "completeIssue",
           "decidedAt",
           "decidedBy",
           "decidedByName",
@@ -7081,6 +7101,11 @@
             "type": "string"
           },
           "afterShares": {
+            "type": "string"
+          },
+          "applyAppointment": {
+            "format": "uuid",
+            "nullable": true,
             "type": "string"
           },
           "approvingDirector": {
@@ -7109,6 +7134,10 @@
             "format": "date",
             "nullable": true,
             "type": "string"
+          },
+          "completeIssue": {
+            "default": false,
+            "type": "boolean"
           },
           "currentShares": {
             "type": "string"
@@ -7182,9 +7211,17 @@
       },
       "RegisterGrantDecisionRequestRequest": {
         "properties": {
+          "applyAppointment": {
+            "format": "uuid",
+            "type": "string"
+          },
           "appointment": {
             "format": "uuid",
             "type": "string"
+          },
+          "completeIssue": {
+            "default": false,
+            "type": "boolean"
           },
           "kind": {
             "$ref": "#/components/schemas/RegisterDecisionKindEnum"

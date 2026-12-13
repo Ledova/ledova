@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { RecordShell, RecordDownloadFailure, RecordStage } from '@pages/company/ledger/shared/RecordShell';
 import {
   REGISTER_GRANT_COPY as COPY,
-  REGISTER_GRANT_DECISIONS,
+  grantDecisions,
   formatDateTime,
   type RegisterDecisionKind,
   type RegisterGrant,
@@ -77,6 +77,7 @@ export function GrantRecord({
   reviewTarget: HTMLElement | null;
   onReviewChange: (uuid: string, open: boolean) => void;
 }) {
+  const decisions = grantDecisions(grant.stage, steps, newEffectGuard);
   const download = useGrantRecordDownload(grant, guard, BROWSER_FILES);
   const context = `grant for ${grant.name} prepared ${formatDateTime(grant.createdAt)}`;
   const documents: ('authority' | 'terms' | 'acceptance')[] = grant.acceptanceEvidence
@@ -139,13 +140,13 @@ export function GrantRecord({
       <RegisterDecisions
         recordActions
         approveLabel="Review and approve"
-        family={REGISTER_GRANT_DECISIONS}
+        family={decisions.family}
         copy={DECISION_COPY}
         noun="non-paid grant"
         proposal={grant}
-        steps={grant.stage === 'submitted' ? { ...steps, apply: undefined } : steps}
+        steps={decisions.steps}
         guard={guard}
-        newEffectGuard={newEffectGuard}
+        newEffectGuard={decisions.newEffectGuard}
         visible={visible}
         onHeldChange={onHeldChange}
         context={context}
@@ -155,7 +156,7 @@ export function GrantRecord({
           target: reviewTarget,
           onChange: reviewChanged,
           title: 'Review share issue',
-          labels: { approve: 'Approve', apply: 'Record issue', reject: 'Reject issue' },
+          labels: decisions.labels,
         }}
       >
         {(preview, kind) => (

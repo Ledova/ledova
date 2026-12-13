@@ -12,8 +12,8 @@ from tokens.models import (
 from tokens.serializers.register_decision import (
     RegisterDecidedSerializer,
     RegisterDecideSerializer,
-    RegisterDecisionRequestSerializer,
-    RegisterDecisionSerializer,
+    RegisterIssueDecisionRequestSerializer,
+    RegisterIssueDecisionSerializer,
 )
 
 
@@ -87,16 +87,8 @@ class RegisterContributionSerializer(serializers.ModelSerializer):
         return True
 
 
-class RegisterAllotmentDecisionRequestSerializer(RegisterDecisionRequestSerializer):
-    complete_issue = serializers.BooleanField(required=False, default=False)
-    apply_appointment = serializers.UUIDField(required=False)
-
-    def validate(self, attrs):
-        if attrs["complete_issue"] and (attrs["kind"] != "approve" or attrs["reason"]):
-            raise serializers.ValidationError("Completion requires approval without a rejection reason.")
-        if "apply_appointment" in attrs and not attrs["complete_issue"]:
-            raise serializers.ValidationError("An application appointment requires completion.")
-        return attrs
+class RegisterAllotmentDecisionRequestSerializer(RegisterIssueDecisionRequestSerializer):
+    pass
 
 
 class RegisterAllotmentDecideSerializer(RegisterAllotmentDecisionRequestSerializer, RegisterDecideSerializer):
@@ -139,19 +131,9 @@ class RegisterAllotmentDecisionPreviewSerializer(serializers.Serializer):
     after_shares = serializers.CharField()
 
 
-class RegisterAllotmentDecisionSerializer(RegisterDecisionSerializer):
-    complete_issue = serializers.SerializerMethodField()
-    approval_appointment = serializers.UUIDField(
-        source="completion_approval_appointment_id", read_only=True, allow_null=True
-    )
-
-    def get_complete_issue(self, obj) -> bool:
-        return obj.completion_approval_appointment_id is not None
-
-    class Meta(RegisterDecisionSerializer.Meta):
+class RegisterAllotmentDecisionSerializer(RegisterIssueDecisionSerializer):
+    class Meta(RegisterIssueDecisionSerializer.Meta):
         model = RegisterAllotmentDecision
-        fields = [*RegisterDecisionSerializer.Meta.fields, "complete_issue", "approval_appointment"]
-        read_only_fields = fields
 
 
 class RegisterAllotmentSerializer(RegisterDecidedSerializer):

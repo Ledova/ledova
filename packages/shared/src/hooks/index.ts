@@ -10,7 +10,7 @@ export { hasProblems, useErrorSummary, useFocusClaim } from './useErrorSummary';
 export type { FieldCheck, Problems } from './useErrorSummary';
 export {
   REGISTER_IMPORT_DECISIONS,
-  REGISTER_GRANT_DECISIONS,
+  grantDecisions,
   REGISTER_TRANSFER_DECISIONS,
   useRegisterDecision,
 } from './useRegisterDecision';

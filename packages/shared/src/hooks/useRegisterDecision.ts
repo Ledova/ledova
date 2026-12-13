@@ -34,7 +34,7 @@ import type {
   RegisterTransferDecisionPreview,
 } from '../types';
 import { failureStatus, createUserFriendlyError, refusalSentence, failureSentence } from '../utils/errors';
-import { isRegisterDecisionReceipt } from '../utils/register-commands';
+import { isRegisterDecisionReceipt, type RegisterSteps } from '../utils/register-commands';
 import { isRegisterGrantDecisionReceipt } from '../utils/register-grants';
 import { isRegisterTransferDecisionReceipt } from '../utils/register-transfers';
 import { useApiClient } from './useApiClient';
@@ -80,7 +80,7 @@ export const REGISTER_ALLOTMENT_DECISIONS: RegisterDecisionFamily<RegisterAllotm
     copy: REGISTER_ALLOTMENT_COPY,
   };
 
-export const REGISTER_GRANT_DECISIONS: RegisterDecisionFamily<RegisterGrant, RegisterGrantDecisionPreview> = {
+const REGISTER_GRANT_DECISIONS: RegisterDecisionFamily<RegisterGrant, RegisterGrantDecisionPreview> = {
   preview: previewRegisterGrantDecision,
   decide: decideRegisterGrant,
   remove: deleteRegisterGrant,
@@ -88,6 +88,32 @@ export const REGISTER_GRANT_DECISIONS: RegisterDecisionFamily<RegisterGrant, Reg
   unmet: REGISTER_GRANT_UNMET_COPY,
   copy: REGISTER_GRANT_COPY,
 };
+
+export function grantDecisions(
+  stage: RegisterGrant['stage'],
+  steps: RegisterSteps,
+  guard?: (kind: RegisterDecisionKind) => void,
+) {
+  const applyAppointment = stage === 'submitted' && steps.approve ? steps.apply?.uuid : undefined;
+  const family: RegisterDecisionFamily<RegisterGrant, RegisterGrantDecisionPreview> = {
+    ...REGISTER_GRANT_DECISIONS,
+    request: (request) =>
+      applyAppointment && request.kind === 'approve' ? { ...request, completeIssue: true, applyAppointment } : request,
+  };
+  return {
+    family,
+    steps: stage === 'approved' ? { ...steps, approve: undefined } : { ...steps, apply: undefined },
+    labels: {
+      approve: applyAppointment ? 'Approve and issue' : 'Approve',
+      apply: 'Record issue',
+      reject: 'Reject issue',
+    },
+    newEffectGuard: (kind: RegisterDecisionKind) => {
+      guard?.(kind);
+      if (applyAppointment && kind === 'approve') guard?.('apply');
+    },
+  };
+}
 
 export const REGISTER_TRANSFER_DECISIONS: RegisterDecisionFamily<RegisterTransfer, RegisterTransferDecisionPreview> = {
   preview: previewRegisterTransferDecision,
@@ -147,6 +173,15 @@ export function useRegisterDecision<Proposal, Preview extends DecisionPreview>(
         options.newEffectGuard!();
       }
     : options.guard;
+  const requestFor = (appointment: string, kind: RegisterDecisionKind, reason = '') => {
+    const base = { appointment, kind, reason };
+    return family.request?.(base) ?? base;
+  };
+  const current =
+    !!target &&
+    proposal?.uuid === target.uuid &&
+    !!options.appointment &&
+    target.signature === JSON.stringify(requestFor(options.appointment, target.request.kind, target.request.reason));
   const open = async (kind: RegisterDecisionKind, reason = '') => {
     if (pending.current) return;
     if (retry.current) {
@@ -161,8 +196,7 @@ export function useRegisterDecision<Proposal, Preview extends DecisionPreview>(
     let refused = false;
     try {
       guardNewEffect();
-      const base = { appointment: options.appointment, kind, reason };
-      const request = family.request?.(base) ?? base;
+      const request = requestFor(options.appointment, kind, reason);
       const response = await family.preview(apiClient, proposal.uuid, request, {
         ...(options.requestConfig?.() ?? {}),
         ledovaSubmissionGuard: guardNewEffect,
@@ -170,7 +204,7 @@ export function useRegisterDecision<Proposal, Preview extends DecisionPreview>(
       guardNewEffect();
       if (!/^[0-9a-f]{64}$/.test(response.data.previewDigest))
         throw createUserFriendlyError(family.copy.PREVIEW_FAILED);
-      const signature = JSON.stringify([proposal.uuid, kind, request.appointment, reason, response.data.previewDigest]);
+      const signature = JSON.stringify(request);
       const key = options.newKey();
       settle({
         uuid: proposal.uuid,
@@ -227,14 +261,14 @@ export function useRegisterDecision<Proposal, Preview extends DecisionPreview>(
     }
   };
   const confirm = async () => {
-    const current = confirmation.current;
-    if (current?.preview.canDecide) await dispatch(current);
+    if (current && target === confirmation.current && target.preview.canDecide) await dispatch(target);
   };
   const recover = async () => {
     if (retry.current) await dispatch(retry.current, true);
   };
   return {
     target,
+    current,
     busy,
     error,
     open,

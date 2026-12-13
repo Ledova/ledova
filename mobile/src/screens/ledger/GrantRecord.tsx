@@ -3,7 +3,7 @@ import { Text, View, type ViewInstance } from 'react-native';
 import {
   ISSUE_GROUPS,
   REGISTER_GRANT_COPY as COPY,
-  REGISTER_GRANT_DECISIONS,
+  grantDecisions,
   STAGE_TONES,
   formatDate,
   formatDateTime,
@@ -57,6 +57,7 @@ export function GrantRecord({
   collapsed: boolean;
 }) {
   const look = useLedgerStyles();
+  const decisions = grantDecisions(grant.stage, steps, newEffectGuard);
   const download = useGrantRecordDownload(grant, guard, SHARE_SHEET_FILES, orderSubmissionSession);
   const context = `grant for ${grant.name} prepared ${formatDateTime(grant.createdAt)}`;
   const documents = grant.acceptanceEvidence
@@ -128,12 +129,12 @@ export function GrantRecord({
       )}
       <RegisterDecisions
         approveLabel="Review and approve"
-        family={REGISTER_GRANT_DECISIONS}
+        family={decisions.family}
         copy={DECISION_COPY}
         proposal={grant}
-        steps={grant.stage === 'submitted' ? { ...steps, apply: undefined } : steps}
+        steps={decisions.steps}
         guard={guard}
-        newEffectGuard={newEffectGuard}
+        newEffectGuard={decisions.newEffectGuard}
         noun="non-paid grant"
         context={context}
         onDecided={onSettled}
@@ -143,7 +144,7 @@ export function GrantRecord({
         review={{
           onChange: reviewChanged,
           title: 'Review share issue',
-          labels: { approve: 'Approve', apply: 'Record issue', reject: 'Reject issue' },
+          labels: decisions.labels,
         }}
       >
         {(preview, kind) => (

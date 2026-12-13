@@ -170,7 +170,7 @@ export function RegisterDecisions<Shown extends Proposal, Previewed extends Prev
     : available;
   const target = decision?.target;
   const preview = target?.preview;
-  const current = !!active && !!target && steps[active]?.uuid === target.request.appointment;
+  const current = decision?.current;
   const ready =
     !!decision &&
     !decision.busy &&

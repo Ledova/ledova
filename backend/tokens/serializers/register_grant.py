@@ -7,8 +7,8 @@ from tokens.models import RegisterGrant, RegisterGrantDecision
 from tokens.serializers.register_decision import (
     RegisterDecidedSerializer,
     RegisterDecideSerializer,
-    RegisterDecisionRequestSerializer,
-    RegisterDecisionSerializer,
+    RegisterIssueDecisionRequestSerializer,
+    RegisterIssueDecisionSerializer,
 )
 
 
@@ -36,15 +36,17 @@ class RegisterGrantCreateSerializer(serializers.Serializer):
     acceptance_evidence = serializers.UUIDField(allow_null=True, required=False, default=None)
 
 
-class RegisterGrantDecisionRequestSerializer(RegisterDecisionRequestSerializer):
+class RegisterGrantDecisionRequestSerializer(RegisterIssueDecisionRequestSerializer):
     pass
 
 
-class RegisterGrantDecideSerializer(RegisterDecideSerializer):
+class RegisterGrantDecideSerializer(RegisterGrantDecisionRequestSerializer, RegisterDecideSerializer):
     pass
 
 
 class RegisterGrantDecisionPreviewSerializer(serializers.Serializer):
+    complete_issue = serializers.BooleanField(default=False)
+    apply_appointment = serializers.UUIDField(allow_null=True, default=None)
     award = serializers.UUIDField(required=False)
     award_promised_shares = serializers.CharField(required=False)
     award_vested_shares = serializers.CharField(required=False)
@@ -71,8 +73,8 @@ class RegisterGrantDecisionPreviewSerializer(serializers.Serializer):
     after_shares = serializers.CharField()
 
 
-class RegisterGrantDecisionSerializer(RegisterDecisionSerializer):
-    class Meta(RegisterDecisionSerializer.Meta):
+class RegisterGrantDecisionSerializer(RegisterIssueDecisionSerializer):
+    class Meta(RegisterIssueDecisionSerializer.Meta):
         model = RegisterGrantDecision
 
 

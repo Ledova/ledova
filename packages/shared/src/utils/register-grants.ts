@@ -2,9 +2,9 @@ import type {
   RegisterGrant,
   RegisterGrantPreparation,
   RegisterGrantDecisionPreview,
-  RegisterDecideRequest,
+  RegisterGrantDecideRequest,
 } from '../types';
-import { isRegisterDecisionReceipt } from './register-commands';
+import { isIssueDecisionReceipt } from './register-commands';
 
 export function isPreparedRegisterGrant(
   grant: RegisterGrant,
@@ -45,14 +45,24 @@ export function isPreparedRegisterGrant(
 export function isRegisterGrantDecisionReceipt(
   grant: RegisterGrant,
   uuid: string,
-  request: RegisterDecideRequest,
+  request: RegisterGrantDecideRequest,
   preview?: RegisterGrantDecisionPreview,
 ) {
   return (
-    isRegisterDecisionReceipt(grant, uuid, request) &&
+    isIssueDecisionReceipt(grant, uuid, request, preview) &&
     (!preview ||
-      ((grant.award ?? null) === (preview.award ?? null) && grant.companyEventOn === preview.companyEventOn)) &&
-    (request.kind !== 'apply' ||
+      ((grant.award ?? null) === (preview.award ?? null) &&
+        grant.member === preview.member &&
+        grant.newMember === preview.newMember &&
+        grant.name === preview.name &&
+        grant.residentialAddress === preview.residentialAddress &&
+        grant.shares === preview.shares &&
+        grant.termsOn === preview.termsOn &&
+        grant.terms === preview.terms &&
+        grant.approvingDirector === preview.approvingDirector &&
+        grant.acceptanceRequired === preview.acceptanceRequired &&
+        grant.companyEventOn === preview.companyEventOn)) &&
+    ((!request.completeIssue && request.kind !== 'apply') ||
       (!!grant.registerEntry && !!grant.companyEventOn && grant.effectiveOn === grant.companyEventOn))
   );
 }

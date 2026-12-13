@@ -3223,7 +3223,9 @@ export interface ApiComponents {
       tokenId: string;
     };
     RegisterGrantDecideRequest: {
+      applyAppointment?: string;
       appointment: string;
+      completeIssue?: boolean;
       confirmation: boolean;
       idempotencyKey: string;
       kind: ApiComponents['schemas']['RegisterDecisionKindEnum'];
@@ -3232,6 +3234,8 @@ export interface ApiComponents {
     };
     RegisterGrantDecision: {
       appointment: string;
+      approvalAppointment: string | null;
+      completeIssue: boolean;
       decidedAt: string;
       decidedBy: number;
       decidedByName: string;
@@ -3245,6 +3249,7 @@ export interface ApiComponents {
       acceptanceRequired: boolean;
       afterIssuedSupply: string;
       afterShares: string;
+      applyAppointment?: string | null;
       approvingDirector: string;
       award?: string;
       awardAvailableShares?: string;
@@ -3253,6 +3258,7 @@ export interface ApiComponents {
       awardVestedShares?: string;
       canDecide: boolean;
       companyEventOn: string | null;
+      completeIssue?: boolean;
       currentShares: string;
       effectiveOn: string | null;
       issuedSupply: string;
@@ -3268,7 +3274,9 @@ export interface ApiComponents {
       unmetRequirements: string[];
     };
     RegisterGrantDecisionRequestRequest: {
+      applyAppointment?: string;
       appointment: string;
+      completeIssue?: boolean;
       kind: ApiComponents['schemas']['RegisterDecisionKindEnum'];
       reason?: string;
     };

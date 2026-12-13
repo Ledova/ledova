@@ -4,7 +4,7 @@ import type {
   RegisterAllotmentDecisionPreview,
   RegisterAllotmentDecideRequest,
 } from '../types';
-import { isRegisterDecisionReceipt } from './register-commands';
+import { isIssueDecisionReceipt } from './register-commands';
 
 export function allotmentAud(value: string) {
   const match = /^(0|[1-9]\d{0,17})(?:\.(\d{1,2}))?$/.exec(value.trim());
@@ -169,24 +169,8 @@ export function isRegisterAllotmentDecisionReceipt(
   request: RegisterAllotmentDecideRequest,
   preview?: RegisterAllotmentDecisionPreview,
 ) {
-  const completed = request.completeIssue === true;
-  const decision = allotment.decisions.find((row) => row.idempotencyKey === request.idempotencyKey);
-  if (!completed && decision?.completeIssue) return false;
-  if (
-    completed &&
-    (request.kind !== 'approve' ||
-      preview?.completeIssue !== true ||
-      preview.applyAppointment !== (request.applyAppointment ?? request.appointment) ||
-      decision?.completeIssue !== true ||
-      decision.approvalAppointment !== request.appointment)
-  )
-    return false;
   return (
-    isRegisterDecisionReceipt(
-      allotment,
-      uuid,
-      completed ? { ...request, kind: 'apply', appointment: request.applyAppointment ?? request.appointment } : request,
-    ) &&
+    isIssueDecisionReceipt(allotment, uuid, request, preview) &&
     (!preview ||
       (allotment.member === preview.member &&
         allotment.companyEventOn === preview.companyEventOn &&
@@ -209,7 +193,7 @@ export function isRegisterAllotmentDecisionReceipt(
         allotment.contribution.amount === preview.contribution.amount &&
         allotment.contribution.receivedOn === preview.contribution.receivedOn &&
         allotment.contribution.evidenceFingerprint === preview.contribution.evidenceFingerprint)) &&
-    ((!completed && request.kind !== 'apply') ||
+    ((!request.completeIssue && request.kind !== 'apply') ||
       (!!allotment.registerEntry && allotment.effectiveOn === preview?.effectiveOn))
   );
 }

@@ -110,7 +110,9 @@ class ExternalAllotmentTest(CoreFixtures, APITransactionTestCase):
             400,
         )
         self.client.force_authenticate(self.owner)
-        with patch("tokens.services.register_allotments._apply", side_effect=IntegrityError("Synthetic issue failure")):
+        with patch(
+            "tokens.services.register_allotments.apply_issue", side_effect=IntegrityError("Synthetic issue failure")
+        ):
             failed = self.client.post(f"{endpoint}{identifier}/decide/", receipt, format="json")
         self.assertEqual(failed.status_code, 409, failed.content)
         self.assertFalse(RegisterAllotment.objects.get(pk=identifier).decisions.exists())

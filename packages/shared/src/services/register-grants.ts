@@ -1,5 +1,7 @@
 import type { AxiosInstance, AxiosRequestConfig } from 'axios';
 import { COMPANY_TOKEN_ENDPOINTS } from '../constants/api';
+import { REGISTER_GRANT_COPY } from '../constants/business/register-grants';
+import { createUserFriendlyError } from '../utils/errors';
 import type {
   PaginatedResponse,
   RegisterGrant,
@@ -22,12 +24,25 @@ export const prepareRegisterGrant = (
   config: AxiosRequestConfig = {},
 ) => apiClient.post<RegisterGrant>(COMPANY_TOKEN_ENDPOINTS.REGISTER_GRANTS, data, config);
 
-export const previewRegisterGrantDecision = (
+export const previewRegisterGrantDecision = async (
   apiClient: AxiosInstance,
   uuid: string,
   data: RegisterGrantDecisionRequest,
   config: AxiosRequestConfig = {},
-) => apiClient.post<RegisterGrantDecisionPreview>(COMPANY_TOKEN_ENDPOINTS.REGISTER_GRANT_PREVIEW(uuid), data, config);
+) => {
+  const response = await apiClient.post<RegisterGrantDecisionPreview>(
+    COMPANY_TOKEN_ENDPOINTS.REGISTER_GRANT_PREVIEW(uuid),
+    data,
+    config,
+  );
+  if (
+    !!response.data.completeIssue !== !!data.completeIssue ||
+    (data.completeIssue &&
+      (data.kind !== 'approve' || response.data.applyAppointment !== (data.applyAppointment ?? data.appointment)))
+  )
+    throw createUserFriendlyError(REGISTER_GRANT_COPY.PREVIEW_FAILED);
+  return response;
+};
 
 export const decideRegisterGrant = (
   apiClient: AxiosInstance,
