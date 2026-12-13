@@ -12,7 +12,7 @@ import { Modal } from '@components/Modal';
 import { Actions, FormActions, PageAction } from '@components/Page';
 import { useErrorSummary } from '@hooks/useErrorSummary';
 import { useListParams } from '@hooks/useListParams';
-import { AddShareholder } from './AddShareholder';
+import { AddShareholder } from './shared/AddShareholder';
 import { FormerShareholders } from './shared/FormerShareholders';
 import { CompanyShareholders } from './CompanyShareholders';
 import { PersonFields } from './shared/PersonPicker';
@@ -96,7 +96,7 @@ export function CompanyPeople({
   });
   const add = useRef<HTMLButtonElement>(null);
   const list = useListParams(['class']);
-  const [adding, setAdding] = useState<string | null>(null);
+  const [adding, setAdding] = useState<{ member?: string; selected?: string } | null>(null);
   const [deleting, setDeleting] = useState<Person | null>(null);
   const close = () => {
     person.clearOutcome();
@@ -114,6 +114,14 @@ export function CompanyPeople({
             visible={visible}
             blocked={blocked}
             people={person.peopleReady ? person.query.data : []}
+            onChange={
+              person.canPrepare
+                ? (member) => {
+                    person.clearOutcome();
+                    setAdding({ member });
+                  }
+                : undefined
+            }
             onDelete={person.canPrepare ? setDeleting : undefined}
             deleting={person.busy}
           />
@@ -142,13 +150,11 @@ export function CompanyPeople({
             <AddShareholder
               company={company}
               registers={registers}
-              selected={adding}
-              onSelect={setAdding}
-              transferable={classes.some(
-                (item) => item.companyUuid === company && item.uuid === adding && item.isTransferable,
-              )}
+              selected={adding.selected}
+              member={adding.member}
+              classes={classes}
               hasRecipient={(person.query.data?.length ?? 0) > 1}
-              onPerson={person.open}
+              onPerson={adding.member ? undefined : person.open}
             />
           )}
           <Actions>
@@ -164,8 +170,7 @@ export function CompanyPeople({
             disabled={blocked || !person.peopleReady}
             onClick={() => {
               person.clearOutcome();
-              const selected = registers.find(({ token }) => token.uuid === list.filters.class);
-              setAdding(selected?.token.uuid ?? (registers.length === 1 ? registers[0].token.uuid : ''));
+              setAdding({ selected: registers.find(({ token }) => token.uuid === list.filters.class)?.token.uuid });
             }}
           />
         </Actions>

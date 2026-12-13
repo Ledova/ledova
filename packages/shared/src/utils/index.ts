@@ -79,6 +79,7 @@ export {
   figuresDiffer,
   formerRows,
   initialMembers,
+  openingMemberDraft,
   memberIdentityProblems,
   memberRows,
   preparationProblems,
@@ -168,6 +169,12 @@ export {
   type PersonChoice,
 } from './people';
 export { searchEntries, searchMatches, searchRows, type SearchChoice } from './search';
-export { holdingFacts, needsIdentityReview, shareholderList } from './shareholders';
+export {
+  holdingFacts,
+  needsIdentityReview,
+  shareholderList,
+  shareChanges,
+  type ShareChangeOptions,
+} from './shareholders';
 export { pageOf, pageWith } from './paging';
 export { isRegisterPersonRegistrationReceipt } from './register-people';

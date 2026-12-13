@@ -1,96 +1,84 @@
+import { useState } from 'react';
 import { Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import type { TokenHoldersResponse } from '@ledova/shared';
-import { Action, FormActions, LinkRow, Rows, Section, ShowMore } from '../../components/Ledger';
-import { SelectField } from '../../components/SelectField';
+import { shareChanges, type ShareChangeOptions } from '@ledova/shared';
+import { Action, FormActions, LinkRow, Rows, Section } from '../../components/Ledger';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { useShareholderStyles } from './useShareholderStyles';
 
-export function AddShareholder({
-  company,
-  registers,
-  selected,
-  onSelect,
-  transferable,
-  hasRecipient,
-  onPerson,
-  onClose,
-}: {
-  company: string;
-  registers: TokenHoldersResponse[];
-  selected: string;
-  onSelect: (token: string) => void;
-  transferable: boolean;
-  hasRecipient: boolean;
-  onPerson: () => void;
-  onClose: () => void;
-}) {
+export function AddShareholder(
+  props: ShareChangeOptions & { hasRecipient: boolean; onPerson?: () => void; onClose: () => void },
+) {
+  const { company, member, registers, hasRecipient, onPerson, onClose } = props;
   const look = useShareholderStyles();
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
-  const options = registers.map(({ token }) => ({ value: token.uuid, label: `${token.name} · ${token.symbol}` }));
-  const register = registers.find(({ token }) => token.uuid === selected);
-  const target = { company, token: selected };
-  const transfer = transferable && !!register?.holders.length;
+  const [choice, setChoice] = useState('');
+  const changes = shareChanges(props);
+  const active = changes.find(({ id }) => id === choice);
+  const open = (change: (typeof changes)[number], token: string) => {
+    if (change.id === 'issue') navigation.navigate('IssueShares', { company, token, member: member ?? 'new' });
+    else if (change.id === 'opening')
+      navigation.navigate('RegisterSetup', { company, token, from: 'Shareholders', openingMember: member });
+    else if (!hasRecipient && onPerson) onPerson();
+    else navigation.navigate('TransferPreparation', { company, token, toMember: member });
+  };
   return (
-    <Section title="Add shareholder" subtitle={options.length === 1 && register ? options[0].label : undefined}>
-      {options.length > 0 && (options.length > 1 || !register) && (
-        <SelectField
-          label="Share class"
-          options={options}
-          placeholder="Choose a class"
-          value={register?.token.uuid ?? ''}
-          onChange={onSelect}
-        />
-      )}
-      <Rows>
-        {!options.length && (
-          <LinkRow
-            label="Add share class"
-            onPress={() => navigation.navigate('RegisterSetup', { company, from: 'Shareholders' })}
-          >
-            <Text style={look.muted}>Set up a class and record its first shareholders.</Text>
-          </LinkRow>
-        )}
-        {register && (
-          <LinkRow
-            label="Record existing holdings"
-            onPress={() => navigation.navigate('RegisterSetup', { ...target, from: 'Shareholders' })}
-          >
-            <Text style={look.muted}>
-              {register.initialized
-                ? 'Check whether you can add someone missed when this ledger opened.'
-                : 'Enter who already holds shares in this class and how many.'}
-            </Text>
-          </LinkRow>
-        )}
-        <LinkRow label="Add person without shares" onPress={onPerson}>
-          <Text style={look.muted}>Save a name and address for later.</Text>
-        </LinkRow>
-      </Rows>
-      {register?.initialized && (
-        <ShowMore key={selected} show="Other actions" hide="Hide other actions">
+    <Section title={active?.label ?? 'Where do the shares come from?'}>
+      {active ? (
+        <>
+          <Text style={look.muted}>Choose a share class.</Text>
           <Rows>
-            <LinkRow label="Issue new shares" onPress={() => navigation.navigate('IssueShares', target)}>
-              <Text style={look.muted}>Record a new company-approved issue that increases the class total.</Text>
-            </LinkRow>
-            {transfer && (
+            {active.registers.map(({ token }) => (
               <LinkRow
-                label="Transfer existing shares"
-                onPress={hasRecipient ? () => navigation.navigate('TransferPreparation', target) : onPerson}
+                key={token.uuid}
+                label={`${token.name} · ${token.symbol}`}
+                onPress={() => open(active, token.uuid)}
+              />
+            ))}
+          </Rows>
+        </>
+      ) : (
+        <Rows>
+          {!registers.length && (
+            <LinkRow
+              label="Add share class"
+              onPress={() =>
+                navigation.navigate('RegisterSetup', { company, from: 'Shareholders', openingMember: member })
+              }
+            >
+              <Text style={look.muted}>Set up a class and record its first shareholders.</Text>
+            </LinkRow>
+          )}
+          {changes.map((change) => {
+            const only = change.registers.length === 1 ? change.registers[0] : undefined;
+            return (
+              <LinkRow
+                key={change.id}
+                label={change.label}
+                onPress={() => (only ? open(change, only.token.uuid) : setChoice(change.id))}
               >
                 <Text style={look.muted}>
-                  {hasRecipient
-                    ? 'Move shares between people without changing the total.'
-                    : 'Save the recipient first, then choose the shares to transfer.'}
+                  {change.id === 'transfer' && !hasRecipient
+                    ? 'Save the recipient first, then choose the shares to transfer.'
+                    : change.detail}
                 </Text>
+                {only && <Text style={look.muted}>{`${only.token.name} · ${only.token.symbol}`}</Text>}
               </LinkRow>
-            )}
-          </Rows>
-        </ShowMore>
+            );
+          })}
+          {onPerson && (
+            <LinkRow label="Add person without shares" onPress={onPerson}>
+              <Text style={look.muted}>Save a name and address for later.</Text>
+            </LinkRow>
+          )}
+        </Rows>
       )}
       <FormActions>
-        <Action label="Back to shareholders" onPress={onClose} />
+        <Action
+          label={active ? 'Back' : member ? 'Cancel' : 'Back to shareholders'}
+          onPress={active ? () => setChoice('') : onClose}
+        />
       </FormActions>
     </Section>
   );

@@ -31,6 +31,24 @@ export const REGISTER_GRANT_UNMET_COPY: Record<string, string> = {
   reason_not_allowed: 'Approval and application take no reason.',
 };
 
+export const REGISTER_GRANT_STEPS = [
+  {
+    id: 'person',
+    label: 'Person and shares',
+    fields: ['member', 'name', 'address', 'shares', 'companyEventOn'],
+  },
+  {
+    id: 'terms',
+    label: 'Terms and acceptance',
+    fields: ['termsOn', 'terms', 'termsDocument', 'acceptanceDocument'],
+  },
+  {
+    id: 'review',
+    label: 'Authority and review',
+    fields: ['director', 'reference', 'reason', 'authorityDocument'],
+  },
+] as const;
+
 export const REGISTER_GRANT_COPY = {
   SUBMIT: 'Prepare grant',
   READ_ONLY_NOTE: 'Preparing, approving and applying a grant needs current company administration or that step.',

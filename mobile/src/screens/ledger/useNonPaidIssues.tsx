@@ -37,6 +37,8 @@ export function useNonPaidIssues({
   company,
   sourceReady,
   onHeldChange,
+  member,
+  onMemberChange,
   award: awardUuid = '',
   focusRecord,
   open,
@@ -53,6 +55,8 @@ export function useNonPaidIssues({
   company: string;
   sourceReady: boolean;
   onHeldChange: (held: boolean) => void;
+  member: string;
+  onMemberChange: (member: string) => void;
   award?: string;
   focusRecord?: { key: string; uuid: string };
   open: boolean;
@@ -188,12 +192,15 @@ export function useNonPaidIssues({
       )}
       {formAppointment && (
         <GrantForm
-          key={`${formAppointment.uuid}/${awardUuid}`}
+          key={`${formAppointment.uuid}/${awardUuid}/${member}`}
           owner={owner}
           guard={check}
           company={company}
           token={token}
           people={peopleFrom(people.data)}
+          classLabel={register.token.name + ' (' + register.token.symbol + ')'}
+          member={member}
+          onMemberChange={onMemberChange}
           appointment={formAppointment}
           blocked={!ready || stale || busy}
           visible={formVisible}

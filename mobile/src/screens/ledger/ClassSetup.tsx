@@ -56,6 +56,7 @@ const NO_MEMBERS: RegisterTransferMember[] = [];
 type Opener = 'Ledger' | 'IssueShares' | 'TransferShares' | 'Corrections';
 
 type Flow = {
+  openingMember?: string;
   onCancel: () => void;
   onOpen: (place: Opener) => void;
   onFinished: () => void;
@@ -238,6 +239,7 @@ function FreshClass({
   onRightsHeldChange,
   onConflict,
   onContinue,
+  openingMember,
   onCancel,
   onFinished,
   administrator,
@@ -290,6 +292,8 @@ function FreshClass({
   }, [openingHeld, rightsHeld, onHeldChange, onRightsHeldChange]);
   return (
     <ImportForm
+      openingMember={openingMember}
+      fromShareholders={!!openingMember}
       owner={owner}
       guard={guard}
       newEffectGuard={fresh.check}
@@ -400,6 +404,7 @@ export function ClassSetup({
   token,
   externalHeld,
   fromShareholders,
+  openingMember,
   onHeldChange,
   onRecordsChanged,
   classFields,
@@ -614,6 +619,7 @@ export function ClassSetup({
             correction={retained!.correction}
             saved={retained!.saved}
             fromShareholders={fromShareholders}
+            openingMember={openingMember}
             blocked={!fresh || !canOpen || externalHeld || classHeld}
             visible={showForm}
             onConflict={retry}

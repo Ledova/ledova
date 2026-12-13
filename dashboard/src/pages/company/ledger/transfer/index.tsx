@@ -116,6 +116,7 @@ function OwnTransfer({
           blocked={stale || busy}
           onRefused={retry}
           initialFrom={fromMember}
+          initialTo={typeof state?.toMember === 'string' ? state.toMember : ''}
           onHeldChange={setHeld}
           onCancel={() => {
             if (state?.fromShareholders === listed.companyUuid) return void navigate(-1);

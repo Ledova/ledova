@@ -26,7 +26,7 @@ export function useAllotmentForm({
   company,
   token,
   people,
-  initialMember,
+  member,
   appointment,
   guard,
   newEffectGuard,
@@ -39,7 +39,7 @@ export function useAllotmentForm({
   company: string;
   token: string;
   people: Person[];
-  initialMember?: string;
+  member: string;
   appointment: OwnCompanyAppointment;
   guard: () => void;
   newEffectGuard: () => void;
@@ -52,9 +52,6 @@ export function useAllotmentForm({
   const apiClient = useApiClient();
   const today = utcToday();
   const [memberId] = useState(newKey);
-  const [member, setMember] = useState(() =>
-    people.some((person) => person.member === initialMember && person.particularsRetained) ? initialMember! : 'new',
-  );
   const [fields, setFields] = useState({
     name: '',
     residentialAddress: '',
@@ -106,7 +103,11 @@ export function useAllotmentForm({
   const consideration = allotmentAud(fields.consideration);
   const received = allotmentAud(fields.receivedAmount);
   const past = (date: string) => !/^\d{4}-\d{2}-\d{2}$/.test(date) || date > today;
-  const problems: Problems<keyof typeof fields | `${AllotmentDocumentKind}Document`> = {
+  const problems: Problems<'member' | keyof typeof fields | `${AllotmentDocumentKind}Document`> = {
+    member:
+      member !== 'new' &&
+      !people.some((row) => row.member === member && row.particularsRetained) &&
+      'Choose an available company person.',
     name: member === 'new' && !fields.name.trim() && NEW_PERSON_PROBLEMS.NAME,
     residentialAddress: member === 'new' && !fields.residentialAddress.trim() && NEW_PERSON_PROBLEMS.ADDRESS,
     shares:
@@ -270,7 +271,6 @@ export function useAllotmentForm({
   return {
     today,
     member,
-    setMember,
     fields,
     setFields,
     files,

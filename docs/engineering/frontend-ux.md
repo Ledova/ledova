@@ -298,8 +298,9 @@ phone width, the forms' fields stacked, and an award's top bar has the back arro
 Inline vesting uses one named field group with the event quantity, date and document, short contextual
 labels and the same responsive grid. While an award editor is open, its footer owns the actions;
 hide unrelated record actions instead of leaving a disabled row above the form.
-Non-paid issue preparation groups **Issue details** and **Company authority** in the same responsive
-grid. Show an award recipient and available vested shares once; its retained agreement belongs
+Non-paid issue preparation uses **Person and shares**, **Terms and acceptance** and
+**Authority and review**, with the issue summary beside company authority on wider screens.
+Show the award recipient and available vested shares on the first step. The agreement belongs
 behind **Show award record details**, with read-only validation targets that open on error. Ordinary non-paid terms stay
 editable fields. Keep the required fields and guards, without repeated descriptions or routine
 upload hints, and show recovery guidance only while the original preparation is held.
@@ -388,8 +389,9 @@ Rows don't expand.
 
 The Shareholders parent opens the people and holdings list. For preparers, **Add shareholder**
 replaces the list and its filters with [choices for the class](../business/register.md#choosing-a-person).
-Keep the current filters and page when returning to the list. Lead with **Record existing
-holdings** and **Add person without shares**. Keep issues and transfers under **Other actions**.
+Keep the current filters and page when returning to the list. Ask where shares come from and
+offer opening, issue and transfer choices for eligible classes. **New change** on a person's page
+uses the same choices with the person selected. **Add person without shares** is a separate list action.
 Reuse the Ledger editor for opening holdings. While entering a person from this shortcut, hide
 inactive steps, other draft rows and company source copies. Restore them with the draft and ask
 for a reason only when correcting an opening. Saving a person alone confirms no shares were assigned.

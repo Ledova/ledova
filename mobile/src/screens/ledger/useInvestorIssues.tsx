@@ -35,7 +35,8 @@ export function useInvestorIssues({
   accountGuard,
   sourceReady,
   onHeldChange,
-  issueMember,
+  member,
+  onMemberChange,
   open,
   kept,
   onClosed,
@@ -51,7 +52,8 @@ export function useInvestorIssues({
   accountGuard: () => void;
   sourceReady: boolean;
   onHeldChange: (held: boolean) => void;
-  issueMember?: string;
+  member: string;
+  onMemberChange: (member: string) => void;
   open: boolean;
   kept: boolean;
   onClosed: (recorded?: boolean) => void;
@@ -146,17 +148,7 @@ export function useInvestorIssues({
     setDecisionHolds((current) => (current[uuid] === held ? current : { ...current, [uuid]: held }));
   }, []);
   const held = formHeld || Object.values(decisionHolds).some(Boolean);
-  if (
-    open &&
-    !editing &&
-    appointment &&
-    supported &&
-    privateReady &&
-    !blocked &&
-    !held &&
-    (!issueMember || (members.isSuccess && !members.isFetching))
-  )
-    setEditing(appointment);
+  if (open && !editing && appointment && supported && privateReady && !blocked && !held) setEditing(appointment);
   if (!kept && editing && !formHeld) setEditing(null);
   useEffect(() => {
     onHeldChange(held);
@@ -201,12 +193,13 @@ export function useInvestorIssues({
         </LoadError>
       ) : null}
       <AllotmentForm
-        key={`${company}/${token}/${editing.uuid}/${issueMember ?? ''}`}
+        key={editing.uuid + '/' + member}
         company={company}
         token={token}
         classLabel={`${register.token.name} (${register.token.symbol})`}
         people={peopleFrom(members.data)}
-        initialMember={issueMember}
+        member={member}
+        onMemberChange={onMemberChange}
         appointment={editing}
         guard={financialGuard}
         newEffectGuard={() => {

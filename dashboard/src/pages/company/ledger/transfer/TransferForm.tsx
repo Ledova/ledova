@@ -65,6 +65,7 @@ export function TransferForm({
   blocked,
   onRefused,
   initialFrom,
+  initialTo,
   onCancel,
   onHeldChange,
 }: TransferFormProps) {
@@ -95,6 +96,7 @@ export function TransferForm({
     blocked,
     onRefused,
     initialFrom,
+    initialTo,
     onPrepared: (uuid) => {
       const place = registerPlace({ company, token, task: 'transfer', record: uuid, outcome: COPY.PREPARED });
       navigate(place.to, { state: place.state });

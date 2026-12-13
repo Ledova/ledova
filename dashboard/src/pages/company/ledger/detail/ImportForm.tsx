@@ -6,7 +6,7 @@ import {
   REGISTER_IMPORT_COPY,
   REGISTER_IMPORT_DECISIONS,
   REGISTER_SETUP_STEPS,
-  blankMember,
+  openingMemberDraft,
   formatDate,
   formatShareCount,
   formatShortDate,
@@ -75,10 +75,11 @@ export function ImportForm({
   const { state } = useLocation();
   const fromShareholders = state?.fromShareholders === company;
   const [initialShareholder] = useState(() => {
-    if (!fromShareholders || !register || saved) return;
-    const row = blankMember();
-    if (!companyMembers.length) row.identityChoice = 'new';
-    return row;
+    if (!fromShareholders || (!register && !state?.openingMember) || saved) return;
+    return openingMemberDraft(
+      companyMembers,
+      typeof state?.openingMember === 'string' ? state.openingMember : undefined,
+    );
   });
   const [returning, setReturning] = useState<'recover' | 'finish'>();
   const preparationFormId = useId();

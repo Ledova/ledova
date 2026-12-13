@@ -235,14 +235,15 @@ screen. Former shareholders follows, with each class's former-member history beh
 toggle, a page at a time, and **Details** for a former member the register names.
 
 **Add shareholder** opens `AddShareholder.tsx` for a current preparer. It keeps the list filters,
-preselects the filtered or sole class and otherwise asks for a class. The [available actions](../business/register.md#choosing-a-person)
+asks where the shares come from and offers the eligible classes for that action. The filtered or
+sole eligible class is shown directly. The [available actions](../business/register.md#choosing-a-person)
 reuse Ledger setup. **Record existing holdings** opens the shareholder editor with the record
 date or resumes the saved review for that class. An opened class needs an eligible copied opening.
 Otherwise the screen directs the preparer to Corrections. While entering a person, hide the step
 headings, other rows and company source copies. Restore the draft list and any required correction
 reason when the editor closes. **Add person without shares** also works before any class exists.
 
-**Other actions** groups issues and transfers for an opened class. Transfer requires a transferable
+The same list includes issues and transfers for opened classes. Transfer requires a transferable
 class with holders. If the company has only one person, save the recipient first, then choose Transfer again.
 New-class setup and Shareholders read the same company people through `useCompanyPeople`. Someone
 saved before the first class exists can be selected by their existing member ID in setup.
@@ -260,11 +261,10 @@ one-step form, which starts with their
 current particulars and returns to the shareholder's page saying Particulars changed., where the edit
 began. A member who keeps their own details in their profile gets Current particulars and the profile
 note instead of the form. The change is listed under Corrections' Particulars changes. Each Employee awards row opens that award's page, and
-**Open Employee share scheme** opens the scheme. **Issue shares**, under Holdings for someone
-who can prepare the register when the person's particulars are retained, opens Issue shares for an
-opened class they hold, or else the company's first opened class, with them chosen in an investor
-issue, as on the web. **Transfer**, on a holding in an opened class for someone who can prepare the
-register, opens the transfer's preparation with them as transferor, as on the web. **Documents**
+**Open Employee share scheme** opens the scheme. **New change** under Holdings reuses
+the Add shareholder choices for a preparer when the person's particulars are retained. The
+selected person carries through to an opening, either issue or an incoming transfer.
+**Transfer from this person** on a transferable holding starts an outgoing transfer. **Documents**
 lists that person's retained supporting files across classes, with category, class, **Download**
 and, for current preparers, **Delete**. **Add**, for someone
 who can prepare the register, keeps the person fixed and offers **Share class** when they hold more
@@ -389,9 +389,10 @@ record's actions: **Reject** and **Review and approve**, and **Record issue** fo
 issue, only for the steps the person's appointments hold.
 Reviewing replaces the records with the web's Review share issue: the preview, ownership impact, company
 records and unmet requirements, Cancel and the confirmation, where an investor's **Approve** records the
-approval and the issue together, as on the web. **Prepare**, beneath the card, asks **What kind of issue?**: Investor
-issue opens the web's three steps (Person and shares, Agreement and receipt, Company authority and
-review) and Non-paid issue the web's non-paid form, with an employee award's recipient, available
+approval and the issue together, as on the web. **Prepare**, beneath the card, asks whether money was received.
+Investor issue opens the web's three steps (Person and shares, Agreement and receipt, Company authority and
+review). Non-paid issue uses Person and shares, Terms and acceptance, then Authority and review,
+with an employee award's recipient, available
 vested shares and retained agreement when it was opened from the award. Each keeps its retry of an
 uncertain preparation or decision, a read-only appointment gets the web's notes and no actions, and a
 class with an unopened register says so, with **Set up your ledger** to someone who can prepare

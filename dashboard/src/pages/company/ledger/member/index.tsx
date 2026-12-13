@@ -30,7 +30,8 @@ import {
   useShareholder,
 } from '@ledova/shared';
 import { LinkRow, Section, LoadError, Loading, Failure } from '@components/Ledger';
-import { Page, PageLink } from '@components/Page';
+import { AddShareholder } from '@pages/company/ledger/shared/AddShareholder';
+import { Page, PageAction, PageLink } from '@components/Page';
 import { PageTitle } from '@components/PageTitle';
 import { ownerGuard } from '@pages/company/shared/ownerGuard';
 import { MemberDocuments } from './MemberDocuments';
@@ -96,6 +97,7 @@ function OwnShareholder({
     data.registers.fetchStatus === 'idle' &&
     !!data.company;
   const access = useCompanyMemberAccess(company, () => crypto.randomUUID(), undefined, sourceReady);
+  const [changing, setChanging] = useState(false);
   const [navigationError, setNavigationError] = useState(false);
   const prepare =
     appointments.isSuccess &&
@@ -187,9 +189,6 @@ function OwnShareholder({
       : recorded?.name || former[0]?.row.name || REGISTER_PARTICULARS_COPY.UNNAMED_MEMBER;
     const current = access.access?.associations.find((row) => row.member === member && row.current);
     const invited = access.access?.invitations.find((row) => row.member === member && row.status === 'pending');
-    const issueClass = [...holdings.map(({ register }) => register), ...registers].find(
-      (register) => register.initialized,
-    )?.token.uuid;
     const className = (token: string) => {
       const register = registers.find((item) => item.token.uuid === token);
       return register ? `${register.token.name} · ${register.token.symbol}` : 'Share class';
@@ -269,17 +268,28 @@ function OwnShareholder({
                     {holder.holderType === 'unidentified' && (
                       <p className="text-sm text-text-muted">{REGISTER_COPY.UNIDENTIFIED_NOTE}</p>
                     )}
-                    {prepare && register.initialized && (
-                      <div className="flex justify-end">
-                        <PageLink
-                          compact
-                          to={generatePath(DESTINATIONS.companyRegisterTransfer.path, { uuid: register.token.uuid })}
-                          state={{ fromMember: member }}
-                          label="Transfer"
-                          context={`shares, ${register.token.name}`}
-                        />
-                      </div>
-                    )}
+                    {prepare &&
+                      register.initialized &&
+                      recorded?.particularsRetained &&
+                      holder.holderType !== 'unidentified' &&
+                      data.classes.data?.some(
+                        (item) =>
+                          item.uuid === register.token.uuid && item.companyUuid === company && item.isTransferable,
+                      ) && (
+                        <div className="flex justify-end">
+                          <PageLink
+                            compact
+                            to={
+                              generatePath(DESTINATIONS.companyRegisterTransfer.path, { uuid: register.token.uuid }) +
+                              '?company=' +
+                              company
+                            }
+                            state={{ fromMember: member }}
+                            label="Transfer from this person"
+                            context={`shares, ${register.token.name}`}
+                          />
+                        </div>
+                      )}
                   </li>
                 ))}
               </ul>
@@ -292,18 +302,24 @@ function OwnShareholder({
                 {row.correctedBy ? ' · cessation corrected' : ''}
               </p>
             ))}
-            {prepare && issueClass && recorded?.particularsRetained && (
+            {prepare && recorded?.particularsRetained && !changing && (
               <div className="flex justify-end">
-                <PageLink
-                  compact
-                  to={`${DESTINATIONS.companyRegister.path}?company=${company}#issue`}
-                  state={{ registerCompany: company, registerToken: issueClass, issueMember: member }}
-                  label="Issue shares"
-                  context="to this shareholder"
-                />
+                <PageAction compact label="New change" onClick={() => setChanging(true)} />
               </div>
             )}
           </Section>
+          {prepare && recorded?.particularsRetained && changing && (
+            <>
+              <AddShareholder
+                company={company}
+                classes={data.classes.data ?? []}
+                registers={registers}
+                member={member}
+                hasRecipient
+              />
+              <PageAction label="Cancel" onClick={() => setChanging(false)} />
+            </>
+          )}
           <Section title="History">
             {privately(data.entries, 'Their history', () =>
               data.entries.data?.length ? (

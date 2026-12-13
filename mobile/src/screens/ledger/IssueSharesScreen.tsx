@@ -243,7 +243,7 @@ function ClassIssues({
   }, []);
   const [kind, setKind] = useState<IssueKind | ''>('');
   const [award, setAward] = useState<string | undefined>();
-  const [member, setMember] = useState<string | undefined>();
+  const [member, setMember] = useState('new');
   const [answered, setAnswered] = useState('');
   const [allotmentHeld, setAllotmentHeld] = useState(false);
   const [grantHeld, setGrantHeld] = useState(false);
@@ -252,7 +252,7 @@ function ClassIssues({
     setPreparing(false);
     setKind('');
     setAward(undefined);
-    setMember(undefined);
+    setMember('new');
   };
   const investor = useInvestorIssues({
     owner,
@@ -262,7 +262,8 @@ function ClassIssues({
     accountGuard,
     sourceReady,
     onHeldChange: setAllotmentHeld,
-    issueMember: member,
+    member,
+    onMemberChange: setMember,
     open: preparing && kind === 'investor',
     kept: preparing,
     onClosed: close,
@@ -279,6 +280,8 @@ function ClassIssues({
     accountGuard,
     sourceReady,
     onHeldChange: setGrantHeld,
+    member,
+    onMemberChange: setMember,
     award,
     focusRecord: request?.record ? { key: request.key, uuid: request.record } : undefined,
     open: preparing && kind === 'nonpaid',
@@ -312,9 +315,9 @@ function ClassIssues({
     setAnswered(request.key);
     if (request.award || request.member) {
       setPreparing(true);
-      setKind(request.award ? 'nonpaid' : 'investor');
+      setKind(request.award ? 'nonpaid' : '');
       setAward(request.award);
-      setMember(request.member);
+      setMember(request.member ?? 'new');
     }
   }
   const status = (
@@ -358,15 +361,21 @@ function ClassIssues({
         <Section title="Prepare share issue">
           {preparing && status}
           <Choices
-            legend="What kind of issue?"
+            legend={award ? 'Issue from a vested award' : 'Was money received for these shares?'}
             options={KINDS}
             value={kind}
-            disabled={held}
+            disabled={held || !!award}
             onChange={(next) => {
               Keyboard.dismiss();
               setKind(next);
             }}
           />
+          {!award && (
+            <Text style={look.muted}>
+              Choose Investor issue for an external AUD payment or Non-paid issue for a grant. For vested shares, start
+              from the employee award.
+            </Text>
+          )}
           {investor.form}
           {nonPaid.form}
           {!formShown && (

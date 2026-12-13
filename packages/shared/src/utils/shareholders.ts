@@ -1,6 +1,6 @@
 import { pageOf } from './paging';
 import { HOLDER_TYPE_LABELS } from '../constants/business/register';
-import type { TokenHoldersResponse } from '../types';
+import type { CompanyShareTokenListItem, TokenHoldersResponse } from '../types';
 import { formatShortDate } from './date';
 import { sharePercentage } from './formatting';
 import type { Person } from './people';
@@ -21,6 +21,44 @@ export function holdingFacts({ register, holder }: ShareholderHolding) {
     HOLDER_TYPE_LABELS[holder.holderType],
     holder.enteredOn ? `added ${formatShortDate(holder.enteredOn)}` : 'date added not recorded',
   ].join(' · ');
+}
+
+export interface ShareChangeOptions {
+  company: string;
+  classes: CompanyShareTokenListItem[];
+  registers: TokenHoldersResponse[];
+  selected?: string;
+  member?: string;
+}
+
+export function shareChanges({ company, classes, registers, selected, member }: ShareChangeOptions) {
+  const scoped = registers.filter(({ token }) => !selected || token.uuid === selected);
+  const opened = scoped.filter(({ initialized }) => initialized);
+  const changes = [
+    {
+      id: 'opening',
+      label: 'Record existing holdings',
+      detail: 'Copy shares already held at the start, or check whether a missed holding can be added.',
+      registers: scoped.filter(({ holders }) => !member || !holders.some((holder) => holder.member === member)),
+    },
+    {
+      id: 'issue',
+      label: 'Issue new shares',
+      detail: 'The company is increasing the number of shares in this class.',
+      registers: opened,
+    },
+    {
+      id: 'transfer',
+      label: member ? 'Transfer shares to this person' : 'Transfer existing shares',
+      detail: 'Another holder is giving up shares. The class total stays the same.',
+      registers: opened.filter(
+        ({ token, holders }) =>
+          classes.some((item) => item.companyUuid === company && item.uuid === token.uuid && item.isTransferable) &&
+          holders.some((holder) => holder.member !== member && holder.holderType !== 'unidentified'),
+      ),
+    },
+  ] as const;
+  return changes.filter((change) => change.registers.length > 0);
 }
 
 export function shareholderList(

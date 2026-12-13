@@ -1,13 +1,17 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { REGISTER_GRANT_COPY as COPY, REGISTER_GRANT_UNMET_COPY } from '../constants/business/register-grants';
+import {
+  REGISTER_GRANT_COPY as COPY,
+  REGISTER_GRANT_STEPS as STEPS,
+  REGISTER_GRANT_UNMET_COPY,
+} from '../constants/business/register-grants';
 import { uploadRegisterEvidence } from '../services/register-commands';
 import { getRegisterGrants, prepareRegisterGrant } from '../services/register-grants';
 import type {
   OwnCompanyAppointment,
   RegisterAward,
   RegisterEvidence,
-  RegisterEvidenceFile,
+  RegisterDocumentFile,
   RegisterGrantPreparation,
   RegisterTransferMember,
 } from '../types';
@@ -18,13 +22,13 @@ import { NEW_PERSON_PROBLEMS, personRequest, type Person } from '../utils/people
 import { isRegisterEvidenceReceipt } from '../utils/register-commands';
 import { isPreparedRegisterGrant } from '../utils/register-grants';
 import { useApiClient } from './useApiClient';
-import { hasProblems, type Problems } from './useErrorSummary';
+import { hasProblems, useErrorSummary, type Problems } from './useErrorSummary';
 import { grantsKey } from './useRegisterGrants';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
 
 export type GrantDocumentKind = 'authority' | 'terms' | 'acceptance';
 
-type Uploaded = { file: RegisterEvidenceFile; appointment: string; key: string; receipt: RegisterEvidence | null };
+type Uploaded = { file: RegisterDocumentFile; appointment: string; key: string; receipt: RegisterEvidence | null };
 
 const FAILED = 'The grant preparation response could not be confirmed. Retry with the same details.';
 
@@ -34,6 +38,7 @@ export type GrantPreparationOptions = {
   company: string;
   token: string;
   people: Person[];
+  member: string;
   appointment: OwnCompanyAppointment;
   blocked: boolean;
   onRefused: () => void;
@@ -53,6 +58,7 @@ export function useGrantPreparation({
   company,
   token,
   people,
+  member,
   appointment,
   blocked,
   onRefused,
@@ -69,7 +75,7 @@ export function useGrantPreparation({
   const client = useQueryClient();
   const today = utcToday();
   const [newMemberId] = useState(newKey);
-  const [member, setMember] = useState('new');
+  const [stepIndex, setStepIndex] = useState(0);
   const [name, setName] = useState('');
   const [address, setAddress] = useState('');
   const [shares, setShares] = useState('');
@@ -80,7 +86,7 @@ export function useGrantPreparation({
   const [authorityReference, setAuthorityReference] = useState('');
   const [reason, setReason] = useState('');
   const [acceptanceRequired, setAcceptanceRequired] = useState(false);
-  const [files, setFiles] = useState<Partial<Record<GrantDocumentKind, RegisterEvidenceFile>>>({});
+  const [files, setFiles] = useState<Partial<Record<GrantDocumentKind, RegisterDocumentFile>>>({});
   const [busy, setBusy] = useState(false);
   const [held, setHeld] = useState(false);
   const [error, setError] = useState('');
@@ -116,7 +122,8 @@ export function useGrantPreparation({
     ...(acceptanceRequired ? ['acceptance' as const] : []),
   ];
   const newRecipient = !award && member === 'new';
-  const recipientName = award ? (awardMember?.name ?? award.recipientName) : name.trim();
+  const person = people.find((row) => row.member === member && row.particularsRetained);
+  const recipientName = award ? (awardMember?.name ?? award.recipientName) : newRecipient ? name.trim() : person?.name;
   const recipientAddress = award
     ? (awardMember?.residentialAddress ?? award.recipientResidentialAddress)
     : address.trim();
@@ -124,6 +131,7 @@ export function useGrantPreparation({
   const retainedSummary = award?.terms ?? terms.trim();
   const past = (date: string) => !/^\d{4}-\d{2}-\d{2}$/.test(date) || date > today;
   const problems: Problems<
+    | 'member'
     | 'name'
     | 'address'
     | 'shares'
@@ -135,6 +143,7 @@ export function useGrantPreparation({
     | 'reason'
     | `${GrantDocumentKind}Document`
   > = {
+    member: !award && !newRecipient && !person && 'Choose an available company person.',
     name: newRecipient && !recipientName && NEW_PERSON_PROBLEMS.NAME,
     address: newRecipient && !recipientAddress && NEW_PERSON_PROBLEMS.ADDRESS,
     shares: !/^[1-9]\d*$/.test(shares)
@@ -296,11 +305,30 @@ export function useGrantPreparation({
       }
     }
   };
+  const checks = useErrorSummary(problems);
+  const step = STEPS[stepIndex]!;
+  const back = () => {
+    if (busy || blocked || held || stepIndex === 0) return;
+    checks.reset();
+    setStepIndex(stepIndex - 1);
+  };
+  const advance = () => {
+    if (busy || blocked || (!held && !canPrepare)) return;
+    if (held) return void submit();
+    if (step.id !== 'review') {
+      if (checks.check(step.fields)) setStepIndex(stepIndex + 1);
+      return;
+    }
+    const invalid = STEPS.findIndex((item) => item.fields.some((key) => problems[key]));
+    if (invalid >= 0) {
+      setStepIndex(invalid);
+      checks.check(STEPS[invalid]!.fields);
+    } else void submit();
+  };
   if (!visible) return null;
   return {
     today,
     member,
-    setMember,
     name,
     setName,
     address,
@@ -330,7 +358,9 @@ export function useGrantPreparation({
     recipientAddress,
     retainedDate,
     retainedSummary,
-    problems,
-    submit,
+    checks,
+    step: step.id,
+    back,
+    advance,
   } as const;
 }

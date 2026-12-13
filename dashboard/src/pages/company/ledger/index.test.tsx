@@ -483,6 +483,9 @@ it('reads every class page and groups exact holdings by member identity with sea
   expect(screen.getByText('No current shareholders yet.')).toBeTruthy();
   expect(screen.queryByText('Award recipient without shares')).toBeNull();
   expect(await screen.findByText('3 Fictional Lane, Sydney NSW 2000')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'New change (Taylor Demo)' }));
+  expect(screen.queryByRole('button', { name: 'Add person without shares' })).toBeNull();
+  expect(screen.getByRole('link', { name: 'Add share class' })).toBeTruthy();
   cleanup();
   client.clear();
   api.post.mockReset();

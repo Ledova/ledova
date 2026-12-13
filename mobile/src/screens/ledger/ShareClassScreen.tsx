@@ -44,7 +44,12 @@ export function ShareClassScreen({
   route: RouteProp<SignedInStackParamList, 'ShareClass' | 'RegisterSetup'>;
 }) {
   const { company, token, from } = route.params;
-  const flow = useClassFlow(company, token, from);
+  const flow = useClassFlow(
+    company,
+    token,
+    from,
+    'openingMember' in route.params ? route.params.openingMember : undefined,
+  );
   const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
   const preferences = useUserPreferences();
   const { directory, companies } = useMemberRecordsState();
@@ -89,7 +94,7 @@ export function ShareClassScreen({
   );
 }
 
-function useClassFlow(company: string, token?: string, from?: ClassOrigin) {
+function useClassFlow(company: string, token?: string, from?: ClassOrigin, openingMember?: string) {
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
   const open = (place: 'Ledger' | ClassOrigin) => {
     Keyboard.dismiss();
@@ -105,6 +110,7 @@ function useClassFlow(company: string, token?: string, from?: ClassOrigin) {
   };
   return {
     fromShareholders: from === 'Shareholders',
+    openingMember,
     onCancel: () => open(from ?? 'Ledger'),
     onOpen: open,
     onContinue: (started: string) => navigation.replace('ShareClass', { company, token: started }),
