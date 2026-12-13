@@ -2,12 +2,15 @@
 
 [Mobile releases](../../docs/engineering/mobile-releases.md#app-store-listing) · [Documentation](../../docs/README.md)
 
-What Ledova's iOS App Store page shows. This file and the screenshots beside it are the reviewed copy. App Store
-Connect holds the live one, so a merged change here is then copied there by hand, on the owner's direction. App
-Review's sign-in, contact details and notes, and the App Store Connect identifiers, stay out of this repository.
+This is the proposed product page for the iOS app. Changes here reach App Store
+Connect only when the owner directs a separate update. Keep reviewer access, contact
+details, notes and App Store Connect identifiers private.
 
-**Status:** entered in App Store Connect on 20 November 2026 for version 1.0.4. Build 92 replaced build 91 the same day.
-It has not been submitted to App Review; [#1586](https://github.com/Ledova/ledova/issues/1586) sets the launch order.
+**Checked 13 December 2026.** Version 1.0.4 is in preparation for App Review.
+The draft still selects build 92 and the five November screenshots. Build 107 is
+available on internal TestFlight. The replacement screenshots below are ready for
+review. [#1590](https://github.com/Ledova/ledova/issues/1590) tracks device checks,
+the submission build and the release decision.
 
 ## Product page
 
@@ -84,16 +87,14 @@ the app's sign-up asks only for the full name ([#1711](https://github.com/Ledova
 
 ## Screenshots
 
-App Store Connect requires iPhone screenshots for its "iPhone with Dynamic Island (medium display)" slot, which
-accepts 1206 × 2622 among other sizes, without transparency. App Store Connect says it scales them down for smaller
-devices. These five are 1206 × 2622. They were captured on 20 November 2026 from main `ad1eef80f` and show the local
-demo company, whose names are fictional. In order:
+Captured on 13 December 2026 from `13a690dab` on the iPhone 17 simulator with the
+fictional Purpose Demo company. Each JPEG is 1206 × 2622 pixels without transparency.
 
-1. [Dashboard](screenshots/1-dashboard.jpg): the ownership overview.
-2. [Share class](screenshots/2-share-class.jpg): Ordinary shares, with class details and rights.
-3. [Employee share scheme](screenshots/3-employee-scheme.jpg): the employee awards.
-4. [Award](screenshots/4-award.jpg): one award's entitlement and vesting.
-5. [Certificates](screenshots/5-certificates.jpg): the certificate records.
+1. [Dashboard](screenshots/1-dashboard.jpg) shows personal and company ownership.
+2. [Share class](screenshots/2-share-class.jpg) shows Ordinary shares and their recorded rights.
+3. [Employee share scheme](screenshots/3-employee-scheme.jpg) lists awards across share classes.
+4. [Award](screenshots/4-award.jpg) shows Morgan Reed Demo’s entitlement, issued shares and vesting history.
+5. [Certificates](screenshots/5-certificates.jpg) shows certificate records for Ordinary shares.
 
 <p>
   <img src="screenshots/1-dashboard.jpg" width="150" alt="Dashboard" />
