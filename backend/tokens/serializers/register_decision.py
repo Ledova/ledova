@@ -9,6 +9,18 @@ class RegisterDecisionRequestSerializer(serializers.Serializer):
     reason = serializers.CharField(max_length=1000, required=False, allow_blank=True, default="")
 
 
+class RegisterIssueDecisionRequestSerializer(RegisterDecisionRequestSerializer):
+    complete_issue = serializers.BooleanField(required=False, default=False)
+    apply_appointment = serializers.UUIDField(required=False)
+
+    def validate(self, attrs):
+        if attrs["complete_issue"] and (attrs["kind"] != "approve" or attrs["reason"]):
+            raise serializers.ValidationError("Completion requires approval without a rejection reason.")
+        if "apply_appointment" in attrs and not attrs["complete_issue"]:
+            raise serializers.ValidationError("An application appointment requires completion.")
+        return attrs
+
+
 class RegisterDecideSerializer(RegisterDecisionRequestSerializer):
     idempotency_key = serializers.UUIDField()
     preview_digest = serializers.RegexField(regex=r"^[0-9a-f]{64}$")
@@ -30,6 +42,20 @@ class RegisterDecisionSerializer(serializers.ModelSerializer):
             "reason",
             "decided_at",
         ]
+        read_only_fields = fields
+
+
+class RegisterIssueDecisionSerializer(RegisterDecisionSerializer):
+    complete_issue = serializers.SerializerMethodField()
+    approval_appointment = serializers.UUIDField(
+        source="completion_approval_appointment_id", read_only=True, allow_null=True
+    )
+
+    def get_complete_issue(self, obj) -> bool:
+        return obj.completion_approval_appointment_id is not None
+
+    class Meta(RegisterDecisionSerializer.Meta):
+        fields = [*RegisterDecisionSerializer.Meta.fields, "complete_issue", "approval_appointment"]
         read_only_fields = fields
 
 

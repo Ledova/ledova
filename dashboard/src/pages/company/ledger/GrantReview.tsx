@@ -32,7 +32,13 @@ export function GrantReview({
       </Section>
       {showOwnership && (
         <Section title="Ownership impact">
-          {approving && <p className="text-sm text-text-muted">Approval alone does not issue shares.</p>}
+          {approving && (
+            <p className="text-sm text-text-muted">
+              {preview.completeIssue
+                ? 'Approval records this issue and updates ownership immediately.'
+                : 'Approval alone does not issue shares.'}
+            </p>
+          )}
           <Rows>
             <Row label="Member holding">
               {shareCount(preview.currentShares)} → {shareCount(preview.afterShares)}

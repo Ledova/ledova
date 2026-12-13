@@ -46,6 +46,8 @@ import {
   type RegisterDecideRequest,
   type RegisterEntry,
   type RegisterGrant,
+  type RegisterGrantDecideRequest,
+  type RegisterGrantDecisionRequest,
   type RegisterGrantPreparation,
   type RegisterImport,
   type RegisterImportPreparation,
@@ -1051,19 +1053,21 @@ beforeEach(async () => {
       return { data: grants[0] };
     }
     if (grants[0] && url === URLS.REGISTER_GRANT_PREVIEW(grants[0].uuid)) {
-      const applying = (value as RegisterDecideRequest).kind === 'apply';
+      const request = value as RegisterGrantDecisionRequest;
       return {
         data: {
           ...grants[0],
+          completeIssue: !!request.completeIssue,
+          applyAppointment: request.applyAppointment ?? null,
           effectiveOn: grants[0].companyEventOn,
           previewDigest: DIGEST,
           canDecide: true,
           unmetRequirements: [],
           registerSequence: 1,
           currentShares: '3',
-          afterShares: applying ? '13' : '3',
+          afterShares: '13',
           issuedSupply: '8',
-          afterIssuedSupply: applying ? '18' : '8',
+          afterIssuedSupply: '18',
           awardPromisedShares: '40',
           awardVestedShares: '10',
           awardIssuedShares: '0',
@@ -1072,44 +1076,51 @@ beforeEach(async () => {
       };
     }
     if (grants[0] && url === URLS.REGISTER_GRANT_DECIDE(grants[0].uuid)) {
-      const request = value as RegisterDecideRequest;
+      const request = value as RegisterGrantDecideRequest;
       const decidedAt = '2026-11-04T02:00:00Z';
-      const decision = {
-        uuid: request.idempotencyKey,
+      const approval = {
+        uuid: '47474747-4747-4747-8747-474747474747',
         appointment: request.appointment,
-        kind: request.kind,
-        digest: request.previewDigest,
-        idempotencyKey: request.idempotencyKey,
-        reason: request.reason ?? '',
+        kind: 'approve' as const,
+        completeIssue: false,
+        approvalAppointment: null,
+        digest: 'a'.repeat(64),
+        idempotencyKey: '48484848-4848-4848-8848-484848484848',
+        reason: '',
         decidedAt,
         decidedBy: 1,
         decidedByName: PROFILE.fullName,
       };
-      const applied =
-        request.kind === 'apply'
-          ? {
-              status: 'applied' as const,
-              registerEntry: '46464646-4646-4646-8646-464646464646',
-              effectiveOn: grants[0].companyEventOn,
-              reviewedAt: decidedAt,
-              reviewedBy: 1,
-            }
-          : {};
       grants = [
         {
           ...grants[0],
-          ...applied,
-          stage: request.kind === 'apply' ? 'applied' : 'approved',
-          decisions: [...grants[0].decisions, decision],
+          status: 'applied',
+          stage: 'applied',
+          registerEntry: '46464646-4646-4646-8646-464646464646',
+          effectiveOn: grants[0].companyEventOn,
+          reviewedAt: decidedAt,
+          reviewedBy: 1,
+          decisions: [
+            approval,
+            {
+              ...approval,
+              uuid: request.idempotencyKey,
+              appointment: request.applyAppointment!,
+              kind: 'apply',
+              completeIssue: true,
+              approvalAppointment: request.appointment,
+              digest: request.previewDigest,
+              idempotencyKey: request.idempotencyKey,
+            },
+          ],
         },
       ];
-      if (request.kind === 'apply')
-        awards = awards.map((award) => ({
-          ...award,
-          issuedShares: '10',
-          availableShares: '0',
-          remainingUnissuedShares: '30',
-        }));
+      awards = awards.map((award) => ({
+        ...award,
+        issuedShares: '10',
+        availableShares: '0',
+        remainingUnissuedShares: '30',
+      }));
       return { data: grants[0] };
     }
     if (url === URLS.REGISTER_TRANSFERS) {
@@ -2023,18 +2034,13 @@ it('associates a member by invitation code, switches to their company on Dashboa
   await fireEvent.press(
     await screen.findByRole('button', { name: /^Review and approve \(grant for Synthetic Holder B / }),
   );
-  expect(await screen.findByText('Approval alone does not issue shares.')).toBeTruthy();
-  await fireEvent.press(await screen.findByRole('button', { name: 'Approve', disabled: false }));
-  expect(await screen.findByLabelText('Status: Approved')).toBeTruthy();
-  await settled();
-  await fireEvent.press(screen.getByRole('button', { name: /^Record issue \(grant for Synthetic Holder B / }));
-  await fireEvent.press(await screen.findByRole('button', { name: 'Record issue', disabled: false }));
+  expect(await screen.findByText('Approval records this issue and updates ownership immediately.')).toBeTruthy();
+  await fireEvent.press(await screen.findByRole('button', { name: 'Approve and issue', disabled: false }));
   expect(await screen.findByText('Issued · 1')).toBeTruthy();
+  const combined = { completeIssue: true, applyAppointment: ADMINISTRATION.uuid };
   expect(issuePosts().slice(1)).toEqual([
-    [URLS.REGISTER_GRANT_PREVIEW(grant.uuid), decision('approve'), expect.anything()],
-    [URLS.REGISTER_GRANT_DECIDE(grant.uuid), decided('approve'), expect.anything()],
-    [URLS.REGISTER_GRANT_PREVIEW(grant.uuid), decision('apply'), expect.anything()],
-    [URLS.REGISTER_GRANT_DECIDE(grant.uuid), decided('apply'), expect.anything()],
+    [URLS.REGISTER_GRANT_PREVIEW(grant.uuid), { ...decision('approve'), ...combined }, expect.anything()],
+    [URLS.REGISTER_GRANT_DECIDE(grant.uuid), { ...decided('approve'), ...combined }, expect.anything()],
   ]);
   await view.rerender(<ShareholderScreen route={{ key: 'holder-a', name: 'Shareholder', params: shareholder }} />);
   await fireEvent.press(await screen.findByRole('button', { name: 'New change' }));
@@ -2081,7 +2087,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
   expect(await screen.findByRole('button', { name: allotmentSummary })).toBeTruthy();
   await settled();
   const allotment = allotments[0];
-  expect(issuePosts().slice(5)).toEqual([
+  expect(issuePosts().slice(3)).toEqual([
     [
       URLS.REGISTER_ALLOTMENTS,
       {
@@ -2115,8 +2121,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
   expect(await screen.findByText('Ownership impact')).toBeTruthy();
   await fireEvent.press(await screen.findByRole('button', { name: 'Approve', disabled: false }));
   expect(await screen.findByText('Issued · 2')).toBeTruthy();
-  const combined = { completeIssue: true, applyAppointment: ADMINISTRATION.uuid };
-  expect(issuePosts().slice(6)).toEqual([
+  expect(issuePosts().slice(4)).toEqual([
     [URLS.REGISTER_ALLOTMENT_PREVIEW(allotment.uuid), { ...decision('approve'), ...combined }, expect.anything()],
     [URLS.REGISTER_ALLOTMENT_DECIDE(allotment.uuid), { ...decided('approve'), ...combined }, expect.anything()],
   ]);
@@ -2308,7 +2313,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
       name: /^(Prepare \(issue\)|Prepare issue|Prepare$|Review and approve|Record issue|Reject)/,
     }),
   ).toBeNull();
-  expect(issuePosts()).toHaveLength(8);
+  expect(issuePosts()).toHaveLength(6);
   const pending = { ...transfers[0], uuid: '48484848-4848-4848-8848-484848484848', status: 'submitted' as const };
   transfers = [{ ...pending, stage: 'submitted', registerEntry: null, reviewedAt: null, decisions: [] }, ...transfers];
   await view.rerender(

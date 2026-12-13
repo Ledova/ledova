@@ -319,10 +319,46 @@ class EmployeeAwardTest(CoreFixtures, APITransactionTestCase):
         self.assertEqual(private.status_code, 200, getattr(private, "content", b""))
         self.assertEqual(b"".join(private.streaming_content), agreement_bytes)
         private.close()
-        self.client.force_authenticate(self.owner)
         endpoint = "/api/v1/tokens/register-grants/"
-        self.decision(endpoint, retained_id, "approve")
-        applied, original_decision = self.decision(endpoint, retained_id, "apply")
+        complete = {"appointment": str(appointment.pk), "kind": "approve", "complete_issue": True}
+        preview_url = f"{endpoint}{retained_id}/decision-preview/"
+        decide_url = f"{endpoint}{retained_id}/decide/"
+        blocked = self.client.post(preview_url, complete, format="json")
+        self.assertIn("appointment_capability_required", blocked.json()["unmetRequirements"])
+        self.client.force_authenticate(self.owner)
+        complete["appointment"] = str(self.appointment.pk)
+        preview = self.client.post(preview_url, complete, format="json")
+        self.assertTrue(preview.json()["canDecide"], preview.content)
+        self.assertTrue(preview.json()["completeIssue"])
+        self.assertEqual(preview.json()["applyAppointment"], str(self.appointment.pk))
+        original_decision = {
+            **complete,
+            "preview_digest": preview.json()["previewDigest"],
+            "idempotency_key": str(uuid4()),
+            "confirmation": True,
+        }
+
+        def duplicate_decision(proposal, actor, decision, **source):
+            decision.save(force_insert=True)
+
+        with patch("tokens.services.register_grants.apply_issue", side_effect=duplicate_decision):
+            failed = self.client.post(decide_url, original_decision, format="json")
+        self.assertEqual(failed.status_code, 409, failed.content)
+        unissued = RegisterGrant.objects.get(pk=retained_id)
+        self.assertFalse(unissued.decisions.exists())
+        self.assertIsNone(unissued.register_entry_id)
+        self.token.stored_register.refresh_from_db()
+        self.assertEqual(int(self.token.stored_register.issued_supply), 104)
+        applied = self.client.post(decide_url, original_decision, format="json")
+        self.assertEqual(applied.status_code, 200, applied.content)
+        self.assertEqual(applied.json()["stage"], "applied")
+        self.assertCountEqual([row["kind"] for row in applied.json()["decisions"]], ["approve", "apply"])
+        receipt = next(row for row in applied.json()["decisions"] if row["kind"] == "apply")
+        self.assertTrue(receipt["completeIssue"])
+        self.assertEqual(receipt["approvalAppointment"], str(self.appointment.pk))
+        self.assertEqual(receipt["idempotencyKey"], original_decision["idempotency_key"])
+        different = {**original_decision, "kind": "apply", "complete_issue": False}
+        self.assertEqual(self.client.post(decide_url, different, format="json").status_code, 409)
         self.assertEqual(
             self.client.post(f"{endpoint}{retained_id}/decide/", original_decision, format="json").json()[
                 "registerEntry"
@@ -350,6 +386,8 @@ class EmployeeAwardTest(CoreFixtures, APITransactionTestCase):
         self.assertEqual(vested.status_code, 201, vested.content)
         pending = self.client.post(endpoint, self.linked_grant_payload(award, shares="2"), format="json")
         self.assertEqual(pending.status_code, 201, pending.content)
+        review = self.client.post(f"{endpoint}{pending.json()['uuid']}/decision-preview/", complete, format="json")
+        self.assertTrue(review.json()["canDecide"], review.content)
         self.decision(endpoint, pending.json()["uuid"], "approve")
         still_available = self.client.post(endpoint, self.linked_grant_payload(award, shares="1"), format="json")
         self.assertEqual(still_available.status_code, 201, still_available.content)
@@ -415,6 +453,12 @@ class EmployeeAwardTest(CoreFixtures, APITransactionTestCase):
             {"appointment": str(self.appointment.pk), "kind": "apply"},
             format="json",
         )
+        stale_review = self.client.post(
+            f"{endpoint}{pending.json()['uuid']}/decide/",
+            {**original_decision, "idempotency_key": str(uuid4()), "preview_digest": review.json()["previewDigest"]},
+            format="json",
+        )
+        self.assertEqual(stale_review.status_code, 409, stale_review.content)
         self.assertIn("approval_lapsed", str(preview.json()))
         self.assertIn("recorded_vested_quantity_required", str(preview.json()))
         sufficient = self.client.post(

@@ -388,8 +388,10 @@ downloads, which go to the share sheet; a prepared or approved issue adds its st
 record's actions: **Reject** and **Review and approve**, and **Record issue** for an approved non-paid
 issue, only for the steps the person's appointments hold.
 Reviewing replaces the records with the web's Review share issue: the preview, ownership impact, company
-records and unmet requirements, Cancel and the confirmation, where an investor's **Approve** records the
-approval and the issue together, as on the web. **Prepare**, beneath the card, asks whether money was received.
+records and unmet requirements, Cancel and the confirmation. For an investor issue, **Approve** records
+the approval and the issue together. For a non-paid issue, **Approve and issue** does the same with
+both permissions. An approval-only delegate sees **Approve** and an authorised recorder completes the
+approved issue using **Record issue**. **Prepare**, beneath the card, asks whether money was received.
 Investor issue opens the web's three steps (Person and shares, Agreement and receipt, Company authority and
 review). Non-paid issue uses Person and shares, Terms and acceptance, then Authority and review,
 with an employee award's recipient, available

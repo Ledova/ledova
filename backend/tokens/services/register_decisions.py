@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from typing import Callable
-from uuid import UUID
+from uuid import UUID, uuid5
 
 from django.db import IntegrityError, connections
 from django.utils import timezone
@@ -9,7 +9,7 @@ from rest_framework.exceptions import NotFound, ValidationError
 from companies.models import CompanyCapability
 from companies.services.administration import company_operation
 from companies.services.authority_requests import _requester_principal
-from shared.db import current_alias, use_operator
+from shared.db import atomic, current_alias, use_operator
 from tokens.exceptions import RegisterChangeConflict
 from tokens.models import RegisterDecisionKind
 from tokens.services.register_authority import (
@@ -213,4 +213,176 @@ def decide(family, *, actor, proposal_id, appointment, kind, idempotency_key, pr
             family.apply(proposal, current_actor, decision)
         elif kind == RegisterDecisionKind.REJECT:
             _reject(proposal, current_actor, decision)
+        return proposal
+
+
+def _completion_digest(family, proposal, actor, approval, application):
+    return _scalar(
+        f"SELECT tokens_{family.operation}_completion_digest(%s, %s, %s, %s)",
+        [proposal.pk, actor.pk, approval.pk, application.pk],
+    )
+
+
+def _completion_requirements(family, proposal, approval, application):
+    unmet = set(_requirements(family, proposal, RegisterDecisionKind.APPROVE, approval, "", []))
+    unmet.discard("already_approved")
+    if not holds(application, CompanyCapability.APPLY):
+        unmet.add("appointment_capability_required")
+    return sorted(unmet)
+
+
+def preview_issue(
+    family, details, *, actor, proposal_id, appointment, kind, reason="", complete_issue=False, apply_appointment=None
+):
+    initial = _readable(family, actor, proposal_id)
+    with register_command(actor, initial.company_id, f"{family.operation}_preview") as (
+        company,
+        current_actor,
+        profile,
+    ):
+        proposal = family.lock(initial)
+        if complete_issue:
+            if kind != RegisterDecisionKind.APPROVE or reason:
+                raise ValidationError("Completion requires approval without a rejection reason.")
+            approval = register_appointment(company, current_actor, profile, appointment)
+            application = register_appointment(company, current_actor, profile, apply_appointment or appointment)
+            unmet = _completion_requirements(family, proposal, approval, application)
+            return proposal, {
+                "complete_issue": True,
+                "apply_appointment": application.pk,
+                "preview_digest": _completion_digest(family, proposal, current_actor, approval, application),
+                "unmet_requirements": unmet,
+                "can_decide": not unmet,
+                **details(proposal),
+            }
+        return preview(
+            family,
+            details,
+            actor=actor,
+            proposal_id=proposal_id,
+            appointment=appointment,
+            kind=kind,
+            reason=reason,
+        )
+
+
+def decide_issue(
+    family,
+    *,
+    actor,
+    proposal_id,
+    appointment,
+    kind,
+    idempotency_key,
+    preview_digest,
+    confirmation,
+    reason="",
+    complete_issue=False,
+    apply_appointment=None,
+):
+    try:
+        if complete_issue:
+            return _complete_issue(
+                family,
+                actor=actor,
+                proposal_id=proposal_id,
+                appointment=appointment,
+                apply_appointment=apply_appointment or appointment,
+                kind=kind,
+                idempotency_key=idempotency_key,
+                preview_digest=preview_digest,
+                confirmation=confirmation,
+                reason=reason,
+            )
+        return decide(
+            family,
+            actor=actor,
+            proposal_id=proposal_id,
+            appointment=appointment,
+            kind=kind,
+            idempotency_key=idempotency_key,
+            preview_digest=preview_digest,
+            confirmation=confirmation,
+            reason=reason,
+        )
+    except IntegrityError:
+        raise RegisterChangeConflict() from None
+
+
+def _complete_issue(
+    family,
+    *,
+    actor,
+    proposal_id,
+    appointment,
+    apply_appointment,
+    kind,
+    idempotency_key,
+    preview_digest,
+    confirmation,
+    reason,
+):
+    if confirmation is not True or kind != RegisterDecisionKind.APPROVE or reason:
+        raise ValidationError("Confirm the exact approval and share issue.")
+    initial = _readable(family, actor, proposal_id)
+    with register_command(actor, initial.company_id, f"{family.operation}_complete") as (
+        company,
+        current_actor,
+        profile,
+    ):
+        prior = family.decision_model.objects.filter(decided_by=current_actor, idempotency_key=idempotency_key).first()
+        if prior is not None:
+            if (
+                getattr(prior, f"{family.field}_id"),
+                prior.kind,
+                prior.completion_approval_appointment_id,
+                prior.appointment_id,
+                prior.reason,
+                prior.digest,
+            ) != (
+                initial.pk,
+                RegisterDecisionKind.APPLY,
+                UUID(str(appointment)),
+                UUID(str(apply_appointment)),
+                "",
+                preview_digest,
+            ):
+                raise RegisterChangeConflict()
+            if not family.model.objects.register_readable_by(current_actor).filter(pk=initial.pk).exists():
+                raise NotFound(f"Register {family.subject} not found.")
+            return family.model.objects.get(pk=initial.pk)
+        approval = register_appointment(company, current_actor, profile, appointment)
+        application = register_appointment(company, current_actor, profile, apply_appointment)
+        proposal = family.lock(initial)
+        if _completion_digest(family, proposal, current_actor, approval, application) != preview_digest:
+            raise RegisterChangeConflict()
+        unmet = _completion_requirements(family, proposal, approval, application)
+        if unmet:
+            raise ValidationError({"unmet_requirements": unmet})
+        if not _approved(family, proposal):
+            with company_operation(current_actor, company.pk, f"{family.operation}_approve"), atomic():
+                family.decision_model.objects.create(
+                    **{family.field: proposal},
+                    kind=RegisterDecisionKind.APPROVE,
+                    decided_by=current_actor,
+                    appointment=approval,
+                    idempotency_key=uuid5(UUID(str(idempotency_key)), f"{family.code}-completion-approval"),
+                    digest=_digest(family, proposal, RegisterDecisionKind.APPROVE, current_actor, approval, ""),
+                    reason="",
+                    decided_at=timezone.now(),
+                )
+        with company_operation(current_actor, company.pk, f"{family.operation}_apply"), atomic():
+            decision = family.decision_model.objects.create(
+                **{family.field: proposal},
+                kind=RegisterDecisionKind.APPLY,
+                decided_by=current_actor,
+                appointment=application,
+                completion_approval_appointment=approval,
+                idempotency_key=idempotency_key,
+                digest=preview_digest,
+                reason="",
+                decided_at=timezone.now(),
+            )
+            decision.refresh_from_db(fields=["decided_at"])
+            family.apply(proposal, current_actor, decision)
         return proposal

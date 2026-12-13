@@ -188,8 +188,12 @@ payment.
 5. Choose Review and approve. On the web, the review replaces the records on the same page, showing
    the proposed shares, ownership impact, terms and company authority, with documents on demand.
    For an award-linked issue it also shows the award's promised, vested, issued and available shares.
-   Cancel returns without approval. Approve the preview, then choose Record issue; approval alone
-   issues no shares.
+   Cancel returns without changing the record.
+6. With authority to approve and apply, choose **Approve and issue** to record the approval and
+   the shares together. A failed check leaves neither a new approval nor a new holding. With approval
+   authority alone, choose **Approve**. The shares remain unissued until someone with application
+   authority chooses **Record issue** on the approved grant and confirms its review. This also works
+   for an earlier approval that is still current.
 
 Applying checks the authority, evidence, identity, director and register again (a lapsed approval
 needs a new one), and records one Issue entry with, for a new member, the member and
@@ -248,7 +252,8 @@ sheet.
    Non-paid issue chosen. The grant form shows the recipient and available quantity, and is bound to
    the award's class, recipient and retained agreement. Upload the authority document, name the
    approving director and add any required acceptance. Preparing keeps you on Issue shares, with the
-   new issue among the class's records; approve, then choose Record issue. The award's page lists
+   new issue among the class's records. Follow the [grant review](#non-paid-grants) to issue the shares.
+   The award's page lists
    its non-paid issues still in progress, each with its stage and a link to its record on Ledger. Once
    issued, the shares count in the chart and the record stays on Issue shares.
 4. To reduce or end an entitlement, choose End unissued rights. Enter exactly how many unvested and/or

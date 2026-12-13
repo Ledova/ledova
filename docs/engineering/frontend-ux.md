@@ -437,8 +437,10 @@ already approved but awaiting its entry shows **Ready to complete**. Success sho
 the recorded outcome, without a separate Record issue or Apply action. Keep approval and entry as
 distinct retained facts, with atomic failure and same-request recovery that cannot duplicate the
 effect. Non-paid and employee-award issues use the same page review, with award quantities, ownership
-impact and company authority grouped, and terms and documents on demand. Their approval remains separate from
-**Record issue**; approval alone changes no holding. Rejection also uses page review.
+impact and company authority grouped, and terms and documents on demand. **Approve and issue** records
+both steps together when the reviewer holds both permissions. With approval authority alone, **Approve**
+leaves holdings unchanged. **Record issue** completes a currently approved issue under application
+authority. Rejection also uses page review.
 A web particulars change has no review: it applies in one step, and its record's details show the
 name, address and as-at date before and after in equal columns on wide screens, stacked on smaller
 screens, with any reason beneath. A change a linked member made in their Profile reads **Changed

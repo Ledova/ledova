@@ -407,15 +407,17 @@ it('retains original award, vesting and linked issue preparations through interr
       return {
         data: {
           ...retainedGrant,
+          completeIssue: !!body.completeIssue,
+          applyAppointment: body.applyAppointment ?? null,
           effectiveOn: retainedGrant.companyEventOn,
           previewDigest: 'b'.repeat(64),
           canDecide: true,
           unmetRequirements: [],
           registerSequence: 1,
           currentShares: '0',
-          afterShares: body.kind === 'apply' ? '10' : '0',
+          afterShares: '10',
           issuedSupply: '0',
-          afterIssuedSupply: body.kind === 'apply' ? '10' : '0',
+          afterIssuedSupply: '10',
           awardPromisedShares: '100',
           awardVestedShares: '100',
           awardIssuedShares: '0',
@@ -432,6 +434,8 @@ it('retains original award, vesting and linked issue preparations through interr
             {
               uuid: body.idempotencyKey,
               appointment: body.appointment,
+              completeIssue: false,
+              approvalAppointment: null,
               kind: body.kind,
               digest: body.previewDigest,
               idempotencyKey: body.idempotencyKey,
@@ -704,6 +708,20 @@ it('retains original award, vesting and linked issue preparations through interr
     expect(document.activeElement).toBe(within(review).getByRole('heading', { name: 'Review share issue' }));
     expect(scopeClass().disabled).toBe(true);
     if (label === 'Approve') {
+      expect(await within(review).findByRole('button', { name: 'Approve and issue' })).toBeTruthy();
+      expect(submissions(URLS.REGISTER_GRANT_PREVIEW(retainedGrant!.uuid))).toEqual([
+        {
+          kind: 'approve',
+          appointment: APPOINTMENT.uuid,
+          reason: '',
+          completeIssue: true,
+          applyAppointment: APPOINTMENT.uuid,
+        },
+      ]);
+      appointments = [{ ...APPOINTMENT, capabilities: ['approve'] }];
+      await act(async () => client.refetchQueries({ queryKey: ownAppointmentsKey(OWNER) }));
+      const changed = await within(review).findByRole('button', { name: 'Approve' });
+      await waitFor(() => expect(changed.matches(':disabled')).toBe(true));
       fireEvent.click(within(review).getByRole('button', { name: 'Cancel' }));
       await waitFor(() => expect(screen.queryByRole('region', { name: 'Review share issue' })).toBeNull());
       await waitFor(() => expect(document.activeElement).toBe(opener()));
@@ -720,6 +738,10 @@ it('retains original award, vesting and linked issue preparations through interr
       await waitFor(() => expect(shownStatus('Approved')).toHaveLength(1));
       expect(effectCount).toBe(0);
       expect(awards[0].issuedShares).toBe('0');
+      expect(screen.queryByRole('button', { name: /^Record issue [(]grant/ })).toBeNull();
+      appointments = [{ ...APPOINTMENT, capabilities: ['apply'] }];
+      await act(async () => client.refetchQueries({ queryKey: ownAppointmentsKey(OWNER) }));
+      await screen.findByRole('button', { name: /^Record issue [(]grant/ });
     }
   }
   const uncertainReview = await screen.findByRole('region', { name: 'Review share issue' });

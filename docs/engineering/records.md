@@ -380,6 +380,14 @@ decision guards, so changing it after preview or before commit cannot authorise 
 vested quantity. A transfer that empties a holding writes a `RegisterMemberCessation`. `GET
 {uuid}/register/members/` lists a class's company members for these forms.
 
+Grant and allotment reviews can send `kind: approve`, `complete_issue: true` and `apply_appointment`
+to both the preview and decision endpoints. The combined preview binds both appointments and the
+exact proposed issue. The server rechecks both capabilities, uses a current prior approval or records
+a new one, then records the application and one ISSUE entry in the same transaction. The application
+receipt includes `complete_issue: true` and `approval_appointment`. Retrying the original request
+recovers that receipt. A failed application rolls back any new approval. A grant review with only
+approval authority omits the combined flag. An applier can then record the approved issue separately.
+
 Web transfer review sends `kind: approve`, `complete_transfer: true` and `apply_appointment` to
 `register-transfers/{uuid}/decision-preview/` and `decide/`, alongside the normal approval
 appointment and decision bindings. The preview binds both current appointments and the exact

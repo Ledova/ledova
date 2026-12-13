@@ -364,6 +364,14 @@ BEGIN
 END;
 $$;
 
+CREATE OR REPLACE FUNCTION tokens_register_grant_completion_digest(grant_uuid uuid, actor bigint,
+    approval_appointment uuid, application_appointment uuid) RETURNS text
+LANGUAGE sql STABLE SET search_path = pg_catalog, public, pg_temp AS $$
+    SELECT encode(sha256(convert_to(jsonb_build_object('version', '1', 'complete_issue', true,
+        'preview', tokens_register_grant_decision_digest(grant_uuid, 'approve', actor, approval_appointment, ''),
+        'apply_appointment', application_appointment)::text, 'UTF8')), 'hex');
+$$;
+
 CREATE OR REPLACE FUNCTION tokens_guard_register_grant_decision() RETURNS trigger
 LANGUAGE plpgsql SECURITY INVOKER SET search_path = pg_catalog, public, pg_temp AS $$
 DECLARE principal bigint; at_time timestamptz; proposal tokens_registergrant;
@@ -387,7 +395,11 @@ BEGIN
         OR current_setting('app.company_operation', true) IS DISTINCT FROM 'register_grant_' || NEW.kind
         OR current_setting('app.company_id', true) IS DISTINCT FROM proposal.company_id::text
         OR NEW.kind NOT IN ('approve', 'apply', 'reject') OR (NEW.kind = 'reject') <> (NEW.reason ~ '[^[:space:]]')
-        OR NEW.digest IS DISTINCT FROM tokens_register_grant_decision_digest(proposal.uuid, NEW.kind, principal, NEW.appointment_id, NEW.reason)
+        OR NEW.digest IS DISTINCT FROM (CASE WHEN NEW.completion_approval_appointment_id IS NOT NULL
+            THEN tokens_register_grant_completion_digest(proposal.uuid, principal, NEW.completion_approval_appointment_id, NEW.appointment_id)
+            ELSE tokens_register_grant_decision_digest(proposal.uuid, NEW.kind, principal, NEW.appointment_id, NEW.reason) END)
+        OR (NEW.completion_approval_appointment_id IS NOT NULL AND (NEW.kind <> 'apply'
+            OR NOT tokens_register_appointment_current(NEW.completion_approval_appointment_id, proposal.company_id, principal, 'approve', at_time)))
         OR NOT tokens_register_appointment_current(NEW.appointment_id, proposal.company_id, principal,
             CASE NEW.kind WHEN 'apply' THEN 'apply' ELSE 'approve' END, at_time)
         OR (NEW.kind = 'approve' AND tokens_register_grant_approved(proposal.uuid, at_time))

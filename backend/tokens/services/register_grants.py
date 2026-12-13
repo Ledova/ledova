@@ -24,7 +24,12 @@ from tokens.models import (
     ShareToken,
 )
 from tokens.services.register_authority import register_appointment, register_command
-from tokens.services.register_decisions import DecisionFamily, _named, decide, preview
+from tokens.services.register_decisions import (
+    DecisionFamily,
+    _named,
+    decide_issue,
+    preview_issue,
+)
 from tokens.services.register_events import (
     apply_issue,
     company_event_requirements,
@@ -360,24 +365,9 @@ GRANTS = DecisionFamily(
 )
 
 
-def preview_grant_decision(*, actor, grant_id, appointment, kind, reason=""):
-    return preview(
-        GRANTS, _details, actor=actor, proposal_id=grant_id, appointment=appointment, kind=kind, reason=reason
-    )
+def preview_grant_decision(*, grant_id, **arguments):
+    return preview_issue(GRANTS, _details, proposal_id=grant_id, **arguments)
 
 
-def decide_grant(*, actor, grant_id, appointment, kind, idempotency_key, preview_digest, confirmation, reason=""):
-    try:
-        return decide(
-            GRANTS,
-            actor=actor,
-            proposal_id=grant_id,
-            appointment=appointment,
-            kind=kind,
-            idempotency_key=idempotency_key,
-            preview_digest=preview_digest,
-            confirmation=confirmation,
-            reason=reason,
-        )
-    except IntegrityError:
-        raise RegisterChangeConflict() from None
+def decide_grant(*, grant_id, **arguments):
+    return decide_issue(GRANTS, proposal_id=grant_id, **arguments)

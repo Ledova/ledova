@@ -106,8 +106,9 @@ application in one **Approve** action, requiring both capabilities (or administr
 the approval and ledger effect atomically ([external allotments](issuing-shares.md#external-investor-allotments),
 [transfers](register.md#non-paid-transfers-between-members)). They retain any existing current
 approval and create at most one entry. [Opening a register](register.md#bringing-in-existing-records)
-also offers combined confirmation to someone with both capabilities. Non-paid grants keep approval
-and application separate.
+also offers combined confirmation to someone with both capabilities. For a [non-paid grant](issuing-shares.md#non-paid-grants),
+**Approve and issue** combines the two steps for someone with both capabilities. An approver without
+application authority can approve separately. Someone with application authority can then record the issue.
 
 Each step confirms an exact preview. If anything the step depends on changes before you confirm,
 such as the proposal, your appointment or the register, the step is refused and you review it
