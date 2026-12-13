@@ -635,9 +635,8 @@ rows, not every immutable snapshot or document copy ([position 1](#1-section-169
 **The position.** Assess both the operator and each company's actual activities;
 neither a free service nor low turnover establishes an exemption. Follow the
 Australian Privacy Principles as the design baseline, without claiming that the
-implementation already satisfies them. The current preview notice, partial
-account closure and experimental evidence retention do not establish readiness
-for real personal information. No tax file numbers are requested.
+implementation already satisfies them. Account deletion alone does not establish
+readiness to handle personal information. No tax file numbers are requested.
 
 ### Registry-only launch preparation
 
@@ -760,9 +759,10 @@ wrong; what could change is the date compliance stops being voluntary.
 **Status.** Policy and prepared Terms accepted 9 November 2026. Account erasure, versioned
 acceptance and company deletion by its administrator are implemented. Source minimisation
 and the supplier/copy assessment, including support-mail retention and hold verification, are
-complete for [#1589](https://github.com/Ledova/ledova/issues/1589). Operational acceptance and owner
-launch direction remain under [#1586](https://github.com/Ledova/ledova/issues/1586), without a
-paid-adviser prerequisite. The public preview still requires fictional data.
+complete for [#1589](https://github.com/Ledova/ledova/issues/1589). The owner authorised the
+[website launch](../decisions.md#registry-only-public-release-under-blueberry-money)
+on 11 December 2026 without a paid-adviser prerequisite. Remaining acceptance checks
+stay under [#1586](https://github.com/Ledova/ledova/issues/1586).
 
 ## 11. The company's own fundraising and scheme obligations
 

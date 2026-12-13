@@ -13,9 +13,9 @@ The company remains responsible for its legal register, historical records, lawf
 corporate decisions and filings. Copying records into Ledova neither issues new shares nor
 establishes legal ownership.
 
-**The preview is for fictional data only.** The [release plan](roadmap.md) covers a free
-registry service operated by Blueberry Money Pty Ltd. Preparing the software does not
-authorise live use.
+Blueberry Money Pty Ltd operates the free registry at [ledova.io](https://ledova.io).
+The [roadmap](roadmap.md) tracks the separate iOS release. Use fictional data for
+[local development and demonstrations](demo-accounts.md).
 
 ## Current capability boundaries
 

@@ -9,14 +9,13 @@ are issued.
 The company makes the decisions and maintains its legal register and filings.
 Ledova keeps a [mirror of the company's records](docs/product.md).
 
-> **Experimental and unaudited.** Use fictional data only. This preview is
-> unsuitable for real companies, securities, funds or personal information.
-> Ledova makes no claim of regulatory compliance or legal recognition.
+Blueberry Money Pty Ltd operates the free [Ledova website](https://ledova.io).
+The iOS app is in internal testing. See the [roadmap](docs/roadmap.md) for release
+progress and the [legal positions](docs/legal/positions.md) for open questions.
 
-The [roadmap](docs/roadmap.md) covers website and iOS acceptance for a free
-registry service under Blueberry Money Pty Ltd. See the [decisions](docs/decisions.md)
-for the scope and the [legal positions](docs/legal/positions.md) for the
-current assessment and outstanding questions.
+> **Experimental and unaudited.** Use only fictional data for local development,
+> tests and demonstrations. Ledova makes no claim of regulatory compliance or
+> legal recognition.
 
 ## Main components
 

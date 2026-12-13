@@ -38,8 +38,8 @@ records which journeys and outputs were verified under
 
 ## Remaining scope
 
-The [roadmap](../../roadmap.md#remaining-work) tracks website acceptance under
-[#1586](https://github.com/Ledova/ledova/issues/1586), then iOS release and physical
-iPhone acceptance under [#1590](https://github.com/Ledova/ledova/issues/1590).
+The website is open to customers. The [roadmap](../../roadmap.md#remaining-work)
+tracks remaining acceptance checks under [#1586](https://github.com/Ledova/ledova/issues/1586)
+and iOS release under [#1590](https://github.com/Ledova/ledova/issues/1590).
 Check the [open issues](https://github.com/Ledova/ledova/issues) for current claims
 and dependencies before starting work.
