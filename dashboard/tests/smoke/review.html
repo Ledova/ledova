@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Ledova · UX walkthrough</title>
+    <style>
+      body {
+        max-width: 1340px;
+        margin: auto;
+        padding: 4vw;
+        background: #f7f6f0;
+        color: #232521;
+        font:
+          1rem/1.5 system-ui,
+          sans-serif;
+      }
+      h1,
+      h2 {
+        margin: 0;
+        font:
+          500 2rem/1.25 Georgia,
+          serif;
+      }
+      h2 {
+        font-size: 1.35rem;
+      }
+      strong {
+        color: #276450;
+      }
+      p {
+        margin: 0.5rem 0 1rem;
+      }
+      nav,
+      main {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-block: 1.25rem;
+      }
+      label {
+        font-size: 0.875rem;
+        flex: 1 1 12rem;
+      }
+      select,
+      article,
+      img {
+        border: 1px solid #d6d5ca;
+        border-radius: 0.65rem;
+        background: white;
+      }
+      select {
+        display: block;
+        margin-top: 0.25rem;
+        width: 100%;
+        padding: 0.6rem;
+        font: inherit;
+        color: inherit;
+      }
+      article {
+        min-width: 0;
+        flex: 1 1 24rem;
+        padding: 1rem;
+      }
+      img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin: auto;
+      }
+      small {
+        color: #59605d;
+        overflow-wrap: anywhere;
+      }
+      button {
+        font: inherit;
+        color: #276450;
+        text-decoration: underline;
+        background: none;
+        border: none;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <strong>Ledova · Fictional accounts</strong>
+    <h1>UX walkthrough</h1>
+    <p id="overview"></p>
+    <nav aria-label="Review captures">
+      <label>Task<select id="task"></select></label>
+      <label>Step<select id="step"></select></label>
+      <label>Browser size<select id="size"></select></label>
+    </nav>
+    <h2 id="question"></h2>
+    <main aria-live="polite"></main>
+    <small
+      >Chromium with simulated data and Sydney time. Review each task yourself before recommending a change. Phone
+      widths cover the website only.</small
+    >
+    <template
+      ><article>
+        <h2></h2>
+        <small></small>
+        <p></p>
+        <img /></article
+    ></template>
+    <script>
+      const { current, previous } = REVIEW_DATA;
+      const prompts = {
+        'Understand ownership': 'Can a member tell what the percentage measures and find their certificates?',
+        'Start a ledger': 'Can an administrator tell which date is available before and after midnight UTC?',
+        'Review a decision': 'Can the administrator reach the right decision and return to the same company?',
+        'Switch company': 'Can someone with two roles identify the active company after switching?',
+        'Add a shareholder': 'Can an administrator find Add shareholder and choose how shares were acquired?',
+      };
+      const find = (selector) => document.querySelector(selector);
+      const task = find('#task'),
+        step = find('#step'),
+        size = find('#size');
+      const shots = current.shots;
+      function options(select, values) {
+        select.replaceChildren(...Array.from(new Set(values), (value) => new Option(value)));
+      }
+      const dimensions = (s) => s.width + ' × ' + s.height;
+      options(
+        task,
+        shots.map((s) => s.task),
+      );
+      options(size, shots.map(dimensions));
+      function render() {
+        const match = (s) => s.task === task.value && s.step === step.value && dimensions(s) === size.value;
+        find('#question').textContent = prompts[task.value];
+        const main = find('main');
+        main.replaceChildren();
+        for (const run of [previous, current]) {
+          const s = run?.shots.find(match);
+          if (!s) continue;
+          const card = find('template').content.cloneNode(true);
+          const label = run === current ? 'Current' : 'Previous';
+          card.querySelector('h2').textContent = label + ' · ' + run.revision;
+          card.querySelector('small').textContent = 'Run ' + run.id;
+          const facts = [s.overflow ? 'Horizontal overflow' : 'Fits width', s.errors + ' browser errors'];
+          if (s.date) facts.push('Record date ' + s.date, 'Latest ' + s.latest);
+          if (s.addTop != null)
+            facts.push('Add shareholder at ' + s.addTop + ' px ' + (s.addVisible ? 'in view' : 'outside initial view'));
+          card.querySelector('p').textContent = facts.join(' · ');
+          const image = card.querySelector('img');
+          image.alt = [label, s.task, s.step, dimensions(s)].join(' · ');
+          image.src = 'data:image/png;base64,' + s.image;
+          main.append(card);
+        }
+      }
+      function selectTask(selected) {
+        options(
+          step,
+          shots.filter((s) => s.task === task.value).map((s) => s.step),
+        );
+        if (selected) {
+          size.value = dimensions(selected);
+          step.value = selected.step;
+        }
+        render();
+      }
+      task.onchange = () => selectTask();
+      step.onchange = size.onchange = render;
+      selectTask();
+      const flags = shots.filter((s) => s.overflow || s.errors || s.addVisible === false);
+      const overview = find('#overview');
+      overview.textContent =
+        shots.length + ' captures · ' + flags.length + ' flagged for overflow, browser errors or an offscreen action. ';
+      if (flags.length) {
+        const next = document.createElement('button');
+        next.textContent = 'Next flagged view';
+        let index = 0;
+        next.onclick = () => {
+          const s = flags[index++ % flags.length];
+          task.value = s.task;
+          selectTask(s);
+        };
+        overview.append(next);
+      }
+    </script>
+  </body>
+</html>
