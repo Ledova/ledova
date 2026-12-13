@@ -31,13 +31,15 @@ import { ShareholdersScreen } from '../screens/shareholders/ShareholdersScreen';
 import type { MenuRoute, Section } from './AppMenu';
 import { TopBar } from './headers';
 
+export type ClassOrigin = 'IssueShares' | 'TransferShares' | 'Corrections' | 'Shareholders';
+
 export type SignedInStackParamList = {
   Dashboard: { record?: string; award?: string } | undefined;
   Ledger: { outcome?: string } | undefined;
   ShareClass: {
     company: string;
     token: string;
-    from?: 'IssueShares' | 'TransferShares' | 'Corrections';
+    from?: ClassOrigin;
   };
   IssueShares: { company: string; token: string; member?: string; award?: string; record?: string } | undefined;
   TransferShares: { company: string; token: string; record?: string; outcome?: string } | undefined;
@@ -46,7 +48,7 @@ export type SignedInStackParamList = {
   RegisterSetup: {
     company: string;
     token?: string;
-    from?: 'IssueShares' | 'TransferShares' | 'Corrections';
+    from?: ClassOrigin;
   };
   Shareholders: undefined;
   Shareholder: { company: string; member: string; outcome?: string };

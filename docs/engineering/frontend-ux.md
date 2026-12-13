@@ -385,7 +385,9 @@ ledger date when it differs. A member's own history doesn't repeat their name: t
 class with the shares at the right. A member's empty class reads **No register entries for this class yet.**
 Rows don't expand.
 
-The Shareholders parent opens the people and holdings list, with **Add** beneath it.
+The Shareholders parent opens the people and holdings list. Its bottom action is **Add** on the web
+and **Add shareholder** in the app. The [mobile choices](../business/register.md#choosing-a-person) reuse the existing
+Ledger workflows for the chosen class.
 Its **Member access** submenu uses **People** and **Invitations** `Section` cards, in that order.
 On wider screens their rows align under Person, Linked or Invited, and Status, with headers matching
 the row columns. At phone width each row takes two lines: the name with the access or invitation

@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import type { AxiosInstance } from 'axios';
 import { READ_TIMING } from '../constants/api';
+import { getCompanyPeople } from '../services/register-people';
 import { getRegisterTransferMembers } from '../services/register-transfers';
+import type { RegisterTransferMember } from '../types';
 import { isRegisterImportMembers } from '../utils/register-imports';
 import { useApiClient } from './useApiClient';
 import { registerKey } from './useCompanyOwnership';
@@ -9,6 +11,37 @@ import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissi
 
 export function allPeopleKey(owner: OrderSubmissionOwner) {
   return [...registerKey(owner), 'people'];
+}
+
+export function companyPeopleKey(owner: OrderSubmissionOwner, company: string) {
+  return [...allPeopleKey(owner), 'company', company];
+}
+
+export function useCompanyPeople<T = RegisterTransferMember[]>(
+  owner: OrderSubmissionOwner,
+  company: string,
+  guard: () => void,
+  enabled: boolean,
+  session?: OrderSubmissionSession,
+  select?: (members: RegisterTransferMember[]) => T,
+) {
+  const apiClient = useApiClient();
+  return useQuery({
+    queryKey: companyPeopleKey(owner, company),
+    enabled,
+    queryFn: async () => {
+      guard();
+      const { data } = await getCompanyPeople(apiClient, company, {
+        ...session?.requestConfig(),
+        ledovaSubmissionGuard: guard,
+      });
+      guard();
+      return data.members;
+    },
+    select,
+    ...READ_TIMING,
+    refetchOnMount: 'always',
+  });
 }
 
 export function peopleKey(owner: OrderSubmissionOwner, token: string) {

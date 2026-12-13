@@ -13,6 +13,7 @@ export function SelectField<T extends string>({
   disabled = false,
   error,
   filled = false,
+  placeholder = '',
 }: {
   label: string;
   value: T;
@@ -21,6 +22,7 @@ export function SelectField<T extends string>({
   disabled?: boolean;
   error?: string | null;
   filled?: boolean;
+  placeholder?: string;
 }) {
   const theme = useAppTheme();
   const form = useCompanyStyles();
@@ -50,7 +52,7 @@ export function SelectField<T extends string>({
       ? `${option.label} · ${option.reference}`
       : option.label;
   const picked = options.find((option) => option.value === value);
-  const current = picked ? labelOf(picked) : '';
+  const current = picked ? labelOf(picked) : placeholder;
   return (
     <View style={[form.group, filled && form.filledGroup]}>
       <Text style={filled ? form.filledLabel : form.text}>{label}</Text>

@@ -12,6 +12,7 @@ import {
   USER_PREFERENCES_QUERY_KEY,
   appointmentForRegisterStep,
   canOpenEmptyRegister,
+  companyPeopleKey,
   createUserFriendlyError,
   importRegisterKey,
   importsKey,
@@ -19,6 +20,7 @@ import {
   peopleKey,
   registerClassesKey,
   registerSteps,
+  useCompanyPeople,
   useImportRegister,
   useNewShareClass,
   useNewClassRights,
@@ -49,7 +51,7 @@ import { RightsSummary } from './ClassRights';
 import { useLedgerStyles } from './useLedgerStyles';
 
 const TITLE = DESTINATIONS.companyRegisterSetup.title;
-const NO_MEMBERS: RegisterTransferMembers = { members: [], awardRecipients: [] };
+const NO_MEMBERS: RegisterTransferMember[] = [];
 
 type Opener = 'Ledger' | 'IssueShares' | 'TransferShares' | 'Corrections';
 
@@ -115,14 +117,7 @@ export function NewClassSetup({
     )
     .map((appointment) => ({ uuid: appointment.company, name: appointment.companyName }))[0];
   const steps = chosen && appointments.data ? registerSteps(appointments.data, chosen.uuid) : null;
-  const anchor = classes.data?.find((token) => token.companyUuid === chosen?.uuid)?.uuid;
-  const members = usePeople(
-    owner,
-    anchor ?? '',
-    guard,
-    available && !!anchor && !!steps?.prepare,
-    orderSubmissionSession,
-  );
+  const members = useCompanyPeople(owner, company, guard, available && !!steps?.prepare, orderSubmissionSession);
   const ready =
     available &&
     classes.isSuccess &&
@@ -130,7 +125,8 @@ export function NewClassSetup({
     appointments.isSuccess &&
     !appointments.isFetching &&
     !!steps?.prepare &&
-    (!anchor || (members.isSuccess && !members.isFetching));
+    members.isSuccess &&
+    !members.isFetching;
   const stale = classes.isError || appointments.isError || members.isError;
   if (
     !held &&
@@ -151,7 +147,7 @@ export function NewClassSetup({
   const retry = () => {
     void appointments.refetch();
     void classes.refetch();
-    if (anchor) void members.refetch();
+    if (available && steps?.prepare) void members.refetch();
   };
   const checkCurrent = () => {
     guard();
@@ -160,7 +156,7 @@ export function NewClassSetup({
       USER_PREFERENCES_QUERY_KEY,
       ownAppointmentsKey(owner),
       registerClassesKey(owner),
-      ...(anchor ? [peopleKey(owner, anchor)] : []),
+      companyPeopleKey(owner, company),
     ]) {
       const state = client.getQueryState(key);
       if (state?.status !== 'success' || state.fetchStatus !== 'idle')
@@ -206,7 +202,7 @@ export function NewClassSetup({
           company={context!.company}
           checkCurrent={checkCurrent}
           classes={(classes.data ?? []).filter((token) => token.companyUuid === context!.company.uuid)}
-          companyMembers={(anchor ? (members.data ?? NO_MEMBERS) : NO_MEMBERS).members}
+          companyMembers={members.data ?? NO_MEMBERS}
           steps={steps ?? context!.steps}
           ready={ready && chosen?.uuid === context!.company.uuid}
           visible={showForm}

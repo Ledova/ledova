@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, RefreshControl, Text, View, type ViewInstance } from 'react-native';
 import { useNavigation, usePreventRemove } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -50,12 +50,15 @@ import { useCompanyPageScope } from '../../hooks/useCompanyPageScope';
 import { RegisterAccess } from '../../components/RegisterAccess';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
+import { AddShareholder } from './AddShareholder';
 import { useShareholderStyles } from './useShareholderStyles';
 import { Input } from '../../components/Input';
 
 const TITLE = 'Shareholders';
 const LEDE = 'Who holds shares and what they hold in each class.';
 const SEARCH_DELAY_MS = 300;
+const NO_CLASSES: TokenHoldersResponse[] = [];
+const NO_PEOPLE: Person[] = [];
 const NOUN = ['person', 'people'] as const;
 
 const counted = (count: number) => `${formatShareCount(String(count))} ${count === 1 ? NOUN[0] : NOUN[1]}`;
@@ -107,6 +110,7 @@ function CompanyShareholders({
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
   const source = useCompanyRegisters(owner, currentOwner, company, 'Shareholders', available);
   const [held, setHeld] = useState(false);
+  const [adding, setAdding] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<Person | null>(null);
   usePreventRemove(held, () => {});
   const [refreshing, setRefreshing] = useState(false);
@@ -134,9 +138,12 @@ function CompanyShareholders({
     newKey: randomUUID,
     session: orderSubmissionSession,
   });
-  const registers = source.ownershipReady ? (source.registers ?? []) : [];
-  const people: Person[] = person.peopleReady ? (person.query.data ?? []) : [];
-  const list = shareholderList(registers, people, { class: classFilter, search, page });
+  const registers = source.ownershipReady && source.registers ? source.registers : NO_CLASSES;
+  const people = person.peopleReady && person.query.data ? person.query.data : NO_PEOPLE;
+  const list = useMemo(
+    () => shareholderList(registers, people, { class: classFilter, search, page }),
+    [registers, people, classFilter, search, page],
+  );
   const { shareholders, count, visibleClasses, shownShareholders, shownPeople, unresolved } = list;
   const open = (member: string) => navigation.navigate('Shareholder', { company, member });
   const clear = () => {
@@ -151,9 +158,10 @@ function CompanyShareholders({
       : '';
   return (
     <Page
+      key={adding === null ? 'list' : 'add'}
       testID="shareholders-scroll"
       title={TITLE}
-      lede={LEDE}
+      lede={adding === null ? LEDE : undefined}
       available={available && source.sourceReady}
       unavailable={
         !available ? (
@@ -171,7 +179,7 @@ function CompanyShareholders({
         )
       }
       titleAction={
-        available && source.ownershipReady && (shareholders.length > 0 || people.length > 0) ? (
+        adding === null && available && source.ownershipReady && (shareholders.length > 0 || people.length > 0) ? (
           <FilterPopover active={filtered || !!search}>
             {(close) => (
               <>
@@ -216,22 +224,48 @@ function CompanyShareholders({
         ) : undefined
       }
       refreshControl={
-        <RefreshControl
-          testID="shareholders-refresh"
-          refreshing={refreshing}
-          tintColor={theme.colors.interactive.active}
-          onRefresh={() => {
-            if (!available || refreshing || person.editing || held) return;
-            setRefreshing(true);
-            void Promise.all([
-              source.retry(),
-              person.appointments.refetch(),
-              ...(person.readable ? [person.query.refetch()] : []),
-            ]).finally(() => setRefreshing(false));
-          }}
-        />
+        adding === null ? (
+          <RefreshControl
+            testID="shareholders-refresh"
+            refreshing={refreshing}
+            tintColor={theme.colors.interactive.active}
+            onRefresh={() => {
+              if (!available || refreshing || held) return;
+              setRefreshing(true);
+              void Promise.all([
+                source.retry(),
+                person.appointments.refetch(),
+                ...(person.readable ? [person.query.refetch()] : []),
+              ]).finally(() => setRefreshing(false));
+            }}
+          />
+        ) : undefined
       }
     >
+      {source.ownershipReady && (
+        <>
+          {!!person.outcome && (
+            <Outcome>{adding === null ? person.outcome : `${person.outcome} No shares assigned.`}</Outcome>
+          )}
+          {person.readable && person.query.isError ? (
+            <LoadError retry={() => person.query.refetch()} busy={person.query.isFetching}>
+              The company people could not be loaded.
+            </LoadError>
+          ) : person.readable && !person.peopleReady && !person.busy ? (
+            <Loading>Loading company people…</Loading>
+          ) : null}
+          {!person.editing && !!person.error && (
+            <Text accessibilityRole="alert" style={form.error}>
+              {person.error}
+            </Text>
+          )}
+          {person.appointments.isError && (
+            <LoadError retry={() => person.appointments.refetch()} busy={person.appointments.isFetching}>
+              Your appointments could not be loaded.
+            </LoadError>
+          )}
+        </>
+      )}
       {source.accountError ? (
         <LoadError retry={source.retryAccount} busy={source.isRefreshing}>
           Your account could not be loaded.
@@ -242,6 +276,29 @@ function CompanyShareholders({
         </LoadError>
       ) : !source.ownershipReady ? (
         <Loading>Loading the register…</Loading>
+      ) : person.editing ? (
+        <PersonForm person={person} />
+      ) : adding !== null ? (
+        person.canPrepare && person.peopleReady ? (
+          <AddShareholder
+            company={company}
+            registers={registers}
+            selected={adding}
+            onSelect={setAdding}
+            transferable={
+              source.classes.data?.some(
+                (item) => item.uuid === adding && item.companyUuid === company && item.isTransferable,
+              ) ?? false
+            }
+            hasRecipient={people.length > 1}
+            onPerson={person.open}
+            onClose={() => setAdding(null)}
+          />
+        ) : (
+          <Actions>
+            <Action label="Back to shareholders" onPress={() => setAdding(null)} />
+          </Actions>
+        )
       ) : (
         <>
           <View ref={listTop}>
@@ -315,7 +372,7 @@ function CompanyShareholders({
                           <View key={row.member} style={look.row}>
                             <Text style={look.text}>{row.name}</Text>
                             <Text style={look.muted}>{row.residentialAddress}</Text>
-                            {person.canPrepare && !person.editing && row.deletable && (
+                            {person.canPrepare && row.deletable && (
                               <Actions>
                                 <Action
                                   compact
@@ -345,37 +402,19 @@ function CompanyShareholders({
             </Section>
           </View>
           <FormerShareholders registers={registers} blocked={held} onOpen={open} />
-          {person.readable && person.query.isError ? (
-            <LoadError retry={() => person.query.refetch()} busy={person.query.isFetching}>
-              The company people could not be loaded.
-            </LoadError>
-          ) : person.readable && !person.peopleReady ? (
-            <Loading>Loading company people…</Loading>
-          ) : null}
-          {!!person.outcome && <Outcome>{person.outcome}</Outcome>}
-          {!person.editing && !!person.error && (
-            <Text accessibilityRole="alert" style={form.error}>
-              {person.error}
-            </Text>
-          )}
-          {person.appointments.isError && (
-            <LoadError retry={() => person.appointments.refetch()} busy={person.appointments.isFetching}>
-              Your appointments could not be loaded.
-            </LoadError>
-          )}
-          {person.editing ? (
-            <PersonForm person={person} />
-          ) : person.canPrepare ? (
+          {person.canPrepare && (
             <Actions>
               <Action
                 primary
-                label="Add"
-                accessibilityLabel="Add (person)"
+                label="Add shareholder"
                 disabled={held || !person.peopleReady}
-                onPress={person.open}
+                onPress={() => {
+                  person.clearOutcome();
+                  setAdding(list.classFilter || (registers.length === 1 ? registers[0].token.uuid : ''));
+                }}
               />
             </Actions>
-          ) : null}
+          )}
         </>
       )}
       <CustomModal
@@ -409,7 +448,7 @@ function PersonForm({ person }: { person: ReturnType<typeof usePersonRegistratio
   const checks = useErrorSummary(person.problems);
   const locked = person.busy || person.held || !person.canPrepare;
   return (
-    <Section title="Add person">
+    <Section title="Add person" subtitle="Save their details first. You can issue or transfer shares separately.">
       <Field
         label="Name"
         value={person.name}
@@ -444,8 +483,7 @@ function PersonForm({ person }: { person: ReturnType<typeof usePersonRegistratio
         />
         <Action
           primary
-          label={person.busy ? 'Adding…' : person.held ? 'Retry original save' : 'Add'}
-          accessibilityLabel={`${person.busy ? 'Adding…' : person.held ? 'Retry original save' : 'Add'} (person)`}
+          label={person.busy ? 'Saving…' : person.held ? 'Retry original save' : 'Save person'}
           disabled={person.busy || (!person.held && (!person.canPrepare || !person.peopleReady))}
           onPress={() => {
             if (!person.held && !checks.check()) return;

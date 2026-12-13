@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import type { AxiosInstance } from 'axios';
 import { READ_TIMING } from '../constants/api';
 import { getOwnCompanyAppointments } from '../services/company-authority';
 import { readEveryPage } from '../utils/pagination';
@@ -9,6 +10,18 @@ export const OWN_APPOINTMENTS_QUERY_KEY = ['company-appointments'] as const;
 
 export function ownAppointmentsKey(owner: OrderSubmissionOwner) {
   return [...OWN_APPOINTMENTS_QUERY_KEY, owner.userUuid, owner.ownerAccountUuid];
+}
+
+export function readOwnAppointments(apiClient: AxiosInstance, guard: () => void, session?: OrderSubmissionSession) {
+  return readEveryPage(async (page) => {
+    guard();
+    const result = await getOwnCompanyAppointments(apiClient, page, {
+      ...session?.requestConfig(),
+      ledovaSubmissionGuard: guard,
+    });
+    guard();
+    return result;
+  });
 }
 
 export function useOwnAppointments(
@@ -25,16 +38,7 @@ export function useOwnAppointments(
   const apiClient = useApiClient();
   return useQuery({
     queryKey: policy.queryKey ?? ownAppointmentsKey(owner),
-    queryFn: () =>
-      readEveryPage(async (page) => {
-        guard();
-        const result = await getOwnCompanyAppointments(apiClient, page, {
-          ...policy.session?.requestConfig(),
-          ledovaSubmissionGuard: guard,
-        });
-        guard();
-        return result;
-      }),
+    queryFn: () => readOwnAppointments(apiClient, guard, policy.session),
     ...(policy.timing ?? READ_TIMING),
     refetchOnWindowFocus: READ_TIMING.refetchOnWindowFocus,
     refetchOnReconnect: READ_TIMING.refetchOnReconnect,

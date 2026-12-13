@@ -656,6 +656,16 @@ beforeEach(async () => {
     unopenedPreference = false;
     return { status: 204 };
   });
+  const members = [HOLDER_A, HOLDER_B].map(({ member, name }) => ({
+    member,
+    name,
+    residentialAddress: `${name} address`,
+    currentShares: '1',
+    enteredOn: '2026-10-26',
+    lastCeasedOn: null,
+    particularsRetained: true,
+  }));
+  const addedPeople: Record<string, unknown>[] = [];
   api.get.mockReset().mockImplementation(async (url, config) => {
     if (url === '/api/user-preferences/') {
       if (preferencesWait) await preferencesWait;
@@ -682,6 +692,7 @@ beforeEach(async () => {
         {
           ...FOUNDERS,
           companyUuid: ADMINISTERED.uuid,
+          isTransferable: true,
           tokenTypeDisplay: 'Ordinary',
           canDelete: false,
           deletionBlockedReason: 'Issued shares keep this class in the register.',
@@ -719,7 +730,8 @@ beforeEach(async () => {
         },
       };
     }
-    if (url === URLS.REGISTER_PEOPLE) return { data: { company: ADMINISTERED.uuid, members: [] } };
+    if (url === URLS.REGISTER_PEOPLE)
+      return { data: { company: ADMINISTERED.uuid, members: [...members, ...addedPeople] } };
     if (url === URLS.HOLDERS(PREFERENCE.uuid)) {
       const token = { ...REGISTER.token, ...PREFERENCE };
       if (documentClasses)
@@ -735,15 +747,6 @@ beforeEach(async () => {
       return { data: { ...REGISTER, token, initialized: false, issuedSupply: null } };
     }
     if (url === URLS.REGISTER_MEMBERS(FOUNDERS.uuid) || url === URLS.REGISTER_MEMBERS(PREFERENCE.uuid)) {
-      const members = [HOLDER_A, HOLDER_B].map(({ member, name }) => ({
-        member,
-        name,
-        residentialAddress: `${name} address`,
-        currentShares: '1',
-        enteredOn: '2026-10-26',
-        lastCeasedOn: null,
-        particularsRetained: true,
-      }));
       return { data: { members, awardRecipients: [] } };
     }
     if (url === URLS.REGISTER_AWARDS) {
@@ -870,6 +873,19 @@ beforeEach(async () => {
   });
   api.post.mockReset().mockImplementation(async (url, value) => {
     const body = value as Record<string, string>;
+    if (url === URLS.REGISTER_PEOPLE) {
+      const { operationId: uuid, appointment: preparingAppointment, company, member, name, residentialAddress } = body;
+      const row = { member, name, residentialAddress };
+      addedPeople.push({
+        ...row,
+        onRegister: false,
+        currentShares: '0',
+        particularsRetained: true,
+        enteredOn: null,
+        lastCeasedOn: null,
+      });
+      return { data: { ...row, uuid, preparingAppointment, company, createdAt: '2026-10-26T00:00:00Z' } };
+    }
     if (url === `${TEAM_INVITATIONS}accept/`) {
       appointed = true;
       own = {
@@ -1715,6 +1731,33 @@ it('associates a member by invitation code, switches to their company on Dashboa
   expect(screen.queryByText('Synthetic Elsewhere Holder')).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Synthetic Holder A' }));
   expect(mockNavigate).toHaveBeenCalledWith('Shareholder', shareholder);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Add shareholder', disabled: false }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Issue new shares' }));
+  expect(mockNavigate).toHaveBeenLastCalledWith('IssueShares', founders);
+  await fireEvent.press(screen.getByRole('button', { name: 'Transfer existing shares' }));
+  expect(mockNavigate).toHaveBeenLastCalledWith('TransferPreparation', founders);
+  await fireEvent.press(screen.getByRole('button', { name: 'Review opening records' }));
+  expect(mockNavigate).toHaveBeenLastCalledWith('Corrections', founders);
+  await fireEvent.press(screen.getByRole('button', { name: 'Add person without shares' }));
+  await fireEvent.changeText(screen.getByLabelText('Name'), 'Synthetic Recipient');
+  await fireEvent.changeText(screen.getByLabelText('Residential address'), 'Synthetic address');
+  let finishCheck: () => void = () => undefined;
+  appointmentsWait = new Promise<void>((resolve) => {
+    finishCheck = resolve;
+  });
+  const registrations = () => api.post.mock.calls.filter(([url]) => url === URLS.REGISTER_PEOPLE);
+  const readsBeforeSave = api.get.mock.calls.filter(([url]) => url === APPOINTMENTS).length;
+  await fireEvent.press(screen.getByRole('button', { name: 'Save person' }));
+  expect(api.get.mock.calls.filter(([url]) => url === APPOINTMENTS)).toHaveLength(readsBeforeSave + 1);
+  expect(registrations()).toHaveLength(0);
+  expect(client.isFetching({ queryKey: ownAppointmentsKey(owner), exact: true })).toBe(0);
+  appointmentsWait = null;
+  finishCheck();
+  expect(await screen.findByText('Synthetic Recipient added. No shares assigned.')).toBeTruthy();
+  expect(registrations()).toHaveLength(1);
+  await fireEvent.press(screen.getByRole('button', { name: 'Back to shareholders' }));
+  expect(screen.getByText('People without shares')).toBeTruthy();
+  expect(screen.getByText('FND 5 · 62.50%')).toBeTruthy();
   let finishAccessRead: () => void = () => undefined;
   appointmentsWait = new Promise<void>((resolve) => {
     finishAccessRead = resolve;
@@ -2206,6 +2249,10 @@ it('associates a member by invitation code, switches to their company on Dashboa
   await act(async () => {
     await client.refetchQueries({ queryKey: ownAppointmentsKey(owner), exact: true });
   });
+  await view.rerender(<ShareholdersScreen />);
+  expect(await screen.findByText('FND 5 · 62.50%')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Add shareholder' })).toBeNull();
+  await view.rerender(awardPage);
   expect(await screen.findByText(REGISTER_AWARD_COPY.READ_ONLY_NOTE)).toBeTruthy();
   expect(screen.getByText('40 shares promised')).toBeTruthy();
   expect(screen.queryByRole('button', { name: /^(Record vesting|End unissued rights|Correct)/ })).toBeNull();
