@@ -366,11 +366,11 @@ async function openTheSidebar(page: Page, role: Role) {
       'href',
       '/company/ledger?company=company#shareholders',
     );
-    await expect(aside.getByRole('link', { name: 'Employee scheme', exact: true })).toHaveAttribute(
+    await expect(aside.getByRole('link', { name: 'Employee awards', exact: true })).toHaveAttribute(
       'href',
       '/company/ledger?company=company#awards',
     );
-    await aside.getByRole('link', { name: 'Employee scheme', exact: true }).click();
+    await aside.getByRole('link', { name: 'Employee awards', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Employee share scheme', exact: true })).toBeVisible();
     await expect(page.getByRole('combobox', { name: 'Company', exact: true })).toHaveCount(0);
     aside = await visibleSidebar(page);
@@ -382,34 +382,43 @@ async function openTheSidebar(page: Page, role: Role) {
       'href',
       '/documents/certificates?company=company&class=preference',
     );
-    for (const [name, hash] of [
-      ['Inspection copies', 'inspection-copies'],
-      ['Company pack', 'company-pack'],
-    ])
-      await expect(aside.getByRole('link', { name, exact: true })).toHaveAttribute(
-        'href',
-        `/company/ledger?company=company#${hash}`,
-      );
-    await aside.getByRole('link', { name: 'Inspection copies', exact: true }).click();
+    const reports = aside.getByRole('link', { name: 'Reports', exact: true });
+    await expect(reports).toHaveAttribute('href', '/company/ledger?company=company#inspection-copies');
+    await reports.click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Inspection copies', exact: true })).toBeVisible();
+    const pack = page.getByRole('link', { name: 'Company pack', exact: true });
+    await expect(pack).toHaveAttribute('href', '/company/ledger?company=company#company-pack');
+    await pack.click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Company pack', exact: true })).toBeVisible();
+    await page.getByRole('link', { name: 'Inspection copies', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Inspection copies', exact: true })).toBeVisible();
     aside = await visibleSidebar(page);
-    await aside.getByRole('link', { name: 'Company pack', exact: true }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Company pack', exact: true })).toBeVisible();
-    aside = await visibleSidebar(page);
+    await expect(aside.getByRole('link', { name: 'Certificates', exact: true })).toHaveAttribute(
+      'href',
+      '/documents/certificates?company=company&class=preference',
+    );
     await expect(aside.getByRole('link', { name: 'Company files', exact: true })).toHaveCount(0);
   }
   await expect(aside.getByRole('link', { name: 'Settings', exact: true })).toHaveCount(0);
-  const settings = await openGroup(aside, 'Settings');
+  let settings = await openGroup(aside, 'Settings');
   for (const [name, hash] of [
     ['Profile', 'profile'],
-    ['Account', 'account'],
     ['Data and privacy', 'data'],
   ])
     await expect(settings.getByRole('link', { name, exact: true })).toHaveAttribute(
       'href',
       `/settings?company=company#${hash}`,
     );
-  await expect(settings.getByRole('link', { name: 'Team', exact: true })).toHaveCount(role === 'investor' ? 0 : 1);
+  const access = settings.getByRole('link', { name: 'Access', exact: true });
+  await expect(access).toHaveCount(role === 'investor' ? 0 : 1);
+  if (role === 'both') {
+    await access.click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Member access' })).toBeVisible();
+    await page.getByRole('link', { name: 'Team', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Team' })).toBeVisible();
+    aside = await visibleSidebar(page);
+    settings = await openGroup(aside, 'Settings');
+  }
   await expect(settings.getByRole('link', { name: 'Documents', exact: true })).toHaveCount(0);
   await settings.getByRole('link', { name: 'Profile', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Profile', exact: true })).toBeVisible();
@@ -439,8 +448,9 @@ async function openTheSidebar(page: Page, role: Role) {
   }
   await page.goto('/settings?company=company#profile');
   await expect(page.getByRole('heading', { level: 1, name: 'Profile', exact: true })).toBeVisible();
-  aside = await visibleSidebar(page);
-  await aside.getByRole('link', { name: 'Account', exact: true }).click();
+  const accountLink = page.getByRole('link', { name: 'Account', exact: true });
+  await expect(accountLink).toHaveAttribute('href', '/settings?company=company#account');
+  await accountLink.click();
   await expect(page.getByRole('heading', { level: 1, name: 'Account', exact: true })).toBeVisible();
   for (const name of ['Security', 'Account details', 'Invitations', 'Your appointments'])
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();

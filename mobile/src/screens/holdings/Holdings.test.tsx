@@ -1523,7 +1523,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
   expect(await screen.findByRole('button', { name: 'Documents', selected: true })).toBeTruthy();
   expect(
     screen.queryByRole('button', {
-      name: /Ledger|Activity|Issue shares|Transfer shares|Corrections|Inspection copies|Company pack|Documents navigation|Shareholders|Employee scheme|Member access/,
+      name: /Ledger|Activity|Issue shares|Transfer shares|Corrections|Inspection copies|Company pack|Reports|Documents navigation|Shareholders|Employee awards|Member access/,
     }),
   ).toBeNull();
   for (const page of [
@@ -1692,8 +1692,8 @@ it('associates a member by invitation code, switches to their company on Dashboa
     ],
   ]);
   await view.rerender(menu);
-  expect(await screen.findByRole('button', { name: 'Inspection copies' })).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Company pack' })).toBeTruthy();
+  expect(await screen.findByRole('button', { name: 'Reports' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Company pack' })).toBeNull();
   await view.rerender(<LedgerScreen route={{ key: 'ledger', name: 'Ledger' }} />);
   const foundersRow = await screen.findByRole('button', {
     name: /^Founders, 8 issued shares, FND · 2 current shareholders/,

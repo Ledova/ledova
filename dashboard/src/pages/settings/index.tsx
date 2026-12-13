@@ -1,3 +1,4 @@
+import { WorkspaceLinks } from '@components/WorkspaceLinks';
 import { Navigate, useLocation } from 'react-router-dom';
 import { DESTINATIONS, useSubmissionOwner } from '@ledova/shared';
 import { useState } from 'react';
@@ -21,7 +22,7 @@ export default function SettingsPage() {
   return (
     <PageTitle.Provider value={page.label}>
       {page.key === 'account' ? (
-        <Page>
+        <Page links={<WorkspaceLinks current="Account" />}>
           <AccountSettings />
         </Page>
       ) : page.key === 'data' ? (
@@ -49,7 +50,7 @@ function Profile() {
   if (admitted && (!key || (!allowed && !accessLoading && !accessError))) setAdmitted(null);
   const showCompany = allowed || (!!key && admitted === key && (accessLoading || accessError));
   return (
-    <Page>
+    <Page links={<WorkspaceLinks current="Settings" />}>
       {accessError ? (
         <Section title="Company access">
           <LoadError

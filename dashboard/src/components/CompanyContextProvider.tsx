@@ -98,13 +98,19 @@ export function CompanyContextProvider({ children }: { children: ReactNode }) {
             (currentLocation.state?.registerToken ?? ledger.state?.token) &&
           (nextLocation.state?.registerCompany ?? companyUuid) ===
             (currentLocation.state?.registerCompany ?? companyUuid) &&
-          (documentView(hash) || hash === ledger.state?.task)
+          (ledger.state?.shareholderView
+            ? hash === ledger.state.shareholderView
+            : documentView(hash) || hash === ledger.state?.task)
         )
           return false;
         const changingPage =
           currentLocation.pathname !== nextLocation.pathname || currentLocation.hash !== nextLocation.hash;
         const blocked =
-          held || ((changingCompany || internal || (historyAction === 'POP' && changingPage)) && isDirty());
+          held ||
+          ((changingCompany ||
+            internal ||
+            ((historyAction === 'POP' || nextLocation.state?.workspaceSwitch) && changingPage)) &&
+            isDirty());
         if (blocked) setBlockedAt({ owner, location: currentLocation.key });
         return blocked;
       },

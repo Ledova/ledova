@@ -9,10 +9,9 @@ import {
   CaretDownIcon,
   CaretRightIcon,
 } from '@phosphor-icons/react';
-import { DESTINATIONS, type DestinationKey } from '@ledova/shared';
+import { DESTINATIONS, workspaceViews, type DestinationKey } from '@ledova/shared';
 import { ICON_MD } from './iconSizes';
 import { useUserProfile } from '@hooks/useUserProfile';
-import { useSettingsNavigation } from '@hooks/useSettingsNavigation';
 import { Logo } from './Logo';
 import { NotificationBell } from './NotificationBell';
 import { SignOutButton } from './SignOutButton';
@@ -23,12 +22,10 @@ import {
   destinationAt,
   pageTitle,
   placesAt,
-  SHAREHOLDER_VIEWS,
-  DOCUMENT_VIEWS,
+  SETTINGS_VIEWS,
   LEDGER_TASKS,
   documentView,
   ledgerTask,
-  SETTINGS_VIEWS,
   settingsView,
   type LedgerTask,
 } from '@utils/destinations';
@@ -300,7 +297,6 @@ function ShareholdersGroup({ active, onNavigate }: { active: boolean; onNavigate
   const location = useLocation();
   const { state } = useLedgerNavigation();
   const path = DESTINATIONS.companyRegister.path;
-  const children = Object.entries(SHAREHOLDER_VIEWS);
   const routedView =
     location.pathname === path
       ? location.hash.slice(1)
@@ -308,7 +304,7 @@ function ShareholdersGroup({ active, onNavigate }: { active: boolean; onNavigate
         ? 'awards'
         : '';
   const selected = state?.blocked && state.shareholderView ? state.shareholderView : routedView;
-  const selectedChild = children.some(([key]) => key === selected);
+  const selectedChild = selected === 'awards';
   const blocked = location.pathname === path && (!state || state.blocked);
   const blocks = (view: string) => blocked && view !== (state?.shareholderView ?? selected);
 
@@ -327,14 +323,14 @@ function ShareholdersGroup({ active, onNavigate }: { active: boolean; onNavigate
           current: active && !selectedChild,
           blocked: blocks('shareholders'),
         },
-        ...children.map(([key, label]) => ({
-          key,
-          label: key === 'awards' ? 'Employee scheme' : label,
-          title: key === 'awards' ? label : undefined,
-          to: `${path}#${key}`,
-          current: selected === key,
-          blocked: blocks(key),
-        })),
+        {
+          key: 'awards',
+          label: 'Employee awards',
+          title: pageTitle('companyRegister', 'awards'),
+          to: `${path}#awards`,
+          current: selectedChild,
+          blocked: blocks('awards'),
+        },
       ]}
     />
   );
@@ -355,15 +351,24 @@ function DocumentsGroup({ active, onNavigate }: { active: boolean; onNavigate?: 
   const certificateTarget = certificatesLocation({ search: '', state: context });
   const certificatePath = `${certificateTarget.pathname}${certificateTarget.search}`;
   const certificatesBlocked = location.pathname === path && !!state?.held;
-  const items: GroupItem[] = DOCUMENT_VIEWS.filter(
-    ({ key }) => key === 'certificates' || companyContext?.company?.canReadRegister,
-  ).map(({ key, label }) => ({
-    key,
-    label,
-    to: key === 'certificates' ? certificatePath : `${path}#${key}`,
-    current: selected === key,
-    blocked: key === 'certificates' && certificatesBlocked,
-  }));
+  const items: GroupItem[] = [
+    {
+      key: 'certificates',
+      label: 'Certificates',
+      to: certificatePath,
+      current: selected === 'certificates',
+      blocked: certificatesBlocked,
+    },
+  ];
+  const [first, pack] = workspaceViews(companyContext?.company).Reports;
+  if (first)
+    items.push({
+      key: 'reports',
+      label: 'Reports',
+      to: selected === 'company-pack' && pack ? pack.to : first.to,
+      current: !!selected && selected !== 'certificates',
+      blocked: certificatesBlocked && !!state?.shareholderView,
+    });
   if (items.length === 1)
     return (
       <GroupLink
@@ -390,33 +395,25 @@ function DocumentsGroup({ active, onNavigate }: { active: boolean; onNavigate?: 
   );
 }
 
-function SettingsGroup({
-  active,
-  navigation,
-  onNavigate,
-}: {
-  active: boolean;
-  navigation: ReturnType<typeof useSettingsNavigation>;
-  onNavigate?: () => void;
-}) {
+function SettingsGroup({ active, onNavigate }: { active: boolean; onNavigate?: () => void }) {
   const context = useCompanyContext();
   const location = useLocation();
+  const { state } = useLedgerNavigation();
   const selected = settingsView(location.pathname, location.hash);
-  const items = SETTINGS_VIEWS.filter(
-    (item) =>
-      (item.key !== 'company-team' || !!context?.company?.canManage) &&
-      (selected === item.key || navigation.items.includes(item)),
-  );
-
-  return (
-    <NavGroup
-      icon={GearIcon}
-      label="Settings"
-      active={active}
-      onNavigate={onNavigate}
-      items={items.map(({ key, label, to }) => ({ key, label, to, current: selected === key }))}
-    />
-  );
+  const ledger = location.pathname === DESTINATIONS.companyRegister.path;
+  const access = workspaceViews(context?.company).Access[0];
+  const [profile, , data] = SETTINGS_VIEWS;
+  const items: GroupItem[] = [{ ...profile, current: selected === 'profile' || selected === 'account' }];
+  if (access)
+    items.push({
+      key: 'access',
+      label: 'Access',
+      to: access.to,
+      current: selected === 'access',
+      blocked: ledger && !!state?.held && selected !== 'access',
+    });
+  items.push({ ...data, current: selected === 'data' });
+  return <NavGroup icon={GearIcon} label="Settings" active={active} onNavigate={onNavigate} items={items} />;
 }
 
 interface SidebarProps {
@@ -427,7 +424,6 @@ interface SidebarProps {
 export function Sidebar({ onNavigate, withNotifications = false }: SidebarProps = {}) {
   const location = useLocation();
   const context = useCompanyContext();
-  const settings = useSettingsNavigation();
   const companyTasks = !!(context?.company?.canReadRegister || context?.company?.canManage);
   const companyItems = context?.company?.canReadRegister
     ? COMPANY
@@ -449,8 +445,10 @@ export function Sidebar({ onNavigate, withNotifications = false }: SidebarProps 
     .map(
       (place) =>
         allItems.find((item) => item.destination === place.destination && item.view === place.view) ??
-        (place.destination === 'companyRegister' &&
-        Object.prototype.hasOwnProperty.call(SHAREHOLDER_VIEWS, place.view ?? '')
+        (place.destination === 'companyRegister' && place.view === 'member-access'
+          ? allItems.find((item) => item.destination === 'settings')
+          : undefined) ??
+        (place.destination === 'companyRegister' && place.view === 'awards'
           ? allItems.find((item) => item.destination === 'companyRegister' && item.view === 'shareholders')
           : undefined) ??
         ((place.destination === 'companyRegister' && documentView(place.view)) ||
@@ -485,12 +483,7 @@ export function Sidebar({ onNavigate, withNotifications = false }: SidebarProps 
                 ) : item.destination === 'certificates' ? (
                   <DocumentsGroup key={itemPath(item)} active={itemPath(item) === activePath} onNavigate={onNavigate} />
                 ) : item.destination === 'settings' ? (
-                  <SettingsGroup
-                    key={itemPath(item)}
-                    active={itemPath(item) === activePath}
-                    navigation={settings}
-                    onNavigate={onNavigate}
-                  />
+                  <SettingsGroup key={itemPath(item)} active={itemPath(item) === activePath} onNavigate={onNavigate} />
                 ) : (
                   <NavLink
                     key={itemPath(item)}

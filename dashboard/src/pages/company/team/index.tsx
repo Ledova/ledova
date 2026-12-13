@@ -1,3 +1,4 @@
+import { WorkspaceLinks } from '@components/WorkspaceLinks';
 import { SelectField } from '@components/SelectField';
 import { CompanyContextNotice } from '@components/CompanyContextNotice';
 import { Section, LoadError, Loading, Failure } from '@components/Ledger';
@@ -116,7 +117,7 @@ function OwnTeam({
     <Loading>Loading your appointments…</Loading>
   ) : null;
   return (
-    <Page lede="Manage company appointments and invitations.">
+    <Page links={!task && <WorkspaceLinks current="Team" />} lede="Manage company appointments and invitations.">
       <div ref={collection} tabIndex={-1} hidden={!!task} className="space-y-6 focus:outline-none">
         {own.isError && (
           <LoadError retry={() => own.refetch()} busy={own.isFetching}>

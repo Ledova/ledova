@@ -1,3 +1,4 @@
+import { WorkspaceLinks } from '../../components/WorkspaceLinks';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Keyboard, RefreshControl, Text, View, type ScrollViewInstance } from 'react-native';
 import { usePreventRemove, type RouteProp } from '@react-navigation/native';
@@ -92,6 +93,7 @@ function CompanyMemberAccess({
       testID="member-access-scroll"
       title={TITLE}
       lede={LEDE}
+      links={!open && <WorkspaceLinks current="MemberAccess" />}
       available={available && source.sourceReady}
       unavailable={
         !available ? (

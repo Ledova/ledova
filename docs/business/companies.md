@@ -64,7 +64,7 @@ The initial appointment gives you Manage company information and team personally
 capabilities as delegatable so that you can build the team afterwards. It records you, the company,
 the declaration version and text and the admission time.
 
-After signup, invite users at **Settings → Team**. A company keeps no separate documents on Ledova;
+After signup, invite users at **Settings → Access → Team**. A company keeps no separate documents on Ledova;
 it uploads its own evidence with the register work that needs it
 ([decision](../decisions.md#company-documents-removed)). Completing signup makes the company
 Active ([company status](#company-status)); registration does not incorporate a company with ASIC,
@@ -98,7 +98,7 @@ Resuming an unfinished signup:
 ## Representative authority requests
 
 An owner of a draft company can also request initial authority outside signup, from
-**Settings → Account → Your appointments → Representative authority** on web and in the mobile app. The page lists your
+**Settings → Profile → Account → Your appointments → Representative authority** on web and in the mobile app. The page lists your
 requests by company, ACN, submission date and status; each opens its own page with a **Request** card
 and, once admitted, an **Appointment** card with the recorded declaration behind **Show the
 declaration**, and the request's actions at the foot. In the app you type the expiry as `YYYY-MM-DD`,
@@ -122,14 +122,14 @@ choose the file with the device's file picker, and **Download** opens the share 
 
 ## Team invitations and appointments
 
-Team (**Settings → Team**) is the selected company's page: its team, **Invite** and
+Team (**Settings → Access → Team**) is the selected company's page: its team, **Invite** and
 the invitations you issued (owner, 5 November 2026). To accept a company invitation, open
-**Settings → Account → Invitations → Company officer invitation → Accept**, which opens Team's
+**Settings → Profile → Account → Invitations → Company officer invitation → Accept**, which opens Team's
 focused accept form. Investor-only accounts can accept too: accepting an invitation or reading your
 appointments needs no company appointment. Team opens straight on accepting an invitation for
 someone with no appointments, other than a company's owner. Your appointments, across companies, are
-on **Settings → Account → Your appointments**, which keeps the owner's contextual Representative
-authority task. The mobile app has the same Team in its Settings menu where the selected company can
+on **Settings → Profile → Account → Your appointments**, which keeps the owner's contextual Representative
+authority task. The mobile app has the same Team in Settings → Access where the selected company can
 be managed, and the same Account rows and card; there you type the invitation's dates as
 `YYYY-MM-DD` and copy the one-time code by selecting it.
 

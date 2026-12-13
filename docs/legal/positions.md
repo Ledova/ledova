@@ -387,7 +387,7 @@ are re-linked and the holdings recalculated
 ([decision](../decisions.md#companies-may-delete-what-they-record)). Former members are stored, and an
 import opens a class from the company's register, with its members' particulars
 and pre-platform former members. Company appointees prepare
-the s173(3) copy in **Documents** → **Inspection copies**
+the s173(3) copy in **Documents → Reports → Inspection copies**
 ([inspection copies](../business/member-records.md#inspection-copies)),
 on the company's written instruction: the register CSV, with the request date, the
 instruction's reference and the recipient, marked late when prepared more than

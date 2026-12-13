@@ -1,3 +1,4 @@
+import { WorkspaceLinks } from '../../components/WorkspaceLinks';
 import { useState } from 'react';
 import { RefreshControl } from 'react-native';
 import { Page } from '../../components/Page';
@@ -15,6 +16,7 @@ export function SettingsScreen() {
     <Page
       testID="profile-scroll"
       title="Profile"
+      links={<WorkspaceLinks current="Settings" />}
       refreshControl={
         <RefreshControl
           testID="profile-refresh"
@@ -36,7 +38,7 @@ export function SettingsScreen() {
 
 export function AccountScreen() {
   return (
-    <Page testID="account-scroll" title="Account">
+    <Page testID="account-scroll" title="Account" links={<WorkspaceLinks current="Account" />}>
       <AccountSettings />
     </Page>
   );

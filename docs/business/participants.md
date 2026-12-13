@@ -92,11 +92,10 @@ postal; Ledova does not require every company administrator to provide a residen
 [Dashboard](README.md#the-app-at-a-glance) sets the company. Current appointments and member
 links determine access.
 
-Settings opens Profile, with **Account** and **Data and privacy** beside it for everyone. Team
-appears where company access permits. It remains reachable for accepting
-a company invitation: **Settings → Account → Invitations → Company officer invitation** provides
-**Accept**, opening Team's guarded accept form. Member access stays
-under company [Shareholders](register.md#the-register-page), on the web and in the app.
+Settings opens Profile. Choose Account there for security, invitations and appointments.
+Data and privacy has its own menu entry. **Settings → Access** groups Member access and Team
+where permitted. To accept a company invitation before you have access, choose **Settings →
+Profile → Account → Invitations → Company officer invitation** and **Accept**.
 
 **Profile** combines Personal information with permitted Company details. Each editor retains its own
 permissions; personal changes do not edit company information, but linked member particulars follow

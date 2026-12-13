@@ -187,14 +187,13 @@ share aggregate ownership without disclosing other shareholders' identities.
   [issues](issuing-shares.md#ways-to-issue-shares),
   [transfers](register.md#non-paid-transfers-between-members) and
   [corrections](register.md#changing-the-register-after-the-opening).
-- **Shareholders** covers [people](register.md#a-shareholders-page),
-  [employee awards](issuing-shares.md#employee-awards-and-vesting) and
-  [member access](member-records.md#member-access).
-- **Documents** holds
-  [certificates, inspection copies and company packs](member-records.md#outputs-at-a-glance)
-  according to your permissions.
-- **Settings** holds [personal and company details](participants.md#profile-and-settings) and
-  [Team](companies.md#team-invitations-and-appointments) where permitted.
+- **Shareholders** covers [people](register.md#a-shareholders-page) and
+  [employee awards](issuing-shares.md#employee-awards-and-vesting).
+- **Documents** covers [Certificates and Reports](member-records.md#outputs-at-a-glance).
+  Reports groups inspection copies and company packs.
+- **Settings** holds [Profile and Account](participants.md#profile-and-settings), Access and
+  Data and privacy. Access groups [member access](member-records.md#member-access)
+  and [Team](companies.md#team-invitations-and-appointments) where permitted.
 
 See [navigation](../engineering/frontend-ux.md#navigation), [web routes](../engineering/frontend.md#pages)
 and [mobile navigation](../engineering/mobile.md#navigation) for page access, direct links and
