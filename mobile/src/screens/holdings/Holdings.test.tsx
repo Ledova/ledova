@@ -1992,6 +1992,8 @@ it('associates a member by invitation code, switches to their company on Dashboa
   await screen.findByRole('button', { name: 'Authority document, synthetic.pdf. Choose file' });
   expect(issuePosts()).toHaveLength(0);
   await fireEvent.press(screen.getByRole('button', { name: 'Prepare issue' }));
+  expect(await screen.findByRole('button', { name: 'Approve and issue', disabled: false })).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Cancel (Review share issue)' }));
   const grantSummary = 'Synthetic Holder B, 10 shares. Show details and documents';
   expect(await screen.findByRole('button', { name: grantSummary })).toBeTruthy();
   await settled();
@@ -2000,6 +2002,8 @@ it('associates a member by invitation code, switches to their company on Dashboa
   expect(screen.queryByRole('button', { name: /^Record issue/ })).toBeNull();
   expect(screen.getByRole('button', { name: /^Review and approve \(grant for Synthetic Holder B / })).toBeTruthy();
   const grant = grants[0];
+  const combined = { completeIssue: true, applyAppointment: ADMINISTRATION.uuid };
+  const preview = [URLS.REGISTER_GRANT_PREVIEW(grant.uuid), { ...decision('approve'), ...combined }, expect.anything()];
   expect(issuePosts()).toEqual([
     [
       URLS.REGISTER_GRANTS,
@@ -2024,6 +2028,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
       },
       expect.anything(),
     ],
+    preview,
   ]);
   await view.rerender(awardPage);
   await fireEvent.press(
@@ -2033,7 +2038,16 @@ it('associates a member by invitation code, switches to their company on Dashboa
   );
   const issueRecord = { company: ADMINISTERED.uuid, token: FOUNDERS.uuid, record: grant.uuid };
   expect(mockNavigate).toHaveBeenLastCalledWith('IssueShares', issueRecord);
-  await view.rerender(<ActivityScreen route={{ key: 'activity', name: 'Activity', params: undefined }} />);
+  await view.rerender(dashboard);
+  const attention = await screen.findByRole('button', { name: '1 decision to review' });
+  expect(screen.getAllByText(/^(Needs attention|Ownership overview)$/).map((node) => node.props.children)).toEqual([
+    'Needs attention',
+    'Ownership overview',
+  ]);
+  await fireEvent.press(attention);
+  const attentionFilter = { company: ADMINISTERED.uuid, attention: true };
+  expect(mockNavigate).toHaveBeenLastCalledWith('Activity', attentionFilter);
+  await view.rerender(<ActivityScreen route={{ key: 'activity', name: 'Activity', params: attentionFilter }} />);
   const pendingGrant = await screen.findByRole('button', { name: /^Award issue · Synthetic Holder B/ });
   client.setQueryData(grantsKey(owner, FOUNDERS.uuid), []);
   await fireEvent.press(pendingGrant);
@@ -2048,9 +2062,8 @@ it('associates a member by invitation code, switches to their company on Dashboa
   expect(await screen.findByText('Approval records this issue and updates ownership immediately.')).toBeTruthy();
   await fireEvent.press(await screen.findByRole('button', { name: 'Approve and issue', disabled: false }));
   expect(await screen.findByText('Issued · 1')).toBeTruthy();
-  const combined = { completeIssue: true, applyAppointment: ADMINISTRATION.uuid };
-  expect(issuePosts().slice(1)).toEqual([
-    [URLS.REGISTER_GRANT_PREVIEW(grant.uuid), { ...decision('approve'), ...combined }, expect.anything()],
+  expect(issuePosts().slice(2)).toEqual([
+    preview,
     [URLS.REGISTER_GRANT_DECIDE(grant.uuid), { ...decided('approve'), ...combined }, expect.anything()],
   ]);
   await view.rerender(<ShareholderScreen route={{ key: 'holder-a', name: 'Shareholder', params: shareholder }} />);
@@ -2098,7 +2111,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
   expect(await screen.findByRole('button', { name: allotmentSummary })).toBeTruthy();
   await settled();
   const allotment = allotments[0];
-  expect(issuePosts().slice(3)).toEqual([
+  expect(issuePosts().slice(4)).toEqual([
     [
       URLS.REGISTER_ALLOTMENTS,
       {
@@ -2132,7 +2145,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
   expect(await screen.findByText('Ownership impact')).toBeTruthy();
   await fireEvent.press(await screen.findByRole('button', { name: 'Approve', disabled: false }));
   expect(await screen.findByText('Issued · 2')).toBeTruthy();
-  expect(issuePosts().slice(4)).toEqual([
+  expect(issuePosts().slice(5)).toEqual([
     [URLS.REGISTER_ALLOTMENT_PREVIEW(allotment.uuid), { ...decision('approve'), ...combined }, expect.anything()],
     [URLS.REGISTER_ALLOTMENT_DECIDE(allotment.uuid), { ...decided('approve'), ...combined }, expect.anything()],
   ]);
@@ -2324,7 +2337,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
       name: /^(Prepare \(issue\)|Prepare issue|Prepare$|Review and approve|Record issue|Reject)/,
     }),
   ).toBeNull();
-  expect(issuePosts()).toHaveLength(6);
+  expect(issuePosts()).toHaveLength(7);
   const pending = { ...transfers[0], uuid: '48484848-4848-4848-8848-484848484848', status: 'submitted' as const };
   transfers = [{ ...pending, stage: 'submitted', registerEntry: null, reviewedAt: null, decisions: [] }, ...transfers];
   await view.rerender(

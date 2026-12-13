@@ -225,6 +225,18 @@ function SignedInOwnership({
             ) : (
               <>
                 {company.canManage && ledgerPending && <GettingStarted hasClasses={!!summary?.classes.length} />}
+                {attention.rows.length > 0 && (
+                  <Section title="Needs attention">
+                    <LinkRow
+                      label={
+                        attention.rows.length === 1
+                          ? '1 decision to review'
+                          : `${attention.rows.length} decisions to review`
+                      }
+                      to={`${DESTINATIONS.companyRegister.path}?company=${company.uuid}&attention=mine#activity`}
+                    />
+                  </Section>
+                )}
                 {awaitingLedger ? (
                   !company.canManage && (
                     <Section title="Ownership overview">
@@ -397,18 +409,6 @@ function SignedInOwnership({
                     <p role="status" className="text-sm text-text-muted">
                       The current ownership figures could not be confirmed.
                     </p>
-                  </Section>
-                )}
-                {attention.rows.length > 0 && (
-                  <Section title="Needs attention">
-                    <LinkRow
-                      label={
-                        attention.rows.length === 1
-                          ? '1 decision to review'
-                          : `${attention.rows.length} decisions to review`
-                      }
-                      to={`${DESTINATIONS.companyRegister.path}?company=${company.uuid}&attention=mine#activity`}
-                    />
                   </Section>
                 )}
                 {record && <MemberAwards record={record} token={selected || null} />}

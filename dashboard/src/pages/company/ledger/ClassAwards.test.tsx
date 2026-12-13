@@ -692,6 +692,8 @@ it('retains original award, vesting and linked issue preparations through interr
   awards = [retainedAward];
   appointments = [APPOINTMENT];
   await act(async () => client.refetchQueries({ queryKey: ownAppointmentsKey(OWNER) }));
+  expect(submissions(URLS.REGISTER_GRANT_PREVIEW(retainedReceipt.uuid))).toHaveLength(0);
+  expect(screen.queryByRole('region', { name: 'Review share issue' })).toBeNull();
   expect(awards[0].issuedShares).toBe('0');
   expect(screen.queryByRole('combobox', { name: 'Company' })).toBeNull();
   expect(scopeClass().value).toBe(REGISTER.token.uuid);

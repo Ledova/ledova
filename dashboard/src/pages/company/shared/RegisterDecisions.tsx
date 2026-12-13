@@ -1,5 +1,5 @@
 import { Field, TextArea } from '@components/Field';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import {
   FIELD_LIMITS,
@@ -67,6 +67,7 @@ export function RegisterDecisions<Shown extends Proposal, Previewed extends Prev
   pageReview?: {
     target: HTMLElement | null;
     onChange: (open: boolean) => void;
+    onPrepared?: (open: () => void) => void;
     title: string;
     labels: Record<RegisterDecisionKind, string>;
   };
@@ -193,6 +194,9 @@ export function RegisterDecisions<Shown extends Proposal, Previewed extends Prev
     setActive(kind);
     void decisions[kind].open(kind);
   };
+  useLayoutEffect(() => {
+    if (visible && !held && available.includes('approve')) pageReview?.onPrepared?.(() => begin('approve'));
+  });
   const close = () => {
     decision?.cancel();
     finish();

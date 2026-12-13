@@ -23,7 +23,14 @@ import CompanyDashboardPage from '.';
 import { CompanyContextProvider } from '@components/CompanyContextProvider';
 import { LedgerNavigationProvider } from '@components/LedgerNavigationProvider';
 import { MemberRecordsProvider } from '@components/member-records/MemberRecordsProvider';
-import { companyPreferences, companyRecord, prepareCompanyClient, renderCompanyPage } from '../../testSupport/company';
+import {
+  ALLOTMENT_REQUEST,
+  allotmentFrom,
+  companyPreferences,
+  companyRecord,
+  prepareCompanyClient,
+  renderCompanyPage,
+} from '../../testSupport/company';
 
 const APPOINTMENTS = '/api/v1/company-authority/appointments/';
 const readerAppointment = {
@@ -428,6 +435,9 @@ it('explores exact bounded company ownership and withholds incomplete, failed an
   let accountUnavailable = true;
   api.get.mockImplementation((url, config) => {
     if (url === USER_PREFERENCES_ENDPOINTS.BASE && accountUnavailable) throw new Error('Account unavailable');
+    if (url === APPOINTMENTS) return paged([{ ...readerAppointment, capabilities: ['approve', 'apply'] }]);
+    if (url === COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENTS)
+      return paged([{ ...allotmentFrom(ALLOTMENT_REQUEST), company: readerAppointment.company }]);
     return previousRead(url, config);
   });
   const coldClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -446,6 +456,13 @@ it('explores exact bounded company ownership and withholds incomplete, failed an
   accountUnavailable = false;
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(await screen.findByRole('region', { name: 'Company ownership summary' })).toBeTruthy();
+  const attention = await screen.findByRole('link', { name: '1 decision to review' });
+  expect(attention.getAttribute('href')).toBe(
+    `${DESTINATIONS.companyRegister.path}?company=company-one&attention=mine#activity`,
+  );
+  expect(
+    screen.getAllByRole('heading', { name: /^(Needs attention|Ownership overview)$/ }).map((node) => node.textContent),
+  ).toEqual(['Needs attention', 'Ownership overview']);
   coldView.unmount();
   coldClient.clear();
   api.get.mockImplementation(previousRead);

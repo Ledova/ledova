@@ -127,9 +127,9 @@ documents. **Prepare** asks **Was money received for these shares?**
 
 Preparation replaces the record list with the chosen form. Switching issue types keeps each
 draft for the same selected person. Choosing another person clears both drafts and their
-documents and returns to the first step. After preparation the new issue appears under
-Needs a decision. A group without issues isn't shown; while either kind of
-issue is loading or could not be read, the card says so.
+documents and returns to the first step. A prepared issue belongs to **Needs a decision**
+until resolved. A [grant](#non-paid-grants) can open directly for review. The card hides
+empty groups and shows loading or read errors for either kind of issue.
 
 The mobile app's Issue shares has the same card, groups, rows, forms, reviews and decisions at phone
 width, for a register reader of the selected company. **Share class** is in Filters and stays locked while a
@@ -181,12 +181,13 @@ payment.
    or choose New person and give their name and residential address. Enter the quantity and
    company issue date. An award fixes the recipient and limits the quantity to available vested shares.
 3. In **Terms and acceptance**, give the separate terms date, terms and document, or check the
-   retained award agreement. Attach any acceptance the terms require.
+   retained award agreement. Select recipient acceptance and attach evidence only if the terms require it.
 4. In **Authority and review**, check the person, class, quantity, dates and documents. Enter
    the approving director, authority reference and reason. Upload the authority document and
    prepare the grant. Back and Continue keep the draft and files. Preparation issues no shares.
-5. Choose Review and approve. On the web, the review replaces the records on the same page, showing
-   the proposed shares, ownership impact, terms and company authority, with documents on demand.
+5. If you can both approve and issue, the saved grant opens for review. Otherwise it appears
+   on the list for an authorised approver to choose **Review and approve**. Check the proposed
+   shares, ownership impact, terms, company authority and supporting documents.
    For an award-linked issue it also shows the award's promised, vested, issued and available shares.
    Cancel returns without changing the record.
 6. With authority to approve and apply, choose **Approve and issue** to record the approval and
@@ -256,11 +257,10 @@ sheet.
 3. When vested shares are available, choose Issue vested shares. Ledger opens Issue shares with
    Non-paid issue chosen. The grant form shows the recipient and available quantity, and is bound to
    the award's class, recipient and retained agreement. Upload the authority document, name the
-   approving director and add any required acceptance. Preparing keeps you on Issue shares, with the
-   new issue among the class's records. Follow the [grant review](#non-paid-grants) to issue the shares.
-   The award's page lists
-   its non-paid issues still in progress, each with its stage and a link to its record on Ledger. Once
-   issued, the shares count in the chart and the record stays on Issue shares.
+   approving director and add any required acceptance. Follow the [grant review](#non-paid-grants)
+   to issue the shares. The award's page lists its non-paid issues still in progress, each
+   with its stage and a link to its record on Ledger. Once issued, the shares count in the
+   chart and the record stays on Issue shares.
 4. To reduce or end an entitlement, choose End unissued rights. Enter exactly how many unvested and/or
    vested-but-unissued rights the company ends, its event date, reason and evidence. Zero is allowed
    for either pool, but the total must be positive. Ledova applies no automatic leaver policy.
