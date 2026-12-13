@@ -19,6 +19,7 @@ import {
   allPeopleKey,
   usePeople,
   awardsKey,
+  companyAwardsKey,
   useRegisterAwards,
 } from '@ledova/shared';
 import { Actions, PageAction } from '@components/Page';
@@ -29,7 +30,7 @@ import { LinkRow, LoadError, Loading, Section } from '@components/Ledger';
 export function ClassAwards({
   owner,
   company,
-  register,
+  registers,
   guard,
   sourceReady = true,
   active = true,
@@ -38,7 +39,7 @@ export function ClassAwards({
 }: {
   owner: OrderSubmissionOwner;
   company: string;
-  register: TokenHoldersResponse;
+  registers: TokenHoldersResponse[];
   guard: () => void;
   sourceReady?: boolean;
   active?: boolean;
@@ -80,11 +81,13 @@ export function ClassAwards({
     },
     [guard, company],
   );
-  const token = register.token.uuid;
-  const awards = useRegisterAwards(owner, company, token, check, readable);
+  const register = registers.length === 1 ? registers[0] : undefined;
+  const token = register?.token.uuid ?? '';
+  const classes = new Map(registers.map(({ token }) => [token.uuid, token.symbol]));
+  const awards = useRegisterAwards(owner, company, [...classes.keys()], check, readable && sourceReady);
   const appointment =
     readable && appointments.isSuccess ? appointmentForRegisterStep(appointments.data, company, 'prepare') : undefined;
-  const supported = register.initialized;
+  const supported = !!register?.initialized;
   const members = usePeople(owner, token, check, editing && !!appointment && supported);
   const blocked =
     !readable || !sourceReady || awards.isFetching || awards.isError || appointments.isFetching || appointments.isError;
@@ -134,10 +137,12 @@ export function ClassAwards({
     check();
     if (available && !available()) return;
     await Promise.all([
-      client.invalidateQueries({
-        queryKey: awardsKey(owner, token),
-        predicate: ({ queryKey }) => queryKey.length > awardsKey(owner, token).length,
-      }),
+      token && client.invalidateQueries({ queryKey: companyAwardsKey(owner, company) }),
+      token &&
+        client.invalidateQueries({
+          queryKey: awardsKey(owner, token),
+          predicate: ({ queryKey }) => queryKey.length > awardsKey(owner, token).length,
+        }),
       client.invalidateQueries({ queryKey: allPeopleKey(owner) }),
       client.invalidateQueries({ queryKey: [...registerKey(owner), 'invitation-awards', company] }),
       client.invalidateQueries({ queryKey: [...registerKey(owner), 'member-awards', company] }),
@@ -157,7 +162,7 @@ export function ClassAwards({
     )
       return;
     entered.current = true;
-    const keys = [ownAppointmentsKey(owner), awardsKey(owner, token)];
+    const keys = [ownAppointmentsKey(owner), awards.queryKey];
     const stale = keys.some((queryKey) => {
       const query = client.getQueryCache().find({ queryKey, exact: true });
       return query?.state.status === 'success' && query.isStaleByTime(READ_TIMING.staleTime);
@@ -202,18 +207,23 @@ export function ClassAwards({
           editing
             ? COPY.PREPARE
             : sourceReady && readable
-              ? `${register.token.name} · ${register.token.symbol}`
+              ? register
+                ? `${register.token.name} · ${register.token.symbol}`
+                : 'All share classes'
               : COPY.TITLE
         }
       >
-        {editing && sourceReady && readable && (
+        {editing && register && sourceReady && readable && (
           <p className="text-sm text-text-muted">
             {register.token.name} · {register.token.symbol}
           </p>
         )}
         {status}
         <div hidden={editing} className="space-y-4">
-          {visible && awards.data?.length === 0 && <p className="text-sm text-text-muted">{COPY.EMPTY}</p>}
+          {!register && appointment && visible && <p className="text-sm text-text-muted">{COPY.CHOOSE_CLASS}</p>}
+          {visible && awards.data?.length === 0 && (
+            <p className="text-sm text-text-muted">{register ? COPY.EMPTY : COPY.COMPANY_EMPTY}</p>
+          )}
           {visible && !!awards.data?.length && (
             <div aria-hidden="true" className="hidden items-center gap-4 text-xs font-medium text-text-muted md:flex">
               <span className="flex-1">Recipient</span>
@@ -234,9 +244,9 @@ export function ClassAwards({
               awards.data?.map((award) => (
                 <li key={award.uuid}>
                   <LinkRow
-                    to={awardPath(token, award.uuid, company)}
-                    state={{ registerCompany: company, registerToken: token }}
-                    label={award.recipientName}
+                    to={awardPath(award.token, award.uuid, company)}
+                    state={{ registerCompany: company, registerToken: award.token }}
+                    label={register ? award.recipientName : `${award.recipientName} · ${classes.get(award.token)}`}
                     context={`employee award, agreement ${formatDate(award.termsOn)}`}
                     figure={
                       <span className="shrink-0 whitespace-nowrap font-medium tabular-nums text-text-primary md:hidden">

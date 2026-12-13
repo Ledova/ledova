@@ -113,7 +113,7 @@ this increment.
 Every issue needs the class's register to be opened first, and each is a register entry.
 
 On the web and in the app, start from [Shareholders](register.md#choosing-a-person) or
-**Ledger → Activity → Issue shares**.
+**Ledger → Activity → Issue**.
 Choose the class to read its issues in the **Share issues** card, with **Prepare** beneath it.
 Investor and non-paid issues are listed together in groups, newest company issue date first
 and undated issues last: **Needs a decision** holds each prepared or approved issue with its stage
@@ -175,7 +175,7 @@ Each path is a [company decision](README.md#how-a-company-decision-works); in ad
 A non-paid grant records a company-authorised issue as an Issue entry, with no application or
 payment.
 
-1. On the web or in the app, open **Ledger → Activity → Issue shares**, choose the class if asked, then Prepare and
+1. On the web or in the app, open **Ledger → Activity → Issue**, choose the class if asked, then Prepare and
    Non-paid issue; or choose Issue vested shares on an award in Employee share scheme.
 2. In **Person and shares**, check [who receives the shares](register.md#choosing-a-person),
    or choose New person and give their name and residential address. Enter the quantity and
@@ -221,15 +221,20 @@ ended rights, split into unvested, vested-but-unissued, issued and ended shares.
 | Unvested remaining        | Promise less net vesting and ended unvested rights                             |
 | Remaining unissued        | Promise less issued shares and both ended pools                                |
 
-On the web, **Shareholders → Employee awards** shows the selected class's awards as compact rows: the
-recipient with the shares promised at the right, then the agreement date and the shares vested and
-issued beneath (wide screens give Promised, Vested and Issued their own columns). Each row opens the award's own page, with
+On the web and in the app, **Shareholders → Employee awards** shows awards across the selected
+company. In the combined list, each row includes its class code. Choose **Filters → Share class**
+to narrow the list or return to **All share classes**. A single class opens automatically.
+Each row links to its award in the correct class.
+
+The list shows the recipient, promised shares, agreement date and quantities vested and issued.
+Wide screens give Promised, Vested and Issued their own columns. The award page has
 a back arrow to the previous page and **Recipient details** at the top. Its **Entitlement** card holds the
 chart and the award's actions, followed by **Agreement** (its date and download, with the terms and
 vesting schedule one step away), **Vesting history** (the latest five events, with Show all), and
 **Entitlement changes** and **Non-paid issues from this award**, each shown only when it has records.
-Choose **Share class**, then the single **Record an employee award** action below its card to open preparation; Cancel or a successful save returns to
-the records. Preparation groups recipient and promised shares above Agreement and Vesting, side by side
+Choose one share class to see **Record an employee award** below its card. The class stays fixed
+while the form is open. Cancel or a successful save returns to the records. Preparation groups
+recipient and promised shares above Agreement and Vesting, side by side
 on wide screens and stacked on smaller ones. Preparation, vesting and entitlement-change forms keep Cancel beside their recording
 action in the bottom-right footer. The view reads on entry and after your changes, without background
 refreshes. Failed reads retain Try again, and an interrupted submission keeps its original retry.
@@ -295,7 +300,7 @@ issued shares, exercise prices, employee purchases, payment receipts and tax cal
 A company records an investment it arranged outside Ledova and the fully paid allotment it approves.
 No application or payment through Ledova is involved.
 
-1. On the web or in the app, open **Ledger → Activity → Issue shares**, choose the class if asked, then Prepare and
+1. On the web or in the app, open **Ledger → Activity → Issue**, choose the class if asked, then Prepare and
    Investor issue.
 2. Person and shares: choose who receives the shares, or New person with their particulars
    ([choosing a person](register.md#choosing-a-person)), then give the shares

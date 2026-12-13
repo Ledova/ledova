@@ -41,7 +41,7 @@ const DOCUMENT_VIEWS = [
   { key: 'company-pack', label: 'Company pack' },
 ] as const;
 
-export type DocumentView = (typeof DOCUMENT_VIEWS)[number]['key'];
+type DocumentView = (typeof DOCUMENT_VIEWS)[number]['key'];
 
 export function documentView(value: unknown): DocumentView | undefined {
   const view = value === 'documents' ? 'certificates' : value === 'ledger-exports' ? 'inspection-copies' : value;

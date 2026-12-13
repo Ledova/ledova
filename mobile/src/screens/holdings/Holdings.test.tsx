@@ -3009,6 +3009,19 @@ it('records an accepted officer invitation without changing the chosen company, 
   await act(async () => {
     await client.refetchQueries({ queryKey: registerClassesKey(owner), type: 'all', exact: true });
   });
+  await view.rerender(<CertificatesScreen route={{ key: 'multiple', name: 'Certificates', params: undefined }} />);
+  const chooseClass = { name: 'Share class: Choose a share class' };
+  const classPicker = await screen.findByRole('button', chooseClass);
+  expect(screen.queryByRole('button', { name: /^Prepare certificate/ })).toBeNull();
+  await fireEvent.press(classPicker);
+  await fireEvent.press(screen.getByRole('radio', { name: 'Founders · FND' }));
+  expect(await screen.findByRole('button', { name: /^Prepare certificate/ })).toBeTruthy();
+  await view.rerender(<InspectionCopiesScreen />);
+  expect(await screen.findByRole('button', chooseClass)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Prepare (inspection copy)' })).toBeNull();
+  await view.rerender(<EmployeeSchemeScreen />);
+  expect(await screen.findByText('All share classes')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: REGISTER_AWARD_COPY.PREPARE })).toBeNull();
   await view.rerender(
     <ShareholderScreen route={{ key: 'holder-documents', name: 'Shareholder', params: shareholder }} />,
   );

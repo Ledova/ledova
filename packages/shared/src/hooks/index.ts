@@ -76,6 +76,7 @@ export {
   awardVestingReversalsKey,
   awardVestingsKey,
   awardsKey,
+  companyAwardsKey,
   useRegisterAward,
   useRegisterAwardEnds,
   useRegisterAwardVestingReversals,

@@ -88,7 +88,7 @@ function awardView(onHeldChange?: (token: string, held: boolean) => void, active
                   <ClassAwards
                     owner={OWNER}
                     company={APPOINTMENT.company}
-                    register={REGISTER}
+                    registers={[REGISTER]}
                     guard={guard}
                     onHeldChange={onHeldChange}
                     active={active}
@@ -552,6 +552,12 @@ it('retains original award, vesting and linked issue preparations through interr
     return screen.getByRole('combobox', { name: 'Share class' }) as HTMLSelectElement;
   };
   expect(screen.queryByRole('combobox', { name: 'Share class' })).toBeNull();
+  fireEvent.click(screen.getByRole('link', { name: 'Return to ESS' }));
+  expect(await screen.findByRole('heading', { name: 'All share classes' })).toBeTruthy();
+  const allClassesAward = await screen.findByRole('link', { name: AWARD_ROW });
+  expect(allClassesAward.textContent).toContain('ORD');
+  expect(allClassesAward.getAttribute('href')).toContain(REGISTER.token.uuid);
+  expect(screen.queryByRole('button', { name: COPY.PREPARE })).toBeNull();
   fireEvent.change(scopeClass(), { target: { value: siblingRegister.token.uuid } });
   expect(screen.queryByRole('combobox', { name: 'Share class' })).toBeNull();
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Filters' }));

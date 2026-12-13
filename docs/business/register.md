@@ -346,7 +346,7 @@ Approved, not applied, with no action.
 A company can record a genuine non-paid transfer between members of an opened register. It creates
 no account, payment or application.
 
-1. On the web or in the app, open **Ledger → Activity → Transfer shares**, choose the class if asked, then **Transfer**, or
+1. On the web or in the app, open **Ledger → Activity → Transfer**, choose the class if asked, then **Transfer**, or
    open **Transfer** on a holding on the shareholder page, which chooses the transferor.
 2. In **People and shares**, choose the transferor, recipient and shares
    ([choosing a person](#choosing-a-person)), and give the company transfer date. An
@@ -419,10 +419,9 @@ It appears only when there is work to review and opens Activity filtered to thos
 An authorised person still checks the original instruction and evidence in the task before
 deciding. The count alone gives no assurance that a decision can proceed.
 
-To start a task from Activity, choose a class when asked. A class filter or a single share
-class selects it for you. Use
-[Issue shares](issuing-shares.md#ways-to-issue-shares) to record new shares and
-[Transfer shares](#non-paid-transfers-between-members) to move existing ones. Use Corrections to
+Activity uses [Issue](issuing-shares.md#ways-to-issue-shares) to record new shares and
+[Transfer](#non-paid-transfers-between-members) to move existing ones. Choose a class when
+asked. A class filter or a single share class selects it for you. Use **Corrections** to
 review changes and [delete a mistaken entry](#deleting-a-register-entry).
 On the web, Ledger and Shareholders share a page so switching views preserves unfinished forms
 and recovery.
@@ -476,8 +475,9 @@ shows the same list, filters, pages, former shareholders and **Add** for a regis
 the selected company, keeping the search, class and page on the screen; each row opens the
 shareholder's page.
 
-**Employee awards** shows one class's [awards](issuing-shares.md#employee-awards-and-vesting)
-and the non-paid issues still in progress for each award.
+**Employee awards** lists the company's [awards](issuing-shares.md#employee-awards-and-vesting)
+across share classes. Filter by class to narrow the list or record an award. A single class
+opens automatically. Open an award to see any related non-paid issues still in progress.
 
 Issues are prepared in place under Issue shares, and each other preparation has its own page. Each
 keeps an uploaded document if the response is interrupted.

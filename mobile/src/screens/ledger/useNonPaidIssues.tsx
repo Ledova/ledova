@@ -6,6 +6,7 @@ import {
   allPeopleKey,
   appointmentForRegisterStep,
   awardsKey,
+  companyAwardsKey,
   entriesKey,
   grantsKey,
   hasCurrentRegisterReadAuthority,
@@ -130,9 +131,13 @@ export function useNonPaidIssues({
     await grants.refetch({ throwOnError: true });
     check();
     await Promise.all(
-      [awardsKey(owner, token), registerHoldersKey(owner), entriesKey(owner, token), allPeopleKey(owner)].map(
-        (queryKey) => client.invalidateQueries({ queryKey }),
-      ),
+      [
+        awardsKey(owner, token),
+        companyAwardsKey(owner, company),
+        registerHoldersKey(owner),
+        entriesKey(owner, token),
+        allPeopleKey(owner),
+      ].map((queryKey) => client.invalidateQueries({ queryKey })),
     );
   };
   const supported = register.initialized;

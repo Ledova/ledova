@@ -46,10 +46,7 @@ export function useClassRegister(
   const appointments = useOwnAppointments(owner, accountGuard, { session });
   const classes = useRegisterClasses(owner, accountGuard, session, available);
   const options = classes.data?.filter((item) => item.companyUuid === company) ?? [];
-  const token = useMemo(
-    () => requested ?? classes.data?.find((item) => item.companyUuid === company)?.uuid ?? '',
-    [classes.data, company, requested],
-  );
+  const token = requested || (options.length === 1 ? options[0]!.uuid : '');
   const guard = useMemo(
     () => () => {
       sourceGuard();
@@ -102,8 +99,9 @@ export function useClassRegister(
     retry: async () => {
       await appointments.refetch({ throwOnError: true });
       await classes.refetch({ throwOnError: true });
+      if (!token) return;
       guard();
-      if (token) await register.refetch({ throwOnError: true });
+      await register.refetch({ throwOnError: true });
     },
   };
 }

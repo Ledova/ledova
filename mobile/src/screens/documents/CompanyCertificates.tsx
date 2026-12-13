@@ -22,6 +22,7 @@ import { SelectField } from '../../components/SelectField';
 import { useAppTheme } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
+import { DocumentClass } from './DocumentClass';
 import { ClassCertificate } from './ClassCertificate';
 import { useDocumentStyles } from './useDocumentStyles';
 
@@ -64,17 +65,9 @@ export function CompanyCertificates({
       testID="certificates-scroll"
       title="Certificates"
       titleAction={
-        <CertificateFilters
-          classes={source.options}
-          selected={selected}
-          chosen={chosen}
-          applied={filters}
-          disabled={editing}
-          onApply={(token, values) => {
-            onChoose(token);
-            setFilters(values);
-          }}
-        />
+        source.sourceReady && selected ? (
+          <CertificateFilters key={selected.uuid} applied={filters} disabled={editing} onApply={setFilters} />
+        ) : undefined
       }
       refreshControl={
         <RefreshControl
@@ -90,6 +83,7 @@ export function CompanyCertificates({
       }
     >
       <Section title="Certificate records">
+        <DocumentClass classes={source.options} selected={selected?.uuid} disabled={editing} onChoose={onChoose} />
         {source.hasError ? (
           <LoadError retry={retry} busy={source.isRefreshing}>
             Certificate records could not be loaded.
@@ -102,7 +96,7 @@ export function CompanyCertificates({
           <Loading>Loading certificate records…</Loading>
         ) : chosen && !selected ? (
           <Text style={styles.muted}>This share class is unavailable for the selected company.</Text>
-        ) : selected && !source.ready ? (
+        ) : !selected && source.options.length > 1 ? null : selected && !source.ready ? (
           <Loading>Loading certificate records…</Loading>
         ) : (
           <CertificateRecords
@@ -216,49 +210,27 @@ function CertificateRecords({
 }
 
 function CertificateFilters({
-  classes,
-  selected,
-  chosen,
   applied,
   disabled,
   onApply,
 }: {
-  classes: CertificateClass[];
-  selected?: CertificateClass;
-  chosen: string | null;
   applied: CertificateFilterValues;
   disabled: boolean;
-  onApply: (token: string, values: CertificateFilterValues) => void;
+  onApply: (values: CertificateFilterValues) => void;
 }) {
-  const requested = chosen ?? selected?.uuid ?? '';
-  const version = JSON.stringify([requested, applied.search, applied.status]);
-  const [seen, setSeen] = useState(version);
-  const [draft, setDraft] = useState({ ...applied, classUuid: requested });
-  if (seen !== version) {
-    setSeen(version);
-    setDraft({ ...applied, classUuid: requested });
-  }
-  const update = (values: typeof draft, close: () => void) => {
+  const [draft, setDraft] = useState(applied);
+  const update = (values: CertificateFilterValues, close: () => void) => {
     if (disabled) return;
-    const search = values.search.trim();
-    setDraft({ ...values, search });
+    const next = { ...values, search: values.search.trim() };
+    setDraft(next);
     Keyboard.dismiss();
     close();
-    onApply(values.classUuid, { search, status: values.status });
+    onApply(next);
   };
   return (
     <FilterPopover active={!!applied.search || applied.status !== 'all'}>
       {(close) => (
         <>
-          {classes.length > 1 && (
-            <SelectField
-              label="Share class"
-              value={draft.classUuid}
-              options={classes.map((item) => ({ value: item.uuid, label: `${item.name} · ${item.symbol}` }))}
-              disabled={disabled}
-              onChange={(classUuid) => setDraft({ ...draft, classUuid })}
-            />
-          )}
           <Field
             label="Shareholder"
             value={draft.search}
@@ -280,13 +252,13 @@ function CertificateFilters({
               label="Clear"
               accessibilityLabel="Clear (certificate filters)"
               disabled={disabled}
-              onPress={() => update({ classUuid: requested, ...UNFILTERED }, close)}
+              onPress={() => update(UNFILTERED, close)}
             />
             <Action
               label="Apply"
               accessibilityLabel="Apply (certificate filters)"
               primary
-              disabled={disabled || !classes.some((item) => item.uuid === draft.classUuid)}
+              disabled={disabled}
               onPress={() => update(draft, close)}
             />
           </FormActions>

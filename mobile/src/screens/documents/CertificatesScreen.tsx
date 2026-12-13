@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useNavigation, type NavigationProp, type RouteProp } from '@react-navigation/native';
-import { certificateFacts, shareChange, useSubmissionOwner, type OwnMemberRecord } from '@ledova/shared';
-import { SelectField } from '../../components/SelectField';
-import { FilterPopover } from '../../components/FilterPopover';
-import { Action, Actions, FormActions, LoadError, Loading, Rows, Section } from '../../components/Ledger';
+import { certificateFacts, shareChange, useSubmissionOwner } from '@ledova/shared';
+import { DocumentClass } from './DocumentClass';
+import { Action, Actions, LoadError, Loading, Rows, Section } from '../../components/Ledger';
 import { MemberNotice, RecordGate, useMemberRefresh } from '../../components/MemberRecords';
 import { Page } from '../../components/Page';
 import { useCompanyRecord, useMemberRecordsState } from '../../contexts';
@@ -64,7 +63,7 @@ function MemberCertificates({
   const refresh = useMemberRefresh(read, 'certificates-refresh');
   const shown = selected ?? record;
   const classes = shown?.classes ?? [];
-  const token = chosen ?? classes[0]?.uuid ?? null;
+  const token = chosen ?? (classes.length === 1 ? classes[0].uuid : null);
   const item = classes.find((row) => row.uuid === token);
   const { selectToken, selectedToken } = read;
   useEffect(() => {
@@ -76,28 +75,7 @@ function MemberCertificates({
   const listed = !!selected && !unknownClass && (classes.length === 0 || own);
   const rows = [...(own ? read.entries : [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   return (
-    <Page
-      testID="certificates-scroll"
-      title="Certificates"
-      titleAction={
-        classes.length > 1 ? (
-          <FilterPopover>
-            {(close) => (
-              <FilterFields
-                record={shown}
-                applied={token}
-                disabled={held}
-                onApply={(next) => {
-                  onChoose(next);
-                  close();
-                }}
-              />
-            )}
-          </FilterPopover>
-        ) : undefined
-      }
-      refreshControl={refresh}
-    >
+    <Page testID="certificates-scroll" title="Certificates" refreshControl={refresh}>
       <MemberNotice read={read} />
       {read.readFailed ? (
         <Actions>
@@ -120,9 +98,10 @@ function MemberCertificates({
       ) : (
         <RecordGate read={read} record={record} ready={!!selected}>
           <Section title="Certificate records">
+            <DocumentClass classes={classes} selected={item?.uuid} disabled={held} onChoose={onChoose} />
             {unknownClass ? (
               <Text style={look.muted}>Your account has no member record for this share class.</Text>
-            ) : !listed ? (
+            ) : !item && classes.length > 1 ? null : !listed ? (
               <Text style={look.muted}>Loading your certificate records…</Text>
             ) : rows.length === 0 ? (
               <Text style={look.muted}>
@@ -152,41 +131,5 @@ function MemberCertificates({
         </RecordGate>
       )}
     </Page>
-  );
-}
-
-function FilterFields({
-  record,
-  applied,
-  disabled,
-  onApply,
-}: {
-  record: OwnMemberRecord | undefined;
-  applied: string | null;
-  disabled: boolean;
-  onApply: (token: string) => void;
-}) {
-  const [draft, setDraft] = useState(applied);
-  const classes = record?.classes ?? [];
-  const valid = classes.some((row) => row.uuid === draft);
-  return (
-    <>
-      <SelectField
-        label="Share class"
-        value={draft ?? ''}
-        options={classes.map((row) => ({ value: row.uuid, label: `${row.name} · ${row.symbol}` }))}
-        disabled={disabled}
-        onChange={setDraft}
-      />
-      <FormActions>
-        <Action
-          label="Apply"
-          accessibilityLabel="Apply (certificate filters)"
-          primary
-          disabled={disabled || !valid}
-          onPress={() => draft && onApply(draft)}
-        />
-      </FormActions>
-    </>
   );
 }

@@ -10,6 +10,12 @@ export interface Destination {
   tasks?: Record<string, string>;
 }
 
+export const ACTIVITY_ACTIONS = [
+  { task: 'issue', label: 'Issue', context: 'shares' },
+  { task: 'transfer', label: 'Transfer', context: 'shares' },
+  { task: 'corrections', label: 'Corrections' },
+] as const;
+
 export const DESTINATIONS = {
   memberRecords: { path: '/member-records', title: 'My shares', audience: 'everyone' },
   home: { path: '/home', title: 'My shares', audience: 'everyone', views: { documents: 'Documents' } },

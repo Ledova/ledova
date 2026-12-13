@@ -211,8 +211,8 @@ it('preserves original preparation and combined approval recovery through refres
   await screen.findByText('No activity to show.');
   expect(screen.queryByRole('link', { name: 'History' })).toBeNull();
   expect(screen.getByRole('button', { name: 'Corrections' })).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Transfer shares' })).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Issue shares' }));
+  expect(screen.getByRole('button', { name: 'Transfer (shares)' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Issue (shares)' }));
   fireEvent.click(screen.getByRole('link', { name: `${REGISTER.token.name} (${REGISTER.token.symbol})` }));
   expect(await screen.findByRole('heading', { level: 1, name: 'Issue shares' })).toBeTruthy();
   expect(screen.queryByRole('link', { name: /class details/ })).toBeNull();

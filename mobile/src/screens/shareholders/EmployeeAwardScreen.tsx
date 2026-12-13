@@ -13,6 +13,7 @@ import {
   awardVestingReversalsKey,
   awardVestingsKey,
   awardsKey,
+  companyAwardsKey,
   grantsKey,
   hasCurrentRegisterReadAuthority,
   registerKey,
@@ -182,6 +183,7 @@ function OwnAward({
     check();
     await Promise.all([
       client.invalidateQueries({ queryKey: awardsKey(owner, token), exact: true }),
+      client.invalidateQueries({ queryKey: companyAwardsKey(owner, company) }),
       client.invalidateQueries({ queryKey: grantsKey(owner, token) }),
       client.invalidateQueries({ queryKey: allPeopleKey(owner) }),
       client.invalidateQueries({ queryKey: [...registerKey(owner), 'invitation-awards', company] }),

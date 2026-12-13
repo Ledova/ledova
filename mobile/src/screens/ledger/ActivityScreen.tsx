@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Text, View, type ViewInstance } from 'react-native';
 import { useIsFocused, useNavigation, type NavigationProp, type RouteProp } from '@react-navigation/native';
 import {
+  ACTIVITY_ACTIONS,
   DESTINATIONS,
   pageOf,
   useRegisterActivity,
@@ -179,10 +180,11 @@ function CompanyActivity({
     >
       {activity.readable && classes.length > 0 && (
         <Actions>
-          {(['issue', 'transfer', 'corrections'] as const).map((task) => (
+          {ACTIVITY_ACTIONS.map(({ task, label }) => (
             <Action
               key={task}
-              label={tasks[task]}
+              label={label}
+              accessibilityLabel={tasks[task]}
               onPress={() => open(task, token ?? (classes.length === 1 ? classes[0]?.uuid : undefined))}
             />
           ))}

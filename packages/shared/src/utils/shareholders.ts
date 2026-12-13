@@ -29,9 +29,10 @@ export interface ShareChangeOptions {
   registers: TokenHoldersResponse[];
   selected?: string;
   member?: string;
+  hasRecipient: boolean;
 }
 
-export function shareChanges({ company, classes, registers, selected, member }: ShareChangeOptions) {
+export function shareChanges({ company, classes, registers, selected, member, hasRecipient }: ShareChangeOptions) {
   const scoped = registers.filter(({ token }) => !selected || token.uuid === selected);
   const opened = scoped.filter(({ initialized }) => initialized);
   const changes = [
@@ -50,7 +51,9 @@ export function shareChanges({ company, classes, registers, selected, member }: 
     {
       id: 'transfer',
       label: member ? 'Transfer shares to this person' : 'Transfer existing shares',
-      detail: 'Another holder is giving up shares. The class total stays the same.',
+      detail: hasRecipient
+        ? 'Another holder is giving up shares. The class total stays the same.'
+        : 'Save the recipient first, then choose the shares to transfer.',
       registers: opened.filter(
         ({ token, holders }) =>
           classes.some((item) => item.companyUuid === company && item.uuid === token.uuid && item.isTransferable) &&
