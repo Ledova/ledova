@@ -35,12 +35,7 @@ export function ledgerTask(value: unknown): LedgerTask | undefined {
     : undefined;
 }
 
-export const SHAREHOLDER_VIEWS = {
-  awards: DESTINATIONS.companyRegister.views.awards,
-  'member-access': 'Member access',
-} as const;
-
-export const DOCUMENT_VIEWS = [
+const DOCUMENT_VIEWS = [
   { key: 'certificates', label: 'Certificates' },
   { key: 'inspection-copies', label: 'Inspection copies' },
   { key: 'company-pack', label: 'Company pack' },
@@ -57,10 +52,9 @@ export const SETTINGS_VIEWS = [
   { key: 'profile', label: 'Profile', to: `${DESTINATIONS.settings.path}#profile` },
   { key: 'account', label: 'Account', to: `${DESTINATIONS.settings.path}#account` },
   { key: 'data', label: 'Data and privacy', to: `${DESTINATIONS.settings.path}#data` },
-  { key: 'company-team', label: 'Team', to: DESTINATIONS.companyTeam.path },
 ] as const;
 
-type SettingsView = (typeof SETTINGS_VIEWS)[number]['key'];
+type SettingsView = (typeof SETTINGS_VIEWS)[number]['key'] | 'access';
 
 export function settingsPage(hash: string) {
   return SETTINGS_VIEWS.find(({ to }) => to === `${DESTINATIONS.settings.path}${hash}`);
@@ -68,7 +62,11 @@ export function settingsPage(hash: string) {
 
 export function settingsView(pathname: string, hash: string): SettingsView | undefined {
   if (pathname === DESTINATIONS.company.path) return 'profile';
-  if (pathname === DESTINATIONS.companyTeam.path) return 'company-team';
+  if (
+    pathname === DESTINATIONS.companyTeam.path ||
+    (pathname === DESTINATIONS.companyRegister.path && hash === '#member-access')
+  )
+    return 'access';
   if (pathname === DESTINATIONS.companyAuthority.path || matchPath(DESTINATIONS.companyAuthorityRequest.path, pathname))
     return 'account';
   if (pathname === DESTINATIONS.userProfile.path) return 'profile';
@@ -97,8 +95,7 @@ function viewName(key: DestinationKey, view: string): string | undefined {
     const output = documentView(view);
     if (output) return DOCUMENT_VIEWS.find(({ key }) => key === output)?.label;
   }
-  if (key === 'companyRegister' && Object.prototype.hasOwnProperty.call(SHAREHOLDER_VIEWS, view))
-    return SHAREHOLDER_VIEWS[view as keyof typeof SHAREHOLDER_VIEWS];
+  if (key === 'companyRegister' && view === 'member-access') return 'Member access';
   return views && Object.prototype.hasOwnProperty.call(views, view) ? views[view] : undefined;
 }
 

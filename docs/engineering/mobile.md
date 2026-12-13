@@ -140,9 +140,10 @@ It follows the [shared navigation rules](frontend-ux.md#navigation). Its footer 
 name, selected company, Sign out with confirmation and the Dark theme switch. Dashboard returns
 to the root and is marked on Invitation. The selected company's `canReadRegister` controls
 Ledger, Shareholders and the full Documents group. Other users see Documents as a direct link
-to Certificates. Employee scheme is read out as Employee share scheme.
-Team appears under Settings when the selected company's `canManage` allows it. Opening an
-unlisted page such as Team from Account opens Settings with no child marked. Other menu pages open
+to Certificates. Employee awards opens Employee share scheme. Reports opens Inspection copies.
+Administrators can also choose Company pack. Settings groups Profile and Account together,
+with a separate Access entry for Member access or Team where permitted. Paired views replace
+one another on the stack. Other menu pages open
 above Dashboard, so Android's Back returns there; iOS's swipe goes back too. Pages (`Page`) and their cards
 (`Section`) use the web's phone sizes: 16-point margins and gaps, and cards with 16-point padding and
 corners under a 20-point title. Dashboard and Ledger start with the first card below the top

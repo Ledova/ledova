@@ -57,6 +57,41 @@ export const DESTINATIONS = {
   settings: { path: '/settings', title: 'Settings', audience: 'everyone' },
 } as const satisfies Record<string, Destination>;
 
+const WORKSPACE_VIEWS = {
+  Profile: [
+    { route: 'Settings', label: 'Profile', to: `${DESTINATIONS.settings.path}#profile` },
+    { route: 'Account', label: 'Account', to: `${DESTINATIONS.settings.path}#account` },
+  ],
+  Access: [
+    { route: 'MemberAccess', label: 'Member access', to: `${DESTINATIONS.companyRegister.path}#member-access` },
+    { route: 'Team', label: 'Team', to: DESTINATIONS.companyTeam.path },
+  ],
+  Reports: [
+    {
+      route: 'InspectionCopies',
+      label: 'Inspection copies',
+      to: `${DESTINATIONS.companyRegister.path}#inspection-copies`,
+    },
+    { route: 'CompanyPack', label: 'Company pack', to: `${DESTINATIONS.companyRegister.path}#company-pack` },
+  ],
+} as const;
+
+export type WorkspaceView = (typeof WORKSPACE_VIEWS)[keyof typeof WORKSPACE_VIEWS][number]['route'];
+
+export function workspaceViews(company?: { canManage: boolean; canReadRegister: boolean } | null) {
+  const read = company?.canReadRegister;
+  const manage = company?.canManage;
+  return {
+    Profile: WORKSPACE_VIEWS.Profile,
+    Access: WORKSPACE_VIEWS.Access.filter(({ route }) => (route === 'Team' ? manage : read)),
+    Reports: WORKSPACE_VIEWS.Reports.filter(({ route }) => read && (route === 'InspectionCopies' || manage)),
+  };
+}
+
+export function workspaceGroup(company: Parameters<typeof workspaceViews>[0], current: string) {
+  return Object.entries(workspaceViews(company)).find(([, items]) => items.some(({ route }) => route === current));
+}
+
 export type DestinationKey = keyof typeof DESTINATIONS;
 
 export interface DestinationParent {

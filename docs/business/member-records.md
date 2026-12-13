@@ -47,10 +47,10 @@ page and [class documents](issuing-shares.md#class-rights) with the class rights
 
 | Output               | Who prepares it                        | Where                                 | What Ledova keeps                                        |
 | -------------------- | -------------------------------------- | ------------------------------------- | -------------------------------------------------------- |
-| Inspection copy      | A register reader                      | **Documents** → **Inspection copies** | SHA-256, instruction, request date, recipient, late flag |
+| Inspection copy      | A register reader                      | **Documents → Reports → Inspection copies** | SHA-256, instruction, request date, recipient, late flag |
 | Certificate          | A register reader                      | **Documents** → **Certificates**      | SHA-256 and instruction                                  |
 | Notice figures       | Platform staff, on written instruction | Admin, **Register outputs**           | SHA-256, period and instruction                          |
-| Core company pack    | A company administrator                | **Documents** → **Company pack**      | Manifest SHA-256, instruction, recipient, per class      |
+| Core company pack    | A company administrator                | **Documents → Reports → Company pack**      | Manifest SHA-256, instruction, recipient, per class      |
 | Broader company pack | Platform staff, on written instruction | Admin, **Company packs**              | As for a core pack                                       |
 
 Ledova keeps a fingerprint, not the file. Output records cannot
@@ -74,7 +74,7 @@ read their own records. It gives no company appointment or holding
 
 ### Inviting a member
 
-1. On the web or in the app, a company administrator opens **Shareholders** → **Member access** in the
+1. On the web or in the app, a company administrator opens **Settings → Access → Member access** in the
    sidebar or menu, or chooses **Invite** under Access to their own records on a shareholder's page.
 2. Choose **Invite**, select a named member or award recipient, enter the recipient's email
    and choose **Send**. An award recipient can be invited before any shares are issued
@@ -92,11 +92,11 @@ An accepted invitation stays with the access it created, which is revoked instea
 
 The email's **View invitation** link opens **Member invitation** on the web. The recipient signs in
 or creates an account, then returns to the invitation in the same tab. Opened without the link, from
-**Settings** → **Account** → **Invitations** → **Shareholder invitation**, the page takes the pasted
+**Settings → Profile → Account** → **Invitations** → **Shareholder invitation**, the page takes the pasted
 link or its code instead, and keeps a valid code through signing in or account setup as it keeps the link. They review the company,
 shareholder and intended email before choosing **Accept**; opening a link never grants
 access. Their verified email must match, and acceptance binds one current account to one member
-in that company. On mobile, **Accept** on **Settings** → **Account**'s Shareholder invitation row,
+in that company. On mobile, **Accept** on **Settings → Profile → Account**'s Shareholder invitation row,
 and **Accept invitation** on Dashboard before the first company, open the same Member invitation
 page in the web's **Access to your shares** card. It takes the pasted **View invitation** link (or
 its code), shows the company, shareholder, email and deadline as the web does, and accepts with
@@ -185,7 +185,7 @@ invitation, for transfers or for a change to their particulars.
 
 ### Revoking member access
 
-A company administrator opens **Shareholders** → **Member access** in the web sidebar or the app's
+A company administrator opens **Settings → Access → Member access** in the web sidebar or the app's
 menu and chooses **Revoke** on the person's row under **People**, supplying a reason for that
 action, then confirms it; relinking needs a new invitation. Revocation stops the person's own-record access.
 
@@ -215,7 +215,7 @@ extend a limit that ends on a weekend or public holiday, which also errs towards
 
 1. Keep the company's written instruction, noting its reference, the request date and the
    recipient.
-2. On the web or in the app, open **Documents** → **Inspection copies** for the selected company and
+2. On the web or in the app, open **Documents → Reports → Inspection copies** for the selected company and
    choose the share class. Its prepared copies come first; choose **Prepare** below
    them and enter the reference, recipient and request date (typed as `YYYY-MM-DD` in the app).
 3. Choose **Preview**, check the request, then **Download**.
@@ -417,7 +417,7 @@ it, without which it cannot be checked.
 
 ### Producing a core pack
 
-A company administrator produces the pack in **Documents** → **Company pack**, at company scope.
+A company administrator produces the pack in **Documents → Reports → Company pack**, at company scope.
 On the web and in the app, the prepared packs come first; choose **Prepare** below them
 to open the form, enter the company's written instruction and the recipient, then choose
 **Download**; the app hands the ZIP to the phone's share sheet. The appointment is

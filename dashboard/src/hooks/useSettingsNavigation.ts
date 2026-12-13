@@ -14,7 +14,6 @@ import {
   hasCurrentAdminAppointment,
 } from '@ledova/shared';
 import apiClient from '@services/apiClient';
-import { SETTINGS_VIEWS } from '@utils/destinations';
 
 export function useSettingsNavigation() {
   const { owner, boundary } = useSubmissionOwner();
@@ -65,7 +64,6 @@ export function useSettingsNavigation() {
       if (refreshed.isError || !owner || boundary.get() !== owner) return;
       await Promise.all([appointments.refetch(), ...(companyAudience ? [companies.refetch()] : [])]);
     },
-    items: SETTINGS_VIEWS,
     canManageCompany,
     hasOwnedCompany,
   };

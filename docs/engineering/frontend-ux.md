@@ -395,7 +395,7 @@ uses the same choices with the person selected. **Add person without shares** is
 Reuse the Ledger editor for opening holdings. While entering a person from this shortcut, hide
 inactive steps, other draft rows and company source copies. Restore them with the draft and ask
 for a reason only when correcting an opening. Saving a person alone confirms no shares were assigned.
-Its **Member access** submenu uses **People** and **Invitations** `Section` cards, in that order.
+**Member access** in **Settings → Access** uses **People** and **Invitations** `Section` cards, in that order.
 On wider screens their rows align under Person, Linked or Invited, and Status, with headers matching
 the row columns. At phone width each row takes two lines: the name with the access or invitation
 status at the right, then the email and the short linked or invited date in muted text. People
@@ -558,12 +558,17 @@ only Certificates, links directly there. Keep the same groups in the web drawer 
   **Transfer shares** and **Corrections**. Keep a direct return to a held task on the web.
   Dashboard's **Set up your ledger** opens Share classes on both clients. An unfinished class
   opens its setup steps where permitted. Readers keep their read view.
-- **Shareholders** groups **All shareholders**, **Employee scheme** and **Member access**.
-- **Documents** groups **Certificates** (`/documents/certificates`), **Inspection copies** and
-  **Company pack** where permitted. Keep one Certificates page across roles.
-- **Settings** always comes last. It groups **Profile**, **Account** and **Data and privacy** for
-  everyone, then **Team** where permitted. Accepting a company invitation remains available from
-  Account. Representative authority stays in Your appointments for a company's owner.
+- **Shareholders** groups **All shareholders** and **Employee awards**.
+- **Documents** groups **Certificates** (`/documents/certificates`) and **Reports**.
+  Reports opens Inspection copies. Administrators can switch to Company pack.
+- **Settings** groups **Profile**, **Access** where permitted, and **Data and privacy**.
+  Profile also opens Account, including Invitations and Your appointments. Access groups
+  Member access for register readers and Team for administrators.
+
+Use the same compact pair of links within each section on web and mobile. Only show the pair
+when both views are available. Keep direct links, draft guards and the active parent. Each
+view still checks its own authority. Accepting an invitation remains available in Account
+even without company access.
 
 Profile always holds personal information. Editing it leaves company information alone. A saved
 full name or address updates

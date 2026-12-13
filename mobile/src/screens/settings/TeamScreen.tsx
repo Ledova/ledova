@@ -1,3 +1,4 @@
+import { WorkspaceLinks } from '../../components/WorkspaceLinks';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Keyboard, RefreshControl, Text, View, type ScrollViewInstance } from 'react-native';
 import { useNavigation, type NavigationProp, type RouteProp, usePreventRemove } from '@react-navigation/native';
@@ -223,6 +224,7 @@ function OwnTeam({
       testID="team-scroll"
       title="Team"
       lede={LEDE}
+      links={!task && <WorkspaceLinks current="Team" />}
       available={available}
       unavailable={<RegisterAccess owner={owner} />}
       refreshControl={

@@ -164,7 +164,7 @@ export function SignedInNavigator() {
               component={EmployeeAwardScreen}
               options={topBar('Shareholders', { route: 'EmployeeScheme', label: 'Back to Employee share scheme' })}
             />
-            <Stack.Screen name="MemberAccess" component={MemberAccessScreen} options={topBar('Shareholders')} />
+            <Stack.Screen name="MemberAccess" component={MemberAccessScreen} options={topBar('Settings')} />
             <Stack.Screen name="Certificates" component={CertificatesScreen} options={topBar('Documents')} />
             <Stack.Screen name="InspectionCopies" component={InspectionCopiesScreen} options={topBar('Documents')} />
             <Stack.Screen name="CompanyPack" component={CompanyPackScreen} options={topBar('Documents')} />

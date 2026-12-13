@@ -469,14 +469,14 @@ and flagging an identity that needs review. The search, the filter and the page 
 Details opens the shareholder's page. On narrow screens each shareholder is one row listing only the
 classes they hold, and the row opens their page. Former shareholders follows, holding each class's
 Former-member history 10 at a time, with Details for a former member the register names.
-Shareholders' sidebar submenus open Employee scheme for employee awards and Member access for invitations and
-access ([member records](member-records.md)). While register work is unfinished,
+**Shareholders → Employee awards** opens the employee scheme. **Settings → Access** opens
+[member access](member-records.md). While register work is unfinished,
 Details is unavailable, so the work and its recovery stay on the page. The mobile app's Shareholders
 shows the same list, filters, pages, former shareholders and **Add** for a register reader of
 the selected company, keeping the search, class and page on the screen; each row opens the
 shareholder's page.
 
-**Employee scheme** shows one class's [awards](issuing-shares.md#employee-awards-and-vesting)
+**Employee awards** shows one class's [awards](issuing-shares.md#employee-awards-and-vesting)
 and the non-paid issues still in progress for each award.
 
 Issues are prepared in place under Issue shares, and each other preparation has its own page. Each

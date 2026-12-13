@@ -1,3 +1,4 @@
+import { WorkspaceLinks } from '../../components/WorkspaceLinks';
 import { useMemo, useState } from 'react';
 import { usePreventRemove } from '@react-navigation/native';
 import { Keyboard, RefreshControl, Text, View } from 'react-native';
@@ -97,6 +98,7 @@ function OwnCompanyPack({
       testID="company-pack-scroll"
       title={TITLE}
       lede={LEDE}
+      links={!open && <WorkspaceLinks current="CompanyPack" />}
       available={sourceReady}
       unavailable={<RegisterAccess owner={owner} />}
       refreshControl={

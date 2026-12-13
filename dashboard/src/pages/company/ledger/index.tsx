@@ -1,3 +1,4 @@
+import { WorkspaceLinks } from '@components/WorkspaceLinks';
 import { SelectField } from '@components/SelectField';
 import { FilterPopover } from '@components/FilterPopover';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -44,7 +45,17 @@ import { ownerGuard } from '@pages/company/shared/ownerGuard';
 import { useLedgerNavigation } from '@components/LedgerNavigation';
 import { AccountCheck } from '@components/AccountCheck';
 
-function RegisterPage({ sections, task, children }: { sections?: ReactNode; task?: LedgerTask; children: ReactNode }) {
+function RegisterPage({
+  sections,
+  task,
+  hideLinks,
+  children,
+}: {
+  sections?: ReactNode;
+  hideLinks?: boolean;
+  task?: LedgerTask;
+  children: ReactNode;
+}) {
   const { hash } = useLocation();
   const hashTask = hash.slice(1);
   const documents = documentView(hashTask);
@@ -53,6 +64,15 @@ function RegisterPage({ sections, task, children }: { sections?: ReactNode; task
   return (
     <PageTitle.Provider value={title}>
       <Page
+        links={
+          hideLinks ? undefined : documents === 'inspection-copies' ? (
+            <WorkspaceLinks current="InspectionCopies" />
+          ) : documents === 'company-pack' ? (
+            <WorkspaceLinks current="CompanyPack" />
+          ) : hash === '#member-access' ? (
+            <WorkspaceLinks current="MemberAccess" />
+          ) : undefined
+        }
         lede={
           hash === '#activity'
             ? 'Review issues, transfers, opening records and corrections.'
@@ -417,6 +437,7 @@ function OwnRegister({
   const membersVisible = view === 'member-access' && (!memberHeld || view === heldShareholderView);
   return (
     <RegisterPage
+      hideLinks={!!documentTask || memberHeld}
       task={view === 'register' ? selectedTask : undefined}
       sections={
         scope && (

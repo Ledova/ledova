@@ -1,3 +1,4 @@
+import { WorkspaceLinks } from '../../components/WorkspaceLinks';
 import { useEffect, useState } from 'react';
 import { usePreventRemove } from '@react-navigation/native';
 import { Keyboard, RefreshControl, Text, View } from 'react-native';
@@ -107,6 +108,7 @@ function CompanyInspectionCopies({
       testID="inspection-copies-scroll"
       title={TITLE}
       lede={LEDE}
+      links={!open && <WorkspaceLinks current="InspectionCopies" />}
       available={available}
       unavailable={<RegisterAccess owner={owner} />}
       titleAction={

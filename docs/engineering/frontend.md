@@ -376,8 +376,8 @@ forms or their recovery ([page mechanics](#page-mechanics)).
   access. Team's `#accept` remains available for invitation acceptance, and Representative authority
   keeps its owner and audience checks.
 
-Direct Settings children mark their own item and omit Back to Settings. A contextual page marks
-its nearest sidebar parent, such as Account on Representative authority and All shareholders on
+Related pages use the shared workspace groups for Profile, Access and Reports. Each marks its parent. A contextual page marks
+its nearest sidebar parent, such as Profile on Representative authority and All shareholders on
 a shareholder's page. The sidebar and phone drawer are 208 pixels wide (`lg:ml-52`), with page
 content beside them in a bounded grid. The [navigation standard](frontend-ux.md#navigation) covers
 the footer, company label and mobile drawer. [Native navigation](mobile.md#navigation) uses its

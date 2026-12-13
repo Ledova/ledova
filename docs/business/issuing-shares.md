@@ -221,7 +221,7 @@ ended rights, split into unvested, vested-but-unissued, issued and ended shares.
 | Unvested remaining        | Promise less net vesting and ended unvested rights                             |
 | Remaining unissued        | Promise less issued shares and both ended pools                                |
 
-On the web, **Shareholders → Employee scheme** shows the selected class's awards as compact rows: the
+On the web, **Shareholders → Employee awards** shows the selected class's awards as compact rows: the
 recipient with the shares promised at the right, then the agreement date and the shares vested and
 issued beneath (wide screens give Promised, Vested and Issued their own columns). Each row opens the award's own page, with
 a back arrow to the previous page and **Recipient details** at the top. Its **Entitlement** card holds the
@@ -233,12 +233,12 @@ the records. Preparation groups recipient and promised shares above Agreement an
 on wide screens and stacked on smaller ones. Preparation, vesting and entitlement-change forms keep Cancel beside their recording
 action in the bottom-right footer. The view reads on entry and after your changes, without background
 refreshes. Failed reads retain Try again, and an interrupted submission keeps its original retry.
-The mobile app's **Shareholders → Employee scheme** has the same rows, award pages and forms at phone
+The mobile app's **Shareholders → Employee awards** has the same rows, award pages and forms at phone
 width, for a register reader of the selected company, with **Issue vested shares** and each non-paid
 issue opening its record on Issue shares, and shares each retained document through the phone's share
 sheet.
 
-1. Choose Shareholders → Employee scheme in the sidebar, select the share class, then Record an employee award. Choose the recipient
+1. Choose Shareholders → Employee awards in the sidebar, select the share class, then Record an employee award. Choose the recipient
    ([choosing a person](register.md#choosing-a-person)) and give the promised shares, the agreement date and terms, the recorded vesting
    schedule and the agreement document. An award creates no entry, holding, issued share or
    certificate entitlement. A new recipient gets a person record, a member ID with their name and

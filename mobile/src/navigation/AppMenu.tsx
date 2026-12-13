@@ -1,3 +1,4 @@
+import { workspaceGroup, workspaceViews } from '@ledova/shared';
 import { useEffect, useState, type ComponentType } from 'react';
 import { Animated, Easing, Modal, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -67,8 +68,7 @@ const sections = (canReadRegister: boolean): MenuItem[] => [
           icon: UsersThreeIcon,
           items: [
             { route: 'Shareholders' as const, label: 'All shareholders', overview: true },
-            { route: 'EmployeeScheme' as const, label: 'Employee scheme', hint: 'Employee share scheme' },
-            { route: 'MemberAccess' as const, label: 'Member access' },
+            { route: 'EmployeeScheme' as const, label: 'Employee awards', hint: 'Employee share scheme' },
           ],
         },
       ]
@@ -80,23 +80,21 @@ const sections = (canReadRegister: boolean): MenuItem[] => [
         icon: FilesIcon,
         items: [
           { route: 'Certificates', label: 'Certificates' },
-          { route: 'InspectionCopies', label: 'Inspection copies' },
-          { route: 'CompanyPack', label: 'Company pack' },
+          { route: 'InspectionCopies', label: 'Reports' },
         ],
       }
     : { name: 'Documents', label: 'Documents', icon: FilesIcon, route: 'Certificates' },
 ];
 
-const yours = (canManage: boolean): MenuItem[] => [
+const yours = (access: 'Team' | 'MemberAccess' | undefined): MenuItem[] => [
   {
     name: 'Settings',
     label: 'Settings',
     icon: GearIcon,
     items: [
       { route: 'Settings', label: 'Profile' },
-      { route: 'Account', label: 'Account' },
+      ...(access ? [{ route: access, label: 'Access' }] : []),
       { route: 'DataPrivacy', label: 'Data and privacy' },
-      ...(canManage ? [{ route: 'Team' as const, label: 'Team' }] : []),
     ],
   },
 ];
@@ -152,6 +150,8 @@ export function AppMenu({
       if (finished && !visible) setShown(false);
     });
   }, [progress, visible]);
+  const access = workspaceViews(company).Access[0]?.route;
+  const activeRoute = workspaceGroup(company, route)?.[1][0]?.route ?? route;
   const person = userProfile?.fullName?.trim() || userProfile?.email;
   const currentBackground = theme.mode === 'dark' ? theme.colors.brand.tint : `${theme.colors.brand.mid}1a`;
   const row = (here: boolean) => ({
@@ -191,7 +191,7 @@ export function AppMenu({
       );
     }
     const children = section.items;
-    const listed = children.some((child) => child.route === route);
+    const listed = children.some((child) => child.route === activeRoute);
     const expanded = toggled[section.name] ?? active;
     const Caret = expanded ? CaretDownIcon : CaretRightIcon;
     return (
@@ -218,7 +218,7 @@ export function AppMenu({
             }}
           >
             {children.map((child) => {
-              const here = child.route === route || (!!child.overview && active && !listed);
+              const here = child.route === activeRoute || (!!child.overview && active && !listed);
               return (
                 <TouchableOpacity
                   key={child.route}
@@ -296,7 +296,7 @@ export function AppMenu({
             contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: theme.spacing.md, gap: theme.spacing.lg }}
           >
             <View style={{ gap: 4 }}>{sections(!!company?.canReadRegister).map(item)}</View>
-            <View style={{ gap: 4 }}>{yours(!!company?.canManage).map(item)}</View>
+            <View style={{ gap: 4 }}>{yours(access).map(item)}</View>
           </ScrollView>
           <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.subtle, padding: 12, gap: 4 }}>
             {person && (
