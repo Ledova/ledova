@@ -11,12 +11,13 @@ import {
 import { LinkRow, Section } from '@components/Ledger';
 import { ListSearch, Pager, Table, type Noun } from '@components/List';
 import { PageAction, PageActions, PageLink } from '@components/Page';
-import { useListParams } from '@hooks/useListParams';
-import { shareholderPath } from '@pages/company/ledger/shared/shareholders';
+import type { ListParams } from '@hooks/useListParams';
+import { classOption, shareholderPath } from '@pages/company/ledger/shared/shareholders';
 
 const NOUN: Noun = ['person', 'people'];
 
 export function CompanyShareholders({
+  list,
   registers,
   company,
   visible,
@@ -25,6 +26,7 @@ export function CompanyShareholders({
   onDelete,
   deleting = false,
 }: {
+  list: ListParams<'class'>;
   registers: TokenHoldersResponse[];
   company: string;
   visible: boolean;
@@ -33,7 +35,6 @@ export function CompanyShareholders({
   onDelete?: (person: Person) => void;
   deleting?: boolean;
 }) {
-  const list = useListParams(['class']);
   const { shareholders, classFilter, count, visibleClasses, shownShareholders, shownPeople, unresolved } =
     shareholderList(registers, people, { class: list.filters.class, search: list.search, page: list.page });
   const filters = visible && (shareholders.length > 0 || people.length > 0) && (
@@ -43,13 +44,7 @@ export function CompanyShareholders({
           <ListSearch label="Search people" list={list} noun={NOUN} count={count} filtered={!!classFilter} />
           <SelectField
             label="Share class"
-            options={[
-              { value: '', label: 'All classes' },
-              ...registers.map(({ token }) => ({
-                value: token.uuid,
-                label: `${token.name} · ${token.symbol}`,
-              })),
-            ]}
+            options={[{ value: '', label: 'All classes' }, ...registers.map(classOption)]}
             value={classFilter}
             onChange={(value) => {
               close();

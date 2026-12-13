@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   usePersonRegistration,
+  type CompanyShareTokenListItem,
   type OrderSubmissionOwner,
   type Person,
   type TokenHoldersResponse,
@@ -10,6 +11,8 @@ import { Loading, LoadError, Outcome, Section, Failure } from '@components/Ledge
 import { Modal } from '@components/Modal';
 import { Actions, FormActions, PageAction } from '@components/Page';
 import { useErrorSummary } from '@hooks/useErrorSummary';
+import { useListParams } from '@hooks/useListParams';
+import { AddShareholder } from './AddShareholder';
 import { FormerShareholders } from './shared/FormerShareholders';
 import { CompanyShareholders } from './CompanyShareholders';
 import { PersonFields } from './shared/PersonPicker';
@@ -22,6 +25,7 @@ function PersonForm({ person }: { person: ReturnType<typeof usePersonRegistratio
   }, []);
   return (
     <Section title="Add person">
+      <p className="text-sm text-text-muted">Save their details first. You can issue or transfer shares separately.</p>
       <form
         ref={form}
         aria-label="Add person"
@@ -65,6 +69,7 @@ export function CompanyPeople({
   owner,
   guard,
   company,
+  classes,
   registers,
   sourceReady,
   visible,
@@ -74,6 +79,7 @@ export function CompanyPeople({
   owner: OrderSubmissionOwner;
   guard: () => void;
   company: string;
+  classes: CompanyShareTokenListItem[];
   registers: TokenHoldersResponse[];
   sourceReady: boolean;
   visible: boolean;
@@ -89,35 +95,39 @@ export function CompanyPeople({
     newKey: () => crypto.randomUUID(),
   });
   const add = useRef<HTMLButtonElement>(null);
-  const wasEditing = useRef(false);
+  const list = useListParams(['class']);
+  const [adding, setAdding] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<Person | null>(null);
-  useEffect(() => {
-    if (person.editing) wasEditing.current = true;
-    else if (wasEditing.current && person.peopleReady) {
-      add.current?.focus();
-      wasEditing.current = false;
-    }
-  }, [person.editing, person.peopleReady]);
+  const close = () => {
+    person.clearOutcome();
+    setAdding(null);
+    requestAnimationFrame(() => add.current?.focus());
+  };
   return (
     <>
-      <CompanyShareholders
-        registers={registers}
-        company={company}
-        visible={visible}
-        blocked={blocked}
-        people={person.peopleReady ? person.query.data : []}
-        onDelete={person.canPrepare && !person.editing ? setDeleting : undefined}
-        deleting={person.busy}
-      />
-      <FormerShareholders registers={registers} company={company} blocked={blocked} />
+      {adding === null && (
+        <>
+          <CompanyShareholders
+            list={list}
+            registers={registers}
+            company={company}
+            visible={visible}
+            blocked={blocked}
+            people={person.peopleReady ? person.query.data : []}
+            onDelete={person.canPrepare ? setDeleting : undefined}
+            deleting={person.busy}
+          />
+          <FormerShareholders registers={registers} company={company} blocked={blocked} />
+        </>
+      )}
       {person.readable && person.query.isError ? (
         <LoadError retry={() => person.query.refetch()} busy={person.query.isFetching}>
           The company people could not be loaded.
         </LoadError>
-      ) : person.readable && !person.peopleReady ? (
+      ) : person.readable && !person.peopleReady && !person.busy ? (
         <Loading>Loading company people…</Loading>
       ) : null}
-      <Outcome>{person.outcome}</Outcome>
+      <Outcome>{person.outcome && adding !== null ? `${person.outcome} No shares assigned.` : person.outcome}</Outcome>
       {!person.editing && <Failure>{person.error}</Failure>}
       {person.appointments.isError && (
         <LoadError retry={() => person.appointments.refetch()} busy={person.appointments.isFetching}>
@@ -126,15 +136,37 @@ export function CompanyPeople({
       )}
       {person.editing ? (
         <PersonForm person={person} />
+      ) : adding !== null ? (
+        <>
+          {person.canPrepare && person.peopleReady && !blocked && (
+            <AddShareholder
+              company={company}
+              registers={registers}
+              selected={adding}
+              onSelect={setAdding}
+              transferable={classes.some(
+                (item) => item.companyUuid === company && item.uuid === adding && item.isTransferable,
+              )}
+              hasRecipient={(person.query.data?.length ?? 0) > 1}
+              onPerson={person.open}
+            />
+          )}
+          <Actions>
+            <PageAction label="Back to shareholders" onClick={close} />
+          </Actions>
+        </>
       ) : person.canPrepare ? (
         <Actions>
           <PageAction
             ref={add}
             primary
-            label="Add"
-            context="person"
+            label="Add shareholder"
             disabled={blocked || !person.peopleReady}
-            onClick={person.open}
+            onClick={() => {
+              person.clearOutcome();
+              const selected = registers.find(({ token }) => token.uuid === list.filters.class);
+              setAdding(selected?.token.uuid ?? (registers.length === 1 ? registers[0].token.uuid : ''));
+            }}
           />
         </Actions>
       ) : null}

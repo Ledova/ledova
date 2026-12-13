@@ -351,8 +351,8 @@ no account, payment or application.
    ([choosing a person](#choosing-a-person)), and give the company transfer date. An
    existing company recipient keeps their member ID, including someone holding only another class,
    a former member returning from zero, or someone without shares. Register a first-time recipient
-   on Shareholders with **Add** on the web or **Add shareholder → Add person without shares** in
-   the app. This saves their particulars without issuing shares or granting access. If a returning
+   under **Shareholders → Add shareholder → Add person without shares**. This saves their
+   particulars without issuing shares or granting access. If a returning
    member's particulars were lawfully purged, the company supplies current ones against the same
    existing identity. The API keeps its existing new-recipient path.
 3. In **Transfer documents**, give the separate dates the instrument was signed and lodged,
@@ -516,13 +516,26 @@ Each flow keeps its own rule for who can be chosen:
 - register setup: everyone on the list;
 - invitations: current and former members and award recipients.
 
-In the app, **Shareholders → Add shareholder** starts with the selected or only class. Otherwise
-choose a class, or add one if none exist. Record existing holdings during setup. For an opened class,
-**Issue new shares** increases the class total once recorded. **Transfer existing shares** moves
-shares between people and preserves the total. If the opening missed someone, **Review opening
-records** leads to Corrections, where the company can check whether it can correct the opening.
+On the web and in the app, **Shareholders → Add shareholder** starts with the filtered class or
+the only class. Otherwise choose a class, or add one if none exist.
 
-**Add person without shares** in the app and **Add** on the web save a person's name and residential
+**Record existing holdings** copies shares the company has already recorded. Select a saved person
+or enter a new one, the date they joined the register and their share count. Saved people are
+available even when setting up the first class. On the web, an existing class opens directly at
+Shareholders, or resumes a saved review. **Add** updates the draft. Check the full list before
+confirming.
+
+For someone missed at opening, the same web action checks whether the company can still
+[correct the opening](#correcting-the-copied-opening). Earlier rows stay in the draft. Give a
+reason for the correction before review. On mobile, choose **Review opening records** under
+Add shareholder to reach Corrections.
+
+For a change since the opening, use **Other actions** on the web or the matching action on mobile.
+**Issue new shares** increases the class total once recorded. **Transfer existing shares** moves
+shares between people and preserves the total. It requires a transferable class with holdings.
+If there is only one person, save the recipient first and choose Transfer again.
+
+**Add person without shares** saves a person's name and residential
 address without a class, shares, an award, a login or an invitation. People without shares remain separate from
 current shareholders and can be found with the same search. Recording a person does not add them
 to the legal register; a later confirmed opening, share issue or transfer records their holding.

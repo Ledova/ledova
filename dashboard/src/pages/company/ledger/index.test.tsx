@@ -423,9 +423,14 @@ it('reads every class page and groups exact holdings by member identity with sea
     'Shareholders',
     { entry: '/#shareholders' },
   );
-  const addPerson = await screen.findByRole('button', { name: 'Add (person)' });
+  const addPerson = await screen.findByRole('button', { name: 'Add shareholder' });
   await waitFor(() => expect(addPerson.matches(':disabled')).toBe(false));
   fireEvent.click(addPerson);
+  expect(screen.getByRole('link', { name: 'Add share class' }).getAttribute('href')).toBe(
+    '/company/ledger/setup?company=harbour',
+  );
+  expect(screen.queryByRole('button', { name: 'Issue new shares' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Add person without shares' }));
   const personForm = () => within(screen.getByRole('form', { name: 'Add person' }));
   fireEvent.click(personForm().getByRole('button', { name: 'Add (person)' }));
   expect(api.post).not.toHaveBeenCalled();
@@ -468,7 +473,8 @@ it('reads every class page and groups exact holdings by member identity with sea
   fireEvent.click(screen.getByRole('link', { name: 'Return to people recovery' }));
   expect(await screen.findByRole('button', { name: 'Retry original save (person)' })).toBeTruthy();
   fireEvent.click(personForm().getByRole('button', { name: 'Retry original save (person)' }));
-  expect(await screen.findByText('Taylor Demo added.')).toBeTruthy();
+  expect(await screen.findByText('Taylor Demo added. No shares assigned.')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Back to shareholders' }));
   const personRequests = api.post.mock.calls.filter(([url]) => url === COMPANY_TOKEN_ENDPOINTS.REGISTER_PEOPLE);
   expect(personRequests).toHaveLength(2);
   expect(personRequests[1][1]).toEqual(personRequests[0][1]);
@@ -1367,7 +1373,19 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
     type: 'application/pdf',
   });
   const uploaded = new Map<string, { uuid: string; name: string; fileSize: number }>();
-  let companyMembers: RegisterTransferMember[] = [];
+  let companyMembers: RegisterTransferMember[] = [
+    {
+      member: 'saved-person',
+      name: 'Morgan Example',
+      residentialAddress: '3 Sample Street, Sydney NSW 2000',
+      currentShares: '0',
+      enteredOn: null,
+      lastCeasedOn: null,
+      particularsRetained: true,
+      onRegister: false,
+      hasAwards: false,
+    },
+  ];
   let membersUnavailable = false;
   let classCreationGuard = () => {};
   const company = companyRecord({ isOwner: false, administrativeAccess: { capabilities: [], draftSetup: false } });
@@ -1479,9 +1497,12 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
         },
       };
     }
-    if (url === COMPANY_TOKEN_ENDPOINTS.REGISTER_MEMBERS(token.uuid)) {
+    if (
+      url === COMPANY_TOKEN_ENDPOINTS.REGISTER_PEOPLE ||
+      url === COMPANY_TOKEN_ENDPOINTS.REGISTER_MEMBERS(token.uuid)
+    ) {
       if (membersUnavailable) throw new Error('Member choices unavailable');
-      return { data: { members: companyMembers, awardRecipients: [] } };
+      return { data: { company: company.uuid, members: companyMembers, awardRecipients: [] } };
     }
     if (url === IMPORTS) return dataPage(proposal ? [proposal, ...retiredImports] : retiredImports);
     if (url === PARTICULARS) return dataPage(historyParticulars);
@@ -1718,10 +1739,13 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   expect(screen.getByText('No shareholders added yet.')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Add (shareholder)' }));
   expect(screen.queryByRole('button', { name: 'Continue' })).toBeNull();
+  await choose('Company shareholder', 'Morgan Example');
+  expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('Morgan Example');
   fireEvent.click(screen.getByRole('button', { name: 'Cancel (shareholder edit)' }));
   expect(screen.getByText('No shareholders added yet.')).toBeTruthy();
   expect(api.post).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Add (shareholder)' }));
+  await choose('Company shareholder', 'New person');
   fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Example Shareholder' } });
   fireEvent.change(screen.getByLabelText('Residential address'), {
     target: { value: '1 Example Street, Sydney NSW 2000' },
@@ -2248,7 +2272,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
     asicIssuedTotal: '600',
     asicMemberCount: 1,
   };
-  const showReplacement = (uuid: string, correction?: RegisterImport) => {
+  const showReplacement = (uuid: string, correction?: RegisterImport, fromShareholders?: string) => {
     cleanup();
     client.clear();
     const preparationAppointment: OwnCompanyAppointment = {
@@ -2259,7 +2283,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
     render(
       <QueryClientProvider client={client}>
         <ApiClientProvider client={apiClient}>
-          <TestRouter>
+          <TestRouter initialEntries={[{ pathname: '/', state: { fromShareholders } }]}>
             <ImportForm
               owner={{ userUuid: 'profile-one', ownerAccountUuid: 'account-one' }}
               guard={() => {}}
@@ -2343,8 +2367,15 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   expect(rejected.asicEvidence).toBe('original-asic-copy');
   api.post.mockClear();
   const opening: RegisterImport = { ...rejected, uuid: 'confirmed-opening', status: 'applied', stage: 'applied' };
+  showReplacement('another-preparer', opening, company.uuid);
+  expect(screen.getByRole('heading', { name: 'Add shareholder' })).toBeTruthy();
+  expect(screen.getByLabelText('Current shares held')).toBeTruthy();
+  expect(screen.queryByLabelText('Approving director')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel (shareholder edit)' }));
+  expect(screen.getByText('1 shareholder in this draft')).toBeTruthy();
+  expect(api.post).not.toHaveBeenCalled();
   showReplacement('another-preparer', opening);
-  fireEvent.change(screen.getByLabelText('Reason for correcting the mirror'), {
+  fireEvent.change(screen.getByLabelText('Reason for correction'), {
     target: { value: 'Correct the copied shareholder name' },
   });
   fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
@@ -2377,9 +2408,12 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
     if (url === COMPANY_TOKEN_ENDPOINTS.OWNERSHIP) return ownershipRead();
     if (url === COMPANY_TOKEN_ENDPOINTS.DETAIL(token.uuid)) return { data: token };
     if (url === COMPANY_TOKEN_ENDPOINTS.HOLDERS(token.uuid)) return { data: holders() };
-    if (url === COMPANY_TOKEN_ENDPOINTS.REGISTER_MEMBERS(token.uuid)) {
+    if (
+      url === COMPANY_TOKEN_ENDPOINTS.REGISTER_PEOPLE ||
+      url === COMPANY_TOKEN_ENDPOINTS.REGISTER_MEMBERS(token.uuid)
+    ) {
       if (membersUnavailable) throw new Error('Member choices unavailable');
-      return { data: { members: companyMembers, awardRecipients: [] } };
+      return { data: { company: company.uuid, members: companyMembers, awardRecipients: [] } };
     }
     if (url === IMPORTS) return dataPage(proposal ? [proposal] : []);
     return dataPage([]);
@@ -3004,6 +3038,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   api.post.mockClear();
   api.get.mockImplementation(async (url, config) => {
     if (url === REGISTER) return dataPage(rightsSetupCreated ? [rightsSetupToken] : []);
+    if (url === COMPANY_TOKEN_ENDPOINTS.REGISTER_PEOPLE) return { data: { company: company.uuid, members: [] } };
     if (url === APPOINTMENTS) return dataPage([appointment]);
     if (url === COMPANY_TOKEN_ENDPOINTS.CLASS_RIGHTS(rightsSetupToken.uuid)) {
       const matches =

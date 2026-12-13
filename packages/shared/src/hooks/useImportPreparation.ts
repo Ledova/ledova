@@ -59,6 +59,7 @@ export type ImportPreparationOptions = {
   onConflict: () => void;
   correction?: RegisterImport;
   saved?: RegisterImport;
+  initialShareholder?: MemberDraft;
   classProblems?: string[];
   resolveRegister?: () => Promise<{
     register: TokenHoldersResponse;
@@ -86,6 +87,7 @@ export function useImportPreparation({
   onConflict,
   correction,
   saved,
+  initialShareholder,
   classProblems = [],
   resolveRegister,
   companyMembers,
@@ -107,6 +109,15 @@ export function useImportPreparation({
   const knownMembers = resolvedCurrent ? resolvedMembers.members : companyMembers;
   const preserveParticulars = !correction && !register?.initialized;
   const reuseSavedCopies = !!saved?.preparingAppointment && saved.preparingAppointment === appointment?.uuid;
+  const addition = register && !saved ? initialShareholder : undefined;
+  const openingMembers = () => {
+    if (!register) return [];
+    const rows =
+      !saved && !correction && (emptyOpeningAllowed || (addition && !register.initialized))
+        ? []
+        : initialMembers(register, saved ?? correction, newKey);
+    return addition ? [...rows, addition] : rows;
+  };
   const [draft, setDraft] = useState<PreparationDraft>(() => ({
     registerFile: null,
     asicFile: null,
@@ -120,11 +131,7 @@ export function useImportPreparation({
         ? correction.sourceReference
         : REGISTER_IMPORT_SOURCE,
     reason: saved?.reason ?? (correction ? '' : 'Mirror the company’s existing share records.'),
-    members: register
-      ? emptyOpeningAllowed && !saved && !correction
-        ? []
-        : initialMembers(register, saved ?? correction, newKey)
-      : [],
+    members: openingMembers(),
     former: (saved ?? correction)?.formerMembers.map((row) => ({ ...row, id: newKey() })) ?? [],
     statedTotal: saved?.asicIssuedTotal ?? '',
     statedCount: saved?.asicMemberCount?.toString() ?? '',
@@ -132,7 +139,9 @@ export function useImportPreparation({
   const [proposal, setProposal] = useState<RegisterImport | undefined>(
     saved?.status === 'rejected' ? undefined : saved,
   );
-  const [phase, setPhase] = useState<SetupPhase>(saved && saved.status !== 'rejected' ? 'review' : 'details');
+  const [phase, setPhase] = useState<SetupPhase>(
+    saved && saved.status !== 'rejected' ? 'review' : addition ? 'shareholders' : 'details',
+  );
   const [holderEditor, setHolderEditor] = useState(false);
   const [busy, setBusy] = useState(false);
   const [uncertain, setUncertain] = useState(false);

@@ -192,8 +192,9 @@ The ledger blocks (`dashboard/src/components/Ledger.tsx`, `mobile/src/components
   for its summary figures, recorded rights and effective date, register setup for its review's figures and a class's
   completed details. Setup groups its class facts and date as fields instead. Breakdowns of figures
   (company ownership) and an award's chart legend keep their own layout, without tinted tiles.
-- `LinkRow`: how a list of sub-pages or neighbours links to each; the whole row is the link, named
-  with its destination's title, with optional detail lines, an optional `figure` at the right of the
+- `LinkRow` makes the whole row interactive. Use a link for a destination and a button for an
+  inline action or a task that needs the selected class passed in navigation state. Name it for
+  its destination or action, with optional detail lines, an optional `figure` at the right of the
   title, such as an award's promised shares, and an aside. A step in a checklist, such
   as "Set up your ledger", and a row that starts a task, such as "Correct copied
   opening", are named for the step or the task; a record's row, such as a share class in Ledger,
@@ -385,9 +386,13 @@ ledger date when it differs. A member's own history doesn't repeat their name: t
 class with the shares at the right. A member's empty class reads **No register entries for this class yet.**
 Rows don't expand.
 
-The Shareholders parent opens the people and holdings list. Its bottom action is **Add** on the web
-and **Add shareholder** in the app. The [mobile choices](../business/register.md#choosing-a-person) reuse the existing
-Ledger workflows for the chosen class.
+The Shareholders parent opens the people and holdings list. For preparers, **Add shareholder**
+replaces the list and its filters with [choices for the class](../business/register.md#choosing-a-person).
+Keep the current filters and page when returning to the list. On the web, lead with **Record existing
+holdings** and **Add person without shares**. Keep issues and transfers under **Other actions**.
+Reuse the Ledger editor for opening holdings. While entering a person from this shortcut, hide
+inactive steps, other draft rows and company source copies. Restore them with the draft and ask
+for a reason only when correcting an opening. Saving a person alone confirms no shares were assigned.
 Its **Member access** submenu uses **People** and **Invitations** `Section` cards, in that order.
 On wider screens their rows align under Person, Linked or Invited, and Status, with headers matching
 the row columns. At phone width each row takes two lines: the name with the access or invitation
@@ -587,8 +592,9 @@ scheme, with the full name as the link's `title`. `DESTINATION_PARENTS`
 and the web parent overrides give each contextual task its parent. Direct Settings children omit
 Back to Settings because their sidebar links already provide navigation. Every other page with a
 parent shows a back arrow (owner, 5 November 2026): `BackArrow`, at the start of the phone top bar in
-place of the menu button, and just before the title on wider screens. It is the only way back, so no
-page renders a **Back to …** button. Since 15 November it returns to the previous page in the app's own
+place of the menu button, and just before the title on wider screens. Avoid a second button for
+page navigation. **Back to shareholders** closes the inline chooser and restores the list without
+changing pages. The arrow returns to the previous page in the app's own
 history, as browser Back does, and is named Back for screen readers. A page with nothing before it in
 the app, such as one opened from a link or in a new tab, goes to its parent instead, named "Back to" and
 the parent, and the arrow's link always points at that parent for opening in a new tab. `WEB_PARENTS`
@@ -748,8 +754,8 @@ keeps the company's stored member ID. Company scope and current authority remain
 
 On the web, both transfer parties are existing company people. A transferor holds shares in the
 class; a recipient may hold another class, be a former holder, have an award or have no shares yet.
-**Add person**, opened with **Add** on Shareholders, records only a name and residential address, before or after the first
-class is added. It uses the existing inline form and right-aligned collection action. People without
+**Add person without shares** opens the inline form for a name and residential address, before or
+after the first class is added. People without
 shares are distinguished from current shareholders, with no invented holding or award. A person
 without shares whom nothing on the register names shows a compact red **Delete** to a current
 preparer (to an administrator when it would remove their access), with one confirmation. In
@@ -762,8 +768,9 @@ not automatically a shareholder or a Ledova user and remains a documentary field
 - **`PersonSelect`** (`dashboard/src/pages/company/ledger/shared/PersonPicker.tsx`) is used where a
   flow names one person:
   - register setup's shareholder, an investor or non-paid issue under Issue shares, a transfer's
-    transferor and recipient, and an employee award's recipient. These read one validated list of
-    the class's members and award recipients (`usePeople`).
+    transferor and recipient, and an employee award's recipient. Setup for a new class reads
+    the company directory (`useCompanyPeople`) even before the first class exists. Work on an
+    existing class uses its validated members and award recipients (`usePeople`).
   - member invitations, which list the company's current and former holders in every class and its
     award recipients (`invitationMembers`), without addresses. The app's invitation form uses the same
     choices, matching and 50-match limit in its own searchable list, and its employee award form the
