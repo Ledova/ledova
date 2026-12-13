@@ -18,7 +18,7 @@ import type {
   RegisterTransferMember,
   TokenHoldersResponse,
 } from '../types';
-import { utcToday } from '../utils/date';
+import { formatShortDate, utcToday } from '../utils/date';
 import { apiErrorSentence, createUserFriendlyError, failureStatus, refusalSentence } from '../utils/errors';
 import { isRegisterEvidenceReceipt, type RegisterSteps } from '../utils/register-commands';
 import {
@@ -100,7 +100,8 @@ export function useImportPreparation({
 }: ImportPreparationOptions) {
   const apiClient = useApiClient();
   const client = useQueryClient();
-  const today = utcToday();
+  const now = new Date();
+  const today = utcToday(now);
   const [resolvedMembers, setResolvedMembers] = useState<{
     source: RegisterTransferMember[];
     members: RegisterTransferMember[];
@@ -527,6 +528,7 @@ export function useImportPreparation({
   const errors = [error, approve.error, apply.error, reject.error].filter(Boolean);
   return {
     today,
+    recordDateHint: now.getDate() !== now.getUTCDate() ? `Latest date is ${formatShortDate(today)} (UTC).` : undefined,
     knownMembers,
     preserveParticulars,
     draft,

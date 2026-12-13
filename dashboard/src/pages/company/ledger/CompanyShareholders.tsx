@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { SelectField } from '@components/SelectField';
 import { FilterPopover } from '@components/FilterPopover';
 import {
@@ -23,6 +24,7 @@ export function CompanyShareholders({
   visible,
   blocked = false,
   people = [],
+  actions,
   onChange,
   onDelete,
   deleting = false,
@@ -33,6 +35,7 @@ export function CompanyShareholders({
   visible: boolean;
   blocked?: boolean;
   people?: Person[];
+  actions?: ReactNode;
   onChange?: (member: string) => void;
   onDelete?: (person: Person) => void;
   deleting?: boolean;
@@ -58,7 +61,7 @@ export function CompanyShareholders({
     </FilterPopover>
   );
   return (
-    <Section title="Current shareholders">
+    <Section title="Current shareholders" actions={actions}>
       <PageActions>{filters}</PageActions>
       {registers.some(({ initialized }) => !initialized) && (
         <p role="status" className="text-sm text-text-muted">

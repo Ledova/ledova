@@ -1,4 +1,4 @@
-import { useMemo, useRef, useEffect } from 'react';
+import { useContext, useMemo, useRef, useEffect } from 'react';
 import { generatePath } from 'react-router-dom';
 import { BuildingsIcon } from '@phosphor-icons/react';
 import {
@@ -13,6 +13,7 @@ import {
   type OrderSubmissionOwner,
 } from '@ledova/shared';
 import { Page, PageAction } from '@components/Page';
+import { PhoneBar } from '@components/PhoneBar';
 import { LinkRow, LoadError, Loading, Row, Rows, Section } from '@components/Ledger';
 import { Pager } from '@components/List';
 import { CompanyPicker } from '@components/CompanyPicker';
@@ -48,6 +49,7 @@ function SignedInOwnership({
   owner: OrderSubmissionOwner;
   currentOwner: () => OrderSubmissionOwner | null;
 }) {
+  const { phone } = useContext(PhoneBar);
   const context = useCompanyContext();
   const directory = context?.directory;
   const company = context?.company;
@@ -58,6 +60,7 @@ function SignedInOwnership({
     directory.owner?.ownerAccountUuid === owner.ownerAccountUuid &&
     !directory.hasError &&
     !directory.isLoading;
+  const canSwitch = current && directory.companies.length > 1;
   const guard = useMemo(
     () => () => {
       if (currentOwner() !== owner) throw new Error('Your signed-in account changed. Reopen your dashboard.');
@@ -140,10 +143,9 @@ function SignedInOwnership({
     ]);
   return (
     <Page
-      lede="Explore your companies and their share ownership."
+      lede={phone && canSwitch && company ? company.name : 'Explore your companies and their share ownership.'}
       actions={
-        current &&
-        directory.companies.length > 1 && (
+        canSwitch && (
           <FilterPopover label="Switch company" icon={<BuildingsIcon size={ICON_MD} aria-hidden="true" />}>
             {(close) => (
               <CompanyPicker

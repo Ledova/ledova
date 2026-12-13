@@ -19,7 +19,7 @@ export function renderOwnershipRing(
     onSelect,
     onHighlight,
     onReady,
-  }: Omit<OwnershipRingProps, 'highlighted'> & { onReady: () => void },
+  }: Omit<OwnershipRingProps, 'highlighted' | 'personalOnly'> & { onReady: () => void },
 ): OwnershipRingController {
   const tokens = getComputedStyle(container);
   const color = (name: string) => tokens.getPropertyValue(`--color-${name}`).trim();

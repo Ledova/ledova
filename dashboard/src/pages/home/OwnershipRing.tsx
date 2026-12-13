@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { formatShareCount, sharePercentage, type CompanyOwnershipSummary } from '@ledova/shared';
+import { formatShareCount, PERSONAL_OWNERSHIP, sharePercentage, type CompanyOwnershipSummary } from '@ledova/shared';
 import { useTheme } from '@hooks/useTheme';
 import type { OwnershipRingController } from './ownershipChart';
 import { OwnershipRingPlaceholder } from './OwnershipRingPlaceholder';
@@ -7,12 +7,20 @@ import { OwnershipRingPlaceholder } from './OwnershipRingPlaceholder';
 export interface OwnershipRingProps {
   classes: Pick<CompanyOwnershipSummary['classes'][number], 'uuid' | 'name' | 'symbol' | 'issuedSupply'>[];
   issuedSupply: string;
+  personalOnly: boolean;
   highlighted: string | null;
   onSelect: (uuid: string) => void;
   onHighlight: (uuid: string | null) => void;
 }
 
-export function OwnershipRing({ classes, issuedSupply, highlighted, onSelect, onHighlight }: OwnershipRingProps) {
+export function OwnershipRing({
+  classes,
+  issuedSupply,
+  personalOnly,
+  highlighted,
+  onSelect,
+  onHighlight,
+}: OwnershipRingProps) {
   const container = useRef<HTMLDivElement>(null);
   const callback = useRef({ onSelect, onHighlight });
   const controller = useRef<OwnershipRingController | null>(null);
@@ -94,11 +102,12 @@ export function OwnershipRing({ classes, issuedSupply, highlighted, onSelect, on
                   {formatShareCount(current?.issuedSupply ?? issuedSupply)}
                 </p>
                 <p className="truncate text-sm text-text-muted" title={current?.symbol}>
-                  {current ? current.symbol : 'issued shares'}
+                  {current ? current.symbol : personalOnly ? 'your shares' : 'issued shares'}
                 </p>
                 {current && (
                   <p className="text-sm tabular-nums text-text-muted">
                     {sharePercentage(current.issuedSupply!, issuedSupply)}
+                    {personalOnly && <span className="block text-xs"> {PERSONAL_OWNERSHIP.basis}</span>}
                   </p>
                 )}
               </div>

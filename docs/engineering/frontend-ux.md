@@ -29,8 +29,9 @@ Use the blocks in `dashboard/src/components/Ledger.tsx` and `mobile/src/componen
 - `Section` is one raised card with a hairline border and a Newsreader heading. Web uses
   `rounded-2xl` in the frame and `rounded-xl` outside it. Use a small heading or rule for
   groups inside. Keep paragraphs and the lede at `max-w-prose`. Put secondary controls in the
-  heading's `actions` slot (`action` on mobile). A collection's primary creation action follows
-  its last card in a right-aligned wrapping row.
+  heading's `actions` slot (`action` on mobile). Put creation after the last card, right-aligned.
+  For long lists such as Current shareholders, put the single **Add shareholder** action
+  beside the heading so it stays discoverable. Wrap it to the right below on narrow screens.
 - `Rows` holds labelled `Row` values (`Fact` on mobile). Use tabular figures. Stack labels
   over values below `sm` unless `inline` keeps a right-aligned, wrapping value beside its
   label. Use inline facts for authority requests, class summaries and setup review figures.
@@ -99,7 +100,8 @@ See [member access](../business/member-records.md#accepting-an-invitation).
 Show each company once and keep [switching](#choosing-a-company) available after failed reads.
 Never combine companies into a percentage. Label the denominator. Issued shares imply neither
 value nor voting power. A member sees their own position and permitted aggregates. With sharing
-off, label the chart as their own shares by class. Missing company totals are never zero.
+off, label personal percentages **of your shares** in the list and on the ring. Keep the
+denominator clear to screen readers and when the ring is hidden. Missing company totals are never zero.
 Keep awards separate below ownership, showing the promise and nonzero quantities with details
 on demand. Explain when issued shares already count in the holding.
 
@@ -133,7 +135,7 @@ Keep the 208px sidebar's brand and footer fixed while navigation scrolls. Below 
 shows the menu or back arrow, title, contextual actions and bell. Keep the page `h1` accessible.
 Put Dark theme beside Sign out in the footer, with the company below the person's name.
 Keep each name on one `text-xs` line in its stored case, truncated with a title. Repeat the
-company only for a picker, profile field, multi-company record or exact legal or recovery target.
+company only for a picker, profile field, multi-company context or exact legal or recovery target.
 Protect edits and held work on [company changes](#choosing-a-company). Company selection grants
 no authority.
 
@@ -315,7 +317,8 @@ switch request closes the panel and returns focus to its icon; the existing form
 held-work guards still decide navigation. Company selection has no separate row above the ownership
 view; class exploration keeps its breadcrumb. The app's **Switch company** opens the same popover and
 list, with the same companies and details, its search field starting empty; choosing the current
-company only closes it.
+company only closes it. With several companies and the sidebar tucked away, use the Dashboard
+subtitle for the selected company on both clients. Keep one switcher.
 
 A single company opens directly and hides the switcher. With several companies, an address that names
 no company, including sign-in, opens the company the person used last in this browser (remembered per
@@ -482,7 +485,8 @@ Open an import snapshot's allotments in the Allotments dialog. Reserve Details f
   Final validation opens the first invalid step. Hold submitted requests for recovery.
 - **Ledger steps.** `FormSteps` takes `onSelect` and `reachable` from `useImportPreparation`'s
   `goTo` and `stepReachable`. Earlier steps open directly and later ones check the current
-  step first. Reaching Review saves the draft. Going back retires that review for editing,
+  step first. On narrow screens, keep each word intact and wrap steps if needed.
+  Reaching Review saves the draft. Going back retires that review for editing,
   then opens the chosen step with the draft intact. Never remount on the form's own save.
 - **Allocation history.** Start empty. Keep one web editor expanded. **Add allocation**
   validates the active entry and folds it into a date, shares, paid and unpaid summary with
@@ -492,9 +496,10 @@ Open an import snapshot's allotments in the Allotments dialog. Reserve Details f
   holdings. New paid and unpaid blanks default to zero. Preserve stored unknown amounts.
 - **UTC dates.** Register and company dates are UTC calendar dates: `utcToday`
   (`packages/shared/src/utils/date.ts`) is their default and their `max`, so a date the server
-  would refuse as in the future can't be picked. A team invitation's deadline and appointment
-  expiry, and a representative authority request's expiry, are the end of the chosen UTC day; the
-  deadline is bounded to the next 30 days.
+  would refuse as in the future can't be picked. If the device's calendar day differs, explain
+  the UTC limit and show the latest available date beside the Ledger opening date.
+  Team invitation deadlines and appointment and authority request expiries fall at the end
+  of the chosen UTC day. Invitation deadlines must be within the next 30 days.
 - **Other bases.** An inspection copy's request date is a Sydney date (`sydneyToday`).
 - **Helpers.** `isCalendarDate` checks a typed date, and `addCalendarDays` moves a valid one. An ESLint rule in `dashboard/eslint.config.js` refuses `toISOString()` sliced or
   split into a date in the dashboard's source.

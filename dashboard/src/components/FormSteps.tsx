@@ -21,7 +21,7 @@ export function FormSteps({
     active.current?.focus({ preventScroll: true });
   }, [current]);
   return (
-    <ol aria-label={label} className="grid auto-cols-fr grid-flow-col gap-2 sm:gap-3">
+    <ol aria-label={label} className="flex flex-wrap gap-2 sm:grid sm:auto-cols-fr sm:grid-flow-col sm:gap-3">
       {steps.map((step, index) => {
         const here = current === step.id;
         const layout = 'flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center';
@@ -33,7 +33,7 @@ export function FormSteps({
             >
               {index + 1}
             </span>
-            <span className="text-xs font-medium [overflow-wrap:anywhere] sm:text-sm">
+            <span className="text-xs font-medium break-words sm:text-sm sm:[overflow-wrap:anywhere]">
               <span className="sr-only">{index + 1}. </span>
               {step.label}
             </span>
@@ -43,7 +43,7 @@ export function FormSteps({
           <li
             key={step.id}
             aria-current={here ? 'step' : undefined}
-            className={`min-w-0 border-b-2 pb-3 ${here ? 'border-brand-mid text-text-primary' : 'border-border-subtle text-text-muted'}`}
+            className={`min-w-min flex-1 border-b-2 sm:min-w-0 pb-3 ${here ? 'border-brand-mid text-text-primary' : 'border-border-subtle text-text-muted'}`}
           >
             {onSelect && !here ? (
               <button
