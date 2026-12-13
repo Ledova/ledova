@@ -193,22 +193,22 @@ through the shared `useCompanyCertificates` with the app's session and no member
 records for one share class, each issue or transfer newest first in the web's two-line rows: its
 shareholders and changes, then the kind, class and short date (and ledger date), with
 **Certificate:** None due, the entry was reversed on a reversed entry and a compact **Prepare**
-beneath one that can be prepared. Filters holds the web's drafts, Share class
-when there is more than one, Shareholder and Certificate status, with **Clear**, which keeps the class,
-and **Apply**; the server filters the whole history before paging, and **Load more register entries**
+beneath one that can be prepared. Choose a class on the page when several are available.
+Filters holds the web's Shareholder and Certificate status fields. **Clear** keeps the class.
+**Apply** filters the full history on the server before paging. **Load more register entries**
 reads the next page, a failed one leaving the list marked incomplete. **Prepare** opens the
 web's form in its row, hiding the other rows and holding the filters (`ClassCertificate.tsx`, through
 the shared `useClassCertificate`): the share movements, company date, ledger date and
 recording time, **Preview**, which adds the PDF's page count, then **Download**, which shares the
 unsigned certificate ([document view copies](#document-view-copies)). For anyone else it is the member's own
-entries in one share class, newest first. For a member with more than one class, Filters opens the
-web's panel under its button (`FilterPopover`) with Share class and Apply. Each record shows the
+entries in one share class, newest first. Members with several classes use the same on-page
+class picker. Each record shows the
 kind and class with the change, then its date (and ledger date), with no action. A class the member
 is not recorded in says so, as does a company that records neither register access nor a member
 record for the person; a failed read offers Try again.
 Inspection copies (`InspectionCopiesScreen.tsx`) is the web's page for a register reader of the
-selected company: the selected class's name, with **Share class** in Filters when there is more than
-one, then the Prepared copies card read through the shared `useClassRegister`,
+selected company. As on Certificates, a sole class opens automatically. Otherwise choose
+**Share class** above the Prepared copies card, read through the shared `useClassRegister`,
 `useInspectionCopies` and `useClassInspectionCopy`: each recipient, then one muted line with the
 short request date, any late delivery and who prepared it when, then the instruction. **Prepare**
 beneath the card opens the web's New inspection copy card. Its request date is typed as `YYYY-MM-DD` (Sydney), starting
@@ -316,9 +316,9 @@ Company pack and Inspection copies key forms by their source identity, not trans
 an entire register snapshot, and keep their drafts while their sources are rechecked.
 Employee share scheme (`EmployeeSchemeScreen.tsx`) is the web's view at phone width for a register
 reader of the selected company, read through `useCompanyRegisters.ts` and the shared
-`useRegisterAwards`: one share class's card, titled with the class (oldest first by default, and **Share
-class** in Filters when there is more than one, locked while a preparation is open or held), listing
-each award as the web's two-line row (the recipient with its promised shares at the right, then the
+`useRegisterAwards`. The list includes every class unless filtered by **Share class**. With
+one class it opens directly. Preparation pins the selected class until the draft or recovery closes.
+Each award uses the web's two-line row (the recipient with its promised shares at the right, then the
 agreement date and its vested and issued shares), or
 the web's empty, read-only, loading and failure lines. **Record an employee award**, below the card for
 someone who can prepare the register of an opened class, replaces the list with the web's form

@@ -16,7 +16,6 @@ import {
 } from '@ledova/shared';
 import { AccountCheck } from '../../components/AccountCheck';
 import { CompanyContextNotice } from '../../components/CompanyContextNotice';
-import { FilterPopover } from '../../components/FilterPopover';
 import {
   Action,
   Actions,
@@ -32,7 +31,7 @@ import { Page } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
 import { useCompanyPageScope } from '../../hooks/useCompanyPageScope';
 import { Field } from '../../components/Field';
-import { SelectField } from '../../components/SelectField';
+import { DocumentClass } from './DocumentClass';
 import { useAppTheme } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { SHARE_SHEET_FILES } from '../../services/documentCopies';
@@ -111,25 +110,6 @@ function CompanyInspectionCopies({
       links={!open && <WorkspaceLinks current="InspectionCopies" />}
       available={available}
       unavailable={<RegisterAccess owner={owner} />}
-      titleAction={
-        available && source.sourceReady && source.options.length > 1 ? (
-          <FilterPopover>
-            {(close) => (
-              <SelectField
-                label="Share class"
-                options={source.options.map((item) => ({ value: item.uuid, label: `${item.name} · ${item.symbol}` }))}
-                value={source.token}
-                disabled={open}
-                onChange={(token) => {
-                  if (open) return;
-                  close();
-                  setChosen(token);
-                }}
-              />
-            )}
-          </FilterPopover>
-        ) : undefined
-      }
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -142,6 +122,7 @@ function CompanyInspectionCopies({
         />
       }
     >
+      <DocumentClass classes={source.options} selected={source.token} disabled={open} onChoose={setChosen} />
       {source.hasError ? (
         <LoadError retry={retry} busy={source.isRefreshing}>
           The register could not be loaded.
@@ -150,8 +131,10 @@ function CompanyInspectionCopies({
         <Text style={styles.muted}>
           A current company register appointment is required to prepare inspection copies.
         </Text>
-      ) : !source.sourceReady || (!register && source.options.length > 0) ? (
+      ) : !source.sourceReady || (!register && source.token) ? (
         <Loading>Loading the register…</Loading>
+      ) : source.options.length === 0 ? (
+        <Text style={styles.muted}>No share classes yet.</Text>
       ) : null}
       {open && !source.ready && (
         <View>
@@ -172,9 +155,11 @@ function CompanyInspectionCopies({
           accessibilityElementsHidden={!source.ready}
           importantForAccessibility={source.ready ? 'auto' : 'no-hide-descendants'}
         >
-          <Text style={styles.muted}>
-            {register.token.name} · {register.token.symbol}
-          </Text>
+          {source.options.length === 1 && (
+            <Text style={styles.muted}>
+              {register.token.name} · {register.token.symbol}
+            </Text>
+          )}
           <ClassInspectionCopy
             key={register.token.uuid}
             owner={owner}
@@ -183,7 +168,10 @@ function CompanyInspectionCopies({
             sourceReady={source.ready}
             open={open}
             onBusyChange={setFormBusy}
-            onOpenChange={setOpen}
+            onOpenChange={(next) => {
+              if (next) setChosen(register.token.uuid);
+              setOpen(next);
+            }}
           />
         </View>
       )}

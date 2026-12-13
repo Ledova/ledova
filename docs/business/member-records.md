@@ -34,24 +34,26 @@ shareholding, member access and staff permissions give no output authority.
 On the web and in the app, **Documents** opens one **Certificates** page for the selected company.
 Register readers prepare the company's certificates there; a member who is not a register reader sees
 the entries that changed their own holding.
-**Inspection copies** and **Company pack** remain alongside Certificates where company access permits
-them. Certificates and Inspection copies use one selected share class. Certificates keeps the class
-visible in each record, and a register reader's rows offer **Prepare** where a
-certificate can be prepared and say **None due, the entry was reversed** where none is due. For a
-register reader the **Filters** icon opens a compact panel with **Share class** when there is more
-than one, shareholder search and certificate status (**All**, **Can prepare** or **Reversed**);
-**Apply** filters the full permitted history and **Clear** removes search and status while keeping
-the class. A member's Filters hold only **Share class**, when they have more than one. Company pack
+**Reports** groups **Inspection copies** and, for company administrators, **Company pack**.
+Certificates and Inspection copies show history for one share class at a time. A single
+available class opens automatically, as does a valid link to a class. Otherwise use **Share class**
+on the page to choose which records to load. The class stays fixed during preparation.
+
+Certificate records show the class on each row. Register readers see **Prepare** on eligible entries
+and **None due, the entry was reversed** on reversed entries. For register readers, **Filters** opens
+shareholder search and certificate status (**All**, **Can prepare** or **Reversed**).
+**Apply** filters the full permitted history for the selected class. **Clear** removes search and
+status while keeping the class. Members can switch between their own classes. Company pack
 covers the company. Find [shareholder documents](register.md#shareholder-documents) on the person's
 page and [class documents](issuing-shares.md#class-rights) with the class rights.
 
-| Output               | Who prepares it                        | Where                                 | What Ledova keeps                                        |
-| -------------------- | -------------------------------------- | ------------------------------------- | -------------------------------------------------------- |
+| Output               | Who prepares it                        | Where                                       | What Ledova keeps                                        |
+| -------------------- | -------------------------------------- | ------------------------------------------- | -------------------------------------------------------- |
 | Inspection copy      | A register reader                      | **Documents → Reports → Inspection copies** | SHA-256, instruction, request date, recipient, late flag |
-| Certificate          | A register reader                      | **Documents** → **Certificates**      | SHA-256 and instruction                                  |
-| Notice figures       | Platform staff, on written instruction | Admin, **Register outputs**           | SHA-256, period and instruction                          |
+| Certificate          | A register reader                      | **Documents** → **Certificates**            | SHA-256 and instruction                                  |
+| Notice figures       | Platform staff, on written instruction | Admin, **Register outputs**                 | SHA-256, period and instruction                          |
 | Core company pack    | A company administrator                | **Documents → Reports → Company pack**      | Manifest SHA-256, instruction, recipient, per class      |
-| Broader company pack | Platform staff, on written instruction | Admin, **Company packs**              | As for a core pack                                       |
+| Broader company pack | Platform staff, on written instruction | Admin, **Company packs**                    | As for a core pack                                       |
 
 Ledova keeps a fingerprint, not the file. Output records cannot
 be rewritten, and each records whether it was produced through the company's pages or platform

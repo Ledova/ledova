@@ -309,16 +309,14 @@ function OwnShareholder({
             )}
           </Section>
           {prepare && recorded?.particularsRetained && changing && (
-            <>
-              <AddShareholder
-                company={company}
-                classes={data.classes.data ?? []}
-                registers={registers}
-                member={member}
-                hasRecipient
-              />
-              <PageAction label="Cancel" onClick={() => setChanging(false)} />
-            </>
+            <AddShareholder
+              company={company}
+              classes={data.classes.data ?? []}
+              registers={registers}
+              member={member}
+              hasRecipient
+              onClose={() => setChanging(false)}
+            />
           )}
           <Section title="History">
             {privately(data.entries, 'Their history', () =>

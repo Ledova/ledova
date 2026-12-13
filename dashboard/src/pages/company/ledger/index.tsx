@@ -19,7 +19,7 @@ import {
 } from '@ledova/shared';
 import { LoadError, Loading, Section } from '@components/Ledger';
 import { PageTitle } from '@components/PageTitle';
-import { documentView, ledgerTask, pageTitle, type DocumentView, type LedgerTask } from '@utils/destinations';
+import { documentView, ledgerTask, pageTitle, type LedgerTask } from '@utils/destinations';
 import type { Landed } from '@pages/company/ledger/shared/registerPlace';
 import { Page, PageActions, PageLink } from '@components/Page';
 import { CompanyContextNotice } from '@components/CompanyContextNotice';
@@ -156,12 +156,6 @@ function OwnRegister({
       return next;
     });
   }, []);
-  const [taskSelection, setTaskSelection] = useState<{
-    company: string;
-    token: string;
-    task: LedgerTask | 'awards' | DocumentView;
-    locationKey: string;
-  } | null>(null);
   const [retainedScope, setRetainedScope] = useState<{
     company: { uuid: string; name: string };
     registers: TokenHoldersResponse[];
@@ -174,8 +168,10 @@ function OwnRegister({
       : undefined;
   const guard = useMemo(() => ownerGuard(owner, currentOwner), [owner, currentOwner]);
   const listedClasses = useRegisterClasses(owner, guard);
+  const classView = hash === '#awards' || documents === 'inspection-copies';
   const statedToken =
-    !activity && typeof location.state?.registerToken === 'string' ? location.state.registerToken : '';
+    (classView && new URLSearchParams(location.search).get('class')) ||
+    (!activity && typeof location.state?.registerToken === 'string' ? location.state.registerToken : '');
   const registerToken =
     listedClasses.isSuccess && !listedClasses.data.some(({ uuid }) => uuid === statedToken) ? '' : statedToken;
   const statedCompany =
@@ -337,17 +333,9 @@ function OwnRegister({
       : undefined;
   const taskToken =
     requestedToken ??
-    (scope &&
-    (ledgerTask(hashTask) ||
-      hashTask === 'awards' ||
-      documents ||
-      (registerTask && scope.company.uuid === registerCompany))
+    (scope && !classView && (ledgerTask(hashTask) || (registerTask && scope.company.uuid === registerCompany))
       ? scope.registers[0]?.token.uuid
       : undefined);
-  const localSelection =
-    taskSelection?.company === scope?.company.uuid && taskSelection?.locationKey === location.key
-      ? taskSelection
-      : null;
   const pinned = [...heldClasses].find((key) =>
     ['allotments/', 'grants/', 'transfer/', 'corrections/', 'awards/'].some((prefix) => key.startsWith(prefix)),
   );
@@ -359,18 +347,23 @@ function OwnRegister({
         ? 'transfer'
         : pinnedParts?.[0] === 'corrections'
           ? 'corrections'
-          : ledgerTask(
-              localSelection?.task ?? (taskToken || registerTask === 'corrections' ? registerTask : undefined),
-            );
+          : taskToken || registerTask === 'corrections'
+            ? registerTask
+            : undefined;
   const candidateToken =
     pinnedParts && pinnedParts[1] !== 'company'
       ? pinnedParts[1]
       : view === 'awards' && editingAwards.size > 0
         ? [...editingAwards][0]
-        : (localSelection?.token ?? taskToken);
+        : documents === 'inspection-copies' && documentTask?.startsWith('inspection/')
+          ? documentTask.slice('inspection/'.length)
+          : taskToken;
+  const missingClass = classView && !!statedToken && !requestedToken && !candidateToken;
   const selectedToken = scope?.registers.some(({ token }) => token.uuid === candidateToken)
     ? candidateToken
-    : scope?.registers[0]?.token.uuid;
+    : (view === 'register' && selectedTask) || (scope?.registers.length === 1 && !missingClass)
+      ? scope?.registers[0]?.token.uuid
+      : undefined;
   const selectedClass = scope?.registers.find(({ token }) => token.uuid === selectedToken)?.token;
   const canAddClass =
     !held &&
@@ -404,6 +397,7 @@ function OwnRegister({
   const focusedContext = useRef('');
   useEffect(() => {
     if (
+      location.state?.classFilter ||
       focusedContext.current === location.key ||
       held ||
       !sourceReady ||
@@ -423,6 +417,7 @@ function OwnRegister({
     focusedContext.current = location.key;
   }, [
     location.key,
+    location.state?.classFilter,
     held,
     sourceReady,
     view,
@@ -434,6 +429,22 @@ function OwnRegister({
     scope,
   ]);
 
+  const classLocked =
+    held || (view === 'awards' && editingAwards.size > 0) || (documents === 'inspection-copies' && !!documentTask);
+  const chooseClass = (token: string) => {
+    if (!scope || classLocked || !sourceReady) return;
+    const search = new URLSearchParams(location.search);
+    search.set('company', scope.company.uuid);
+    if (classView && token) search.set('class', token);
+    else search.delete('class');
+    navigate(
+      { pathname: location.pathname, search: search.toString(), hash },
+      {
+        replace: true,
+        state: { classFilter: true, registerToken: token, registerTask: classView ? undefined : selectedTask },
+      },
+    );
+  };
   const membersVisible = view === 'member-access' && (!memberHeld || view === heldShareholderView);
   return (
     <RegisterPage
@@ -483,36 +494,65 @@ function OwnRegister({
         )
       }
     >
+      {scope && classView && sourceReady && scope.registers.length === 0 && (
+        <p className="text-sm text-text-muted">No share classes yet.</p>
+      )}
+      {scope && sourceReady && missingClass && (
+        <p className="text-sm text-text-muted">This share class is unavailable for the selected company.</p>
+      )}
       {scope &&
-        ((view === 'register' && selectedTask) || view === 'awards' || documents === 'inspection-copies') &&
         sourceReady &&
-        scope.registers.length > 1 && (
+        scope.registers.length > 0 &&
+        (scope.registers.length > 1 || missingClass) &&
+        (documents === 'inspection-copies' ? (
+          <SelectField
+            label="Share class"
+            options={[
+              { value: '', label: 'Choose a share class', disabled: true },
+              ...scope.registers.map(classOption),
+            ]}
+            value={selectedToken ?? ''}
+            disabled={classLocked}
+            onChange={chooseClass}
+          />
+        ) : (view === 'register' && selectedTask) || view === 'awards' ? (
           <PageActions>
             <FilterPopover
-              resetKey={`${scope.company.uuid}/${documents ?? (view === 'awards' ? 'awards' : selectedTask)}`}
+              resetKey={`${scope.company.uuid}/${view === 'awards' ? 'awards' : selectedTask}`}
+              active={view === 'awards' && !!selectedToken}
             >
               {(close) => (
                 <SelectField
                   label="Share class"
-                  options={scope.registers.map(classOption)}
-                  value={selectedToken}
-                  disabled={held || (view === 'awards' && editingAwards.size > 0)}
+                  options={[
+                    ...(missingClass
+                      ? [{ value: '', label: 'Choose a share class', disabled: true }]
+                      : view === 'awards'
+                        ? [{ value: '', label: 'All share classes' }]
+                        : []),
+                    ...scope.registers.map(classOption),
+                  ]}
+                  value={selectedToken ?? ''}
+                  disabled={classLocked}
                   onChange={(token) => {
-                    if (!held && (view !== 'awards' || editingAwards.size === 0) && sourceReady) {
-                      close();
-                      setTaskSelection({
-                        company: scope.company.uuid,
-                        token,
-                        task: documents ?? (view === 'awards' ? 'awards' : selectedTask!),
-                        locationKey: location.key,
-                      });
-                    }
+                    close();
+                    chooseClass(token);
                   }}
                 />
               )}
             </FilterPopover>
           </PageActions>
-        )}
+        ) : null)}
+      {scope && view === 'awards' && !selectedToken && !missingClass && scope.registers.length > 1 && (
+        <ClassAwards
+          key={`awards/${scope.company.uuid}`}
+          owner={owner}
+          guard={guard}
+          registers={scope.registers}
+          company={scope.company.uuid}
+          sourceReady={sourceReady}
+        />
+      )}
       {activity && company && classes.isSuccess && !preferenceRead.isError ? (
         <Activity
           key={`activity/${company.uuid}`}
@@ -641,7 +681,8 @@ function OwnRegister({
         />
       )}
       {scope &&
-        ((view === 'register' && selectedTask) || documents === 'inspection-copies') &&
+        ((view === 'register' && selectedTask) ||
+          (documents === 'inspection-copies' && scope.registers.length === 1)) &&
         sourceReady &&
         selectedClass && (
           <p className="text-sm text-text-muted">
@@ -751,17 +792,20 @@ function OwnRegister({
                     </Section>
                   </div>
                   <div hidden={view !== 'awards'} className="space-y-5">
-                    <ClassAwards
-                      key={`${scope.company.uuid}/${register.token.uuid}`}
-                      owner={owner}
-                      guard={guard}
-                      register={register}
-                      company={scope.company.uuid}
-                      sourceReady={sourceReady}
-                      onHeldChange={awardHeld}
-                      onEditingChange={awardEditing}
-                      active={view === 'awards' && selectedToken === register.token.uuid}
-                    />
+                    {((view === 'awards' && selectedToken === register.token.uuid) ||
+                      editingAwards.has(register.token.uuid)) && (
+                      <ClassAwards
+                        key={`${scope.company.uuid}/${register.token.uuid}`}
+                        owner={owner}
+                        guard={guard}
+                        registers={[register]}
+                        company={scope.company.uuid}
+                        sourceReady={sourceReady}
+                        onHeldChange={awardHeld}
+                        onEditingChange={awardEditing}
+                        active={view === 'awards' && selectedToken === register.token.uuid}
+                      />
+                    )}
                   </div>
                   <div
                     hidden={

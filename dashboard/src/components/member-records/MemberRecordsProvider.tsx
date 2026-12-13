@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { DESTINATIONS, useMemberRecords } from '@ledova/shared';
 import { MemberWorkspaceContext } from './useMemberWorkspace';
@@ -39,7 +39,6 @@ function MemberState({
   const requested = new URLSearchParams(location.search).get('company');
   const requestedClass =
     location.pathname === DESTINATIONS.certificates.path ? new URLSearchParams(location.search).get('class') : null;
-  const [token, setToken] = useState('');
   const selectionOwner = useRef<typeof read.owner>(null);
   const initialHistory = useRef('');
   const held = read.refreshing || read.readFailed || !read.owner;
@@ -49,7 +48,6 @@ function MemberState({
     if (selectionOwner.current !== read.owner || read.selectedUuid !== wanted) {
       selectionOwner.current = read.owner;
       initialHistory.current = '';
-      setToken('');
       read.select(wanted);
     }
   }, [read.owner, read.listReady, read.refreshing, read.records, read.selectedUuid, read.select, requested, active]);
@@ -61,28 +59,14 @@ function MemberState({
     } else if (read.record && !held) {
       const item = requestedClass
         ? read.record.classes.find((item) => item.uuid === requestedClass)
-        : (read.record.classes.find((item) => item.uuid === token) ?? read.record.classes[0]);
+        : read.record.classes.length === 1
+          ? read.record.classes[0]
+          : undefined;
       const selection = item ? `${read.record.uuid}/${item.uuid}` : '';
       if (selection === initialHistory.current) return;
       initialHistory.current = selection;
-      setToken(item?.uuid ?? '');
       read.selectToken(item?.uuid ?? '');
     }
-  }, [certificates, read.record, read.selectToken, held, token, requestedClass]);
-  return (
-    <MemberWorkspaceContext.Provider
-      value={{
-        read,
-        held,
-        token,
-        selectToken: (uuid) => {
-          if (held) return;
-          setToken(uuid);
-          read.selectToken(uuid);
-        },
-      }}
-    >
-      {children}
-    </MemberWorkspaceContext.Provider>
-  );
+  }, [certificates, read.record, read.selectToken, held, requestedClass]);
+  return <MemberWorkspaceContext.Provider value={{ read, held }}>{children}</MemberWorkspaceContext.Provider>;
 }

@@ -16,6 +16,7 @@ import {
   allPeopleKey,
   usePeople,
   awardsKey,
+  companyAwardsKey,
   grantsKey,
   useRegisterAward,
   useRegisterGrants,
@@ -118,9 +119,13 @@ export function useNonPaidIssues({
     await grants.refetch({ throwOnError: true });
     check();
     await Promise.all(
-      [awardsKey(owner, token), registerHoldersKey(owner), entriesKey(owner, token), allPeopleKey(owner)].map(
-        (queryKey) => client.invalidateQueries({ queryKey }),
-      ),
+      [
+        awardsKey(owner, token),
+        companyAwardsKey(owner, company),
+        registerHoldersKey(owner),
+        entriesKey(owner, token),
+        allPeopleKey(owner),
+      ].map((queryKey) => client.invalidateQueries({ queryKey })),
     );
   };
   const newEffectGuard = (kind: RegisterDecisionKind) => {

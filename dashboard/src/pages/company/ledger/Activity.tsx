@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  ACTIVITY_ACTIONS,
   DESTINATIONS,
   pageOf,
   useRegisterActivity,
@@ -101,11 +102,11 @@ export function Activity({
           </PageActions>
           {classes.length > 0 && (
             <Actions>
-              {(['issue', 'transfer', 'corrections'] as const).map((task) =>
+              {ACTIVITY_ACTIONS.map(({ task, ...action }) =>
                 selected ? (
-                  <PageLink key={task} label={tasks[task]} {...registerPlace({ company, token: selected, task })} />
+                  <PageLink key={task} {...action} {...registerPlace({ company, token: selected, task })} />
                 ) : (
-                  <PageAction key={task} label={tasks[task]} onClick={() => setChoosing(task)} />
+                  <PageAction key={task} {...action} onClick={() => setChoosing(task)} />
                 ),
               )}
             </Actions>

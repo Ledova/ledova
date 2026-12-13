@@ -3,6 +3,8 @@ export const REGISTER_AWARD_COPY = {
   PREPARE: 'Record an employee award',
   SUBMIT: 'Record award',
   EMPTY: 'No employee award has been recorded for this share class.',
+  COMPANY_EMPTY: 'No employee awards have been recorded for this company.',
+  CHOOSE_CLASS: 'Choose a share class in Filters to record an employee award.',
   READ_ONLY_NOTE: 'Recording award changes needs current company administration or register preparation authority.',
   SHARES: 'Promised shares',
   TERMS: 'Agreement terms',

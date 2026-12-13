@@ -7,9 +7,7 @@ import { Action, FormActions, LinkRow, Rows, Section } from '../../components/Le
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { useShareholderStyles } from './useShareholderStyles';
 
-export function AddShareholder(
-  props: ShareChangeOptions & { hasRecipient: boolean; onPerson?: () => void; onClose: () => void },
-) {
+export function AddShareholder(props: ShareChangeOptions & { onPerson?: () => void; onClose: () => void }) {
   const { company, member, registers, hasRecipient, onPerson, onClose } = props;
   const look = useShareholderStyles();
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
@@ -20,7 +18,6 @@ export function AddShareholder(
     if (change.id === 'issue') navigation.navigate('IssueShares', { company, token, member: member ?? 'new' });
     else if (change.id === 'opening')
       navigation.navigate('RegisterSetup', { company, token, from: 'Shareholders', openingMember: member });
-    else if (!hasRecipient && onPerson) onPerson();
     else navigation.navigate('TransferPreparation', { company, token, toMember: member });
   };
   return (
@@ -56,13 +53,13 @@ export function AddShareholder(
               <LinkRow
                 key={change.id}
                 label={change.label}
-                onPress={() => (only ? open(change, only.token.uuid) : setChoice(change.id))}
+                onPress={
+                  change.id === 'transfer' && !hasRecipient && onPerson
+                    ? onPerson
+                    : () => (only ? open(change, only.token.uuid) : setChoice(change.id))
+                }
               >
-                <Text style={look.muted}>
-                  {change.id === 'transfer' && !hasRecipient
-                    ? 'Save the recipient first, then choose the shares to transfer.'
-                    : change.detail}
-                </Text>
+                <Text style={look.muted}>{change.detail}</Text>
                 {only && <Text style={look.muted}>{`${only.token.name} · ${only.token.symbol}`}</Text>}
               </LinkRow>
             );

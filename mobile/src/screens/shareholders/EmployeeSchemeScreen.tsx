@@ -9,6 +9,7 @@ import {
   allPeopleKey,
   appointmentForRegisterStep,
   awardsKey,
+  companyAwardsKey,
   formatDate,
   awardSummary,
   hasCurrentRegisterReadAuthority,
@@ -91,7 +92,8 @@ function CompanyScheme({
   const [refreshing, setRefreshing] = useState(false);
   const refreshAwards = useRef<() => Promise<unknown>>(async () => undefined);
   const registers = source.registers ?? [];
-  const register = registers.find(({ token }) => token.uuid === chosen) ?? registers[0];
+  const register = registers.find(({ token }) => token.uuid === chosen);
+  const look = useShareholderStyles();
   return (
     <Page
       testID="employee-scheme-scroll"
@@ -114,16 +116,19 @@ function CompanyScheme({
         )
       }
       titleAction={
-        available && source.sourceReady && registers.length > 1 && register ? (
-          <FilterPopover>
+        available && source.sourceReady && registers.length > 1 ? (
+          <FilterPopover active={!!register}>
             {(close) => (
               <SelectField
                 label="Share class"
-                options={registers.map(({ token }) => ({
-                  value: token.uuid,
-                  label: `${token.name} · ${token.symbol}`,
-                }))}
-                value={register.token.uuid}
+                options={[
+                  { value: '', label: 'All share classes' },
+                  ...registers.map(({ token }) => ({
+                    value: token.uuid,
+                    label: `${token.name} · ${token.symbol}`,
+                  })),
+                ]}
+                value={register?.token.uuid ?? ''}
                 disabled={editing || held}
                 onChange={(token) => {
                   if (editing || held) return;
@@ -156,19 +161,21 @@ function CompanyScheme({
         <LoadError retry={source.retry} busy={source.isRefreshing}>
           The register could not be loaded.
         </LoadError>
-      ) : !source.sourceReady && !register ? (
+      ) : !source.sourceReady && !registers.length ? (
         <Loading>Loading the register…</Loading>
       ) : null}
-      {register && (
+      {source.sourceReady && !registers.length && <Text style={look.muted}>No share classes yet.</Text>}
+      {registers.length > 0 && (
         <ClassAwards
-          key={`${company}/${register.token.uuid}`}
+          key={register?.token.uuid ?? (registers.length === 1 ? registers[0].token.uuid : 'all')}
           owner={owner}
           company={company}
-          register={register}
+          registers={register ? [register] : registers}
           guard={source.guard}
           accountGuard={source.accountGuard}
           sourceReady={source.sourceReady}
           refreshRef={refreshAwards}
+          onPrepareClass={setChosen}
           onEditingChange={setEditing}
           onHeldChange={setHeld}
         />
@@ -180,29 +187,31 @@ function CompanyScheme({
 function ClassAwards({
   owner,
   company,
-  register,
+  registers,
   guard,
   accountGuard,
   sourceReady,
   refreshRef,
+  onPrepareClass,
   onEditingChange,
   onHeldChange,
 }: {
   owner: OrderSubmissionOwner;
   company: string;
-  register: TokenHoldersResponse;
+  registers: TokenHoldersResponse[];
   guard: () => void;
   accountGuard: () => void;
   sourceReady: boolean;
   refreshRef: RefObject<() => Promise<unknown>>;
+  onPrepareClass: (token: string) => void;
   onEditingChange: (editing: boolean) => void;
   onHeldChange: (held: boolean) => void;
 }) {
   const client = useQueryClient();
   const look = useShareholderStyles();
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
-  const [editing, setEditing] = useState(false);
   const [formAppointment, setFormAppointment] = useState<OwnCompanyAppointment | null>(null);
+  const editing = !!formAppointment;
   const [formHeld, setFormHeld] = useState(false);
   const live = useRef(true);
   const latestAppointments = useRef<OwnCompanyAppointment[]>([]);
@@ -226,11 +235,20 @@ function ClassAwards({
     },
     [guard, company],
   );
-  const token = register.token.uuid;
-  const awards = useRegisterAwards(owner, company, token, check, readable && sourceReady, orderSubmissionSession);
+  const register = registers.length === 1 ? registers[0] : undefined;
+  const token = register?.token.uuid ?? '';
+  const classes = new Map(registers.map(({ token }) => [token.uuid, token.symbol]));
+  const awards = useRegisterAwards(
+    owner,
+    company,
+    [...classes.keys()],
+    check,
+    readable && sourceReady,
+    orderSubmissionSession,
+  );
   const appointment =
     readable && appointments.isSuccess ? appointmentForRegisterStep(appointments.data, company, 'prepare') : undefined;
-  const supported = register.initialized;
+  const supported = !!register?.initialized;
   const members = usePeople(
     owner,
     token,
@@ -274,10 +292,12 @@ function ClassAwards({
     await awards.refetch({ cancelRefetch: false, throwOnError });
     check();
     await Promise.all([
-      client.invalidateQueries({
-        queryKey: awardsKey(owner, token),
-        predicate: ({ queryKey }) => queryKey.length > awardsKey(owner, token).length,
-      }),
+      token && client.invalidateQueries({ queryKey: companyAwardsKey(owner, company) }),
+      token &&
+        client.invalidateQueries({
+          queryKey: awardsKey(owner, token),
+          predicate: ({ queryKey }) => queryKey.length > awardsKey(owner, token).length,
+        }),
       client.invalidateQueries({ queryKey: allPeopleKey(owner) }),
       client.invalidateQueries({ queryKey: [...registerKey(owner), 'invitation-awards', company] }),
       client.invalidateQueries({ queryKey: [...registerKey(owner), 'member-awards', company] }),
@@ -307,23 +327,28 @@ function ClassAwards({
       )}
     </>
   );
-  const className = `${register.token.name} · ${register.token.symbol}`;
+  const className = register ? `${register.token.name} · ${register.token.symbol}` : 'All share classes';
   return (
     <>
       <Section title={editing ? COPY.PREPARE : sourceReady && readable ? className : COPY.TITLE}>
         {editing && sourceReady && readable && <Text style={look.muted}>{className}</Text>}
         {status}
-        {!editing && visible && awards.data?.length === 0 && <Text style={look.muted}>{COPY.EMPTY}</Text>}
+        {!register && appointment && visible && <Text style={look.muted}>{COPY.CHOOSE_CLASS}</Text>}
+        {!editing && visible && awards.data?.length === 0 && (
+          <Text style={look.muted}>{register ? COPY.EMPTY : COPY.COMPANY_EMPTY}</Text>
+        )}
         {!editing && visible && !!awards.data?.length && (
           <View accessibilityLabel="Employee awards">
             <Rows>
               {awards.data.map((award) => (
                 <LinkRow
                   key={award.uuid}
-                  label={award.recipientName}
-                  accessibilityLabel={`${award.recipientName} (employee award, agreement ${formatDate(award.termsOn)})`}
+                  label={register ? award.recipientName : `${award.recipientName} · ${classes.get(award.token)}`}
+                  accessibilityLabel={`${award.recipientName} (employee award, ${register ? '' : `${classes.get(award.token)}, `}agreement ${formatDate(award.termsOn)})`}
                   figure={awardSummary(award).figure}
-                  onPress={() => navigation.navigate('EmployeeAward', { company, token, award: award.uuid })}
+                  onPress={() =>
+                    navigation.navigate('EmployeeAward', { company, token: award.token, award: award.uuid })
+                  }
                 >
                   <Text style={look.small}>{awardSummary(award).facts}</Text>
                 </LinkRow>
@@ -337,7 +362,7 @@ function ClassAwards({
             The retained recipients could not be loaded.
           </LoadError>
         )}
-        {editing && formAppointment && (
+        {formAppointment && (
           <AwardForm
             key={`${company}/${token}/${formAppointment.uuid}`}
             company={company}
@@ -355,17 +380,13 @@ function ClassAwards({
                 'prepare',
               )
             }
-            onCancel={() => {
-              setEditing(false);
-              setFormAppointment(null);
-            }}
+            onCancel={() => setFormAppointment(null)}
             onHeldChange={setFormHeld}
             onRecorded={async () => {
               check();
               await refresh(true);
               check();
               setFormHeld(false);
-              setEditing(false);
               setFormAppointment(null);
             }}
           />
@@ -378,8 +399,8 @@ function ClassAwards({
             label={COPY.PREPARE}
             disabled={blocked || formHeld}
             onPress={() => {
+              onPrepareClass(token);
               setFormAppointment(appointment);
-              setEditing(true);
             }}
           />
         </Actions>

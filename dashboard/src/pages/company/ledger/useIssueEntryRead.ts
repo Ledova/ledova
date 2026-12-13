@@ -10,6 +10,7 @@ import {
   registerHoldersKey,
   allPeopleKey,
   awardsKey,
+  companyAwardsKey,
   grantsKey,
   allotmentsKey,
   entriesKey,
@@ -91,9 +92,13 @@ export function useIssueEntryRead({
         guard();
         if (keys.some((key, index) => previous[index] !== client.getQueryData(key)))
           await Promise.all(
-            [registerHoldersKey(owner), awardsKey(owner, token), entriesKey(owner, token), allPeopleKey(owner)].map(
-              (queryKey) => client.invalidateQueries({ queryKey }, { cancelRefetch: false }),
-            ),
+            [
+              registerHoldersKey(owner),
+              awardsKey(owner, token),
+              companyAwardsKey(owner, company),
+              entriesKey(owner, token),
+              allPeopleKey(owner),
+            ].map((queryKey) => client.invalidateQueries({ queryKey }, { cancelRefetch: false })),
           );
       } catch {
         return;

@@ -21,6 +21,10 @@ export function awardsKey(owner: OrderSubmissionOwner, token: string) {
   return [...registerKey(owner), 'awards', token];
 }
 
+export function companyAwardsKey(owner: OrderSubmissionOwner, company: string) {
+  return [...registerKey(owner), 'awards', 'company', company];
+}
+
 export function awardVestingsKey(owner: OrderSubmissionOwner, award: string) {
   return [...registerKey(owner), 'award-vestings', award];
 }
@@ -36,15 +40,17 @@ export function awardVestingReversalsKey(owner: OrderSubmissionOwner, award: str
 export function useRegisterAwards(
   owner: OrderSubmissionOwner,
   company: string,
-  token: string,
+  tokens: string[],
   guard: () => void,
   enabled = true,
   session?: OrderSubmissionSession,
 ) {
   const apiClient = useApiClient();
-  return useQuery({
-    queryKey: awardsKey(owner, token),
-    enabled,
+  const token = tokens.length === 1 ? tokens[0] : undefined;
+  const queryKey = token ? awardsKey(owner, token) : [...companyAwardsKey(owner, company), tokens];
+  const query = useQuery({
+    queryKey,
+    enabled: enabled && tokens.length > 0,
     queryFn: async () => {
       const rows = await readEveryPage(async (page) => {
         guard();
@@ -56,14 +62,17 @@ export function useRegisterAwards(
         guard();
         return response;
       });
-      if (rows.some((row) => row.company !== company || row.token !== token || !hasValidRegisterAwardTotals(row)))
-        throw new Error('The awards do not belong to this class or have inconsistent quantities.');
+      if (
+        rows.some((row) => row.company !== company || !tokens.includes(row.token) || !hasValidRegisterAwardTotals(row))
+      )
+        throw new Error('The awards do not match the selected classes or have inconsistent quantities.');
       return [...new Map(rows.map((row) => [row.uuid, row])).values()].sort(
         (left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt),
       );
     },
     ...READ_TIMING,
   });
+  return { ...query, queryKey };
 }
 
 export function useRegisterAward(

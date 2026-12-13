@@ -4,8 +4,6 @@ import type { useMemberRecords } from '@ledova/shared';
 type MemberWorkspace = {
   read: ReturnType<typeof useMemberRecords>;
   held: boolean;
-  token: string;
-  selectToken: (uuid: string) => void;
 };
 
 export const MemberWorkspaceContext = createContext<MemberWorkspace | null>(null);

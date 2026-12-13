@@ -217,6 +217,13 @@ it('downloads exact unsigned outputs and refuses late files after source or curr
       if (refusedClasses) throw new Error('Synthetic class access refusal');
       return page([
         { ...OUTPUT_REGISTER.token, companyUuid: MEMBER_RECORD.company.uuid, companyName: MEMBER_RECORD.company.name },
+        {
+          uuid: 'other-class',
+          name: 'Preference',
+          symbol: 'PRF',
+          companyUuid: MEMBER_RECORD.company.uuid,
+          companyName: MEMBER_RECORD.company.name,
+        },
       ]);
     }
     if (url === COMPANY_TOKEN_ENDPOINTS.HOLDERS(OUTPUT_REGISTER.token.uuid)) return { data: OUTPUT_REGISTER };
@@ -297,8 +304,15 @@ it('downloads exact unsigned outputs and refuses late files after source or curr
   }
   renderCompanyPage(client, <CertificatePage />, 'Certificates', {
     path: DESTINATIONS.certificates.path,
-    entry: `${DESTINATIONS.certificates.path}?company=${company.uuid}&class=${OUTPUT_REGISTER.token.uuid}`,
+    entry: `${DESTINATIONS.certificates.path}?company=${company.uuid}`,
   });
+  const classPicker = await screen.findByRole('combobox', { name: 'Share class' });
+  expect((classPicker as HTMLSelectElement).value).toBe('');
+  expect(screen.queryByRole('list', { name: 'Certificate records' })).toBeNull();
+  expect(api.get.mock.calls.some(([url]) => url === COMPANY_TOKEN_ENDPOINTS.HOLDERS(OUTPUT_REGISTER.token.uuid))).toBe(
+    false,
+  );
+  fireEvent.change(classPicker, { target: { value: OUTPUT_REGISTER.token.uuid } });
   let records = await screen.findByRole('list', { name: 'Certificate records' });
   await waitFor(() => expect(within(records).getAllByRole('listitem')).toHaveLength(2));
   expect(within(records).queryByText('You')).toBeNull();
@@ -307,7 +321,7 @@ it('downloads exact unsigned outputs and refuses late files after source or curr
   expect(within(records).getAllByRole('button', { name: /^Prepare \(certificate for/ })).toHaveLength(2);
   expect(within(records).queryByText('Can prepare')).toBeNull();
   expect(within(records).queryByText('Earlier shareholder')).toBeNull();
-  expect(screen.queryByRole('combobox', { name: 'Share class' })).toBeNull();
+  expect((classPicker as HTMLSelectElement).value).toBe(OUTPUT_REGISTER.token.uuid);
   fireEvent.click(screen.getByRole('button', { name: /^Filters/ }));
   fireEvent.change(screen.getByRole('searchbox', { name: 'Shareholder' }), { target: { value: 'Earlier' } });
   fireEvent.change(screen.getByRole('combobox', { name: 'Certificate status' }), { target: { value: 'can_prepare' } });
@@ -419,6 +433,7 @@ it('downloads exact unsigned outputs and refuses late files after source or curr
   await within(records).findByText('Other shareholder');
   expect(within(records).getAllByRole('button', { name: /Prepare \(certificate for/ })).toHaveLength(2);
   fireEvent.click(screen.getByRole('button', { name: `Prepare (certificate for ${entryContext(OUTPUT_ENTRY)})` }));
+  expect((screen.getByRole('combobox', { name: 'Share class' }) as HTMLSelectElement).disabled).toBe(true);
   fireEvent.submit(screen.getByRole('form', { name: `Unsigned certificate for ${entryContext(OUTPUT_ENTRY)}` }));
   await screen.findByRole('button', { name: `Download (${certificateContext})` });
   await act(async () => setContext({ ...context, directory: { ...context.directory, isRefreshing: true } }));

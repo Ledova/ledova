@@ -145,22 +145,22 @@ export function CompanyPeople({
       {person.editing ? (
         <PersonForm person={person} />
       ) : adding !== null ? (
-        <>
-          {person.canPrepare && person.peopleReady && !blocked && (
-            <AddShareholder
-              company={company}
-              registers={registers}
-              selected={adding.selected}
-              member={adding.member}
-              classes={classes}
-              hasRecipient={(person.query.data?.length ?? 0) > 1}
-              onPerson={adding.member ? undefined : person.open}
-            />
-          )}
+        person.canPrepare && person.peopleReady && !blocked ? (
+          <AddShareholder
+            company={company}
+            registers={registers}
+            selected={adding.selected}
+            member={adding.member}
+            classes={classes}
+            hasRecipient={(person.query.data?.length ?? 0) > 1}
+            onPerson={adding.member ? undefined : person.open}
+            onClose={close}
+          />
+        ) : (
           <Actions>
             <PageAction label="Back to shareholders" onClick={close} />
           </Actions>
-        </>
+        )
       ) : person.canPrepare ? (
         <Actions>
           <PageAction

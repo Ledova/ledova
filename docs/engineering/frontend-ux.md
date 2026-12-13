@@ -88,7 +88,7 @@ a single class. Align the header and row checkboxes with the class names. Web ke
 44px checkbox column. In the app, **Select** switches to full-row checkboxes with a minimum
 44-point touch target. **Cancel** restores the class links. Partial selection has a mixed checkbox state. Protected rows remain selectable in a mixed list and keep their reasons. For company readers, the register pages (Ledger, Shareholders,
 Employee share scheme, Certificates and the register tasks) list share classes in the order they were created, oldest first, in their
-cards, columns, class choices and default class (owner, 28 October 2026). Dashboard ranks its class
+cards, columns and class choices (owner, 28 October 2026). Dashboard ranks its class
 list by issued shares. Ownership dashboards put their overview and charts before
 record-management details, with awards separate from issued shares. On the web the selected company uses one
 ownership ring beside a linked class list, with full class names before their secondary codes.
@@ -266,9 +266,10 @@ The collection's creation action opens
 a focused preparation form in place of the list. Closing the form or successful preparation returns
 to the records; keep their controllers mounted so pending requests and original-request recovery survive.
 Issue shares, Transfer shares and Employee share scheme follow this pattern. Award preparation
-keeps the selected class card and returns to its records after Cancel or a successful save. Employee share scheme uses the
-Share class selection in the page heading's Filters popover and one creation action; disable class selection while award preparation
-or its recovery is open, keeping every class controller mounted. Its preparation,
+keeps the selected class card and returns to its records after Cancel or a successful save.
+Show awards across all classes until filtered. A single class opens automatically. For multiple
+classes, choose **Share class** in the heading's Filters popover to narrow the list and prepare
+an award. Keep the selected class fixed throughout preparation and recovery. Its preparation,
 vesting and entitlement-change forms put Cancel beside the recording action in `FormActions`.
 Award preparation groups the recipient and promised shares, with new-person details beneath. Agreement
 and vesting use the existing responsive two-column grid, stacking on smaller screens, with short
@@ -351,16 +352,14 @@ copied-opening and particulars workflows. Certificate
 preparation belongs in Documents. Keep maintenance controllers mounted so unfinished work and original-request recovery
 survive navigation. The app's Corrections has the same rows and records at phone width, with an
 opening record's decision reviewed in place of the records. Documents has one
-**Certificates** page for company and member records, plus
-**Inspection copies** and **Company pack** where company access permits them, on the web and, at
-phone width, in the app. Inspection
-copies shows one selected class, with **Share class** in the page heading's Filters popover when there is more than one.
-Certificates keeps the class visible in each record and in its filter panel. An icon button named
-**Filters**, with a tooltip, opens the popover in the page heading's top-right actions: class
-selection, shareholder search and certificate status for a register reader, and class selection
-alone for a member with more than one class. The collection heading has no repeated filter summary
-or match-count line. Fields are drafts until **Apply** updates the URL; **Clear** removes search and
-status while keeping the class. Filter the complete permitted history, not just loaded rows.
+**Certificates** page for company and member records. **Reports** groups **Inspection copies**
+and **Company pack** where access permits. Certificates and Inspection copies read one class
+at a time. Open a sole class or a valid class link directly. Otherwise show **Share class** on
+the page before loading its history. Lock the choice during preparation.
+Keep the class visible on certificate rows. Register readers use the heading's **Filters**
+popover for shareholder search and certificate status. Omit a repeated filter summary and
+match count. **Apply** updates the URL and filters the full permitted history. **Clear** keeps
+the selected class. Members can choose among their own classes.
 Company pack stays at company scope. Each uses the existing workspace frame, cards, responsive
 field grid and action footer, opening one focused main-page preparation at a time. Certificate
 preparation uses the existing labelled summary rows for share movements, company date,
@@ -391,7 +390,10 @@ The Shareholders parent opens the people and holdings list. For preparers, **Add
 replaces the list and its filters with [choices for the class](../business/register.md#choosing-a-person).
 Keep the current filters and page when returning to the list. Ask where shares come from and
 offer opening, issue and transfer choices for eligible classes. **New change** on a person's page
-uses the same choices with the person selected. **Add person without shares** is a separate list action.
+uses the same choices with the person selected. Show one footer action. **Back** from the
+class picker restores the choices, then **Cancel** or **Back to shareholders** returns to the
+starting view. If a transfer needs a saved recipient, collect their details before choosing
+a class. **Add person without shares** is a separate list action.
 Reuse the Ledger editor for opening holdings. While entering a person from this shortcut, hide
 inactive steps, other draft rows and company source copies. Restore them with the draft and ask
 for a reason only when correcting an opening. Saving a person alone confirms no shares were assigned.
@@ -555,7 +557,8 @@ only Certificates, links directly there. Keep the same groups in the web drawer 
 [native menu](mobile.md#navigation).
 
 - **Ledger** groups **Share classes** and **Activity**. Activity links to **Issue shares**,
-  **Transfer shares** and **Corrections**. Keep a direct return to a held task on the web.
+  **Transfer shares** and **Corrections**. Label the first two actions **Issue** and **Transfer**
+  and keep shares in their accessible names. Keep a direct return to a held task on the web.
   Dashboard's **Set up your ledger** opens Share classes on both clients. An unfinished class
   opens its setup steps where permitted. Readers keep their read view.
 - **Shareholders** groups **All shareholders** and **Employee awards**.

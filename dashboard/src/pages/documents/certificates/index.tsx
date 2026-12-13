@@ -13,6 +13,7 @@ import {
 import { CompanyContextNotice } from '@components/CompanyContextNotice';
 import { LoadError, Loading, Section, Failure } from '@components/Ledger';
 import { Page, PageActions } from '@components/Page';
+import { SelectField } from '@components/SelectField';
 import { PageTitle } from '@components/PageTitle';
 import { useMemberWorkspace } from '@components/member-records/useMemberWorkspace';
 import { useCompanyContext } from '@hooks/useCompanyContext';
@@ -163,12 +164,16 @@ function CompanyCertificates({
 }
 
 function PersonalCertificates({ company, available }: { company: string; available: boolean }) {
-  const { read, held, token } = useMemberWorkspace();
+  const { read, held } = useMemberWorkspace();
   const location = useLocation();
   const requested = new URLSearchParams(location.search).get('class');
   const record = read.record?.company.uuid === company && read.selectedUuid === read.record.uuid ? read.record : null;
   const classes = record?.classes ?? [];
-  const selected = classes.find((item) => item.uuid === (requested ?? token));
+  const selected = requested
+    ? classes.find((item) => item.uuid === requested)
+    : classes.length === 1
+      ? classes[0]
+      : undefined;
   return (
     <CertificateWorkspace
       classes={classes}
@@ -177,11 +182,11 @@ function PersonalCertificates({ company, available }: { company: string; availab
       failure={read.error}
       available={available}
     >
-      {!available ? null : !record || (!requested && classes.length > 0 && !selected) ? (
+      {!available ? null : !record ? (
         <Loading>Loading your certificate records…</Loading>
       ) : requested && !selected ? (
         <p className="text-sm text-text-muted">Your account has no member record for this share class.</p>
-      ) : selected && (token !== selected.uuid || !read.entriesReady) ? (
+      ) : selected && (read.selectedToken !== selected.uuid || !read.entriesReady) ? (
         <Loading>Loading your certificate records…</Loading>
       ) : (
         <CertificateRecords
@@ -218,6 +223,13 @@ function CertificateWorkspace({
   const location = useLocation();
   const navigate = useNavigate();
   const requested = new URLSearchParams(location.search).get('class');
+  const choose = (uuid: string) => {
+    if (disabled || !classes.some((item) => item.uuid === uuid)) return;
+    const query = new URLSearchParams(location.search);
+    query.set('class', uuid);
+    query.delete('page');
+    navigate({ search: query.toString(), hash: location.hash }, { state: location.state });
+  };
   useEffect(() => {
     if (!available || requested || !selected) return;
     const query = new URLSearchParams(location.search);
@@ -227,22 +239,30 @@ function CertificateWorkspace({
   return (
     <div hidden={!available}>
       <Section title="Certificate records">
-        <PageActions>
-          <div hidden={!available}>
-            <CertificateFilters
-              classes={classes}
-              selected={selected}
-              applied={filters}
-              disabled={disabled}
-              available={available}
-            />
-          </div>
-        </PageActions>
+        {filters && (
+          <PageActions>
+            <div hidden={!available || !selected}>
+              <CertificateFilters applied={filters} disabled={disabled} available={available} />
+            </div>
+          </PageActions>
+        )}
+        {(classes.length > 1 || (classes.length === 1 && !selected)) && (
+          <SelectField
+            label="Share class"
+            options={[
+              { value: '', label: 'Choose a share class', disabled: true },
+              ...classes.map((item) => ({ value: item.uuid, label: `${item.name} · ${item.symbol}` })),
+            ]}
+            value={selected?.uuid ?? ''}
+            disabled={disabled}
+            onChange={choose}
+          />
+        )}
         <Failure>{failure}</Failure>
-        {!filters || CERTIFICATE_STATUSES.some(([value]) => value === filters.status) ? (
-          children
-        ) : (
+        {selected && filters && !CERTIFICATE_STATUSES.some(([value]) => value === filters.status) ? (
           <Failure>This certificate status is unavailable. Choose a status or Clear in Filters.</Failure>
+        ) : !selected && !requested && classes.length > 1 ? null : (
+          children
         )}
       </Section>
     </div>
