@@ -172,7 +172,7 @@ and own shares in it. The selection follows you across pages. Current appointmen
 links determine what you can see and do.
 
 Before the first register opens, a company administrator sees **Getting started**. **Set up your
-ledger** opens the same [Share classes](register.md#the-register-page) page as the Ledger menu.
+ledger** changes to **Continue setup** once a class exists. Both open the same [Share classes](register.md#the-register-page) page as the Ledger menu.
 Other register readers see a note. Creating a class alone does not complete setup.
 
 Once a register opens, company readers see issued shares, distinct current shareholders and class

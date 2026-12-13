@@ -1719,7 +1719,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
     showJourney(path);
   };
   showJourney();
-  fireEvent.click(await screen.findByRole('link', { name: 'Add (share class)' }));
+  fireEvent.click(await screen.findByRole('link', { name: 'Add share class' }));
   expect(await screen.findByRole('heading', { name: 'Ledger setup' })).toBeTruthy();
   expect(screen.queryByLabelText('Reason')).toBeNull();
   expect(screen.queryByLabelText('Record source')).toBeNull();
@@ -1750,6 +1750,10 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   fireEvent.change(screen.getByLabelText('Residential address'), {
     target: { value: '1 Example Street, Sydney NSW 2000' },
   });
+  fireEvent.click(screen.getByRole('button', { name: 'Use record date' }));
+  expect((screen.getByLabelText('Date first added to register') as HTMLInputElement).value).toBe(recordDate);
+  fireEvent.change(screen.getByLabelText('Current shares held'), { target: { value: '1.2' } });
+  expect(screen.getByText('Enter a positive whole number of shares.')).toBeTruthy();
   fireEvent.change(screen.getByLabelText('Date first added to register'), { target: { value: '2020-01-01' } });
   fireEvent.change(screen.getByLabelText('Current shares held'), { target: { value: '600' } });
   expect(screen.getByRole('heading', { name: 'Allocation history' })).toBeTruthy();
@@ -3017,7 +3021,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
     </QueryClientProvider>,
   );
   expect(await screen.findByText('No share classes yet.')).toBeTruthy();
-  expect((await screen.findByRole('link', { name: 'Add (share class)' })).getAttribute('href')).toBe(
+  expect((await screen.findByRole('link', { name: 'Add share class' })).getAttribute('href')).toBe(
     `${DESTINATIONS.companyRegisterSetup.path}?company=${company.uuid}`,
   );
   await waitFor(() => expect(client.isFetching()).toBe(0));

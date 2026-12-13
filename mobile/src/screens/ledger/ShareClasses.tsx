@@ -127,7 +127,7 @@ export function ShareClasses({
                   register.issuedSupply === null
                     ? 'issued shares not recorded'
                     : shareCount(register.issuedSupply, 'issued');
-                const facts = classFacts(register);
+                const facts = classFacts(register, canAdd);
                 return (
                   <ShareClassRow
                     key={uuid}

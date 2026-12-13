@@ -154,8 +154,9 @@ import records are applied, and the register keeps the particulars from their Pr
 ([particulars from Profile](member-records.md#particulars-from-profile)). Register setup is on the
 web and, at phone width, in the app:
 
-1. Open **Ledger** → [Share classes](#the-register-page). Choose **Add** (**Add share class** in
-   the app) or select an unfinished class. **Corrections** also offers **Bring records** under Opening records for the selected
+1. Open **Ledger** → [Share classes](#the-register-page). Choose **Add share class** for a new class.
+   To resume a saved review, open its **Continue setup** row instead. On confirmation the web
+   Dashboard keeps the selected company in the URL. **Corrections** also offers **Bring records** under Opening records for the selected
    class. **Issue shares** and **Transfer shares** offer **Set up your ledger** for an unopened
    class.
 2. **Share class**: continue the selected unfinished class, or choose a common class (Ordinary
@@ -175,6 +176,7 @@ web and, at phone width, in the app:
    ([choosing a person](#choosing-a-person); names never link records, and existing names and
    addresses are kept), then enter from this
    class's records the name, residential address, original date entered and **Current shares held**.
+   Use **Use record date** only if that was also the first entry date. Enter a positive whole number of shares.
    **Allocation history** optionally copies available dates, quantities and paid/unpaid amounts;
    these historical quantities need not equal today's holding after transfers or cancellations.
    New records leave beneficial

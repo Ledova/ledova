@@ -21,7 +21,7 @@ export const DESTINATIONS = {
     views: { shareholders: 'Shareholders', awards: 'Employee share scheme', documents: 'Documents' },
     tasks: { issue: 'Issue shares', transfer: 'Transfer shares', history: 'History', corrections: 'Corrections' },
   },
-  companyRegisterSetup: { path: '/company/ledger/setup', title: 'Set up your ledger', audience: 'everyone' },
+  companyRegisterSetup: { path: '/company/ledger/setup', title: 'Add share class', audience: 'everyone' },
   companyRegisterImport: {
     path: '/company/ledger/:uuid/import',
     title: 'Set up your ledger',

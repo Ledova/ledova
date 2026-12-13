@@ -1,13 +1,18 @@
 import type { TokenHoldersResponse } from '../types/domain/company-token';
 import { formatShareCount } from './formatting';
 
-export function classFacts(register: Pick<TokenHoldersResponse, 'token' | 'initialized' | 'totalHolders'>) {
+export function classFacts(
+  register: Pick<TokenHoldersResponse, 'token' | 'initialized' | 'totalHolders'>,
+  canContinue: boolean,
+) {
   const holders = register.totalHolders;
   return [
     register.token.symbol,
     register.initialized
       ? `${formatShareCount(String(holders))} current ${holders === 1 ? 'shareholder' : 'shareholders'}`
-      : 'ledger not opened',
+      : canContinue
+        ? 'Continue setup'
+        : 'Setup incomplete',
   ].join(' · ');
 }
 

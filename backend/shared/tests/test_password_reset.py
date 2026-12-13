@@ -276,6 +276,7 @@ class PasswordResetTest(APITransactionTestCase):
             user = get_user_model().objects.get(email=email)
             self.assertFalse(user.is_email_verified)
             self.assertIsNotNone(user.email_verification_token)
+            self.assertIsNone(user.last_login)
         verified = self.client.post("/api/email-verification/", {**proof_data, "password": PASSWORD}, format="json")
         self.assertEqual(verified.status_code, 200, verified.content)
         self.assertTrue(verified.json()["isEmailVerified"])
@@ -283,6 +284,7 @@ class PasswordResetTest(APITransactionTestCase):
 
         with use_operator():
             user.refresh_from_db()
+            self.assertIsNotNone(user.last_login)
             user.set_password("1234")
             user.is_email_verified = False
             user.save(update_fields=["password", "is_email_verified"])

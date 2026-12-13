@@ -143,7 +143,7 @@ export function ImportForm({
     newKey: () => crypto.randomUUID(),
     onFinished: () => {
       setReturning(recovery ? 'recover' : 'finish');
-      void navigate(COMPANY_DASHBOARD_PATH, { state: { registerCompany: company } });
+      void navigate(`${COMPANY_DASHBOARD_PATH}?${new URLSearchParams({ company })}`);
     },
   });
 

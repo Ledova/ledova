@@ -19,8 +19,8 @@ export function OwnershipMetrics({ summary, own }: { summary: CompanyOwnershipSu
       </dl>
       {unopened > 0 && (
         <p role="status" className="mt-4 text-sm text-text-muted">
-          {unopened} {unopened === 1 ? 'class has' : 'classes have'} no opened register. Company totals are not
-          complete.
+          Company totals are not complete. {unopened}{' '}
+          {unopened === 1 ? 'share class still needs' : 'share classes still need'} setup.
         </p>
       )}
     </section>

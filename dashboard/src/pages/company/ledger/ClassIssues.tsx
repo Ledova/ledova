@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ISSUE_GROUPS, type OrderSubmissionOwner, type TokenHoldersResponse } from '@ledova/shared';
 import { Choices } from '@components/Choices';
-import { Section } from '@components/Ledger';
+import { Loading, Section } from '@components/Ledger';
 import { Actions, FormActions, PageAction } from '@components/Page';
 import { GroupedRecords } from './GroupedRecords';
 import { useInvestorIssues } from './useInvestorIssues';
@@ -127,6 +127,7 @@ export function ClassIssues({
   const status = (
     <>
       {investor.setup}
+      {(investor.loading || nonPaid.loading) && <Loading>Loading share issues…</Loading>}
       {investor.status}
       {nonPaid.status}
     </>

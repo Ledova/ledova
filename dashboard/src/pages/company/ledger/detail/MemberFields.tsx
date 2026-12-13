@@ -1,6 +1,15 @@
 import { useState } from 'react';
 import { Field, TextInput } from '@components/Field';
-import { FIELD_LIMITS, type MemberDraft, type RegisterTransferMember, peopleFrom } from '@ledova/shared';
+import { PageAction } from '@components/Page';
+import {
+  FIELD_LIMITS,
+  REGISTER_IMPORT_COPY,
+  isCalendarDate,
+  openingSharesError,
+  type MemberDraft,
+  type RegisterTransferMember,
+  peopleFrom,
+} from '@ledova/shared';
 import { PersonFields, PersonSelect } from '@pages/company/ledger/shared/PersonPicker';
 import { DocumentAttachments } from '@pages/company/ledger/shared/DocumentAttachments';
 import { AllotmentFields } from './AllotmentFields';
@@ -74,15 +83,20 @@ export function MemberFields({
           nameReadOnly={!!recipient || (preserveParticulars && !!known?.name)}
           addressReadOnly={!!recipient || (preserveParticulars && !!known?.residentialAddress)}
         />
-        <Field label="Date first added to register">
-          <TextInput
-            type="date"
-            max={asAt}
-            value={row.enteredOn}
-            onChange={(event) => update({ enteredOn: event.target.value })}
-          />
-        </Field>
-        <Field label="Current shares held">
+        <div className="space-y-1">
+          <Field label="Date first added to register">
+            <TextInput
+              type="date"
+              max={asAt}
+              value={row.enteredOn}
+              onChange={(event) => update({ enteredOn: event.target.value })}
+            />
+          </Field>
+          {!row.enteredOn && isCalendarDate(asAt) && (
+            <PageAction compact label={REGISTER_IMPORT_COPY.SAME_DATE} onClick={() => update({ enteredOn: asAt })} />
+          )}
+        </div>
+        <Field label="Current shares held" error={openingSharesError(row.shares)}>
           <TextInput
             maxLength={FIELD_LIMITS.REGISTER_SHARES}
             inputMode="numeric"
