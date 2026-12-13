@@ -3,6 +3,9 @@ import { Keyboard, Text, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import {
   FIELD_LIMITS,
+  REGISTER_IMPORT_COPY,
+  isCalendarDate,
+  openingSharesError,
   REGISTER_MEMBER_DOCUMENT_CATEGORIES,
   UPLOAD_RULE,
   allotmentProblems,
@@ -368,6 +371,7 @@ function MemberFields({
     <View style={look.fields}>
       <PersonFields
         key={`person/${session}`}
+        asAt={asAt}
         row={row}
         companyMembers={companyMembers}
         preserveParticulars={preserveParticulars}
@@ -395,6 +399,7 @@ function MemberFields({
 }
 
 function PersonFields({
+  asAt,
   row,
   companyMembers,
   preserveParticulars,
@@ -402,6 +407,7 @@ function PersonFields({
   locked,
   update,
 }: {
+  asAt: string;
   row: MemberDraft;
   companyMembers: RegisterTransferMember[];
   preserveParticulars: boolean;
@@ -473,8 +479,17 @@ function PersonFields({
         editable={!locked}
         onChange={(enteredOn) => update({ enteredOn })}
       />
+      {!row.enteredOn && isCalendarDate(asAt) && (
+        <Action
+          compact
+          label={REGISTER_IMPORT_COPY.SAME_DATE}
+          disabled={locked}
+          onPress={() => update({ enteredOn: asAt })}
+        />
+      )}
       <Field
         label="Current shares held"
+        error={openingSharesError(row.shares)}
         value={row.shares}
         keyboardType="number-pad"
         maxLength={FIELD_LIMITS.REGISTER_SHARES}

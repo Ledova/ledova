@@ -103,7 +103,7 @@ permissions; personal changes do not edit company information, but linked member
 the Profile change described above.
 
 On the web, **Account** shows **Security** (the password with **Change**), **Account details** (**Member
-since**, such as "21 Oct 2026", and **Last login**, such as "2 Nov 2026, 1:38 pm"), **Terms of
+since**, such as "21 Oct 2026", and **Last login**, including a first session started by email verification), **Terms of
 Service**, **Invitations** and **Your appointments**.
 Terms shows the accepted version’s timestamp or an explicit **Accept** action beside the
 versioned text; earlier booleans are not treated as acceptance. Invitations has a

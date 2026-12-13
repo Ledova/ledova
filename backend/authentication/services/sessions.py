@@ -37,6 +37,13 @@ def _create_signup_user(email, password):
         raise serializers.ValidationError({"email": ["Email already registered"]}) from None
 
 
+def _start_session(user):
+    user.last_login = timezone.now()
+    user.save(update_fields=["last_login"])
+    logger.info(f"User {user.pk} successfully authenticated")
+    return user, *TokenService.issue(user)
+
+
 class SessionService:
     @staticmethod
     @atomic()
@@ -68,11 +75,7 @@ class SessionService:
         if not user.userprofile.is_signup_completed and not user.is_email_verified:
             raise serializers.ValidationError({"error": ["Verify your email before continuing signup."]})
 
-        user.last_login = timezone.now()
-        user.save(update_fields=["last_login"])
-
-        logger.info(f"User {user.pk} successfully authenticated")
-        return user, *TokenService.issue(user)
+        return _start_session(user)
 
     @staticmethod
     def verify_email(email, token, password):
@@ -86,7 +89,7 @@ class SessionService:
             )
             if user is not None and user.check_password(password) and EmailCodeService.verify(user, token):
                 set_principal(user.pk)
-                session = (user, *TokenService.issue(user))
+                session = _start_session(user)
         if session is None:
             raise serializers.ValidationError({"token": ["Invalid email, password or verification code."]})
         return session

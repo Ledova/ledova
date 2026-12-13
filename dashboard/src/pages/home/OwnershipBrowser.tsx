@@ -215,7 +215,7 @@ function SignedInOwnership({
               <OwnershipLoading />
             ) : (
               <>
-                {company.canManage && ledgerPending && <GettingStarted />}
+                {company.canManage && ledgerPending && <GettingStarted hasClasses={!!summary?.classes.length} />}
                 {awaitingLedger ? (
                   !company.canManage && (
                     <Section title="Ownership overview">

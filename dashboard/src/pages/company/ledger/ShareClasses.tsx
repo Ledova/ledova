@@ -130,7 +130,9 @@ export function ShareClasses({
                         }
                         disabled={locked}
                       >
-                        <span className="block break-words text-xs text-text-muted">{classFacts(register)}</span>
+                        <span className="block break-words text-xs text-text-muted">
+                          {classFacts(register, canAdd)}
+                        </span>
                         {lifecycle?.deletionBlockedReason && (
                           <span id={description} className="block break-words text-xs text-text-muted">
                             {lifecycle.deletionBlockedReason}
@@ -161,8 +163,7 @@ export function ShareClasses({
             <PageLink
               primary
               to={`${DESTINATIONS.companyRegisterSetup.path}?company=${company}`}
-              label="Add"
-              context="share class"
+              label={DESTINATIONS.companyRegisterSetup.title}
             />
           )}
         </Actions>

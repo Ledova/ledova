@@ -18,7 +18,7 @@ Contents:
 
 ## Share classes
 
-Choose **Ledger** → **Share classes** → **Add** (**Add share class** in the app) to start
+Choose **Ledger** → **Share classes** → **Add share class** to start
 [register setup](register.md#bringing-in-existing-records). A current company administrator or
 preparer can create, edit and delete classes. The server rechecks the appointment under the company
 lock. Ownership and platform staff status alone give no authority.

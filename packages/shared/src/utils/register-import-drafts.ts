@@ -58,6 +58,10 @@ function positiveShares(value: string) {
   return shares !== null && shares > 0n && shares < 2n ** 256n ? shares.toString() : null;
 }
 
+export function openingSharesError(value: string) {
+  return value.trim() && positiveShares(value) === null ? 'Enter a positive whole number of shares.' : null;
+}
+
 export function allotmentProblems(allotment: AllotmentDraft, asAt: string) {
   const problems: string[] = [];
   if (!isCalendarDate(allotment.allottedOn) || allotment.allottedOn > asAt || positiveShares(allotment.shares) === null)

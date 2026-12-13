@@ -3,7 +3,6 @@ import { Pressable, Text, useWindowDimensions, View, type ViewInstance } from 'r
 import { useNavigation, type NavigationProp, type RouteProp } from '@react-navigation/native';
 import { BuildingsIcon } from 'phosphor-react-native';
 import {
-  DESTINATIONS,
   formatDate,
   formatShareCount,
   ownershipColorIndex,
@@ -342,7 +341,7 @@ function CompanyRegister({
           </Section>
         ) : (
           <>
-            {company.canManage && ledgerPending && <GettingStarted />}
+            {company.canManage && ledgerPending && <GettingStarted hasClasses={!!summary?.classes.length} />}
             {awaitingLedger ? (
               !company.canManage && (
                 <Section title="Ownership overview">
@@ -436,14 +435,20 @@ function CompanyRegister({
   );
 }
 
-function GettingStarted() {
+function GettingStarted({ hasClasses }: { hasClasses: boolean }) {
   const styles = useCompanyStyles();
   const navigation = useNavigation<NavigationProp<SignedInStackParamList>>();
   return (
     <Section title="Getting started">
-      <Text style={styles.muted}>{REGISTER_IMPORT_COPY.SETUP_NOTE}</Text>
+      <Text style={styles.muted}>
+        {hasClasses ? REGISTER_IMPORT_COPY.RESUME_NOTE : REGISTER_IMPORT_COPY.SETUP_NOTE}
+      </Text>
       <Actions>
-        <Action label={DESTINATIONS.companyRegisterSetup.title} primary onPress={() => navigation.navigate('Ledger')} />
+        <Action
+          label={hasClasses ? REGISTER_IMPORT_COPY.RESUME : REGISTER_IMPORT_COPY.START}
+          primary
+          onPress={() => navigation.navigate('Ledger')}
+        />
       </Actions>
     </Section>
   );
@@ -590,8 +595,8 @@ function Metrics({ view, own }: { view: Ownership; own: string | undefined }) {
       ))}
       {unopened > 0 && (
         <Text style={styles.muted}>
-          {unopened} {unopened === 1 ? 'class has' : 'classes have'} no opened register. Company totals are not
-          complete.
+          Company totals are not complete. {unopened}{' '}
+          {unopened === 1 ? 'share class still needs' : 'share classes still need'} setup.
         </Text>
       )}
     </View>

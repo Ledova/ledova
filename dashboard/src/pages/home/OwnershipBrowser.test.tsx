@@ -398,14 +398,14 @@ it('explores exact bounded company ownership and withholds incomplete, failed an
   mode = 'draft-single';
   await refresh();
   await waitFor(() =>
-    expect(screen.getByRole('link', { name: 'Set up your ledger' }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: 'Continue setup' }).getAttribute('href')).toBe(
       `${DESTINATIONS.companyRegister.path}?company=company-one`,
     ),
   );
   mode = 'draft-many';
   await refresh();
   await waitFor(() =>
-    expect(screen.getByRole('link', { name: 'Set up your ledger' }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: 'Continue setup' }).getAttribute('href')).toBe(
       `${DESTINATIONS.companyRegister.path}?company=company-one`,
     ),
   );

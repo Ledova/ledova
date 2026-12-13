@@ -38,6 +38,10 @@ export const REGISTER_IMPORT_COPY = {
     'and returning to Review saves a new one; confirmed mirrors and earlier evidence stay unchanged.',
   REOPENING: 'Reopening records…',
   SETUP_TITLE: 'Ledger setup',
+  START: 'Set up your ledger',
+  RESUME: 'Continue setup',
+  RESUME_NOTE: 'Open an unfinished share class to continue where you left off.',
+  SAME_DATE: 'Use record date',
   SETUP_NOTE:
     'Bring in the company’s existing share records to set up its ledger. Your dashboard then shows the ' +
     'company’s issued shares, current shareholders and share classes.',

@@ -320,6 +320,7 @@ function ClassIssues({
   const status = (
     <>
       {investor.setup}
+      {(investor.loading || nonPaid.loading) && <Loading>Loading share issues…</Loading>}
       {investor.status}
       {nonPaid.status}
     </>

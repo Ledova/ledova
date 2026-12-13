@@ -220,28 +220,13 @@ export function useNonPaidIssues({
       )}
     </View>
   );
-  const status = (
-    <>
-      {appointments.isError && (
-        <LoadError retry={() => appointments.refetch()} busy={appointments.isFetching}>
-          Your appointments could not be loaded.
-        </LoadError>
-      )}
-      {readable && !Object.values(steps).some(Boolean) && <Text style={look.muted}>{COPY.READ_ONLY_NOTE}</Text>}
-      {appointments.isError ? null : !appointments.isSuccess ||
-        appointments.isFetching ||
-        !sourceReady ||
-        (readable && (grants.isPending || grants.isFetching)) ? (
-        <Loading>Loading non-paid issues…</Loading>
-      ) : !readable ? (
-        <Text style={look.muted}>A current company register appointment is required to read non-paid issues.</Text>
-      ) : grants.isError ? (
-        <LoadError retry={() => refresh().catch(() => {})} busy={grants.isFetching || appointments.isFetching}>
-          Non-paid issues could not be loaded.
-        </LoadError>
-      ) : null}
-    </>
-  );
+  const loading = readable && !appointments.isFetching && (grants.isPending || grants.isFetching);
+  const status =
+    !loading && sourceReady && readable && grants.isError ? (
+      <LoadError retry={() => refresh().catch(() => {})} busy={grants.isFetching || appointments.isFetching}>
+        Non-paid issues could not be loaded.
+      </LoadError>
+    ) : null;
   const listed = privateReady && !kept;
   const records: RecordRow<ReactNode>[] = (grants.data ?? []).map((grant) => ({
     uuid: grant.uuid,
@@ -271,6 +256,7 @@ export function useNonPaidIssues({
   }));
   return {
     form,
+    loading,
     status,
     records,
     empty: privateReady && grants.data?.length === 0,

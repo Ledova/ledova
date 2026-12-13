@@ -74,6 +74,7 @@ export {
   allotmentProblems,
   blankAllotment,
   blankMember,
+  openingSharesError,
   canOpenEmptyRegister,
   figuresDiffer,
   formerRows,

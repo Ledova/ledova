@@ -2275,7 +2275,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
   expect(awardPosts()).toHaveLength(2);
   await view.rerender(<IssueSharesScreen route={{ key: 'read-only', name: 'IssueShares', params: undefined }} />);
   expect(await screen.findByText(REGISTER_ALLOTMENT_COPY.READ_ONLY_NOTE)).toBeTruthy();
-  expect(screen.getByText(REGISTER_GRANT_COPY.READ_ONLY_NOTE)).toBeTruthy();
+  expect(screen.queryByText(REGISTER_GRANT_COPY.READ_ONLY_NOTE)).toBeNull();
   expect(await screen.findByText('Issued · 2')).toBeTruthy();
   expect(screen.getByRole('button', { name: allotmentSummary })).toBeTruthy();
   expect(screen.getByRole('button', { name: grantSummary })).toBeTruthy();
@@ -2526,6 +2526,8 @@ it('records an accepted officer invitation without changing the chosen company, 
   await fireEvent.press(screen.getByRole('radio', { name: 'New person' }));
   await fireEvent.changeText(screen.getByLabelText('Name'), 'Synthetic New Shareholder');
   await fireEvent.changeText(screen.getByLabelText('Residential address'), '14 Synthetic Avenue');
+  await fireEvent.press(screen.getByRole('button', { name: 'Use record date' }));
+  expect(screen.getByLabelText('Date first added to register').props.value).toBe(utcToday());
   await fireEvent.changeText(screen.getByLabelText('Date first added to register'), '2026-10-26');
   await fireEvent.changeText(screen.getByLabelText('Current shares held'), '5');
   await fireEvent.press(screen.getByRole('button', { name: 'Add (shareholder)' }));
@@ -2706,6 +2708,8 @@ it('records an accepted officer invitation without changing the chosen company, 
   await fireEvent.press(screen.getByRole('button', { name: 'Add (shareholder)' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Company shareholder: none chosen' }));
   await fireEvent.press(screen.getByRole('radio', { name: /^Synthetic Holder A/ }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Use record date' }));
+  expect(screen.getByLabelText('Date first added to register').props.value).toBe(utcToday());
   await fireEvent.changeText(screen.getByLabelText('Date first added to register'), '2026-10-26');
   await fireEvent.changeText(screen.getByLabelText('Current shares held'), '5');
   await fireEvent.press(screen.getByRole('button', { name: 'Add allocation (shareholder 1)' }));

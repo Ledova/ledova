@@ -213,27 +213,26 @@ export function useInvestorIssues({
       />
     </div>
   );
-  const status = (
+  const loading =
+    !appointments.isError &&
+    (!appointments.isSuccess ||
+      appointments.isFetching ||
+      !sourceReady ||
+      (readable && (allotments.isPending || allotments.isFetching)));
+  const status = appointments.isError ? (
+    <LoadError retry={() => appointments.refetch()} busy={appointments.isFetching}>
+      Your appointments could not be loaded.
+    </LoadError>
+  ) : loading ? null : !readable ? (
+    <p className="text-sm text-text-muted">A current company register appointment is required to read share issues.</p>
+  ) : (
     <>
-      {appointments.isError && (
-        <LoadError retry={() => appointments.refetch()} busy={appointments.isFetching}>
-          Your appointments could not be loaded.
-        </LoadError>
-      )}
-      {appointments.isSuccess && !appointment && <p className="text-sm text-text-muted">{COPY.READ_ONLY_NOTE}</p>}
-      {appointments.isError ? null : !appointments.isSuccess || appointments.isFetching ? (
-        <Loading>Loading external allotments…</Loading>
-      ) : !readable ? (
-        <p className="text-sm text-text-muted">
-          A current company register appointment is required to read external allotments.
-        </p>
-      ) : allotments.isPending || allotments.isFetching || !sourceReady ? (
-        <Loading>Loading external allotments…</Loading>
-      ) : allotments.isError ? (
+      {!appointment && <p className="text-sm text-text-muted">{COPY.READ_ONLY_NOTE}</p>}
+      {allotments.isError && (
         <LoadError retry={() => refresh().catch(() => {})} busy={allotments.isFetching || appointments.isFetching}>
           External allotments could not be loaded.
         </LoadError>
-      ) : null}
+      )}
     </>
   );
   const listed = visible && privateReady && !kept;
@@ -275,6 +274,7 @@ export function useInvestorIssues({
   return {
     setup,
     form,
+    loading,
     status,
     records,
     empty: privateReady && allotments.data?.length === 0,
