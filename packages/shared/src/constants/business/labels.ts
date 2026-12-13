@@ -1,5 +1,10 @@
 import type { MemberInvitation, OwnCompanyAppointment } from '../../types';
 
+export const PERSONAL_OWNERSHIP = {
+  basis: 'of your shares',
+  note: 'Company totals are unavailable in this view.',
+} as const;
+
 export const MEMBER_INVITATION_STATUS_LABELS: Record<MemberInvitation['status'], string> = {
   pending: 'Pending',
   expired: 'Expired',

@@ -102,6 +102,7 @@ export function ImportForm({
         label="Record date"
         value={draft.asAt}
         date
+        hint={model.recordDateHint}
         editable={!locked}
         onChange={(asAt) => model.update((current) => ({ ...current, asAt }))}
       />

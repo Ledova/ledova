@@ -298,7 +298,22 @@ function CompanyShareholders({
       ) : (
         <>
           <View ref={listTop}>
-            <Section title="Current shareholders">
+            <Section
+              title="Current shareholders"
+              action={
+                person.canPrepare && (
+                  <Action
+                    primary
+                    label="Add shareholder"
+                    disabled={held || !person.peopleReady}
+                    onPress={() => {
+                      person.clearOutcome();
+                      setAdding({ selected: list.classFilter });
+                    }}
+                  />
+                )
+              }
+            >
               {registers.some(({ initialized }) => !initialized) && (
                 <Text style={look.muted}>
                   Unopened classes have no recorded holdings. This list includes only the opened registers.
@@ -412,19 +427,6 @@ function CompanyShareholders({
             </Section>
           </View>
           <FormerShareholders registers={registers} blocked={held} onOpen={open} />
-          {person.canPrepare && (
-            <Actions>
-              <Action
-                primary
-                label="Add shareholder"
-                disabled={held || !person.peopleReady}
-                onPress={() => {
-                  person.clearOutcome();
-                  setAdding({ selected: list.classFilter });
-                }}
-              />
-            </Actions>
-          )}
         </>
       )}
       <CustomModal

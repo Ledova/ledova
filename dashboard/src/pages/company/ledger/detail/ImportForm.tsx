@@ -87,6 +87,7 @@ export function ImportForm({
   const focusedTry = useRef(0);
   const {
     today,
+    recordDateHint,
     knownMembers,
     preserveParticulars,
     draft,
@@ -161,7 +162,7 @@ export function ImportForm({
       className={withShareholders ? 'grid items-start gap-4 sm:grid-cols-2' : 'space-y-3'}
     >
       <legend className="sr-only">Record date</legend>
-      <Field label="Record date">
+      <Field label="Record date" hint={recordDateHint}>
         <TextInput
           form={preparationFormId}
           type="date"

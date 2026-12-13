@@ -114,6 +114,23 @@ export function CompanyPeople({
             visible={visible}
             blocked={blocked}
             people={person.peopleReady ? person.query.data : []}
+            actions={
+              !person.editing &&
+              person.canPrepare && (
+                <PageAction
+                  ref={add}
+                  primary
+                  label="Add shareholder"
+                  disabled={blocked || !person.peopleReady}
+                  onClick={() => {
+                    person.clearOutcome();
+                    setAdding({
+                      selected: registers.find(({ token }) => token.uuid === list.filters.class)?.token.uuid,
+                    });
+                  }}
+                />
+              )
+            }
             onChange={
               person.canPrepare
                 ? (member) => {
@@ -161,19 +178,6 @@ export function CompanyPeople({
             <PageAction label="Back to shareholders" onClick={close} />
           </Actions>
         )
-      ) : person.canPrepare ? (
-        <Actions>
-          <PageAction
-            ref={add}
-            primary
-            label="Add shareholder"
-            disabled={blocked || !person.peopleReady}
-            onClick={() => {
-              person.clearOutcome();
-              setAdding({ selected: registers.find(({ token }) => token.uuid === list.filters.class)?.token.uuid });
-            }}
-          />
-        </Actions>
       ) : null}
       <Modal
         isOpen={!!deleting}

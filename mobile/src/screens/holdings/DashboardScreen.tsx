@@ -7,6 +7,7 @@ import {
   formatShareCount,
   ownershipColorIndex,
   ownershipView,
+  PERSONAL_OWNERSHIP,
   rankOwnershipClasses,
   REGISTER_IMPORT_COPY,
   sharePercentage,
@@ -208,14 +209,16 @@ function Dashboard({
     await read.refresh();
     if (officer) await retry();
   });
+  const canSwitch = current && company && companies.length > 1;
   const choose = (token: string | null) =>
     setPlace(token && company ? { company: company.uuid, token, page: 1 } : null);
   return (
     <Page
       testID="dashboard-scroll"
       title="Dashboard"
+      lede={canSwitch ? company.name : undefined}
       titleAction={
-        current && company && companies.length > 1 ? (
+        canSwitch ? (
           <FilterPopover
             label="Switch company"
             closeLabel="Close the company switcher"
@@ -660,6 +663,7 @@ function OwnershipClasses({
         <Rows>
           {rankOwnershipClasses(classes).map((row) => {
             const percentage = shown && row.issuedSupply !== null ? sharePercentage(row.issuedSupply, total) : null;
+            const proportion = personalOnly && percentage ? `${percentage} ${PERSONAL_OWNERSHIP.basis}` : percentage;
             const held =
               !personalOnly && row.ownShares !== null && BigInt(row.ownShares) > 0n
                 ? `You: ${formatShareCount(row.ownShares)}`
@@ -669,15 +673,14 @@ function OwnershipClasses({
                 key={row.uuid}
                 name={row.name}
                 shares={row.issuedSupply}
-                detail={[row.symbol, percentage, held].filter(Boolean).join(' · ')}
+                detail={[row.symbol, proportion, held].filter(Boolean).join(' · ')}
                 color={theme.colors.chart[ownershipColorIndex(classes, row.uuid)]}
                 accessibilityLabel={[
                   `Explore ${row.name} (${row.symbol})`,
                   row.issuedSupply === null
                     ? 'Not recorded'
                     : `${formatShareCount(row.issuedSupply)} ${personalOnly ? 'held by you' : 'issued shares'}`,
-                  percentage &&
-                    `${percentage} ${personalOnly ? 'of your shares in this company' : 'of company issued shares'}`,
+                  proportion && `${proportion} ${personalOnly ? 'in this company' : 'of company issued shares'}`,
                   held,
                 ]
                   .filter(Boolean)
@@ -690,7 +693,7 @@ function OwnershipClasses({
         </Rows>
       </View>
       {personalOnly ? (
-        <Text style={look.small}>Company ownership is unavailable. These figures show your issued shares.</Text>
+        <Text style={look.small}>{PERSONAL_OWNERSHIP.note}</Text>
       ) : shown ? (
         <Text style={look.small}>Percentages reflect issued shares, not voting power or value.</Text>
       ) : null}

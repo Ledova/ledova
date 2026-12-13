@@ -17,12 +17,19 @@ export function useCardStyles(inFrame = true) {
     },
     heading: {
       flexDirection: 'row' as const,
+      flexWrap: 'wrap' as const,
       alignItems: 'center' as const,
-      justifyContent: 'space-between' as const,
       gap: theme.spacing.sm,
       marginVertical: -theme.spacing.sm,
     },
-    headingAction: { minWidth: 44, minHeight: 44, justifyContent: 'center' as const, paddingLeft: 8 },
+    headingAction: {
+      marginLeft: 'auto' as const,
+      minWidth: 44,
+      minHeight: 44,
+      maxWidth: '100%' as const,
+      justifyContent: 'center' as const,
+      paddingLeft: 8,
+    },
     headingText: { flexShrink: 1 },
     subtitle: { fontFamily: theme.fontFamily.regular, fontSize: 14, lineHeight: 21, color: theme.colors.text.muted },
     title: {

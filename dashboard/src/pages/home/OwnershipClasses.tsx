@@ -7,6 +7,7 @@ import {
   sharePercentage,
   type OwnershipClass,
   PAGE_SIZE,
+  PERSONAL_OWNERSHIP,
   pageOf,
   pageWith,
 } from '@ledova/shared';
@@ -67,6 +68,7 @@ export function OwnershipClasses({
           <OwnershipRing
             classes={classes}
             issuedSupply={total}
+            personalOnly={personalOnly}
             highlighted={highlighted}
             onHighlight={setHovered}
             onSelect={onSelect}
@@ -119,9 +121,9 @@ export function OwnershipClasses({
                         <>
                           {' · '}
                           {sharePercentage(row.issuedSupply, total)}
+                          {personalOnly && ` ${PERSONAL_OWNERSHIP.basis}`}
                           <span className="sr-only">
-                            {' '}
-                            {personalOnly ? 'of your shares in this company' : 'of company issued shares'}
+                            {personalOnly ? ' in this company' : ' of company issued shares'}
                           </span>
                         </>
                       )}
@@ -152,9 +154,7 @@ export function OwnershipClasses({
         </div>
       </div>
       <p className="text-xs text-text-muted">
-        {personalOnly
-          ? 'Company ownership is unavailable. This ring shows your issued shares.'
-          : 'Share counts show composition, not voting power or value.'}
+        {personalOnly ? PERSONAL_OWNERSHIP.note : 'Share counts show composition, not voting power or value.'}
       </p>
     </>
   );
