@@ -18,6 +18,7 @@ import {
   awardsKey,
   companyAwardsKey,
   grantsKey,
+  usePreparedGrant,
   useRegisterAward,
   useRegisterGrants,
   registerSteps,
@@ -106,7 +107,7 @@ export function useNonPaidIssues({
   }, []);
   const [formAppointment, setFormAppointment] = useState<OwnCompanyAppointment | null>(null);
   const [formHeld, setFormHeld] = useState(false);
-  const [prepared, setPrepared] = useState('');
+  const { prepared, record, review } = usePreparedGrant(grants.isFetching);
   const held = formHeld || heldRecords.size > 0;
   useEffect(() => {
     onHeldChange?.(token, held);
@@ -211,7 +212,7 @@ export function useNonPaidIssues({
             onRefused={retry}
             onCancel={() => onClosed()}
             onRecorded={(uuid) => {
-              setPrepared(uuid);
+              record(uuid);
               setFormAppointment(null);
               onClosed(true);
             }}
@@ -240,6 +241,7 @@ export function useNonPaidIssues({
     render: ({ collapsed, ruled }) => (
       <GrantRecord
         grant={grant}
+        onPrepared={supported && prepared === grant.uuid ? review : undefined}
         steps={steps}
         guard={privateGuard}
         newEffectGuard={newEffectGuard}

@@ -27,6 +27,7 @@ const DECISION_COPY = { ...COPY, DECISIONS: { ...COPY.DECISIONS, apply: 'Record 
 
 export function GrantRecord({
   grant,
+  onPrepared,
   steps,
   guard,
   onSettled,
@@ -42,6 +43,7 @@ export function GrantRecord({
   collapsed,
 }: {
   grant: RegisterGrant;
+  onPrepared?: (open: () => void) => void;
   steps: RegisterSteps;
   guard: () => void;
   onSettled: () => Promise<unknown>;
@@ -143,6 +145,7 @@ export function GrantRecord({
         onHeldChange={onHeldChange}
         review={{
           onChange: reviewChanged,
+          onPrepared: decisions.combined ? onPrepared : undefined,
           title: 'Review share issue',
           labels: decisions.labels,
         }}

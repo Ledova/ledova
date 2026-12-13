@@ -365,6 +365,14 @@ function CompanyRegister({
         ) : (
           <>
             {company.canManage && ledgerPending && <GettingStarted hasClasses={!!summary?.classes.length} />}
+            {decisions > 0 && (
+              <Section title="Needs attention">
+                <LinkRow
+                  label={decisions === 1 ? '1 decision to review' : `${decisions} decisions to review`}
+                  onPress={() => navigation.navigate('Activity', { company: company.uuid, attention: true })}
+                />
+              </Section>
+            )}
             {awaitingLedger ? (
               !company.canManage && (
                 <Section title="Ownership overview">
@@ -448,14 +456,6 @@ function CompanyRegister({
                 <Text accessibilityRole="alert" style={styles.muted}>
                   The current ownership figures could not be confirmed.
                 </Text>
-              </Section>
-            )}
-            {decisions > 0 && (
-              <Section title="Needs attention">
-                <LinkRow
-                  label={decisions === 1 ? '1 decision to review' : `${decisions} decisions to review`}
-                  onPress={() => navigation.navigate('Activity', { company: company.uuid, attention: true })}
-                />
               </Section>
             )}
             {record && <MemberAwards record={record} token={chosen?.token ?? null} />}

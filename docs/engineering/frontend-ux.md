@@ -262,9 +262,10 @@ actions.
 A particulars change from before the one-step edit keeps its supporting-document download in its
 details, with download errors beside it; a one-step change has no actions.
 Name a preview-opening action for that review, such as **Review and approve**; opening it is not approval.
-The collection's creation action opens
-a focused preparation form in place of the list. Closing the form or successful preparation returns
-to the records; keep their controllers mounted so pending requests and original-request recovery survive.
+The creation action replaces the list with a focused preparation form. Return to the records
+on cancel or success, except when a newly prepared [grant](../business/issuing-shares.md#non-paid-grants)
+can open directly for review. Open it once, only for the saved record with current approval and
+issue permissions. Keep the controllers mounted so pending requests and recovery survive.
 Issue shares, Transfer shares and Employee share scheme follow this pattern. Award preparation
 keeps the selected class card and returns to its records after Cancel or a successful save.
 Show awards across all classes until filtered. A single class opens automatically. For multiple

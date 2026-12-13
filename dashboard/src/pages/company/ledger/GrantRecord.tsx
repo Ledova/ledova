@@ -50,6 +50,7 @@ function GrantRows({ grant }: { grant: RegisterGrant }) {
 
 export function GrantRecord({
   grant,
+  onPrepared,
   steps,
   guard,
   onSettled,
@@ -64,6 +65,7 @@ export function GrantRecord({
   onReviewChange,
 }: {
   grant: RegisterGrant;
+  onPrepared?: (open: () => void) => void;
   steps: RegisterSteps;
   guard: () => void;
   onSettled: () => Promise<unknown>;
@@ -155,6 +157,7 @@ export function GrantRecord({
         pageReview={{
           target: reviewTarget,
           onChange: reviewChanged,
+          onPrepared: decisions.combined ? onPrepared : undefined,
           title: 'Review share issue',
           labels: decisions.labels,
         }}

@@ -414,8 +414,9 @@ to find the original record, documents and permitted actions. Choose **Filters â
 to narrow the list. Changes to shareholder details apply to the whole company and appear
 under **All classes**.
 
-**Needs attention** on Dashboard counts outstanding decisions for the current appointment.
-It appears only when there is work to review and opens Activity filtered to those records.
+**Needs attention** appears above the Dashboard ownership overview only when your current
+appointment has decisions to review. Select the count to open Activity filtered to those records.
+Certificate deadlines and invitations stay in their own sections.
 An authorised person still checks the original instruction and evidence in the task before
 deciding. The count alone gives no assurance that a decision can proceed.
 

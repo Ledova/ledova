@@ -102,6 +102,7 @@ export function grantDecisions(
   };
   return {
     family,
+    combined: !!applyAppointment,
     steps: stage === 'approved' ? { ...steps, approve: undefined } : { ...steps, apply: undefined },
     labels: {
       approve: applyAppointment ? 'Approve and issue' : 'Approve',

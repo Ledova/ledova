@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { usePreventRemove } from '@react-navigation/native';
 import { Keyboard, Text, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
@@ -62,6 +62,7 @@ export function RegisterDecisions<Shown extends Proposal, Previewed extends Prev
   approveLabel: string;
   review: {
     onChange: (open: boolean) => void;
+    onPrepared?: (open: () => void) => void;
     title: string | Record<RegisterDecisionKind, string>;
     labels: Record<RegisterDecisionKind, string>;
     confirmations?: Record<RegisterDecisionKind, string>;
@@ -147,6 +148,9 @@ export function RegisterDecisions<Shown extends Proposal, Previewed extends Prev
     setActive(kind);
     void decisions[kind].open(kind);
   };
+  useLayoutEffect(() => {
+    if (visible && !held && available.includes('approve')) review.onPrepared?.(() => begin('approve'));
+  });
   const close = () => {
     decision?.cancel();
     finish();

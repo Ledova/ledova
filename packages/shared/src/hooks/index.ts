@@ -83,7 +83,7 @@ export {
   useRegisterAwardVestings,
   useRegisterAwards,
 } from './useRegisterAwards';
-export { grantsKey, useRegisterGrants } from './useRegisterGrants';
+export { grantsKey, usePreparedGrant, useRegisterGrants } from './useRegisterGrants';
 export { useAwardForm } from './useAwardForm';
 export { useAwardVestingForm } from './useAwardVestingForm';
 export { useAwardAdjustmentForm } from './useAwardAdjustmentForm';

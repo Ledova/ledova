@@ -391,7 +391,8 @@ issue is the web's compact row (recipient and shares, then kind, short company i
 amount), a button that shows or hides the stage, decision trail, particulars, terms and the documents'
 downloads, which go to the share sheet; a prepared or approved issue adds its status and the
 record's actions: **Reject** and **Review and approve**, and **Record issue** for an approved non-paid
-issue, only for the steps the person's appointments hold.
+issue, only for the steps the person's appointments hold. Both clients open a newly prepared
+[grant](../business/issuing-shares.md#non-paid-grants) for review when the preparer can approve and issue.
 Reviewing replaces the records with the web's Review share issue: the preview, ownership impact, company
 records and unmet requirements, Cancel and the confirmation. For an investor issue, **Approve** records
 the approval and the issue together. For a non-paid issue, **Approve and issue** does the same with
