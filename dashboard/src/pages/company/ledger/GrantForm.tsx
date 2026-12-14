@@ -68,7 +68,7 @@ export function GrantForm({
   });
   const [awardDetails, setAwardDetails] = useState(false);
   const awardDetailsId = useId();
-  if (model === null) return null;
+  if (model === null) return <form hidden />;
   const {
     today,
     checks,

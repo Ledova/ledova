@@ -102,7 +102,7 @@ export function AllotmentForm({
       onFile={(file) => setFiles((current) => ({ ...current, [kind]: file ?? undefined }))}
     />
   );
-  if (!visible) return null;
+  if (!visible) return <form hidden />;
   return (
     <form
       className="space-y-5 border-t border-border-subtle pt-5"

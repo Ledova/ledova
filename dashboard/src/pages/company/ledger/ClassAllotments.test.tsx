@@ -326,13 +326,15 @@ it('preserves original preparation and combined approval recovery through refres
   expect(allotments.getByLabelText(COPY.COMPANY_EVENT_ON)).toBeTruthy();
   expect(api.post.mock.calls.filter(([url]) => url === URLS.REGISTER_ALLOTMENTS)).toHaveLength(1);
   rows = [preparedAllotment];
+  const draft = allotments.getByLabelText('Name').closest('form')!;
   failedRead = true;
   await refreshAllotments();
   await allotments.findByText(/External allotments could not be loaded/);
   expect(allotments.queryByLabelText('Name')).toBeNull();
+  expect(draft.isConnected && draft.hidden && !draft.hasChildNodes()).toBe(true);
   failedRead = false;
   fireEvent.click(allotments.getByRole('button', { name: 'Try again' }));
-  await allotments.findByLabelText('Name');
+  expect((await allotments.findByLabelText('Name')).closest('form')).toBe(draft);
   slowRegister = true;
   fireEvent.click(allotments.getByRole('button', { name: COPY.SUBMIT }));
   await allotments.findByRole('button', { name: /^Review and approve [(]allotment/ });
