@@ -17,6 +17,7 @@ import {
 } from '@ledova/shared';
 import { Section, LoadError, Loading } from '@components/Ledger';
 import { Page } from '@components/Page';
+import { returnsInApp } from '@utils/destinations';
 import { PageTitle } from '@components/PageTitle';
 import { ownerGuard } from '@pages/company/shared/ownerGuard';
 import { TransferForm } from './TransferForm';
@@ -119,9 +120,9 @@ function OwnTransfer({
           initialTo={typeof state?.toMember === 'string' ? state.toMember : ''}
           onHeldChange={setHeld}
           onCancel={() => {
-            if (state?.fromShareholders === listed.companyUuid) return void navigate(-1);
+            if (returnsInApp()) return void navigate(-1);
             const place = registerPlace({ company: listed.companyUuid, token: uuid, task: 'transfer' });
-            navigate(place.to, { state: place.state });
+            void navigate(place.to, { state: place.state, replace: true });
           }}
         />
       </Section>

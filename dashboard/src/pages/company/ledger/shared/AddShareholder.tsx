@@ -29,7 +29,7 @@ export function AddShareholder(props: ShareChangeOptions & { onPerson?: () => vo
       });
     } else
       navigate(generatePath(DESTINATIONS.companyRegisterTransfer.path, { uuid: token }) + search, {
-        state: { ...origin, toMember: member },
+        state: { toMember: member },
       });
   };
   return (

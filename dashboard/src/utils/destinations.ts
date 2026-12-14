@@ -105,6 +105,13 @@ export function pageTitle(key: DestinationKey, view?: string): string {
   return WEB_TITLES[key] ?? DESTINATIONS[key].title;
 }
 
+export function returnsInApp() {
+  const entry: unknown = window.history.state;
+  return (
+    typeof entry === 'object' && entry !== null && 'idx' in entry && typeof entry.idx === 'number' && entry.idx > 0
+  );
+}
+
 export function backLink(key: DestinationKey) {
   const parent = WEB_PARENTS[key];
   if (!parent || parent.back === false) return undefined;

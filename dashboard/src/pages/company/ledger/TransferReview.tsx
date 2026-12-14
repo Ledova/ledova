@@ -29,36 +29,39 @@ export function TransferReview({
       </Section>
       {showOwnership && (
         <Section title="Ownership impact">
-          <Table
-            caption="Transfer ownership impact"
-            columns={[
-              { label: 'Shareholder' },
-              { label: 'Before', align: 'right' },
-              { label: 'After', align: 'right' },
-            ]}
-          >
-            <tr>
-              <th scope="row" className="px-4 py-3 text-left font-medium">
-                {from}
-              </th>
-              <td className="px-4 py-3 text-right tabular-nums">{shareCount(preview.fromCurrentShares)}</td>
-              <td className="px-4 py-3 text-right tabular-nums">{shareCount(preview.fromAfterShares)}</td>
-            </tr>
-            <tr>
-              <th scope="row" className="px-4 py-3 text-left font-medium">
-                {to}
-              </th>
-              <td className="px-4 py-3 text-right tabular-nums">{shareCount(preview.toCurrentShares)}</td>
-              <td className="px-4 py-3 text-right tabular-nums">{shareCount(preview.toAfterShares)}</td>
-            </tr>
-            <tr>
-              <th scope="row" className="px-4 py-3 text-left font-medium">
-                Issued shares
-              </th>
-              <td className="px-4 py-3 text-right tabular-nums">{shareCount(preview.issuedSupply)}</td>
-              <td className="px-4 py-3 text-right tabular-nums">{shareCount(preview.afterIssuedSupply)}</td>
-            </tr>
-          </Table>
+          <div className="max-sm:[&_table]:table-fixed max-sm:[&_thead]:sr-only">
+            <Table
+              caption="Transfer ownership impact"
+              columns={[
+                { label: 'Shareholder' },
+                { label: 'Before', align: 'right' },
+                { label: 'After', align: 'right' },
+              ]}
+            >
+              {[
+                ['from', from, preview.fromCurrentShares, preview.fromAfterShares],
+                ['to', to, preview.toCurrentShares, preview.toAfterShares],
+                ['issued', 'Issued shares', preview.issuedSupply, preview.afterIssuedSupply],
+              ].map(([id, name, before, after]) => (
+                <tr key={id} className="max-sm:block max-sm:space-y-1 max-sm:py-3 max-sm:[overflow-wrap:anywhere]">
+                  <th
+                    scope="row"
+                    className="text-left font-medium max-sm:block max-sm:font-normal max-sm:text-text-muted sm:px-4 sm:py-3"
+                  >
+                    {name}
+                  </th>
+                  <td className="tabular-nums max-sm:inline sm:px-4 sm:py-3 sm:text-right">{shareCount(before)}</td>
+                  <td className="tabular-nums max-sm:inline sm:px-4 sm:py-3 sm:text-right">
+                    <span aria-hidden="true" className="sm:hidden">
+                      {' '}
+                      →{' '}
+                    </span>
+                    {shareCount(after)}
+                  </td>
+                </tr>
+              ))}
+            </Table>
+          </div>
         </Section>
       )}
       <Section title="Company records">

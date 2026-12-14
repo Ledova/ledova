@@ -182,6 +182,11 @@ with the selected company’s Activity as its direct-link fallback. Warn before 
 issue through either route. Changing the recipient counts as an edit even when it replaces the
 form. Back within the form retains the draft.
 
+For transfers, warn before leaving an edited draft, including through Cancel. Return to the
+opener when possible, falling back to the class’s transfers. The form declares its edit state
+with `data-unsaved` so picking a person counts and typing a search alone does not. Keep navigation
+locked during submission and uncertain retries. Show retry guidance only after an uncertain result.
+
 `registerPlace` retains company, class and task. On success a web particulars change or transfer
 preparation lands on the focused record with its [outcome](#feedback). In the shareholder chooser, keep **Back** by
 the heading so it stays within reach above long lists. Return from class to source, then to the
@@ -495,7 +500,9 @@ Open an import snapshot's allotments in the Allotments dialog. Reserve Details f
   On Continue and Back, reveal the active step below the header. For issues and transfers,
   give validation priority with the web error summary or the first invalid native field.
   Keep the issue summary in inline rows and the Before and After ownership columns in view
-  on phones. Continue checks only the current step without writing or uploading.
+  on phones. Stack transfer balances as before → after under each name on phones. Changing
+  recipients clears re-entered particulars. Choosing the recipient as sender clears the recipient.
+  Continue checks only the current step without writing or uploading.
   Final validation opens the first invalid step. Hold submitted requests for recovery.
 - **Ledger steps.** `FormSteps` takes `onSelect` and `reachable` from `useImportPreparation`'s
   `goTo` and `stepReachable`. Earlier steps open directly and later ones check the current

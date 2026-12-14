@@ -6,6 +6,7 @@ import { PageActionsTarget, PageBack, PageTitle, type PageBackLink } from './Pag
 import { InSignedInFrame } from './InSignedInFrame';
 import { PhoneBar } from './PhoneBar';
 import { ICON_MD } from './iconSizes';
+import { returnsInApp } from '@utils/destinations';
 import { useTabTitle } from '@hooks/useTabTitle';
 
 interface PageProps {
@@ -104,13 +105,6 @@ export function Page({
         )}
       </div>
     </PageActionsTarget.Provider>
-  );
-}
-
-function returnsInApp() {
-  const entry: unknown = window.history.state;
-  return (
-    typeof entry === 'object' && entry !== null && 'idx' in entry && typeof entry.idx === 'number' && entry.idx > 0
   );
 }
 

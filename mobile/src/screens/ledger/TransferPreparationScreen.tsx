@@ -302,11 +302,11 @@ function TransferForm({
   const validation = useStepFields(checks);
   const [step, setStep] = useState<(typeof STEPS)[number]['id']>('people');
   const stepIndex = STEPS.findIndex((item) => item.id === step);
-  const locked = model.busy || blocked || !!model.operation;
+  const locked = model.held || blocked || prepared;
   useEffect(() => {
-    onHeldChange(model.busy || !!model.operation);
+    onHeldChange(model.held);
     return () => onHeldChange(false);
-  }, [model.busy, model.operation, onHeldChange]);
+  }, [model.held, onHeldChange]);
   const field = (key: FieldKey, label: string, accessibilityLabel?: string) => {
     const date = key.endsWith('On');
     return (
@@ -332,15 +332,12 @@ function TransferForm({
       accessibilityLabel={accessibilityLabel}
       disabled={locked}
       {...validation(`${kind}Document`)}
-      onFile={(file) => {
-        model.setOperation(null);
-        model.setFiles((current) => ({ ...current, [kind]: file ?? undefined }));
-      }}
+      onFile={(file) => model.changeFile(kind, file)}
     />
   );
   const submit = () => {
-    if (model.busy || blocked) return;
-    if (model.operation) {
+    if (model.busy || blocked || prepared) return;
+    if (model.retry) {
       Keyboard.dismiss();
       void model.submit();
       return;
@@ -362,7 +359,7 @@ function TransferForm({
   };
   return (
     <View style={look.form}>
-      {model.edited && !prepared && <LeaveWarning held={model.busy || !!model.operation} />}
+      {model.edited && !prepared && <LeaveWarning held={model.held} />}
       <FormSteps label="Transfer steps" steps={STEPS} current={step} />
       <View style={[look.fields, step !== 'people' && look.hidden]}>
         <Text accessibilityRole="header" style={look.heading}>
@@ -453,14 +450,7 @@ function TransferForm({
           {document('authority', 'Authority document')}
         </View>
       </View>
-      <FormNote
-        error={model.error}
-        note={
-          model.operation
-            ? 'The preparation could not be confirmed. Retry to retrieve the original transfer with these details and documents.'
-            : undefined
-        }
-      />
+      <FormNote error={model.error} note={model.retry ? COPY.RETRY : undefined} />
       <FormActions>
         {stepIndex > 0 && (
           <Action
@@ -477,7 +467,7 @@ function TransferForm({
         <Action
           primary
           label={model.busy ? 'Preparing transfer…' : step === 'review' ? COPY.SUBMIT : 'Continue'}
-          disabled={blocked}
+          disabled={blocked || prepared}
           onPress={submit}
         />
       </FormActions>

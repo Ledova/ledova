@@ -151,10 +151,11 @@ alone does not hold the screen. Keep the original company, person, class, appoin
 key through [recovery](frontend.md#recovering-a-submitted-company-request). Navigate after a save
 only when the request settles.
 
-In Issue shares, warn before navigation discards edits to either issue type. Cancelling the warning
-keeps both drafts. Leave continues the requested navigation. Choosing an issue type alone,
-moving between steps and intentionally cancelling the form need no warning. Pending requests
-keep their existing removal block.
+Use `LeaveWarning` for edited share issues and transfers. Cancelling the warning keeps the
+draft. Leave resumes the requested navigation. Step changes, searches and choosing an issue type
+alone need no warning. Cancelling an issue closes it directly. Transfer Cancel leaves the page,
+so it checks for edits like the header arrow and swipe. Pending requests keep their removal block.
+Show transfer retry guidance only after an uncertain result.
 
 Decision and opening-record retries block removal only while their record is visible. With the
 review closed or form hidden, only an in-flight request blocks removal and leaving loses that retry.

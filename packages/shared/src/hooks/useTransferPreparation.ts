@@ -113,8 +113,13 @@ export function useTransferPreparation({
     if (!mounted.current) throw createUserFriendlyError('This transfer form is closed. Reopen it before continuing.');
   };
   const config = () => ({ ...session?.requestConfig(), ledovaSubmissionGuard: check });
+  const held = busy || !!operation;
+  const changeFile = (kind: TransferDocumentKind, file: RegisterDocumentFile | null) => {
+    if (blocked || held || pending.current) return;
+    setFiles((current) => ({ ...current, [kind]: file ?? undefined }));
+  };
   const change = (key: keyof Draft, value: string) => {
-    setOperation(null);
+    if (blocked || held || pending.current) return;
     setError('');
     setDraft((current) => {
       if (current[key] === value) return current;
@@ -243,11 +248,11 @@ export function useTransferPreparation({
     today,
     draft,
     files,
-    setFiles,
+    changeFile,
     busy,
     error,
-    operation,
-    setOperation,
+    held,
+    retry: !!operation && !busy,
     change,
     edited: draft !== initial || !!files.instrument || !!files.authority,
     transferors: people.filter((person) => person.particularsRetained && BigInt(person.currentShares) > 0n),
