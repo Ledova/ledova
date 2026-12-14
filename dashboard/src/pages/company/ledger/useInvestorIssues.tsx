@@ -162,9 +162,6 @@ export function useInvestorIssues({
   );
   const form = editing && (
     <div hidden={!open} className="flex flex-col gap-3">
-      <p className="text-sm text-text-muted">
-        Record the investment agreement and company receipt, then prepare the share issue for approval.
-      </p>
       {members.isPending ? (
         <Loading>Loading retained recipients…</Loading>
       ) : members.isError ? (

@@ -15,7 +15,7 @@ import type {
   RegisterGrantPreparation,
   RegisterTransferMember,
 } from '../types';
-import { utcToday } from '../utils/date';
+import { isCalendarDate, utcToday } from '../utils/date';
 import { apiErrorSentence, createUserFriendlyError, failureStatus, refusalSentence } from '../utils/errors';
 import { readEveryPage } from '../utils/pagination';
 import { NEW_PERSON_PROBLEMS, personRequest, type Person } from '../utils/people';
@@ -129,7 +129,7 @@ export function useGrantPreparation({
     : address.trim();
   const retainedDate = award?.termsOn ?? termsOn;
   const retainedSummary = award?.terms ?? terms.trim();
-  const past = (date: string) => !/^\d{4}-\d{2}-\d{2}$/.test(date) || date > today;
+  const invalidDate = (date: string) => !isCalendarDate(date) || date > today;
   const problems: Problems<
     | 'member'
     | 'name'
@@ -151,8 +151,8 @@ export function useGrantPreparation({
       : !!award &&
         BigInt(shares) > BigInt(award.availableShares) &&
         'The grant quantity must fit the award’s vested and not yet issued shares.',
-    companyEventOn: past(companyEventOn) && 'Enter the company issue date no later than today (UTC).',
-    termsOn: past(retainedDate) && 'Enter a terms date no later than today (UTC).',
+    companyEventOn: invalidDate(companyEventOn) && 'Enter the company issue date no later than today (UTC).',
+    termsOn: invalidDate(retainedDate) && 'Enter a terms date no later than today (UTC).',
     terms: !retainedSummary && 'Give the non-paid terms.',
     director: !approvingDirector.trim() && 'Name the approving director.',
     reference: !authorityReference.trim() && 'Give the authority reference.',

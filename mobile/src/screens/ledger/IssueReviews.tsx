@@ -113,6 +113,7 @@ function AllotmentOwnership({ preview }: { preview: RegisterAllotmentDecisionPre
     },
     rule: { borderTopWidth: 1, borderTopColor: theme.colors.border.subtle },
     number: { width: 88, alignItems: 'flex-end' as const },
+    right: { textAlign: 'right' as const },
   }));
   const impact = allotmentOwnershipImpact(preview);
   if (!impact)
@@ -125,8 +126,8 @@ function AllotmentOwnership({ preview }: { preview: RegisterAllotmentDecisionPre
     <View accessibilityLabel={label}>
       <View style={table.row}>
         <Text style={[look.muted, look.fill]}>Shareholder</Text>
-        <Text style={[look.muted, table.number]}>Before</Text>
-        <Text style={[look.muted, table.number]}>After</Text>
+        <Text style={[look.muted, table.number, table.right]}>Before</Text>
+        <Text style={[look.muted, table.number, table.right]}>After</Text>
       </View>
       {shown.map((row) => (
         <View
@@ -145,12 +146,12 @@ function AllotmentOwnership({ preview }: { preview: RegisterAllotmentDecisionPre
             )}
           </View>
           <View style={table.number}>
-            <Text style={look.text}>{shareCount(row.beforeShares)}</Text>
-            <Text style={look.muted}>{row.beforePercentage}</Text>
+            <Text style={[look.text, table.right]}>{shareCount(row.beforeShares)}</Text>
+            <Text style={[look.muted, table.right]}>{row.beforePercentage}</Text>
           </View>
           <View style={table.number}>
-            <Text style={look.text}>{shareCount(row.afterShares)}</Text>
-            <Text style={look.muted}>{row.afterPercentage}</Text>
+            <Text style={[look.text, table.right]}>{shareCount(row.afterShares)}</Text>
+            <Text style={[look.muted, table.right]}>{row.afterPercentage}</Text>
           </View>
         </View>
       ))}

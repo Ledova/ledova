@@ -473,21 +473,26 @@ Open an import snapshot's allotments in the Allotments dialog. Reserve Details f
 - **Files.** A web upload is `FileField`, a `Field` around a file input. It applies `UPLOAD_RULE`
   (`field-limits.ts`), the server's rule: a PDF, PNG or JPEG whose type matches its extension, up to
   10 MB. Its empty control reads **Choose file**, showing the filename after selection while keeping
-  the native picker, keyboard focus and accessible label. Most forms omit the routine hint; one that
+  the native picker, keyboard focus and accessible label. Read the name from the draft on both
+  clients, including after an access recheck or when a conditional picker reopens.
+  Most forms omit the routine hint. A form that
   shows it passes `showUploadHint`, and its hint then starts with "PDF, PNG or JPEG, up to 10 MB."
   (class rights, bringing records, award adjustments and document attachments). Validation stays
   visible: `uploadRefusal` turns away any other file as it is chosen, with "Choose a PDF, PNG or JPEG
   of up to 10 MB." on the field. The app's `FileField` (`mobile/src/components/Field.tsx`)
   is the same **Choose file** control over the system's file picker, with the same rule, hint and refusal.
 - **Date fields.** A date field is `type="date"` in the shared `TextInput`, bounded with `min` and `max`
-  wherever the server has a rule, and its label or message names the time zone where it matters. The
+  wherever the server has a rule, and its label or message names the time zone where it matters.
+  Validate typed dates with `isCalendarDate` before comparing or formatting them. The
   base styles (`dashboard/src/styles/index.css`) turn off WebKit's own date styling, so iOS Safari keeps
   a date field at the width and height of the other fields.
 - **Stepped forms.** Show one step in one card. Keep inactive fields mounted through Back.
   Use named fieldsets in a responsive grid, stacking in reading order. Put the issue summary
   beside company authority. Keep exact company names on declarations and review targets.
-  Focus the new step's label after navigation unless validation needs focus. For issue and
-  transfer preparation, Continue checks only the current step without writing or uploading.
+  On Continue and Back, reveal the active step below the header. For issues and transfers,
+  give validation priority with the web error summary or the first invalid native field.
+  Keep the issue summary in inline rows and the Before and After ownership columns in view
+  on phones. Continue checks only the current step without writing or uploading.
   Final validation opens the first invalid step. Hold submitted requests for recovery.
 - **Ledger steps.** `FormSteps` takes `onSelect` and `reachable` from `useImportPreparation`'s
   `goTo` and `stepReachable`. Earlier steps open directly and later ones check the current

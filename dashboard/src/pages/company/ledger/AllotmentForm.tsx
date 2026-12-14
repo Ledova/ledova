@@ -57,7 +57,7 @@ export function AllotmentForm({
   member: string;
   onMemberChange: (member: string) => void;
 }) {
-  const { today, fields, setFiles, busy, held, error, problems, submit, setFields } = useAllotmentForm({
+  const { today, fields, files, setFiles, busy, held, error, problems, submit, setFields } = useAllotmentForm({
     company,
     token,
     people,
@@ -97,6 +97,7 @@ export function AllotmentForm({
   );
   const document = (kind: AllotmentDocumentKind, label?: string) => (
     <FileField
+      file={files[kind]}
       {...checks.field(`${kind}Document`)}
       label={label ?? COPY.DOCUMENTS[kind]}
       onFile={(file) => setFiles((current) => ({ ...current, [kind]: file ?? undefined }))}
@@ -129,7 +130,7 @@ export function AllotmentForm({
       <ErrorSummary {...checks.summary} />
       <fieldset disabled={busy || blocked || held} className="space-y-4">
         <div hidden={step !== 'person'}>
-          <fieldset className="space-y-4">
+          <fieldset className="min-w-0 space-y-4">
             <legend className="pb-4 text-base font-medium">Person and shares</legend>
             <PersonSelect
               label="Issue to"
@@ -163,7 +164,7 @@ export function AllotmentForm({
             <legend className="sr-only">Agreement and receipt</legend>
             <div className="grid items-start gap-6 lg:grid-cols-2">
               <fieldset className="min-w-0 space-y-4">
-                <legend className="pb-4 text-base font-medium">Agreement</legend>
+                <legend className="text-base font-medium">Agreement</legend>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {field('agreementReference', 'Reference')}
                   {field('agreementOn', 'Date')}
@@ -171,8 +172,10 @@ export function AllotmentForm({
                 {field('terms', 'Terms')}
                 {document('agreement', 'Document')}
               </fieldset>
-              <fieldset className="min-w-0 space-y-4 border-t border-border-subtle pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-                <legend className="pb-4 text-base font-medium">Receipt</legend>
+              <fieldset className="min-w-0 space-y-4 lg:border-l lg:border-border-subtle lg:pl-6">
+                <legend className="w-full border-t border-border-subtle pt-4 text-base font-medium lg:border-0 lg:pt-0">
+                  Receipt
+                </legend>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {field('receivedAmount', 'Amount received (AUD)')}
                   {field('receivedOn', 'Date')}
@@ -187,17 +190,29 @@ export function AllotmentForm({
             <legend className="sr-only">Company authority and review</legend>
             <div className="grid items-start gap-6 lg:grid-cols-2">
               <fieldset className="min-w-0">
-                <legend className="pb-4 text-base font-medium">Issue summary</legend>
+                <legend className="text-base font-medium">Issue summary</legend>
                 <Rows>
-                  <Row label="Issue to">{member === 'new' ? fields.name : recipient?.name}</Row>
-                  <Row label="Share class">{classLabel}</Row>
-                  <Row label="Shares">{shareCount(fields.shares)}</Row>
-                  <Row label="Amount (AUD)">{formatMoney(fields.consideration, 'AUD')}</Row>
-                  <Row label="Receipt date">{formatDate(fields.receivedOn)}</Row>
+                  <Row inline label="Issue to">
+                    {member === 'new' ? fields.name : recipient?.name}
+                  </Row>
+                  <Row inline label="Share class">
+                    {classLabel}
+                  </Row>
+                  <Row inline label="Shares">
+                    {shareCount(fields.shares)}
+                  </Row>
+                  <Row inline label="Amount (AUD)">
+                    {formatMoney(fields.consideration, 'AUD')}
+                  </Row>
+                  <Row inline label="Receipt date">
+                    {formatDate(fields.receivedOn)}
+                  </Row>
                 </Rows>
               </fieldset>
-              <fieldset className="min-w-0 space-y-4 border-t border-border-subtle pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-                <legend className="pb-4 text-base font-medium">Company authority</legend>
+              <fieldset className="min-w-0 space-y-4 lg:border-l lg:border-border-subtle lg:pl-6">
+                <legend className="w-full border-t border-border-subtle pt-4 text-base font-medium lg:border-0 lg:pt-0">
+                  Company authority
+                </legend>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {field('companyEventOn')}
                   {field('approvingDirector')}

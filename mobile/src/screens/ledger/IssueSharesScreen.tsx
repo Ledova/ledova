@@ -365,7 +365,7 @@ function ClassIssues({
               setKind(next);
             }}
           />
-          {!award && (
+          {!kind && !award && (
             <Text style={look.muted}>
               Choose Investor issue for an external AUD payment or Non-paid issue for a grant. For vested shares, start
               from the employee award.

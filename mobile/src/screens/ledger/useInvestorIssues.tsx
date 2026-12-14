@@ -184,9 +184,6 @@ export function useInvestorIssues({
   );
   const form = editing && (
     <View style={[look.fields, !open && look.hidden]}>
-      <Text style={look.muted}>
-        Record the investment agreement and company receipt, then prepare the share issue for approval.
-      </Text>
       {members.isPending ? (
         <Loading>Loading retained recipients…</Loading>
       ) : members.isError ? (

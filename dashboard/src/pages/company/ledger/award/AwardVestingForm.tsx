@@ -32,7 +32,7 @@ export function AwardVestingForm({
   visible?: boolean;
   canPrepare?: boolean;
 }) {
-  const { shares, setShares, vestedOn, setVestedOn, setFile, busy, held, error, today, problems, submit } =
+  const { shares, setShares, vestedOn, setVestedOn, file, setFile, busy, held, error, today, problems, submit } =
     useAwardVestingForm({
       award,
       appointment,
@@ -81,7 +81,7 @@ export function AwardVestingForm({
           <TextInput type="date" max={today} value={vestedOn} onChange={(event) => setVestedOn(event.target.value)} />
         </Field>
         <div className="sm:col-span-2 lg:col-span-1">
-          <FileField {...checks.field('file')} label="Document" onFile={setFile} />
+          <FileField file={file} {...checks.field('file')} label="Document" onFile={setFile} />
         </div>
       </fieldset>
       <Failure>{error}</Failure>

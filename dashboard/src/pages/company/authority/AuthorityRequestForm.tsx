@@ -29,6 +29,7 @@ export function AuthorityRequestForm({
 }) {
   const dates = useIncompleteDates<'expiry'>();
   const {
+    file,
     setFile,
     requested,
     setRequested,
@@ -117,6 +118,7 @@ export function AuthorityRequestForm({
         />
       </Field>
       <FileField
+        file={file}
         label="Supporting document"
         disabled={disabled || busy}
         onFile={(file) => change(() => setFile(file))}

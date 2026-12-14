@@ -179,6 +179,7 @@ export function RightsEditor({
               <p className="break-words text-sm text-text-primary">{document.snapshot?.name ?? document.file?.name}</p>
             ) : (
               <FileField
+                file={document.file}
                 showUploadHint
                 label="File"
                 onFile={(file) =>

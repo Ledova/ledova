@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { useMemo, type Ref } from 'react';
+import type { ViewInstance } from 'react-native';
 import { NEW_PERSON, personChoices, type Person, type PersonChoice } from '@ledova/shared';
 import { SearchSelect } from './SearchSelect';
 
@@ -16,6 +17,7 @@ export function PersonSelect({
   disabledMembers = NONE,
   disabled = false,
   error,
+  errorRef,
 }: {
   label: string;
   people: Person[];
@@ -26,6 +28,7 @@ export function PersonSelect({
   disabledMembers?: string[];
   disabled?: boolean;
   error?: string | null;
+  errorRef?: Ref<ViewInstance>;
 }) {
   const choices = useMemo(() => {
     const added = new Set(disabledMembers);
@@ -44,6 +47,7 @@ export function PersonSelect({
       noun={PEOPLE}
       disabled={disabled}
       error={error}
+      errorRef={errorRef}
     />
   );
 }

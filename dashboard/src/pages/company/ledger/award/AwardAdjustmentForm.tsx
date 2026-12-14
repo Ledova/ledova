@@ -79,7 +79,13 @@ export function AwardAdjustmentForm(
             onChange={(event) => form.setReason(event.target.value)}
           />
         </Field>
-        <FileField showUploadHint {...checks.field('file')} label={COPY.ADJUSTMENT_DOCUMENT} onFile={form.setFile} />
+        <FileField
+          file={form.file}
+          showUploadHint
+          {...checks.field('file')}
+          label={COPY.ADJUSTMENT_DOCUMENT}
+          onFile={form.setFile}
+        />
       </fieldset>
       <Failure>{form.error}</Failure>
       {form.held && <p className="text-sm text-text-muted">{COPY.RECOVERY_NOTE}</p>}

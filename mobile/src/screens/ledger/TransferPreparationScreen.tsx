@@ -33,7 +33,7 @@ import { useMemberRecordsState } from '../../contexts';
 import { useRetainedScope } from '../../hooks/useRetainedScope';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
-import { FormNote, FormSteps } from './IssueForms';
+import { FormNote, FormSteps, useStepFields } from './IssueForms';
 import { useLedgerStyles } from './useLedgerStyles';
 
 const TITLE = DESTINATIONS.companyRegister.tasks.transfer;
@@ -295,6 +295,7 @@ function TransferForm({
   const { blocked } = options;
   const model = useTransferPreparation({ ...options, newKey: randomUUID, session: orderSubmissionSession });
   const checks = useErrorSummary(model.problems);
+  const validation = useStepFields(checks);
   const [step, setStep] = useState<(typeof STEPS)[number]['id']>('people');
   const stepIndex = STEPS.findIndex((item) => item.id === step);
   const locked = model.busy || blocked || !!model.operation;
@@ -315,7 +316,7 @@ function TransferForm({
         keyboardType={key === 'shares' ? 'number-pad' : undefined}
         multiline={key === 'terms'}
         rows={3}
-        error={checks.field(key).error}
+        {...validation(key)}
         onChange={(value) => model.change(key, key === 'shares' ? value.trim() : value)}
       />
     );
@@ -326,7 +327,7 @@ function TransferForm({
       value={model.files[kind]}
       accessibilityLabel={accessibilityLabel}
       disabled={locked}
-      error={checks.field(`${kind}Document`).error}
+      {...validation(`${kind}Document`)}
       onFile={(file) => {
         model.setOperation(null);
         model.setFiles((current) => ({ ...current, [kind]: file ?? undefined }));
@@ -369,7 +370,7 @@ function TransferForm({
           onChange={(value) => model.change('fromMember', value)}
           context={inClass}
           disabled={locked}
-          error={checks.field('fromMember').error}
+          {...validation('fromMember')}
         />
         <PersonSelect
           label={COPY.TO}
@@ -378,7 +379,7 @@ function TransferForm({
           onChange={(value) => model.change('toMember', value)}
           context={inClass}
           disabled={locked}
-          error={checks.field('toMember').error}
+          {...validation('toMember')}
         />
         {model.fresh && (
           <>
@@ -387,7 +388,7 @@ function TransferForm({
               value={model.draft.name}
               maxLength={FIELD_LIMITS.NAME}
               editable={!locked}
-              error={checks.field('name').error}
+              {...validation('name')}
               onChange={(value) => model.change('name', value)}
             />
             <Field
@@ -396,7 +397,7 @@ function TransferForm({
               maxLength={FIELD_LIMITS.RESIDENTIAL_ADDRESS}
               multiline
               editable={!locked}
-              error={checks.field('residentialAddress').error}
+              {...validation('residentialAddress')}
               onChange={(value) => model.change('residentialAddress', value)}
             />
           </>

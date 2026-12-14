@@ -8,7 +8,7 @@ import {
   type InputProps,
   type TextareaProps,
 } from '@headlessui/react';
-import { UPLOAD_RULE, uploadRefusal } from '@ledova/shared';
+import { UPLOAD_RULE, uploadRefusal, type UploadFile } from '@ledova/shared';
 import { FIELD_CLASS } from '@components/fieldClass';
 
 const Invalid = createContext(false);
@@ -65,6 +65,7 @@ export function FileField({
   hint,
   error,
   showUploadHint = false,
+  file,
   onFile,
   ...props
 }: Omit<InputProps, 'id' | 'type' | 'accept' | 'onChange' | 'className'> & {
@@ -73,10 +74,11 @@ export function FileField({
   hint?: string;
   error?: string | null;
   showUploadHint?: boolean;
+  file: UploadFile | null | undefined;
   onFile: (file: File | null) => void;
 }) {
   const [refusal, setRefusal] = useState<string | null>(null);
-  const [filename, setFilename] = useState('');
+  const filename = file && 'name' in file ? file.name : '';
   return (
     <Field
       id={id}
@@ -92,12 +94,12 @@ export function FileField({
           {...props}
           className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
           type="file"
+          aria-description={filename || undefined}
           accept={UPLOAD_RULE.ACCEPT}
           onChange={(event) => {
             const file = event.target.files?.[0] ?? null;
             const problem = file && uploadRefusal(file);
             setRefusal(problem);
-            setFilename(problem ? '' : (file?.name ?? ''));
             if (problem) event.target.value = '';
             onFile(problem ? null : file);
           }}

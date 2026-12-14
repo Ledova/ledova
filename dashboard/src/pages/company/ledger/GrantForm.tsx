@@ -106,6 +106,7 @@ export function GrantForm({
   } = model;
   const document = (kind: GrantDocumentKind) => (
     <FileField
+      file={model.files[kind]}
       {...checks.field(`${kind}Document`)}
       label={DOCUMENTS[kind]}
       onFile={(file) => setFiles((current) => ({ ...current, [kind]: file ?? undefined }))}
@@ -241,20 +242,38 @@ export function GrantForm({
           <div className="grid min-w-0 items-start gap-6 lg:grid-cols-2">
             {step === 'review' && (
               <fieldset className="min-w-0">
-                <legend className="pb-4 text-base font-medium">Issue summary</legend>
+                <legend className="text-base font-medium">Issue summary</legend>
                 <Rows>
-                  <Row label="Issue to">{recipientName}</Row>
-                  <Row label="Share class">{classLabel}</Row>
-                  <Row label="Shares">{shareCount(shares)}</Row>
-                  <Row label={COPY.COMPANY_EVENT_ON}>{formatDate(companyEventOn)}</Row>
-                  <Row label={COPY.TERMS_ON}>{formatDate(retainedDate)}</Row>
-                  <Row label="Agreement">{award ? 'Retained award agreement' : model.files.terms?.name}</Row>
-                  {acceptanceRequired && <Row label="Acceptance">{model.files.acceptance?.name}</Row>}
+                  <Row inline label="Issue to">
+                    {recipientName}
+                  </Row>
+                  <Row inline label="Share class">
+                    {classLabel}
+                  </Row>
+                  <Row inline label="Shares">
+                    {shareCount(shares)}
+                  </Row>
+                  <Row inline label={COPY.COMPANY_EVENT_ON}>
+                    {formatDate(companyEventOn)}
+                  </Row>
+                  <Row inline label={COPY.TERMS_ON}>
+                    {formatDate(retainedDate)}
+                  </Row>
+                  <Row inline label="Agreement">
+                    {award ? 'Retained award agreement' : model.files.terms?.name}
+                  </Row>
+                  {acceptanceRequired && (
+                    <Row inline label="Acceptance">
+                      {model.files.acceptance?.name}
+                    </Row>
+                  )}
                 </Rows>
               </fieldset>
             )}
-            <fieldset className="min-w-0 space-y-4 border-t border-border-subtle pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-              <legend className="pb-4 text-base font-medium">Company authority</legend>
+            <fieldset className="min-w-0 space-y-4 lg:border-l lg:border-border-subtle lg:pl-6">
+              <legend className="w-full border-t border-border-subtle pt-4 text-base font-medium lg:border-0 lg:pt-0">
+                Company authority
+              </legend>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field {...checks.field('director')} label={COPY.DIRECTOR}>
                   <TextInput

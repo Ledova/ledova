@@ -32,12 +32,12 @@ export function AllotmentOwnership({ preview }: { preview: RegisterAllotmentDeci
               </span>
             )}
           </th>
-          <td className="px-4 py-3 text-right tabular-nums">
-            <span className="block whitespace-nowrap">{shareCount(row.beforeShares)}</span>
+          <td className="px-0.5 py-3 text-right tabular-nums sm:px-4">
+            <span className="block sm:whitespace-nowrap">{shareCount(row.beforeShares)}</span>
             <span className="text-text-muted">{row.beforePercentage}</span>
           </td>
-          <td className="px-4 py-3 text-right tabular-nums">
-            <span className="block whitespace-nowrap">{shareCount(row.afterShares)}</span>
+          <td className="px-0.5 py-3 text-right tabular-nums sm:px-4">
+            <span className="block sm:whitespace-nowrap">{shareCount(row.afterShares)}</span>
             <span className="text-text-muted">{row.afterPercentage}</span>
           </td>
         </tr>
@@ -45,7 +45,10 @@ export function AllotmentOwnership({ preview }: { preview: RegisterAllotmentDeci
     </Table>
   );
   return (
-    <section className="space-y-3" aria-label={COPY.OWNERSHIP_TITLE}>
+    <section
+      className="space-y-3 max-sm:[overflow-wrap:anywhere] max-sm:[&_table]:table-fixed max-sm:[&_th]:px-0.5"
+      aria-label={COPY.OWNERSHIP_TITLE}
+    >
       {table(impact.rows.length > 5 ? impact.rows.slice(0, 1) : impact.rows, 'Share class ownership forecast')}
       {impact.rows.length > 5 && (
         <ShowMore show={`Show other shareholders (${impact.rows.length - 1})`} hide="Hide other shareholders">
