@@ -113,9 +113,13 @@ on demand. Explain when issued shares already count in the holding.
   the centre without another tooltip. Use short transitions and a small lift. Honour reduced
   motion even when it changes. Reserve space with static, data-free placeholders while loading.
   Show confirmed data directly without entrance animation.
-- Select a class by segment or row. Use a chevron for rows that open detail. Keep the company
-  and class trail, returning focus to the class row or search. No second class filter. Show
-  Class details for authorised readers and Certificates for members in a class they hold.
+- Select a class by segment or row. Keep the chart and list above the details on desktop.
+  In the web drawer layout and on native, show the selected class in place of the overview.
+  Keep the company switcher available. Put **Back to overview** beside the class code,
+  immediately above the details. Return to the class row on its page or to search if unavailable.
+  Native restores the overview scroll position. Keep decisions on the overview.
+- Show Class details for authorised readers and Certificates for members in a class they hold.
+  Use a chevron for rows that open detail. No second class filter.
 - Only company-authorised readers see ranked holders. Keep exact quantities and percentages
   visible beside bars, stacking above them on narrow screens. Use the full class on a fixed
   0–100% scale across pages. Never inflate small holdings. Holder rows highlight only.

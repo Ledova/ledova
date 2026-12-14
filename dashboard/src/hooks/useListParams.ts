@@ -10,7 +10,7 @@ export interface ListParams<F extends string> {
   clear(): void;
   search: string;
   filters: Record<F, string>;
-  setFilter(name: F, value: string): void;
+  setFilter(name: F, value: string, options?: { clearSearch?: boolean; page?: number }): void;
   page: number;
   setPage(page: number, replace?: boolean): void;
 }
@@ -47,6 +47,7 @@ export function useListParams<F extends string = never>(filterNames: readonly F[
     latest.current = { search: query ? `?${query}` : '', hash, state };
     navigate({ search: latest.current.search, hash }, { replace, state });
   };
+  const pageParam = (next: number) => (next > 1 ? String(next) : '');
   const write = (text: string) => {
     setWritten(text);
     update({ q: text }, true);
@@ -66,8 +67,14 @@ export function useListParams<F extends string = never>(filterNames: readonly F[
     },
     search,
     filters: Object.fromEntries(filterNames.map((name) => [name, params.get(name) ?? ''])) as Record<F, string>,
-    setFilter: (name, value) => update({ [name]: value }),
+    setFilter: (name, value, { clearSearch = false, page = 1 } = {}) => {
+      if (clearSearch) {
+        setTyped('');
+        setWritten('');
+      }
+      update({ [name]: value, ...(clearSearch ? { q: '' } : {}), page: pageParam(page) });
+    },
     page,
-    setPage: (next, replace = false) => update({ page: next > 1 ? String(next) : '' }, replace),
+    setPage: (next, replace = false) => update({ page: pageParam(next) }, replace),
   };
 }

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Pressable, Text, useWindowDimensions, View, type ViewInstance } from 'react-native';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Pressable, Text, useWindowDimensions, View, type ScrollViewInstance, type ViewInstance } from 'react-native';
 import { useIsFocused, useNavigation, type NavigationProp, type RouteProp } from '@react-navigation/native';
 import { BuildingsIcon } from 'phosphor-react-native';
 import {
@@ -44,7 +44,9 @@ function useDashboardStyles() {
     cards: { gap: 20 },
     trail: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, alignItems: 'center' as const, gap: 12 },
     trailLink: {
-      paddingVertical: 8,
+      minHeight: 44,
+      paddingVertical: 12,
+      lineHeight: 20,
       fontFamily: theme.fontFamily.regular,
       fontSize: 14,
       color: theme.colors.text.muted,
@@ -161,6 +163,15 @@ function Dashboard({
     navigation.setParams({ record: undefined, award: undefined });
   }, [opened, openedAward, read.records, selectCompany, navigation]);
   const chosen = place && place.company === company?.uuid ? place : null;
+  const selectedToken = chosen?.token;
+  const scroll = useRef<ScrollViewInstance>(null);
+  const overviewOffset = useRef(0);
+  useLayoutEffect(() => {
+    overviewOffset.current = 0;
+  }, [company?.uuid]);
+  useLayoutEffect(() => {
+    scroll.current?.scrollTo({ y: selectedToken ? 0 : overviewOffset.current, animated: false });
+  }, [company?.uuid, selectedToken]);
   const current =
     directory.owner?.userUuid === owner.userUuid &&
     directory.owner?.ownerAccountUuid === owner.ownerAccountUuid &&
@@ -216,6 +227,10 @@ function Dashboard({
     <Page
       testID="dashboard-scroll"
       title="Dashboard"
+      ref={scroll}
+      onScroll={(event) => {
+        if (!chosen) overviewOffset.current = event.nativeEvent.contentOffset.y;
+      }}
       lede={canSwitch ? company.name : undefined}
       titleAction={
         canSwitch ? (
@@ -298,7 +313,7 @@ function Trail({ symbol, onBack }: { symbol: string | undefined; onBack: () => v
   return (
     <View accessibilityRole="toolbar" accessibilityLabel="Ownership trail" style={look.trail}>
       <Pressable accessibilityRole="button" onPress={onBack}>
-        <Text style={look.trailLink}>Company ownership</Text>
+        <Text style={look.trailLink}>Back to overview</Text>
       </Pressable>
       {!!symbol && (
         <>
@@ -353,6 +368,7 @@ function CompanyRegister({
   const selected = view?.classes.find(({ uuid }) => uuid === chosen?.token);
   const { holders } = ownership;
   const holdersTop = useRef<ViewInstance>(null);
+  const overview = !chosen || awaitingLedger;
   return (
     <>
       {chosen && !awaitingLedger && <Trail symbol={selected?.symbol} onBack={() => onChoose(null)} />}
@@ -367,8 +383,10 @@ function CompanyRegister({
           </Section>
         ) : (
           <>
-            {company.canManage && ledgerPending && <GettingStarted hasClasses={!!summary?.classes.length} />}
-            {decisions > 0 && (
+            {company.canManage && ledgerPending && overview && (
+              <GettingStarted hasClasses={!!summary?.classes.length} />
+            )}
+            {overview && decisions > 0 && (
               <Section title="Needs attention">
                 <LinkRow
                   label={decisions === 1 ? '1 decision to review' : `${decisions} decisions to review`}
@@ -384,19 +402,20 @@ function CompanyRegister({
               )
             ) : view ? (
               <>
-                <Section
-                  title="Ownership overview"
-                  subtitle={[
-                    company.canManage ? 'Company administrator' : company.canReadRegister ? 'Company access' : null,
-                    record ? 'Member' : null,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                >
-                  <Metrics view={view} own={record ? ownTotal(view) : undefined} />
-                  <OwnershipClasses view={view} chosen={chosen?.token ?? null} onChoose={onChoose} />
-                </Section>
-                {chosen && (
+                {!chosen ? (
+                  <Section
+                    title="Ownership overview"
+                    subtitle={[
+                      company.canManage ? 'Company administrator' : company.canReadRegister ? 'Company access' : null,
+                      record ? 'Member' : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  >
+                    <Metrics view={view} own={record ? ownTotal(view) : undefined} />
+                    <OwnershipClasses view={view} onChoose={onChoose} />
+                  </Section>
+                ) : (
                   <ClassDetails view={view} record={record} chosen={selected}>
                     {selected &&
                       (!selected.initialized ? (
@@ -557,11 +576,12 @@ function CompanyOwnership({
       {chosen && <Trail symbol={chosenClass?.symbol} onBack={() => onChoose(null)} />}
       {view ? (
         <>
-          <Section title="Ownership overview" subtitle="Member">
-            <Metrics view={view} own={ownTotal(view)} />
-            <OwnershipClasses view={view} chosen={chosen} onChoose={onChoose} />
-          </Section>
-          {chosen && (
+          {!chosen ? (
+            <Section title="Ownership overview" subtitle="Member">
+              <Metrics view={view} own={ownTotal(view)} />
+              <OwnershipClasses view={view} onChoose={onChoose} />
+            </Section>
+          ) : (
             <ClassDetails view={view} record={company} chosen={chosenClass}>
               {chosenClass && <OwnRecords record={company} chosen={chosenClass} />}
             </ClassDetails>
@@ -637,15 +657,7 @@ function Metrics({ view, own }: { view: Ownership; own: string | undefined }) {
   );
 }
 
-function OwnershipClasses({
-  view,
-  chosen,
-  onChoose,
-}: {
-  view: Ownership;
-  chosen: string | null;
-  onChoose: (token: string) => void;
-}) {
+function OwnershipClasses({ view, onChoose }: { view: Ownership; onChoose: (token: string) => void }) {
   const styles = useCompanyStyles();
   const look = useDashboardStyles();
   const theme = useAppTheme();
@@ -685,7 +697,6 @@ function OwnershipClasses({
                 ]
                   .filter(Boolean)
                   .join(', ')}
-                selected={row.uuid === chosen}
                 onPress={() => onChoose(row.uuid)}
               />
             );

@@ -356,7 +356,7 @@ it('explores exact bounded company ownership and withholds incomplete, failed an
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(await screen.findByRole('region', { name: 'Company ownership summary' })).toBeTruthy();
   expect(await screen.findByText('Example Shareholder')).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Company ownership' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Back to overview' }));
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Explore ordinary shares (ORDINARY)' }));
 
   mode = 'many';
@@ -373,20 +373,21 @@ it('explores exact bounded company ownership and withholds incomplete, failed an
   const lastRead = api.get.mock.calls.find(([url]) => url === COMPANY_TOKEN_ENDPOINTS.OWNERSHIP_HOLDERS('class-25'));
   expect(lastRead?.[1].params).toMatchObject({ page: 1 });
   expect(lastRead?.[1].params).not.toHaveProperty('search');
-  fireEvent.click(screen.getByRole('button', { name: 'Company ownership' }));
-  expect(document.activeElement).toBe(screen.getByRole('searchbox', { name: 'Search share classes' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Back to overview' }));
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Explore class-25 shares (CLASS-25)' }));
+  expect(screen.getByText('21–28 of 28 share classes')).toBeTruthy();
   fireEvent.change(screen.getByRole('searchbox', { name: 'Search share classes' }), { target: { value: 'class-25' } });
   expect(await screen.findByText('1 share class matches your search.')).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Explore ordinary shares (ORDINARY)' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Explore class-25 shares (CLASS-25)' }));
   expect(await screen.findByRole('list', { name: 'class-25 shares shareholders' })).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Company ownership' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Back to overview' }));
   expect((screen.getByRole('searchbox', { name: 'Search share classes' }) as HTMLInputElement).value).toBe('');
   mode = 'zero';
   await refresh();
-  fireEvent.click(screen.getByRole('button', { name: 'Explore ordinary shares (ORDINARY)' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Explore ordinary shares (ORDINARY)' }));
   expect(await screen.findByText('No current shareholders yet.')).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Company ownership' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Back to overview' }));
   mode = 'unopened';
   await refresh();
   expect(await screen.findByText(/Company totals are not complete/)).toBeTruthy();

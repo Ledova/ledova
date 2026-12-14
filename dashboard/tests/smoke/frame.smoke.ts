@@ -58,7 +58,19 @@ async function openTheSidebar(page: Page, role: Role) {
     await expect(holders.getByRole('button', { name: 'Highlight Investor’s holding' })).toHaveAccessibleDescription(
       '35 shares 25.93% of ORD',
     );
-    await page.getByRole('button', { name: 'Company ownership', exact: true }).click();
+    const back = page.getByRole('button', { name: 'Back to overview', exact: true });
+    await expect(back).toBeInViewport();
+    const viewport = page.viewportSize()!;
+    if (viewport.width >= 1024) {
+      await page.setViewportSize({ width: 768, height: 1024 });
+      await expect(summary).toHaveCount(0);
+      await expect(back).toBeInViewport();
+      await page.setViewportSize(viewport);
+      await expect(summary).toBeVisible();
+      await expect(back).toBeInViewport();
+      await expect(page.getByRole('heading', { name: 'Ordinary shares', exact: true })).toBeFocused();
+    }
+    await back.click();
     await expect(page.getByRole('button', { name: 'Explore Ordinary shares (ORD)', exact: true })).toBeFocused();
     await page.getByRole('button', { name: 'Explore Ordinary shares (ORD)', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Ordinary shares', exact: true })).toBeFocused();
@@ -87,7 +99,9 @@ async function openTheSidebar(page: Page, role: Role) {
       'href',
       '/documents/certificates?class=ordinary&company=company',
     );
-    await page.getByRole('button', { name: 'Company ownership', exact: true }).click();
+    const back = page.getByRole('button', { name: 'Back to overview', exact: true });
+    await expect(back).toBeInViewport();
+    await back.click();
     const sidebar = await visibleSidebar(page);
     await expect(sidebar.getByRole('link', { name: 'Documents', exact: true })).toHaveAttribute(
       'href',
