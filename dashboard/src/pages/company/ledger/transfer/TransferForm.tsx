@@ -268,7 +268,6 @@ export function TransferForm({
           </fieldset>
         </div>
       </fieldset>
-      {retry && <p className="text-sm text-text-muted">{COPY.RETRY}</p>}
       <Failure>{error}</Failure>
       <FormActions>
         {stepIndex > 0 && (

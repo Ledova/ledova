@@ -38,7 +38,7 @@ export type TransferDocumentKind = 'authority' | 'instrument';
 
 type Uploaded = { file: RegisterDocumentFile; appointment: string; key: string; receipt: RegisterEvidence | null };
 
-const FAILED = 'The preparation response could not be confirmed. Retry with the same details.';
+const FAILED = 'The preparation could not be confirmed. Retry with the same details.';
 
 export type TransferPreparationOptions = {
   owner: OrderSubmissionOwner;
@@ -244,15 +244,16 @@ export function useTransferPreparation({
       if (mounted.current) setBusy(false);
     }
   };
+  const retry = !!operation && !busy;
   return {
     today,
     draft,
     files,
     changeFile,
     busy,
-    error,
+    error: retry && error !== FAILED ? `${error} Retry uses the same request and documents.` : error,
     held,
-    retry: !!operation && !busy,
+    retry,
     change,
     edited: draft !== initial || !!files.instrument || !!files.authority,
     transferors: people.filter((person) => person.particularsRetained && BigInt(person.currentShares) > 0n),

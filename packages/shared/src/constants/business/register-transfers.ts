@@ -30,8 +30,6 @@ export const REGISTER_TRANSFER_UNMET_COPY: Record<string, string> = {
 export const REGISTER_TRANSFER_COPY = {
   PREPARE: 'Transfer',
   SUBMIT: 'Prepare transfer',
-  RETRY:
-    'The preparation could not be confirmed. Retry to retrieve the original transfer with these details and documents.',
   PREPARED: 'Non-paid transfer prepared.',
   EMPTY: 'No non-paid transfer has been prepared for this share class.',
   READ_ONLY_NOTE: 'Preparing, approving and applying a transfer needs current company administration or that step.',

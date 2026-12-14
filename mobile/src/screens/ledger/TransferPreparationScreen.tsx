@@ -450,7 +450,7 @@ function TransferForm({
           {document('authority', 'Authority document')}
         </View>
       </View>
-      <FormNote error={model.error} note={model.retry ? COPY.RETRY : undefined} />
+      <FormNote error={model.error} />
       <FormActions>
         {stepIndex > 0 && (
           <Action
