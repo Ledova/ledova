@@ -55,6 +55,11 @@ export function ClassIssues({
   const [kind, setKind] = useState<IssueKind | ''>('');
   const [award, setAward] = useState<string | undefined>();
   const [member, setMember] = useState('new');
+  const [recipientEdited, setRecipientEdited] = useState(false);
+  const changeMember = (next: string) => {
+    setRecipientEdited(true);
+    setMember(next);
+  };
   const [answered, setAnswered] = useState('');
   const draft = preparing ? 'open' : kind ? 'paused' : 'closed';
   const prepareLabel = draft === 'paused' ? 'Resume preparation' : 'Prepare';
@@ -64,6 +69,7 @@ export function ClassIssues({
     setKind('');
     setAward(undefined);
     setMember('new');
+    setRecipientEdited(false);
   };
   useEffect(() => {
     if (visible && preparing) preparation.current?.focus();
@@ -77,7 +83,7 @@ export function ClassIssues({
     visible,
     onHeldChange: onAllotmentHeld,
     member,
-    onMemberChange: setMember,
+    onMemberChange: changeMember,
     focusRecord: request?.record ? { key: request.key, uuid: request.record } : undefined,
     open: preparing && kind === 'investor',
     draft,
@@ -94,7 +100,7 @@ export function ClassIssues({
     visible,
     onHeldChange: onGrantHeld,
     member,
-    onMemberChange: setMember,
+    onMemberChange: changeMember,
     award,
     focusRecord: request?.record ? { key: request.key, uuid: request.record } : undefined,
     open: preparing && kind === 'nonpaid',
@@ -131,6 +137,7 @@ export function ClassIssues({
       setKind(request.award ? 'nonpaid' : '');
       setAward(request.award);
       setMember(request.member ?? 'new');
+      setRecipientEdited(false);
     }
   }
   const status = (
@@ -174,7 +181,13 @@ export function ClassIssues({
         {reviewing && status}
         <div ref={setReviewTarget} />
       </div>
-      <div ref={preparation} tabIndex={-1} hidden={!preparing} className="focus:outline-none">
+      <div
+        ref={preparation}
+        tabIndex={-1}
+        hidden={!preparing}
+        data-unsaved={(visible && preparing && recipientEdited) || undefined}
+        className="focus:outline-none"
+      >
         <Section title="Prepare share issue">
           {preparing && status}
           <Choices

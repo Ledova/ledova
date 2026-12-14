@@ -70,7 +70,9 @@ export function CompanyContextProvider({ children }: { children: ReactNode }) {
   const allowed = (uuid: string | null) =>
     !!owner && boundary.get() === owner && !held && (!uuid || directory.companies.some((row) => row.uuid === uuid));
   const isDirty = useCallback(
-    () => [...document.querySelectorAll('main form')].some((form) => dirtyForms.current.has(form as HTMLFormElement)),
+    () =>
+      !!document.querySelector('main [data-unsaved]') ||
+      [...document.querySelectorAll<HTMLFormElement>('main form')].some((form) => dirtyForms.current.has(form)),
     [],
   );
   const blocker = useBlocker(
@@ -131,14 +133,10 @@ export function CompanyContextProvider({ children }: { children: ReactNode }) {
     dirtyForms.current = new WeakSet();
     requested.current = false;
   }, [owner]);
+  if (blockedAt && (blockedAt.owner !== owner || blockedAt.location !== location.key)) setBlockedAt(null);
   useEffect(() => {
-    if (
-      blocker.state === 'blocked' &&
-      (held || !blockedAt || blockedAt.owner !== owner || blockedAt.location !== location.key)
-    ) {
-      blocker.reset();
-    }
-  }, [blocker, blockedAt, held, owner, location.key]);
+    if (blocker.state === 'blocked' && (held || !blockedAt)) blocker.reset();
+  }, [blocker, blockedAt, held]);
   useEffect(() => {
     const companyPage =
       location.pathname === DESTINATIONS.company.path || location.pathname.startsWith(`${DESTINATIONS.company.path}/`);
@@ -229,7 +227,6 @@ export function CompanyContextProvider({ children }: { children: ReactNode }) {
             location.key === blockedAt.location
           ) {
             dirtyForms.current = new WeakSet();
-            setBlockedAt(null);
             blocker.proceed();
           }
         }}
