@@ -1,6 +1,6 @@
-import { useContext, useEffect, useId, useState, type MouseEvent, type ReactNode, type Ref } from 'react';
+import { useContext, useEffect, useId, useMemo, useState, type MouseEvent, type ReactNode, type Ref } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, useNavigate, type To } from 'react-router-dom';
+import { Link, useLocation, useNavigate, type To } from 'react-router-dom';
 import { ArrowLeftIcon } from '@phosphor-icons/react';
 import { PageActionsTarget, PageBack, PageTitle, type PageBackLink } from './PageTitle';
 import { InSignedInFrame } from './InSignedInFrame';
@@ -116,11 +116,13 @@ function returnsInApp() {
 
 export function BackArrow({ link, className = '' }: { link: PageBackLink; className?: string }) {
   const navigate = useNavigate();
+  const { key } = useLocation();
+  const inApp = useMemo(() => returnsInApp(), [key]);
   return (
     <Link
       to={link.to}
       state={link.state}
-      aria-label={returnsInApp() ? 'Back' : link.label}
+      aria-label={inApp ? 'Back' : link.label}
       onClick={(event) => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         if (!returnsInApp()) return;
