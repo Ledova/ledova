@@ -41,6 +41,7 @@ export function useNonPaidIssues({
   onHeldChange,
   member,
   onMemberChange,
+  onEdit,
   award: awardUuid = '',
   focusRecord,
   open,
@@ -59,6 +60,7 @@ export function useNonPaidIssues({
   onHeldChange: (held: boolean) => void;
   member: string;
   onMemberChange: (member: string) => void;
+  onEdit: () => void;
   award?: string;
   focusRecord?: { key: string; uuid: string };
   open: boolean;
@@ -207,6 +209,7 @@ export function useNonPaidIssues({
           classLabel={register.token.name + ' (' + register.token.symbol + ')'}
           member={member}
           onMemberChange={onMemberChange}
+          onEdit={onEdit}
           appointment={formAppointment}
           blocked={!open || !ready || stale || busy}
           visible={formVisible}

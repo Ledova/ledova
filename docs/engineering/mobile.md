@@ -151,6 +151,11 @@ alone does not hold the screen. Keep the original company, person, class, appoin
 key through [recovery](frontend.md#recovering-a-submitted-company-request). Navigate after a save
 only when the request settles.
 
+In Issue shares, warn before navigation discards edits to either issue type. Cancelling the warning
+keeps both drafts. Leave continues the requested navigation. Choosing an issue type alone,
+moving between steps and intentionally cancelling the form need no warning. Pending requests
+keep their existing removal block.
+
 Decision and opening-record retries block removal only while their record is visible. With the
 review closed or form hidden, only an in-flight request blocks removal and leaving loses that retry.
 A held request may keep a screen open through repeated network failures. **Choose company on
