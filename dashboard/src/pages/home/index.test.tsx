@@ -357,7 +357,7 @@ it('invites and associates a member, recovers one exact request and refuses cach
   const companySummary = await screen.findByRole('region', { name: 'Company ownership summary' });
   expect(companySummary.textContent).toContain('1,500');
   expect(screen.queryByRole('button', { name: 'Your shares' })).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Company ownership' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Back to overview' })).toBeNull();
   const preference = screen.getByRole('button', { name: 'Explore Preference (PRF)' });
   fireEvent.click(preference);
   await screen.findByRole('heading', { name: 'Preference' });
@@ -365,12 +365,12 @@ it('invites and associates a member, recovers one exact request and refuses cach
   expect(within(classDetails).getByText('0')).toBeTruthy();
   expect(within(classDetails).getByText('0.00%')).toBeTruthy();
   expect(within(classDetails).queryByRole('button', { name: 'Filters' })).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Company ownership' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Back to overview' }));
   fireEvent.click(screen.getByRole('button', { name: 'Explore Ordinary (ORD)' }));
   const ordinaryDetails = (await screen.findByRole('heading', { name: 'Ordinary' })).closest('section')!;
   expect(within(ordinaryDetails).getByText('1.00%')).toBeTruthy();
   expect(within(ordinaryDetails).getByText('10')).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Company ownership' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Back to overview' }));
   holdMemberRecord = true;
   release = undefined;
   let refreshing: Promise<void>;
@@ -486,11 +486,11 @@ it('invites and associates a member, recovers one exact request and refuses cach
   fireEvent.click(screen.getByRole('button', { name: 'Explore Ordinary (ORD)' }));
   const selectedOrdinary = await screen.findByRole('heading', { name: 'Ordinary' });
   await waitFor(() => expect(document.activeElement).toBe(selectedOrdinary));
-  expect(screen.getByRole('button', { name: 'Company ownership' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Back to overview' })).toBeTruthy();
   await switchCompany('Company 2', 'company 2');
   expect((await screen.findByRole('region', { name: 'Company ownership summary' })).textContent).toContain('2,000');
   expect(screen.queryByRole('heading', { name: 'Ordinary' })).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Company ownership' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Back to overview' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Filters' })).toBeNull();
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Switch company' }));
   await switchCompany(MEMBER_RECORD.company.name);

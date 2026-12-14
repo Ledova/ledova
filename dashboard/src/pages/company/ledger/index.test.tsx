@@ -1967,7 +1967,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   expect(
     within(await screen.findByRole('list', { name: 'Ordinary shares shareholders' })).getByText('Example Shareholder'),
   ).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Company ownership' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Back to overview' }));
   expect(await screen.findByRole('button', { name: 'Explore Ordinary shares (ORD)' })).toBeTruthy();
   expect(proposal!.status).toBe('applied');
   expect(proposal!.decisions.map((decision) => decision.kind)).toEqual(['approve', 'apply']);

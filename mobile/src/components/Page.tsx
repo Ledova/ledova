@@ -15,7 +15,7 @@ import { InSignedInFrame, type FrameOptions } from './InSignedInFrame';
 
 export const PageScroll = createContext<(node: ViewInstance | null) => void>(() => {});
 
-type PageProps = Pick<ScrollViewProps, 'testID' | 'refreshControl' | 'showsVerticalScrollIndicator'> & {
+type PageProps = Pick<ScrollViewProps, 'testID' | 'onScroll' | 'refreshControl' | 'showsVerticalScrollIndicator'> & {
   ref?: Ref<ScrollViewInstance>;
   innerViewRef?: RefObject<ViewInstance | null>;
   title: string;
@@ -39,6 +39,7 @@ export function Page({
   unavailable,
   children,
   innerViewRef,
+  onScroll,
   ...scroll
 }: PageProps) {
   const inFrame = useContext(InSignedInFrame);
@@ -97,6 +98,7 @@ export function Page({
       }}
       onScroll={(event) => {
         offset.current = event.nativeEvent.contentOffset.y;
+        onScroll?.(event);
       }}
       scrollEventThrottle={64}
       innerViewRef={inner}

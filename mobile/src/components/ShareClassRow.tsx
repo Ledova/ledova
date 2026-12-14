@@ -11,7 +11,6 @@ export function ShareClassRow({
   color,
   accessibilityLabel,
   checked,
-  selected,
   disabled = false,
   onPress,
 }: {
@@ -21,14 +20,12 @@ export function ShareClassRow({
   color: string;
   accessibilityLabel: string;
   checked?: boolean;
-  selected?: boolean;
   disabled?: boolean;
   onPress: () => void;
 }) {
   const theme = useAppTheme();
   const styles = useThemedStyles((theme) => ({
     row: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 10, paddingVertical: 12, minHeight: 44 },
-    selected: { backgroundColor: theme.colors.surface.tertiary, borderRadius: theme.borderRadius.md },
     dot: { width: 8, height: 8, borderRadius: 4 },
     content: {
       flex: 1,
@@ -69,10 +66,10 @@ export function ShareClassRow({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ selected, disabled }}
+      accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={[styles.row, selected && styles.selected]}
+      style={styles.row}
     >
       <View style={[styles.dot, { backgroundColor: color }]} />
       {content}

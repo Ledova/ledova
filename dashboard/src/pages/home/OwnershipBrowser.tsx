@@ -1,10 +1,12 @@
-import { useContext, useMemo, useRef, useEffect } from 'react';
+import { useContext, useMemo, useRef, useLayoutEffect } from 'react';
 import { generatePath } from 'react-router-dom';
 import { BuildingsIcon } from '@phosphor-icons/react';
 import {
   DESTINATIONS,
   formatShareCount,
   ownershipView,
+  pageWith,
+  rankOwnershipClasses,
   REGISTER_IMPORT_COPY,
   sharePercentage,
   useCompanyOwnership,
@@ -73,10 +75,6 @@ function SignedInOwnership({
     page: list.page,
     toFirstPage: () => list.setPage(1, true),
   });
-  const select = (uuid: string | null) => {
-    list.clear();
-    list.setFilter('class', uuid ?? '');
-  };
   const memberSummary = directory?.members.find(
     (row) => row.company.uuid === company?.uuid && company?.memberUuids.includes(row.uuid),
   );
@@ -112,15 +110,24 @@ function SignedInOwnership({
   const ledgerPending = ready && !!company?.canReadRegister && !registered;
   const awaitingLedger = ledgerPending && !record;
   const selected = list.filters.class;
+  const select = (uuid: string | null) => {
+    const page =
+      !uuid && view ? pageWith(rankOwnershipClasses(view.classes).findIndex((row) => row.uuid === selected)) : 1;
+    list.setFilter('class', uuid ?? '', { clearSearch: true, page });
+  };
   const selectedClass = view?.classes.find(({ uuid }) => uuid === selected);
+  const overview = !phone || !selected || awaitingLedger;
+  const trail = useRef<HTMLElement>(null);
   const details = useRef<HTMLHeadingElement>(null);
   const previous = useRef({ companyUuid, selected });
-  useEffect(() => {
+  useLayoutEffect(() => {
     const returned = previous.current;
     previous.current = { companyUuid, selected };
     if (returned.companyUuid !== companyUuid || returned.selected === selected) return;
-    if (selected) details.current?.focus();
-    else {
+    if (selected) {
+      details.current?.focus({ preventScroll: true });
+      (phone ? document.getElementById('main') : trail.current)?.scrollIntoView?.();
+    } else {
       const rows = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-class-uuid]'));
       const target =
         rows.find((row) => row.dataset.classUuid === returned.selected) ??
@@ -129,12 +136,35 @@ function SignedInOwnership({
         rows[0];
       target?.focus();
     }
-  }, [companyUuid, selected, ready]);
+  }, [companyUuid, selected, phone]);
   const failed =
     directory?.hasError ||
     memberInvalid ||
     (company?.canReadRegister && (ownership.classes.isError || ownership.overview.isError || ownership.scopeError)) ||
     (!!memberSummary && member.isError);
+  const back = selected && !awaitingLedger && (
+    <nav
+      ref={trail}
+      aria-label="Ownership trail"
+      className="scroll-mt-4 flex min-w-0 flex-wrap items-center gap-3 text-sm"
+    >
+      <button
+        type="button"
+        onClick={() => select(null)}
+        className="max-w-full break-words py-3 text-text-muted hover:text-text-primary"
+      >
+        Back to overview
+      </button>
+      {selectedClass && (
+        <span className="flex min-w-0 max-w-full items-center gap-3 font-medium">
+          <span aria-hidden className="shrink-0 text-text-muted">
+            /
+          </span>
+          <span className="min-w-0 break-words">{selectedClass.symbol}</span>
+        </span>
+      )}
+    </nav>
+  );
   const retry = () =>
     Promise.all([
       directory?.retry(),
@@ -186,25 +216,7 @@ function SignedInOwnership({
         </Section>
       ) : (
         <>
-          {selected && !awaitingLedger && (
-            <nav aria-label="Ownership trail" className="flex min-w-0 flex-wrap items-center gap-3 text-sm">
-              <button
-                type="button"
-                onClick={() => select(null)}
-                className="max-w-full break-words py-2 text-text-muted hover:text-text-primary"
-              >
-                Company ownership
-              </button>
-              {selectedClass && (
-                <span className="flex min-w-0 max-w-full items-center gap-3 font-medium">
-                  <span aria-hidden className="shrink-0 text-text-muted">
-                    /
-                  </span>
-                  <span className="min-w-0 break-words">{selectedClass.symbol}</span>
-                </span>
-              )}
-            </nav>
-          )}
+          {(!ready || failed || !view) && back}
           <div className="flex min-w-0 flex-col gap-5">
             {!company ? (
               <Section title="Company unavailable">
@@ -226,8 +238,10 @@ function SignedInOwnership({
               <OwnershipLoading />
             ) : (
               <>
-                {company.canManage && ledgerPending && <GettingStarted hasClasses={!!summary?.classes.length} />}
-                {attention.rows.length > 0 && (
+                {overview && company.canManage && ledgerPending && (
+                  <GettingStarted hasClasses={!!summary?.classes.length} />
+                )}
+                {overview && attention.rows.length > 0 && (
                   <Section title="Needs attention">
                     <LinkRow
                       label={
@@ -247,58 +261,61 @@ function SignedInOwnership({
                   )
                 ) : view ? (
                   <>
-                    <Section title="Ownership overview">
-                      <p className="text-sm text-text-muted">
-                        {[
-                          company.canManage
-                            ? 'Company administrator'
-                            : company.canReadRegister
-                              ? 'Company access'
-                              : null,
-                          record ? 'Member' : null,
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </p>
-                      {view.summary ? (
-                        <OwnershipMetrics
-                          summary={view.summary}
-                          own={
-                            record
-                              ? String(view.classes.reduce((sum, row) => sum + BigInt(row.ownShares ?? '0'), 0n))
-                              : undefined
-                          }
+                    {overview && (
+                      <Section title="Ownership overview">
+                        <p className="text-sm text-text-muted">
+                          {[
+                            company.canManage
+                              ? 'Company administrator'
+                              : company.canReadRegister
+                                ? 'Company access'
+                                : null,
+                            record ? 'Member' : null,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </p>
+                        {view.summary ? (
+                          <OwnershipMetrics
+                            summary={view.summary}
+                            own={
+                              record
+                                ? String(view.classes.reduce((sum, row) => sum + BigInt(row.ownShares ?? '0'), 0n))
+                                : undefined
+                            }
+                          />
+                        ) : (
+                          <dl className="grid grid-cols-2 gap-4 border-b border-border-subtle pb-4">
+                            <div>
+                              <dt className="text-sm text-text-muted">Your issued shares</dt>
+                              <dd className="mt-1 text-2xl font-medium tabular-nums">
+                                {formatShareCount(view.total ?? '0')}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className="text-sm text-text-muted">Classes held</dt>
+                              <dd className="mt-1 text-2xl font-medium tabular-nums">
+                                {
+                                  view.classes.filter(({ ownShares }) => ownShares !== null && BigInt(ownShares) > 0n)
+                                    .length
+                                }
+                              </dd>
+                            </div>
+                          </dl>
+                        )}
+                        <OwnershipClasses
+                          classes={view.classes}
+                          total={view.total}
+                          complete={view.complete}
+                          personalOnly={view.personalOnly}
+                          hasMember={!!record}
+                          selected={selected || null}
+                          onSelect={select}
+                          list={list}
                         />
-                      ) : (
-                        <dl className="grid grid-cols-2 gap-4 border-b border-border-subtle pb-4">
-                          <div>
-                            <dt className="text-sm text-text-muted">Your issued shares</dt>
-                            <dd className="mt-1 text-2xl font-medium tabular-nums">
-                              {formatShareCount(view.total ?? '0')}
-                            </dd>
-                          </div>
-                          <div>
-                            <dt className="text-sm text-text-muted">Classes held</dt>
-                            <dd className="mt-1 text-2xl font-medium tabular-nums">
-                              {
-                                view.classes.filter(({ ownShares }) => ownShares !== null && BigInt(ownShares) > 0n)
-                                  .length
-                              }
-                            </dd>
-                          </div>
-                        </dl>
-                      )}
-                      <OwnershipClasses
-                        classes={view.classes}
-                        total={view.total}
-                        complete={view.complete}
-                        personalOnly={view.personalOnly}
-                        hasMember={!!record}
-                        selected={selected || null}
-                        onSelect={select}
-                        list={list}
-                      />
-                    </Section>
+                      </Section>
+                    )}
+                    {back}
                     {selected && (
                       <Section title={selectedClass?.name ?? 'Class unavailable'} headingRef={details}>
                         {!selectedClass ? (
