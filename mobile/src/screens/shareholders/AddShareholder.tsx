@@ -3,7 +3,7 @@ import { Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { shareChanges, type ShareChangeOptions } from '@ledova/shared';
-import { Action, FormActions, LinkRow, Rows, Section } from '../../components/Ledger';
+import { Action, LinkRow, Rows, Section } from '../../components/Ledger';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { useShareholderStyles } from './useShareholderStyles';
 
@@ -12,7 +12,7 @@ export function AddShareholder(props: ShareChangeOptions & { onPerson?: () => vo
   const look = useShareholderStyles();
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
   const [choice, setChoice] = useState('');
-  const changes = shareChanges(props);
+  const { changes, commonClass } = shareChanges(props);
   const active = changes.find(({ id }) => id === choice);
   const open = (change: (typeof changes)[number], token: string) => {
     if (change.id === 'issue') navigation.navigate('IssueShares', { company, token, member: member ?? 'new' });
@@ -21,20 +21,30 @@ export function AddShareholder(props: ShareChangeOptions & { onPerson?: () => vo
     else navigation.navigate('TransferPreparation', { company, token, toMember: member });
   };
   return (
-    <Section title={active?.label ?? 'Where do the shares come from?'}>
+    <Section
+      title={active?.label ?? 'Source of shares'}
+      subtitle={
+        active ? 'Choose a share class.' : commonClass && `${commonClass.token.name} · ${commonClass.token.symbol}`
+      }
+      action={
+        <Action
+          compact
+          label={active || !member ? 'Back' : 'Cancel'}
+          accessibilityLabel={active || member ? undefined : 'Back to shareholders'}
+          onPress={active ? () => setChoice('') : onClose}
+        />
+      }
+    >
       {active ? (
-        <>
-          <Text style={look.muted}>Choose a share class.</Text>
-          <Rows>
-            {active.registers.map(({ token }) => (
-              <LinkRow
-                key={token.uuid}
-                label={`${token.name} · ${token.symbol}`}
-                onPress={() => open(active, token.uuid)}
-              />
-            ))}
-          </Rows>
-        </>
+        <Rows>
+          {active.registers.map(({ token }) => (
+            <LinkRow
+              key={token.uuid}
+              label={`${token.name} · ${token.symbol}`}
+              onPress={() => open(active, token.uuid)}
+            />
+          ))}
+        </Rows>
       ) : (
         <Rows>
           {!registers.length && (
@@ -48,7 +58,7 @@ export function AddShareholder(props: ShareChangeOptions & { onPerson?: () => vo
             </LinkRow>
           )}
           {changes.map((change) => {
-            const only = change.registers.length === 1 ? change.registers[0] : undefined;
+            const { only } = change;
             return (
               <LinkRow
                 key={change.id}
@@ -60,7 +70,7 @@ export function AddShareholder(props: ShareChangeOptions & { onPerson?: () => vo
                 }
               >
                 <Text style={look.muted}>{change.detail}</Text>
-                {only && <Text style={look.muted}>{`${only.token.name} · ${only.token.symbol}`}</Text>}
+                {only && !commonClass && <Text style={look.muted}>{`${only.token.name} · ${only.token.symbol}`}</Text>}
               </LinkRow>
             );
           })}
@@ -71,12 +81,6 @@ export function AddShareholder(props: ShareChangeOptions & { onPerson?: () => vo
           )}
         </Rows>
       )}
-      <FormActions>
-        <Action
-          label={active ? 'Back' : member ? 'Cancel' : 'Back to shareholders'}
-          onPress={active ? () => setChoice('') : onClose}
-        />
-      </FormActions>
     </Section>
   );
 }

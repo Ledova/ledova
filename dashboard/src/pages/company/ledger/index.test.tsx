@@ -430,6 +430,7 @@ it('reads every class page and groups exact holdings by member identity with sea
     '/company/ledger/setup?company=harbour',
   );
   expect(screen.queryByRole('button', { name: 'Issue new shares' })).toBeNull();
+  expect(screen.getByRole('heading', { name: 'Source of shares' })).toBe(document.activeElement);
   fireEvent.click(screen.getByRole('button', { name: 'Add person without shares' }));
   const personForm = () => within(screen.getByRole('form', { name: 'Add person' }));
   fireEvent.click(personForm().getByRole('button', { name: 'Add (person)' }));
@@ -474,7 +475,7 @@ it('reads every class page and groups exact holdings by member identity with sea
   expect(await screen.findByRole('button', { name: 'Retry original save (person)' })).toBeTruthy();
   fireEvent.click(personForm().getByRole('button', { name: 'Retry original save (person)' }));
   expect(await screen.findByText('Taylor Demo added. No shares assigned.')).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Back to shareholders' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Back (to shareholders)' }));
   const personRequests = api.post.mock.calls.filter(([url]) => url === COMPANY_TOKEN_ENDPOINTS.REGISTER_PEOPLE);
   expect(personRequests).toHaveLength(2);
   expect(personRequests[1][1]).toEqual(personRequests[0][1]);

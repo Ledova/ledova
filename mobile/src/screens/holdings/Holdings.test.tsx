@@ -1747,7 +1747,8 @@ it('associates a member by invitation code, switches to their company on Dashboa
   expect(mockNavigate).toHaveBeenCalledWith('Shareholder', shareholder);
   await fireEvent.press(await screen.findByRole('button', { name: 'Add shareholder', disabled: false }));
   const adding = { ...founders, from: 'Shareholders' as const };
-  expect(screen.getByText('Where do the shares come from?')).toBeTruthy();
+  expect(screen.getByText('Source of shares')).toBeTruthy();
+  expect(screen.getByText('Founders · FND')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Record existing holdings' }));
   expect(mockNavigate).toHaveBeenLastCalledWith('RegisterSetup', adding);
   await fireEvent.press(screen.getByRole('button', { name: 'Issue new shares' }));

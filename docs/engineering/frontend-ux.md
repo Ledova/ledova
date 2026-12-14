@@ -180,8 +180,10 @@ particulars edit resolves its shareholder, return to that person instead of Corr
 Hide the arrow and lock Cancel for an unresolved transfer.
 
 `registerPlace` retains company, class and task. On success a web particulars change or transfer
-preparation lands on the focused record with its [outcome](#feedback). **Back to shareholders**
-closes the inline chooser and restores the list.
+preparation lands on the focused record with its [outcome](#feedback). In the shareholder chooser, keep **Back** by
+the heading so it stays within reach above long lists. Return from class to source, then to the
+filtered list. **Cancel** closes an existing person’s change. Show a shared class once only if
+every available share action has that same sole class.
 
 Each page's title is also the browser tab's title, "<page title> · Ledova", set by `Page`. A page
 titled with a person's or company's name (a shareholder's, an award's, an authority request's or a
