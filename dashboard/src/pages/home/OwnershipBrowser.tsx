@@ -123,11 +123,11 @@ function SignedInOwnership({
   useLayoutEffect(() => {
     const returned = previous.current;
     previous.current = { companyUuid, selected };
-    if (returned.companyUuid !== companyUuid || returned.selected === selected) return;
+    if (returned.companyUuid !== companyUuid) return;
     if (selected) {
-      details.current?.focus({ preventScroll: true });
+      if (returned.selected !== selected) details.current?.focus({ preventScroll: true });
       (phone ? document.getElementById('main') : trail.current)?.scrollIntoView?.();
-    } else {
+    } else if (returned.selected) {
       const rows = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-class-uuid]'));
       const target =
         rows.find((row) => row.dataset.classUuid === returned.selected) ??

@@ -60,6 +60,16 @@ async function openTheSidebar(page: Page, role: Role) {
     );
     const back = page.getByRole('button', { name: 'Back to overview', exact: true });
     await expect(back).toBeInViewport();
+    const viewport = page.viewportSize()!;
+    if (viewport.width >= 1024) {
+      await page.setViewportSize({ width: 768, height: 1024 });
+      await expect(summary).toHaveCount(0);
+      await expect(back).toBeInViewport();
+      await page.setViewportSize(viewport);
+      await expect(summary).toBeVisible();
+      await expect(back).toBeInViewport();
+      await expect(page.getByRole('heading', { name: 'Ordinary shares', exact: true })).toBeFocused();
+    }
     await back.click();
     await expect(page.getByRole('button', { name: 'Explore Ordinary shares (ORD)', exact: true })).toBeFocused();
     await page.getByRole('button', { name: 'Explore Ordinary shares (ORD)', exact: true }).click();
