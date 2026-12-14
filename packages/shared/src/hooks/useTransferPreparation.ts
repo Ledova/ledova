@@ -74,7 +74,7 @@ export function useTransferPreparation({
   const apiClient = useApiClient();
   const client = useQueryClient();
   const today = utcToday();
-  const [draft, setDraft] = useState<Draft>({
+  const [initial] = useState<Draft>(() => ({
     fromMember: people.some(
       (person) => person.member === initialFrom && person.particularsRetained && BigInt(person.currentShares) > 0n,
     )
@@ -91,7 +91,8 @@ export function useTransferPreparation({
     approvingDirector: '',
     authorityReference: '',
     reason: '',
-  });
+  }));
+  const [draft, setDraft] = useState(initial);
   const [files, setFiles] = useState<Partial<Record<TransferDocumentKind, RegisterDocumentFile>>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -115,7 +116,13 @@ export function useTransferPreparation({
   const change = (key: keyof Draft, value: string) => {
     setOperation(null);
     setError('');
-    setDraft((current) => ({ ...current, [key]: value }));
+    setDraft((current) => {
+      if (current[key] === value) return current;
+      if (key === 'toMember') return { ...current, toMember: value, name: '', residentialAddress: '' };
+      if (key === 'fromMember' && value === current.toMember)
+        return { ...current, fromMember: value, toMember: '', name: '', residentialAddress: '' };
+      return { ...current, [key]: value };
+    });
   };
   const from = people.find(
     (member) => member.member === draft.fromMember && member.particularsRetained && BigInt(member.currentShares) > 0n,
@@ -242,7 +249,9 @@ export function useTransferPreparation({
     operation,
     setOperation,
     change,
-    eligible: people,
+    edited: draft !== initial || !!files.instrument || !!files.authority,
+    transferors: people.filter((person) => person.particularsRetained && BigInt(person.currentShares) > 0n),
+    recipients: people.filter((person) => person.member !== draft.fromMember),
     from,
     recipient,
     fresh,

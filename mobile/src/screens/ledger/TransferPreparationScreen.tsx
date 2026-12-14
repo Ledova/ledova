@@ -34,6 +34,7 @@ import { useRetainedScope } from '../../hooks/useRetainedScope';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { FormNote, FormSteps, useStepFields } from './IssueForms';
+import { LeaveWarning } from './LeaveWarning';
 import { useLedgerStyles } from './useLedgerStyles';
 
 const TITLE = DESTINATIONS.companyRegister.tasks.transfer;
@@ -272,6 +273,7 @@ function OwnTransfer({
               initialTo={toMember}
               onHeldChange={setHeld}
               onCancel={cancel}
+              prepared={!!prepared}
               onPrepared={setPrepared}
             />
           </Section>
@@ -285,9 +287,11 @@ function TransferForm({
   classLabel,
   onCancel,
   onHeldChange,
+  prepared,
   ...options
 }: Omit<TransferPreparationOptions, 'newKey' | 'session'> & {
   classLabel: string;
+  prepared: boolean;
   onCancel: () => void;
   onHeldChange: (held: boolean) => void;
 }) {
@@ -358,6 +362,7 @@ function TransferForm({
   };
   return (
     <View style={look.form}>
+      {model.edited && !prepared && <LeaveWarning held={model.busy || !!model.operation} />}
       <FormSteps label="Transfer steps" steps={STEPS} current={step} />
       <View style={[look.fields, step !== 'people' && look.hidden]}>
         <Text accessibilityRole="header" style={look.heading}>
@@ -365,7 +370,7 @@ function TransferForm({
         </Text>
         <PersonSelect
           label={COPY.FROM}
-          people={model.eligible.filter((member) => member.particularsRetained && BigInt(member.currentShares) > 0n)}
+          people={model.transferors}
           value={model.draft.fromMember}
           onChange={(value) => model.change('fromMember', value)}
           context={inClass}
@@ -374,7 +379,7 @@ function TransferForm({
         />
         <PersonSelect
           label={COPY.TO}
-          people={model.eligible.filter((member) => member.member !== model.draft.fromMember)}
+          people={model.recipients}
           value={model.draft.toMember}
           onChange={(value) => model.change('toMember', value)}
           context={inClass}
