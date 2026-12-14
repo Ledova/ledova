@@ -37,6 +37,7 @@ export function useInvestorIssues({
   onHeldChange,
   member,
   onMemberChange,
+  onEdit,
   focusRecord,
   open,
   draft,
@@ -55,6 +56,7 @@ export function useInvestorIssues({
   onHeldChange: (held: boolean) => void;
   member: string;
   onMemberChange: (member: string) => void;
+  onEdit: () => void;
   focusRecord?: { key: string; uuid: string };
   open: boolean;
   draft: 'open' | 'paused' | 'closed';
@@ -199,6 +201,7 @@ export function useInvestorIssues({
         people={peopleFrom(members.data)}
         member={member}
         onMemberChange={onMemberChange}
+        onEdit={onEdit}
         appointment={editing}
         guard={financialGuard}
         newEffectGuard={() => {

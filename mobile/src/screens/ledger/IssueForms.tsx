@@ -198,6 +198,7 @@ export function AllotmentForm({
   visible,
   member,
   onMemberChange,
+  onEdit,
 }: {
   company: string;
   token: string;
@@ -213,6 +214,7 @@ export function AllotmentForm({
   visible: boolean;
   member: string;
   onMemberChange: (member: string) => void;
+  onEdit: () => void;
 }) {
   const look = useLedgerStyles();
   const form = useAllotmentForm({
@@ -236,7 +238,10 @@ export function AllotmentForm({
   const recipient = people.find((person) => person.member === form.member);
   const locked = form.busy || blocked || form.held;
   usePreventRemove(form.busy || form.held, () => {});
-  const change = (key: keyof Fields) => (value: string) => form.setFields((current) => ({ ...current, [key]: value }));
+  const change = (key: keyof Fields) => (value: string) => {
+    onEdit();
+    form.setFields((current) => ({ ...current, [key]: value }));
+  };
   const field = (key: FieldKey, label = LABELS[key], accessibilityLabel?: string) => {
     const date = key.endsWith('On');
     return (
@@ -412,6 +417,7 @@ export function AllotmentForm({
 export function GrantForm({
   classLabel,
   onMemberChange,
+  onEdit,
   onCancel,
   visible,
   ...options
@@ -420,10 +426,15 @@ export function GrantForm({
   visible: boolean;
   classLabel: string;
   onMemberChange: (member: string) => void;
+  onEdit: () => void;
 }) {
   const look = useLedgerStyles();
   const { award, people, blocked, canPrepare = true } = options;
   const model = useGrantPreparation({ ...options, newKey: randomUUID, session: orderSubmissionSession })!;
+  const change = (update: (value: string) => void) => (value: string) => {
+    onEdit();
+    update(value);
+  };
   const { checks, step } = model;
   const validation = useStepFields(checks);
   const [awardDetails, setAwardDetails] = useState(false);
@@ -471,7 +482,7 @@ export function GrantForm({
               maxLength={FIELD_LIMITS.NAME}
               editable={!locked}
               {...validation('name')}
-              onChange={model.setName}
+              onChange={change(model.setName)}
             />
             <Field
               label="Residential address"
@@ -480,7 +491,7 @@ export function GrantForm({
               multiline
               editable={!locked}
               {...validation('address')}
-              onChange={model.setAddress}
+              onChange={change(model.setAddress)}
             />
           </>
         )}
@@ -491,7 +502,7 @@ export function GrantForm({
           maxLength={FIELD_LIMITS.REGISTER_SHARES}
           editable={!locked}
           {...validation('shares')}
-          onChange={(shares) => model.setShares(shares.trim())}
+          onChange={change((shares) => model.setShares(shares.trim()))}
         />
         <Field
           label={GRANT_COPY.COMPANY_EVENT_ON}
@@ -499,7 +510,7 @@ export function GrantForm({
           date
           editable={!locked}
           {...validation('companyEventOn')}
-          onChange={model.setCompanyEventOn}
+          onChange={change(model.setCompanyEventOn)}
         />
       </View>
       <View style={[look.fields, step !== 'terms' && look.hidden]}>

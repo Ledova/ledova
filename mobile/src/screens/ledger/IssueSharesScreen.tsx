@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { Keyboard, RefreshControl, Text, View, type ViewInstance } from 'react-native';
-import { useNavigation, type RouteProp } from '@react-navigation/native';
+import { useNavigation, usePreventRemove, type NavigationAction, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -17,6 +17,7 @@ import { AccountCheck } from '../../components/AccountCheck';
 import { CompanyContextNotice } from '../../components/CompanyContextNotice';
 import { FilterPopover } from '../../components/FilterPopover';
 import { Action, Actions, FormActions, LoadError, Loading, Section, useCardStyles } from '../../components/Ledger';
+import { CustomModal } from '../../components/modal';
 import { Page } from '../../components/Page';
 import { Choices } from '../../components/Field';
 import { SelectField } from '../../components/SelectField';
@@ -239,7 +240,16 @@ function ClassIssues({
   const prepareLabel = draft === 'paused' ? 'Resume preparation' : 'Prepare';
   const [allotmentHeld, setAllotmentHeld] = useState(false);
   const [grantHeld, setGrantHeld] = useState(false);
+  const [edited, setEdited] = useState(false);
+  const [leaving, setLeaving] = useState<NavigationAction | null>(null);
+  const markEdited = () => setEdited(true);
+  const changeMember = (next: string) => {
+    markEdited();
+    setMember(next);
+  };
   const close = () => {
+    setEdited(false);
+    setLeaving(null);
     Keyboard.dismiss();
     setPreparing(false);
     setKind('');
@@ -255,7 +265,8 @@ function ClassIssues({
     sourceReady,
     onHeldChange: setAllotmentHeld,
     member,
-    onMemberChange: setMember,
+    onMemberChange: changeMember,
+    onEdit: markEdited,
     focusRecord: request?.record ? { key: request.key, uuid: request.record } : undefined,
     open: preparing && kind === 'investor',
     draft,
@@ -274,7 +285,8 @@ function ClassIssues({
     sourceReady,
     onHeldChange: setGrantHeld,
     member,
-    onMemberChange: setMember,
+    onMemberChange: changeMember,
+    onEdit: markEdited,
     award,
     focusRecord: request?.record ? { key: request.key, uuid: request.record } : undefined,
     open: preparing && kind === 'nonpaid',
@@ -285,6 +297,11 @@ function ClassIssues({
     onFocusRecord,
   });
   const held = allotmentHeld || grantHeld;
+  usePreventRemove(edited, ({ data }) => {
+    if (held) return;
+    Keyboard.dismiss();
+    setLeaving(data.action);
+  });
   const formShown = kind === 'investor' ? investor.formShown : kind === 'nonpaid' && nonPaid.formShown;
   const open = preparing || !!reviewing;
   useEffect(() => {
@@ -326,6 +343,25 @@ function ClassIssues({
   const browsing = !preparing && !reviewing;
   return (
     <>
+      {leaving && !held && (
+        <CustomModal
+          visible
+          title="Leave this page?"
+          onClose={() => setLeaving(null)}
+          actions={
+            <Action
+              destructive
+              label="Leave"
+              onPress={() => {
+                setLeaving(null);
+                navigation.dispatch(leaving);
+              }}
+            />
+          }
+        >
+          <Text style={look.text}>You have unsaved changes on this page.</Text>
+        </CustomModal>
+      )}
       <View style={preparing ? look.hidden : reviewing ? undefined : card.card}>
         {browsing && (
           <Text accessibilityRole="header" style={card.title}>

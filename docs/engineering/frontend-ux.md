@@ -177,7 +177,10 @@ Direct Settings links need no Back button. Elsewhere `BackArrow` precedes the ti
 the phone menu. Name it Back and follow in-app history. With no history, use the named parent
 and label it **Back to** that parent. The link always points there for a new tab. Once a
 particulars edit resolves its shareholder, return to that person instead of Corrections on Back.
-Hide the arrow and lock Cancel for an unresolved transfer.
+Hide the arrow and lock Cancel for an unresolved transfer. On phones, Issue shares uses Back
+with the selected company’s Activity as its direct-link fallback. Warn before discarding an edited
+issue through either route. Changing the recipient counts as an edit even when it replaces the
+form. Back within the form retains the draft.
 
 `registerPlace` retains company, class and task. On success a web particulars change or transfer
 preparation lands on the focused record with its [outcome](#feedback). In the shareholder chooser, keep **Back** by

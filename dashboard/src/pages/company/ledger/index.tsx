@@ -1,7 +1,7 @@
 import { WorkspaceLinks } from '@components/WorkspaceLinks';
 import { SelectField } from '@components/SelectField';
 import { FilterPopover } from '@components/FilterPopover';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -18,6 +18,7 @@ import {
   useRegisterClasses,
 } from '@ledova/shared';
 import { LoadError, Loading, Section } from '@components/Ledger';
+import { PhoneBar } from '@components/PhoneBar';
 import { PageTitle } from '@components/PageTitle';
 import { documentView, ledgerTask, pageTitle, type LedgerTask } from '@utils/destinations';
 import type { Landed } from '@pages/company/ledger/shared/registerPlace';
@@ -57,13 +58,25 @@ function RegisterPage({
   children: ReactNode;
 }) {
   const { hash } = useLocation();
+  const { phone } = useContext(PhoneBar);
+  const context = useCompanyContext();
   const hashTask = hash.slice(1);
   const documents = documentView(hashTask);
   const shownTask = task ?? ledgerTask(hashTask);
   const title = pageTitle('companyRegister', shownTask ?? hashTask);
+  const activity = `${DESTINATIONS.companyRegister.path}#activity`;
   return (
     <PageTitle.Provider value={title}>
       <Page
+        back={
+          phone && shownTask === 'issue'
+            ? {
+                to: context?.companyPath(activity) ?? activity,
+                label: 'Back to Activity',
+                state: { workspaceSwitch: true },
+              }
+            : undefined
+        }
         links={
           hideLinks ? undefined : documents === 'inspection-copies' ? (
             <WorkspaceLinks current="InspectionCopies" />
