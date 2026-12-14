@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { generatePath, useNavigate } from 'react-router-dom';
 import { DESTINATIONS, shareChanges, type ShareChangeOptions } from '@ledova/shared';
 import { LinkRow, Section } from '@components/Ledger';
-import { FormActions, PageAction } from '@components/Page';
+import { PageAction } from '@components/Page';
 import { registerPlace } from './registerPlace';
 import { classOption } from './shareholders';
 
@@ -11,8 +11,9 @@ export function AddShareholder(props: ShareChangeOptions & { onPerson?: () => vo
   const navigate = useNavigate();
   const heading = useRef<HTMLHeadingElement>(null);
   const [choice, setChoice] = useState('');
-  const changes = shareChanges(props);
+  const { changes, commonClass } = shareChanges(props);
   const active = changes.find(({ id }) => id === choice);
+  const subtitle = active ? 'Choose a share class.' : commonClass && classOption(commonClass).label;
   useEffect(() => {
     heading.current?.focus();
   }, [choice]);
@@ -32,20 +33,28 @@ export function AddShareholder(props: ShareChangeOptions & { onPerson?: () => vo
       });
   };
   return (
-    <Section title={active?.label ?? 'Where do the shares come from?'} headingRef={heading}>
+    <Section
+      title={active?.label ?? 'Source of shares'}
+      headingRef={heading}
+      actions={
+        <PageAction
+          label={active || !member ? 'Back' : 'Cancel'}
+          context={active || member ? undefined : 'to shareholders'}
+          onClick={active ? () => setChoice('') : onClose}
+        />
+      }
+    >
+      {subtitle && <p className="text-sm text-text-muted">{subtitle}</p>}
       {active ? (
-        <>
-          <p className="text-sm text-text-muted">Choose a share class.</p>
-          <div className="divide-y divide-border-subtle">
-            {active.registers.map((register) => (
-              <LinkRow
-                key={register.token.uuid}
-                label={classOption(register).label}
-                onClick={() => open(active, register.token.uuid)}
-              />
-            ))}
-          </div>
-        </>
+        <div className="divide-y divide-border-subtle">
+          {active.registers.map((register) => (
+            <LinkRow
+              key={register.token.uuid}
+              label={classOption(register).label}
+              onClick={() => open(active, register.token.uuid)}
+            />
+          ))}
+        </div>
       ) : (
         <div className="divide-y divide-border-subtle text-text-muted">
           {!registers.length && (
@@ -58,7 +67,7 @@ export function AddShareholder(props: ShareChangeOptions & { onPerson?: () => vo
             </LinkRow>
           )}
           {changes.map((change) => {
-            const only = change.registers.length === 1 ? change.registers[0] : undefined;
+            const { only } = change;
             return (
               <LinkRow
                 key={change.id}
@@ -70,7 +79,7 @@ export function AddShareholder(props: ShareChangeOptions & { onPerson?: () => vo
                 }
               >
                 <p>{change.detail}</p>
-                {only && <p>{classOption(only).label}</p>}
+                {only && !commonClass && <p>{classOption(only).label}</p>}
               </LinkRow>
             );
           })}
@@ -81,12 +90,6 @@ export function AddShareholder(props: ShareChangeOptions & { onPerson?: () => vo
           )}
         </div>
       )}
-      <FormActions>
-        <PageAction
-          label={active ? 'Back' : member ? 'Cancel' : 'Back to shareholders'}
-          onClick={active ? () => setChoice('') : onClose}
-        />
-      </FormActions>
     </Section>
   );
 }

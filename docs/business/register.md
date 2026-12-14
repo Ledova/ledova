@@ -532,9 +532,12 @@ Each flow keeps its own rule for who can be chosen:
 - invitations: current and former members and award recipients.
 
 On the web and in the app, choose **Add shareholder** from Shareholders or **New change**
-beside a saved person under People without shares or under Holdings on a person's page. Answer **Where do the shares come from?** The class filter
+beside a saved person under People without shares or under Holdings on a person's page. Select the **Source of shares**. The class filter
 applies when starting from the list. If several classes qualify for the chosen action, choose
-one. If only one qualifies, its name appears with the action. Add a class if none exist.
+one. If the same single class applies throughout, its name and code appear once above the
+choices. Otherwise each single-class action identifies its class. Add a class if none exist.
+Use **Back** beside the heading to change the source or return to Shareholders. **Cancel**
+closes a new change for an existing person.
 
 **Record existing holdings** copies shares the company has already recorded. Select a saved person
 or enter a new one, the date they joined the register and their share count. Saved people are

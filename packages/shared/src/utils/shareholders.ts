@@ -61,7 +61,12 @@ export function shareChanges({ company, classes, registers, selected, member, ha
       ),
     },
   ] as const;
-  return changes.filter((change) => change.registers.length > 0);
+  const available = changes
+    .filter(({ registers }) => registers.length > 0)
+    .map((change) => ({ ...change, only: change.registers.length === 1 ? change.registers[0] : undefined }));
+  const first = available[0]?.only;
+  const commonClass = available.every(({ only }) => only?.token.uuid === first?.token.uuid) ? first : undefined;
+  return { changes: available, commonClass };
 }
 
 export function shareholderList(
