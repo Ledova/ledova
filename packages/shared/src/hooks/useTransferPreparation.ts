@@ -38,7 +38,7 @@ export type TransferDocumentKind = 'authority' | 'instrument';
 
 type Uploaded = { file: RegisterDocumentFile; appointment: string; key: string; receipt: RegisterEvidence | null };
 
-const FAILED = 'The preparation response could not be confirmed. Retry with the same details.';
+const FAILED = 'The preparation could not be confirmed. Retry with the same details.';
 
 export type TransferPreparationOptions = {
   owner: OrderSubmissionOwner;
@@ -74,7 +74,7 @@ export function useTransferPreparation({
   const apiClient = useApiClient();
   const client = useQueryClient();
   const today = utcToday();
-  const [draft, setDraft] = useState<Draft>({
+  const [initial] = useState<Draft>(() => ({
     fromMember: people.some(
       (person) => person.member === initialFrom && person.particularsRetained && BigInt(person.currentShares) > 0n,
     )
@@ -91,7 +91,8 @@ export function useTransferPreparation({
     approvingDirector: '',
     authorityReference: '',
     reason: '',
-  });
+  }));
+  const [draft, setDraft] = useState(initial);
   const [files, setFiles] = useState<Partial<Record<TransferDocumentKind, RegisterDocumentFile>>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -112,10 +113,21 @@ export function useTransferPreparation({
     if (!mounted.current) throw createUserFriendlyError('This transfer form is closed. Reopen it before continuing.');
   };
   const config = () => ({ ...session?.requestConfig(), ledovaSubmissionGuard: check });
+  const held = busy || !!operation;
+  const changeFile = (kind: TransferDocumentKind, file: RegisterDocumentFile | null) => {
+    if (blocked || held || pending.current) return;
+    setFiles((current) => ({ ...current, [kind]: file ?? undefined }));
+  };
   const change = (key: keyof Draft, value: string) => {
-    setOperation(null);
+    if (blocked || held || pending.current) return;
     setError('');
-    setDraft((current) => ({ ...current, [key]: value }));
+    setDraft((current) => {
+      if (current[key] === value) return current;
+      if (key === 'toMember') return { ...current, toMember: value, name: '', residentialAddress: '' };
+      if (key === 'fromMember' && value === current.toMember)
+        return { ...current, fromMember: value, toMember: '', name: '', residentialAddress: '' };
+      return { ...current, [key]: value };
+    });
   };
   const from = people.find(
     (member) => member.member === draft.fromMember && member.particularsRetained && BigInt(member.currentShares) > 0n,
@@ -232,17 +244,20 @@ export function useTransferPreparation({
       if (mounted.current) setBusy(false);
     }
   };
+  const retry = !!operation && !busy;
   return {
     today,
     draft,
     files,
-    setFiles,
+    changeFile,
     busy,
-    error,
-    operation,
-    setOperation,
+    error: retry && error !== FAILED ? `${error} Retry uses the same request and documents.` : error,
+    held,
+    retry,
     change,
-    eligible: people,
+    edited: draft !== initial || !!files.instrument || !!files.authority,
+    transferors: people.filter((person) => person.particularsRetained && BigInt(person.currentShares) > 0n),
+    recipients: people.filter((person) => person.member !== draft.fromMember),
     from,
     recipient,
     fresh,

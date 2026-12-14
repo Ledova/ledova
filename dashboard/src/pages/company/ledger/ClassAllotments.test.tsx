@@ -520,6 +520,15 @@ it('preserves original preparation and combined approval recovery through refres
       classLabel="Ordinary shares (ORD)"
       people={[
         {
+          member: 'former',
+          name: '',
+          residentialAddress: '',
+          currentShares: '0',
+          lastCeasedOn: '2012-01-01',
+          particularsRetained: false,
+          awardOnly: false,
+        },
+        {
           member: 'transferor',
           name: 'Synthetic Transferor',
           residentialAddress: '1 Example Street',
@@ -554,6 +563,13 @@ it('preserves original preparation and combined approval recovery through refres
     await new Promise((resolve) => requestAnimationFrame(resolve));
   });
   act(() => screen.getByRole('combobox', { name: TRANSFER_COPY.TO }).focus());
+  await choose(TRANSFER_COPY.TO, 'Name not recorded');
+  fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Former holder' } });
+  fireEvent.change(screen.getByLabelText('Residential address'), { target: { value: '1 Example Street' } });
+  await choose(TRANSFER_COPY.TO, 'Synthetic Recipient', 'recipient');
+  await choose(TRANSFER_COPY.TO, 'Name not recorded');
+  expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('');
+  expect((screen.getByLabelText('Residential address') as HTMLTextAreaElement).value).toBe('');
   await choose(TRANSFER_COPY.TO, 'Synthetic Recipient', 'recipient');
   fireEvent.change(screen.getByLabelText(TRANSFER_COPY.SHARES), { target: { value: '10' } });
   fireEvent.change(screen.getByLabelText(TRANSFER_COPY.COMPANY_EVENT_ON), { target: { value: '2026-10-03' } });

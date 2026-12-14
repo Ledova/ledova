@@ -70,17 +70,20 @@ export function TransferForm({
   onHeldChange,
 }: TransferFormProps) {
   const navigate = useNavigate();
+  const [prepared, setPrepared] = useState('');
   const {
     today,
     draft,
     files,
-    setFiles,
+    changeFile,
     busy,
     error,
-    operation,
-    setOperation,
+    held,
+    retry,
     change,
-    eligible,
+    edited,
+    transferors,
+    recipients,
     from,
     recipient,
     fresh,
@@ -97,18 +100,21 @@ export function TransferForm({
     onRefused,
     initialFrom,
     initialTo,
-    onPrepared: (uuid) => {
-      const place = registerPlace({ company, token, task: 'transfer', record: uuid, outcome: COPY.PREPARED });
-      navigate(place.to, { state: place.state });
-    },
+    onPrepared: setPrepared,
     newKey: () => crypto.randomUUID(),
   });
   const checks = useErrorSummary(problems);
   const [step, setStep] = useState<(typeof STEPS)[number]['id']>('people');
+  const locked = held || blocked || !!prepared;
   useEffect(() => {
-    onHeldChange?.(busy || !!operation);
+    onHeldChange?.(held);
     return () => onHeldChange?.(false);
-  }, [busy, operation, onHeldChange]);
+  }, [held, onHeldChange]);
+  useEffect(() => {
+    if (!prepared || held) return;
+    const place = registerPlace({ company, token, task: 'transfer', record: prepared, outcome: COPY.PREPARED });
+    void navigate(place.to, { state: place.state, replace: true });
+  }, [prepared, held, navigate, company, token]);
   const stepIndex = STEPS.findIndex((item) => item.id === step);
   const field = (
     key: Exclude<keyof typeof draft, 'fromMember' | 'toMember' | 'name' | 'residentialAddress'>,
@@ -139,21 +145,20 @@ export function TransferForm({
       file={files[kind]}
       {...checks.field(`${kind}Document`)}
       label={label}
-      onFile={(file) => {
-        setOperation(null);
-        setFiles((current) => ({ ...current, [kind]: file ?? undefined }));
-      }}
+      onFile={(file) => changeFile(kind, file)}
     />
   );
 
   return (
     <form
       className="space-y-5"
+      data-unsaved={edited && !prepared}
+      data-held={held || undefined}
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        if (busy || blocked) return;
-        if (operation) {
+        if (busy || blocked || prepared) return;
+        if (retry) {
           void submit();
           return;
         }
@@ -170,7 +175,7 @@ export function TransferForm({
     >
       <FormSteps label="Transfer steps" steps={STEPS} current={step} />
       <ErrorSummary {...checks.summary} />
-      <fieldset disabled={busy || blocked || !!operation} className="space-y-4">
+      <fieldset disabled={locked} className="space-y-4">
         <div hidden={step !== 'people'}>
           <fieldset className="space-y-4">
             <legend className="pb-4 text-base font-medium">People and shares</legend>
@@ -178,7 +183,7 @@ export function TransferForm({
               <PersonSelect
                 {...checks.field('fromMember')}
                 label={COPY.FROM}
-                people={eligible.filter((member) => member.particularsRetained && BigInt(member.currentShares) > 0n)}
+                people={transferors}
                 value={draft.fromMember}
                 onChange={(value) => change('fromMember', value)}
                 allowNew={false}
@@ -187,7 +192,7 @@ export function TransferForm({
               <PersonSelect
                 {...checks.field('toMember')}
                 label={COPY.TO}
-                people={eligible.filter((member) => member.member !== draft.fromMember)}
+                people={recipients}
                 value={draft.toMember}
                 onChange={(value) => change('toMember', value)}
                 allowNew={false}
@@ -263,32 +268,26 @@ export function TransferForm({
           </fieldset>
         </div>
       </fieldset>
-      {operation && (
-        <p className="text-sm text-text-muted">
-          The preparation could not be confirmed. Retry to retrieve the original transfer with these details and
-          documents.
-        </p>
-      )}
       <Failure>{error}</Failure>
       <FormActions>
         {stepIndex > 0 && (
           <PageAction
             label="Back"
-            disabled={busy || blocked || !!operation}
+            disabled={locked}
             onClick={() => {
               checks.reset();
               setStep(STEPS[stepIndex - 1].id);
             }}
           />
         )}
-        {onCancel && <PageAction label="Cancel" disabled={busy || blocked || !!operation} onClick={onCancel} />}
+        {onCancel && <PageAction label="Cancel" disabled={locked} onClick={onCancel} />}
         <PageAction
           type="submit"
           primary
           label={step === 'review' ? COPY.SUBMIT : 'Continue'}
           busy={busy}
           busyLabel="Preparing transfer…"
-          disabled={blocked}
+          disabled={blocked || !!prepared}
         />
       </FormActions>
     </form>

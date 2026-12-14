@@ -71,7 +71,7 @@ export function CompanyContextProvider({ children }: { children: ReactNode }) {
     !!owner && boundary.get() === owner && !held && (!uuid || directory.companies.some((row) => row.uuid === uuid));
   const isDirty = useCallback(
     () =>
-      !!document.querySelector('main [data-unsaved]') ||
+      !!document.querySelector('main [data-unsaved="true"]') ||
       [...document.querySelectorAll<HTMLFormElement>('main form')].some((form) => dirtyForms.current.has(form)),
     [],
   );
@@ -107,8 +107,10 @@ export function CompanyContextProvider({ children }: { children: ReactNode }) {
           return false;
         const changingPage =
           currentLocation.pathname !== nextLocation.pathname || currentLocation.hash !== nextLocation.hash;
+        if (document.querySelector('main form[data-held]')) return true;
         const blocked =
           held ||
+          (changingPage && !!document.querySelector('main form[data-unsaved="true"]')) ||
           ((changingCompany ||
             internal ||
             ((historyAction === 'POP' || nextLocation.state?.workspaceSwitch) && changingPage)) &&
@@ -168,7 +170,7 @@ export function CompanyContextProvider({ children }: { children: ReactNode }) {
     const changed = (event: Event) => {
       const control = event.target;
       if (!(control instanceof HTMLElement)) return;
-      const form = control.closest('main form');
+      const form = control.closest('main form:not([data-unsaved])');
       if (form instanceof HTMLFormElement) dirtyForms.current.add(form);
     };
     document.addEventListener('input', changed, true);
