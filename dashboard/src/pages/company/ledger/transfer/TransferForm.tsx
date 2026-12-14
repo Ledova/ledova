@@ -136,6 +136,7 @@ export function TransferForm({
   );
   const document = (kind: 'authority' | 'instrument', label: string) => (
     <FileField
+      file={files[kind]}
       {...checks.field(`${kind}Document`)}
       label={label}
       onFile={(file) => {

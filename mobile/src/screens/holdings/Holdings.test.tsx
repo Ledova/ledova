@@ -2100,6 +2100,10 @@ it('associates a member by invitation code, switches to their company on Dashboa
   await fireEvent.changeText(screen.getByLabelText('Amount received (AUD)'), '20');
   await fireEvent.press(screen.getByRole('button', { name: 'Receipt document. Choose file' }));
   await screen.findByRole('button', { name: 'Receipt document, synthetic.pdf. Choose file' });
+  await fireEvent.changeText(screen.getByLabelText('Receipt date'), '2026-02-31');
+  await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
+  expect(screen.getByText('Enter a receipt date no later than today (UTC).')).toBeTruthy();
+  await fireEvent.changeText(screen.getByLabelText('Receipt date'), utcToday());
   await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
   await fireEvent.changeText(screen.getByLabelText(REGISTER_ALLOTMENT_COPY.COMPANY_EVENT_ON), utcToday());
   await fireEvent.changeText(screen.getByLabelText(REGISTER_ALLOTMENT_COPY.DIRECTOR), 'Synthetic Director');

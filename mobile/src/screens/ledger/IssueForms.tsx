@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useContext, useLayoutEffect, useRef, useState } from 'react';
 import { usePreventRemove } from '@react-navigation/native';
 import {
   AccessibilityInfo,
@@ -31,6 +31,7 @@ import {
   type Person,
 } from '@ledova/shared';
 import { Action, Fact, FormActions, MoreToggle, Rows } from '../../components/Ledger';
+import { PageScroll } from '../../components/Page';
 import { PersonSelect } from '../../components/PersonSelect';
 import { Checkbox, Field, FileField } from '../../components/Field';
 import { useThemedStyles } from '../../contexts';
@@ -67,6 +68,23 @@ export function FormNote({ error, note }: { error: string; note?: string }) {
   );
 }
 
+export function useStepFields<K extends string>(checks: ReturnType<typeof useErrorSummary<K>>) {
+  const reveal = useContext(PageScroll);
+  const target = useRef<ViewInstance>(null);
+  const { attempt, claim, problems } = checks.summary;
+  const first = problems[0];
+  useLayoutEffect(() => {
+    if (!first || !claim(attempt)) return;
+    Keyboard.dismiss();
+    reveal(target.current);
+    AccessibilityInfo.announceForAccessibility(first.message);
+  }, [attempt, claim, first, reveal]);
+  return (key: K) => {
+    const { id, error } = checks.field(key);
+    return { error, errorRef: first?.id === id ? target : undefined };
+  };
+}
+
 export function FormSteps({
   label,
   steps,
@@ -80,13 +98,18 @@ export function FormSteps({
   onSelect?: (id: string) => void;
   reachable?: (id: string) => boolean;
 }) {
+  const reveal = useContext(PageScroll);
+  const previous = useRef(current);
   const selected = useRef<string | null>(null);
   const active = useRef<ViewInstance>(null);
   useLayoutEffect(() => {
-    if (selected.current !== current) return;
+    if (previous.current === current) return;
+    previous.current = current;
+    if (onSelect && selected.current !== current) return;
     selected.current = null;
+    if (!onSelect) reveal(active.current);
     if (active.current) AccessibilityInfo.sendAccessibilityEvent(active.current, 'focus');
-  }, [current]);
+  }, [current, onSelect, reveal]);
   const look = useThemedStyles((theme) => ({
     steps: { flexDirection: 'row' as const, gap: theme.spacing.smd },
     step: {
@@ -207,6 +230,7 @@ export function AllotmentForm({
     session: orderSubmissionSession,
   });
   const checks = useErrorSummary(form.problems);
+  const validation = useStepFields(checks);
   const [step, setStep] = useState<(typeof STEPS)[number]['id']>('person');
   const stepIndex = STEPS.findIndex((item) => item.id === step);
   const recipient = people.find((person) => person.member === form.member);
@@ -226,7 +250,7 @@ export function AllotmentForm({
         keyboardType={KEYBOARDS[key]}
         multiline={key === 'terms'}
         rows={3}
-        error={checks.field(key).error}
+        {...validation(key)}
         onChange={change(key)}
       />
     );
@@ -237,7 +261,7 @@ export function AllotmentForm({
       value={form.files[kind]}
       accessibilityLabel={accessibilityLabel}
       disabled={locked}
-      error={checks.field(`${kind}Document`).error}
+      {...validation(`${kind}Document`)}
       onFile={(file) => form.setFiles((current) => ({ ...current, [kind]: file ?? undefined }))}
     />
   );
@@ -274,7 +298,7 @@ export function AllotmentForm({
           label="Issue to"
           people={people.filter((row) => row.particularsRetained)}
           value={form.member}
-          error={checks.field('member').error}
+          {...validation('member')}
           onChange={onMemberChange}
           allowNew
           disabled={locked}
@@ -286,7 +310,7 @@ export function AllotmentForm({
               value={form.fields.name}
               maxLength={FIELD_LIMITS.NAME}
               editable={!locked}
-              error={checks.field('name').error}
+              {...validation('name')}
               onChange={change('name')}
             />
             <Field
@@ -295,7 +319,7 @@ export function AllotmentForm({
               maxLength={FIELD_LIMITS.RESIDENTIAL_ADDRESS}
               multiline
               editable={!locked}
-              error={checks.field('residentialAddress').error}
+              {...validation('residentialAddress')}
               onChange={change('residentialAddress')}
             />
           </>
@@ -325,11 +349,21 @@ export function AllotmentForm({
           Issue summary
         </Text>
         <Rows>
-          <Fact label="Issue to">{(form.member === 'new' ? form.fields.name : recipient?.name) ?? ''}</Fact>
-          <Fact label="Share class">{classLabel}</Fact>
-          <Fact label="Shares">{shareCount(form.fields.shares)}</Fact>
-          <Fact label="Amount (AUD)">{formatMoney(form.fields.consideration, 'AUD')}</Fact>
-          <Fact label="Receipt date">{formatDate(form.fields.receivedOn)}</Fact>
+          <Fact inline label="Issue to">
+            {(form.member === 'new' ? form.fields.name : recipient?.name) ?? ''}
+          </Fact>
+          <Fact inline label="Share class">
+            {classLabel}
+          </Fact>
+          <Fact inline label="Shares">
+            {shareCount(form.fields.shares)}
+          </Fact>
+          <Fact inline label="Amount (AUD)">
+            {formatMoney(form.fields.consideration, 'AUD')}
+          </Fact>
+          <Fact inline label="Receipt date">
+            {formatDate(form.fields.receivedOn)}
+          </Fact>
         </Rows>
         <View style={[look.fields, look.ruled]}>
           <Text accessibilityRole="header" style={look.heading}>
@@ -391,6 +425,7 @@ export function GrantForm({
   const { award, people, blocked, canPrepare = true } = options;
   const model = useGrantPreparation({ ...options, newKey: randomUUID, session: orderSubmissionSession })!;
   const { checks, step } = model;
+  const validation = useStepFields(checks);
   const [awardDetails, setAwardDetails] = useState(false);
   const locked = model.busy || blocked || model.held || !canPrepare;
   usePreventRemove(model.busy || model.held, () => {});
@@ -401,7 +436,7 @@ export function GrantForm({
       label={GRANT_DOCUMENTS[kind]}
       value={model.files[kind]}
       disabled={locked}
-      error={checks.field(`${kind}Document`).error}
+      {...validation(`${kind}Document`)}
       onFile={(file) => model.setFiles((current) => ({ ...current, [kind]: file ?? undefined }))}
     />
   );
@@ -422,7 +457,7 @@ export function GrantForm({
             label="Issue to"
             people={people.filter((row) => row.particularsRetained)}
             value={model.member}
-            error={checks.field('member').error}
+            {...validation('member')}
             onChange={onMemberChange}
             allowNew
             disabled={locked}
@@ -435,7 +470,7 @@ export function GrantForm({
               value={model.name}
               maxLength={FIELD_LIMITS.NAME}
               editable={!locked}
-              error={checks.field('name').error}
+              {...validation('name')}
               onChange={model.setName}
             />
             <Field
@@ -444,7 +479,7 @@ export function GrantForm({
               maxLength={FIELD_LIMITS.RESIDENTIAL_ADDRESS}
               multiline
               editable={!locked}
-              error={checks.field('address').error}
+              {...validation('address')}
               onChange={model.setAddress}
             />
           </>
@@ -455,7 +490,7 @@ export function GrantForm({
           keyboardType="number-pad"
           maxLength={FIELD_LIMITS.REGISTER_SHARES}
           editable={!locked}
-          error={checks.field('shares').error}
+          {...validation('shares')}
           onChange={(shares) => model.setShares(shares.trim())}
         />
         <Field
@@ -463,7 +498,7 @@ export function GrantForm({
           value={model.companyEventOn}
           date
           editable={!locked}
-          error={checks.field('companyEventOn').error}
+          {...validation('companyEventOn')}
           onChange={model.setCompanyEventOn}
         />
       </View>
@@ -487,7 +522,7 @@ export function GrantForm({
                 label={GRANT_COPY.TERMS_ON}
                 value={model.retainedDate}
                 editable={false}
-                error={checks.field('termsOn').error}
+                {...validation('termsOn')}
                 onChange={() => undefined}
               />
               <Field
@@ -496,7 +531,7 @@ export function GrantForm({
                 multiline
                 rows={3}
                 editable={false}
-                error={checks.field('terms').error}
+                {...validation('terms')}
                 onChange={() => undefined}
               />
             </View>
@@ -508,7 +543,7 @@ export function GrantForm({
               value={model.retainedDate}
               date
               editable={!locked}
-              error={checks.field('termsOn').error}
+              {...validation('termsOn')}
               onChange={model.setTermsOn}
             />
             <Field
@@ -518,7 +553,7 @@ export function GrantForm({
               rows={3}
               maxLength={FIELD_LIMITS.TERMS}
               editable={!locked}
-              error={checks.field('terms').error}
+              {...validation('terms')}
               onChange={model.setTerms}
             />
             {document('terms')}
@@ -538,13 +573,29 @@ export function GrantForm({
           Issue summary
         </Text>
         <Rows>
-          <Fact label="Issue to">{model.recipientName ?? ''}</Fact>
-          <Fact label="Share class">{classLabel}</Fact>
-          <Fact label="Shares">{shareCount(model.shares)}</Fact>
-          <Fact label={GRANT_COPY.COMPANY_EVENT_ON}>{formatDate(model.companyEventOn)}</Fact>
-          <Fact label={GRANT_COPY.TERMS_ON}>{formatDate(model.retainedDate)}</Fact>
-          <Fact label="Agreement">{award ? 'Retained award agreement' : (model.files.terms?.name ?? '')}</Fact>
-          {model.acceptanceRequired && <Fact label="Acceptance">{model.files.acceptance?.name ?? ''}</Fact>}
+          <Fact inline label="Issue to">
+            {model.recipientName ?? ''}
+          </Fact>
+          <Fact inline label="Share class">
+            {classLabel}
+          </Fact>
+          <Fact inline label="Shares">
+            {shareCount(model.shares)}
+          </Fact>
+          <Fact inline label={GRANT_COPY.COMPANY_EVENT_ON}>
+            {formatDate(model.companyEventOn)}
+          </Fact>
+          <Fact inline label={GRANT_COPY.TERMS_ON}>
+            {formatDate(model.retainedDate)}
+          </Fact>
+          <Fact inline label="Agreement">
+            {award ? 'Retained award agreement' : (model.files.terms?.name ?? '')}
+          </Fact>
+          {model.acceptanceRequired && (
+            <Fact inline label="Acceptance">
+              {model.files.acceptance?.name ?? ''}
+            </Fact>
+          )}
         </Rows>
         <Text accessibilityRole="header" style={look.heading}>
           Company authority
@@ -554,7 +605,7 @@ export function GrantForm({
           value={model.approvingDirector}
           maxLength={FIELD_LIMITS.DIRECTOR}
           editable={!locked}
-          error={checks.field('director').error}
+          {...validation('director')}
           onChange={model.setApprovingDirector}
         />
         <Field
@@ -562,7 +613,7 @@ export function GrantForm({
           value={model.authorityReference}
           maxLength={FIELD_LIMITS.REFERENCE}
           editable={!locked}
-          error={checks.field('reference').error}
+          {...validation('reference')}
           onChange={model.setAuthorityReference}
         />
         <Field
@@ -572,7 +623,7 @@ export function GrantForm({
           rows={3}
           maxLength={FIELD_LIMITS.REASON}
           editable={!locked}
-          error={checks.field('reason').error}
+          {...validation('reason')}
           onChange={model.setReason}
         />
         {document('authority')}

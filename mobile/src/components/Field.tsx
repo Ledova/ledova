@@ -1,5 +1,13 @@
-import type { ReactNode } from 'react';
-import { Pressable, Text, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import type { ReactNode, Ref } from 'react';
+import {
+  Pressable,
+  Text,
+  View,
+  type PressableProps,
+  type StyleProp,
+  type ViewInstance,
+  type ViewStyle,
+} from 'react-native';
 import { CheckIcon, MinusIcon } from 'phosphor-react-native';
 import type { UploadFile } from '@ledova/shared';
 import { useAppTheme, useThemedStyles } from '../contexts';
@@ -13,6 +21,7 @@ type FieldProps = Omit<InputProps, 'onChange' | 'onChangeText' | 'invalid' | 'le
   date?: boolean;
   hint?: string;
   error?: string | null;
+  errorRef?: Ref<ViewInstance>;
   clearable?: boolean;
   icon?: ReactNode;
   below?: ReactNode;
@@ -44,6 +53,7 @@ export function Field({
   date = false,
   hint,
   error,
+  errorRef,
   clearable,
   icon,
   below,
@@ -55,7 +65,7 @@ export function Field({
   const styles = useCompanyStyles();
   const note = !!hint && <Text style={filled ? styles.filledHint : styles.muted}>{hint}</Text>;
   return (
-    <View style={[styles.group, filled && styles.filledGroup]}>
+    <View ref={errorRef} style={[styles.group, filled && styles.filledGroup]}>
       <Text style={filled ? styles.filledLabel : styles.text}>{label}</Text>
       {filled && note}
       <Input
@@ -158,6 +168,7 @@ export function FileField({
   hint,
   disabled,
   error,
+  errorRef,
   value,
   onFile,
 }: {
@@ -166,6 +177,7 @@ export function FileField({
   hint?: string;
   disabled: boolean;
   error?: string | null;
+  errorRef?: Ref<ViewInstance>;
   value: UploadFile | null | undefined;
   onFile: (file: PickedDocument | null) => void;
 }) {
@@ -189,7 +201,7 @@ export function FileField({
   const unavailable = disabled || picked.isPicking;
   const problem = picked.refusal ?? error;
   return (
-    <View style={styles.group}>
+    <View ref={errorRef} style={styles.group}>
       <Text style={styles.text}>{label}</Text>
       <Pressable
         accessibilityRole="button"

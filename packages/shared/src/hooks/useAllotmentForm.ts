@@ -11,7 +11,7 @@ import type {
   RegisterEvidence,
   RegisterEvidenceFile,
 } from '../types';
-import { utcToday } from '../utils/date';
+import { isCalendarDate, utcToday } from '../utils/date';
 import { apiErrorSentence, createUserFriendlyError, failureStatus, refusalSentence } from '../utils/errors';
 import { NEW_PERSON_PROBLEMS, personRequest, type Person } from '../utils/people';
 import { allotmentAud, isPreparedRegisterAllotment } from '../utils/register-allotments';
@@ -102,7 +102,7 @@ export function useAllotmentForm({
   const config = (requestGuard: () => void) => ({ ...session?.requestConfig(), ledovaSubmissionGuard: requestGuard });
   const consideration = allotmentAud(fields.consideration);
   const received = allotmentAud(fields.receivedAmount);
-  const past = (date: string) => !/^\d{4}-\d{2}-\d{2}$/.test(date) || date > today;
+  const invalidDate = (date: string) => !isCalendarDate(date) || date > today;
   const problems: Problems<'member' | keyof typeof fields | `${AllotmentDocumentKind}Document`> = {
     member:
       member !== 'new' &&
@@ -115,16 +115,16 @@ export function useAllotmentForm({
       'Enter a positive whole number of shares.',
     consideration: !consideration && 'Enter the positive AUD consideration, with at most two decimal places.',
     agreementReference: !fields.agreementReference.trim() && 'Give the agreement reference.',
-    agreementOn: past(fields.agreementOn) && 'Enter an agreement date no later than today (UTC).',
+    agreementOn: invalidDate(fields.agreementOn) && 'Enter an agreement date no later than today (UTC).',
     terms: !fields.terms.trim() && 'Give the agreement terms.',
     agreementDocument: !files.agreement && 'Choose the agreement evidence.',
     receivedAmount:
       !!consideration &&
       received !== consideration &&
       'The company-reported receipt must equal the full consideration.',
-    receivedOn: past(fields.receivedOn) && 'Enter a receipt date no later than today (UTC).',
+    receivedOn: invalidDate(fields.receivedOn) && 'Enter a receipt date no later than today (UTC).',
     receiptDocument: !files.receipt && 'Choose the receipt evidence.',
-    companyEventOn: past(fields.companyEventOn) && 'Enter the company issue date no later than today (UTC).',
+    companyEventOn: invalidDate(fields.companyEventOn) && 'Enter the company issue date no later than today (UTC).',
     approvingDirector: !fields.approvingDirector.trim() && 'Name the approving director.',
     authorityReference: !fields.authorityReference.trim() && 'Give the authority reference.',
     reason: !fields.reason.trim() && 'Give the reason.',

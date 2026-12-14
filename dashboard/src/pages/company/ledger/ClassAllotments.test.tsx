@@ -296,6 +296,9 @@ it('preserves original preparation and combined approval recovery through refres
   expect(receipt().getByLabelText('Amount received (AUD)').getAttribute('aria-invalid')).toBe('true');
   fireEvent.change(receipt().getByLabelText('Amount received (AUD)'), { target: { value: '250' } });
   fireEvent.click(allotments.getByRole('button', { name: 'Continue' }));
+  expect(document.activeElement?.closest('[aria-current="step"]')?.textContent).toContain(
+    'Company authority and review',
+  );
   fillAuthority();
   expect(allotments.getByText(ALLOTMENT_REQUEST.name!)).toBeTruthy();
   expect(allotments.getByText(/AUD\s250\.00/)).toBeTruthy();
@@ -335,6 +338,7 @@ it('preserves original preparation and combined approval recovery through refres
   failedRead = false;
   fireEvent.click(allotments.getByRole('button', { name: 'Try again' }));
   expect((await allotments.findByLabelText('Name')).closest('form')).toBe(draft);
+  expect(allotments.getByText('authority.pdf')).toBeTruthy();
   slowRegister = true;
   fireEvent.click(allotments.getByRole('button', { name: COPY.SUBMIT }));
   await allotments.findByRole('button', { name: /^Review and approve [(]allotment/ });

@@ -184,7 +184,7 @@ export function ClassIssues({
             disabled={held || !!award}
             onChange={setKind}
           />
-          {!award && (
+          {!kind && !award && (
             <p className="text-sm text-text-muted">
               Choose Investor issue for an external AUD payment or Non-paid issue for a grant. For vested shares, start
               from the employee award.

@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Keyboard, Pressable, Text, View } from 'react-native';
+import { useMemo, useState, type Ref } from 'react';
+import { Keyboard, Pressable, Text, View, type ViewInstance } from 'react-native';
 import { CaretDownIcon, CheckIcon } from 'phosphor-react-native';
 import { formatShareCount, searchEntries, searchMatches, type SearchChoice } from '@ledova/shared';
 import { useAppTheme, useThemedStyles } from '../contexts';
@@ -20,6 +20,7 @@ export function SearchSelect({
   noun = OPTIONS,
   disabled = false,
   error,
+  errorRef,
 }: {
   label: string;
   choices: readonly SearchChoice[];
@@ -30,6 +31,7 @@ export function SearchSelect({
   noun?: readonly [string, string];
   disabled?: boolean;
   error?: string | null;
+  errorRef?: Ref<ViewInstance>;
 }) {
   const theme = useAppTheme();
   const form = useCompanyStyles();
@@ -81,7 +83,7 @@ export function SearchSelect({
     setQuery('');
   };
   return (
-    <View style={form.group}>
+    <View ref={errorRef} style={form.group}>
       <Text style={form.text}>{label}</Text>
       <Pressable
         accessibilityRole="button"

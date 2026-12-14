@@ -9,7 +9,7 @@ import type {
   RegisterEvidence,
   RegisterTransferPreparation,
 } from '../types';
-import { utcToday } from '../utils/date';
+import { isCalendarDate, utcToday } from '../utils/date';
 import { apiErrorSentence, createUserFriendlyError, failureStatus, refusalSentence } from '../utils/errors';
 import type { Person } from '../utils/people';
 import { isRegisterEvidenceReceipt } from '../utils/register-commands';
@@ -122,7 +122,7 @@ export function useTransferPreparation({
   );
   const recipient = people.find((member) => member.member === draft.toMember);
   const fresh = operation?.newParticulars ?? (!!recipient && !recipient.particularsRetained);
-  const past = (date: string) => !/^\d{4}-\d{2}-\d{2}$/.test(date) || date > today;
+  const invalidDate = (date: string) => !isCalendarDate(date) || date > today;
   const problems: Problems<keyof Draft | 'authorityDocument' | 'instrumentDocument'> = {
     fromMember: !from && 'Select an identified transferor holding shares in this class.',
     toMember: (!recipient || draft.toMember === draft.fromMember) && 'Select a different existing company person.',
@@ -134,11 +134,11 @@ export function useTransferPreparation({
     shares:
       (!/^[1-9]\d*$/.test(draft.shares) || (!!from && BigInt(draft.shares) > BigInt(from.currentShares))) &&
       'Enter a positive whole share quantity within the transferor’s holding.',
-    companyEventOn: past(draft.companyEventOn) && 'Enter the company transfer date no later than today (UTC).',
-    signedOn: past(draft.signedOn) && 'Enter a signing date no later than today (UTC).',
-    lodgedOn: past(draft.lodgedOn)
+    companyEventOn: invalidDate(draft.companyEventOn) && 'Enter the company transfer date no later than today (UTC).',
+    signedOn: invalidDate(draft.signedOn) && 'Enter a signing date no later than today (UTC).',
+    lodgedOn: invalidDate(draft.lodgedOn)
       ? 'Enter a lodgement date no later than today (UTC).'
-      : !past(draft.signedOn) &&
+      : !invalidDate(draft.signedOn) &&
         draft.signedOn > draft.lodgedOn &&
         'Enter a lodgement date on or after the signing date.',
     terms: !draft.terms.trim() && 'Give the non-paid terms.',

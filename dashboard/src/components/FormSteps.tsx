@@ -13,13 +13,17 @@ export function FormSteps({
   onSelect?: (id: string) => void;
   reachable?: (id: string) => boolean;
 }) {
+  const previous = useRef(current);
   const selected = useRef<string | null>(null);
   const active = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (selected.current !== current) return;
+    if (previous.current === current) return;
+    previous.current = current;
+    if (onSelect && selected.current !== current) return;
     selected.current = null;
     active.current?.focus({ preventScroll: true });
-  }, [current]);
+    if (!onSelect) active.current?.scrollIntoView?.({ block: 'start' });
+  }, [current, onSelect]);
   return (
     <ol aria-label={label} className="flex flex-wrap gap-2 sm:grid sm:auto-cols-fr sm:grid-flow-col sm:gap-3">
       {steps.map((step, index) => {
@@ -59,7 +63,11 @@ export function FormSteps({
                 {content}
               </button>
             ) : (
-              <div ref={here ? active : undefined} tabIndex={onSelect && here ? -1 : undefined} className={layout}>
+              <div
+                ref={here ? active : undefined}
+                tabIndex={here ? -1 : undefined}
+                className={`${layout} scroll-mt-16 lg:scroll-mt-4 focus:outline-none`}
+              >
                 {content}
               </div>
             )}
