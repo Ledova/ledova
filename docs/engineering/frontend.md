@@ -319,7 +319,9 @@ status checks on completion or close. A status read must never repeat a write or
   the server. Do not mount unrelated reads behind an overview.
 - Preserve drafts and [original requests](#recovering-a-submitted-company-request) through
   same-scope checks, hiding private fields and header actions. A changed account or company
-  discards its drafts. Shareholders keeps Add person mounted. Certificates retains unapplied
+  discards its drafts. During a recheck, keep each share issue’s form element mounted,
+  empty and hidden. The leave warning tracks edits by form element. Shareholders keeps
+  Add person mounted. Certificates retains unapplied
   filters through paused or failed checks, resetting them on scope or access-mode changes.
   Source changes retire previews.
 - Ledger waits for appointments before declaring an empty company unavailable.
