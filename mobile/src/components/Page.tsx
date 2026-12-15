@@ -13,7 +13,7 @@ import { useNavigation, type NavigationProp, type NavigationState, type ParamLis
 import { useThemedStyles } from '../contexts';
 import { InSignedInFrame, type FrameOptions } from './InSignedInFrame';
 
-export const PageScroll = createContext<(node: ViewInstance | null) => void>(() => {});
+export const PageScroll = createContext<(node: ViewInstance | null, keyboardTop?: number) => void>(() => {});
 
 type PageProps = Pick<ScrollViewProps, 'testID' | 'onScroll' | 'refreshControl' | 'showsVerticalScrollIndicator'> & {
   ref?: Ref<ScrollViewInstance>;
@@ -81,8 +81,15 @@ export function Page({
   const inner = innerViewRef ?? ownInner;
   const offset = useRef(0);
   const reveal = useCallback(
-    (node: ViewInstance | null) => {
+    (node: ViewInstance | null, keyboardTop?: number) => {
       if (!node || !inner.current) return;
+      if (keyboardTop !== undefined) {
+        node.measureInWindow((_x, y, _w, height) => {
+          const overlap = y + height + 8 - keyboardTop;
+          if (overlap > 0) view.current?.scrollTo({ y: offset.current + overlap, animated: false });
+        });
+        return;
+      }
       node.measureLayout(inner.current, (_x, y) => {
         if (y < offset.current) view.current?.scrollTo({ y: Math.max(0, y - 8), animated: false });
       });
