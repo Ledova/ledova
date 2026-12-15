@@ -151,6 +151,8 @@ async function openTheSidebar(page: Page, role: Role) {
     await page.getByRole('link', { name: 'Preference shares (PRF)', exact: true }).click();
     await expect(page.getByRole('paragraph').filter({ hasText: 'Preference shares · PRF' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 1, name: 'Corrections', exact: true })).toBeVisible();
+    await page.getByRole('link', { name: 'Back', exact: true }).click();
+    await expect(page).toHaveURL(/company=company#activity$/);
     aside = await visibleSidebar(page);
     await expect(aside.getByRole('link', { name: 'Activity', exact: true })).toHaveAttribute('aria-current', 'page');
     await (await openGroup(aside, 'Ledger')).getByRole('link', { name: 'Share classes', exact: true }).click();
@@ -169,6 +171,10 @@ async function openTheSidebar(page: Page, role: Role) {
     );
     await aside.getByRole('link', { name: 'Employee awards', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Employee share scheme', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'All share classes', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Filters', exact: true }).click();
+    await page.getByRole('combobox', { name: 'Share class' }).selectOption('preference');
+    await expect(page.getByRole('heading', { name: 'Preference shares · PRF', exact: true })).toBeVisible();
     await expect(page.getByRole('combobox', { name: 'Company', exact: true })).toHaveCount(0);
     aside = await visibleSidebar(page);
     await (await openGroup(aside, 'Documents')).getByRole('link', { name: 'Certificates', exact: true }).click();
