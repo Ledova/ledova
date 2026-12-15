@@ -1699,6 +1699,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
               Open saved ledger
             </Link>
             <Routes>
+              <Route path={DESTINATIONS.companyRegister.path} element={<CompanyRegisterPage />} />
               <Route path="/" element={<CompanyRegisterPage />} />
               <Route
                 path="/company/dashboard"
@@ -1903,6 +1904,9 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   );
   expect((screen.getByRole('button', { name: 'Confirm' }) as HTMLButtonElement).disabled).toBe(true);
   expect(screen.getByText(/review access must review them/)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  expect(await screen.findByRole('heading', { name: 'Share classes' })).toBeTruthy();
+  expect(proposal!.status).toBe('submitted');
   reopen('approve', `${importPath}?record=${proposal!.uuid}`);
   expect(await screen.findByText('Example Shareholder')).toBeTruthy();
   expect(editStep().disabled).toBe(true);
@@ -2240,6 +2244,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   expect(screen.getByRole('button', { name: 'Confirming…' }).matches(':disabled')).toBe(true);
   expect(screen.queryByText(/The confirmation result is uncertain/)).toBeNull();
   expect(screen.queryByRole('button', { name: 'Recover confirmation' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Cancel' }).matches(':disabled')).toBe(true);
   await act(async () => releaseInterruptedApply!());
   await screen.findByRole('button', { name: 'Recover confirmation' });
   await waitFor(() =>
@@ -2248,6 +2253,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   expect(proposal.decisions.map((decision) => decision.kind)).toEqual(['approve', 'apply']);
   expect(screen.queryByRole('button', { name: 'Confirm' })).toBeNull();
   expect(editStep().disabled).toBe(true);
+  expect(screen.getByRole('button', { name: 'Cancel' }).matches(':disabled')).toBe(true);
   fireEvent.click(screen.getByRole('button', { name: 'Recover confirmation' }));
   expect(await screen.findByRole('region', { name: 'Company ownership summary' })).toBeTruthy();
   const applications = api.post.mock.calls
@@ -2944,9 +2950,24 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
     return { status: 204 };
   });
   showJourney(`/?company=${company.uuid}`);
-  fireEvent.click(await screen.findByRole('checkbox', { name: 'Select all' }));
+  expect(await screen.findByRole('link', { name: 'First unused (class details)' })).toBeTruthy();
+  expect(screen.queryByRole('checkbox')).toBeNull();
+  const selectClasses = screen.getByRole('button', { name: 'Select (share classes)' });
+  fireEvent.click(selectClasses);
+  expect(screen.queryByRole('link', { name: 'Add share class' })).toBeNull();
+  fireEvent.click(screen.getByText('Protected records'));
+  expect((screen.getByRole('checkbox', { name: /^Select all/ }) as HTMLInputElement).indeterminate).toBe(true);
+  expect(screen.queryByRole('button', { name: /Review deletion/ })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel (selection)' }));
+  fireEvent.click(selectClasses);
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Select all 0 selected' }));
   expect((screen.getByRole('checkbox', { name: 'Select Protected records' }) as HTMLInputElement).checked).toBe(true);
-  fireEvent.click(screen.getByRole('button', { name: 'Delete (selected share classes)' }));
+  const reviewDeletion = screen.getByRole('button', { name: 'Review deletion (3)' });
+  fireEvent.click(reviewDeletion);
+  fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cancel' }));
+  await waitFor(() => expect(reviewDeletion.matches(':disabled')).toBe(false));
+  expect(api.delete).not.toHaveBeenCalled();
+  fireEvent.click(reviewDeletion);
   let bulkDialog = within(await screen.findByRole('dialog', { name: 'Delete 3 share classes?' }));
   expect(bulkDialog.getByText(/This deletes these classes and all their records for everyone/)).toBeTruthy();
   expect(bulkDialog.getByText('Will be kept')).toBeTruthy();
@@ -2954,6 +2975,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   expect(bulkDialog.getByText('This class has ownership history.')).toBeTruthy();
   fireEvent.click(bulkDialog.getByRole('button', { name: 'Delete' }));
   await bulkDialog.findByRole('button', { name: 'Check original deletion' });
+  expect(bulkDialog.getByRole('button', { name: 'Cancel' }).matches(':disabled')).toBe(true);
   expect(api.delete.mock.calls.map(([url]) => url)).toEqual([
     COMPANY_TOKEN_ENDPOINTS.DETAIL('selected-0'),
     COMPANY_TOKEN_ENDPOINTS.DETAIL('selected-1'),
@@ -2979,7 +3001,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   await waitFor(() => expect(screen.queryByRole('link', { name: 'First unused (class details)' })).toBeNull());
   await waitFor(() => expect(client.isFetching()).toBe(0));
   expect(screen.getByRole('link', { name: 'Protected records (class details)' })).toBeTruthy();
-  expect(screen.queryByRole('button', { name: 'Delete (selected share classes)' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Select (share classes)' })).toBeNull();
   expect(screen.queryByRole('checkbox')).toBeNull();
   cleanup();
   client.clear();
@@ -2987,8 +3009,9 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   refuseBulk = true;
   removedClasses.clear();
   showJourney(`/?company=${company.uuid}`);
-  fireEvent.click(await screen.findByRole('checkbox', { name: 'Select all' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Delete (selected share classes)' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Select (share classes)' }));
+  fireEvent.click(screen.getByRole('checkbox', { name: /^Select all/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Review deletion (3)' }));
   bulkDialog = within(await screen.findByRole('dialog', { name: 'Delete 3 share classes?' }));
   fireEvent.click(bulkDialog.getByRole('button', { name: 'Delete' }));
   await bulkDialog.findByText('1 deleted · 2 not confirmed');
