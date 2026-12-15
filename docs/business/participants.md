@@ -98,7 +98,7 @@ since**, such as "21 Oct 2026", and **Last login**, including a first session st
 Service**, **Invitations** and **Your appointments**.
 Terms shows the accepted version’s timestamp or an explicit **Accept** action beside the
 versioned text; earlier booleans are not treated as acceptance. Invitations has a
-**Shareholder invitation** row whose **Accept** opens
+**Member invitation** row whose **Accept** opens
 [Member invitation](member-records.md#accepting-an-invitation), and a **Company officer
 invitation** row whose **Accept** opens Team's accept form (owner, 3 and 5 November 2026). Your
 appointments lists your company appointments, with **Show the declaration** where one was recorded

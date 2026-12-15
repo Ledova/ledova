@@ -1,6 +1,11 @@
 import type { MemberInvitation, OwnCompanyAppointment } from '../../types';
 
 export const PERSONAL_OWNERSHIP = {
+  invitation: 'Member invitation',
+  invitationTitle: 'Access to your records',
+  viewRecords: 'View my records',
+  profileNote:
+    'Saving your name or address also updates every company register linked to your account. Leave a field blank to keep its current value on those registers.',
   basis: 'of your shares',
   companyBasis: 'of all shares',
   empty: 'You hold no issued shares.',

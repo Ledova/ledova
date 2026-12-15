@@ -103,16 +103,15 @@ An accepted invitation stays with the access it created, which is revoked instea
 ### Accepting an invitation
 
 The email's **View invitation** link opens **Member invitation** on the web. The recipient signs in
-or creates an account, then returns to the invitation in the same tab. Opened without the link, from
-**Settings → Profile → Account** → **Invitations** → **Shareholder invitation**, the page takes the pasted
-link or its code instead, and keeps a valid code through signing in or account setup as it keeps the link. They review the company,
-shareholder and intended email before choosing **Accept**; opening a link never grants
-access. Their verified email must match, and acceptance binds one current account to one member
-in that company. On mobile, **Accept** on **Settings → Profile → Account**'s Shareholder invitation row,
-and **Accept invitation** on Dashboard before the first company, open the same Member invitation
-page in the web's **Access to your shares** card. It takes the pasted **View invitation** link (or
-its code), shows the company, shareholder, email and deadline as the web does, and accepts with
-**Accept**; it reports acceptance only once the server does.
+or creates an account, then returns to the invitation in the same tab. On web and mobile, choose
+**Accept invitation** on Dashboard before the first company, or **Accept** beside **Member invitation**
+under **Settings → Profile → Account → Invitations**. Paste the link or its code. The web keeps a
+valid code through sign-in and account setup.
+
+Review the company, member, email and deadline before choosing **Accept**. Opening the link alone
+grants no access. The verified email must match. Acceptance links one current account to one member
+in that company. **View my records** opens that company on Dashboard, including for an employee
+with an award and no shares.
 An expired invitation, a changed recorded identity for the member, a revoked appointment of the
 inviting administrator, another person's account or a conflicting association is refused.
 Accepting brings the company's register up to the person's Profile in the same step: their full name
@@ -189,7 +188,9 @@ that day, using only the Profile fields that were filled in.
 A member with a current association receives an ordinary notification when shares vest under their
 award, and when the company applies a grant or allotment that issues shares to them (an award's
 shares included). Each one names the company (and the class, for an issue) but no quantities,
-because notifications can show on a locked screen; on mobile it opens the matching screen. A
+because notifications can show on a locked screen. On mobile, a vesting notice opens the award’s
+details on Dashboard and an issue opens the class in Certificates. If access has ended, the app
+shows that the records are unavailable. A
 **Certificate ready** notice sent before certificate requests were removed stays in the inbox and
 opens nothing, and so does a notification of a company notice sent before Notices were removed.
 Nothing is sent for a revoked association, for changes recorded before the member accepted an

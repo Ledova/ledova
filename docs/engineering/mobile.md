@@ -97,7 +97,7 @@ Use 16-point page margins, gaps, card padding and corners under the 20-point tit
 | Area in `mobile/src/screens/` | Screen responsibilities |
 | --- | --- |
 | `holdings/` | Dashboard owns the selected class and holder page. Invitation previews a pasted link or code and accepts only on explicit action. |
-| `ledger/` | Ledger, Activity, share class and setup, issue, transfer and correction tasks. `useRecordFocus` scrolls to the requested record. |
+| `ledger/` | Ledger, Activity, share class and setup, issue, transfer and correction tasks. |
 | `shareholders/` | People, particulars, shareholder documents, member access, employee scheme and individual awards. |
 | `documents/` | Certificates, Inspection copies and Company pack. Keep member history separate from register-reader queries. |
 | `settings/` | Profile, Account, Data and privacy, Team and representative authority. Account owns the device security switches. Terms renewal is web-only. |
@@ -106,9 +106,11 @@ Use 16-point page margins, gaps, card padding and corners under the 20-point tit
 and the original code for an uncertain invitation acceptance, so leaving Invitation keeps its retry.
 Only the focused page selects a member record and class. Remember the company per account in
 AsyncStorage (`ledova.company.<user>.<account>`). An explicit target must resolve under current
-access. A vesting notification opens Dashboard for the award's company and an issue opens
-Certificates for the class. Show unavailable access when the association has gone. Unsupported
-historical notices open nothing.
+access. **View my records** opens the association matching the accepted invitation’s company
+and member. A vesting notification opens the exact award on Dashboard, even before any shares
+are issued. Dashboard and Ledger use `hooks/useRecordFocus.ts` to scroll to the requested record.
+An issue opens Certificates for the class. Show unavailable access when the association or
+requested award has gone. Unsupported historical notices open nothing.
 
 Check route parameters against the selected company and class before using a preselected person,
 award or record. `RegisterSetup` and `ShareClass` use the same `ShareClassScreen.tsx` and

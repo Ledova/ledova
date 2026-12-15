@@ -246,7 +246,7 @@ or dual-role account and Home otherwise. The API checks row access independently
 
 `RootRedirect` at `/` is the destination after sign-in. It resumes an unfinished account at
 Account type, or Company registration for company access with a multi-word name. A pending
-member invitation takes precedence over Dashboard for a finished account. **View my shares**
+member invitation takes precedence over Dashboard for a finished account. **View my records**
 carries the invitation's company even when another was previously selected.
 
 `CompanyContextProvider` and `useCompanyContext` share the

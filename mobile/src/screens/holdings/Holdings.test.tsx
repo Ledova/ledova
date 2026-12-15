@@ -530,6 +530,7 @@ const preferences = { userProfile: 'profile-one', userAccount: { uuid: 'account-
 const owner = { userUuid: 'profile-one', ownerAccountUuid: 'account-one' };
 let ownRecord: OwnMemberRecord;
 let associated: boolean;
+let previousRecords: OwnMemberRecord[];
 let companyDetails: typeof COMPANY_DETAILS;
 let refused: boolean;
 let administered: boolean;
@@ -624,6 +625,7 @@ const copied = { sourceReference: 'Company-provided share records', sourceConfir
 beforeEach(async () => {
   ownRecord = OWNED_RECORD;
   associated = false;
+  previousRecords = [PAST_RECORD];
   companyDetails = COMPANY_DETAILS;
   refused = false;
   administered = false;
@@ -868,8 +870,10 @@ beforeEach(async () => {
       return page(LINKS.map((link) => ({ ...link, current: link.uuid !== revokedLink })));
     if (url === URLS.MEMBER_RECORDS) {
       if (refused) throw Object.assign(new Error('Current member access refused'), { response: { status: 404 } });
-      return page(associated ? [PAST_RECORD, ownRecord] : []);
+      return page(associated ? [...previousRecords, ownRecord] : []);
     }
+    if (url === URLS.MEMBER_RECORD(PAST_RECORD.uuid)) return { data: PAST_RECORD };
+    if (url === URLS.MEMBER_ENTRIES(PAST_RECORD.uuid)) return { data: { entries: [] } };
     if (url === URLS.MEMBER_RECORD(MEMBER_RECORD.uuid)) return { data: ownRecord };
     if (url === URLS.MEMBER_ENTRIES(MEMBER_RECORD.uuid))
       return { data: { entries: [{ ...MEMBER_ENTRY, companyEventOn: null }, SECOND_ENTRY] } };
@@ -1456,13 +1460,64 @@ it('associates a member by invitation code, switches to their company on Dashboa
     ` https://ledova.example/member-invitation#${MEMBER_CODE} `,
   );
   expect(await screen.findByText(MEMBER_RECORD.company.name)).toBeTruthy();
+  expect(
+    JSON.stringify(
+      client
+        .getQueryCache()
+        .getAll()
+        .map((query) => query.queryKey),
+    ),
+  ).not.toContain(MEMBER_CODE);
   await fireEvent.press(screen.getByRole('button', { name: 'Accept (invitation)' }));
   expect(await screen.findByText('Invitation accepted. Your company records are available.')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'View my records' }));
+  expect(mockNavigate).toHaveBeenLastCalledWith('Dashboard', { record });
+  const openRecords = (params: { record: string; award?: string }) =>
+    view.rerender(<DashboardScreen route={{ key: 'dashboard', name: 'Dashboard', params }} />);
+  await openRecords({ record });
+  await waitFor(() => expect(mockSetParams).toHaveBeenCalledWith({ record: undefined, award: undefined }));
   await view.rerender(dashboard);
-  expect(await screen.findByLabelText('Your issued shares: 0')).toBeTruthy();
+  expect(await screen.findByLabelText('Issued shares: 40')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Switch company' }));
-  expect(screen.getByRole('button', { name: `${PAST_RECORD.company.name}, Member` })).toBeSelected();
-  await fireEvent.press(screen.getByRole('button', { name: `${MEMBER_RECORD.company.name}, Member` }));
+  expect(screen.getByRole('button', { name: `${MEMBER_RECORD.company.name}, Member` })).toBeSelected();
+  await fireEvent.press(screen.getByRole('button', { name: `${PAST_RECORD.company.name}, Member` }));
+  expect(await screen.findByLabelText('Your issued shares: 0')).toBeTruthy();
+  const award = MEMBER_RECORD.awards[0];
+  await openRecords({ record: 'ended-association', award: award.uuid });
+  await screen.findByText('Records unavailable');
+  expect(screen.queryByText('Ownership overview')).toBeNull();
+  await openRecords({ record, award: 'missing-award' });
+  await screen.findByText('Records unavailable');
+  expect(screen.queryByText('Your employee awards')).toBeNull();
+  const pastCertificates = (
+    <CertificatesScreen route={{ key: 'past', name: 'Certificates', params: { record: PAST_RECORD.uuid } }} />
+  );
+  await view.rerender(pastCertificates);
+  await screen.findByText('No register entries for this class yet.');
+  previousRecords = [];
+  ownRecord = {
+    ...MEMBER_RECORD,
+    classes: [],
+    awards: [{ ...award, uuid: 'other-award', terms: 'Other terms' }, award],
+  };
+  mockSetParams.mockClear();
+  refused = true;
+  await openRecords({ record, award: award.uuid });
+  await screen.findByText('Your ownership records could not be loaded.');
+  expect(screen.queryByText('Ownership overview')).toBeNull();
+  expect(mockSetParams).not.toHaveBeenCalled();
+  refused = false;
+  await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+  await waitFor(() => expect(mockSetParams).toHaveBeenCalledWith({ record: undefined, award: undefined }));
+  await view.rerender(dashboard);
+  await settled();
+  expect(await screen.findByText(award.terms)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+  expect(screen.queryByText('Other terms')).toBeNull();
+  expect(screen.getByLabelText('Your issued shares: 0')).toBeTruthy();
+  previousRecords = [PAST_RECORD];
+  ownRecord = OWNED_RECORD;
+  await act(async () => screen.getByTestId('dashboard-scroll').props.refreshControl.props.onRefresh());
   expect(await screen.findByLabelText('Issued shares: 40')).toBeTruthy();
   expect(screen.queryByLabelText('Your companies')).toBeNull();
   expect(screen.getByLabelText('Your shares: 10')).toBeTruthy();
@@ -1475,9 +1530,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
   expect(screen.queryByText('Invitation accepted. Your company records are available.')).toBeNull();
   await fireEvent.press(acceptOther);
   await screen.findByRole('button', { name: 'Retry original member action' });
-  await view.rerender(
-    <CertificatesScreen route={{ key: 'past', name: 'Certificates', params: { record: PAST_RECORD.uuid } }} />,
-  );
+  await view.rerender(pastCertificates);
   expect(screen.getByText('Retry or finish your pending request before opening this company.')).toBeTruthy();
   expect(screen.queryByText('Certificate records')).toBeNull();
   await view.rerender(dashboard);

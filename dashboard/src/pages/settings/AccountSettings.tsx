@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import {
   FIELD_LIMITS,
   DESTINATIONS,
+  PERSONAL_OWNERSHIP,
   failureSentence,
   readApiError,
   formatDateTime,
@@ -189,9 +190,9 @@ export function AccountSettings() {
       <Section title="Invitations">
         <div className="divide-y divide-border-subtle">
           <SettingRow
-            label="Shareholder invitation"
+            label={PERSONAL_OWNERSHIP.invitation}
             detail="Use the link or code from your company’s email."
-            action={<PageLink to={MEMBER_INVITATION_PATH} label="Accept" context="shareholder invitation" />}
+            action={<PageLink to={MEMBER_INVITATION_PATH} label="Accept" context="member invitation" />}
           />
           <SettingRow
             label="Company officer invitation"

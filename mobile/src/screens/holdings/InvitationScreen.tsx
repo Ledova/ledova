@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
+import { randomUUID } from 'expo-crypto';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useQuery } from '@tanstack/react-query';
 import {
   INVITATION_CODE_PROBLEM,
+  PERSONAL_OWNERSHIP,
   failureSentence,
   failureStatus,
   formatDate,
@@ -15,7 +17,7 @@ import {
   previewMemberInvitation,
   type UserFriendlyError,
 } from '@ledova/shared';
-import { Action, Actions, Fact, FormActions, Rows, Section } from '../../components/Ledger';
+import { Action, Actions, Fact, FormActions, LoadError, Rows, Section } from '../../components/Ledger';
 import { MemberNotice } from '../../components/MemberRecords';
 import { Page } from '../../components/Page';
 import { Field } from '../../components/Field';
@@ -31,9 +33,9 @@ export function InvitationScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
   const { read } = useMemberRecordsState();
   const [code, setCode] = useState('');
-  const valid = isInvitationCode(code);
+  const { valid, id } = useMemo(() => ({ valid: isInvitationCode(code), id: randomUUID() }), [code]);
   const preview = useQuery({
-    queryKey: [...ownMemberRecordsKey(read.owner, orderSubmissionSession.getEpoch()), 'invitation', code],
+    queryKey: [...ownMemberRecordsKey(read.owner, orderSubmissionSession.getEpoch()), 'invitation', id],
     enabled: !!read.owner && valid,
     gcTime: 0,
     retry: false,
@@ -50,11 +52,14 @@ export function InvitationScreen() {
   }, [read.owner, valid, read.busy, refetchPreview]);
   const shown = read.owner && valid && preview.isSuccess ? preview.data : null;
   const accepted = shown?.status === 'accepted' && !read.retry;
+  const record = accepted
+    ? read.records.find((row) => row.company.uuid === shown.company.uuid && row.member === shown.member.uuid)
+    : undefined;
   const held = read.busy || !!read.retry;
   return (
-    <Page testID="invitation-scroll" title="Member invitation">
+    <Page testID="invitation-scroll" title={PERSONAL_OWNERSHIP.invitation}>
       <MemberNotice read={read} />
-      <Section title="Access to your shares">
+      <Section title={PERSONAL_OWNERSHIP.invitationTitle}>
         <Text style={styles.muted}>Paste the invitation link or its code from your company’s email.</Text>
         <Field
           label="Link or code from the email"
@@ -84,7 +89,7 @@ export function InvitationScreen() {
           <>
             <Rows>
               <Fact label="Company">{shown.company.name}</Fact>
-              <Fact label="Shareholder">{shown.member.name}</Fact>
+              <Fact label="Member">{shown.member.name}</Fact>
               <Fact label="Email">{shown.intendedEmail}</Fact>
               <Fact label="Accept by">{formatDate(shown.acceptanceDeadline)}</Fact>
             </Rows>
@@ -93,15 +98,25 @@ export function InvitationScreen() {
             )}
           </>
         ) : null}
-        {accepted ? (
+        {record ? (
           <View style={look.actions}>
             <Text accessibilityLiveRegion="polite" style={styles.text}>
               Invitation accepted. Your company records are available.
             </Text>
             <FormActions>
-              <Action label="View my shares" primary onPress={() => navigation.popTo('Dashboard')} />
+              <Action
+                label={PERSONAL_OWNERSHIP.viewRecords}
+                primary
+                onPress={() => navigation.popTo('Dashboard', { record: record.uuid })}
+              />
             </FormActions>
           </View>
+        ) : accepted ? (
+          held || (!read.listReady && !read.error) ? (
+            <Text style={styles.muted}>Loading your records…</Text>
+          ) : (
+            <LoadError retry={read.refresh}>Invitation accepted. Your records could not be loaded.</LoadError>
+          )
         ) : (
           <FormActions>
             <Action label="Not now" disabled={read.busy} onPress={() => navigation.goBack()} />

@@ -29,7 +29,7 @@ import type { SignedInStackParamList } from '../../navigation/SignedInNavigator'
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { GroupedRecords } from './GroupedRecords';
 import { useInvestorIssues } from './useInvestorIssues';
-import { useRecordFocus } from './useRecordFocus';
+import { useRecordFocus } from '../../hooks/useRecordFocus';
 import { useLedgerStyles } from './useLedgerStyles';
 import { useNonPaidIssues } from './useNonPaidIssues';
 

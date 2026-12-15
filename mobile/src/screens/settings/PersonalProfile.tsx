@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import { FIELD_LIMITS, failureSentence } from '@ledova/shared';
+import { FIELD_LIMITS, PERSONAL_OWNERSHIP, failureSentence } from '@ledova/shared';
 import { Action, Actions, Fact, FormActions, Outcome, Rows, Section } from '../../components/Ledger';
 import { Field } from '../../components/Field';
 import { useThemedStyles } from '../../contexts';
@@ -80,7 +80,7 @@ export function PersonalProfile({ profile }: { profile: ReturnType<typeof useUse
       )}
       {isEditing && (
         <View style={look.form}>
-          <Text style={styles.muted}>These details are provided by you.</Text>
+          <Text style={styles.muted}>{PERSONAL_OWNERSHIP.profileNote}</Text>
           <Field
             label="Full name"
             value={fullName}

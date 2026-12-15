@@ -43,7 +43,7 @@ import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { ClassEntries } from './ClassEntries';
 import { ImportRecord } from './ImportRecord';
 import { ParticularsChanges } from './ParticularsChanges';
-import { useRecordFocus } from './useRecordFocus';
+import { useRecordFocus } from '../../hooks/useRecordFocus';
 import { useLedgerStyles } from './useLedgerStyles';
 
 const TITLE = DESTINATIONS.companyRegister.tasks.corrections;

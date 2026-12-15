@@ -1,6 +1,6 @@
 import { Field, TextArea, TextInput } from '@components/Field';
 import { useEffect, useRef, useState } from 'react';
-import { FIELD_LIMITS, failureSentence } from '@ledova/shared';
+import { FIELD_LIMITS, PERSONAL_OWNERSHIP, failureSentence } from '@ledova/shared';
 import { Actions, FormActions, PageAction } from '@components/Page';
 import { Outcome, Row, Rows, Section, LoadError, Loading, Failure } from '@components/Ledger';
 import { useUserProfile } from '@hooks/useUserProfile';
@@ -104,7 +104,7 @@ export function PersonalProfile({ profile }: { profile: ReturnType<typeof useUse
                 );
             }}
           >
-            <p className="text-sm text-text-muted">These details are provided by you.</p>
+            <p className="text-sm text-text-muted">{PERSONAL_OWNERSHIP.profileNote}</p>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Full name" className="sm:col-span-2">
                 <TextInput
