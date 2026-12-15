@@ -216,7 +216,8 @@ appointee can resume review or confirmation without preparation access. The step
 form move between Share class, Class rights, Shareholders and Review on both clients.
 Going forward, from a heading or **Continue**,
 checks the current step first, and reaching Review saves the draft, so there is no separate save
-button. Choosing Share class, Class rights or Shareholders on Review retires the saved draft for editing and needs
+button. **Cancel** on Review leaves the saved draft available to resume. Choosing Share class,
+Class rights or Shareholders on Review retires the saved draft for editing and needs
 preparation and rejection authority. After retirement, the selected step opens with the copied
 date and shareholder details retained; Class rights and Shareholders each open the selected step.
 Saved drafts retain whether each person was explicitly entered as new or selected from company
@@ -404,11 +405,12 @@ continues [setup](#bringing-in-existing-records) where the appointment permits i
 appointee or anyone viewing an opened class sees its
 [details, rights and summary](#the-share-class-page). Administrators and preparers can add a class.
 
-When at least one class can be deleted, choose **Select** in the app or use the checkboxes on
-the web. For multiple classes, **Select all** includes protected classes too. **Review deletion**
-in the app counts only removable selections. On the web, choose **Delete**. Both open a
+When at least one class can be deleted, choose **Select** beside Share classes. Each row now
+selects or deselects a class. For multiple classes, **Select all** includes protected classes too.
+**Review deletion** counts only removable selections and opens a
 [confirmation](issuing-shares.md#share-classes) naming the classes to delete and explaining
-which will be kept and why.
+which will be kept and why. **Cancel** in the confirmation keeps the selection. **Cancel**
+beside Share classes clears it and restores the class links.
 
 **Ledger → Activity** lists investor and non-paid issues, transfers, copied openings,
 opening corrections and changes to shareholder details across the company. The newest

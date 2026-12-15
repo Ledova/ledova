@@ -9,6 +9,7 @@ interface ModalProps {
   children: ReactNode;
   showFooter?: boolean;
   cancelLabel?: string;
+  cancelDisabled?: boolean;
   confirmLabel?: string;
   onConfirm?: () => void;
   confirmDisabled?: boolean;
@@ -68,7 +69,7 @@ export function Confirmation({
   );
 }
 
-export function ModalActions({ children }: { children: ReactNode }) {
+function ModalActions({ children }: { children: ReactNode }) {
   return <div className="flex flex-wrap items-center justify-end gap-2">{children}</div>;
 }
 
@@ -79,6 +80,7 @@ export function Modal({
   children,
   showFooter = false,
   cancelLabel = 'Cancel',
+  cancelDisabled = false,
   confirmLabel = 'Confirm',
   onConfirm,
   confirmDisabled = false,
@@ -91,7 +93,7 @@ export function Modal({
 }: ModalProps) {
   return (
     <Transition appear show={isOpen} as={Fragment}>
-      <Dialog as="div" className="relative z-50" onClose={busy ? () => undefined : onClose}>
+      <Dialog as="div" className="relative z-50" onClose={busy || cancelDisabled ? () => undefined : onClose}>
         <TransitionChild
           as={Fragment}
           enter="ease-out duration-200"
@@ -126,7 +128,7 @@ export function Modal({
 
                 {showFooter && (
                   <ModalActions>
-                    <PageAction label={cancelLabel} onClick={onClose} disabled={busy} />
+                    <PageAction label={cancelLabel} onClick={onClose} disabled={busy || cancelDisabled} />
                     {formId ? (
                       <PageAction
                         type="submit"

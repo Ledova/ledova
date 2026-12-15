@@ -189,6 +189,17 @@ export function ImportForm({
       )}
     </fieldset>
   );
+  const cancelAction = (
+    <PageAction
+      label="Cancel"
+      disabled={busy || blocked || uncertain || deciding || pending || editing || !!recovery}
+      onClick={() => {
+        if (fromShareholders) return void navigate(-1);
+        const place = registerPlace({ company, token: register?.token.uuid });
+        navigate(place.to, { state: place.state });
+      }}
+    />
+  );
   const continueAction = (
     <PageAction
       {...(phase === 'rights'
@@ -460,6 +471,7 @@ export function ImportForm({
                           onClick={() => void loadPreview()}
                         />
                       )}
+                      {cancelAction}
                       {!showRecovery && (
                         <PageAction
                           label={kind === 'approve' && !steps.apply ? 'Record review' : 'Confirm'}
@@ -503,15 +515,7 @@ export function ImportForm({
             {phase === 'details' ? (
               <>
                 {classActions}
-                <PageAction
-                  label="Cancel"
-                  disabled={busy || blocked}
-                  onClick={() => {
-                    if (fromShareholders) return void navigate(-1);
-                    const place = registerPlace({ company, token: register?.token.uuid });
-                    navigate(place.to, { state: place.state });
-                  }}
-                />
+                {cancelAction}
               </>
             ) : (
               <>

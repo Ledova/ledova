@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { generatePath } from 'react-router-dom';
 import {
@@ -13,7 +13,7 @@ import {
 import { CheckboxField } from '@components/Field';
 import { Failure, LinkRow, Outcome, Section } from '@components/Ledger';
 import { Actions, PageAction, PageLink } from '@components/Page';
-import { Modal, ModalActions } from '@components/Modal';
+import { Modal } from '@components/Modal';
 
 export function ShareClasses({
   owner,
@@ -44,12 +44,14 @@ export function ShareClasses({
   onNoticeClear: () => void;
   onHeldChange: (held: boolean) => void;
 }) {
-  const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set());
-  const reasonId = useId();
+  const [selected, setSelected] = useState<ReadonlySet<string> | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const rowId = useId();
   const listed = classes.filter((row) => row.companyUuid === company);
   const hasControls = listed.some((row) => row.canDelete);
-  const selectedCount = listed.filter(({ uuid }) => selected.has(uuid)).length;
-  const deletableCount = listed.filter((row) => row.canDelete && selected.has(row.uuid)).length;
+  const selecting = hasControls && selected !== null;
+  const chosen = selected ? listed.filter(({ uuid }) => selected.has(uuid)) : [];
+  const deletableCount = chosen.filter((row) => row.canDelete).length;
   const deletion = useClassDeletion({
     owner,
     company,
@@ -61,112 +63,148 @@ export function ShareClasses({
   });
   const operation = deletion.removal;
   const locked = blocked || !!operation || !available || !ready;
+  if (!visible && selected && !operation) setSelected(null);
   const close = async () => {
-    if (await deletion.close()) setSelected(new Set());
+    if ((await deletion.close()) && operation?.finished) {
+      setSelected(null);
+      heading.current?.focus();
+    }
   };
   return (
     <div hidden={!visible || !available} className="space-y-4">
       <div hidden={!ready} className="space-y-4">
-        <Section title="Share classes">
+        <Section
+          title="Share classes"
+          headingRef={heading}
+          actions={
+            hasControls && (
+              <div className="[&_button]:min-w-11 [&_button]:justify-end">
+                <PageAction
+                  compact
+                  label={selecting ? 'Cancel' : 'Select'}
+                  context={selecting ? 'selection' : 'share classes'}
+                  disabled={locked}
+                  onClick={() => setSelected(selecting ? null : new Set())}
+                />
+              </div>
+            )
+          }
+        >
           <Outcome>{deletion.outcome || notice}</Outcome>
-          {hasControls && listed.length > 1 && (
-            <div className="[&_input]:mx-auto [&_input]:size-4 [&_label]:grid [&_label]:min-h-11 [&_label]:grid-cols-[2.75rem_1fr] [&_label]:gap-3">
-              <CheckboxField
-                ref={(input) => {
-                  if (input) input.indeterminate = selectedCount > 0 && selectedCount < listed.length;
-                }}
-                label="Select all"
-                checked={selectedCount === listed.length}
-                disabled={locked}
-                onChange={(event) => setSelected(new Set(event.target.checked ? listed.map(({ uuid }) => uuid) : []))}
-              />
-            </div>
-          )}
           {registers.length === 0 ? (
             <p className="text-sm text-text-muted">No share classes yet.</p>
           ) : (
-            <ul className="divide-y divide-border-subtle">
+            <ul className="divide-y divide-border-subtle [&_input]:mx-auto [&_input]:size-4 [&_label]:grid [&_label]:min-h-11 [&_label]:grid-cols-[2.75rem_minmax(0,1fr)] [&_label]:gap-3 [&_label:has(:enabled)]:cursor-pointer">
+              {selecting && listed.length > 1 && (
+                <li>
+                  <CheckboxField
+                    ref={(input) => {
+                      if (input) input.indeterminate = chosen.length > 0 && chosen.length < listed.length;
+                    }}
+                    label={
+                      <span className="flex flex-wrap items-center justify-between gap-2">
+                        Select all{' '}
+                        <span aria-live="polite" className="text-xs text-text-muted">
+                          {chosen.length} selected
+                        </span>
+                      </span>
+                    }
+                    checked={chosen.length === listed.length}
+                    disabled={locked}
+                    onChange={(event) =>
+                      setSelected(new Set(event.target.checked ? listed.map(({ uuid }) => uuid) : []))
+                    }
+                  />
+                </li>
+              )}
               {registers.map((register) => {
-                const lifecycle = classes.find(({ uuid }) => uuid === register.token.uuid);
-                const description = `${reasonId}-${register.token.uuid}`;
-                return (
-                  <li key={register.token.uuid} className="flex items-start gap-3">
-                    {hasControls && (
-                      <div className="w-11 shrink-0 [&_input]:size-4 [&_label]:min-h-11 [&_label]:justify-center">
-                        <CheckboxField
-                          label={<span className="sr-only">Select {register.token.name}</span>}
-                          checked={selected.has(register.token.uuid)}
-                          disabled={locked}
-                          aria-describedby={lifecycle?.deletionBlockedReason ? description : undefined}
-                          onChange={(event) =>
-                            setSelected((current) => {
-                              const next = new Set(current);
-                              if (event.target.checked) next.add(register.token.uuid);
-                              else next.delete(register.token.uuid);
-                              return next;
-                            })
-                          }
-                        />
-                      </div>
+                const { uuid, name } = register.token;
+                const reason = listed.find((row) => row.uuid === uuid)?.deletionBlockedReason;
+                const description = `${rowId}-${uuid}`;
+                const figure = (
+                  <span id={`${description}-issued`} className="shrink-0 font-medium tabular-nums text-text-primary">
+                    {register.issuedSupply === null ? (
+                      <>
+                        <span className="sr-only">Issued shares </span>Not recorded
+                      </>
+                    ) : (
+                      <>
+                        {formatShareCount(register.issuedSupply)}
+                        <span className="sr-only"> issued shares</span>
+                      </>
                     )}
-                    <div className="min-w-0 flex-1">
-                      <LinkRow
-                        to={`${generatePath(DESTINATIONS.companyClass.path, { uuid: register.token.uuid })}?company=${company}`}
-                        label={register.token.name}
-                        context="class details"
-                        figure={
-                          <span className="shrink-0 font-medium tabular-nums text-text-primary">
-                            {register.issuedSupply === null ? (
-                              <>
-                                <span className="sr-only">Issued shares </span>Not recorded
-                              </>
-                            ) : (
-                              <>
-                                {formatShareCount(register.issuedSupply)}
-                                <span className="sr-only"> issued shares</span>
-                              </>
-                            )}
+                  </span>
+                );
+                const facts = (
+                  <span id={description} className="block break-words text-xs text-text-muted">
+                    {classFacts(register, canAdd)}
+                    {reason && <span className="block">{reason}</span>}
+                  </span>
+                );
+                return (
+                  <li key={uuid}>
+                    {selecting ? (
+                      <CheckboxField
+                        label={
+                          <span className="py-3">
+                            <span className="flex items-baseline justify-between gap-3">
+                              <span className="min-w-0 break-words font-medium">{name}</span>
+                              {figure}
+                            </span>
+                            {facts}
                           </span>
                         }
+                        aria-label={`Select ${name}`}
+                        aria-describedby={`${description}-issued ${description}`}
+                        checked={selected.has(uuid)}
+                        disabled={locked}
+                        onChange={(event) => {
+                          const next = new Set(selected);
+                          if (event.target.checked) next.add(uuid);
+                          else next.delete(uuid);
+                          setSelected(next);
+                        }}
+                      />
+                    ) : (
+                      <LinkRow
+                        to={`${generatePath(DESTINATIONS.companyClass.path, { uuid })}?company=${company}`}
+                        label={name}
+                        context="class details"
+                        figure={figure}
                         disabled={locked}
                       >
-                        <span className="block break-words text-xs text-text-muted">
-                          {classFacts(register, canAdd)}
-                        </span>
-                        {lifecycle?.deletionBlockedReason && (
-                          <span id={description} className="block break-words text-xs text-text-muted">
-                            {lifecycle.deletionBlockedReason}
-                          </span>
-                        )}
+                        {facts}
                       </LinkRow>
-                    </div>
+                    )}
                   </li>
                 );
               })}
             </ul>
           )}
         </Section>
-        <Actions>
-          {hasControls && (
-            <PageAction
-              label="Delete"
-              context="selected share classes"
-              destructive
-              disabled={locked || deletableCount === 0}
-              onClick={() => {
-                onNoticeClear();
-                deletion.open(selected);
-              }}
-            />
-          )}
-          {canAdd && (
-            <PageLink
-              primary
-              to={`${DESTINATIONS.companyRegisterSetup.path}?company=${company}`}
-              label={DESTINATIONS.companyRegisterSetup.title}
-            />
-          )}
-        </Actions>
+        {selecting
+          ? deletableCount > 0 && (
+              <Actions>
+                <PageAction
+                  label={`Review deletion (${deletableCount})`}
+                  disabled={locked}
+                  onClick={() => {
+                    onNoticeClear();
+                    deletion.open(selected);
+                  }}
+                />
+              </Actions>
+            )
+          : canAdd && (
+              <Actions>
+                <PageLink
+                  primary
+                  disabled={locked}
+                  to={`${DESTINATIONS.companyRegisterSetup.path}?company=${company}`}
+                  label={DESTINATIONS.companyRegisterSetup.title}
+                />
+              </Actions>
+            )}
       </div>
       {!operation && <Failure>{deletion.error}</Failure>}
       {operation && (
@@ -176,7 +214,19 @@ export function ShareClasses({
             void close();
           }}
           title={`Delete ${operation.targets.length} ${operation.targets.length === 1 ? 'share class' : 'share classes'}?`}
+          showFooter
+          cancelLabel={operation.finished ? 'Close' : 'Cancel'}
+          cancelDisabled={operation.pending}
+          confirmLabel={
+            operation.pending ? (operation.retry ? 'Retry original deletion' : 'Check original deletion') : 'Delete'
+          }
+          confirmDisabled={!available}
+          destructive
           busy={deletion.busy}
+          busyLabel={operation.pending ? 'Checking…' : 'Deleting…'}
+          onConfirm={
+            operation.finished ? undefined : () => void (operation.pending ? deletion.recover() : deletion.execute())
+          }
         >
           <div className="space-y-4">
             <p className="text-sm text-text-muted">
@@ -213,33 +263,6 @@ export function ShareClasses({
               </p>
             )}
             <Failure>{deletion.error}</Failure>
-            <ModalActions>
-              <PageAction
-                label={operation.finished ? 'Close' : 'Cancel'}
-                disabled={deletion.busy || operation.pending}
-                onClick={() => {
-                  void close();
-                }}
-              />
-              {!operation.finished && (
-                <PageAction
-                  label={
-                    operation.pending
-                      ? operation.retry
-                        ? 'Retry original deletion'
-                        : 'Check original deletion'
-                      : 'Delete'
-                  }
-                  destructive
-                  busy={deletion.busy}
-                  busyLabel={operation.pending ? 'Checking…' : 'Deleting…'}
-                  disabled={!available}
-                  onClick={() => {
-                    void (operation.pending ? deletion.recover() : deletion.execute());
-                  }}
-                />
-              )}
-            </ModalActions>
           </div>
         </Modal>
       )}

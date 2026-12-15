@@ -4,7 +4,7 @@ import { Field, TextInput } from '@components/Field';
 import { SelectField } from '@components/SelectField';
 import { Fact, Failure, Outcome, Row, Rows, Section } from '@components/Ledger';
 import { FormActions, PageAction } from '@components/Page';
-import { Modal, ModalActions } from '@components/Modal';
+import { Modal } from '@components/Modal';
 import type { useClassDetails } from './useClassDetails';
 
 type Details = ReturnType<typeof useClassDetails>;
@@ -194,22 +194,21 @@ export function ClassDetailsContent({
         onClose={details.close}
         title={`Delete ${target?.name ?? 'share class'}?`}
         size="sm"
+        showFooter
+        cancelDisabled={details.pending}
+        confirmLabel={
+          details.pending ? (details.retry ? 'Retry original deletion' : 'Check original deletion') : 'Delete'
+        }
+        confirmDisabled={!available || (!details.pending && !currentDelete)}
+        destructive
+        busy={details.busy}
+        busyLabel={details.pending ? 'Checking…' : 'Deleting…'}
+        onConfirm={() => void (details.pending ? details.recover() : details.remove())}
       >
         <p className="text-sm text-text-primary">
           This deletes {target?.name} ({target?.symbol}) and all its records for everyone. This can’t be undone.
         </p>
         <Failure>{details.error}</Failure>
-        <ModalActions>
-          <PageAction label="Cancel" disabled={details.busy || details.pending} onClick={details.close} />
-          <PageAction
-            label={details.pending ? (details.retry ? 'Retry original deletion' : 'Check original deletion') : 'Delete'}
-            destructive
-            disabled={!available || (!details.pending && !currentDelete)}
-            busy={details.busy}
-            busyLabel={details.pending ? 'Checking…' : 'Deleting…'}
-            onClick={() => void (details.pending ? details.recover() : details.remove())}
-          />
-        </ModalActions>
       </Modal>
     </>
   );
