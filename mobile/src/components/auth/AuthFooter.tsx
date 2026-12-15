@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useThemedStyles } from '../../contexts';
 
-export const useFooterStyles = () =>
+const useFooterStyles = () =>
   useThemedStyles((theme) => ({
     footer: {
       alignItems: 'center' as const,
@@ -19,7 +19,7 @@ export const useFooterStyles = () =>
       fontFamily: theme.fontFamily.semibold,
       color: theme.colors.interactive.active,
     },
-    recovery: {
+    prompt: {
       flexDirection: 'row' as const,
       flexWrap: 'wrap' as const,
       justifyContent: 'center' as const,
@@ -40,6 +40,41 @@ export function AuthFooter({ children }: { children: ReactNode }) {
 export function AuthFooterText({ children }: { children: ReactNode }) {
   const styles = useFooterStyles();
   return <Text style={styles.text}>{children}</Text>;
+}
+
+export function AuthEmailAction({
+  prompt,
+  label,
+  disabled,
+  sending,
+  onPress,
+}: {
+  prompt: string;
+  label: string;
+  disabled: boolean;
+  sending: boolean;
+  onPress: () => void;
+}) {
+  const styles = useFooterStyles();
+  const inactive = disabled || sending;
+  const send = () => {
+    if (!inactive) onPress();
+  };
+  return (
+    <View style={styles.prompt}>
+      <Text style={styles.text}>{prompt}</Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ disabled: inactive, busy: sending }}
+        disabled={inactive}
+        onPress={send}
+        onAccessibilityTap={send}
+        style={styles.action}
+      >
+        <Text style={[styles.text, styles.link, inactive && styles.disabled]}>{sending ? 'Sending…' : label}</Text>
+      </Pressable>
+    </View>
+  );
 }
 
 export function AuthLink({

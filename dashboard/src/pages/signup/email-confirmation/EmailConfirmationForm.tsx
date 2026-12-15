@@ -1,10 +1,10 @@
-import { Actions, PageAction } from '@components/Page';
 import { FIELD_LIMITS } from '@ledova/shared';
 import {
   AuthCard,
   AuthInput,
   AuthDivider,
   AuthRecovery,
+  AuthResendCode,
   authFieldClass,
   AuthSubmit,
   AuthAlert,
@@ -36,6 +36,10 @@ interface EmailConfirmationFormProps {
   onBack: () => void;
 }
 
+function revealFeedback(node: HTMLDivElement | null) {
+  node?.scrollIntoView?.({ block: 'nearest' });
+}
+
 export function EmailConfirmationForm({
   verificationCode,
   password,
@@ -59,10 +63,14 @@ export function EmailConfirmationForm({
       <AuthCard>
         <form noValidate onSubmit={(event) => void onSubmit(event).then(reported.reported)} className="space-y-6">
           <ErrorSummary {...reported.summary} />
-          {generalError && <AuthAlert>{generalError}</AuthAlert>}
+          {generalError && (
+            <div ref={revealFeedback}>
+              <AuthAlert>{generalError}</AuthAlert>
+            </div>
+          )}
 
           {successMessage && (
-            <div className="border border-success-dark rounded-lg p-4">
+            <div ref={revealFeedback} className="border border-success-dark rounded-lg p-4">
               <div className="flex items-start">
                 <div className="flex-shrink-0">
                   <CheckCircleIcon size={ICON_MD} className="text-success-light" />
@@ -120,21 +128,13 @@ export function EmailConfirmationForm({
           <AuthSubmit busy={isLoading} busyLabel="Verifying…">
             Verify
           </AuthSubmit>
-          <Actions>
-            <PageAction
-              label="Resend code"
-              busy={isResending}
-              busyLabel="Sending…"
-              disabled={isLoading}
-              onClick={onResendCode}
-            />
-          </Actions>
         </form>
       </AuthCard>
 
       <AuthDivider />
 
       <div className="text-center space-y-3">
+        <AuthResendCode disabled={isLoading} sending={isResending} onClick={onResendCode} />
         <AuthRecovery />
         <p className="text-sm text-text-subtle">
           Already reset it?{' '}

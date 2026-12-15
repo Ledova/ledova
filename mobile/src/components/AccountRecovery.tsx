@@ -1,16 +1,13 @@
 import { useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Alert } from 'react-native';
 import { apiErrorSentence, requestPasswordReset, useApiClient } from '@ledova/shared';
-import { useFooterStyles } from './auth/AuthFooter';
+import { AuthEmailAction } from './auth/AuthFooter';
 
 export function AccountRecovery({ email, disabled }: { email: string; disabled: boolean }) {
-  const styles = useFooterStyles();
   const apiClient = useApiClient();
   const [sending, setSending] = useState(false);
-  const inactive = disabled || sending;
 
   async function recover() {
-    if (inactive) return;
     if (!email.trim()) {
       Alert.alert('Enter your email', 'Enter your account email above, then choose Send reset link.');
       return;
@@ -30,20 +27,12 @@ export function AccountRecovery({ email, disabled }: { email: string; disabled: 
   }
 
   return (
-    <View style={styles.recovery}>
-      <Text style={styles.text}>Can&apos;t sign in?</Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ disabled: inactive, busy: sending }}
-        disabled={inactive}
-        onPress={recover}
-        onAccessibilityTap={recover}
-        style={styles.action}
-      >
-        <Text style={[styles.text, styles.link, inactive && styles.disabled]}>
-          {sending ? 'Sending…' : 'Send reset link'}
-        </Text>
-      </Pressable>
-    </View>
+    <AuthEmailAction
+      prompt="Can't sign in?"
+      label="Send reset link"
+      disabled={disabled}
+      sending={sending}
+      onPress={recover}
+    />
   );
 }
