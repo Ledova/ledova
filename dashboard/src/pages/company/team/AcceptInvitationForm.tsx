@@ -45,6 +45,8 @@ export function AcceptInvitationForm({
   return (
     <form
       className="space-y-4"
+      data-held={busy || undefined}
+      data-unsaved={false}
       noValidate
       onSubmit={(event) => {
         event.preventDefault();

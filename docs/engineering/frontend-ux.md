@@ -174,7 +174,12 @@ and show a direct link for a single permitted page.
 Use the same compact pair of links within each section on web and mobile. Only show the pair
 when both views are available. Keep direct links, draft guards and the active parent. Each
 view still checks its own authority. Accepting an invitation remains available in Account
-even without company access.
+even without company access. From Account, **Not now** on a member invitation and **Cancel**
+or **Done** on an officer invitation return to Account with the same company selected. Direct
+invitations keep their own exits. Show the invitation without Team management controls.
+
+Protect unsaved name and address changes when switching away from Profile. Keep the draft
+when the user stays. Opening the editor or restoring the original values needs no warning.
 
 Keep personal Profile editing separate from company details. Use compact rows with the label
 at left and status, value or action at right for Account and Data and privacy. Use Team's

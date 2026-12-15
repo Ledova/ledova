@@ -263,7 +263,16 @@ async function openTheSidebar(page: Page, role: Role) {
     'href',
     '/member-invitation',
   );
-  await expect(page.getByRole('link', { name: 'Accept (company officer invitation)', exact: true })).toHaveCount(1);
+  const officer = page.getByRole('link', { name: 'Accept (company officer invitation)', exact: true });
+  await expect(officer).toHaveCount(1);
+  if (role === 'investor') {
+    await page.getByRole('link', { name: 'Accept (member invitation)', exact: true }).click();
+    await page.getByRole('button', { name: 'Not now', exact: true }).click();
+    await expect(page).toHaveURL(/\/settings\?company=company#account$/);
+    await officer.click();
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(page).toHaveURL(/\/settings\?company=company#account$/);
+  }
   aside = await visibleSidebar(page);
   await aside.getByRole('link', { name: 'Data and privacy', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Data and privacy', exact: true })).toBeVisible();

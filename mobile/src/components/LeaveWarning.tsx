@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Keyboard, Text } from 'react-native';
 import { useNavigation, usePreventRemove, type NavigationAction } from '@react-navigation/native';
-import { Action } from '../../components/Ledger';
-import { CustomModal } from '../../components/modal';
-import { useLedgerStyles } from './useLedgerStyles';
+import { Action } from './Ledger';
+import { CustomModal } from './modal';
+import { useCompanyStyles } from '../hooks/useCompanyStyles';
 
 export function LeaveWarning({ held }: { held: boolean }) {
   const navigation = useNavigation();
-  const look = useLedgerStyles();
+  const look = useCompanyStyles();
   const [leaving, setLeaving] = useState<NavigationAction | null>(null);
   usePreventRemove(true, ({ data }) => {
     if (held) return;

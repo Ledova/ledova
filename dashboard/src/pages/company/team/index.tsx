@@ -1,3 +1,5 @@
+import { PageTitle } from '@components/PageTitle';
+import { useAccountReturn } from '@hooks/useAccountReturn';
 import { WorkspaceLinks } from '@components/WorkspaceLinks';
 import { SelectField } from '@components/SelectField';
 import { CompanyContextNotice } from '@components/CompanyContextNotice';
@@ -6,7 +8,7 @@ import { Actions, FormActions, Page, PageAction } from '@components/Page';
 import { Modal } from '@components/Modal';
 import { useSettingsNavigation } from '@hooks/useSettingsNavigation';
 import { useCompanyContext } from '@hooks/useCompanyContext';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
   formatDate,
@@ -48,6 +50,7 @@ function OwnTeam({
   const settings = useSettingsNavigation();
   const context = useCompanyContext();
   const location = useLocation();
+  const returnToAccount = useAccountReturn();
   const [task, setTask] = useState<'accept' | 'invite' | null>(location.hash === '#accept' ? 'accept' : null);
   const [returnFocus, setReturnFocus] = useState<'accept' | 'invite' | null>(null);
   const [draftSource, setDraftSource] = useState<OwnCompanyAppointment | null>(null);
@@ -58,6 +61,7 @@ function OwnTeam({
     owner,
     currentOwner,
     editing: task !== null,
+    ownOnly: !!returnToAccount,
     company: context ? (context.companyUuid ?? '') : new URLSearchParams(location.search).get('company'),
     companyName: context?.company?.name,
   });
@@ -89,8 +93,10 @@ function OwnTeam({
     setStarted(true);
     if (appointments.length === 0 && !settings.hasOwnedCompany) setTask('accept');
   }
-  useEffect(() => {
-    if (task) heading.current?.focus();
+  useLayoutEffect(() => {
+    if (!task) return;
+    document.scrollingElement?.scrollTo?.(0, 0);
+    heading.current?.focus({ preventScroll: true });
   }, [task]);
   useEffect(() => {
     if (task || !returnFocus || disabled || own.isFetching) return;
@@ -107,6 +113,25 @@ function OwnTeam({
     setReturnFocus(task);
     setTask(null);
   };
+  if (task === 'accept')
+    return (
+      <PageTitle.Provider value="Officer invitation">
+        <Page>
+          <Section title="Accept a company invitation" headingRef={heading}>
+            <AcceptInvitationForm
+              disabled={disabled}
+              guard={guard}
+              onBusy={setFormBusy}
+              onCancel={returnToAccount ?? endTask}
+              onRecorded={() => {
+                void own.refetch();
+                if (!returnToAccount) void invitations.refetch();
+              }}
+            />
+          </Section>
+        </Page>
+      </PageTitle.Provider>
+    );
   const invitationSource = source ?? (draftSource?.uuid === sourceId ? draftSource : null);
   const sourceReady = own.isSuccess && !own.isFetching && !!source;
   const accountStatus = own.isError ? (
@@ -211,20 +236,6 @@ function OwnTeam({
       </div>
       <div hidden={!task} className="space-y-5">
         {task === 'invite' && accountStatus}
-        <div hidden={task !== 'accept'}>
-          <Section title="Accept a company invitation" headingRef={task === 'accept' ? heading : undefined}>
-            <AcceptInvitationForm
-              disabled={disabled || task !== 'accept'}
-              guard={guard}
-              onBusy={setFormBusy}
-              onCancel={endTask}
-              onRecorded={() => {
-                void own.refetch();
-                void invitations.refetch();
-              }}
-            />
-          </Section>
-        </div>
         <div hidden={task !== 'invite'}>
           <Section title="Invite a company user" headingRef={task === 'invite' ? heading : undefined}>
             <SelectField

@@ -34,7 +34,7 @@ import { useRetainedScope } from '../../hooks/useRetainedScope';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { FormNote, FormSteps, useStepFields } from './IssueForms';
-import { LeaveWarning } from './LeaveWarning';
+import { LeaveWarning } from '../../components/LeaveWarning';
 import { useLedgerStyles } from './useLedgerStyles';
 
 const TITLE = DESTINATIONS.companyRegister.tasks.transfer;
