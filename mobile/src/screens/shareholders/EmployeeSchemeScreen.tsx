@@ -5,6 +5,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   DESTINATIONS,
+  REGISTER_INTRO,
   REGISTER_AWARD_COPY as COPY,
   allPeopleKey,
   appointmentForRegisterStep,
@@ -40,7 +41,7 @@ import { AwardForm } from './AwardForms';
 import { useShareholderStyles } from './useShareholderStyles';
 
 const TITLE = DESTINATIONS.companyRegister.views.awards;
-const LEDE = 'Record employee entitlements and vesting. Shares are issued through a separate company decision.';
+const LEDE = REGISTER_INTRO.awards;
 
 export function EmployeeSchemeScreen() {
   const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);

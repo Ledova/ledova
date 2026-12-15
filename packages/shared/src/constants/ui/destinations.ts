@@ -10,11 +10,13 @@ export interface Destination {
   tasks?: Record<string, string>;
 }
 
-export const ACTIVITY_ACTIONS = [
-  { task: 'issue', label: 'Issue', context: 'shares' },
-  { task: 'transfer', label: 'Transfer', context: 'shares' },
-  { task: 'corrections', label: 'Corrections' },
-] as const;
+export const REGISTER_INTRO = {
+  activity: 'Review issues, transfers, opening records and corrections.',
+  issue: 'Track proposed and completed share issues.',
+  transfer: 'Track transfers between shareholders.',
+  corrections: 'Changes to holdings, opening records and shareholder details.',
+  awards: 'Awards and vesting are separate from issued shares.',
+} as const;
 
 export const DESTINATIONS = {
   memberRecords: { path: '/member-records', title: 'My shares', audience: 'everyone' },

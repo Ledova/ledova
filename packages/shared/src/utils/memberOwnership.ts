@@ -141,7 +141,8 @@ export function ownershipMetrics({ classes, summary, total }: OwnershipView, mem
   const notice = unopened
     ? `Company totals are not complete. ${unopened} ${unopened === 1 ? 'share class still needs' : 'share classes still need'} setup.`
     : null;
-  return { figures, notice };
+  const longValue = figures.some(([, value]) => value.length > (figures.length === 3 ? 7 : 9));
+  return { figures, notice, longValue };
 }
 
 export function rankOwnershipClasses<T extends { issuedSupply: string | null; name: string }>(classes: readonly T[]) {

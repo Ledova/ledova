@@ -307,12 +307,13 @@ function ShareholdersGroup({ active, onNavigate }: { active: boolean; onNavigate
   const selectedChild = selected === 'awards';
   const blocked = location.pathname === path && (!state || state.blocked);
   const blocks = (view: string) => blocked && view !== (state?.shareholderView ?? selected);
+  const context = ledgerContext(location, state, companyContext?.companyUuid);
 
   return (
     <NavGroup
       icon={UsersThreeIcon}
       label={pageTitle('companyRegister', 'shareholders')}
-      state={ledgerContext(location, state, companyContext?.companyUuid)}
+      state={state?.held ? context : { registerCompany: context?.registerCompany }}
       active={active}
       onNavigate={onNavigate}
       items={[

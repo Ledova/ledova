@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
+import { DESTINATIONS } from '../constants/ui/destinations';
 import { READ_TIMING } from '../constants/api';
 import { REGISTER_GRANT_COPY } from '../constants/business/register-grants';
 import { REGISTER_IMPORT_COPY } from '../constants/business/register-imports';
@@ -39,6 +40,14 @@ export interface RegisterActivity {
   figure?: string;
   decision?: 'approve' | 'apply' | 'both';
 }
+
+function action(task: RegisterActivity['task'], label: string, context?: string) {
+  return { task, label, context, title: context ? DESTINATIONS.companyRegister.tasks[task] : label };
+}
+
+const corrections = action('corrections', 'Corrections');
+const actions = [action('issue', 'Issue', 'shares'), action('transfer', 'Transfer', 'shares'), corrections];
+const historyLinks = [action('issue', 'Issues'), action('transfer', 'Transfers'), corrections];
 
 function activityRow(
   row: RegisterProposal,
@@ -199,6 +208,7 @@ export function useRegisterActivity(
     refreshRecord: (row: RegisterActivity) => {
       if (ready) void client.invalidateQueries({ queryKey: row.taskQuery, exact: true });
     },
+    actions: steps.prepare || canDecide ? actions : historyLinks,
     canDecide,
     readable,
     isLoading: !ready && !(readable && attention && !canDecide),

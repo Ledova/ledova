@@ -2,8 +2,8 @@ import { useRef, useState } from 'react';
 import { Text, View, type ViewInstance } from 'react-native';
 import { useIsFocused, useNavigation, type NavigationProp, type RouteProp } from '@react-navigation/native';
 import {
-  ACTIVITY_ACTIONS,
   DESTINATIONS,
+  REGISTER_INTRO,
   pageOf,
   useRegisterActivity,
   useRegisterClasses,
@@ -25,7 +25,7 @@ import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { useLedgerStyles } from './useLedgerStyles';
 
 const TITLE = DESTINATIONS.companyRegister.views.activity;
-const LEDE = 'Review issues, transfers, opening records and corrections.';
+const LEDE = REGISTER_INTRO.activity;
 
 export function ActivityScreen({ route }: { route: RouteProp<SignedInStackParamList, 'Activity'> }) {
   const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
@@ -96,7 +96,7 @@ function CompanyActivity({
   const token = classes.find((row) => row.uuid === chosen)?.uuid;
   const records = activity.rows.filter((row) => !token || row.token === token);
   const { start, end } = pageOf(records.length, page);
-  const tasks = DESTINATIONS.companyRegister.tasks;
+  const choice = activity.actions.find(({ task }) => task === choosing);
   const open = (task: RegisterActivity['task'], selected?: string, record?: string) => {
     if (!selected && !record) {
       setChoosing(task);
@@ -108,10 +108,10 @@ function CompanyActivity({
     else if (task === 'transfer') navigation.navigate('TransferShares', target);
     else navigation.navigate('Corrections', target);
   };
-  if (activity.readable && choosing)
+  if (activity.readable && choice)
     return (
       <Page key="choose-class" testID="activity-scroll" title={TITLE} lede={LEDE}>
-        <Section title={tasks[choosing]}>
+        <Section title={choice.title}>
           <Text style={look.muted}>Choose a share class.</Text>
           <Rows>
             {classes.map((item) => (
@@ -119,7 +119,7 @@ function CompanyActivity({
                 key={item.uuid}
                 label={item.name}
                 accessibilityLabel={`${item.name} (${item.symbol})`}
-                onPress={() => open(choosing, item.uuid)}
+                onPress={() => open(choice.task, item.uuid)}
               >
                 <Text style={look.small}>{item.symbol}</Text>
               </LinkRow>
@@ -230,12 +230,12 @@ function CompanyActivity({
       )}
       {activity.readable && classes.length > 0 && (
         <Actions>
-          {ACTIVITY_ACTIONS.map(({ task, label }) => (
+          {activity.actions.map((action) => (
             <Action
-              key={task}
-              label={label}
-              accessibilityLabel={tasks[task]}
-              onPress={() => open(task, token ?? (classes.length === 1 ? classes[0]?.uuid : undefined))}
+              key={action.task}
+              label={action.label}
+              accessibilityLabel={action.title}
+              onPress={() => open(action.task, token ?? (classes.length === 1 ? classes[0]?.uuid : undefined))}
             />
           ))}
         </Actions>

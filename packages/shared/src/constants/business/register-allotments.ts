@@ -4,7 +4,7 @@ import { FIELD_LIMITS } from './field-limits';
 export const REGISTER_ALLOTMENT_COPY = {
   SUBMIT: 'Prepare allotment',
   RECEIPT_NOTE: 'Receipt is attested by the company. Ledova has not verified or collected this money.',
-  READ_ONLY_NOTE: 'Preparation, approval and application each require current company authority for that step.',
+  READ_ONLY_NOTE: 'Changing share issues requires company permission.',
   SHARES: 'Shares to allot',
   CONSIDERATION: 'Full consideration (AUD)',
   OWNERSHIP_TITLE: 'Ownership if recorded',

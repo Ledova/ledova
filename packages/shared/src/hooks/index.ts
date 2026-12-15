@@ -42,7 +42,7 @@ export { useTeamInvitationForm } from './useTeamInvitationForm';
 export { useAcceptInvitationForm } from './useAcceptInvitationForm';
 export { authorityRequestStatus, useAuthorityRequests } from './useAuthorityRequests';
 export { useAuthorityRequestForm } from './useAuthorityRequestForm';
-export { ownershipCompaniesKey, useOwnershipCompanies } from './useOwnershipCompanies';
+export { ownershipCompaniesKey, ownershipLabel, useOwnershipCompanies } from './useOwnershipCompanies';
 export type { OwnershipCompany } from './useOwnershipCompanies';
 export {
   REGISTER_QUERY_KEY,

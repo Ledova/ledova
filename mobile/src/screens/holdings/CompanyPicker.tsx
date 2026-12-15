@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { CheckIcon } from 'phosphor-react-native';
-import { searchRows, type OwnershipCompany } from '@ledova/shared';
+import { ownershipLabel, searchRows, type OwnershipCompany } from '@ledova/shared';
 import { useAppTheme, useThemedStyles } from '../../contexts';
 import { Input } from '../../components/Input';
 
@@ -42,15 +42,6 @@ function usePickerStyles() {
   }));
 }
 
-function detailOf(company: OwnershipCompany) {
-  return [
-    company.canManage ? 'Company administrator' : company.canReadRegister ? 'Company access' : null,
-    company.memberUuids.length ? 'Member' : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
-}
-
 export function CompanyPicker({
   companies,
   current,
@@ -63,7 +54,7 @@ export function CompanyPicker({
   const theme = useAppTheme();
   const styles = usePickerStyles();
   const [query, setQuery] = useState('');
-  const found = searchRows(companies, (row) => `${row.name} ${detailOf(row)}`, query);
+  const found = searchRows(companies, (row) => `${row.name} ${ownershipLabel(row)}`, query);
   return (
     <View>
       <Input
@@ -81,7 +72,7 @@ export function CompanyPicker({
         ) : (
           found.map((row) => {
             const selected = row.uuid === current;
-            const detail = detailOf(row);
+            const detail = ownershipLabel(row);
             return (
               <Pressable
                 key={row.uuid}

@@ -1,7 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import {
-  ACTIVITY_ACTIONS,
-  DESTINATIONS,
   pageOf,
   useRegisterActivity,
   type CompanyShareTokenListItem,
@@ -41,11 +39,11 @@ export function Activity({
   const token = classes.find((row) => row.uuid === list.filters.class)?.uuid;
   const records = activity.rows.filter((row) => !token || row.token === token);
   const { start, end } = pageOf(records.length, list.page);
-  const tasks = DESTINATIONS.companyRegister.tasks;
+  const choice = activity.actions.find(({ task }) => task === choosing);
   const selected = token ?? (classes.length === 1 ? classes[0]?.uuid : undefined);
-  if (activity.readable && choosing)
+  if (activity.readable && choice)
     return (
-      <Section title={tasks[choosing]} headingRef={heading}>
+      <Section title={choice.title} headingRef={heading}>
         <p className="text-sm text-text-muted">Choose a share class.</p>
         <div className="divide-y divide-border-subtle">
           {classes.map((item) => (
@@ -53,7 +51,7 @@ export function Activity({
               key={item.uuid}
               label={item.name}
               context={item.symbol}
-              {...registerPlace({ company, token: item.uuid, task: choosing })}
+              {...registerPlace({ company, token: item.uuid, task: choice.task })}
             >
               <p className="mt-1 text-xs text-text-muted">{item.symbol}</p>
             </LinkRow>
@@ -63,7 +61,7 @@ export function Activity({
           <PageAction
             label="Cancel"
             onClick={() => {
-              returning.current = choosing;
+              returning.current = choice.task;
               setChoosing(undefined);
             }}
           />
@@ -152,13 +150,19 @@ export function Activity({
       </Section>
       {activity.readable && classes.length > 0 && (
         <Actions>
-          {ACTIVITY_ACTIONS.map(({ task, ...action }) =>
+          {activity.actions.map(({ task, label, context }) =>
             selected ? (
-              <PageLink key={task} {...action} {...registerPlace({ company, token: selected, task })} />
+              <PageLink
+                key={task}
+                label={label}
+                context={context}
+                {...registerPlace({ company, token: selected, task })}
+              />
             ) : (
               <PageAction
                 key={task}
-                {...action}
+                label={label}
+                context={context}
                 ref={(button) => {
                   if (button && returning.current === task) {
                     returning.current = undefined;

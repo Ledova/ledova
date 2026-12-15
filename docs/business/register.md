@@ -429,6 +429,9 @@ Activity uses [Issue](issuing-shares.md#ways-to-issue-shares) to record new shar
 [Transfer](#non-paid-transfers-between-members) to move existing ones. Choose a class when
 asked. A class filter or a single share class selects it for you. Use **Corrections** to
 review changes and [delete a mistaken entry](#deleting-a-register-entry).
+If you only have permission to read the register, the Dashboard shows **Register viewer**.
+Use **Issues**, **Transfers** and **Corrections** to inspect records. You can still prepare
+permitted [certificates and inspection copies](member-records.md#outputs-at-a-glance).
 On the web, Ledger and Shareholders share a page so switching views preserves unfinished forms
 and recovery.
 

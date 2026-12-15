@@ -47,12 +47,11 @@ export const REGISTER_IMPORT_COPY = {
     'company’s issued shares, current shareholders and share classes.',
   LEDGER_PENDING: 'Ownership appears here once the company’s ledger is set up.',
   TITLE: 'Register mirror',
-  EMPTY: 'Bring in the company’s existing records for this share class.',
+  EMPTY: 'No opening records for this class yet.',
   PREPARE: 'Bring records',
   PROVIDED_BY_COMPANY: 'Provided by the company',
   STAFF_VERIFIED: 'Verified by Ledova staff before imports were company-run',
-  READ_ONLY_NOTE:
-    'You can read these records. Bringing, reviewing and confirming records needs the company appointment for that step.',
+  READ_ONLY_NOTE: 'Recording an opening requires company permission.',
   MIRROR_NOTE:
     'Confirming records mirrors shares the company has already issued. It does not issue shares, replace its legal ' +
     'register or require shareholder accounts.',

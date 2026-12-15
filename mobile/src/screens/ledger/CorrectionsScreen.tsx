@@ -5,6 +5,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   DESTINATIONS,
+  REGISTER_INTRO,
   REGISTER_ENTRY_COPY,
   REGISTER_IMPORT_COPY,
   entriesKey,
@@ -47,7 +48,7 @@ import { useRecordFocus } from '../../hooks/useRecordFocus';
 import { useLedgerStyles } from './useLedgerStyles';
 
 const TITLE = DESTINATIONS.companyRegister.tasks.corrections;
-const LEDE = 'Review the register’s changes and delete a mistaken entry.';
+const LEDE = REGISTER_INTRO.corrections;
 
 type Landing = SignedInStackParamList['Corrections'];
 

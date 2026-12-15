@@ -5,6 +5,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   DESTINATIONS,
+  REGISTER_INTRO,
   ISSUE_GROUPS,
   hasCurrentRegisterReadAuthority,
   ownAppointmentsKey,
@@ -34,7 +35,7 @@ import { useLedgerStyles } from './useLedgerStyles';
 import { useNonPaidIssues } from './useNonPaidIssues';
 
 const TITLE = DESTINATIONS.companyRegister.tasks.issue;
-const LEDE = 'Record a company-approved share issue.';
+const LEDE = REGISTER_INTRO.issue;
 
 const KINDS = [
   ['investor', 'Investor issue'],

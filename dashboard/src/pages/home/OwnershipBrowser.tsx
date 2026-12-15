@@ -4,7 +4,7 @@ import { BuildingsIcon } from '@phosphor-icons/react';
 import {
   DESTINATIONS,
   formatShareCount,
-  memberLabel,
+  ownershipLabel,
   PERSONAL_OWNERSHIP,
   ownershipView,
   pageWith,
@@ -187,12 +187,7 @@ function SignedInOwnership({
                 companies={directory.companies.map((item) => ({
                   uuid: item.uuid,
                   name: item.name,
-                  detail: [
-                    item.canManage ? 'Company administrator' : item.canReadRegister ? 'Company access' : null,
-                    item.memberUuids.length ? 'Member' : null,
-                  ]
-                    .filter(Boolean)
-                    .join(' · '),
+                  detail: ownershipLabel(item),
                 }))}
                 value={company?.uuid ?? ''}
                 onChange={(uuid) => {
@@ -271,18 +266,7 @@ function SignedInOwnership({
                   <>
                     {overview && (
                       <Section title="Ownership overview">
-                        <p className="text-sm text-text-muted">
-                          {[
-                            company.canManage
-                              ? 'Company administrator'
-                              : company.canReadRegister
-                                ? 'Company access'
-                                : null,
-                            record ? memberLabel(record) : null,
-                          ]
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </p>
+                        <p className="text-sm text-text-muted">{ownershipLabel(company, record)}</p>
                         <OwnershipMetrics view={view} member={!!record} phone={phone} />
                         <OwnershipClasses
                           classes={view.classes}

@@ -4,7 +4,8 @@ import { getCompanies } from '../services/companies';
 import { getOwnMemberRecords } from '../services/member-access';
 import type { OwnMemberRecord } from '../types';
 import { readEveryPage } from '../utils/pagination';
-import { hasCurrentRegisterReadAuthority } from '../utils/register-commands';
+import { memberLabel } from '../utils/memberOwnership';
+import { hasCurrentRegisterReadAuthority, registerSteps } from '../utils/register-commands';
 import { useApiClient } from './useApiClient';
 import { canAdministerCompany, ownCompaniesKey } from './useCompanySelection';
 import { ownMemberRecordsKey } from './useMemberRecords';
@@ -18,9 +19,22 @@ export interface OwnershipCompany {
   name: string;
   memberUuids: string[];
   canReadRegister: boolean;
+  registerViewer?: boolean;
   canManage: boolean;
   isOwner: boolean;
   status?: string;
+}
+
+export function ownershipLabel(company: OwnershipCompany, record?: OwnMemberRecord) {
+  const access = company.canManage
+    ? 'Company administrator'
+    : company.registerViewer
+      ? 'Register viewer'
+      : company.canReadRegister
+        ? 'Register access'
+        : null;
+  const member = record ? memberLabel(record) : company.memberUuids.length ? 'Member' : null;
+  return [access, member].filter(Boolean).join(' · ');
 }
 
 export function ownershipCompaniesKey(owner: OrderSubmissionOwner | null) {
@@ -102,12 +116,18 @@ export function useOwnershipCompanies(session?: OrderSubmissionSession) {
   const companies = new Map<string, OwnershipCompany>();
   const members: OwnMemberRecord[] = confirmed ? memberRows.data : [];
   if (confirmed) {
+    const registerAccess = (uuid: string) => {
+      const canReadRegister = hasCurrentRegisterReadAuthority(appointments.data, uuid);
+      if (!canReadRegister) return { canReadRegister };
+      const steps = registerSteps(appointments.data, uuid);
+      return { canReadRegister, registerViewer: !steps.prepare && !steps.approve && !steps.apply };
+    };
     for (const company of companyRows.data) {
       companies.set(company.uuid, {
         uuid: company.uuid,
         name: company.name,
         memberUuids: [],
-        canReadRegister: hasCurrentRegisterReadAuthority(appointments.data, company.uuid),
+        ...registerAccess(company.uuid),
         canManage: canAdministerCompany(company),
         isOwner: company.isOwner === true,
         status: company.status,
@@ -120,7 +140,7 @@ export function useOwnershipCompanies(session?: OrderSubmissionSession) {
           uuid: appointment.company,
           name: appointment.companyName,
           memberUuids: [],
-          canReadRegister: hasCurrentRegisterReadAuthority(appointments.data, appointment.company),
+          ...registerAccess(appointment.company),
           canManage: appointment.capabilities.includes('admin'),
           isOwner: false,
           status: appointment.companyStatus,
