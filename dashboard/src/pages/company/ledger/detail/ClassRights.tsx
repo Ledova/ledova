@@ -19,6 +19,7 @@ import { LoadMore } from '@components/List';
 import { Actions, FormActions, PageAction } from '@components/Page';
 import { useErrorSummary } from '@hooks/useErrorSummary';
 import { useIncompleteDates } from '@hooks/useIncompleteDates';
+import { useNewDocument } from '@pages/company/ledger/shared/useNewDocument';
 import { StructuredRightsFields } from './StructuredRightsFields';
 
 export function RightsSummary({
@@ -106,6 +107,7 @@ export function RightsEditor({
   useEffect(() => {
     form.current?.querySelector('select')?.focus();
   }, []);
+  const added = useNewDocument();
   const editor = rights.editor!;
   const dates = useIncompleteDates<'effectiveDate'>();
   const validation = useErrorSummary<string>({
@@ -164,7 +166,11 @@ export function RightsEditor({
         <legend className="sr-only">Documents</legend>
         <h3 className="text-sm font-medium text-text-primary">Documents</h3>
         {editor.documents.map((document, index) => (
-          <fieldset key={document.id} className="min-w-0 space-y-3 border-t border-border-subtle pt-3">
+          <fieldset
+            key={document.id}
+            ref={(row) => added.focus(row, document.id)}
+            className="min-w-0 space-y-3 border-t border-border-subtle pt-3"
+          >
             <legend className="sr-only">Document {index + 1}</legend>
             {document.snapshot || document.file ? (
               <p className="break-words text-sm text-text-primary">{document.snapshot?.name ?? document.file?.name}</p>
@@ -197,9 +203,7 @@ export function RightsEditor({
           <PageAction
             label="Add document"
             disabled={locked || editor.documents.length >= 100}
-            onClick={() =>
-              rights.setEditor({ ...editor, documents: [...editor.documents, { id: crypto.randomUUID(), file: null }] })
-            }
+            onClick={() => rights.setEditor({ ...editor, documents: [...editor.documents, added.create()] })}
           />
         </Actions>
       </fieldset>

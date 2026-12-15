@@ -110,7 +110,7 @@ function CompanyActivity({
   };
   if (activity.readable && choosing)
     return (
-      <Page testID="activity-scroll" title={TITLE} lede={LEDE}>
+      <Page key="choose-class" testID="activity-scroll" title={TITLE} lede={LEDE}>
         <Section title={tasks[choosing]}>
           <Text style={look.muted}>Choose a share class.</Text>
           <Rows>

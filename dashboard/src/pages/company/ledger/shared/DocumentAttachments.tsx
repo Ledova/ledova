@@ -7,6 +7,8 @@ import {
   type RegisterMemberDocumentCategory,
 } from '@ledova/shared';
 
+import { useNewDocument } from './useNewDocument';
+
 export function DocumentAttachments({
   documents,
   update,
@@ -16,11 +18,9 @@ export function DocumentAttachments({
   update: (documents: DocumentDraft[]) => void;
   heading?: boolean;
 }) {
+  const added = useNewDocument();
   const add = (
-    <PageAction
-      label="Add document"
-      onClick={() => update([...documents, { id: crypto.randomUUID(), category: 'other', file: null }])}
-    />
+    <PageAction label="Add document" onClick={() => update([...documents, { ...added.create(), category: 'other' }])} />
   );
   return (
     <fieldset className={heading ? 'space-y-3 border-t border-border-subtle pt-4' : 'space-y-3'}>
@@ -29,7 +29,11 @@ export function DocumentAttachments({
       {documents.length > 0 && (
         <div className="divide-y divide-border-subtle">
           {documents.map((document, index) => (
-            <fieldset key={document.id} className="min-w-0 space-y-3 py-3 first:pt-0">
+            <fieldset
+              key={document.id}
+              ref={(row) => added.focus(row, document.id)}
+              className="min-w-0 space-y-3 py-3 first:pt-0"
+            >
               <legend className="sr-only">Document {index + 1}</legend>
               <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
                 <SelectField

@@ -37,8 +37,8 @@ the email can no longer be changed this way.
 
 ### Recovering your password
 
-Below Sign in or email verification, choose **Reset it** after "Forgot your password?". On the web,
-enter your email on the recovery page; in the app, enter it on Sign in before choosing Reset it. The
+On Sign in or email verification, choose **Reset password** on the web and enter your email on
+the recovery page. The app uses the address already on screen. **Send reset link** requests an email. The
 acknowledgement is the same whether or not an eligible account exists. An active account with a
 usable password receives a reset link, including an account whose signup or email verification
 is unfinished. The link is valid for ten minutes and one use. Open it on the web, enter and confirm

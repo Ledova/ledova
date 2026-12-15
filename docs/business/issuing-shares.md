@@ -229,7 +229,7 @@ Each row links to its award in the correct class.
 
 The list shows the recipient, promised shares, agreement date and quantities vested and issued.
 Wide screens give Promised, Vested and Issued their own columns. The award page has
-a back arrow to the previous page and **Recipient details** at the top. Its **Entitlement** card holds the
+a back arrow to the previous page and **Recipient details** below the cards. Its **Entitlement** card holds the
 chart and the award's actions, followed by **Agreement** (its date and download, with the terms and
 vesting schedule one step away), **Vesting history** (the latest five events, with Show all), and
 **Entitlement changes** and **Non-paid issues from this award**, each shown only when it has records.

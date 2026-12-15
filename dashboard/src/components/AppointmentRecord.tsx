@@ -69,7 +69,6 @@ export function AppointmentRecord({
       )}
       {revocable && (
         <Actions>
-          {' '}
           <PageAction
             label="Revoke"
             context={`appointment for ${title} · ${scopeLabels(appointment.capabilities)} · appointed ${formatDate(appointment.createdAt)}`}

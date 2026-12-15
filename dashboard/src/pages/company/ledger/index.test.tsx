@@ -618,6 +618,7 @@ it('reads every class page and groups exact holdings by member identity with sea
     target: { value: '  Each share has one vote.  ' },
   });
   fireEvent.click(rightsForm.getByRole('button', { name: 'Add document' }));
+  expect(document.activeElement).toBe(rightsForm.getByLabelText('File'));
   fireEvent.change(rightsForm.getByLabelText('File'), { target: { files: [rightsFile] } });
   await waitFor(() => expect(client.isFetching()).toBe(0));
   const editingForm = screen.getByRole('form', { name: 'Edit class rights' });
@@ -1797,7 +1798,9 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
     target: { files: [attachment] },
   });
   fireEvent.click(screen.getByRole('button', { name: 'Add document' }));
-  fireEvent.change(within(screen.getByRole('group', { name: 'Document 2' })).getByLabelText('Category'), {
+  const category = within(screen.getByRole('group', { name: 'Document 2' })).getByLabelText('Category');
+  expect(document.activeElement).toBe(category);
+  fireEvent.change(category, {
     target: { value: 'shareholder_agreement' },
   });
   fireEvent.change(within(screen.getByRole('group', { name: 'Document 2' })).getByLabelText('File'), {

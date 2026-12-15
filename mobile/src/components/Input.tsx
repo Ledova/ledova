@@ -80,7 +80,7 @@ export function Input({
         placeholderTextColor={placeholderTextColor ?? theme.colors.form.placeholder}
         style={[frame.text, own.text, multiline && own.lines, textStyle]}
       />
-      {slot(trailing)}
+      {trailing}
     </View>
   );
 }
@@ -102,7 +102,7 @@ export function PasswordToggle({
       accessibilityLabel={shown ? 'Hide password' : 'Show password'}
       onPress={onPress}
       disabled={disabled}
-      hitSlop={8}
+      style={{ padding: theme.spacing.smd, marginRight: -theme.spacing.smd }}
     >
       <Icon size={theme.icon.sizes.md} color={theme.colors.text.subtle} weight={theme.icon.weights.regular} />
     </TouchableOpacity>

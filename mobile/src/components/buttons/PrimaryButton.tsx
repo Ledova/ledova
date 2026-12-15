@@ -31,6 +31,7 @@ export function PrimaryButton({
       justifyContent: 'center',
     },
     content: {
+      flexShrink: 1,
       flexDirection: 'row',
       alignItems: 'center',
       gap: 8,
@@ -46,7 +47,8 @@ export function PrimaryButton({
 
   const buttonStyle: ViewStyle = {
     ...styles.button,
-    height: 48,
+    minHeight: 48,
+    paddingVertical: theme.spacing.sm,
     paddingHorizontal: 24,
     backgroundColor: isDisabled ? theme.colors.interactive.disabled : theme.colors.brand.default,
     borderRadius: theme.borderRadius.md,
@@ -57,6 +59,7 @@ export function PrimaryButton({
   };
 
   const textStyle: TextStyle = {
+    flexShrink: 1,
     textAlign: 'center',
     fontSize: 16,
     fontFamily: theme.fontFamily.semibold,

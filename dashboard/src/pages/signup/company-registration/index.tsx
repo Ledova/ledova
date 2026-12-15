@@ -1,3 +1,4 @@
+import { Actions, PageAction } from '@components/Page';
 import { AuthLayout, AuthHeader } from '@components/auth';
 import { SIGNUP_PATHS } from '@utils/paths';
 import { useNavigate } from 'react-router-dom';
@@ -55,9 +56,9 @@ export default function SignupCompanyRegistration() {
       {loadError && (
         <div role="alert" className="mb-4 text-error-light">
           <p>{loadError}</p>
-          <button type="button" onClick={retryLoad} className="mt-2 font-semibold underline">
-            Try again
-          </button>
+          <Actions>
+            <PageAction label="Try again" onClick={retryLoad} disabled={isSubmitting} />
+          </Actions>
         </div>
       )}
       <CompanyRegistrationForm

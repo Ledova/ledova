@@ -1,3 +1,4 @@
+import { Actions, PageLink } from '@components/Page';
 import { FIELD_LIMITS } from '@ledova/shared';
 import {
   AuthLayout,
@@ -86,7 +87,7 @@ function SignInPage() {
             <button
               type="button"
               onClick={togglePassword}
-              className="absolute inset-y-0 right-0 pr-3 flex items-center text-text-subtle hover:text-text-body transition-colors"
+              className="absolute inset-y-0 right-0 px-3 flex items-center text-text-subtle hover:text-text-body transition-colors"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
               disabled={isLoading}
             >
@@ -97,6 +98,9 @@ function SignInPage() {
           <AuthSubmit busy={isLoading} busyLabel="Signing in…">
             Sign in
           </AuthSubmit>
+          <Actions>
+            <PageLink to={PASSWORD_RESET_PATH} label="Reset password" />
+          </Actions>
         </form>
       </AuthCard>
 
@@ -107,12 +111,6 @@ function SignInPage() {
           Don&apos;t have an account?{' '}
           <Link to={SIGNUP_PATH} className={AUTH_LINK_CLASS}>
             Get started
-          </Link>
-        </p>
-        <p className="text-sm text-text-subtle">
-          Forgot your password?{' '}
-          <Link to={PASSWORD_RESET_PATH} className={AUTH_LINK_CLASS}>
-            Reset it
           </Link>
         </p>
       </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
   ACTIVITY_ACTIONS,
   DESTINATIONS,
@@ -30,6 +30,11 @@ export function Activity({
   available: boolean;
 }) {
   const [choosing, setChoosing] = useState<RegisterActivity['task']>();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const returning = useRef<RegisterActivity['task'] | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (choosing) heading.current?.focus();
+  }, [choosing]);
   const list = useListParams(['class', 'attention']);
   const attention = list.filters.attention === 'mine';
   const activity = useRegisterActivity(owner, company, classes, guard, available, attention);
@@ -40,7 +45,7 @@ export function Activity({
   const selected = token ?? (classes.length === 1 ? classes[0]?.uuid : undefined);
   if (activity.readable && choosing)
     return (
-      <Section title={tasks[choosing]}>
+      <Section title={tasks[choosing]} headingRef={heading}>
         <p className="text-sm text-text-muted">Choose a share class.</p>
         <div className="divide-y divide-border-subtle">
           {classes.map((item) => (
@@ -55,7 +60,13 @@ export function Activity({
           ))}
         </div>
         <Actions>
-          <PageAction label="Cancel" onClick={() => setChoosing(undefined)} />
+          <PageAction
+            label="Cancel"
+            onClick={() => {
+              returning.current = choosing;
+              setChoosing(undefined);
+            }}
+          />
         </Actions>
       </Section>
     );
@@ -145,7 +156,17 @@ export function Activity({
             selected ? (
               <PageLink key={task} {...action} {...registerPlace({ company, token: selected, task })} />
             ) : (
-              <PageAction key={task} {...action} onClick={() => setChoosing(task)} />
+              <PageAction
+                key={task}
+                {...action}
+                ref={(button) => {
+                  if (button && returning.current === task) {
+                    returning.current = undefined;
+                    button.focus();
+                  }
+                }}
+                onClick={() => setChoosing(task)}
+              />
             ),
           )}
         </Actions>
