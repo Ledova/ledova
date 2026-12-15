@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { useThemedStyles } from '../../contexts';
 
-const useFooterStyles = () =>
+export const useFooterStyles = () =>
   useThemedStyles((theme) => ({
     footer: {
       alignItems: 'center' as const,
@@ -19,6 +19,14 @@ const useFooterStyles = () =>
       fontFamily: theme.fontFamily.semibold,
       color: theme.colors.interactive.active,
     },
+    recovery: {
+      flexDirection: 'row' as const,
+      flexWrap: 'wrap' as const,
+      justifyContent: 'center' as const,
+      alignItems: 'center' as const,
+      columnGap: theme.spacing.xs,
+    },
+    action: { minHeight: 44, justifyContent: 'center' as const },
     disabled: {
       opacity: 0.5,
     },

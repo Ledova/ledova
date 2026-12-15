@@ -1,9 +1,10 @@
-import { Actions, PageLink, PageAction } from '@components/Page';
+import { Actions, PageAction } from '@components/Page';
 import { FIELD_LIMITS } from '@ledova/shared';
 import {
   AuthCard,
   AuthInput,
   AuthDivider,
+  AuthRecovery,
   authFieldClass,
   AuthSubmit,
   AuthAlert,
@@ -17,7 +18,7 @@ import { ICON_MD } from '@components/iconSizes';
 import { ErrorSummary } from '@components/ErrorSummary';
 import { useFieldErrorSummary } from '@hooks/useErrorSummary';
 import { Link } from 'react-router-dom';
-import { PASSWORD_RESET_PATH, SIGNIN_PATH } from '@utils/paths';
+import { SIGNIN_PATH } from '@utils/paths';
 
 interface EmailConfirmationFormProps {
   verificationCode: string;
@@ -120,7 +121,6 @@ export function EmailConfirmationForm({
             Verify
           </AuthSubmit>
           <Actions>
-            <PageLink to={PASSWORD_RESET_PATH} label="Reset password" />
             <PageAction
               label="Resend code"
               busy={isResending}
@@ -135,6 +135,7 @@ export function EmailConfirmationForm({
       <AuthDivider />
 
       <div className="text-center space-y-3">
+        <AuthRecovery />
         <p className="text-sm text-text-subtle">
           Already reset it?{' '}
           <Link to={SIGNIN_PATH} className={AUTH_LINK_CLASS}>

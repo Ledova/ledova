@@ -12,7 +12,6 @@ import type { RootStackParamList } from '../../navigation/AppNavigator';
 import { AuthTopBar, ScreenHeader } from '../../components/header';
 import { PasswordToggle } from '../../components/Input';
 import { Field } from '../../components/Field';
-import { Actions } from '../../components/Ledger';
 import { AccountRecovery } from '../../components/AccountRecovery';
 import { AuthDivider } from '../../components/auth/AuthDivider';
 import { AuthSubmit } from '../../components/auth/AuthSubmit';
@@ -237,14 +236,12 @@ export function SignInScreen() {
                   'Sign in'
                 )}
               </AuthSubmit>
-              <Actions>
-                <AccountRecovery email={form.email} disabled={isLoading || biometricLoading} />
-              </Actions>
             </View>
 
             <AuthDivider />
 
             <AuthFooter>
+              <AccountRecovery email={form.email} disabled={isLoading || biometricLoading} />
               <AuthFooterText>
                 Don&apos;t have an account?{' '}
                 <AuthLink disabled={isLoading} onPress={() => navigation.navigate('SignUp')}>

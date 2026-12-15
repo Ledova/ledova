@@ -1,4 +1,3 @@
-import { Actions, PageLink } from '@components/Page';
 import { FIELD_LIMITS } from '@ledova/shared';
 import {
   AuthLayout,
@@ -6,13 +5,14 @@ import {
   AuthCard,
   AuthInput,
   AuthDivider,
+  AuthRecovery,
   authFieldClass,
   AuthSubmit,
   AuthAlert,
   AuthField,
   AUTH_LINK_CLASS,
 } from '@components/auth';
-import { PASSWORD_RESET_PATH, ROOT_PATH, SIGNUP_PATH } from '@utils/paths';
+import { ROOT_PATH, SIGNUP_PATH } from '@utils/paths';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSignIn } from './useSignIn';
 import { EyeIcon, EyeSlashIcon, EnvelopeIcon, LockIcon } from '@phosphor-icons/react';
@@ -98,15 +98,13 @@ function SignInPage() {
           <AuthSubmit busy={isLoading} busyLabel="Signing in…">
             Sign in
           </AuthSubmit>
-          <Actions>
-            <PageLink to={PASSWORD_RESET_PATH} label="Reset password" />
-          </Actions>
         </form>
       </AuthCard>
 
       <AuthDivider />
 
       <div className="text-center space-y-3">
+        <AuthRecovery />
         <p className="text-sm text-text-subtle">
           Don&apos;t have an account?{' '}
           <Link to={SIGNUP_PATH} className={AUTH_LINK_CLASS}>
