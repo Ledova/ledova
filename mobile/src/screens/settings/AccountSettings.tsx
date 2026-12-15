@@ -1,7 +1,13 @@
 import { useState, type ReactNode } from 'react';
 import { Alert, Text, View } from 'react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
-import { PASSWORD_PROBLEMS, changePasswordProblems, formatDateTime, formatShortDate } from '@ledova/shared';
+import {
+  PASSWORD_PROBLEMS,
+  PERSONAL_OWNERSHIP,
+  changePasswordProblems,
+  formatDateTime,
+  formatShortDate,
+} from '@ledova/shared';
 import { Action, Actions, Outcome, Rows, Section, SwitchRow } from '../../components/Ledger';
 import { CustomModal } from '../../components/modal';
 import { useAppLock, useThemedStyles } from '../../contexts';
@@ -169,12 +175,12 @@ export function AccountSettings() {
       <Section title="Invitations">
         <Rows>
           <SettingRow
-            label="Shareholder invitation"
+            label={PERSONAL_OWNERSHIP.invitation}
             detail={<Text style={styles.muted}>Use the link or code from your company’s email.</Text>}
             action={
               <Action
                 label="Accept"
-                accessibilityLabel="Accept shareholder invitation"
+                accessibilityLabel="Accept member invitation"
                 onPress={() => navigation.navigate('Invitation')}
               />
             }

@@ -1,12 +1,14 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Pressable, Text, useWindowDimensions, View, type ScrollViewInstance, type ViewInstance } from 'react-native';
+import { Pressable, Text, useWindowDimensions, View, type ViewInstance } from 'react-native';
 import { useIsFocused, useNavigation, type NavigationProp, type RouteProp } from '@react-navigation/native';
+import { useQueryClient } from '@tanstack/react-query';
 import { BuildingsIcon } from 'phosphor-react-native';
 import {
   formatDate,
   formatShareCount,
   memberAwards,
   memberLabel,
+  ownMemberRecordsKey,
   ownershipColorIndex,
   ownershipMetrics,
   ownershipView,
@@ -34,6 +36,7 @@ import { Pager } from '../../components/Pager';
 import { ShareClassRow } from '../../components/ShareClassRow';
 import { memberOf, useAppTheme, useMemberRecordsState, useThemedStyles } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
+import { useRecordFocus } from '../../hooks/useRecordFocus';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { CompanyPicker } from './CompanyPicker';
@@ -41,6 +44,7 @@ import { CompanyPicker } from './CompanyPicker';
 type Read = ReturnType<typeof useMemberRecords>;
 type CompanyRead = ReturnType<typeof useCompanyOwnership>;
 type Place = { company: string; token: string; page: number };
+type AwardFocus = { uuid: string; show: (item: ViewInstance) => void };
 
 function useDashboardStyles() {
   return useThemedStyles((theme) => ({
@@ -150,23 +154,59 @@ function Dashboard({
   const navigation = useNavigation<NavigationProp<SignedInStackParamList>>();
   const { directory, companies, company, member, selectCompany } = useMemberRecordsState();
   const [place, setPlace] = useState<Place | null>(null);
+  const { page: scroll, content, focusRecord } = useRecordFocus();
+  const [awardFocus, setAwardFocus] = useState<AwardFocus>();
+  const client = useQueryClient();
+  const focused = useIsFocused();
   const opened = route.params?.record;
   const openedAward = route.params?.award;
+  const opening = opened !== undefined || openedAward !== undefined;
+  const [checked, setChecked] = useState<typeof route.params>();
+  const pending = opening && route.params !== checked;
+  const held = read.busy || !!read.retry;
   useEffect(() => {
-    if (!opened) return;
-    const target = read.records.find((row) => row.uuid === opened);
-    if (!target || !selectCompany(target.company.uuid)) return;
-    const token = target.awards.find((award) => award.uuid === openedAward)?.token;
+    if (!pending || !focused || held || !read.owner) return;
+    let live = true;
+    void client
+      .refetchQueries({
+        queryKey: ownMemberRecordsKey(owner, orderSubmissionSession.getEpoch()),
+        exact: true,
+      })
+      .then(() => {
+        if (live) setChecked(route.params);
+      });
+    return () => {
+      live = false;
+    };
+  }, [pending, focused, held, read.owner, owner, client, route.params]);
+  const target =
+    opened && !pending && read.listReady ? directory.members.find((row) => row.uuid === opened) : undefined;
+  const award = target?.awards.find((item) => item.uuid === openedAward);
+  const unavailable = !target || (openedAward !== undefined && !award);
+  const closeLink = () => navigation.setParams({ record: undefined, award: undefined });
+  useEffect(() => {
+    if (!focused || unavailable || !selectCompany(target.company.uuid)) return;
+    const token = award?.token;
     const next =
       token && ownershipView(undefined, target)?.classes.some((row) => row.uuid === token)
         ? { company: target.company.uuid, token, page: 1 }
         : null;
     setPlace((current) => (current?.company === next?.company && current?.token === next?.token ? current : next));
-    navigation.setParams({ record: undefined, award: undefined });
-  }, [opened, openedAward, read.records, selectCompany, navigation]);
+    setAwardFocus(
+      award
+        ? {
+            uuid: award.uuid,
+            show: (item) => {
+              focusRecord(item);
+              setAwardFocus(undefined);
+            },
+          }
+        : undefined,
+    );
+    closeLink();
+  }, [focused, unavailable, target, award, selectCompany, focusRecord]);
   const chosen = place && place.company === company?.uuid ? place : null;
   const selectedToken = chosen?.token;
-  const scroll = useRef<ScrollViewInstance>(null);
   const overviewOffset = useRef(0);
   useLayoutEffect(() => {
     overviewOffset.current = 0;
@@ -189,7 +229,7 @@ function Dashboard({
     owner,
     guard,
     company?.uuid ?? '',
-    current && !!company?.canReadRegister,
+    current && !opening && !!company?.canReadRegister,
     {
       token: chosen?.token ?? '',
       page: chosen?.page ?? 1,
@@ -197,13 +237,13 @@ function Dashboard({
     },
     orderSubmissionSession,
   );
-  const focused = useIsFocused();
   const attention = useRegisterActivity(
     owner,
     company?.uuid ?? '',
     ownership.overview.data?.classes ?? [],
     guard,
     focused &&
+      !opening &&
       current &&
       !!company?.canReadRegister &&
       !directory.isRefreshing &&
@@ -222,7 +262,7 @@ function Dashboard({
     await read.refresh();
     if (officer) await retry();
   });
-  const canSwitch = current && company && companies.length > 1;
+  const canSwitch = !opening && current && company && companies.length > 1;
   const choose = (token: string | null) =>
     setPlace(token && company ? { company: company.uuid, token, page: 1 } : null);
   return (
@@ -230,6 +270,7 @@ function Dashboard({
       testID="dashboard-scroll"
       title="Dashboard"
       ref={scroll}
+      innerViewRef={content}
       onScroll={(event) => {
         if (!chosen) overviewOffset.current = event.nativeEvent.contentOffset.y;
       }}
@@ -266,6 +307,21 @@ function Dashboard({
         </LoadError>
       ) : !current ? (
         <Text style={styles.muted}>Loading the register…</Text>
+      ) : opening ? (
+        held || (!pending && read.listReady && unavailable) ? (
+          <Section title="Records unavailable">
+            <Text accessibilityRole="alert" style={styles.muted}>
+              {held
+                ? 'Finish your pending request before opening these records.'
+                : 'This link is no longer available to your account.'}
+            </Text>
+            <Actions>
+              <Action label="Back to overview" onPress={closeLink} />
+            </Actions>
+          </Section>
+        ) : (
+          <Text style={styles.muted}>Loading your records…</Text>
+        )
       ) : companies.length === 0 ? (
         !read.error && (
           <Section title="Your companies">
@@ -285,6 +341,7 @@ function Dashboard({
           key={company.uuid}
           company={company}
           record={memberOf(company, directory.members)}
+          awardFocus={awardFocus}
           ownership={ownership}
           decisions={attention.rows.length}
           chosen={chosen}
@@ -302,7 +359,13 @@ function Dashboard({
           <Action label="Try again" disabled={read.busy} onPress={() => void read.refresh()} />
         </Actions>
       ) : member ? (
-        <CompanyOwnership key={member.uuid} company={member} chosen={chosen?.token ?? null} onChoose={choose} />
+        <CompanyOwnership
+          key={member.uuid}
+          company={member}
+          chosen={chosen?.token ?? null}
+          awardFocus={awardFocus}
+          onChoose={choose}
+        />
       ) : (
         <Text style={styles.muted}>Loading the register…</Text>
       )}
@@ -332,6 +395,7 @@ function Trail({ symbol, onBack }: { symbol: string | undefined; onBack: () => v
 function CompanyRegister({
   company,
   record,
+  awardFocus,
   ownership,
   decisions,
   chosen,
@@ -342,6 +406,7 @@ function CompanyRegister({
 }: {
   company: OwnershipCompany;
   record: OwnMemberRecord | undefined;
+  awardFocus?: AwardFocus;
   ownership: CompanyRead;
   decisions: number;
   chosen: Place | null;
@@ -482,7 +547,9 @@ function CompanyRegister({
                 </Text>
               </Section>
             )}
-            {record && <MemberAwards record={record} classes={view?.classes} token={chosen?.token ?? null} />}
+            {record && (
+              <MemberAwards record={record} classes={view?.classes} token={chosen?.token ?? null} focus={awardFocus} />
+            )}
           </>
         )}
       </View>
@@ -560,10 +627,12 @@ function OwnershipHolders({
 function CompanyOwnership({
   company,
   chosen,
+  awardFocus,
   onChoose,
 }: {
   company: OwnMemberRecord;
   chosen: string | null;
+  awardFocus?: AwardFocus;
   onChoose: (token: string | null) => void;
 }) {
   const styles = useCompanyStyles();
@@ -592,7 +661,7 @@ function CompanyOwnership({
           </Text>
         </Section>
       )}
-      <MemberAwards record={company} classes={view?.classes} token={chosen} />
+      <MemberAwards record={company} classes={view?.classes} token={chosen} focus={awardFocus} />
     </>
   );
 }
@@ -759,14 +828,20 @@ function MemberAwards({
   record,
   classes,
   token,
+  focus,
 }: {
   record: OwnMemberRecord;
   classes: OwnershipClass[] | undefined;
   token: string | null;
+  focus?: AwardFocus;
 }) {
   const look = useDashboardStyles();
   const styles = useCompanyStyles();
   const awards = memberAwards(record, classes, token);
+  const focused = useRef<ViewInstance>(null);
+  useEffect(() => {
+    if (focus && focused.current) focus.show(focused.current);
+  }, [focus]);
   if (!awards.length) return null;
   return (
     <Section title="Your employee awards">
@@ -779,12 +854,12 @@ function MemberAwards({
               : 'from an earlier vesting';
           };
           return (
-            <View key={award.uuid} style={look.award}>
+            <View key={award.uuid} ref={focus?.uuid === award.uuid ? focused : undefined} style={look.award}>
               <Text accessibilityRole="header" style={look.awardTitle}>
                 {title}
               </Text>
               <AwardStatus award={award} holdingNote />
-              <ShowMore show="Show award details" hide="Hide award details">
+              <ShowMore show="Show award details" hide="Hide award details" defaultOpen={focus?.uuid === award.uuid}>
                 <Text style={styles.muted}>{award.terms}</Text>
                 <Text style={styles.muted}>{award.schedule}</Text>
                 <Text style={styles.muted}>Dates do not vest an award automatically.</Text>

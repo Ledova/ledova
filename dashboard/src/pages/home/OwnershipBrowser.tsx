@@ -16,7 +16,8 @@ import {
   useSubmissionOwner,
   type OrderSubmissionOwner,
 } from '@ledova/shared';
-import { Actions, Page, PageAction } from '@components/Page';
+import { Actions, Page, PageAction, PageLink } from '@components/Page';
+import { MEMBER_INVITATION_PATH } from '@utils/paths';
 import { PhoneBar } from '@components/PhoneBar';
 import { LinkRow, LoadError, Loading, Row, Rows, Section } from '@components/Ledger';
 import { Pager } from '@components/List';
@@ -215,6 +216,9 @@ function SignedInOwnership({
             No company relationships yet. Open an invitation email from your company to access your shares or employee
             awards.
           </p>
+          <Actions>
+            <PageLink to={MEMBER_INVITATION_PATH} label="Accept invitation" primary />
+          </Actions>
         </Section>
       ) : (
         <>

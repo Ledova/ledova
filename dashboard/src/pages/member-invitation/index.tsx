@@ -1,6 +1,7 @@
 import { useContext, useState } from 'react';
 import {
   INVITATION_CODE_PROBLEM,
+  PERSONAL_OWNERSHIP,
   DESTINATIONS,
   failureSentence,
   failureStatus,
@@ -39,7 +40,7 @@ export default function MemberInvitationPage() {
     accept,
   } = useMemberInvitation(typed);
   const contents = (
-    <Section title="Access to your shares">
+    <Section title={PERSONAL_OWNERSHIP.invitationTitle}>
       {!hasLink && (
         <>
           <p className="text-sm text-text-muted">
@@ -103,7 +104,7 @@ export default function MemberInvitationPage() {
         <>
           <Rows>
             <Row label="Company">{shown.company.name}</Row>
-            <Row label="Shareholder">{shown.member.name}</Row>
+            <Row label="Member">{shown.member.name}</Row>
             <Row label="Email">{shown.intendedEmail}</Row>
             <Row label="Accept by">{formatDate(shown.acceptanceDeadline)}</Row>
           </Rows>
@@ -145,7 +146,7 @@ export default function MemberInvitationPage() {
         {ready && company && (accepted || shown?.status === 'accepted') && (
           <PageLink
             to={`${DESTINATIONS.home.path}?${new URLSearchParams({ company })}`}
-            label="View my shares"
+            label={PERSONAL_OWNERSHIP.viewRecords}
             onClick={clearMemberInvitation}
             primary
           />
@@ -164,12 +165,12 @@ export default function MemberInvitationPage() {
     </Section>
   );
   return inFrame ? (
-    <PageTitle.Provider value="Member invitation">
+    <PageTitle.Provider value={PERSONAL_OWNERSHIP.invitation}>
       <Page>{contents}</Page>
     </PageTitle.Provider>
   ) : (
     <AuthLayout>
-      <AuthHeader title="Member invitation" />
+      <AuthHeader title={PERSONAL_OWNERSHIP.invitation} />
       {contents}
     </AuthLayout>
   );

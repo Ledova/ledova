@@ -92,7 +92,7 @@ hold Cancel, backdrop, Escape or Android Back and name the work.
 
 Keep invitation codes out of logs and query keys. Strip the code from the web address on arrival.
 Accept a pasted link or code and retain it through same-tab authentication. Preview the inviting
-company, shareholder, intended email and expiry. Only explicit acceptance may link an account.
+company, member, intended email and expiry. Only explicit acceptance may link an account.
 See [member access](../business/member-records.md#accepting-an-invitation).
 
 ### Ownership

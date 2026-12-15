@@ -270,11 +270,11 @@ it('invites and associates a member, recovers one exact request and refuses cach
   fireEvent.click(screen.getByRole('button', { name: 'Accept (invitation)' }));
   await waitFor(() => expect(associated).toBe(true));
   await screen.findByText(/Invitation accepted/);
-  expect(screen.getByRole('link', { name: 'View my shares' }).getAttribute('href')).toBe(
+  expect(screen.getByRole('link', { name: 'View my records' }).getAttribute('href')).toBe(
     `/home?company=${MEMBER_RECORD.company.uuid}`,
   );
   await act(async () => client.refetchQueries({ queryKey: ['userProfiles'] }));
-  expect(screen.getByRole('link', { name: 'View my shares' }).getAttribute('href')).toBe(
+  expect(screen.getByRole('link', { name: 'View my records' }).getAttribute('href')).toBe(
     `/home?company=${MEMBER_RECORD.company.uuid}`,
   );
   expect(sessionStorage).toHaveLength(0);
@@ -282,7 +282,7 @@ it('invites and associates a member, recovers one exact request and refuses cach
   window.history.replaceState({}, '', `/member-invitation#${MEMBER_CODE}`);
   const acceptedInvitation = render(<MemberInvitationPage />, { wrapper });
   await screen.findByText('This invitation has already been accepted.');
-  expect(screen.getByRole('link', { name: 'View my shares' }).getAttribute('href')).toBe(
+  expect(screen.getByRole('link', { name: 'View my records' }).getAttribute('href')).toBe(
     `/home?company=${MEMBER_RECORD.company.uuid}`,
   );
   acceptedInvitation.unmount();
@@ -419,6 +419,7 @@ it('invites and associates a member, recovers one exact request and refuses cach
     });
   });
   await screen.findByText(/No company relationships yet/);
+  expect(screen.getByRole('link', { name: 'Accept invitation' }).getAttribute('href')).toBe('/member-invitation');
   expect(screen.queryByRole('region', { name: 'Company ownership summary' })).toBeNull();
   await act(async () => client.setQueryData(USER_PREFERENCES_QUERY_KEY, { data: preferences }));
   await screen.findByRole('region', { name: 'Company ownership summary' });

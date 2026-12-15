@@ -1456,13 +1456,55 @@ it('associates a member by invitation code, switches to their company on Dashboa
     ` https://ledova.example/member-invitation#${MEMBER_CODE} `,
   );
   expect(await screen.findByText(MEMBER_RECORD.company.name)).toBeTruthy();
+  expect(
+    JSON.stringify(
+      client
+        .getQueryCache()
+        .getAll()
+        .map((query) => query.queryKey),
+    ),
+  ).not.toContain(MEMBER_CODE);
   await fireEvent.press(screen.getByRole('button', { name: 'Accept (invitation)' }));
   expect(await screen.findByText('Invitation accepted. Your company records are available.')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'View my records' }));
+  expect(mockNavigate).toHaveBeenLastCalledWith('Dashboard', { record });
+  const openRecords = (params: { record: string; award?: string }) =>
+    view.rerender(<DashboardScreen route={{ key: 'dashboard', name: 'Dashboard', params }} />);
+  await openRecords({ record });
+  await waitFor(() => expect(mockSetParams).toHaveBeenCalledWith({ record: undefined, award: undefined }));
   await view.rerender(dashboard);
-  expect(await screen.findByLabelText('Your issued shares: 0')).toBeTruthy();
+  expect(await screen.findByLabelText('Issued shares: 40')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Switch company' }));
-  expect(screen.getByRole('button', { name: `${PAST_RECORD.company.name}, Member` })).toBeSelected();
-  await fireEvent.press(screen.getByRole('button', { name: `${MEMBER_RECORD.company.name}, Member` }));
+  expect(screen.getByRole('button', { name: `${MEMBER_RECORD.company.name}, Member` })).toBeSelected();
+  await fireEvent.press(screen.getByRole('button', { name: `${PAST_RECORD.company.name}, Member` }));
+  expect(await screen.findByLabelText('Your issued shares: 0')).toBeTruthy();
+  const award = MEMBER_RECORD.awards[0];
+  await openRecords({ record: 'ended-association', award: award.uuid });
+  await screen.findByText('Records unavailable');
+  expect(screen.queryByText('Ownership overview')).toBeNull();
+  await openRecords({ record, award: 'missing-award' });
+  await screen.findByText('Records unavailable');
+  expect(screen.queryByText('Your employee awards')).toBeNull();
+  ownRecord = {
+    ...MEMBER_RECORD,
+    classes: [],
+    awards: [{ ...award, uuid: 'other-award', terms: 'Other terms' }, award],
+  };
+  mockSetParams.mockClear();
+  refused = true;
+  await openRecords({ record, award: award.uuid });
+  await screen.findByText('Your ownership records could not be loaded.');
+  expect(screen.queryByText('Ownership overview')).toBeNull();
+  expect(mockSetParams).not.toHaveBeenCalled();
+  refused = false;
+  await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+  await waitFor(() => expect(mockSetParams).toHaveBeenCalledWith({ record: undefined, award: undefined }));
+  await view.rerender(dashboard);
+  expect(await screen.findByText(award.terms)).toBeTruthy();
+  expect(screen.queryByText('Other terms')).toBeNull();
+  expect(screen.getByLabelText('Your issued shares: 0')).toBeTruthy();
+  ownRecord = OWNED_RECORD;
+  await act(async () => screen.getByTestId('dashboard-scroll').props.refreshControl.props.onRefresh());
   expect(await screen.findByLabelText('Issued shares: 40')).toBeTruthy();
   expect(screen.queryByLabelText('Your companies')).toBeNull();
   expect(screen.getByLabelText('Your shares: 10')).toBeTruthy();
