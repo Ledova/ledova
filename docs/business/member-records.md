@@ -39,13 +39,21 @@ Certificates and Inspection copies show history for one share class at a time. A
 available class opens automatically, as does a valid link to a class. Otherwise use **Share class**
 on the page to choose which records to load. The class stays fixed during preparation.
 
+Company certificate records come from share issues and transfers. Copied opening balances and
+corrections can explain a holding without creating a certificate. Under **Supporting documents**,
+register readers can follow links to the records that hold the files.
+
+- **Shareholders** → person → [Documents](register.md#shareholder-documents) for uploaded
+  certificates, shareholder agreements and other attachments.
+- **Employee awards** → award for agreements and vesting documents.
+- **Share classes** → class → [Class rights](issuing-shares.md#class-rights) for class documents.
+
 Certificate records show the class on each row. Register readers see **Prepare** on eligible entries
 and **None due, the entry was reversed** on reversed entries. For register readers, **Filters** opens
 shareholder search and certificate status (**All**, **Can prepare** or **Reversed**).
 **Apply** filters the full permitted history for the selected class. **Clear** removes search and
 status while keeping the class. Members can switch between their own classes. Company pack
-covers the company. Find [shareholder documents](register.md#shareholder-documents) on the person's
-page and [class documents](issuing-shares.md#class-rights) with the class rights.
+covers the company.
 
 | Output               | Who prepares it                        | Where                                       | What Ledova keeps                                        |
 | -------------------- | -------------------------------------- | ------------------------------------------- | -------------------------------------------------------- |

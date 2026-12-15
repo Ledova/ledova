@@ -63,6 +63,22 @@ export const DESTINATIONS = {
   settings: { path: '/settings', title: 'Settings', audience: 'everyone' },
 } as const satisfies Record<string, Destination>;
 
+export const SUPPORTING_DOCUMENTS = [
+  {
+    route: 'Shareholders',
+    view: '#shareholders',
+    label: 'Shareholders',
+    detail: 'Uploaded certificates and shareholder agreements',
+  },
+  {
+    route: 'EmployeeScheme',
+    view: '#awards',
+    label: 'Employee awards',
+    detail: 'Award agreements and vesting documents',
+  },
+  { route: 'Ledger', view: '', label: 'Share classes', detail: 'Documents attached to class rights' },
+] as const;
+
 const WORKSPACE_VIEWS = {
   Profile: [
     { route: 'Settings', label: 'Profile', to: `${DESTINATIONS.settings.path}#profile` },

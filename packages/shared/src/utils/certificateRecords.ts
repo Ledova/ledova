@@ -12,6 +12,13 @@ export type CertificateStatus = (typeof CERTIFICATE_STATUSES)[number][0];
 
 export const CERTIFICATE_NONE_DUE = 'None due, the entry was reversed';
 
+export function emptyCompanyCertificates(symbol: string | undefined, filtered: boolean, more: boolean) {
+  if (!symbol) return 'No share classes have been set up yet.';
+  if (more) return 'No certificate records in these entries. More entries are available.';
+  if (filtered) return 'No certificate records match these filters.';
+  return `No issues or transfers to certify for ${symbol}. Opening balances and corrections don’t generate certificates.`;
+}
+
 export function certificateStatus(entry: { correctedBy?: unknown }): Exclude<CertificateStatus, 'all'> {
   return entry.correctedBy ? 'reversed' : 'can_prepare';
 }

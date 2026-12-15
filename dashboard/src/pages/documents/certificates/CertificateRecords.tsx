@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import {
   CERTIFICATE_NONE_DUE,
   certificateFacts,
+  emptyCompanyCertificates,
   certificateStatus,
   isCertificateEntry,
   shareChange,
@@ -63,15 +64,14 @@ export function CertificateRecords({
   const columns = company ? COMPANY_COLUMNS : OWN_COLUMNS;
   return (
     <>
-      {filtered && ordered.length === 0 && (
-        <p role="status" className="text-sm text-text-muted">
-          No certificate records match these filters.
-        </p>
-      )}
-      {ordered.length === 0 && !filtered && (
-        <p className="text-sm text-text-muted">
-          {company
-            ? 'No eligible certificate records in the loaded entries.'
+      {ordered.length === 0 && (
+        <p role={filtered ? 'status' : undefined} className="text-sm text-text-muted">
+          {filters
+            ? emptyCompanyCertificates(
+                selectedClass?.symbol,
+                filtered,
+                !!company?.more.hasMore || !!company?.more.failed,
+              )
             : selectedClass
               ? 'No register entries for this class yet.'
               : 'No register entries yet.'}

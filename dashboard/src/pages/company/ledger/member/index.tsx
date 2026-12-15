@@ -31,7 +31,7 @@ import {
 } from '@ledova/shared';
 import { LinkRow, Section, LoadError, Loading, Failure } from '@components/Ledger';
 import { AddShareholder } from '@pages/company/ledger/shared/AddShareholder';
-import { Page, PageAction, PageLink } from '@components/Page';
+import { Actions, Page, PageAction, PageLink } from '@components/Page';
 import { PageTitle } from '@components/PageTitle';
 import { ownerGuard } from '@pages/company/shared/ownerGuard';
 import { MemberDocuments } from './MemberDocuments';
@@ -151,6 +151,7 @@ function OwnShareholder({
 
   let title: string = DESTINATIONS.companyShareholder.title;
   let content: ReactNode;
+  let details: ReactNode;
   if (preferenceRead.isError)
     content = (
       <LoadError retry={() => preferenceRead.refetch()} busy={preferenceRead.isFetching}>
@@ -175,12 +176,7 @@ function OwnShareholder({
   else if (!sourceReady) content = <Loading>Loading the register…</Loading>;
   else {
     const registers = data.registers.data ?? [];
-    const holdings = registers.flatMap((register) =>
-      register.holders.filter((holder) => holder.member === member).map((holder) => ({ register, holder })),
-    );
-    const former = registers.flatMap((register) =>
-      (register.formerMembers ?? []).filter((row) => row.member === member).map((row) => ({ register, row })),
-    );
+    const { holdings, former } = data;
     const recorded = settled(data.particulars)
       ? data.particulars.data?.members.find((row) => row.member === member)
       : undefined;
@@ -196,65 +192,23 @@ function OwnShareholder({
     const absent = (
       <p className="py-3 text-sm text-text-muted">This shareholder is not on the register of {data.company.name}.</p>
     );
-    content =
-      !holdings.length && !former.length && !recorded ? (
-        appointments.isSuccess && appointments.fetchStatus === 'idle' && !authorised ? (
-          absent
-        ) : (
-          privately(data.particulars, 'Their particulars', () => absent)
-        )
-      ) : (
+    if (!holdings.length && !former.length && !recorded) {
+      content =
+        appointments.isSuccess && appointments.fetchStatus === 'idle' && !authorised
+          ? absent
+          : privately(data.particulars, 'Their particulars', () => absent);
+    } else {
+      const canChange = prepare && !!recorded?.particularsRetained;
+      const single = holdings.length === 1;
+      const newChange = canChange && !changing && <PageAction label="New change" onClick={() => setChanging(true)} />;
+      content = (
         <>
-          <Section title="Particulars">
-            {privately(data.particulars, 'Their particulars', () => (
-              <div className="flex flex-col gap-1 text-sm">
-                <p className="break-words text-text-primary">{recorded?.name || title}</p>
-                <p className="whitespace-pre-line break-words text-text-muted">
-                  {recorded?.residentialAddress ? (
-                    <>
-                      <span className="sr-only">Residential address: </span>
-                      {recorded.residentialAddress}
-                    </>
-                  ) : (
-                    'Residential address not recorded'
-                  )}
-                </p>
-              </div>
-            ))}
-            {settled(data.particulars) &&
-              (recorded?.followsProfile ? (
-                <p className="text-sm text-text-muted">{REGISTER_PARTICULARS_COPY.FOLLOWS_PROFILE}</p>
-              ) : (
-                edit &&
-                (holdings.length > 0 || recorded?.onRegister === false) && (
-                  <div className="flex justify-end">
-                    <PageLink
-                      to={generatePath(DESTINATIONS.companyRegisterParticulars.path, { member })}
-                      label="Edit"
-                      context="particulars"
-                      onClick={(event) => {
-                        try {
-                          guardEdit();
-                          setNavigationError(false);
-                        } catch {
-                          event.preventDefault();
-                          setNavigationError(true);
-                        }
-                      }}
-                    />
-                  </div>
-                )
-              ))}
-            {navigationError && (
-              <Failure>Refresh the register and your current appointment before changing particulars.</Failure>
-            )}
-          </Section>
           <Section title="Holdings">
             {!holdings.length && <p className="text-sm text-text-muted">No current holding.</p>}
             {holdings.length > 0 && (
               <ul aria-label="Current holdings" className="divide-y divide-border-subtle">
-                {holdings.map(({ register, holder }) => (
-                  <li key={register.token.uuid} className="flex flex-col gap-1 py-3 text-sm">
+                {holdings.map(({ register, holder, transferable }) => (
+                  <li key={register.token.uuid} className="flex flex-col gap-1 py-3 text-sm first:pt-0 last:pb-0">
                     <div className="flex items-baseline justify-between gap-3 font-medium text-text-primary">
                       <h3 className="min-w-0 break-words">
                         {register.token.name} · {register.token.symbol}
@@ -268,15 +222,9 @@ function OwnShareholder({
                     {holder.holderType === 'unidentified' && (
                       <p className="text-sm text-text-muted">{REGISTER_COPY.UNIDENTIFIED_NOTE}</p>
                     )}
-                    {prepare &&
-                      register.initialized &&
-                      recorded?.particularsRetained &&
-                      holder.holderType !== 'unidentified' &&
-                      data.classes.data?.some(
-                        (item) =>
-                          item.uuid === register.token.uuid && item.companyUuid === company && item.isTransferable,
-                      ) && (
-                        <div className="flex justify-end">
+                    {canChange && (transferable || (single && newChange)) && (
+                      <Actions>
+                        {transferable && (
                           <PageLink
                             to={
                               generatePath(DESTINATIONS.companyRegisterTransfer.path, { uuid: register.token.uuid }) +
@@ -287,8 +235,10 @@ function OwnShareholder({
                             label="Transfer"
                             context={`from this person, ${register.token.name}`}
                           />
-                        </div>
-                      )}
+                        )}
+                        {single && newChange}
+                      </Actions>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -301,13 +251,9 @@ function OwnShareholder({
                 {row.correctedBy ? ' · cessation corrected' : ''}
               </p>
             ))}
-            {prepare && recorded?.particularsRetained && !changing && (
-              <div className="flex justify-end">
-                <PageAction label="New change" onClick={() => setChanging(true)} />
-              </div>
-            )}
+            {!single && newChange && <Actions>{newChange}</Actions>}
           </Section>
-          {prepare && recorded?.particularsRetained && changing && (
+          {canChange && changing && (
             <AddShareholder
               company={company}
               classes={data.classes.data ?? []}
@@ -317,34 +263,10 @@ function OwnShareholder({
               onClose={() => setChanging(false)}
             />
           )}
-          <Section title="History">
-            {privately(data.entries, 'Their history', () =>
-              data.entries.data?.length ? (
-                <ul className="divide-y divide-border-subtle">
-                  {data.entries.data.map(({ token, entry }) => (
-                    <li key={entry.uuid} className="flex flex-col gap-1 py-3 text-sm">
-                      <p className="flex items-baseline justify-between gap-3 font-medium text-text-primary">
-                        <span className="min-w-0 break-words">{REGISTER_ENTRY_COPY.ENTRY_KINDS[entry.kind]}</span>
-                        <span className="shrink-0 whitespace-nowrap tabular-nums">
-                          {signedShares(
-                            entry.changes
-                              .filter((change) => change.member === member)
-                              .reduce((sum, change) => sum + BigInt(change.shares), 0n),
-                          )}{' '}
-                          shares
-                        </span>
-                      </p>
-                      <p className="break-words text-xs text-text-muted">
-                        {formatShortDate(entry.effectiveOn)} · {className(token)}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-sm text-text-muted">No changes yet.</p>
-              ),
-            )}
-          </Section>
+        </>
+      );
+      details = (
+        <>
           {authorised && data.awards.isError && (
             <Section title="Employee awards">
               <LoadError retry={() => data.awards.refetch()} busy={data.awards.isFetching}>
@@ -383,29 +305,105 @@ function OwnShareholder({
               </div>
             </Section>
           )}
-          {access.access && (
-            <Section title="Access to their own records">
-              <p className="text-sm text-text-primary">
-                {current
-                  ? 'They can see their own holdings and history.'
-                  : invited
-                    ? `Invited, waiting for them to accept until ${formatDateTime(invited.acceptanceDeadline)}.`
-                    : 'No access yet. An invitation lets them see their own holdings and history.'}
-              </p>
-              {!current && !invited && (
-                <div className="flex justify-end">
+          <Section title="Shareholder details">
+            <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+              <div className="min-w-0 flex-1 basis-36 space-y-1">
+                {privately(data.particulars, 'Their particulars', () => (
+                  <>
+                    <p className="break-words font-medium text-text-primary">{recorded?.name || title}</p>
+                    <p className="whitespace-pre-line break-words text-text-muted">
+                      {recorded?.residentialAddress ? (
+                        <>
+                          <span className="sr-only">Residential address: </span>
+                          {recorded.residentialAddress}
+                        </>
+                      ) : (
+                        'Residential address not recorded'
+                      )}
+                    </p>
+                  </>
+                ))}
+                {recorded?.followsProfile && (
+                  <p className="text-text-muted">{REGISTER_PARTICULARS_COPY.FOLLOWS_PROFILE}</p>
+                )}
+              </div>
+              {settled(data.particulars) &&
+                !recorded?.followsProfile &&
+                edit &&
+                (holdings.length > 0 || recorded?.onRegister === false) && (
+                  <PageLink
+                    to={generatePath(DESTINATIONS.companyRegisterParticulars.path, { member })}
+                    label="Edit"
+                    context="particulars"
+                    onClick={(event) => {
+                      try {
+                        guardEdit();
+                        setNavigationError(false);
+                      } catch {
+                        event.preventDefault();
+                        setNavigationError(true);
+                      }
+                    }}
+                  />
+                )}
+            </div>
+            {navigationError && (
+              <Failure>Refresh the register and your current appointment before changing particulars.</Failure>
+            )}
+            {access.access && (
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-4 text-sm">
+                <div className="min-w-0 flex-1 basis-36 space-y-1">
+                  <p className="font-medium text-text-primary">Member access</p>
+                  <p className="text-text-muted">
+                    {current
+                      ? 'Can view their holdings and history.'
+                      : invited
+                        ? `Invitation pending until ${formatDateTime(invited.acceptanceDeadline)}.`
+                        : 'No access yet.'}
+                  </p>
+                </div>
+                {!current && !invited && (
                   <PageLink
                     to={`${DESTINATIONS.companyRegister.path}?company=${company}#member-access`}
                     state={{ registerCompany: company, inviteMember: member }}
                     label="Invite"
                     context="to their records"
                   />
-                </div>
-              )}
-            </Section>
-          )}
+                )}
+              </div>
+            )}
+          </Section>
+          <Section title="History">
+            {privately(data.entries, 'Their history', () =>
+              data.entries.data?.length ? (
+                <ul className="divide-y divide-border-subtle">
+                  {data.entries.data.map(({ token, entry }) => (
+                    <li key={entry.uuid} className="flex flex-col gap-1 py-3 text-sm">
+                      <p className="flex items-baseline justify-between gap-3 font-medium text-text-primary">
+                        <span className="min-w-0 break-words">{REGISTER_ENTRY_COPY.ENTRY_KINDS[entry.kind]}</span>
+                        <span className="shrink-0 whitespace-nowrap tabular-nums">
+                          {signedShares(
+                            entry.changes
+                              .filter((change) => change.member === member)
+                              .reduce((sum, change) => sum + BigInt(change.shares), 0n),
+                          )}{' '}
+                          shares
+                        </span>
+                      </p>
+                      <p className="break-words text-xs text-text-muted">
+                        {formatShortDate(entry.effectiveOn)} · {className(token)}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-text-muted">No changes yet.</p>
+              ),
+            )}
+          </Section>
         </>
       );
+    }
   }
   return (
     <PageTitle.Provider value={title}>
@@ -421,17 +419,10 @@ function OwnShareholder({
             company={company}
             member={member}
             sourceReady={sourceReady}
-            holdings={(data.registers.data ?? []).flatMap((register) =>
-              register.holders
-                .filter((holder) => holder.member === member)
-                .map(() => ({
-                  member,
-                  token: register.token.uuid,
-                  label: `${register.token.name} · ${register.token.symbol}`,
-                })),
-            )}
+            holdings={data.documentHoldings}
           />
         )}
+        {details}
       </Page>
     </PageTitle.Provider>
   );

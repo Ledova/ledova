@@ -492,31 +492,25 @@ appointments allow none sees the history with a read-only note.
 
 ### A shareholder's page
 
-Each shareholder has a page, reached from Details on Shareholders, and so does each award recipient,
-reached from Recipient details on their award's page. It shows:
+Open a person from **Shareholders** or **Recipient details** on an award. Web and mobile
+show the same sections in this order.
 
-- Particulars: the name and, beneath it, the residential address the company has recorded, with
-  **Edit** for an administrator or an appointment holding prepare, approve and apply,
-  or, for a member linked to a Ledova account, "They keep their name and address up to date in their
-  Ledova profile." instead;
-- Holdings: a row per class with the shares held, and beneath it the % of class, holder type and
-  date added, then any former holding with the shares held when it ended, its date, and whether they
-  returned or the cessation was corrected;
-- History: every register entry naming them across classes, newest first, with its kind and their
-  change in shares, and beneath it its date and class;
-- Employee awards, when they have any: one row per award with its class and the shares promised,
-  and beneath it the agreement date and the shares vested and issued, opening the award's page, then
-  a link to Employee share scheme;
-- Documents: the shareholder's retained supporting files, with their category and share class;
-  someone who can prepare the register can add more for a recorded holding;
-- for an administrator, whether they can see their own records, with **Invite**
-  when they cannot.
+- **Holdings** shows each class, share count, percentage of that class, holder type and date
+  added. Former holdings show the closing balance and date, any return or corrected cessation.
+  When available, **Transfer** sits beside **New change** for a single holding. With several
+  holdings, each transfer starts from its own class. **New change** applies to the person.
+- **Documents** lists the person's files by category and class. Register preparers can add
+  files to a current holding.
+- **Employee awards** appears for recipients. Open an award to see its agreement and vesting
+  documents. The summary distinguishes promised, vested and issued shares.
+- **Shareholder details** shows the recorded name and residential address. Administrators and
+  appointees who can prepare, approve and apply may edit them. Linked members maintain these
+  details in their own profile. Administrators also see member access and can invite someone
+  without access or a pending invitation.
+- **History** lists entries across classes, newest first, with the change in shares, date and class.
 
-Details show only while the account, the classes and the holdings read are current; a refresh
-withholds them rather than showing stale ownership. Particulars, history and awards also need a
-current company register appointment and settled reads, as on Ledger. The app's shareholder page shows
-the same sections and **Edit**, with award rows opening their pages and **All awards**, **New change** and, on a transferable holding, **Transfer**, and the same supporting
-Documents across their classes.
+The account, class and holding reads must be current. Particulars, history and awards also
+require a current register appointment and settled reads.
 
 ### Choosing a person
 
