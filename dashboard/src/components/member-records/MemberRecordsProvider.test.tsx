@@ -9,6 +9,7 @@ import { LedgerNavigationProvider } from '@components/LedgerNavigationProvider';
 import { useCompanyContext } from '@hooks/useCompanyContext';
 import {
   ApiClientProvider,
+  createUserFriendlyError,
   AUTH_QUERY_KEY,
   COMPANY_ENDPOINTS,
   COMPANY_TOKEN_ENDPOINTS as URLS,
@@ -97,6 +98,7 @@ it('updates ownership and member workflows after invalidation without idle refre
   client.setQueryData(USER_PREFERENCES_QUERY_KEY, { data: preferences });
   let refused = false;
   let detailRefused = false;
+  let historyStatus = 0;
   let includeOther = false;
   let record: typeof MEMBER_RECORD = { ...MEMBER_RECORD, classes: [] };
   const otherRecordWithShares = {
@@ -139,7 +141,10 @@ it('updates ownership and member workflows after invalidation without idle refre
       if (!includeOther) throw Object.assign(new Error('Association revoked'), { response: { status: 404 } });
       return { data: otherRecord };
     }
-    if (url === URLS.MEMBER_ENTRIES(MEMBER_RECORD.uuid)) return { data: { entries: [MEMBER_ENTRY] } };
+    if (url === URLS.MEMBER_ENTRIES(MEMBER_RECORD.uuid)) {
+      if (historyStatus) throw createUserFriendlyError('History unavailable', { response: { status: historyStatus } });
+      return { data: { entries: [MEMBER_ENTRY] } };
+    }
     if (url === URLS.MEMBER_ENTRIES(otherRecord.uuid)) return { data: { entries: [{ ...MEMBER_ENTRY, delta: '25' }] } };
     throw new Error(`Unexpected request: ${url}`);
   });
@@ -314,6 +319,20 @@ it('updates ownership and member workflows after invalidation without idle refre
   expect(screen.queryByText('Your issued shares')).toBeNull();
   expect(screen.queryByRole('img')).toBeNull();
   expect(await certificateRecords()).toBeTruthy();
+  historyStatus = 502;
+  await refreshRead();
+  const retry = await screen.findByRole('button', {
+    name: 'Try again',
+    description: 'This class’s history could not be loaded.',
+  });
+  expect(screen.queryByRole('list', { name: 'Certificate records' })).toBeNull();
+  historyStatus = 403;
+  fireEvent.click(retry);
+  await screen.findByText('Your member records could not be loaded.');
+  expect(screen.queryByRole('list', { name: 'Certificate records' })).toBeNull();
+  historyStatus = 0;
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  await certificateRecords();
   fireEvent.click(screen.getByRole('link', { name: 'Test Dashboard navigation' }));
   await ownShares('10');
   expect(screen.getByRole('list', { name: 'Share classes' })).toBeTruthy();

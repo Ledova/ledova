@@ -209,6 +209,8 @@ function PersonalCertificates({ company, available }: { company: string; availab
         <p className="text-sm text-text-muted">Your account has no member record for this share class.</p>
       ) : !classes.length && record.awards.length ? (
         <p className="text-sm text-text-muted">{PERSONAL_OWNERSHIP.awardOnly}</p>
+      ) : selected && read.selectedToken === selected.uuid && read.retryEntries ? (
+        <LoadError retry={read.retryEntries}>{PERSONAL_OWNERSHIP.historyUnavailable}</LoadError>
       ) : selected && !history ? (
         <Loading>Loading your certificate records…</Loading>
       ) : !history?.rows.length ? (
