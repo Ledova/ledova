@@ -62,56 +62,43 @@ export function Activity({
   return (
     <>
       {activity.readable && (
-        <>
-          <PageActions>
-            <FilterPopover resetKey={company} active={!!token || attention}>
-              {(close) => (
-                <>
+        <PageActions>
+          <FilterPopover resetKey={company} active={!!token || attention}>
+            {(close) => (
+              <>
+                <SelectField
+                  label="Share class"
+                  value={token ?? ''}
+                  options={[
+                    { value: '', label: 'All classes' },
+                    ...classes.map((item) => ({
+                      value: item.uuid,
+                      label: `${item.name} · ${item.symbol}`,
+                    })),
+                  ]}
+                  onChange={(value) => {
+                    close();
+                    list.setFilter('class', value);
+                  }}
+                />
+                {(activity.canDecide || attention) && (
                   <SelectField
-                    label="Share class"
-                    value={token ?? ''}
+                    label="Show"
+                    value={attention ? 'mine' : ''}
                     options={[
-                      { value: '', label: 'All classes' },
-                      ...classes.map((item) => ({
-                        value: item.uuid,
-                        label: `${item.name} · ${item.symbol}`,
-                      })),
+                      { value: '', label: 'All activity' },
+                      { value: 'mine', label: 'Needs attention' },
                     ]}
                     onChange={(value) => {
                       close();
-                      list.setFilter('class', value);
+                      list.setFilter('attention', value);
                     }}
                   />
-                  {(activity.canDecide || attention) && (
-                    <SelectField
-                      label="Show"
-                      value={attention ? 'mine' : ''}
-                      options={[
-                        { value: '', label: 'All activity' },
-                        { value: 'mine', label: 'Needs attention' },
-                      ]}
-                      onChange={(value) => {
-                        close();
-                        list.setFilter('attention', value);
-                      }}
-                    />
-                  )}
-                </>
-              )}
-            </FilterPopover>
-          </PageActions>
-          {classes.length > 0 && (
-            <Actions>
-              {ACTIVITY_ACTIONS.map(({ task, ...action }) =>
-                selected ? (
-                  <PageLink key={task} {...action} {...registerPlace({ company, token: selected, task })} />
-                ) : (
-                  <PageAction key={task} {...action} onClick={() => setChoosing(task)} />
-                ),
-              )}
-            </Actions>
-          )}
-        </>
+                )}
+              </>
+            )}
+          </FilterPopover>
+        </PageActions>
       )}
       <Section title={attention ? 'Needs attention' : 'Register activity'}>
         {activity.hasError ? (
@@ -152,6 +139,17 @@ export function Activity({
           </>
         )}
       </Section>
+      {activity.readable && classes.length > 0 && (
+        <Actions>
+          {ACTIVITY_ACTIONS.map(({ task, ...action }) =>
+            selected ? (
+              <PageLink key={task} {...action} {...registerPlace({ company, token: selected, task })} />
+            ) : (
+              <PageAction key={task} {...action} onClick={() => setChoosing(task)} />
+            ),
+          )}
+        </Actions>
+      )}
     </>
   );
 }

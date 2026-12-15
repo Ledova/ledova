@@ -41,13 +41,6 @@ export function useTeamStyles() {
         color: theme.colors.text.muted,
       },
       small: { fontFamily: theme.fontFamily.regular, fontSize: 12, lineHeight: 16, color: theme.colors.text.muted },
-      footer: {
-        flexDirection: 'row' as const,
-        flexWrap: 'wrap' as const,
-        alignItems: 'center' as const,
-        columnGap: theme.spacing.md,
-      },
-      end: { marginLeft: 'auto' as const },
       toggle: {
         paddingVertical: 6,
         fontFamily: theme.fontFamily.medium,
@@ -94,33 +87,28 @@ export function AppointmentRecord({
           .join(' · ')}
       </Text>
       <Text style={look.small}>{appointmentDates(appointment)}</Text>
-      {(!!declaration || revocable) && (
-        <View style={look.footer}>
-          {!!declaration && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${declarationShown ? 'Hide' : 'Show'} the declaration for ${title}`}
-              accessibilityState={{ expanded: declarationShown }}
-              onPress={() => setDeclarationShown((shown) => !shown)}
-            >
-              <Text style={look.toggle}>{declarationShown ? 'Hide the declaration' : 'Show the declaration'}</Text>
-            </Pressable>
-          )}
-          {revocable && (
-            <View style={look.end}>
-              <Action
-                compact
-                label="Revoke"
-                accessibilityLabel={`Revoke appointment (${title} · ${scope} · appointed ${formatDate(appointment.createdAt)})`}
-                disabled={disabled || !!blockedReason}
-                onPress={onRevoke}
-              />
-            </View>
-          )}
-        </View>
+      {!!declaration && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${declarationShown ? 'Hide' : 'Show'} the declaration for ${title}`}
+          accessibilityState={{ expanded: declarationShown }}
+          onPress={() => setDeclarationShown((shown) => !shown)}
+        >
+          <Text style={look.toggle}>{declarationShown ? 'Hide the declaration' : 'Show the declaration'}</Text>
+        </Pressable>
       )}
-      {!!blockedReason && <Text style={look.muted}>{blockedReason}</Text>}
       {!!declaration && declarationShown && <Text style={look.muted}>{declaration}</Text>}
+      {!!blockedReason && <Text style={look.muted}>{blockedReason}</Text>}
+      {revocable && (
+        <Actions>
+          <Action
+            label="Revoke"
+            accessibilityLabel={`Revoke appointment (${title} · ${scope} · appointed ${formatDate(appointment.createdAt)})`}
+            disabled={disabled || !!blockedReason}
+            onPress={onRevoke}
+          />
+        </Actions>
+      )}
     </View>
   );
 }
@@ -233,7 +221,7 @@ function OwnAppointments({
         )}
         {isCompany && companies.some((row) => row.isOwner) && (
           <Actions>
-            <Action compact label="Representative authority" onPress={() => navigation.navigate('Authority')} />
+            <Action label="Representative authority" onPress={() => navigation.navigate('Authority')} />
           </Actions>
         )}
         {!!error && (

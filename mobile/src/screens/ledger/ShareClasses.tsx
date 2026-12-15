@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { useContext, useEffect, useRef, useState } from 'react';
+import { Text, View, type ViewInstance } from 'react-native';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
@@ -13,6 +13,7 @@ import {
 } from '@ledova/shared';
 import { Checkbox } from '../../components/Field';
 import { Action, Actions, Outcome, Rows, Section } from '../../components/Ledger';
+import { PageScroll } from '../../components/Page';
 import { CustomModal } from '../../components/modal';
 import { ShareClassRow } from '../../components/ShareClassRow';
 import { useAppTheme } from '../../contexts';
@@ -46,6 +47,8 @@ export function ShareClasses({
   onHeldChange: (held: boolean) => void;
 }) {
   const look = useLedgerStyles();
+  const reveal = useContext(PageScroll);
+  const top = useRef<ViewInstance>(null);
   const theme = useAppTheme();
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
   const [selected, setSelected] = useState<ReadonlySet<string> | null>(null);
@@ -82,21 +85,8 @@ export function ShareClasses({
   };
   return (
     <>
-      <View style={[look.stack, !ready && look.hidden]}>
-        <Section
-          title="Share classes"
-          action={
-            hasControls && (
-              <Action
-                compact
-                label={selecting ? 'Cancel' : 'Select'}
-                accessibilityLabel={selecting ? 'Cancel selection' : 'Select share classes'}
-                disabled={locked}
-                onPress={() => setSelected(selecting ? null : new Set())}
-              />
-            )
-          }
-        >
+      <View ref={top} style={[look.stack, !ready && look.hidden]}>
+        <Section title="Share classes">
           {!!outcome && <Outcome>{outcome}</Outcome>}
           {registers.length === 0 ? (
             <Text style={look.muted}>No share classes yet.</Text>
@@ -155,29 +145,40 @@ export function ShareClasses({
             </Rows>
           )}
         </Section>
-        {selecting
-          ? deletableCount > 0 && (
-              <Actions>
-                <Action
-                  label={`Review deletion (${deletableCount})`}
-                  disabled={locked}
-                  onPress={() => {
-                    onNoticeClear();
-                    deletion.open(selected);
-                  }}
-                />
-              </Actions>
-            )
-          : canAdd && (
-              <Actions>
-                <Action
-                  primary
-                  label="Add share class"
-                  disabled={locked}
-                  onPress={() => navigation.navigate('RegisterSetup', { company })}
-                />
-              </Actions>
+        {(hasControls || canAdd) && (
+          <Actions>
+            {hasControls && (
+              <Action
+                label={selecting ? 'Cancel' : 'Select'}
+                accessibilityLabel={selecting ? 'Cancel selection' : 'Select share classes'}
+                disabled={locked}
+                onPress={() => {
+                  if (!selecting) reveal(top.current);
+                  setSelected(selecting ? null : new Set());
+                }}
+              />
             )}
+            {selecting && deletableCount > 0 && (
+              <Action
+                label={`Review deletion (${deletableCount})`}
+                disabled={locked}
+                onPress={() => {
+                  onNoticeClear();
+                  deletion.open(selected);
+                }}
+              />
+            )}
+            {!selecting && canAdd && (
+              <Action
+                primary
+                label="Add"
+                accessibilityLabel="Add share class"
+                disabled={locked}
+                onPress={() => navigation.navigate('RegisterSetup', { company })}
+              />
+            )}
+          </Actions>
+        )}
       </View>
       {!operation && !!deletion.error && (
         <Text accessibilityRole="alert" style={look.smallError}>

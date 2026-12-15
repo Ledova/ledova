@@ -9,7 +9,6 @@ export function useShareholderStyles() {
       hidden: { display: 'none' as const },
       row: { gap: theme.spacing.sm, paddingVertical: theme.spacing.md },
       line: { flexDirection: 'row' as const, alignItems: 'flex-start' as const, gap: theme.spacing.md },
-      center: { alignSelf: 'center' as const },
       lines: { flex: 1, minWidth: 0, gap: theme.spacing.xs },
       fill: { flex: 1, minWidth: 0 },
       group: {

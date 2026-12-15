@@ -21,7 +21,7 @@ import {
   type RecordRow,
   type TokenHoldersResponse,
 } from '@ledova/shared';
-import { LinkRow, LoadError, Loading, Rows } from '../../components/Ledger';
+import { Action, Actions, LoadError, Loading } from '../../components/Ledger';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { AllotmentRecord } from './AllotmentRecord';
 import { AllotmentForm } from './IssueForms';
@@ -174,13 +174,15 @@ export function useInvestorIssues({
     <>
       {sourceReady && <Text style={look.muted}>Set up this share register before issuing shares.</Text>}
       {appointment && privateReady && (
-        <Rows>
-          <LinkRow
+        <Actions>
+          <Action
+            primary
+            disabled={held}
             label={DESTINATIONS.companyRegisterImport.title}
             accessibilityLabel={`${DESTINATIONS.companyRegisterImport.title} (${register.token.name})`}
             onPress={onSetup}
           />
-        </Rows>
+        </Actions>
       )}
     </>
   );

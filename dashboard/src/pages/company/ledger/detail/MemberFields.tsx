@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Field, TextInput } from '@components/Field';
-import { PageAction } from '@components/Page';
+import { Actions, PageAction } from '@components/Page';
 import {
   FIELD_LIMITS,
   REGISTER_IMPORT_COPY,
@@ -93,7 +93,9 @@ export function MemberFields({
             />
           </Field>
           {!row.enteredOn && isCalendarDate(asAt) && (
-            <PageAction compact label={REGISTER_IMPORT_COPY.SAME_DATE} onClick={() => update({ enteredOn: asAt })} />
+            <Actions>
+              <PageAction label={REGISTER_IMPORT_COPY.SAME_DATE} onClick={() => update({ enteredOn: asAt })} />
+            </Actions>
           )}
         </div>
         <Field label="Current shares held" error={openingSharesError(row.shares)}>

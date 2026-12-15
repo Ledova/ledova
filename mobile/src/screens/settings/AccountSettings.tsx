@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Alert, Text, View } from 'react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { PASSWORD_PROBLEMS, changePasswordProblems, formatDateTime, formatShortDate } from '@ledova/shared';
-import { Action, Outcome, Rows, Section, SwitchRow } from '../../components/Ledger';
+import { Action, Actions, Outcome, Rows, Section, SwitchRow } from '../../components/Ledger';
 import { CustomModal } from '../../components/modal';
 import { useAppLock, useThemedStyles } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
@@ -123,7 +123,6 @@ export function AccountSettings() {
             label="Password"
             action={
               <Action
-                compact
                 label="Change"
                 accessibilityLabel="Change password"
                 onPress={() => {
@@ -174,7 +173,6 @@ export function AccountSettings() {
             detail={<Text style={styles.muted}>Use the link or code from your company’s email.</Text>}
             action={
               <Action
-                compact
                 label="Accept"
                 accessibilityLabel="Accept shareholder invitation"
                 onPress={() => navigation.navigate('Invitation')}
@@ -186,7 +184,6 @@ export function AccountSettings() {
             detail={<Text style={styles.muted}>Use the code the company gave you.</Text>}
             action={
               <Action
-                compact
                 label="Accept"
                 accessibilityLabel="Accept company officer invitation"
                 onPress={() => navigation.navigate('Team', { accept: true })}
@@ -229,12 +226,14 @@ export function AccountSettings() {
             autoCorrect={false}
           />
         ))}
-        <Action
-          label={showPasswords ? 'Hide' : 'Show'}
-          accessibilityLabel={`${showPasswords ? 'Hide' : 'Show'} (passwords)`}
-          disabled={busy}
-          onPress={() => setShowPasswords(!showPasswords)}
-        />
+        <Actions>
+          <Action
+            label={showPasswords ? 'Hide' : 'Show'}
+            accessibilityLabel={`${showPasswords ? 'Hide' : 'Show'} (passwords)`}
+            disabled={busy}
+            onPress={() => setShowPasswords(!showPasswords)}
+          />
+        </Actions>
         <Text style={styles.muted}>{PASSWORD_PROBLEMS.LENGTH}</Text>
         {error && (
           <Text accessibilityRole="alert" style={styles.error}>
@@ -290,7 +289,7 @@ export function AccountData() {
           <SettingRow
             label="Export data"
             detail={<Text style={styles.muted}>Save or share your account summary. Company records are separate.</Text>}
-            action={<Action compact label="Export" accessibilityLabel="Export data" onPress={() => open('export')} />}
+            action={<Action label="Export" accessibilityLabel="Export data" onPress={() => open('export')} />}
           />
           <SettingRow
             label="Delete account"
@@ -300,13 +299,7 @@ export function AccountData() {
               </Text>
             }
             action={
-              <Action
-                compact
-                destructive
-                label="Delete"
-                accessibilityLabel="Delete account"
-                onPress={() => open('delete')}
-              />
+              <Action destructive label="Delete" accessibilityLabel="Delete account" onPress={() => open('delete')} />
             }
           />
         </Rows>

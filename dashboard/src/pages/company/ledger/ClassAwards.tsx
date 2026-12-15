@@ -205,7 +205,7 @@ export function ClassAwards({
       <Section
         title={
           editing
-            ? COPY.PREPARE
+            ? COPY.SUBMIT
             : sourceReady && readable
               ? register
                 ? `${register.token.name} · ${register.token.symbol}`
@@ -326,7 +326,7 @@ export function ClassAwards({
         <Actions>
           <PageAction
             ref={prepareAction}
-            label={COPY.PREPARE}
+            label={COPY.SUBMIT}
             primary
             disabled={blocked || formHeld}
             onClick={() => {

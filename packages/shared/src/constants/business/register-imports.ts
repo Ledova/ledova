@@ -77,8 +77,8 @@ export const REGISTER_IMPORT_COPY = {
   STATED_COUNT: (count: number) => `Optional ASIC cross-check: ${count} shareholders listed`,
   IMPORTED_FIGURES: (total: string, count: number) =>
     `Company records: ${total} shares held by ${count} ${count === 1 ? 'member' : 'members'}`,
-  DOWNLOAD_REGISTER: 'Download the register document',
-  DOWNLOAD_ASIC: 'Download the ASIC extract',
+  DOWNLOAD_REGISTER: 'Download register',
+  DOWNLOAD_ASIC: 'Download ASIC extract',
   DECISION_RECEIPT_FAILED: 'The decision could not be confirmed. Refresh before retrying.',
   PREPARATION_RECEIPT_FAILED:
     'The prepared import could not be confirmed. Check the imports on Register before preparing again.',

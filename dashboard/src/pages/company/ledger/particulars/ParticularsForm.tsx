@@ -74,7 +74,8 @@ export function ParticularsForm(props: ParticularsFormProps) {
         {conflict && (
           <PageAction
             ref={reloadAction}
-            label={COPY.RELOAD}
+            label="Reload"
+            context="current particulars"
             onClick={() => {
               reload();
               nameField.current?.focus();

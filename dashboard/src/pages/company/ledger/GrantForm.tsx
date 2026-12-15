@@ -315,17 +315,10 @@ export function GrantForm({
         <PageAction
           type="submit"
           primary
-          label={
-            held
-              ? 'Recover original grant preparation'
-              : step !== 'review'
-                ? 'Continue'
-                : award
-                  ? 'Prepare issue'
-                  : COPY.SUBMIT
-          }
+          label={held ? 'Recover preparation' : step !== 'review' ? 'Continue' : award ? 'Prepare issue' : COPY.SUBMIT}
           busy={busy}
           busyLabel="Preparing grant…"
+          context={held ? 'original grant' : undefined}
           disabled={blocked || (!held && !canPrepare)}
         />
       </FormActions>

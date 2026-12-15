@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { SelectField } from '@components/SelectField';
 import { FilterPopover } from '@components/FilterPopover';
 import {
@@ -11,7 +10,7 @@ import {
 } from '@ledova/shared';
 import { LinkRow, Section } from '@components/Ledger';
 import { ListSearch, Pager, Table, type Noun } from '@components/List';
-import { PageAction, PageActions, PageLink } from '@components/Page';
+import { Actions, PageAction, PageActions, PageLink } from '@components/Page';
 import type { ListParams } from '@hooks/useListParams';
 import { classOption, shareholderPath } from '@pages/company/ledger/shared/shareholders';
 
@@ -24,7 +23,6 @@ export function CompanyShareholders({
   visible,
   blocked = false,
   people = [],
-  actions,
   onChange,
   onDelete,
   deleting = false,
@@ -35,7 +33,6 @@ export function CompanyShareholders({
   visible: boolean;
   blocked?: boolean;
   people?: Person[];
-  actions?: ReactNode;
   onChange?: (member: string) => void;
   onDelete?: (person: Person) => void;
   deleting?: boolean;
@@ -61,7 +58,7 @@ export function CompanyShareholders({
     </FilterPopover>
   );
   return (
-    <Section title="Current shareholders" actions={actions}>
+    <Section title="Current shareholders">
       <PageActions>{filters}</PageActions>
       {registers.some(({ initialized }) => !initialized) && (
         <p role="status" className="text-sm text-text-muted">
@@ -194,10 +191,9 @@ export function CompanyShareholders({
                   <li key={person.member} className="flex flex-col gap-1 py-3">
                     <span className="break-words text-sm text-text-primary">{person.name}</span>
                     <span className="break-words text-sm text-text-muted">{person.residentialAddress}</span>
-                    <div className="flex flex-wrap justify-end gap-2">
+                    <Actions>
                       {onChange && person.particularsRetained && (
                         <PageAction
-                          compact
                           label="New change"
                           context={person.name}
                           disabled={blocked || deleting}
@@ -206,7 +202,6 @@ export function CompanyShareholders({
                       )}
                       {onDelete && person.deletable && (
                         <PageAction
-                          compact
                           destructive
                           label="Delete"
                           context={person.name}
@@ -214,7 +209,7 @@ export function CompanyShareholders({
                           onClick={() => onDelete(person)}
                         />
                       )}
-                    </div>
+                    </Actions>
                   </li>
                 ))}
               </ul>

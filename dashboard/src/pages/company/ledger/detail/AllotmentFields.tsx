@@ -11,7 +11,7 @@ import {
 } from '@ledova/shared';
 import { Field, TextInput } from '@components/Field';
 import { ErrorSummary } from '@components/ErrorSummary';
-import { PageAction } from '@components/Page';
+import { Actions, PageAction } from '@components/Page';
 
 export function AllotmentFields({
   allotments,
@@ -78,10 +78,7 @@ export function AllotmentFields({
   };
   return (
     <section aria-label="Allocation history" className="space-y-3 border-t border-border-subtle pt-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h4 className="text-sm font-medium text-text-primary">Allocation history</h4>
-        <PageAction label="Add allocation" context={`shareholder ${shareholder}`} onClick={add} />
-      </div>
+      <h4 className="text-sm font-medium text-text-primary">Allocation history</h4>
       {allotments.length > 0 && (
         <div className="divide-y divide-border-subtle">
           {allotments.map((allotment, at) => {
@@ -93,8 +90,8 @@ export function AllotmentFields({
               <fieldset key={allotment.id} className="min-w-0 py-3 first:pt-0">
                 <legend className="sr-only">Allocation {at + 1}</legend>
                 {!shown && (
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="min-w-0 text-sm text-text-primary">
+                  <div className="flex flex-wrap items-center justify-end gap-3">
+                    <div className="mr-auto min-w-0 text-sm text-text-primary">
                       <p className="font-medium">
                         {formatDate(allotment.allottedOn, 'Date not entered')} ·{' '}
                         {wholeShares(allotment.shares.trim()) === null
@@ -106,14 +103,14 @@ export function AllotmentFields({
                       </p>
                       {problems.length > 0 && <p className="mt-1 text-xs text-error-light">Needs details</p>}
                     </div>
-                    <div className="flex shrink-0 flex-wrap gap-2">
+                    <Actions>
                       <PageAction label="Edit" context={`allocation ${at + 1}`} onClick={() => edit(allotment.id)} />
                       <PageAction
                         label="Remove"
                         context={`allocation ${at + 1}`}
                         onClick={() => remove(allotment.id)}
                       />
-                    </div>
+                    </Actions>
                   </div>
                 )}
                 <div hidden={!shown} className="space-y-3">
@@ -181,6 +178,9 @@ export function AllotmentFields({
           })}
         </div>
       )}
+      <Actions>
+        <PageAction label="Add allocation" context={`shareholder ${shareholder}`} onClick={add} />
+      </Actions>
     </section>
   );
 }

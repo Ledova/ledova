@@ -65,7 +65,7 @@ async function visit(viewport: (typeof views)[number], role: Role, count = 2, la
         overflow: await html.evaluate((node) => node.scrollWidth > node.clientWidth),
         ...((await date.isVisible()) ? { date: await date.inputValue(), latest: await date.getAttribute('max') } : {}),
       };
-      const add = button('Add shareholder');
+      const add = button('Add (shareholder)');
       const box = (await add.isVisible()) ? await add.boundingBox() : null;
       shots.push({
         task,
@@ -84,7 +84,7 @@ async function visit(viewport: (typeof views)[number], role: Role, count = 2, la
       const start = link('Set up your ledger');
       if (!late) await capture('Start a ledger', 'Dashboard', start);
       await start.click();
-      const add = link('Add share class');
+      const add = link('Add (share class)');
       if (!late) await capture('Start a ledger', 'Ledger', add);
       await add.click();
       await capture('Start a ledger', late ? '11:01 am' : '10 am', button('Continue'));
@@ -130,7 +130,7 @@ async function visit(viewport: (typeof views)[number], role: Role, count = 2, la
       }
       const people = await openGroup(await visibleSidebar(page), 'Shareholders');
       await people.getByRole('link', { name: 'All shareholders' }).click();
-      const add = button('Add shareholder');
+      const add = button('Add (shareholder)');
       await add.waitFor();
       await page.getByText(new RegExp(`of ${count} people$`)).waitFor();
       await capture('Add a shareholder', `${count} holders`, add);

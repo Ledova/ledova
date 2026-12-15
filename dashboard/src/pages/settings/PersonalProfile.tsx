@@ -146,7 +146,6 @@ export function PersonalProfile({ profile }: { profile: ReturnType<typeof useUse
           <Actions>
             <PageAction
               ref={editAction}
-              compact
               label="Edit"
               context="personal details"
               disabled={blocked}

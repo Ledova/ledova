@@ -22,7 +22,8 @@ import {
   entriesKey,
 } from '@ledova/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import { LinkRow, LoadError, Loading } from '@components/Ledger';
+import { Actions, PageLink } from '@components/Page';
+import { LoadError, Loading } from '@components/Ledger';
 import { AllotmentForm } from './AllotmentForm';
 import { AllotmentRecord } from './AllotmentRecord';
 
@@ -153,10 +154,14 @@ export function useInvestorIssues({
     <>
       {sourceReady && <p className="text-sm text-text-muted">Set up this share register before issuing shares.</p>}
       {appointment && privateReady && (
-        <LinkRow
-          to={generatePath(DESTINATIONS.companyRegisterImport.path, { uuid: token })}
-          label={pageTitle('companyRegisterImport')}
-        />
+        <Actions>
+          <PageLink
+            primary
+            disabled={held}
+            to={generatePath(DESTINATIONS.companyRegisterImport.path, { uuid: token })}
+            label={pageTitle('companyRegisterImport')}
+          />
+        </Actions>
       )}
     </>
   );

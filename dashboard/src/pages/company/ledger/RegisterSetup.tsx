@@ -40,7 +40,8 @@ export function RegisterSetup({ owner, guard }: { owner: OrderSubmissionOwner; g
         <PageLink
           primary
           to={`${DESTINATIONS.companyRegisterSetup.path}?company=${company}`}
-          label={DESTINATIONS.companyRegisterSetup.title}
+          label="Add"
+          context="share class"
         />
       </Actions>
     </>

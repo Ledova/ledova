@@ -159,21 +159,6 @@ function OwnTeam({
               </p>
             ))}
         </Section>
-        <Actions>
-          <PageAction
-            ref={inviteOpener}
-            label="Invite"
-            context="company user"
-            primary
-            disabled={disabled || own.isFetching || own.isError || !company || sources.length === 0}
-            onClick={() => {
-              const selected = source ?? (sources.length === 1 ? sources[0] : null);
-              setSourceId(selected?.uuid ?? '');
-              setDraftSource(selected);
-              setTask('invite');
-            }}
-          />
-        </Actions>
         <Section title="Invitations you issued">
           {invitations.isPending ? (
             <Loading>Loading your invitations…</Loading>
@@ -195,7 +180,6 @@ function OwnTeam({
                   {!item.acceptedAt && canDeleteInvitation(item.company) && (
                     <div className="flex justify-end">
                       <PageAction
-                        compact
                         destructive
                         label="Delete"
                         context={`invitation, ${item.companyName} · ${scopeLabels(item.capabilities)} · ${issuedInvitationDates(item)}`}
@@ -209,6 +193,21 @@ function OwnTeam({
             </ul>
           )}
         </Section>
+        <Actions>
+          <PageAction
+            ref={inviteOpener}
+            label="Invite"
+            context="company user"
+            primary
+            disabled={disabled || own.isFetching || own.isError || !company || sources.length === 0}
+            onClick={() => {
+              const selected = source ?? (sources.length === 1 ? sources[0] : null);
+              setSourceId(selected?.uuid ?? '');
+              setDraftSource(selected);
+              setTask('invite');
+            }}
+          />
+        </Actions>
       </div>
       <div hidden={!task} className="space-y-5">
         {task === 'invite' && accountStatus}

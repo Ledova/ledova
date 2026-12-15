@@ -198,7 +198,7 @@ inside the dashboard workspace. Keep the first run there until comparison.
 
 The walkthrough uses the signed-in smoke fixtures and local build, with simulated
 Sydney time, two phone widths and desktop Chromium. Check personal ownership,
-company switching, opening dates, decision navigation and finding Add shareholder
+company switching, opening dates, decision navigation and finding Add under Shareholders
 on short and long lists. Inspect flagged views and answer each task's question
 even if no view is flagged. Reproduce a problem interactively before changing the
 product, then compare the result. This is a manual review aid outside the counted

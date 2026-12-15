@@ -43,7 +43,6 @@ function CertificateRequest({ onEditingChange, ...source }: ClassCertificateSour
   ) : (
     <Actions>
       <Action
-        compact
         label="Prepare"
         accessibilityLabel={`Prepare certificate (${certificateContext(source.entry)})`}
         disabled={!source.sourceReady || !source.register.initialized}

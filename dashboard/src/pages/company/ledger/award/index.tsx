@@ -23,7 +23,7 @@ import {
   useRegisterGrants,
 } from '@ledova/shared';
 import { LoadError, Loading } from '@components/Ledger';
-import { Page, PageLink } from '@components/Page';
+import { Actions, Page, PageLink } from '@components/Page';
 import { PageTitle } from '@components/PageTitle';
 import { useLedgerNavigation } from '@components/LedgerNavigation';
 import { ownerGuard } from '@pages/company/shared/ownerGuard';
@@ -201,21 +201,6 @@ function OwnAward({
             : undefined
         }
         back={{ state: company ? { registerCompany: company, registerToken: token } : undefined }}
-        links={
-          visible &&
-          award.data &&
-          !held &&
-          !editing && (
-            <div className="flex justify-end">
-              <PageLink
-                compact
-                to={shareholderPath(award.data.member, company)}
-                label="Recipient details"
-                context={award.data.recipientName}
-              />
-            </div>
-          )
-        }
       >
         {content}
         {visible && !appointment && <p className="text-sm text-text-muted">{COPY.READ_ONLY_NOTE}</p>}
@@ -237,6 +222,15 @@ function OwnAward({
             onEditingChange={setEditing}
             onSettled={refresh}
           />
+        )}
+        {visible && award.data && !held && !editing && (
+          <Actions>
+            <PageLink
+              to={shareholderPath(award.data.member, company)}
+              label="Recipient details"
+              context={award.data.recipientName}
+            />
+          </Actions>
         )}
       </Page>
     </PageTitle.Provider>

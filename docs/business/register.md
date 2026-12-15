@@ -154,7 +154,7 @@ import records are applied, and the register keeps the particulars from their Pr
 ([particulars from Profile](member-records.md#particulars-from-profile)). Register setup is on the
 web and, at phone width, in the app:
 
-1. Open **Ledger** → [Share classes](#the-register-page). Choose **Add share class** for a new class.
+1. Open **Ledger** → [Share classes](#the-register-page). Choose **Add** below the list for a new class.
    To resume a saved review, open its **Continue setup** row instead. On confirmation the web
    Dashboard keeps the selected company in the URL. **Corrections** also offers **Bring records** under Opening records for the selected
    class. **Issue shares** and **Transfer shares** offer **Set up your ledger** for an unopened
@@ -184,10 +184,10 @@ web and, at phone width, in the app:
    references stay with saved records and corrections. **Documents** optionally attaches one or more
    files to this shareholder and share class, each with **Category** and **File** fields
    ([supporting documents](#shareholder-documents)).
-   **Add allocation** and **Add document** sit beside their respective section headings. One allocation is open
+   **Add allocation** and **Add document** sit below their respective groups. One allocation is open
    for editing at a time. Adding another checks the current entry,
    folds it into a date, shares, paid and unpaid summary, and opens any unfinished entry or a new one.
-   **Edit** and **Remove** sit beside a collapsed summary; an open entry has **Remove** below its
+   **Edit** and **Remove** align to the right of a collapsed entry. An open entry has **Remove** below its
    full-width fields. Unfinished input is kept when switching entries. Entries do not collapse while typing.
    **Add**, or **Save** when editing, finishes the shareholder and any history
    entered. Removing the final entry leaves no copied history. History never sets
@@ -237,7 +237,7 @@ company, record date and preparer. Confirming is the company's confirmation that
 own, not a new director resolution. **Company source copies** optionally holds a register copy and ASIC
 extract, kept without being read. Fresh setup asks for neither former shareholders nor ASIC
 comparison figures. Earlier former-member records remain in saved snapshots, review and history;
-an inherited **Earlier ASIC comparison** is read-only, with **Leave out ASIC comparison** available
+an inherited **Earlier ASIC comparison** is read-only, with **Skip comparison** available
 when revising it. There is no document import: shareholders are entered by hand. Earlier imports keep their evidence and
 authority, and fields their snapshots lack stay unknown.
 
@@ -317,10 +317,10 @@ link up to date. A linked member keeps their own up to date in their Ledova prof
 records a particulars change provided by the member
 ([particulars from Profile](member-records.md#particulars-from-profile)). For them the shareholder's
 page shows "They keep their name and address up to date in their Ledova profile." instead of
-**Change particulars**, and the company's edit is refused until the link ends.
+**Edit**, and the company's edit is refused until the link ends.
 
 1. Open the shareholder's page from **Shareholders** (Details), or an award recipient's from
-   Recipient details on their award's page, and choose **Change particulars**.
+   Recipient details on their award's page, and choose **Edit**.
 2. The page re-reads the member's current recorded name and residential address and starts the form
    with them. Change the name or residential address, optionally give a reason, and choose
    **Save**.
@@ -328,7 +328,7 @@ page shows "They keep their name and address up to date in their Ledova profile.
    particulars before and after in its details. In the app it returns to the shareholder's page,
    which shows **Particulars changed.** The change is also listed under Corrections.
 
-**Change particulars** is offered to an administrator, or to an appointment holding prepare, approve
+**Edit** is offered to an administrator, or to an appointment holding prepare, approve
 and apply: whoever could already finish a change alone
 ([decision](../decisions.md#member-invitations-and-account-association)). There is no supporting document, approval
 or application step, and the member is not notified.
@@ -356,7 +356,7 @@ no account, payment or application.
    ([choosing a person](#choosing-a-person)), and give the company transfer date. An
    existing company recipient keeps their member ID, including someone holding only another class,
    a former member returning from zero, or someone without shares. Register a first-time recipient
-   under **Shareholders → Add shareholder → Add person without shares**. This saves their
+   under **Shareholders → Add → Add person without shares**. This saves their
    particulars without issuing shares or granting access. If a returning
    member's particulars were lawfully purged, the company supplies current ones against the same
    existing identity. The API keeps its existing new-recipient path.
@@ -405,12 +405,12 @@ continues [setup](#bringing-in-existing-records) where the appointment permits i
 appointee or anyone viewing an opened class sees its
 [details, rights and summary](#the-share-class-page). Administrators and preparers can add a class.
 
-When at least one class can be deleted, choose **Select** beside Share classes. Each row now
+When at least one class can be deleted, choose **Select** next to **Add** below the list. Each row now
 selects or deselects a class. For multiple classes, **Select all** includes protected classes too.
 **Review deletion** counts only removable selections and opens a
 [confirmation](issuing-shares.md#share-classes) naming the classes to delete and explaining
 which will be kept and why. **Cancel** in the confirmation keeps the selection. **Cancel**
-beside Share classes clears it and restores the class links.
+below the list clears it and restores the class links.
 
 **Ledger → Activity** lists investor and non-paid issues, transfers, copied openings,
 opening corrections and changes to shareholder details across the company. The newest
@@ -496,7 +496,7 @@ Each shareholder has a page, reached from Details on Shareholders, and so does e
 reached from Recipient details on their award's page. It shows:
 
 - Particulars: the name and, beneath it, the residential address the company has recorded, with
-  **Change particulars** for an administrator or an appointment holding prepare, approve and apply,
+  **Edit** for an administrator or an appointment holding prepare, approve and apply,
   or, for a member linked to a Ledova account, "They keep their name and address up to date in their
   Ledova profile." instead;
 - Holdings: a row per class with the shares held, and beneath it the % of class, holder type and
@@ -515,8 +515,7 @@ reached from Recipient details on their award's page. It shows:
 Details show only while the account, the classes and the holdings read are current; a refresh
 withholds them rather than showing stale ownership. Particulars, history and awards also need a
 current company register appointment and settled reads, as on Ledger. The app's shareholder page shows
-the same sections and **Change particulars**, with award rows opening their pages and **Open Employee
-share scheme**, **New change** and, on a transferable holding, **Transfer from this person**, and the same supporting
+the same sections and **Edit**, with award rows opening their pages and **All awards**, **New change** and, on a transferable holding, **Transfer**, and the same supporting
 Documents across their classes.
 
 ### Choosing a person
@@ -536,12 +535,12 @@ Each flow keeps its own rule for who can be chosen:
 - register setup: everyone on the list;
 - invitations: current and former members and award recipients.
 
-On the web and in the app, choose **Add shareholder** from Shareholders or **New change**
+On the web and in the app, choose **Add** below the Shareholders list or **New change**
 beside a saved person under People without shares or under Holdings on a person's page. Select the **Source of shares**. The class filter
 applies when starting from the list. If several classes qualify for the chosen action, choose
 one. If the same single class applies throughout, its name and code appear once above the
 choices. Otherwise each single-class action identifies its class. Add a class if none exist.
-Use **Back** beside the heading to change the source or return to Shareholders. **Cancel**
+Use **Back** below the choices to change the source or return to Shareholders. **Cancel**
 closes a new change for an existing person.
 
 **Record existing holdings** copies shares the company has already recorded. Select a saved person
@@ -562,7 +561,7 @@ and choose **Issue vested shares**.
 **Transfer existing shares** moves shares between people and preserves the total. It requires
 a transferable class with holdings. If there is only one person, save the recipient first and
 choose Transfer again. **Transfer shares to this person** selects them as recipient.
-**Transfer from this person** on a transferable holding selects them as transferor for that
+**Transfer** on a transferable holding selects them as transferor for that
 class. This requires an identified holder with retained particulars.
 
 **Add person without shares** saves a person's name and residential

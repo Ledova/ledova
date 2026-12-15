@@ -287,20 +287,6 @@ function OwnTeam({
               </Text>
             ))}
         </Section>
-        <Actions>
-          <Action
-            label="Invite"
-            accessibilityLabel="Invite (company user)"
-            primary
-            disabled={disabled || own.isFetching || own.isError || !company || sources.length === 0}
-            onPress={() => {
-              const chosen = source ?? (sources.length === 1 ? sources[0] : null);
-              setSourceId(chosen?.uuid ?? '');
-              setDraftSource(chosen);
-              setTask('invite');
-            }}
-          />
-        </Actions>
         <Section title="Invitations you issued">
           {invitations.isPending ? (
             <Loading>Loading your invitations…</Loading>
@@ -320,7 +306,6 @@ function OwnTeam({
                   {!item.acceptedAt && canDeleteInvitation(item.company) && (
                     <Actions>
                       <Action
-                        compact
                         destructive
                         label="Delete"
                         accessibilityLabel={`Delete invitation (${item.companyName} · ${scopeLabels(item.capabilities)} · ${issuedInvitationDates(item)})`}
@@ -334,6 +319,20 @@ function OwnTeam({
             </Rows>
           )}
         </Section>
+        <Actions>
+          <Action
+            label="Invite"
+            accessibilityLabel="Invite (company user)"
+            primary
+            disabled={disabled || own.isFetching || own.isError || !company || sources.length === 0}
+            onPress={() => {
+              const chosen = source ?? (sources.length === 1 ? sources[0] : null);
+              setSourceId(chosen?.uuid ?? '');
+              setDraftSource(chosen);
+              setTask('invite');
+            }}
+          />
+        </Actions>
       </View>
       <View style={[look.stack, !task && look.hidden]}>
         {task === 'invite' && accountStatus}

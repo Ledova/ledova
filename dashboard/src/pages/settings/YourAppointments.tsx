@@ -57,7 +57,6 @@ function OwnAppointments({
         {settings.hasOwnedCompany && (
           <div className="flex justify-end">
             <PageLink
-              compact
               to={context?.companyPath(DESTINATIONS.companyAuthority.path) ?? DESTINATIONS.companyAuthority.path}
               label="Representative authority"
             />

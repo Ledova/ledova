@@ -273,8 +273,8 @@ function OwnShareholder({
                 (holdings.length > 0 || recorded?.onRegister === false) && (
                   <Actions>
                     <Action
-                      compact
-                      label={REGISTER_PARTICULARS_COPY.PREPARE}
+                      label="Edit"
+                      accessibilityLabel="Edit (particulars)"
                       onPress={() => {
                         try {
                           guardEdit();
@@ -325,8 +325,7 @@ function OwnShareholder({
                         ) && (
                           <Actions>
                             <Action
-                              compact
-                              label="Transfer from this person"
+                              label="Transfer"
                               accessibilityLabel={`Transfer from this person (${register.token.name})`}
                               onPress={() =>
                                 navigation.navigate('TransferPreparation', {
@@ -353,7 +352,7 @@ function OwnShareholder({
             ))}
             {prepare && recorded?.particularsRetained && !changing && (
               <Actions>
-                <Action compact label="New change" onPress={() => setChanging(true)} />
+                <Action label="New change" onPress={() => setChanging(true)} />
               </Actions>
             )}
           </Section>
@@ -423,8 +422,8 @@ function OwnShareholder({
               </View>
               <Actions>
                 <Action
-                  compact
-                  label="Open Employee share scheme"
+                  label="All awards"
+                  accessibilityLabel="All awards (employee share scheme)"
                   onPress={() => navigation.navigate('EmployeeScheme')}
                 />
               </Actions>
@@ -442,7 +441,6 @@ function OwnShareholder({
               {!current && !invited && (
                 <Actions>
                   <Action
-                    compact
                     label="Invite"
                     accessibilityLabel="Invite (to their records)"
                     onPress={() => navigation.navigate('MemberAccess', { company, inviteMember: member })}

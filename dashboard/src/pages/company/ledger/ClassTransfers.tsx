@@ -19,7 +19,7 @@ import {
   transfersKey,
   useRegisterTransfers,
 } from '@ledova/shared';
-import { LinkRow, LoadError, Loading, Section } from '@components/Ledger';
+import { LoadError, Loading, Section } from '@components/Ledger';
 import { Actions, PageLink } from '@components/Page';
 
 import { GroupedRecords } from './GroupedRecords';
@@ -114,25 +114,21 @@ export function ClassTransfers({
       />
     ),
   }));
-  const prepareAction =
-    privateReady && steps?.prepare && supported ? (
-      <PageLink
-        primary
-        to={generatePath(DESTINATIONS.companyRegisterTransfer.path, { uuid: token })}
-        label={COPY.PREPARE}
-        context="non-paid"
-      />
-    ) : null;
+  const prepareAction = privateReady && steps?.prepare && (
+    <PageLink
+      primary
+      to={generatePath(
+        supported ? DESTINATIONS.companyRegisterTransfer.path : DESTINATIONS.companyRegisterImport.path,
+        { uuid: token },
+      )}
+      label={supported ? COPY.PREPARE : pageTitle('companyRegisterImport')}
+      context={supported ? 'non-paid' : undefined}
+    />
+  );
   const status = (
     <>
       {!supported && visible && (
         <p className="text-sm text-text-muted">Set up this share register before recording a transfer.</p>
-      )}
-      {!supported && privateReady && steps?.prepare && (
-        <LinkRow
-          to={generatePath(DESTINATIONS.companyRegisterImport.path, { uuid: token })}
-          label={pageTitle('companyRegisterImport')}
-        />
       )}
       {appointments.isError && (
         <LoadError retry={() => appointments.refetch()} busy={appointments.isFetching}>

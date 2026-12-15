@@ -13,7 +13,7 @@ import {
   type RegisterSteps,
 } from '@ledova/shared';
 import { Modal } from '@components/Modal';
-import { FormActions, PageAction } from '@components/Page';
+import { Actions, FormActions, PageAction } from '@components/Page';
 import { Loading, Failure } from '@components/Ledger';
 import { ErrorSummary } from '@components/ErrorSummary';
 import { useErrorSummary } from '@hooks/useErrorSummary';
@@ -238,11 +238,14 @@ export function RegisterDecisions<Shown extends Proposal, Previewed extends Prev
           <p className="text-sm text-text-muted">
             Recovering the original request and its receipt. No new preview or decision key is created.
           </p>
-          <PageAction
-            label="Recover original decision receipt"
-            disabled={busy}
-            onClick={() => void decision.recover()}
-          />
+          <Actions>
+            <PageAction
+              label="Recover receipt"
+              context="original decision"
+              disabled={busy}
+              onClick={() => void decision.recover()}
+            />
+          </Actions>
         </>
       )}
       {active === 'reject' && (
@@ -257,14 +260,16 @@ export function RegisterDecisions<Shown extends Proposal, Previewed extends Prev
               onChange={(event) => setReason(event.target.value)}
             />
           </Field>
-          <PageAction
-            label="Preview"
-            context="rejection"
-            disabled={decision.busy || !!decision.recovery || target?.request.reason === reason.trim()}
-            onClick={() => {
-              if (checks.check()) void reject.open('reject', reason.trim());
-            }}
-          />
+          <Actions>
+            <PageAction
+              label="Preview"
+              context="rejection"
+              disabled={decision.busy || !!decision.recovery || target?.request.reason === reason.trim()}
+              onClick={() => {
+                if (checks.check()) void reject.open('reject', reason.trim());
+              }}
+            />
+          </Actions>
         </>
       )}
       <Failure>{decision.error}</Failure>
@@ -341,24 +346,26 @@ export function RegisterDecisions<Shown extends Proposal, Previewed extends Prev
             {actionButtons}
           </FormActions>
         ) : (
-          <div className="flex flex-wrap gap-2">
+          <Actions>
             {actionButtons}
             {deleteButton}
-          </div>
+          </Actions>
         ))}
       {KINDS.map(
         (kind) =>
           decisions[kind].recovery && (
-            <div key={`recover-${kind}`} className="flex flex-col items-start gap-2">
+            <div key={`recover-${kind}`} className="flex flex-col gap-2">
               <p className="text-sm text-text-muted">
                 The original decision receipt is uncertain. Recover it with the same request.
               </p>
-              <PageAction
-                label={`Recover ${copy.DECISIONS[kind].toLowerCase()} receipt`}
-                context={context}
-                disabled={busy}
-                onClick={() => void decisions[kind].recover()}
-              />
+              <Actions>
+                <PageAction
+                  label={`Recover ${copy.DECISIONS[kind].toLowerCase()} receipt`}
+                  context={context}
+                  disabled={busy}
+                  onClick={() => void decisions[kind].recover()}
+                />
+              </Actions>
               {active !== kind && decisions[kind].error && <Failure>{decisions[kind].error}</Failure>}
             </div>
           ),

@@ -25,12 +25,7 @@ export function DocumentAttachments({
   return (
     <fieldset className={heading ? 'space-y-3 border-t border-border-subtle pt-4' : 'space-y-3'}>
       <legend className="sr-only">Documents</legend>
-      {heading && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-sm font-medium text-text-primary">Documents</h3>
-          {add}
-        </div>
-      )}
+      {heading && <h3 className="text-sm font-medium text-text-primary">Documents</h3>}
       {documents.length > 0 && (
         <div className="divide-y divide-border-subtle">
           {documents.map((document, index) => (
@@ -80,6 +75,7 @@ export function DocumentAttachments({
           ))}
         </div>
       )}
+      {heading && <Actions>{add}</Actions>}
     </fieldset>
   );
 }

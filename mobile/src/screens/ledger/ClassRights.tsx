@@ -88,15 +88,17 @@ export function RightsSummary({ revision, rights }: { revision: ClassRightsRevis
               const label =
                 rights?.downloading === `${revision.uuid}/${document.evidence}` ? 'Downloading…' : 'Download';
               return (
-                <View key={document.evidence} style={[look.row, look.line]}>
-                  <Text style={[look.text, look.fill]}>{document.name}</Text>
+                <View key={document.evidence} style={look.row}>
+                  <Text style={look.text}>{document.name}</Text>
                   {rights && (
-                    <Action
-                      label={label}
-                      accessibilityLabel={`${label} (${document.name})`}
-                      disabled={rights.busy}
-                      onPress={() => void rights.download(revision, document)}
-                    />
+                    <Actions>
+                      <Action
+                        label={label}
+                        accessibilityLabel={`${label} (${document.name})`}
+                        disabled={rights.busy}
+                        onPress={() => void rights.download(revision, document)}
+                      />
+                    </Actions>
                   )}
                 </View>
               );
@@ -267,18 +269,9 @@ export function RightsEditor({
         onChange={(effectiveDate) => update((current) => ({ ...current, effectiveDate }))}
       />
       <View style={look.group}>
-        <View style={look.line}>
-          <Text accessibilityRole="header" style={look.title}>
-            Documents
-          </Text>
-          <Action
-            label="Add document"
-            disabled={locked || editor.documents.length >= 100}
-            onPress={() =>
-              update((current) => ({ ...current, documents: [...current.documents, { id: randomUUID(), file: null }] }))
-            }
-          />
-        </View>
+        <Text accessibilityRole="header" style={look.title}>
+          Documents
+        </Text>
         {editor.documents.map((document, index) => (
           <View key={document.id} style={look.group}>
             {document.snapshot ? (
@@ -312,6 +305,15 @@ export function RightsEditor({
             </Actions>
           </View>
         ))}
+        <Actions>
+          <Action
+            label="Add document"
+            disabled={locked || editor.documents.length >= 100}
+            onPress={() =>
+              update((current) => ({ ...current, documents: [...current.documents, { id: randomUUID(), file: null }] }))
+            }
+          />
+        </Actions>
       </View>
       {rights.stale && !rights.pending && (
         <Text accessibilityRole="alert" style={styles.error}>
@@ -399,11 +401,6 @@ export function ClassRights({
           ) : (
             <Text style={look.muted}>No rights recorded.</Text>
           )}
-          {!embedded && (rights.appointment || rights.pending) && !rights.editor && (
-            <FormActions>
-              <ClassRightsEditAction rights={rights} blocked={blocked} />
-            </FormActions>
-          )}
           {!!rights.outcome && <Outcome>{rights.outcome}</Outcome>}
           {!rights.editor && !!rights.error && (
             <Text accessibilityRole="alert" style={styles.error}>
@@ -431,6 +428,11 @@ export function ClassRights({
                 onLoad={() => query.fetchNextPage()}
               />
             </ShowMore>
+          )}
+          {!embedded && (rights.appointment || rights.pending) && !rights.editor && (
+            <FormActions>
+              <ClassRightsEditAction rights={rights} blocked={blocked} />
+            </FormActions>
           )}
         </>
       )}

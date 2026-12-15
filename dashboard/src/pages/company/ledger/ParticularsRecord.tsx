@@ -11,7 +11,7 @@ import {
   useParticularsRecordDownload,
 } from '@ledova/shared';
 import { Row, Rows } from '@components/Ledger';
-import { PageAction } from '@components/Page';
+import { Actions, PageAction } from '@components/Page';
 import { DecisionTrail } from './DecisionTrail';
 import { RecordSummary } from './RecordSummary';
 import { BROWSER_FILES } from '@utils/saveFile';
@@ -101,7 +101,7 @@ export function ParticularsRecord({
             </Rows>
           )}
           {!edit && (
-            <div className="flex flex-wrap gap-2">
+            <Actions>
               <PageAction
                 label={COPY.DOWNLOAD}
                 context={`supporting document, change for ${member} prepared ${formatDateTime(change.createdAt)}`}
@@ -109,7 +109,7 @@ export function ParticularsRecord({
                 busyLabel="Downloading…"
                 onClick={() => download.mutate()}
               />
-            </div>
+            </Actions>
           )}
           {download.isError && <RecordDownloadFailure error={download.error} />}
         </RecordSummary>

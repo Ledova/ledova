@@ -14,7 +14,7 @@ import {
   useSubmissionOwner,
   type OrderSubmissionOwner,
 } from '@ledova/shared';
-import { Page, PageAction } from '@components/Page';
+import { Actions, Page, PageAction } from '@components/Page';
 import { PhoneBar } from '@components/PhoneBar';
 import { LinkRow, LoadError, Loading, Row, Rows, Section } from '@components/Ledger';
 import { Pager } from '@components/List';
@@ -224,10 +224,12 @@ function SignedInOwnership({
                   This company is no longer available to your account.
                 </p>
                 {directory.companies.length === 1 && (
-                  <PageAction
-                    label="Open your company"
-                    onClick={() => context?.selectCompany(directory.companies[0]!.uuid)}
-                  />
+                  <Actions>
+                    <PageAction
+                      label="Open your company"
+                      onClick={() => context?.selectCompany(directory.companies[0]!.uuid)}
+                    />
+                  </Actions>
                 )}
               </Section>
             ) : failed ? (

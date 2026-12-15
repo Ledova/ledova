@@ -37,7 +37,6 @@ export function useLedgerStyles() {
       record: { gap: theme.spacing.smd, paddingVertical: theme.spacing.md },
       heading: { fontFamily: theme.fontFamily.medium, fontSize: 16, lineHeight: 24, color: theme.colors.text.primary },
       name: { fontFamily: theme.fontFamily.medium, fontSize: 16, lineHeight: 24, color: theme.colors.text.primary },
-      wrap: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, gap: theme.spacing.sm },
       review: { gap: 20 },
       disclosure: {
         flexDirection: 'row' as const,

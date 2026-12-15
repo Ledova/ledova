@@ -114,23 +114,6 @@ export function CompanyPeople({
             visible={visible}
             blocked={blocked}
             people={person.peopleReady ? person.query.data : []}
-            actions={
-              !person.editing &&
-              person.canPrepare && (
-                <PageAction
-                  ref={add}
-                  primary
-                  label="Add shareholder"
-                  disabled={blocked || !person.peopleReady}
-                  onClick={() => {
-                    person.clearOutcome();
-                    setAdding({
-                      selected: registers.find(({ token }) => token.uuid === list.filters.class)?.token.uuid,
-                    });
-                  }}
-                />
-              )
-            }
             onChange={
               person.canPrepare
                 ? (member) => {
@@ -143,6 +126,23 @@ export function CompanyPeople({
             deleting={person.busy}
           />
           <FormerShareholders registers={registers} company={company} blocked={blocked} />
+          {!person.editing && person.canPrepare && (
+            <Actions>
+              <PageAction
+                ref={add}
+                primary
+                label="Add"
+                context="shareholder"
+                disabled={blocked || !person.peopleReady}
+                onClick={() => {
+                  person.clearOutcome();
+                  setAdding({
+                    selected: registers.find(({ token }) => token.uuid === list.filters.class)?.token.uuid,
+                  });
+                }}
+              />
+            </Actions>
+          )}
         </>
       )}
       {person.readable && person.query.isError ? (
@@ -175,7 +175,7 @@ export function CompanyPeople({
           />
         ) : (
           <Actions>
-            <PageAction label="Back to shareholders" onClick={close} />
+            <PageAction label="Back" context="to shareholders" onClick={close} />
           </Actions>
         )
       ) : null}

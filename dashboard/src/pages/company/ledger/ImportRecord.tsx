@@ -80,7 +80,7 @@ export function ImportRecord({
   const download = useImportRecordDownload(proposal, check, BROWSER_FILES);
   const totals = registerImportTotals(proposal.members);
   const downloadActions = (
-    <div className="flex flex-wrap gap-2 empty:hidden">
+    <div className="flex flex-wrap justify-end gap-2 empty:hidden">
       {(proposal.registerEvidence || proposal.sourceDocument) && (
         <PageAction
           label={REGISTER_IMPORT_COPY.DOWNLOAD_REGISTER}

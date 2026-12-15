@@ -88,7 +88,7 @@ export function ClassEntries({
             <li
               key={entry.uuid}
               hidden={!privateReady}
-              className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 py-4 text-sm md:grid-cols-[12rem_10rem_minmax(0,1fr)_6rem] md:grid-rows-[auto_1fr] md:gap-x-6 md:gap-y-0"
+              className="grid grid-cols-1 items-baseline gap-x-4 gap-y-1 py-4 text-sm md:grid-cols-[12rem_10rem_minmax(0,1fr)_6rem] md:grid-rows-[auto_1fr] md:gap-x-6 md:gap-y-0"
             >
               {privateReady && (
                 <>
@@ -107,12 +107,12 @@ export function ClassEntries({
                     </span>
                   </p>
                   {companyDated && entry.effectiveOn !== entry.companyEventOn && (
-                    <p className="col-span-2 tabular-nums text-text-muted md:col-span-1 md:col-start-2 md:row-start-2">
+                    <p className="tabular-nums text-text-muted md:col-start-2 md:row-start-2">
                       Ledger date <span className="whitespace-nowrap">{formatShortDate(entry.effectiveOn)}</span>
                     </p>
                   )}
                   {(entry.correctedBy || entry.corrects) && (
-                    <div className="col-span-2 min-w-0 space-y-1 break-words text-text-muted md:col-span-1 md:col-start-1 md:row-start-2 md:mt-1">
+                    <div className="min-w-0 space-y-1 break-words text-text-muted md:col-start-1 md:row-start-2 md:mt-1">
                       {entry.correctedBy && (
                         <p>
                           <Status tone="closed">
@@ -125,11 +125,11 @@ export function ClassEntries({
                       )}
                     </div>
                   )}
-                  <div className="col-span-2 min-w-0 tabular-nums text-text-primary md:col-span-1 md:col-start-3 md:row-span-2 md:row-start-1">
+                  <div className="min-w-0 tabular-nums text-text-primary md:col-start-3 md:row-span-2 md:row-start-1">
                     <span className="sr-only">Share movements: </span>
                     <Movements entry={entry} />
                   </div>
-                  {action && <div className="col-start-2 row-start-1 flex justify-end md:col-start-4">{action}</div>}
+                  {action && <div className="flex justify-end md:col-start-4 md:row-start-1">{action}</div>}
                 </>
               )}
             </li>

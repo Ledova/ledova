@@ -9,7 +9,7 @@ import {
   type RegisterDecisionKind,
   type RegisterProposal,
 } from '@ledova/shared';
-import { Action, Fact, Status, type Tone } from '../../components/Ledger';
+import { Action, Actions, Fact, Status, type Tone } from '../../components/Ledger';
 import { useAppTheme } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { useLedgerStyles } from './useLedgerStyles';
@@ -133,14 +133,12 @@ export function DocumentActions<Kind extends string>({
   context: string;
   download: UseMutationResult<void, Error, Kind>;
 }) {
-  const look = useLedgerStyles();
   const styles = useCompanyStyles();
   return (
     <>
-      <View style={look.wrap}>
+      <Actions>
         {kinds.map((kind) => {
-          const label =
-            download.isPending && download.variables === kind ? 'Downloading…' : `Download ${kind} document`;
+          const label = download.isPending && download.variables === kind ? 'Downloading…' : `Download ${kind}`;
           return (
             <Action
               key={kind}
@@ -151,7 +149,7 @@ export function DocumentActions<Kind extends string>({
             />
           );
         })}
-      </View>
+      </Actions>
       {download.isError && (
         <Text accessibilityRole="alert" style={styles.error}>
           {apiErrorSentence(download.error, REGISTER_COPY.DOWNLOAD_FAILED, REGISTER_COPY.DOWNLOAD_FAILED)}

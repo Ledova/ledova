@@ -16,7 +16,8 @@ import {
   openingRecordsLink,
   useRegisterImports,
 } from '@ledova/shared';
-import { LinkRow, LoadError, Loading } from '@components/Ledger';
+import { Actions, PageLink } from '@components/Page';
+import { LoadError, Loading } from '@components/Ledger';
 
 import type { Landed } from './shared/registerPlace';
 import { ImportRecord } from './ImportRecord';
@@ -78,11 +79,6 @@ export function ClassImports({
           <p className="text-sm text-text-muted">{REGISTER_IMPORT_COPY.READ_ONLY_NOTE}</p>
         )
       )}
-      {privateReady && steps?.prepare && link && (
-        <div className="border-b border-border-subtle">
-          <LinkRow to={generatePath(DESTINATIONS.companyRegisterImport.path, { uuid: token })} label={link} />
-        </div>
-      )}
       {imports.isPending ? (
         <Loading>Loading imports…</Loading>
       ) : imports.isError ? (
@@ -107,6 +103,11 @@ export function ClassImports({
           />
         ))}
       </ul>
+      {privateReady && steps?.prepare && link && (
+        <Actions>
+          <PageLink to={generatePath(DESTINATIONS.companyRegisterImport.path, { uuid: token })} label={link} />
+        </Actions>
+      )}
     </div>
   );
 }

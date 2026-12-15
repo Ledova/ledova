@@ -63,7 +63,6 @@ export function PersonalProfile({ profile }: { profile: ReturnType<typeof useUse
           {!isEditing && (
             <Actions>
               <Action
-                compact
                 label="Edit"
                 accessibilityLabel="Edit (personal details)"
                 disabled={blocked}

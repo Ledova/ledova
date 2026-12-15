@@ -115,7 +115,7 @@
         'Start a ledger': 'Can an administrator tell which date is available before and after midnight UTC?',
         'Review a decision': 'Can the administrator reach the right decision and return to the same company?',
         'Switch company': 'Can someone with two roles identify the active company after switching?',
-        'Add a shareholder': 'Can an administrator find Add shareholder and choose how shares were acquired?',
+        'Add a shareholder': 'Can an administrator find Add under Shareholders and choose how shares were acquired?',
       };
       const find = (selector) => document.querySelector(selector);
       const task = find('#task'),
@@ -146,7 +146,7 @@
           const facts = [s.overflow ? 'Horizontal overflow' : 'Fits width', s.errors + ' browser errors'];
           if (s.date) facts.push('Record date ' + s.date, 'Latest ' + s.latest);
           if (s.addTop != null)
-            facts.push('Add shareholder at ' + s.addTop + ' px ' + (s.addVisible ? 'in view' : 'outside initial view'));
+            facts.push('Add at ' + s.addTop + ' px ' + (s.addVisible ? 'in view' : 'outside initial view'));
           card.querySelector('p').textContent = facts.join(' · ');
           const image = card.querySelector('img');
           image.alt = [label, s.task, s.step, dimensions(s)].join(' · ');

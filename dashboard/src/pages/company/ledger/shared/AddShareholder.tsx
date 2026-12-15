@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { generatePath, useNavigate } from 'react-router-dom';
 import { DESTINATIONS, shareChanges, type ShareChangeOptions } from '@ledova/shared';
 import { LinkRow, Section } from '@components/Ledger';
-import { PageAction } from '@components/Page';
+import { FormActions, PageAction } from '@components/Page';
 import { registerPlace } from './registerPlace';
 import { classOption } from './shareholders';
 
@@ -33,17 +33,7 @@ export function AddShareholder(props: ShareChangeOptions & { onPerson?: () => vo
       });
   };
   return (
-    <Section
-      title={active?.label ?? 'Source of shares'}
-      headingRef={heading}
-      actions={
-        <PageAction
-          label={active || !member ? 'Back' : 'Cancel'}
-          context={active || member ? undefined : 'to shareholders'}
-          onClick={active ? () => setChoice('') : onClose}
-        />
-      }
-    >
+    <Section title={active?.label ?? 'Source of shares'} headingRef={heading}>
       {subtitle && <p className="text-sm text-text-muted">{subtitle}</p>}
       {active ? (
         <div className="divide-y divide-border-subtle">
@@ -90,6 +80,13 @@ export function AddShareholder(props: ShareChangeOptions & { onPerson?: () => vo
           )}
         </div>
       )}
+      <FormActions>
+        <PageAction
+          label={active || !member ? 'Back' : 'Cancel'}
+          context={active || member ? undefined : 'to shareholders'}
+          onClick={active ? () => setChoice('') : onClose}
+        />
+      </FormActions>
     </Section>
   );
 }

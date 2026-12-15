@@ -26,7 +26,7 @@ import {
   useRegisterAwardVestingReversals,
 } from '@ledova/shared';
 import { LinkRow, MoreToggle, Row, Rows, Section, ShowMore, Status, LoadError, Loading } from '@components/Ledger';
-import { FormActions, PageAction, PageLink } from '@components/Page';
+import { Actions, FormActions, PageAction, PageLink } from '@components/Page';
 import { AwardStatus } from '@components/AwardStatus';
 import { AwardVestingForm } from './AwardVestingForm';
 import { AwardAdjustmentForm } from './AwardAdjustmentForm';
@@ -232,19 +232,7 @@ export function AwardRecord({
       )}
       {visible && (
         <Section title="Agreement">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <p className="text-sm text-text-muted">Dated {formatShortDate(award.termsOn)}</p>
-            <PageAction
-              compact
-              label="Download"
-              busy={download.isPending && !download.variables}
-              busyLabel="Downloading…"
-              context={`agreement, award for ${award.recipientName}`}
-              disabled={blocked || download.isPending}
-              onClick={() => download.mutate(undefined)}
-            />
-          </div>
-          {download.isError && !download.variables && downloadFailure}
+          <p className="text-sm text-text-muted">Dated {formatShortDate(award.termsOn)}</p>
           <ShowMore show="Show terms and vesting schedule" hide="Hide terms and vesting schedule">
             <Rows>
               <Row label={COPY.TERMS}>{award.terms}</Row>
@@ -255,6 +243,17 @@ export function AwardRecord({
               {award.preparedByName && ` by ${award.preparedByName}`}
             </p>
           </ShowMore>
+          {download.isError && !download.variables && downloadFailure}
+          <Actions>
+            <PageAction
+              label="Download"
+              busy={download.isPending && !download.variables}
+              busyLabel="Downloading…"
+              context={`agreement, award for ${award.recipientName}`}
+              disabled={blocked || download.isPending}
+              onClick={() => download.mutate(undefined)}
+            />
+          </Actions>
         </Section>
       )}
       {visible && !formOpen && (
@@ -278,9 +277,8 @@ export function AwardRecord({
                             {formatShortDate(event.vestedOn)}
                           </span>
                         </p>
-                        <div className="flex flex-wrap justify-end gap-x-4 gap-y-6">
+                        <Actions>
                           <PageAction
-                            compact
                             label="Download"
                             busy={
                               download.isPending &&
@@ -294,7 +292,6 @@ export function AwardRecord({
                           />
                           {correctable && (
                             <PageAction
-                              compact
                               label="Correct"
                               context={vestingName(event)}
                               disabled={blocked || !eventReady || formHeld}
@@ -308,7 +305,7 @@ export function AwardRecord({
                               }}
                             />
                           )}
-                        </div>
+                        </Actions>
                       </div>
                     );
                   })}
@@ -347,7 +344,6 @@ export function AwardRecord({
                       <p className="break-words text-xs text-text-muted">{event.reason}</p>
                       <div className="flex justify-end">
                         <PageAction
-                          compact
                           label="Download"
                           busy={
                             download.isPending &&
@@ -375,7 +371,6 @@ export function AwardRecord({
                       </p>
                       <div className="flex justify-end">
                         <PageAction
-                          compact
                           label="Download"
                           busy={
                             download.isPending &&

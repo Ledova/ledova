@@ -292,28 +292,13 @@ function CompanyShareholders({
           />
         ) : (
           <Actions>
-            <Action label="Back to shareholders" onPress={() => setAdding(null)} />
+            <Action label="Back" accessibilityLabel="Back to shareholders" onPress={() => setAdding(null)} />
           </Actions>
         )
       ) : (
         <>
           <View ref={listTop}>
-            <Section
-              title="Current shareholders"
-              action={
-                person.canPrepare && (
-                  <Action
-                    primary
-                    label="Add shareholder"
-                    disabled={held || !person.peopleReady}
-                    onPress={() => {
-                      person.clearOutcome();
-                      setAdding({ selected: list.classFilter });
-                    }}
-                  />
-                )
-              }
-            >
+            <Section title="Current shareholders">
               {registers.some(({ initialized }) => !initialized) && (
                 <Text style={look.muted}>
                   Unopened classes have no recorded holdings. This list includes only the opened registers.
@@ -387,7 +372,6 @@ function CompanyShareholders({
                               <Actions>
                                 {row.particularsRetained && (
                                   <Action
-                                    compact
                                     label="New change"
                                     accessibilityLabel={'New change (' + row.name + ')'}
                                     disabled={held || person.busy}
@@ -399,7 +383,6 @@ function CompanyShareholders({
                                 )}
                                 {row.deletable && (
                                   <Action
-                                    compact
                                     destructive
                                     label="Delete"
                                     accessibilityLabel={`Delete (${row.name})`}
@@ -427,6 +410,20 @@ function CompanyShareholders({
             </Section>
           </View>
           <FormerShareholders registers={registers} blocked={held} onOpen={open} />
+          {person.canPrepare && (
+            <Actions>
+              <Action
+                primary
+                label="Add"
+                accessibilityLabel="Add shareholder"
+                disabled={held || !person.peopleReady}
+                onPress={() => {
+                  person.clearOutcome();
+                  setAdding({ selected: list.classFilter });
+                }}
+              />
+            </Actions>
+          )}
         </>
       )}
       <CustomModal
@@ -495,7 +492,8 @@ function PersonForm({ person }: { person: ReturnType<typeof usePersonRegistratio
         />
         <Action
           primary
-          label={person.busy ? 'Saving…' : person.held ? 'Retry original save' : 'Save person'}
+          label={person.busy ? 'Saving…' : person.held ? 'Retry original save' : 'Add'}
+          accessibilityLabel={person.busy || person.held ? undefined : 'Add person'}
           disabled={person.busy || (!person.held && (!person.canPrepare || !person.peopleReady))}
           onPress={() => {
             if (!person.held && !checks.check()) return;
@@ -556,17 +554,7 @@ function FormerMembers({
             const name = former.name || 'Name not recorded';
             return (
               <View key={former.uuid} style={look.row}>
-                <View style={look.line}>
-                  <Text style={[look.name, look.fill, look.center]}>{name}</Text>
-                  {!!former.member && (
-                    <Action
-                      label="Details"
-                      accessibilityLabel={`Details (${name})`}
-                      disabled={blocked}
-                      onPress={() => onOpen(former.member!)}
-                    />
-                  )}
-                </View>
+                <Text style={look.name}>{name}</Text>
                 <Rows>
                   <Fact label="Shares at cessation">{formatShareCount(former.sharesAtCessation)}</Fact>
                   <Fact label="Ceased on">{formatDate(former.ceasedOn)}</Fact>
@@ -585,6 +573,16 @@ function FormerMembers({
                   {!!former.correctedBy && <Fact label="Correction">Cessation corrected by a later entry</Fact>}
                   {!!former.returnedOn && <Fact label="Returned on">{formatDate(former.returnedOn)}</Fact>}
                 </Rows>
+                {!!former.member && (
+                  <Actions>
+                    <Action
+                      label="Details"
+                      accessibilityLabel={`Details (${name})`}
+                      disabled={blocked}
+                      onPress={() => onOpen(former.member!)}
+                    />
+                  </Actions>
+                )}
               </View>
             );
           })}

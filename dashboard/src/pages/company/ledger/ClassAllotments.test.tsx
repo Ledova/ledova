@@ -389,7 +389,7 @@ it('preserves original preparation and combined approval recovery through refres
   fireEvent.click(confirm);
   await waitFor(() => expect(rows[0].decisions).toHaveLength(2));
   const uncertainReview = await allotments.findByRole('region', { name: 'Review share issue' });
-  await within(uncertainReview).findByRole('button', { name: 'Recover original decision receipt' });
+  await within(uncertainReview).findByRole('button', { name: 'Recover receipt (original decision)' });
   const cancelUncertain = within(uncertainReview).getByRole('button', { name: 'Cancel' });
   await waitFor(() => expect(cancelUncertain.matches(':disabled')).toBe(false));
   fireEvent.click(cancelUncertain);
@@ -769,7 +769,7 @@ it('preserves original preparation and combined approval recovery through refres
   const transferConfirm = within(transferReview).getByRole('button', { name: 'Approve' });
   await waitFor(() => expect(transferConfirm.matches(':disabled')).toBe(false));
   fireEvent.click(transferConfirm);
-  await within(transferReview).findByRole('button', { name: 'Recover original decision receipt' });
+  await within(transferReview).findByRole('button', { name: 'Recover receipt (original decision)' });
   expect(transfer.decisions).toHaveLength(2);
   expect(transfer.registerEntry).toBe('transfer-entry-a');
   expect(transfer.effectiveOn).toBe(transfer.companyEventOn);
