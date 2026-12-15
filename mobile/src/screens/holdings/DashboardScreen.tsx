@@ -166,6 +166,7 @@ function Dashboard({
   const held = read.busy || !!read.retry;
   useEffect(() => {
     if (!pending || !focused || held || !read.owner) return;
+    read.select('');
     let live = true;
     void client
       .refetchQueries({
