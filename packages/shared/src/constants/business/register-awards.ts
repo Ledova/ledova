@@ -4,7 +4,7 @@ export const REGISTER_AWARD_COPY = {
   EMPTY: 'No employee award has been recorded for this share class.',
   COMPANY_EMPTY: 'No employee awards have been recorded for this company.',
   CHOOSE_CLASS: 'Choose a share class in Filters to record an employee award.',
-  READ_ONLY_NOTE: 'Recording award changes needs current company administration or register preparation authority.',
+  READ_ONLY_NOTE: 'Updating awards requires company permission.',
   SHARES: 'Promised shares',
   TERMS: 'Agreement terms',
   SCHEDULE: 'Recorded vesting schedule',

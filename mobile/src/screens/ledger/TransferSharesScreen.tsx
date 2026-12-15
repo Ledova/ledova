@@ -14,6 +14,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   DESTINATIONS,
+  REGISTER_INTRO,
   REGISTER_TRANSFER_COPY as COPY,
   TRANSFER_GROUPS,
   allPeopleKey,
@@ -49,7 +50,7 @@ import { useRecordFocus } from '../../hooks/useRecordFocus';
 import { useLedgerStyles } from './useLedgerStyles';
 
 const TITLE = DESTINATIONS.companyRegister.tasks.transfer;
-const LEDE = 'Record a transfer between shareholders.';
+const LEDE = REGISTER_INTRO.transfer;
 
 type Landing = SignedInStackParamList['TransferShares'];
 

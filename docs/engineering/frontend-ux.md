@@ -102,7 +102,11 @@ Never combine companies into a percentage. Label the denominator. Issued shares 
 value nor voting power. A member sees their own position and permitted aggregates. With sharing
 off, label personal percentages **of your shares** in the list and on the ring. Keep the
 denominator clear to screen readers and when the ring is hidden. Missing company totals are never zero.
-Show four figures in two rows on phones and one row on desktop. Where company totals are
+Use **Register viewer** for a current register reader with no preparation, approval or
+recording step. Keep administrator and member labels separate. The label grants no access.
+On phones, use compact label and value rows below 370px for three figures or 320px for two
+columns, or when a formatted value exceeds seven or nine characters respectively. Otherwise
+show four figures in two rows on phones and one row on desktop. Where company totals are
 shared, align the member's count under the class total. Pair labels and values in the class
 breakdown and let long values wrap.
 Keep awards separate below ownership, showing the promise and nonzero quantities with details
@@ -154,10 +158,13 @@ and show a direct link for a single permitted page.
 
 - **Ledger** groups **Share classes** and **Activity**. Activity links to **Issue shares**,
   **Transfer shares** and **Corrections**. Label the first two actions **Issue** and **Transfer**
-  and keep shares in their accessible names. Keep a direct return to a held task on the web.
+  and keep shares in their accessible names. For register viewers, use **Issues** and
+  **Transfers** for the same record lists. Keep a direct return to a held task on the web.
   Dashboard's **Set up your ledger** opens Share classes on both clients. An unfinished class
   opens its setup steps where permitted. Readers keep their read view.
-- **Shareholders** groups **All shareholders** and **Employee awards**.
+- **Shareholders** groups **All shareholders** and **Employee awards**. The menu opens
+  awards across classes within the selected company. Keep explicit class links, filters and
+  unfinished work scoped to their original class.
 - **Documents** groups **Certificates** (`/documents/certificates`) and **Reports**.
   Reports opens Inspection copies. Administrators can switch to Company pack.
 - **Settings** groups **Profile**, **Access** where permitted, and **Data and privacy**.
@@ -182,8 +189,9 @@ Direct Settings links need no Back button. Elsewhere `BackArrow` precedes the ti
 the phone menu. Name it Back and follow in-app history. With no history, use the named parent
 and label it **Back to** that parent. The link always points there for a new tab. Once a
 particulars edit resolves its shareholder, return to that person instead of Corrections on Back.
-Hide the arrow and lock Cancel for an unresolved transfer. On phones, Issue shares uses Back
-with the selected company’s Activity as its direct-link fallback. Warn before discarding an edited
+Hide the arrow and lock Cancel for an unresolved transfer. On phones and desktop, Issue shares,
+Transfer shares and Corrections return through history with the selected company’s Activity
+as their direct-link fallback. Respect held work. Warn before discarding an edited
 issue through either route. Changing the recipient counts as an edit even when it replaces the
 form. Back within the form retains the draft.
 

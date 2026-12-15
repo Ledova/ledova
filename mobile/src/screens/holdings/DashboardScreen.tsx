@@ -8,6 +8,7 @@ import {
   formatShareCount,
   memberAwards,
   memberLabel,
+  ownershipLabel,
   ownMemberRecordsKey,
   ownershipColorIndex,
   ownershipMetrics,
@@ -471,15 +472,7 @@ function CompanyRegister({
             ) : view ? (
               <>
                 {!chosen ? (
-                  <Section
-                    title="Ownership overview"
-                    subtitle={[
-                      company.canManage ? 'Company administrator' : company.canReadRegister ? 'Company access' : null,
-                      record ? memberLabel(record) : null,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  >
+                  <Section title="Ownership overview" subtitle={ownershipLabel(company, record)}>
                     <Metrics view={view} member={!!record} />
                     <OwnershipClasses view={view} onChoose={onChoose} />
                   </Section>
@@ -670,12 +663,10 @@ function CompanyOwnership({
 function Metrics({ view, member }: { view: Ownership; member: boolean }) {
   const look = useDashboardStyles();
   const styles = useCompanyStyles();
-  const { figures, notice } = ownershipMetrics(view, member);
+  const { figures, notice, longValue } = ownershipMetrics(view, member);
   const { width, fontScale } = useWindowDimensions();
   const columns = figures.length === 3 ? 3 : 2;
-  const inline =
-    width / fontScale < (columns === 3 ? 370 : 320) ||
-    figures.some(([, value]) => value.length > (columns === 3 ? 7 : 9));
+  const inline = longValue || width / fontScale < (columns === 3 ? 370 : 320);
   return (
     <View accessibilityLabel="Company ownership summary" style={look.metrics}>
       {figures.map(([label, value, shortLabel], index) => (

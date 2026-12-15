@@ -1,11 +1,12 @@
 import { WorkspaceLinks } from '@components/WorkspaceLinks';
 import { SelectField } from '@components/SelectField';
 import { FilterPopover } from '@components/FilterPopover';
-import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   DESTINATIONS,
+  REGISTER_INTRO,
   appointmentForRegisterStep,
   hasCurrentRegisterReadAuthority,
   ownershipSummary,
@@ -18,7 +19,6 @@ import {
   useRegisterClasses,
 } from '@ledova/shared';
 import { LoadError, Loading, Section } from '@components/Ledger';
-import { PhoneBar } from '@components/PhoneBar';
 import { PageTitle } from '@components/PageTitle';
 import { documentView, ledgerTask, pageTitle, type LedgerTask } from '@utils/destinations';
 import type { Landed } from '@pages/company/ledger/shared/registerPlace';
@@ -50,15 +50,16 @@ function RegisterPage({
   sections,
   task,
   hideLinks,
+  held,
   children,
 }: {
   sections?: ReactNode;
   hideLinks?: boolean;
+  held?: boolean;
   task?: LedgerTask;
   children: ReactNode;
 }) {
   const { hash } = useLocation();
-  const { phone } = useContext(PhoneBar);
   const context = useCompanyContext();
   const hashTask = hash.slice(1);
   const documents = documentView(hashTask);
@@ -69,7 +70,7 @@ function RegisterPage({
     <PageTitle.Provider value={title}>
       <Page
         back={
-          phone && shownTask === 'issue'
+          shownTask && !held
             ? {
                 to: context?.companyPath(activity) ?? activity,
                 label: 'Back to Activity',
@@ -87,25 +88,21 @@ function RegisterPage({
           ) : undefined
         }
         lede={
-          hash === '#activity'
-            ? 'Review issues, transfers, opening records and corrections.'
-            : shownTask === 'issue'
-              ? 'Record a company-approved share issue.'
-              : shownTask === 'transfer'
-                ? 'Record a transfer between shareholders.'
-                : shownTask === 'corrections'
-                  ? 'Review the register’s changes and delete a mistaken entry.'
-                  : hash === '#awards'
-                    ? 'Record employee entitlements and vesting. Shares are issued through a separate company decision.'
-                    : documents === 'inspection-copies'
-                      ? 'Prepare a copy of the register for someone who requests one.'
-                      : documents === 'company-pack'
-                        ? 'Prepare a package of the company’s records.'
-                        : hash === '#shareholders'
-                          ? 'Who holds shares and what they hold in each class.'
-                          : hash === '#member-access'
-                            ? 'Invite people to their records and manage their access.'
-                            : 'Share classes and current ownership.'
+          shownTask
+            ? REGISTER_INTRO[shownTask]
+            : hash === '#activity'
+              ? REGISTER_INTRO.activity
+              : hash === '#awards'
+                ? REGISTER_INTRO.awards
+                : documents === 'inspection-copies'
+                  ? 'Prepare a copy of the register for someone who requests one.'
+                  : documents === 'company-pack'
+                    ? 'Prepare a package of the company’s records.'
+                    : hash === '#shareholders'
+                      ? 'Who holds shares and what they hold in each class.'
+                      : hash === '#member-access'
+                        ? 'Invite people to their records and manage their access.'
+                        : 'Share classes and current ownership.'
         }
       >
         {children}
@@ -462,6 +459,7 @@ function OwnRegister({
   return (
     <RegisterPage
       hideLinks={!!documentTask || memberHeld}
+      held={held}
       task={view === 'register' ? selectedTask : undefined}
       sections={
         scope && (
