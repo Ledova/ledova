@@ -175,7 +175,7 @@ function SignedInOwnership({
     ]);
   return (
     <Page
-      lede={phone && canSwitch && company ? company.name : 'Explore your companies and their share ownership.'}
+      lede={phone && canSwitch && company ? company.name : undefined}
       actions={
         canSwitch && (
           <FilterPopover label="Switch company" icon={<BuildingsIcon size={ICON_MD} aria-hidden="true" />}>
@@ -279,34 +279,7 @@ function SignedInOwnership({
                             .filter(Boolean)
                             .join(' · ')}
                         </p>
-                        {view.summary ? (
-                          <OwnershipMetrics
-                            summary={view.summary}
-                            own={
-                              record
-                                ? String(view.classes.reduce((sum, row) => sum + BigInt(row.ownShares ?? '0'), 0n))
-                                : undefined
-                            }
-                          />
-                        ) : (
-                          <dl className="grid grid-cols-2 gap-4 border-b border-border-subtle pb-4">
-                            <div>
-                              <dt className="text-sm text-text-muted">Your issued shares</dt>
-                              <dd className="mt-1 text-2xl font-medium tabular-nums">
-                                {formatShareCount(view.total ?? '0')}
-                              </dd>
-                            </div>
-                            <div>
-                              <dt className="text-sm text-text-muted">Classes held</dt>
-                              <dd className="mt-1 text-2xl font-medium tabular-nums">
-                                {
-                                  view.classes.filter(({ ownShares }) => ownShares !== null && BigInt(ownShares) > 0n)
-                                    .length
-                                }
-                              </dd>
-                            </div>
-                          </dl>
-                        )}
+                        <OwnershipMetrics view={view} member={!!record} phone={phone} />
                         <OwnershipClasses
                           classes={view.classes}
                           total={view.total}
@@ -329,16 +302,18 @@ function SignedInOwnership({
                         ) : (
                           <>
                             <Rows>
-                              <Row label="Share class">{selectedClass.symbol}</Row>
+                              <Row inline label="Share class">
+                                {selectedClass.symbol}
+                              </Row>
                               {!view.personalOnly && (
-                                <Row label="Issued shares">
+                                <Row inline label="Issued shares">
                                   {selectedClass.issuedSupply === null
                                     ? 'Not recorded'
                                     : formatShareCount(selectedClass.issuedSupply)}
                                 </Row>
                               )}
                               {record && (
-                                <Row label="Your shares">
+                                <Row inline label="Your shares">
                                   {selectedClass.ownShares === null
                                     ? 'Not recorded'
                                     : formatShareCount(selectedClass.ownShares)}
@@ -349,7 +324,7 @@ function SignedInOwnership({
                                 selectedClass.issuedSupply !== null &&
                                 selectedClass.issuedSupply !== '0' &&
                                 selectedClass.ownShares !== null && (
-                                  <Row label="Your share of this class">
+                                  <Row inline label="Your share of this class">
                                     {sharePercentage(selectedClass.ownShares, selectedClass.issuedSupply)}
                                   </Row>
                                 )}

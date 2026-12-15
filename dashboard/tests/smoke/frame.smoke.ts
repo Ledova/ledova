@@ -42,7 +42,13 @@ async function openTheSidebar(page: Page, role: Role) {
   if (role === 'both') {
     const summary = page.getByRole('region', { name: 'Company ownership summary' });
     await expect(summary).toContainText('Issued shares140');
-    await expect(summary).toContainText('Current shareholders2');
+    await expect(summary).toMatchAriaSnapshot(`
+      - term: Current shareholders
+      - definition: "2"
+    `);
+    await expect(
+      summary.getByText(page.viewportSize()!.width < 768 ? 'Shareholders' : 'Current shareholders', { exact: true }),
+    ).toBeVisible();
     await expect(page.getByRole('link', { name: '1 decision to review' })).toHaveAttribute(
       'href',
       '/company/ledger?company=company&attention=mine#activity',

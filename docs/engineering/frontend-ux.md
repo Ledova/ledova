@@ -102,6 +102,9 @@ Never combine companies into a percentage. Label the denominator. Issued shares 
 value nor voting power. A member sees their own position and permitted aggregates. With sharing
 off, label personal percentages **of your shares** in the list and on the ring. Keep the
 denominator clear to screen readers and when the ring is hidden. Missing company totals are never zero.
+Show four figures in two rows on phones and one row on desktop. Where company totals are
+shared, align the member's count under the class total. Pair labels and values in the class
+breakdown and let long values wrap.
 Keep awards separate below ownership, showing the promise and nonzero quantities with details
 on demand. Show the award count beside the member role. Name the class from the authorised
 ownership view when available. With no personal position, explain the member’s own balance

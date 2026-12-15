@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useNavigation, type NavigationProp, type RouteProp } from '@react-navigation/native';
-import { certificateFacts, PERSONAL_OWNERSHIP, shareChange, useSubmissionOwner } from '@ledova/shared';
+import { memberCertificateHistory, PERSONAL_OWNERSHIP, useSubmissionOwner } from '@ledova/shared';
 import { DocumentClass } from './DocumentClass';
 import { Action, Actions, LoadError, Loading, Rows, Section } from '../../components/Ledger';
 import { MemberNotice, RecordGate, useMemberRefresh } from '../../components/MemberRecords';
@@ -73,7 +73,7 @@ function MemberCertificates({
   const unknownClass = !!selected && !!chosen && !item;
   const own = !!item && selectedToken === item.uuid && read.entriesReady;
   const listed = !!selected && !unknownClass && (classes.length === 0 || own);
-  const rows = [...(own ? read.entries : [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const history = own ? memberCertificateHistory(read.entries, item.symbol) : null;
   return (
     <Page testID="certificates-scroll" title="Certificates" refreshControl={refresh}>
       <MemberNotice read={read} />
@@ -103,7 +103,7 @@ function MemberCertificates({
               <Text style={look.muted}>Your account has no member record for this share class.</Text>
             ) : !item && classes.length > 1 ? null : !listed ? (
               <Text style={look.muted}>Loading your certificate records…</Text>
-            ) : rows.length === 0 ? (
+            ) : !history?.rows.length ? (
               <Text style={look.muted}>
                 {item
                   ? 'No register entries for this class yet.'
@@ -112,24 +112,20 @@ function MemberCertificates({
                     : 'No register entries yet.'}
               </Text>
             ) : (
-              <Rows>
-                {rows.map((entry) => {
-                  const facts = certificateFacts(entry, item?.symbol);
-                  return (
-                    <View key={`${token}/${entry.uuid}`} style={look.record}>
-                      <View style={look.change}>
-                        <View style={look.line}>
-                          <Text style={look.name}>{facts.entry}</Text>
-                          <Text style={look.shares}>
-                            {shareChange(entry.delta)} {item?.symbol} shares
-                          </Text>
-                        </View>
-                        <Text style={look.small}>{facts.dates}</Text>
+              <>
+                <Rows>
+                  {history.rows.map((row) => (
+                    <View key={row.uuid} style={look.row}>
+                      <View style={look.line}>
+                        <Text style={look.name}>{row.label}</Text>
+                        <Text style={look.shares}>{row.change}</Text>
                       </View>
+                      <Text style={look.small}>{row.date}</Text>
                     </View>
-                  );
-                })}
-              </Rows>
+                  ))}
+                </Rows>
+                <Text style={look.muted}>{history.note}</Text>
+              </>
             )}
           </Section>
         </RecordGate>

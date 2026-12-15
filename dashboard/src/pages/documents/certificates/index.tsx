@@ -5,6 +5,7 @@ import {
   DESTINATIONS,
   SUPPORTING_DOCUMENTS,
   PERSONAL_OWNERSHIP,
+  memberCertificateHistory,
   useCompanyCertificates,
   useSubmissionOwner,
   useAuth,
@@ -190,6 +191,10 @@ function PersonalCertificates({ company, available }: { company: string; availab
     : classes.length === 1
       ? classes[0]
       : undefined;
+  const history =
+    selected && read.selectedToken === selected.uuid && read.entriesReady
+      ? memberCertificateHistory(read.entries, selected.symbol)
+      : null;
   return (
     <CertificateWorkspace
       classes={classes}
@@ -204,18 +209,27 @@ function PersonalCertificates({ company, available }: { company: string; availab
         <p className="text-sm text-text-muted">Your account has no member record for this share class.</p>
       ) : !classes.length && record.awards.length ? (
         <p className="text-sm text-text-muted">{PERSONAL_OWNERSHIP.awardOnly}</p>
-      ) : selected && (read.selectedToken !== selected.uuid || !read.entriesReady) ? (
+      ) : selected && !history ? (
         <Loading>Loading your certificate records…</Loading>
+      ) : !history?.rows.length ? (
+        <p className="text-sm text-text-muted">
+          {selected ? 'No register entries for this class yet.' : 'No register entries yet.'}
+        </p>
       ) : (
-        <CertificateRecords
-          key={JSON.stringify([company, selected?.uuid, read.selectedUuid])}
-          selectedClass={selected}
-          own={{
-            member: record.member,
-            name: record.name,
-            entries: selected && read.selectedToken === selected.uuid ? read.entries : [],
-          }}
-        />
+        <>
+          <ul aria-label="Certificate records" className="divide-y divide-border-subtle">
+            {history.rows.map((row) => (
+              <li key={row.uuid} className="flex items-start justify-between gap-4 py-3 text-sm">
+                <div className="min-w-0 space-y-1">
+                  <p className="font-medium">{row.label}</p>
+                  <p className="text-xs text-text-muted">{row.date}</p>
+                </div>
+                <span className="max-w-[55%] shrink-0 break-words text-right tabular-nums">{row.change}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-sm text-text-muted">{history.note}</p>
+        </>
       )}
     </CertificateWorkspace>
   );

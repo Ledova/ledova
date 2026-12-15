@@ -1,6 +1,7 @@
 import type { CompanyOwnershipSummary } from '../types/domain/company-token';
 import type { OwnMemberRecord } from '../types/domain/member-access';
 import { formatDate } from './date';
+import { formatShareCount } from './formatting';
 import { hasWholeShares } from './share-quantities';
 
 export type OwnershipClass = Pick<
@@ -110,6 +111,37 @@ function sharedMemberOwnership(record: OwnMemberRecord): SharedOwnership | null 
       return null;
   } else if (summary.issuedSupply !== null || summary.totalHolders !== null) return null;
   return summary;
+}
+
+export type OwnershipView = NonNullable<ReturnType<typeof ownershipView>>;
+
+export function ownershipMetrics({ classes, summary, total }: OwnershipView, member: boolean) {
+  const figures: [label: string, value: string, shortLabel?: string][] = [];
+  if (summary) {
+    if (member) {
+      const held = classes.reduce((sum, row) => sum + BigInt(row.ownShares ?? '0'), 0n);
+      figures.push(['Your shares', formatShareCount(String(held))]);
+    }
+    figures.push(
+      ['Issued shares', summary.issuedSupply === null ? 'Not complete' : formatShareCount(summary.issuedSupply)],
+      [
+        'Current shareholders',
+        summary.totalHolders === null ? 'Not complete' : formatShareCount(String(summary.totalHolders)),
+        'Shareholders',
+      ],
+      ['Share classes', String(classes.length), 'Classes'],
+    );
+  } else {
+    figures.push(
+      ['Your issued shares', formatShareCount(total ?? '0')],
+      ['Classes held', String(classes.filter((row) => BigInt(row.ownShares ?? '0') > 0n).length)],
+    );
+  }
+  const unopened = classes.filter((row) => !row.initialized).length;
+  const notice = unopened
+    ? `Company totals are not complete. ${unopened} ${unopened === 1 ? 'share class still needs' : 'share classes still need'} setup.`
+    : null;
+  return { figures, notice };
 }
 
 export function rankOwnershipClasses<T extends { issuedSupply: string | null; name: string }>(classes: readonly T[]) {

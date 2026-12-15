@@ -8,7 +8,6 @@ import {
   shareChange,
   type CertificateFilterValues,
   type OrderSubmissionOwner,
-  type OwnMemberEntry,
   type OwnMemberRecord,
   type RegisterEntry,
   type TokenHoldersResponse,
@@ -26,84 +25,63 @@ type CompanyCertificateSource = {
   readReady: boolean;
   more: { hasMore: boolean; failed: boolean; loading: boolean; onLoad: () => unknown };
 };
-type OwnCertificateSource = Pick<OwnMemberRecord, 'member' | 'name'> & { entries: OwnMemberEntry[] };
-type CertificateRecord = { uuid: string; company?: RegisterEntry; own?: OwnMemberEntry };
 
 const COMPANY_COLUMNS =
   'md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_10rem]';
-const OWN_COLUMNS = 'md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]';
 
 export function CertificateRecords({
   selectedClass,
   onEditingChange,
   company,
-  own,
   filters,
 }: {
   selectedClass?: CertificateClass;
-  onEditingChange?: (open: boolean) => void;
+  onEditingChange: (open: boolean) => void;
   company?: CompanyCertificateSource;
-  own?: OwnCertificateSource;
-  filters?: CertificateFilterValues;
+  filters: CertificateFilterValues;
 }) {
   const [editing, setEditing] = useState<string | null>(null);
   const editingChange = useCallback(
     (uuid: string, open: boolean) => {
       setEditing((current) => (open ? uuid : current === uuid ? null : current));
-      onEditingChange?.(open);
+      onEditingChange(open);
     },
     [onEditingChange],
   );
-  const records: CertificateRecord[] = company
-    ? company.entries.filter(isCertificateEntry).map((entry) => ({ uuid: entry.uuid, company: entry }))
-    : (own?.entries ?? []).map((entry) => ({ uuid: entry.uuid, own: entry }));
-  const ordered = records.sort((a, b) =>
-    (b.company?.recordedAt ?? b.own?.createdAt ?? '').localeCompare(a.company?.recordedAt ?? a.own?.createdAt ?? ''),
-  );
-  const filtered = !!filters && (!!filters.search || filters.status !== 'all');
-  const columns = company ? COMPANY_COLUMNS : OWN_COLUMNS;
+  const ordered = (company?.entries ?? [])
+    .filter(isCertificateEntry)
+    .sort((a, b) => b.recordedAt.localeCompare(a.recordedAt));
+  const filtered = !!filters.search || filters.status !== 'all';
   return (
     <>
       {ordered.length === 0 && (
         <p role={filtered ? 'status' : undefined} className="text-sm text-text-muted">
-          {filters
-            ? emptyCompanyCertificates(
-                selectedClass?.symbol,
-                filtered,
-                !!company?.more.hasMore || !!company?.more.failed,
-              )
-            : selectedClass
-              ? 'No register entries for this class yet.'
-              : 'No register entries yet.'}
+          {emptyCompanyCertificates(selectedClass?.symbol, filtered, !!company?.more.hasMore || !!company?.more.failed)}
         </p>
       )}
       <div className={ordered.length > 0 && !editing ? TABLE_SCROLL_CLASS : undefined}>
         {ordered.length > 0 && !editing && (
           <div className={`${TABLE_HEADER_CLASS} hidden py-3 font-medium md:block`} aria-hidden="true">
-            <div className={`grid gap-4 ${columns}`}>
-              <span>{company ? 'Shareholder' : 'Change'}</span>
+            <div className={`grid gap-4 ${COMPANY_COLUMNS}`}>
+              <span>Shareholder</span>
               <span className="text-right">Shares</span>
               <span>Date</span>
-              {company && <span className="hidden text-right xl:block">Certificate</span>}
+              <span className="hidden text-right xl:block">Certificate</span>
             </div>
           </div>
         )}
         <ul aria-label="Certificate records" className="divide-y divide-border-subtle">
           {ordered.map((row) => {
-            const entry = row.company ?? row.own!;
-            const facts = certificateFacts(entry, selectedClass?.symbol);
-            const changes = row.company?.changes ?? [
-              { member: own!.member, name: facts.entry, shares: row.own!.delta },
-            ];
+            const facts = certificateFacts(row, selectedClass?.symbol);
             const focused = editing === row.uuid;
             return (
               <li
                 key={`${selectedClass?.uuid}/${row.uuid}`}
                 hidden={!!editing && !focused}
-                className={`grid gap-1 py-3 text-sm md:gap-4 md:py-4 ${columns}`}
+                className={`grid gap-1 py-3 text-sm md:gap-4 md:py-4 ${COMPANY_COLUMNS}`}
               >
                 <span className="min-w-0 space-y-1 md:col-span-2">
-                  {changes.map((change) => (
+                  {row.changes.map((change) => (
                     <span key={change.member} className="grid grid-cols-[minmax(0,1fr)_auto] gap-4">
                       <span className="break-words font-medium">{change.name ?? 'Shareholder'}</span>
                       <span className="whitespace-nowrap text-right tabular-nums">
@@ -111,10 +89,10 @@ export function CertificateRecords({
                       </span>
                     </span>
                   ))}
-                  <span className={`block text-xs text-text-muted md:text-sm ${row.company ? '' : 'md:hidden'}`}>
-                    {row.company && facts.entry}
+                  <span className="block text-xs text-text-muted md:text-sm">
+                    {facts.entry}
                     <span className="md:hidden">
-                      {row.company && ' · '}
+                      {' · '}
                       {facts.dates}
                     </span>
                   </span>
@@ -127,7 +105,7 @@ export function CertificateRecords({
                     </span>
                   )}
                 </span>
-                {company && row.company && (
+                {company && (
                   <div
                     className={
                       focused
@@ -135,7 +113,7 @@ export function CertificateRecords({
                         : 'flex flex-wrap items-start justify-end gap-2 empty:hidden md:col-span-3 xl:col-span-1'
                     }
                   >
-                    {certificateStatus(row.company) === 'reversed' && (
+                    {certificateStatus(row) === 'reversed' && (
                       <span className="mr-auto text-xs text-text-muted md:text-sm xl:mr-0 xl:text-right">
                         <span className="md:sr-only">Certificate: </span>
                         {CERTIFICATE_NONE_DUE}
@@ -144,7 +122,7 @@ export function CertificateRecords({
                     <ClassCertificate
                       sourceKey={`${company.owner.userUuid}/${company.owner.ownerAccountUuid}`}
                       register={company.register}
-                      entry={row.company}
+                      entry={row}
                       guard={company.guard}
                       sourceReady={company.sourceReady}
                       onEditingChange={editingChange}

@@ -1,5 +1,6 @@
 import { REGISTER_ENTRY_COPY } from '../constants';
-import type { RegisterEntry, RegisterEntryKind } from '../types';
+import type { OwnMemberEntry, RegisterEntry, RegisterEntryKind } from '../types';
+import { shareCount } from './formatting';
 import { formatShortDate } from './date';
 
 export const CERTIFICATE_STATUSES = [
@@ -42,8 +43,9 @@ export function certificateFacts(
     : formatShortDate(entry.effectiveOn);
   const ledgerDate =
     companyDated && entry.effectiveOn !== entry.companyEventOn ? formatShortDate(entry.effectiveOn) : null;
+  const label = REGISTER_ENTRY_COPY.ENTRY_KINDS[kind as RegisterEntryKind] ?? 'Register change';
   return {
-    entry: `${REGISTER_ENTRY_COPY.ENTRY_KINDS[kind as RegisterEntryKind] ?? 'Register change'} · ${symbol ?? ''}`,
+    entry: symbol ? `${label} · ${symbol}` : label,
     date,
     ledgerDate,
     dates: ledgerDate ? `${date} · ledger date ${ledgerDate}` : date,
@@ -53,4 +55,24 @@ export function certificateFacts(
 export function certificateContext(entry: Pick<RegisterEntry, 'kind' | 'changes' | 'companyEventOn' | 'effectiveOn'>) {
   const names = entry.changes.map((change) => change.name ?? 'Shareholder').join(' and ');
   return `${names}, ${certificateFacts(entry, undefined).date}`;
+}
+
+export function memberCertificateHistory(entries: OwnMemberEntry[], symbol: string) {
+  const rows = [...entries]
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .map((entry) => {
+      const facts = certificateFacts(entry, undefined);
+      return {
+        uuid: entry.uuid,
+        label: entry.kind.toLowerCase() === 'opening' ? 'Opening balance' : facts.entry,
+        date: entry.correctedBy ? `${facts.dates} · Reversed` : facts.dates,
+        change: `${entry.delta.startsWith('-') ? '-' : '+'}${shareCount(entry.delta.replace(/^-/, ''), symbol)}`,
+      };
+    });
+  const note = entries.every((entry) =>
+    ['opening', 'mirror_correction', 'correction'].includes(entry.kind.toLowerCase()),
+  )
+    ? 'Opening balances and corrections don’t generate certificates.'
+    : 'Contact the company about certificates.';
+  return { rows, note };
 }

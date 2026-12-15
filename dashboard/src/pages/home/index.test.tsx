@@ -311,7 +311,7 @@ it('invites and associates a member, recovers one exact request and refuses cach
   expect(screen.queryByRole('button', { name: 'Refresh member records' })).toBeNull();
   const shareClasses = screen.getByRole('list', { name: 'Share classes' });
   expect(within(shareClasses).getByRole('button', { name: 'Explore Ordinary (ORD)' })).toBeTruthy();
-  expect(within(shareClasses).getByText('10')).toBeTruthy();
+  expect(within(shareClasses).getByText('10 shares')).toBeTruthy();
   expect(screen.queryByText(MEMBER_RECORD.name)).toBeNull();
   expect(screen.queryByText(MEMBER_RECORD.residentialAddress)).toBeNull();
   expect(screen.queryByRole('button', { name: 'Read own entries for Ordinary' })).toBeNull();
@@ -526,7 +526,7 @@ it('invites and associates a member, recovers one exact request and refuses cach
   const certificatesCard = (await screen.findByRole('heading', { name: 'Certificate records' })).closest('section')!;
   expect(await within(certificatesCard).findByText('+10 ORD shares')).toBeTruthy();
   const certificateRow = within(certificatesCard).getByText('+10 ORD shares').closest('li')!;
-  expect(within(certificateRow).getByText(/^Issue · ORD/)).toBeTruthy();
+  expect(within(certificateRow).getByText('Issue')).toBeTruthy();
   expect(within(certificateRow).queryByText(MEMBER_RECORD.name)).toBeNull();
   expect(within(certificateRow).queryByText(/Certificate:|Can prepare|None due|Not applicable/)).toBeNull();
   expect(within(certificatesCard).queryByRole('button')).toBeNull();

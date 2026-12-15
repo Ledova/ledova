@@ -8,6 +8,7 @@ export function ShareClassRow({
   name,
   shares,
   detail,
+  holding,
   color,
   accessibilityLabel,
   checked,
@@ -17,6 +18,7 @@ export function ShareClassRow({
   name: string;
   shares: string | null;
   detail: string;
+  holding?: string | null;
   color: string;
   accessibilityLabel: string;
   checked?: boolean;
@@ -38,7 +40,8 @@ export function ShareClassRow({
     text: { flexBasis: 140, flexGrow: 1, flexShrink: 1, gap: 2 },
     label: { fontFamily: theme.fontFamily.medium, fontSize: 14, lineHeight: 21, color: theme.colors.text.primary },
     detail: { fontFamily: theme.fontFamily.regular, fontSize: 13, lineHeight: 18, color: theme.colors.text.muted },
-    count: { flexShrink: 1, fontVariant: ['tabular-nums' as const] },
+    figures: { flexShrink: 1, alignItems: 'flex-end' as const, gap: 2 },
+    count: { textAlign: 'right' as const, fontVariant: ['tabular-nums' as const] },
   }));
   const content = (
     <View style={styles.content}>
@@ -46,7 +49,10 @@ export function ShareClassRow({
         <Text style={styles.label}>{name}</Text>
         <Text style={styles.detail}>{detail}</Text>
       </View>
-      <Text style={[styles.label, styles.count]}>{shares === null ? 'Not recorded' : shareCount(shares)}</Text>
+      <View style={styles.figures}>
+        <Text style={[styles.label, styles.count]}>{shares === null ? 'Not recorded' : shareCount(shares)}</Text>
+        {holding && <Text style={[styles.detail, styles.count]}>{holding}</Text>}
+      </View>
     </View>
   );
   if (checked !== undefined)

@@ -8,7 +8,9 @@ import {
   memberAwards,
   memberLabel,
   ownershipColorIndex,
+  ownershipMetrics,
   ownershipView,
+  type OwnershipView as Ownership,
   PERSONAL_OWNERSHIP,
   rankOwnershipClasses,
   REGISTER_IMPORT_COPY,
@@ -37,7 +39,6 @@ import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { CompanyPicker } from './CompanyPicker';
 
 type Read = ReturnType<typeof useMemberRecords>;
-type Ownership = NonNullable<ReturnType<typeof ownershipView>>;
 type CompanyRead = ReturnType<typeof useCompanyOwnership>;
 type Place = { company: string; token: string; page: number };
 
@@ -413,7 +414,7 @@ function CompanyRegister({
                       .filter(Boolean)
                       .join(' · ')}
                   >
-                    <Metrics view={view} own={record ? ownTotal(view) : undefined} />
+                    <Metrics view={view} member={!!record} />
                     <OwnershipClasses view={view} onChoose={onChoose} />
                   </Section>
                 ) : (
@@ -556,10 +557,6 @@ function OwnershipHolders({
   );
 }
 
-function ownTotal(view: Ownership) {
-  return String(view.classes.reduce((sum, row) => sum + BigInt(row.ownShares ?? '0'), 0n));
-}
-
 function CompanyOwnership({
   company,
   chosen,
@@ -579,7 +576,7 @@ function CompanyOwnership({
         <>
           {!chosen ? (
             <Section title="Ownership overview" subtitle={memberLabel(company)}>
-              <Metrics view={view} own={ownTotal(view)} />
+              <Metrics view={view} member />
               <OwnershipClasses view={view} onChoose={onChoose} />
             </Section>
           ) : (
@@ -600,36 +597,15 @@ function CompanyOwnership({
   );
 }
 
-function Metrics({ view, own }: { view: Ownership; own: string | undefined }) {
+function Metrics({ view, member }: { view: Ownership; member: boolean }) {
   const look = useDashboardStyles();
   const styles = useCompanyStyles();
-  const figures: [label: string, value: string, shortLabel?: string][] = view.summary
-    ? [
-        ...(own === undefined ? [] : [['Your shares', formatShareCount(own)] as [string, string]]),
-        [
-          'Issued shares',
-          view.summary.issuedSupply === null ? 'Not complete' : formatShareCount(view.summary.issuedSupply),
-        ],
-        [
-          'Current shareholders',
-          view.summary.totalHolders === null ? 'Not complete' : formatShareCount(String(view.summary.totalHolders)),
-          'Shareholders',
-        ],
-        ['Share classes', String(view.summary.classes.length), 'Classes'],
-      ]
-    : [
-        ['Your issued shares', formatShareCount(view.total ?? '0')],
-        [
-          'Classes held',
-          String(view.classes.filter(({ ownShares }) => ownShares !== null && BigInt(ownShares) > 0n).length),
-        ],
-      ];
+  const { figures, notice } = ownershipMetrics(view, member);
   const { width, fontScale } = useWindowDimensions();
   const columns = figures.length === 3 ? 3 : 2;
   const inline =
     width / fontScale < (columns === 3 ? 370 : 320) ||
     figures.some(([, value]) => value.length > (columns === 3 ? 7 : 9));
-  const unopened = view.classes.filter(({ initialized }) => !initialized).length;
   return (
     <View accessibilityLabel="Company ownership summary" style={look.metrics}>
       {figures.map(([label, value, shortLabel], index) => (
@@ -648,12 +624,7 @@ function Metrics({ view, own }: { view: Ownership; own: string | undefined }) {
           <Text style={[look.metricValue, inline && look.inlineValue]}>{value}</Text>
         </View>
       ))}
-      {unopened > 0 && (
-        <Text style={styles.muted}>
-          Company totals are not complete. {unopened}{' '}
-          {unopened === 1 ? 'share class still needs' : 'share classes still need'} setup.
-        </Text>
-      )}
+      {notice && <Text style={styles.muted}>{notice}</Text>}
     </View>
   );
 }
@@ -687,10 +658,10 @@ function OwnershipClasses({ view, onChoose }: { view: Ownership; onChoose: (toke
                   !personalOnly && percentage && row.ownShares !== null
                     ? `${percentage} ${PERSONAL_OWNERSHIP.companyBasis}`
                     : proportion,
-                  held,
                 ]
                   .filter(Boolean)
                   .join(' · ')}
+                holding={held}
                 color={theme.colors.chart[ownershipColorIndex(classes, row.uuid)]}
                 accessibilityLabel={[
                   `Explore ${row.name} (${row.symbol})`,
@@ -738,14 +709,16 @@ function ClassDetails({
   return (
     <Section title={chosen.name}>
       <Rows>
-        <Fact label="Share class">{chosen.symbol}</Fact>
+        <Fact inline label="Share class">
+          {chosen.symbol}
+        </Fact>
         {!view.personalOnly && (
-          <Fact label="Issued shares">
+          <Fact inline label="Issued shares">
             {chosen.issuedSupply === null ? 'Not recorded' : formatShareCount(chosen.issuedSupply)}
           </Fact>
         )}
         {record && (
-          <Fact label="Your shares">
+          <Fact inline label="Your shares">
             {chosen.ownShares === null ? 'Not recorded' : formatShareCount(chosen.ownShares)}
           </Fact>
         )}
@@ -754,7 +727,9 @@ function ClassDetails({
           chosen.issuedSupply !== null &&
           chosen.issuedSupply !== '0' &&
           chosen.ownShares !== null && (
-            <Fact label="Your share of this class">{sharePercentage(chosen.ownShares, chosen.issuedSupply)}</Fact>
+            <Fact inline label="Your share of this class">
+              {sharePercentage(chosen.ownShares, chosen.issuedSupply)}
+            </Fact>
           )}
       </Rows>
       {children}
