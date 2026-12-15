@@ -16,12 +16,14 @@ import { InSignedInFrame } from '@components/InSignedInFrame';
 import { Loading, LoadError, Row, Rows, Section, Failure } from '@components/Ledger';
 import { FormActions, Page, PageAction, PageLink } from '@components/Page';
 import { PageTitle } from '@components/PageTitle';
+import { useAccountReturn } from '@hooks/useAccountReturn';
 import { clearMemberInvitation } from '@utils/memberInvitation';
 import { ROOT_PATH, SIGNIN_PATH, SIGNUP_PATH } from '@utils/paths';
 import { useMemberInvitation } from './useMemberInvitation';
 
 export default function MemberInvitationPage() {
   const inFrame = useContext(InSignedInFrame);
+  const returnToAccount = useAccountReturn();
   const [typed, setTyped] = useState('');
   const {
     hasLink,
@@ -127,9 +129,19 @@ export default function MemberInvitationPage() {
         <Loading>Loading your invitation…</Loading>
       )}
       <FormActions>
-        {!(ready && (accepted || shown?.status === 'accepted')) && (
-          <PageLink to={ROOT_PATH} label="Not now" onClick={clearMemberInvitation} />
-        )}
+        {!(ready && (accepted || shown?.status === 'accepted')) &&
+          (returnToAccount ? (
+            <PageAction
+              label="Not now"
+              disabled={busy}
+              onClick={() => {
+                clearMemberInvitation();
+                returnToAccount();
+              }}
+            />
+          ) : (
+            <PageLink to={ROOT_PATH} label="Not now" disabled={busy} onClick={clearMemberInvitation} />
+          ))}
         {hasCode && !auth.isLoading && !auth.isUnavailable && !auth.isAuthenticated && (
           <>
             <PageLink to={SIGNUP_PATH} label="Create account" />

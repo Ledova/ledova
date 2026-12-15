@@ -192,7 +192,14 @@ export function AccountSettings() {
           <SettingRow
             label={PERSONAL_OWNERSHIP.invitation}
             detail="Use the link or code from your company’s email."
-            action={<PageLink to={MEMBER_INVITATION_PATH} label="Accept" context="member invitation" />}
+            action={
+              <PageLink
+                to={MEMBER_INVITATION_PATH}
+                state={{ fromAccount: true }}
+                label="Accept"
+                context="member invitation"
+              />
+            }
           />
           <SettingRow
             label="Company officer invitation"
@@ -201,6 +208,7 @@ export function AccountSettings() {
               <PageLink
                 to={`${context?.companyPath(DESTINATIONS.companyTeam.path) ?? DESTINATIONS.companyTeam.path}#accept`}
                 label="Accept"
+                state={{ fromAccount: true }}
                 context="company officer invitation"
               />
             }

@@ -18,7 +18,7 @@ import { AccountCheck } from '../../components/AccountCheck';
 import { CompanyContextNotice } from '../../components/CompanyContextNotice';
 import { FilterPopover } from '../../components/FilterPopover';
 import { Action, Actions, FormActions, LoadError, Loading, Section, useCardStyles } from '../../components/Ledger';
-import { LeaveWarning } from './LeaveWarning';
+import { LeaveWarning } from '../../components/LeaveWarning';
 import { Page } from '../../components/Page';
 import { Choices } from '../../components/Field';
 import { SelectField } from '../../components/SelectField';

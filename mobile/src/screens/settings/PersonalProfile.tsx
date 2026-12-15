@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { FIELD_LIMITS, PERSONAL_OWNERSHIP, failureSentence } from '@ledova/shared';
 import { Action, Actions, Fact, FormActions, Outcome, Rows, Section } from '../../components/Ledger';
+import { LeaveWarning } from '../../components/LeaveWarning';
 import { Field } from '../../components/Field';
 import { useThemedStyles } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
@@ -80,6 +81,9 @@ export function PersonalProfile({ profile }: { profile: ReturnType<typeof useUse
       )}
       {isEditing && (
         <View style={look.form}>
+          {(update.isPending ||
+            fullName !== (userProfile?.fullName ?? '') ||
+            residentialAddress !== (userProfile?.residentialAddress ?? '')) && <LeaveWarning held={update.isPending} />}
           <Text style={styles.muted}>{PERSONAL_OWNERSHIP.profileNote}</Text>
           <Field
             label="Full name"

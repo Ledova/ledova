@@ -70,9 +70,10 @@ inline, with aligned Cancel and save actions. Account-only phone, birth date, ci
 residence country details have been removed, including their stored values
 ([decision](../decisions.md#accounts-and-sessions)).
 
-To change your full name or address, choose **Edit**, change
-them and choose **Save**. These details are self-reported. A Profile save creates no company
-appointment or member association. While your account is linked to a member of
+Choose **Edit** to change your full name or address, then choose **Save**. If you switch to
+Account before saving, choose **Leave** to discard the changes or dismiss the warning to
+keep editing. These details are self-reported. A Profile save creates no company appointment
+or member association. While your account is linked to a member of
 a company's register, saving your full name or residential address also updates that register, with
 a dated record in its history; an empty field keeps what the register holds. An address can be
 postal; Ledova does not require every company administrator to provide a residential address
@@ -96,13 +97,15 @@ the Profile change described above.
 On the web, **Account** shows **Security** (the password with **Change**), **Account details** (**Member
 since**, such as "21 Oct 2026", and **Last login**, including a first session started by email verification), **Terms of
 Service**, **Invitations** and **Your appointments**.
-Terms shows the accepted version’s timestamp or an explicit **Accept** action beside the
-versioned text; earlier booleans are not treated as acceptance. Invitations has a
-**Member invitation** row whose **Accept** opens
-[Member invitation](member-records.md#accepting-an-invitation), and a **Company officer
-invitation** row whose **Accept** opens Team's accept form (owner, 3 and 5 November 2026). Your
-appointments lists your company appointments, with **Show the declaration** where one was recorded
-and **Revoke** until it is revoked, and, for a company's owner, **Representative authority**
+Terms shows when you accepted the current version or offers **Accept** beside its text.
+Earlier yes/no answers do not establish acceptance of a specific version.
+
+In **Invitations**, choose **Accept** to open a [member invitation](member-records.md#accepting-an-invitation)
+or a company officer invitation. To return to Account, choose **Not now** for a member invitation
+or **Cancel** for an officer invitation. After accepting an officer invitation, choose **Done**.
+
+**Your appointments** lists each appointment with **Show the declaration** where one was
+recorded, **Revoke** until it is revoked and **Representative authority** for a company's owner
 ([appointments](companies.md#team-invitations-and-appointments)). The theme is the **Dark theme**
 switch beside Sign out (remembered in this browser with Paper as the default).
 

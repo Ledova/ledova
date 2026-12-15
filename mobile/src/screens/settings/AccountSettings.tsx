@@ -192,7 +192,7 @@ export function AccountSettings() {
               <Action
                 label="Accept"
                 accessibilityLabel="Accept company officer invitation"
-                onPress={() => navigation.navigate('Team', { accept: true })}
+                onPress={() => navigation.navigate('Team', { accept: true, fromAccount: true })}
               />
             }
           />

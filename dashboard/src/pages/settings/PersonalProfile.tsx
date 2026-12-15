@@ -89,6 +89,10 @@ export function PersonalProfile({ profile }: { profile: ReturnType<typeof useUse
         {isEditing ? (
           <form
             className="space-y-4 border-t border-border-subtle pt-4"
+            data-held={isUpdating || undefined}
+            data-unsaved={
+              fullName !== (userProfile.fullName ?? '') || residentialAddress !== (userProfile.residentialAddress ?? '')
+            }
             onSubmit={(event) => {
               event.preventDefault();
               if (!blocked)

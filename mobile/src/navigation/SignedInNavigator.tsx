@@ -65,7 +65,7 @@ export type SignedInStackParamList = {
   Settings: undefined;
   Account: undefined;
   DataPrivacy: undefined;
-  Team: { accept?: boolean } | undefined;
+  Team: { accept?: boolean; fromAccount?: true } | undefined;
   Authority: undefined;
   AuthorityRequest: { uuid: string };
   Invitation: undefined;

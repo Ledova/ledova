@@ -153,8 +153,8 @@ alone does not hold the screen. Keep the original company, person, class, appoin
 key through [recovery](frontend.md#recovering-a-submitted-company-request). Navigate after a save
 only when the request settles.
 
-Use `LeaveWarning` for edited share issues and transfers. Cancelling the warning keeps the
-draft. Leave resumes the requested navigation. Step changes, searches and choosing an issue type
+Use the shared `LeaveWarning` for edited personal details, share issues and transfers. Cancelling
+the warning keeps the draft. Leave resumes the requested navigation. Step changes, searches and choosing an issue type
 alone need no warning. Cancelling an issue closes it directly. Transfer Cancel leaves the page,
 so it checks for edits like the header arrow and swipe. Pending requests keep their removal block.
 Show transfer retry guidance only after an uncertain result.

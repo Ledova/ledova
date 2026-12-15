@@ -35,19 +35,25 @@ import { AcceptInvitationForm, TeamInvitationForm } from './TeamForms';
 const LEDE = 'Manage company appointments and invitations.';
 
 export function TeamScreen({ route }: { route?: RouteProp<SignedInStackParamList, 'Team'> }) {
-  return route?.params?.accept ? <InvitationTask /> : <CompanyTeam autoAccept={route?.params?.accept !== false} />;
+  return route?.params?.accept ? (
+    <InvitationTask fromAccount={route.params.fromAccount} />
+  ) : (
+    <CompanyTeam autoAccept={route?.params?.accept !== false} />
+  );
 }
 
-function InvitationTask() {
+function InvitationTask({ fromAccount }: { fromAccount?: boolean }) {
+  const navigation = useNavigation<NavigationProp<SignedInStackParamList, 'Team'>>();
   const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
   return owner ? (
     <OwnInvitationTask
       key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}`}
       owner={owner}
       currentOwner={boundary.get}
+      onClose={() => (fromAccount ? navigation.goBack() : navigation.setParams({ accept: false }))}
     />
   ) : (
-    <Page testID="team-scroll" title="Team">
+    <Page testID="team-scroll" title="Officer invitation">
       <AccountCheck />
     </Page>
   );
@@ -56,13 +62,14 @@ function InvitationTask() {
 function OwnInvitationTask({
   owner,
   currentOwner,
+  onClose,
 }: {
   owner: OrderSubmissionOwner;
   currentOwner: () => OrderSubmissionOwner | null;
+  onClose: () => void;
 }) {
   const preferences = useUserPreferences();
   const client = useQueryClient();
-  const navigation = useNavigation<NavigationProp<SignedInStackParamList, 'Team'>>();
   const [busy, setBusy] = useState(false);
   usePreventRemove(busy, () => {});
   const available = !preferences.isError && !preferences.isFetching;
@@ -74,8 +81,7 @@ function OwnInvitationTask({
   return (
     <Page
       testID="team-scroll"
-      title="Team"
-      lede={LEDE}
+      title="Officer invitation"
       held={busy}
       available={available}
       unavailable={<AccountCheck />}
@@ -85,7 +91,7 @@ function OwnInvitationTask({
           disabled={!available}
           guard={guard}
           onBusy={setBusy}
-          onCancel={() => navigation.setParams({ accept: false })}
+          onCancel={onClose}
           onRecorded={() => void client.invalidateQueries({ queryKey: ownAppointmentsKey(owner) })}
         />
       </Section>
