@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { View, Text, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, ScrollView, Keyboard, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GradientBackground } from '../../../components/GradientBackground';
 import { StackActions, useIsFocused, useNavigation, NavigationProp } from '@react-navigation/native';
@@ -194,7 +194,10 @@ export function EmailConfirmationScreen() {
                 label="Resend code"
                 disabled={isLoading}
                 sending={isResending}
-                onPress={handleResend}
+                onPress={() => {
+                  Keyboard.dismiss();
+                  void handleResend();
+                }}
               />
               <AccountRecovery email={email} disabled={isLoading || isResending} />
               <AuthFooterText>
