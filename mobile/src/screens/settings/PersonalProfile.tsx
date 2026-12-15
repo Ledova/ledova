@@ -1,8 +1,9 @@
-import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { useContext, useState } from 'react';
+import { Keyboard, Platform, Text, View, type TextInputInstance } from 'react-native';
 import { FIELD_LIMITS, PERSONAL_OWNERSHIP, failureSentence } from '@ledova/shared';
 import { Action, Actions, Fact, FormActions, Outcome, Rows, Section } from '../../components/Ledger';
 import { LeaveWarning } from '../../components/LeaveWarning';
+import { PageScroll } from '../../components/Page';
 import { Field } from '../../components/Field';
 import { useThemedStyles } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
@@ -10,6 +11,7 @@ import type { useUserProfile } from '../../hooks/useUserProfile';
 
 export function PersonalProfile({ profile }: { profile: ReturnType<typeof useUserProfile> }) {
   const styles = useCompanyStyles();
+  const reveal = useContext(PageScroll);
   const look = useThemedStyles((theme) => ({
     form: {
       gap: theme.spacing.md,
@@ -96,6 +98,12 @@ export function PersonalProfile({ profile }: { profile: ReturnType<typeof useUse
             label="Address"
             value={residentialAddress}
             multiline
+            scrollEnabled={false}
+            onLayout={({ currentTarget }) => {
+              const input = currentTarget as TextInputInstance;
+              const keyboard = Platform.OS === 'ios' && Keyboard.metrics();
+              if (keyboard && input.isFocused?.()) reveal(input, keyboard.screenY);
+            }}
             editable={!blocked}
             onChange={setResidentialAddress}
           />
