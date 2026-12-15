@@ -11,8 +11,11 @@ export function OwnershipMetrics({ summary, own }: { summary: CompanyOwnershipSu
           ['Current shareholders', summary.totalHolders === null ? 'Not complete' : String(summary.totalHolders)],
           ['Share classes', String(summary.classes.length)],
         ].map(([label, value], index) => (
-          <div key={label} className={`min-w-0 ${index === 0 && own === undefined ? 'col-span-2 sm:col-span-1' : ''}`}>
-            <dt className="text-sm text-text-muted">{label}</dt>
+          <div
+            key={label}
+            className={`flex min-w-0 flex-col ${index === 0 && own === undefined ? 'col-span-2 sm:col-span-1' : ''}`}
+          >
+            <dt className="flex-1 text-sm text-text-muted">{label}</dt>
             <dd className="mt-1 break-words text-2xl font-medium tabular-nums text-text-primary">{value}</dd>
           </div>
         ))}

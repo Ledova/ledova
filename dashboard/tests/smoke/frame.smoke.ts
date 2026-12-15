@@ -92,9 +92,7 @@ async function openTheSidebar(page: Page, role: Role) {
     await expect(page.getByText('Your issued shares', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Explore Ordinary shares (ORD)', exact: true }).click();
     await expect(page.getByRole('list', { name: 'Ordinary shares shareholders' })).toHaveCount(0);
-    await expect(
-      page.getByText('Only your own holdings and awards are shown. Other shareholders’ records are private.'),
-    ).toBeVisible();
+    await expect(page.getByText('Other shareholders’ records are private.', { exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Certificates (Ordinary shares)', exact: true })).toHaveAttribute(
       'href',
       '/documents/certificates?class=ordinary&company=company',

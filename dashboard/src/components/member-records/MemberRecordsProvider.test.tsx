@@ -164,7 +164,7 @@ it('updates ownership and member workflows after invalidation without idle refre
       </ApiClientProvider>
     </QueryClientProvider>,
   );
-  await screen.findByText('No register entries yet.');
+  await screen.findByText(/Certificates are for issued shares/);
   const activeReads = api.get.mock.calls.length;
   await act(async () => {
     fireEvent(window, new Event('focus'));
@@ -281,7 +281,8 @@ it('updates ownership and member workflows after invalidation without idle refre
   expect(screen.queryByRole('button', { name: /Download.*(entitlement|correction)/ })).toBeNull();
   record = { ...MEMBER_RECORD, classes: [] };
   await refreshRead();
-  expect(await screen.findByText('No issued shares yet.')).toBeTruthy();
+  expect(await screen.findByText('You hold no issued shares.')).toBeTruthy();
+  expect(screen.queryByText('No share classes yet.')).toBeNull();
   await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
   expect(screen.getByRole('img', { name: /3 unvested, 2 vested, awaiting issue, 0 issued from award/ })).toBeTruthy();
   record = {
@@ -291,7 +292,7 @@ it('updates ownership and member workflows after invalidation without idle refre
   await refreshRead();
   await screen.findByText('Your ownership records could not be loaded.');
   expect(screen.queryByRole('img')).toBeNull();
-  expect(screen.queryByText('No issued shares yet.')).toBeNull();
+  expect(screen.queryByText('You hold no issued shares.')).toBeNull();
   record = {
     ...record,
     awards: [{ ...MEMBER_RECORD.awards[0], shares: '0', vestedShares: '0', availableShares: '0' }],
@@ -331,7 +332,7 @@ it('updates ownership and member workflows after invalidation without idle refre
   expect(screen.queryByRole('list', { name: 'Certificate records' })).toBeNull();
   expect(screen.getByText('Your ownership records could not be loaded.')).toBeTruthy();
   expect(screen.queryByText(/No company relationships yet/)).toBeNull();
-  expect(screen.queryByText('No issued shares yet.')).toBeNull();
+  expect(screen.queryByText('You hold no issued shares.')).toBeNull();
   refused = false;
   fireEvent.click(
     screen.getByRole('button', { name: 'Try again', description: 'Your ownership records could not be loaded.' }),

@@ -89,7 +89,7 @@ export function workspaceViews(company?: { canManage: boolean; canReadRegister: 
   const manage = company?.canManage;
   return {
     Profile: WORKSPACE_VIEWS.Profile,
-    Access: WORKSPACE_VIEWS.Access.filter(({ route }) => (route === 'Team' ? manage : read)),
+    Access: WORKSPACE_VIEWS.Access.filter(({ route }) => manage && (route === 'Team' || read)),
     Reports: WORKSPACE_VIEWS.Reports.filter(({ route }) => read && (route === 'InspectionCopies' || manage)),
   };
 }

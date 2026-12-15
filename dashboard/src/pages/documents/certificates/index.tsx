@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   CERTIFICATE_STATUSES,
+  PERSONAL_OWNERSHIP,
   useCompanyCertificates,
   useSubmissionOwner,
   useAuth,
@@ -186,6 +187,8 @@ function PersonalCertificates({ company, available }: { company: string; availab
         <Loading>Loading your certificate records…</Loading>
       ) : requested && !selected ? (
         <p className="text-sm text-text-muted">Your account has no member record for this share class.</p>
+      ) : !classes.length && record.awards.length ? (
+        <p className="text-sm text-text-muted">{PERSONAL_OWNERSHIP.awardOnly}</p>
       ) : selected && (read.selectedToken !== selected.uuid || !read.entriesReady) ? (
         <Loading>Loading your certificate records…</Loading>
       ) : (

@@ -119,7 +119,14 @@ export {
 } from './record-groups';
 export { classFacts, ownershipSummary } from './register-ownership';
 export { hasWholeShares, wholeShares } from './share-quantities';
-export { ownershipColorIndex, ownershipView, rankOwnershipClasses, type OwnershipClass } from './memberOwnership';
+export {
+  memberAwards,
+  memberLabel,
+  ownershipColorIndex,
+  ownershipView,
+  rankOwnershipClasses,
+  type OwnershipClass,
+} from './memberOwnership';
 export {
   CERTIFICATE_NONE_DUE,
   CERTIFICATE_STATUSES,
