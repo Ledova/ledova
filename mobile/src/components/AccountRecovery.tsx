@@ -7,8 +7,10 @@ export function AccountRecovery({ email, disabled }: { email: string; disabled: 
   const styles = useFooterStyles();
   const apiClient = useApiClient();
   const [sending, setSending] = useState(false);
+  const inactive = disabled || sending;
 
   async function recover() {
+    if (inactive) return;
     if (!email.trim()) {
       Alert.alert('Enter your email', 'Enter your account email above, then choose Send reset link.');
       return;
@@ -27,7 +29,6 @@ export function AccountRecovery({ email, disabled }: { email: string; disabled: 
     }
   }
 
-  const inactive = disabled || sending;
   return (
     <View style={styles.recovery}>
       <Text style={styles.text}>Can&apos;t sign in?</Text>
@@ -36,6 +37,7 @@ export function AccountRecovery({ email, disabled }: { email: string; disabled: 
         accessibilityState={{ disabled: inactive, busy: sending }}
         disabled={inactive}
         onPress={recover}
+        onAccessibilityTap={recover}
         style={styles.action}
       >
         <Text style={[styles.text, styles.link, inactive && styles.disabled]}>
