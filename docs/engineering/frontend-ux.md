@@ -357,6 +357,9 @@ address and task links; the sidebar footer identifies it without another company
 page label. When the selected company is unavailable, `CompanyContextNotice`
 (`dashboard/src/components/CompanyContextNotice.tsx`) links to Dashboard. An explicit company link is
 never silently replaced with a different company. Valid company and record links still open directly.
+For a Ledger record link without a company, the record page adds it once. A saved setup waits
+for the company in the address to match the listed class before showing the review. This keeps
+a pending address update from undoing Cancel.
 Account-wide Profile, own appointments and invitation acceptance do not depend on the selected company.
 
 Share-class, person and other record choices stay with their tasks. These rules and the
