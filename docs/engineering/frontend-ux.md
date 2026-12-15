@@ -128,7 +128,10 @@ and why an award alone has no certificate. Explain when issued shares already co
   immediately above the details. Return to the class row on its page or to search if unavailable.
   Native restores the overview scroll position. Keep decisions on the overview.
 - Show Class details for authorised readers and Certificates for members in a class they hold.
-  Use a chevron for rows that open detail. No second class filter.
+  Open Certificates from a holding with a header Back action to that Dashboard class.
+  Choosing another history here replaces the current view so Back takes one step.
+  Direct and menu visits keep normal navigation. Bring a linked or restored class into
+  view when its details load. Use a chevron for rows that open detail. No second class filter.
 - Only company-authorised readers see ranked holders. Keep exact quantities and percentages
   visible beside bars, stacking above them on narrow screens. Use the full class on a fixed
   0–100% scale across pages. Never inflate small holdings. Holder rows highlight only.

@@ -122,15 +122,17 @@ function SignedInOwnership({
   const overview = !phone || !selected || awaitingLedger;
   const trail = useRef<HTMLElement>(null);
   const details = useRef<HTMLHeadingElement>(null);
-  const previous = useRef({ companyUuid, selected });
+  const previous = useRef({ companyUuid, selected: '', phone });
+  const showDetails = !!view && !awaitingLedger;
   useLayoutEffect(() => {
+    if (selected && !showDetails) return;
     const returned = previous.current;
-    previous.current = { companyUuid, selected };
-    if (returned.companyUuid !== companyUuid) return;
+    previous.current = { companyUuid, selected, phone };
     if (selected) {
-      if (returned.selected !== selected) details.current?.focus({ preventScroll: true });
+      if (returned.companyUuid === companyUuid && returned.selected === selected && returned.phone === phone) return;
+      details.current?.focus({ preventScroll: true });
       (phone ? document.getElementById('main') : trail.current)?.scrollIntoView?.();
-    } else if (returned.selected) {
+    } else if (returned.companyUuid === companyUuid && returned.selected) {
       const rows = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-class-uuid]'));
       const target =
         rows.find((row) => row.dataset.classUuid === returned.selected) ??
@@ -139,7 +141,7 @@ function SignedInOwnership({
         rows[0];
       target?.focus();
     }
-  }, [companyUuid, selected, phone]);
+  }, [companyUuid, selected, phone, showDetails]);
   const failed =
     directory?.hasError ||
     memberInvalid ||
@@ -377,6 +379,7 @@ function SignedInOwnership({
                                         `${DESTINATIONS.certificates.path}?class=${selectedClass.uuid}`,
                                       ) ?? `${DESTINATIONS.certificates.path}?class=${selectedClass.uuid}`
                                     }
+                                    state={{ fromHolding: selectedClass.uuid }}
                                     label="Certificates"
                                     context={selectedClass.name}
                                   />
