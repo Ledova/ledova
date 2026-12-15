@@ -171,6 +171,11 @@ export function useMemberDocuments({
     setBusy(true);
     setError('');
     let refused = false;
+    const checkRefusal = (failure: unknown): never => {
+      const status = failureStatus(failure);
+      refused = status !== undefined && status >= 400 && status < 500;
+      throw failure;
+    };
     try {
       check();
       let requestSet = pending.current;
@@ -214,7 +219,11 @@ export function useMemberDocuments({
             };
             const checkUpload = () => checkPreparation(requestSet!.appointment, requestSet!);
             if (!upload.receipt) {
-              const { data } = await uploadRegisterEvidence(apiClient, { ...uploadRequest, file }, config(checkUpload));
+              const { data } = await uploadRegisterEvidence(
+                apiClient,
+                { ...uploadRequest, file },
+                config(checkUpload),
+              ).catch(checkRefusal);
               checkUpload();
               if (!isRegisterEvidenceReceipt(data, uploadRequest, file.size))
                 throw createUserFriendlyError('The document upload could not be confirmed. Recover the original save.');
@@ -233,11 +242,7 @@ export function useMemberDocuments({
           }
           const checkWrite = () => checkPreparation(requestSet!.appointment, requestSet!);
           const { data } = await createRegisterMemberDocument(apiClient, request, config(checkWrite)).catch(
-            (failure) => {
-              const status = failureStatus(failure);
-              refused = status !== undefined && status >= 400 && status < 500;
-              throw failure;
-            },
+            checkRefusal,
           );
           check();
           if (!isRegisterMemberDocumentReceipt(data, request))
@@ -255,10 +260,12 @@ export function useMemberDocuments({
     } catch (failure) {
       try {
         guard();
-        const status = failureStatus(failure);
-        if (refused || (status !== undefined && status >= 400 && status < 500 && !requests.current.size)) {
+        let message = failureSentence(failure, 'The documents could not be confirmed. Recover the original save.');
+        if (refused) {
           pending.current = null;
           const completed = new Set(confirmed.current);
+          if (completed.size)
+            message = `${completed.size} ${completed.size === 1 ? 'document' : 'documents'} saved. Only unsaved files are shown. ${message}`;
           setEditor(
             (current) =>
               current && { ...current, documents: current.documents.filter((row) => !completed.has(row.id)) },
@@ -268,8 +275,7 @@ export function useMemberDocuments({
           setHeld(false);
           void client.invalidateQueries({ queryKey: memberDocumentsKey(owner, company) });
         }
-        if (mounted.current)
-          setError(failureSentence(failure, 'The documents could not be confirmed. Recover the original save.'));
+        if (mounted.current) setError(message);
       } catch {
         return;
       }

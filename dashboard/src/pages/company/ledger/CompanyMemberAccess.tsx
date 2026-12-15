@@ -77,6 +77,13 @@ export function CompanyMemberAccess({
   const [revokeMember, setRevokeMember] = useState('');
   const [revoking, setRevoking] = useState<{ uuid: string; name: string } | null>(null);
   const [withdrawing, setWithdrawing] = useState<{ uuid: string; name: string } | null>(null);
+  const retryAction = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (access.retry && !access.busy) {
+      retryAction.current?.focus({ preventScroll: true });
+      retryAction.current?.scrollIntoView?.({ block: 'center' });
+    }
+  }, [access.retry, access.busy]);
   const reasonField = useRef<HTMLTextAreaElement>(null);
   const cancelledRevoke = useRef('');
   useEffect(() => {
@@ -123,6 +130,7 @@ export function CompanyMemberAccess({
         {access.retry && (
           <Actions>
             <PageAction
+              ref={retryAction}
               label="Retry original company member action"
               disabled={access.busy}
               onClick={() => void access.recover()}

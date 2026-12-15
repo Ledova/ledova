@@ -250,7 +250,9 @@ Subscription agreement or Other supporting document attachments. Add them in the
 while setting up the ledger, or afterwards from the shareholder's page. That page keeps the person
 fixed. **Add** opens Category and File together. Choose a class before picking files if the person
 holds several. **Add document** adds another file for that class. Remove all chosen files to
-change class. Class pages do not duplicate these attachments.
+change class. If a later file is refused, the form counts saved documents and keeps only the
+remaining files for editing. If the result is uncertain, recover the original save before editing.
+Class pages do not duplicate these attachments.
 
 Each attachment belongs to the company, person and share class; a setup attachment also keeps its
 source opening record. Recording existing holdings creates no historical share issue. For a

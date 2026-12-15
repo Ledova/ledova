@@ -145,7 +145,7 @@ function CompanyMemberAccess({
           inviteMember={inviteMember}
           refreshing={refreshing}
           onOpenChange={setOpen}
-          onInviting={toTop}
+          toTop={toTop}
         />
       )}
     </Page>
@@ -162,7 +162,7 @@ function MemberAccess({
   inviteMember,
   refreshing,
   onOpenChange,
-  onInviting,
+  toTop,
 }: {
   owner: OrderSubmissionOwner;
   guard: () => void;
@@ -173,7 +173,7 @@ function MemberAccess({
   inviteMember?: string;
   refreshing: boolean;
   onOpenChange: (open: boolean) => void;
-  onInviting: () => void;
+  toTop: () => void;
 }) {
   const styles = useCompanyStyles();
   const look = useShareholderStyles();
@@ -225,9 +225,10 @@ function MemberAccess({
   useEffect(() => {
     onOpenChange(inviting || !!revokeMember || held);
   }, [onOpenChange, inviting, revokeMember, held]);
+  const retryReady = !!access.retry && !access.busy;
   useEffect(() => {
-    if (inviting) onInviting();
-  }, [inviting, onInviting]);
+    if (inviting || retryReady) toTop();
+  }, [inviting, retryReady, toTop]);
   const invitations = access.access?.invitations ?? [];
   const associations = access.access?.associations ?? [];
   const deadline = (item: MemberInvitation) =>
