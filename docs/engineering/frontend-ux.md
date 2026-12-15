@@ -226,7 +226,8 @@ Keep the same placement, order and wording on both clients.
 - Keep full-width primary buttons on sign-in and signup forms. On sign-in and signup email
   verification, put password recovery below the divider in the centred footer. Match the
   Get started text style. Web links to Reset password. Native keeps Send reset link as a
-  button because it requests an email. Keep Resend code with Verify.
+  button because it requests an email. On email verification, put Resend code first in
+  this footer with the same text style and tap target. Keep Verify alone inside the card.
 - Keep navigation, disclosures, form choices, filters and the notification bell distinct.
   Inline links and Show/Hide controls keep their existing styles and accessible tap areas.
 

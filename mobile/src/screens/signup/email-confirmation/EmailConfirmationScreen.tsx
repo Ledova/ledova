@@ -11,11 +11,10 @@ import { layout } from '../../../styles';
 import { useAppTheme, useThemedStyles } from '../../../contexts';
 import { AuthTopBar, ScreenHeader } from '../../../components/header';
 import { Field } from '../../../components/Field';
-import { Action, Actions } from '../../../components/Ledger';
 import { AccountRecovery } from '../../../components/AccountRecovery';
 import { AuthDivider } from '../../../components/auth/AuthDivider';
 import { AuthSubmit } from '../../../components/auth/AuthSubmit';
-import { AuthFooter, AuthFooterText, AuthLink } from '../../../components/auth/AuthFooter';
+import { AuthEmailAction, AuthFooter, AuthFooterText, AuthLink } from '../../../components/auth/AuthFooter';
 
 export function EmailConfirmationScreen() {
   const theme = useAppTheme();
@@ -185,18 +184,18 @@ export function EmailConfirmationScreen() {
               <AuthSubmit busy={isLoading} busyLabel="Verifying…" onPress={handleConfirm}>
                 Verify
               </AuthSubmit>
-              <Actions>
-                <Action
-                  label={isResending ? 'Sending…' : 'Resend code'}
-                  disabled={isResending || isLoading}
-                  onPress={() => void handleResend()}
-                />
-              </Actions>
             </View>
 
             <AuthDivider />
 
             <AuthFooter>
+              <AuthEmailAction
+                prompt="Didn't get a code?"
+                label="Resend code"
+                disabled={isLoading}
+                sending={isResending}
+                onPress={handleResend}
+              />
               <AccountRecovery email={email} disabled={isLoading || isResending} />
               <AuthFooterText>
                 Already reset it?{' '}

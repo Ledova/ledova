@@ -3,7 +3,7 @@ export { AuthLayoutAction } from './AuthLayoutAction';
 export { AuthHeader } from './AuthHeader';
 export { AuthCard } from './AuthCard';
 export { AuthDivider } from './AuthDivider';
-export { AuthRecovery } from './AuthRecovery';
+export { AuthRecovery, AuthResendCode } from './AuthRecovery';
 export { AuthAlert } from './AuthAlert';
 export { AuthBack } from './AuthBack';
 export { AuthField } from './AuthField';

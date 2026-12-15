@@ -1,10 +1,10 @@
-import { Actions, PageAction } from '@components/Page';
 import { FIELD_LIMITS } from '@ledova/shared';
 import {
   AuthCard,
   AuthInput,
   AuthDivider,
   AuthRecovery,
+  AuthResendCode,
   authFieldClass,
   AuthSubmit,
   AuthAlert,
@@ -120,21 +120,13 @@ export function EmailConfirmationForm({
           <AuthSubmit busy={isLoading} busyLabel="Verifying…">
             Verify
           </AuthSubmit>
-          <Actions>
-            <PageAction
-              label="Resend code"
-              busy={isResending}
-              busyLabel="Sending…"
-              disabled={isLoading}
-              onClick={onResendCode}
-            />
-          </Actions>
         </form>
       </AuthCard>
 
       <AuthDivider />
 
       <div className="text-center space-y-3">
+        <AuthResendCode disabled={isLoading} sending={isResending} onClick={onResendCode} />
         <AuthRecovery />
         <p className="text-sm text-text-subtle">
           Already reset it?{' '}
