@@ -248,13 +248,14 @@ after the register date or before the retention period.
 On web and mobile, each shareholder can have optional Share certificate, Shareholder agreement,
 Subscription agreement or Other supporting document attachments. Add them in the shareholder form
 while setting up the ledger, or afterwards from the shareholder's page. That page keeps the person
-fixed and selects one of their recorded share classes. Class pages do not duplicate these
-attachments on either client.
+fixed. **Add** opens Category and File together. Choose a class before picking files if the person
+holds several. **Add document** adds another file for that class. Remove all chosen files to
+change class. Class pages do not duplicate these attachments.
 
 Each attachment belongs to the company, person and share class; a setup attachment also keeps its
-source opening record. Recording existing holdings creates no historical share issue. On the web,
-a current preparer sees **Add** in Documents even when the person has no recorded holding, disabled
-with **Record a shareholding before adding documents.** Class-wide governing documents belong with
+source opening record. Recording existing holdings creates no historical share issue. For a
+preparer viewing a person without a recorded holding, **Add** is disabled with the reason
+**Record a shareholding before adding documents.** Class-wide governing documents belong with
 [Class rights](issuing-shares.md#class-rights); company source copies belong to the whole opening
 and remain separate.
 

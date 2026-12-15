@@ -3,7 +3,6 @@ import { Modal } from '@components/Modal';
 import { Actions, FormActions, PageAction } from '@components/Page';
 import { SearchSelect } from '@components/SearchSelect';
 import {
-  REGISTER_MEMBER_DOCUMENT_CATEGORIES,
   useMemberDocuments,
   type DocumentHolding,
   type OrderSubmissionOwner,
@@ -11,7 +10,8 @@ import {
 } from '@ledova/shared';
 import { BROWSER_FILES } from '@utils/saveFile';
 import { DocumentAttachments } from '@pages/company/ledger/shared/DocumentAttachments';
-import { useId, useRef, useState } from 'react';
+import { useRunningAction } from '@hooks/useRunningAction';
+import { useEffect, useId, useRef, useState } from 'react';
 
 export function MemberDocuments(props: {
   owner: OrderSubmissionOwner;
@@ -32,9 +32,22 @@ export function MemberDocuments(props: {
 function OwnMemberDocuments(props: Parameters<typeof MemberDocuments>[0]) {
   const documents = useMemberDocuments({ ...props, files: BROWSER_FILES, newKey: () => crypto.randomUUID() });
   const targetReasonId = useId();
-  const editor = documents.editor;
+  const { editor, addReason } = documents;
+  const { running, track } = useRunningAction();
   const [deleting, setDeleting] = useState<RegisterMemberDocument | null>(null);
   const add = useRef<HTMLButtonElement>(null);
+  const form = useRef<HTMLFormElement>(null);
+  const wasEditing = useRef(false);
+  const editing = !!editor;
+  useEffect(() => {
+    if (editing && !wasEditing.current) {
+      wasEditing.current = true;
+      form.current?.focus();
+    } else if (!editing && wasEditing.current && documents.ready && !documents.busy) {
+      wasEditing.current = false;
+      add.current?.focus();
+    }
+  }, [editing, documents.ready, documents.busy]);
   return (
     <Section title="Documents">
       {documents.appointments.isError ? (
@@ -52,72 +65,76 @@ function OwnMemberDocuments(props: Parameters<typeof MemberDocuments>[0]) {
       ) : !documents.ready ? (
         <Loading>Loading documents…</Loading>
       ) : (
-        <>
-          {documents.query.data?.length ? (
-            <ul className="divide-y divide-border-subtle">
-              {documents.query.data.map((document) => (
-                <li key={document.uuid} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                  <div className="min-w-0">
-                    <p className="break-words text-sm font-medium text-text-primary">{document.snapshot.name}</p>
-                    <p className="mt-1 text-xs text-text-muted">
-                      {REGISTER_MEMBER_DOCUMENT_CATEGORIES[document.category]}
-                      {props.holdings.find(
-                        (holding) => holding.member === document.member && holding.token === document.token,
-                      )?.label &&
-                        ` · ${props.holdings.find((holding) => holding.member === document.member && holding.token === document.token)!.label}`}
-                    </p>
-                  </div>
-                  <Actions>
-                    <PageAction
-                      label="Download"
-                      context={document.snapshot.name}
-                      disabled={documents.busy}
-                      onClick={() => void documents.download(document)}
-                    />
-                    {documents.appointment && (
+        !editor && (
+          <>
+            {documents.query.data?.length ? (
+              <ul className="divide-y divide-border-subtle">
+                {documents.query.data.map((document) => (
+                  <li
+                    key={document.uuid}
+                    className="flex min-w-0 flex-col gap-2 py-3 sm:flex-row sm:items-center sm:gap-4"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words text-sm font-medium text-text-primary">{document.snapshot.name}</p>
+                      <p className="mt-1 break-words text-xs text-text-muted">{documents.describe(document)}</p>
+                    </div>
+                    <Actions>
                       <PageAction
-                        destructive
-                        label="Delete"
+                        label="Download"
                         context={document.snapshot.name}
                         disabled={documents.busy}
-                        onClick={() => setDeleting(document)}
+                        busy={running === document.uuid}
+                        busyLabel="Downloading…"
+                        onClick={() => track(document.uuid, documents.download(document))}
                       />
-                    )}
-                  </Actions>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-text-muted">No supporting documents attached.</p>
-          )}
-          {!editor && documents.appointment && (
-            <FormActions>
-              <PageAction
-                ref={add}
-                label="Add"
-                context="documents"
-                onClick={documents.open}
-                disabled={documents.busy || !props.holdings.length}
-                describedBy={!props.holdings.length ? targetReasonId : undefined}
-              />
-              {!props.holdings.length && (
-                <p id={targetReasonId} className="order-last basis-full text-right text-sm text-text-muted">
-                  Record a shareholding before adding documents.
-                </p>
-              )}
-            </FormActions>
-          )}
-        </>
+                      {documents.appointment && (
+                        <PageAction
+                          destructive
+                          label="Delete"
+                          context={document.snapshot.name}
+                          disabled={documents.busy}
+                          onClick={() => setDeleting(document)}
+                        />
+                      )}
+                    </Actions>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-text-muted">No supporting documents attached.</p>
+            )}
+            {documents.appointment && (
+              <FormActions>
+                <PageAction
+                  ref={add}
+                  label="Add"
+                  context="documents"
+                  onClick={documents.open}
+                  disabled={documents.busy || !!addReason}
+                  describedBy={addReason ? targetReasonId : undefined}
+                />
+                {addReason && (
+                  <p id={targetReasonId} className="order-last basis-full text-right text-sm text-text-muted">
+                    {addReason}
+                  </p>
+                )}
+              </FormActions>
+            )}
+          </>
+        )
       )}
       {editor && (
         <form
-          className="space-y-4"
+          ref={form}
+          tabIndex={-1}
+          aria-label="Add documents"
+          className="min-w-0 space-y-4"
           onSubmit={(event) => {
             event.preventDefault();
             void documents.save();
           }}
         >
-          <fieldset disabled={documents.busy || documents.held || !documents.ready} className="space-y-4">
+          <fieldset disabled={documents.busy || documents.held || !documents.ready} className="min-w-0 space-y-4">
             {props.holdings.length > 1 && (
               <SearchSelect
                 label="Share class"
@@ -127,25 +144,18 @@ function OwnMemberDocuments(props: Parameters<typeof MemberDocuments>[0]) {
                 }))}
                 value={`${editor.member}/${editor.token}`}
                 noun={['share class', 'share classes']}
-                onChange={(value) => {
-                  if (editor.documents.some((row) => row.file || row.evidence)) return;
-                  const holding = props.holdings.find((row) => `${row.member}/${row.token}` === value);
-                  if (holding) documents.setEditor({ ...editor, member: holding.member, token: holding.token });
-                }}
-                disabled={editor.documents.some((row) => row.file || row.evidence)}
+                onChange={documents.chooseHolding}
+                disabled={documents.chosen}
               />
             )}
-            <DocumentAttachments
-              heading={false}
-              documents={editor.documents}
-              update={(drafts) => documents.setEditor({ ...editor, documents: drafts })}
-            />
+            <DocumentAttachments heading={false} documents={editor.documents} update={documents.update} />
           </fieldset>
           {documents.held && (
             <p className="text-sm text-text-muted">
               Keep these details and recover the original save before changing documents.
             </p>
           )}
+          <Failure>{documents.error}</Failure>
           <FormActions>
             <PageAction label="Cancel" disabled={documents.busy || documents.held} onClick={documents.close} />
             <PageAction
@@ -160,7 +170,7 @@ function OwnMemberDocuments(props: Parameters<typeof MemberDocuments>[0]) {
           </FormActions>
         </form>
       )}
-      <Failure>{documents.error}</Failure>
+      {!editor && <Failure>{documents.error}</Failure>}
       <Modal
         isOpen={!!deleting}
         onClose={() => {
@@ -180,7 +190,7 @@ function OwnMemberDocuments(props: Parameters<typeof MemberDocuments>[0]) {
             });
         }}
       >
-        <p className="break-words text-sm text-text-primary">
+        <p className="wrap-anywhere text-sm text-text-primary">
           {deleting?.snapshot.name} is removed for everyone. This can’t be undone.
         </p>
       </Modal>

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { REGISTER_MEMBER_DOCUMENT_CATEGORIES } from '../constants/business/register';
 import { READ_TIMING } from '../constants/api';
 import { uploadRegisterEvidence } from '../services/register-commands';
 import {
@@ -33,6 +34,7 @@ type Editor = { member: string; token: string; documents: DocumentDraft[] };
 type Pending = Editor & { appointment: string };
 type Upload = { file: RegisterDocumentFile; appointment: string; key: string; receipt?: RegisterEvidence };
 
+const FILE_REQUIRED = 'Choose at least one document.';
 const DOWNLOAD_FAILED = 'The document could not be downloaded. Try again.';
 const DELETE_FAILED = 'The document could not be deleted. Refresh and try again.';
 
@@ -135,11 +137,28 @@ export function useMemberDocuments({
     refetchOnMount: 'always',
   });
   const ready = authorised && query.isSuccess && query.fetchStatus === 'idle';
+  const describe = (document: RegisterMemberDocument) => {
+    const holding = holdings.find((row) => row.member === document.member && row.token === document.token);
+    return [REGISTER_MEMBER_DOCUMENT_CATEGORIES[document.category], holding?.label].filter(Boolean).join(' · ');
+  };
+  const blank = (): DocumentDraft => ({ id: newKey(), category: 'other', file: null });
+  const chosen = !!editor?.documents.some((row) => row.file || row.evidence);
+  const chooseHolding = (value: string) => {
+    if (!editor || chosen || running.current || pending.current) return;
+    const holding = holdings.find((row) => `${row.member}/${row.token}` === value);
+    if (holding) setEditor({ ...editor, member: holding.member, token: holding.token });
+  };
+  const update = (documents: DocumentDraft[]) => {
+    if (!editor || running.current || pending.current) return;
+    if (error === FILE_REQUIRED && documents.some((row) => row.file)) setError('');
+    const rows = documents.length ? documents : [blank()];
+    setEditor((current) => (current === editor ? { ...editor, documents: rows } : current));
+  };
   const open = () => {
     const first = holdings[0];
-    if (!ready || !appointment || !first || pending.current) return;
+    if (!ready || !appointment || !first || running.current || pending.current) return;
     setError('');
-    setEditor({ member: first.member, token: first.token, documents: [] });
+    setEditor({ member: first.member, token: first.token, documents: [blank()] });
   };
   const close = () => {
     if (running.current || pending.current) return;
@@ -159,7 +178,7 @@ export function useMemberDocuments({
         if (!appointment) throw createUserFriendlyError('Current preparation access is required to add documents.');
         checkPreparation(appointment.uuid, editor);
         const documents = editor.documents.filter((row) => row.file);
-        if (!documents.length) throw createUserFriendlyError('Choose at least one document.');
+        if (!documents.length) throw createUserFriendlyError(FILE_REQUIRED);
         requestSet = { ...editor, documents, appointment: appointment.uuid };
         pending.current = requestSet;
         setHeld(true);
@@ -330,7 +349,11 @@ export function useMemberDocuments({
     ready,
     appointment,
     editor,
-    setEditor,
+    chooseHolding,
+    chosen,
+    update,
+    describe,
+    addReason: holdings.length ? undefined : 'Record a shareholding before adding documents.',
     busy,
     held,
     error,

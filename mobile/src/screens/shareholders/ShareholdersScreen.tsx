@@ -556,15 +556,17 @@ function FormerMembers({
             const name = former.name || 'Name not recorded';
             return (
               <View key={former.uuid} style={look.row}>
-                <Text style={look.name}>{name}</Text>
-                {!!former.member && (
-                  <Action
-                    label="Details"
-                    accessibilityLabel={`Details (${name})`}
-                    disabled={blocked}
-                    onPress={() => onOpen(former.member!)}
-                  />
-                )}
+                <View style={look.line}>
+                  <Text style={[look.name, look.fill, look.center]}>{name}</Text>
+                  {!!former.member && (
+                    <Action
+                      label="Details"
+                      accessibilityLabel={`Details (${name})`}
+                      disabled={blocked}
+                      onPress={() => onOpen(former.member!)}
+                    />
+                  )}
+                </View>
                 <Rows>
                   <Fact label="Shares at cessation">{formatShareCount(former.sharesAtCessation)}</Fact>
                   <Fact label="Ceased on">{formatDate(former.ceasedOn)}</Fact>
