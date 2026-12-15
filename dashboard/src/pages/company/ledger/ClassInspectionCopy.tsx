@@ -54,7 +54,7 @@ export function ClassInspectionCopy({
       <Section title="Prepared copies">
         <InspectionCopyHistory owner={owner} token={register.token.uuid} guard={guard} enabled={ready} />
       </Section>
-      <InspectionForm
+      <InspectionRequest
         key={JSON.stringify([register, ready])}
         register={register}
         guard={guard}
@@ -66,47 +66,55 @@ export function ClassInspectionCopy({
   );
 }
 
-function InspectionForm({
-  register,
-  guard,
-  sourceReady,
-  onEditingChange,
-  onPrepared,
-}: {
+type InspectionSource = {
   register: TokenHoldersResponse;
   guard: () => void;
   sourceReady: boolean;
-  onEditingChange?: (key: string, open: boolean) => void;
   onPrepared: () => void;
-}) {
+};
+
+function InspectionRequest({
+  onEditingChange,
+  ...source
+}: InspectionSource & { onEditingChange?: (key: string, open: boolean) => void }) {
   const [open, setOpen] = useState(false);
-  const firstField = useRef<HTMLInputElement>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
-  const editingKey = `inspection/${register.token.uuid}`;
+  const editingKey = `inspection/${source.register.token.uuid}`;
   useEffect(() => {
     onEditingChange?.(editingKey, open);
     return () => onEditingChange?.(editingKey, false);
   }, [editingKey, onEditingChange, open]);
+  return open ? (
+    <InspectionForm
+      {...source}
+      close={() => {
+        setOpen(false);
+        requestAnimationFrame(() => opener.current?.focus());
+      }}
+    />
+  ) : (
+    <Actions>
+      <PageAction
+        ref={opener}
+        primary
+        label="Prepare"
+        context="inspection copy"
+        disabled={!source.sourceReady || !source.register.initialized}
+        onClick={() => setOpen(true)}
+      />
+    </Actions>
+  );
+}
+
+function InspectionForm({ register, guard, sourceReady, onPrepared, close }: InspectionSource & { close: () => void }) {
+  const firstField = useRef<HTMLInputElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const { today, draft, setDraft, target, setTarget, busy, error, downloaded, problems, blocked, preview, download } =
     useClassInspectionCopy({ register, guard, sourceReady, onDownloaded: onPrepared, files: BROWSER_FILES });
   const checks = useErrorSummary(problems);
   useEffect(() => {
-    if (open) (target ? heading.current : firstField.current)?.focus();
-  }, [open, target]);
-  if (!open)
-    return (
-      <Actions>
-        <PageAction
-          ref={opener}
-          primary
-          label="Prepare"
-          context="inspection copy"
-          disabled={blocked}
-          onClick={() => setOpen(true)}
-        />
-      </Actions>
-    );
+    (target ? heading.current : firstField.current)?.focus();
+  }, [target]);
   return (
     <Section title="New inspection copy" headingRef={heading}>
       <form
@@ -159,15 +167,7 @@ function InspectionForm({
         <Failure>{error}</Failure>
         <Outcome>{downloaded && 'The inspection copy was downloaded.'}</Outcome>
         <FormActions>
-          <PageAction
-            label="Cancel"
-            context="inspection copy"
-            disabled={!!busy}
-            onClick={() => {
-              setOpen(false);
-              requestAnimationFrame(() => opener.current?.focus());
-            }}
-          />
+          <PageAction label="Cancel" context="inspection copy" disabled={!!busy} onClick={close} />
           {target && <PageAction label="Edit" context="request" disabled={blocked} onClick={() => setTarget(null)} />}
           {target ? (
             <PageAction

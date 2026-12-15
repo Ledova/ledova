@@ -202,15 +202,28 @@ function ClassInspectionCopy({
       <Section title="Prepared copies">
         <InspectionCopyHistory owner={owner} token={register.token.uuid} guard={guard} enabled={sourceReady} />
       </Section>
-      <InspectionForm
-        register={register}
-        guard={guard}
-        sourceReady={sourceReady}
-        open={open}
-        onBusyChange={onBusyChange}
-        onOpenChange={onOpenChange}
-        onPrepared={() => void client.invalidateQueries({ queryKey: inspectionCopiesKey(owner, register.token.uuid) })}
-      />
+      {open ? (
+        <InspectionForm
+          register={register}
+          guard={guard}
+          sourceReady={sourceReady}
+          onBusyChange={onBusyChange}
+          close={() => onOpenChange(false)}
+          onPrepared={() =>
+            void client.invalidateQueries({ queryKey: inspectionCopiesKey(owner, register.token.uuid) })
+          }
+        />
+      ) : (
+        <Actions>
+          <Action
+            primary
+            label="Prepare"
+            accessibilityLabel="Prepare (inspection copy)"
+            disabled={!sourceReady || !register.initialized}
+            onPress={() => onOpenChange(true)}
+          />
+        </Actions>
+      )}
     </>
   );
 }
@@ -219,17 +232,15 @@ function InspectionForm({
   register,
   guard,
   sourceReady,
-  open,
   onBusyChange,
-  onOpenChange,
+  close,
   onPrepared,
 }: {
   register: TokenHoldersResponse;
   guard: () => void;
   sourceReady: boolean;
-  open: boolean;
   onBusyChange: (busy: boolean) => void;
-  onOpenChange: (open: boolean) => void;
+  close: () => void;
   onPrepared: () => void;
 }) {
   const styles = useCompanyStyles();
@@ -248,18 +259,6 @@ function InspectionForm({
   }, [busy, onBusyChange]);
   usePreventRemove(!!busy, () => {});
   const checks = useErrorSummary(problems);
-  if (!open)
-    return (
-      <Actions>
-        <Action
-          primary
-          label="Prepare"
-          accessibilityLabel="Prepare (inspection copy)"
-          disabled={blocked}
-          onPress={() => onOpenChange(true)}
-        />
-      </Actions>
-    );
   return (
     <Section title="New inspection copy">
       <Text style={styles.muted}>
@@ -314,7 +313,7 @@ function InspectionForm({
           disabled={!!busy}
           onPress={() => {
             Keyboard.dismiss();
-            onOpenChange(false);
+            close();
           }}
         />
         {target && (
