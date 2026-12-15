@@ -60,6 +60,14 @@ function OwnShareholderDocuments({ onHeldChange, ...props }: Props) {
   ) : null;
   const locked = documents.busy || documents.held || !documents.ready;
   usePreventRemove(documents.busy || documents.held, () => {});
+  const addButton = documents.appointment && (
+    <Action
+      label="Add"
+      accessibilityLabel="Add (documents)"
+      disabled={documents.busy || !!addReason}
+      onPress={documents.open}
+    />
+  );
   return (
     <Section title="Documents">
       {documents.appointments.isError ? (
@@ -109,16 +117,14 @@ function OwnShareholderDocuments({ onHeldChange, ...props }: Props) {
                 ))}
               </Rows>
             ) : (
-              <Text style={look.muted}>No supporting documents attached.</Text>
+              <View style={look.detail}>
+                <Text style={[look.fill, look.muted]}>No supporting documents attached.</Text>
+                {!addReason && addButton}
+              </View>
             )}
-            {documents.appointment && (
+            {addButton && (!!documents.query.data?.length || !!addReason) && (
               <FormActions>
-                <Action
-                  label="Add"
-                  accessibilityLabel="Add (documents)"
-                  disabled={documents.busy || !!addReason}
-                  onPress={documents.open}
-                />
+                {addButton}
                 {!!addReason && <Text style={look.reason}>{addReason}</Text>}
               </FormActions>
             )}

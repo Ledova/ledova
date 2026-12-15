@@ -7,6 +7,8 @@ export function useShareholderStyles() {
       stack: { gap: theme.spacing.md },
       form: { gap: theme.spacing.md },
       hidden: { display: 'none' as const },
+      holding: { gap: theme.spacing.sm },
+      detail: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: theme.spacing.md },
       row: { gap: theme.spacing.sm, paddingVertical: theme.spacing.md },
       line: { flexDirection: 'row' as const, alignItems: 'flex-start' as const, gap: theme.spacing.md },
       lines: { flex: 1, minWidth: 0, gap: theme.spacing.xs },

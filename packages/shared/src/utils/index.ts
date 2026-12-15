@@ -133,6 +133,7 @@ export {
   canPrepareCertificate,
   certificateContext,
   certificateFacts,
+  emptyCompanyCertificates,
   certificateStatus,
   isCertificateEntry,
   type CertificateStatus,

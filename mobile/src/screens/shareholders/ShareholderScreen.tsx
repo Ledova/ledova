@@ -200,6 +200,7 @@ function OwnShareholder({
 
   let title: string = DESTINATIONS.companyShareholder.title;
   let content: ReactNode;
+  let details: ReactNode;
   if (preferenceRead.isError)
     content = (
       <LoadError retry={() => preferenceRead.refetch()} busy={preferenceRead.isFetching}>
@@ -223,12 +224,7 @@ function OwnShareholder({
   else if (!sourceReady) content = <Loading>Loading the register…</Loading>;
   else {
     const registers = data.registers.data ?? [];
-    const holdings = registers.flatMap((register) =>
-      register.holders.filter((holder) => holder.member === member).map((holder) => ({ register, holder })),
-    );
-    const former = registers.flatMap((register) =>
-      (register.formerMembers ?? []).filter((row) => row.member === member).map((row) => ({ register, row })),
-    );
+    const { holdings, former } = data;
     const recorded = settled(data.particulars)
       ? data.particulars.data?.members.find((row) => row.member === member)
       : undefined;
@@ -243,65 +239,24 @@ function OwnShareholder({
       return register ? `${register.token.name} · ${register.token.symbol}` : 'Share class';
     };
     const absent = <Text style={look.muted}>This shareholder is not on the register of {data.company.name}.</Text>;
-    content =
-      !holdings.length && !former.length && !recorded ? (
-        appointments.isSuccess && appointments.fetchStatus === 'idle' && !authorised ? (
-          absent
-        ) : (
-          privately(data.particulars, 'Their particulars', () => absent)
-        )
-      ) : (
+    if (!holdings.length && !former.length && !recorded) {
+      content =
+        appointments.isSuccess && appointments.fetchStatus === 'idle' && !authorised
+          ? absent
+          : privately(data.particulars, 'Their particulars', () => absent);
+    } else {
+      const canChange = prepare && !!recorded?.particularsRetained;
+      const single = holdings.length === 1;
+      const newChange = canChange && !changing && <Action label="New change" onPress={() => setChanging(true)} />;
+      content = (
         <>
-          <Section title="Particulars">
-            {privately(data.particulars, 'Their particulars', () => (
-              <View style={look.lines}>
-                <Text style={look.text}>{recorded?.name || title}</Text>
-                {recorded?.residentialAddress ? (
-                  <Text accessibilityLabel={`Residential address: ${recorded.residentialAddress}`} style={look.muted}>
-                    {recorded.residentialAddress}
-                  </Text>
-                ) : (
-                  <Text style={look.muted}>Residential address not recorded</Text>
-                )}
-              </View>
-            ))}
-            {settled(data.particulars) &&
-              (recorded?.followsProfile ? (
-                <Text style={look.muted}>{REGISTER_PARTICULARS_COPY.FOLLOWS_PROFILE}</Text>
-              ) : (
-                edit &&
-                (holdings.length > 0 || recorded?.onRegister === false) && (
-                  <Actions>
-                    <Action
-                      label="Edit"
-                      accessibilityLabel="Edit (particulars)"
-                      onPress={() => {
-                        try {
-                          guardEdit();
-                          setNavigationError(false);
-                          navigation.navigate('ShareholderParticulars', { company, member });
-                        } catch {
-                          setNavigationError(true);
-                        }
-                      }}
-                    />
-                  </Actions>
-                )
-              ))}
-            {navigationError && (
-              <Text accessibilityRole="alert" style={styles.error}>
-                Refresh the register and your current appointment before changing particulars.
-              </Text>
-            )}
-            {!!outcome && <Outcome>{outcome}</Outcome>}
-          </Section>
           <Section title="Holdings">
             {!holdings.length && <Text style={look.muted}>No current holding.</Text>}
             {holdings.length > 0 && (
               <View accessibilityLabel="Current holdings">
                 <Rows>
-                  {holdings.map(({ register, holder }) => (
-                    <View key={register.token.uuid} style={look.row}>
+                  {holdings.map(({ register, holder, transferable }) => (
+                    <View key={register.token.uuid} style={single ? look.holding : look.row}>
                       <View style={look.line}>
                         <Text accessibilityRole="header" style={[look.title, look.fill]}>
                           {register.token.name} · {register.token.symbol}
@@ -315,15 +270,9 @@ function OwnShareholder({
                       {holder.holderType === 'unidentified' && (
                         <Text style={look.muted}>{REGISTER_COPY.UNIDENTIFIED_NOTE}</Text>
                       )}
-                      {prepare &&
-                        register.initialized &&
-                        recorded?.particularsRetained &&
-                        holder.holderType !== 'unidentified' &&
-                        data.classes.data?.some(
-                          (item) =>
-                            item.uuid === register.token.uuid && item.companyUuid === company && item.isTransferable,
-                        ) && (
-                          <Actions>
+                      {canChange && (transferable || (single && newChange)) && (
+                        <Actions>
+                          {transferable && (
                             <Action
                               label="Transfer"
                               accessibilityLabel={`Transfer from this person (${register.token.name})`}
@@ -335,8 +284,10 @@ function OwnShareholder({
                                 })
                               }
                             />
-                          </Actions>
-                        )}
+                          )}
+                          {single && newChange}
+                        </Actions>
+                      )}
                     </View>
                   ))}
                 </Rows>
@@ -350,13 +301,9 @@ function OwnShareholder({
                 {row.correctedBy ? ' · cessation corrected' : ''}
               </Text>
             ))}
-            {prepare && recorded?.particularsRetained && !changing && (
-              <Actions>
-                <Action label="New change" onPress={() => setChanging(true)} />
-              </Actions>
-            )}
+            {!single && newChange && <Actions>{newChange}</Actions>}
           </Section>
-          {prepare && recorded?.particularsRetained && changing && (
+          {canChange && changing && (
             <AddShareholder
               company={company}
               classes={data.classes.data ?? []}
@@ -366,34 +313,10 @@ function OwnShareholder({
               onClose={() => setChanging(false)}
             />
           )}
-          <Section title="History">
-            {privately(data.entries, 'Their history', () =>
-              data.entries.data?.length ? (
-                <Rows>
-                  {data.entries.data.map(({ token, entry }) => (
-                    <View key={entry.uuid} style={look.row}>
-                      <View style={look.line}>
-                        <Text style={[look.title, look.fill]}>{REGISTER_ENTRY_COPY.ENTRY_KINDS[entry.kind]}</Text>
-                        <Text style={[look.figure, look.title]}>
-                          {signedShares(
-                            entry.changes
-                              .filter((change) => change.member === member)
-                              .reduce((sum, change) => sum + BigInt(change.shares), 0n),
-                          )}{' '}
-                          shares
-                        </Text>
-                      </View>
-                      <Text style={look.small}>
-                        {formatShortDate(entry.effectiveOn)} · {className(token)}
-                      </Text>
-                    </View>
-                  ))}
-                </Rows>
-              ) : (
-                <Text style={look.muted}>No changes yet.</Text>
-              ),
-            )}
-          </Section>
+        </>
+      );
+      details = (
+        <>
           {authorised && data.awards.isError && (
             <Section title="Employee awards">
               <LoadError retry={() => data.awards.refetch()} busy={data.awards.isFetching}>
@@ -429,28 +352,106 @@ function OwnShareholder({
               </Actions>
             </Section>
           )}
-          {access.access && (
-            <Section title="Access to their own records">
-              <Text style={look.text}>
-                {current
-                  ? 'They can see their own holdings and history.'
-                  : invited
-                    ? `Invited, waiting for them to accept until ${formatDateTime(invited.acceptanceDeadline)}.`
-                    : 'No access yet. An invitation lets them see their own holdings and history.'}
+          <Section title="Shareholder details">
+            <View style={look.detail}>
+              <View style={look.lines}>
+                {privately(data.particulars, 'Their particulars', () => (
+                  <>
+                    <Text style={look.title}>{recorded?.name || title}</Text>
+                    {recorded?.residentialAddress ? (
+                      <Text
+                        accessibilityLabel={`Residential address: ${recorded.residentialAddress}`}
+                        style={look.muted}
+                      >
+                        {recorded.residentialAddress}
+                      </Text>
+                    ) : (
+                      <Text style={look.muted}>Residential address not recorded</Text>
+                    )}
+                  </>
+                ))}
+                {recorded?.followsProfile && (
+                  <Text style={look.muted}>{REGISTER_PARTICULARS_COPY.FOLLOWS_PROFILE}</Text>
+                )}
+              </View>
+              {settled(data.particulars) &&
+                !recorded?.followsProfile &&
+                edit &&
+                (holdings.length > 0 || recorded?.onRegister === false) && (
+                  <Action
+                    label="Edit"
+                    accessibilityLabel="Edit (particulars)"
+                    onPress={() => {
+                      try {
+                        guardEdit();
+                        setNavigationError(false);
+                        navigation.navigate('ShareholderParticulars', { company, member });
+                      } catch {
+                        setNavigationError(true);
+                      }
+                    }}
+                  />
+                )}
+            </View>
+            {navigationError && (
+              <Text accessibilityRole="alert" style={styles.error}>
+                Refresh the register and your current appointment before changing particulars.
               </Text>
-              {!current && !invited && (
-                <Actions>
+            )}
+            {!!outcome && <Outcome>{outcome}</Outcome>}
+            {access.access && (
+              <View style={[look.group, look.detail]}>
+                <View style={look.lines}>
+                  <Text style={look.title}>Member access</Text>
+                  <Text style={look.muted}>
+                    {current
+                      ? 'Can view their holdings and history.'
+                      : invited
+                        ? `Invitation pending until ${formatDateTime(invited.acceptanceDeadline)}.`
+                        : 'No access yet.'}
+                  </Text>
+                </View>
+                {!current && !invited && (
                   <Action
                     label="Invite"
                     accessibilityLabel="Invite (to their records)"
                     onPress={() => navigation.navigate('MemberAccess', { company, inviteMember: member })}
                   />
-                </Actions>
-              )}
-            </Section>
-          )}
+                )}
+              </View>
+            )}
+          </Section>
+          <Section title="History">
+            {privately(data.entries, 'Their history', () =>
+              data.entries.data?.length ? (
+                <Rows>
+                  {data.entries.data.map(({ token, entry }) => (
+                    <View key={entry.uuid} style={look.row}>
+                      <View style={look.line}>
+                        <Text style={[look.title, look.fill]}>{REGISTER_ENTRY_COPY.ENTRY_KINDS[entry.kind]}</Text>
+                        <Text style={[look.figure, look.title]}>
+                          {signedShares(
+                            entry.changes
+                              .filter((change) => change.member === member)
+                              .reduce((sum, change) => sum + BigInt(change.shares), 0n),
+                          )}{' '}
+                          shares
+                        </Text>
+                      </View>
+                      <Text style={look.small}>
+                        {formatShortDate(entry.effectiveOn)} · {className(token)}
+                      </Text>
+                    </View>
+                  ))}
+                </Rows>
+              ) : (
+                <Text style={look.muted}>No changes yet.</Text>
+              ),
+            )}
+          </Section>
         </>
       );
+    }
   }
   return (
     <Page
@@ -497,17 +498,10 @@ function OwnShareholder({
           sourceReady={sourceReady}
           readsPaused={documentsHeld}
           onHeldChange={setDocumentsHeld}
-          holdings={(data.registers.data ?? []).flatMap((register) =>
-            register.holders
-              .filter((holder) => holder.member === member)
-              .map(() => ({
-                member,
-                token: register.token.uuid,
-                label: `${register.token.name} · ${register.token.symbol}`,
-              })),
-          )}
+          holdings={data.documentHoldings}
         />
       )}
+      {details}
     </Page>
   );
 }

@@ -1,9 +1,12 @@
 import { useCallback, useState } from 'react';
+import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { Keyboard, RefreshControl, Text, View } from 'react-native';
 import {
   CERTIFICATE_NONE_DUE,
   CERTIFICATE_STATUSES,
+  SUPPORTING_DOCUMENTS,
   certificateFacts,
+  emptyCompanyCertificates,
   certificateStatus,
   isCertificateEntry,
   shareChange,
@@ -14,8 +17,9 @@ import {
   type RegisterEntry,
   type TokenHoldersResponse,
 } from '@ledova/shared';
+import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { FilterPopover } from '../../components/FilterPopover';
-import { Action, FormActions, LoadError, LoadMore, Loading, Section } from '../../components/Ledger';
+import { Action, FormActions, LinkRow, LoadError, LoadMore, Loading, Rows, Section } from '../../components/Ledger';
 import { Page } from '../../components/Page';
 import { Field } from '../../components/Field';
 import { SelectField } from '../../components/SelectField';
@@ -53,6 +57,7 @@ export function CompanyCertificates({
   onChoose: (token: string) => void;
 }) {
   const theme = useAppTheme();
+  const navigation = useNavigation<NavigationProp<SignedInStackParamList>>();
   const styles = useCompanyStyles();
   const [filters, setFilters] = useState(UNFILTERED);
   const [editing, setEditing] = useState(false);
@@ -120,6 +125,17 @@ export function CompanyCertificates({
           />
         )}
       </Section>
+      {source.sourceReady && !source.hasError && !editing && (
+        <Section title="Supporting documents">
+          <Rows>
+            {SUPPORTING_DOCUMENTS.map(({ route, label, detail }) => (
+              <LinkRow key={route} label={label} onPress={() => navigation.navigate(route)}>
+                <Text style={styles.muted}>{detail}</Text>
+              </LinkRow>
+            ))}
+          </Rows>
+        </Section>
+      )}
     </Page>
   );
 }
@@ -150,18 +166,9 @@ function CertificateRecords({
   const filtered = !!filters.search || filters.status !== 'all';
   return (
     <>
-      {filtered && records.length === 0 && (
+      {records.length === 0 && (
         <Text accessibilityLiveRegion="polite" style={look.muted}>
-          No certificate records match these filters.
-        </Text>
-      )}
-      {records.length === 0 && !filtered && (
-        <Text style={look.muted}>
-          {source
-            ? 'No eligible certificate records in the loaded entries.'
-            : selectedClass
-              ? 'No register entries for this class yet.'
-              : 'No register entries yet.'}
+          {emptyCompanyCertificates(selectedClass?.symbol, filtered, !!source?.more.hasMore || !!source?.more.failed)}
         </Text>
       )}
       {source && records.length > 0 && (

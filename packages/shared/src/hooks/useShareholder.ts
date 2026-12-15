@@ -97,11 +97,33 @@ export function useShareholder(
     ...READ_TIMING,
   });
   const named = listed[0];
+  const current = registers.data ?? [];
+  const holdings = current.flatMap((register) =>
+    register.holders
+      .filter((holder) => holder.member === member)
+      .map((holder) => ({
+        register,
+        holder,
+        transferable:
+          register.initialized &&
+          holder.holderType !== 'unidentified' &&
+          listed.some((item) => item.uuid === register.token.uuid && item.isTransferable),
+      })),
+  );
   return {
     classes,
     company: named ? { uuid: company, name: named.companyName } : undefined,
     tokens,
     registers,
+    holdings,
+    documentHoldings: holdings.map(({ register: { token } }) => ({
+      member,
+      token: token.uuid,
+      label: `${token.name} · ${token.symbol}`,
+    })),
+    former: current.flatMap((register) =>
+      (register.formerMembers ?? []).filter((row) => row.member === member).map((row) => ({ register, row })),
+    ),
     particulars,
     entries,
     awards,

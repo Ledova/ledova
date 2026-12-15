@@ -48,6 +48,16 @@ function OwnMemberDocuments(props: Parameters<typeof MemberDocuments>[0]) {
       add.current?.focus();
     }
   }, [editing, documents.ready, documents.busy]);
+  const addButton = documents.appointment && (
+    <PageAction
+      ref={add}
+      label="Add"
+      context="documents"
+      onClick={documents.open}
+      disabled={documents.busy || !!addReason}
+      describedBy={addReason ? targetReasonId : undefined}
+    />
+  );
   return (
     <Section title="Documents">
       {documents.appointments.isError ? (
@@ -101,18 +111,14 @@ function OwnMemberDocuments(props: Parameters<typeof MemberDocuments>[0]) {
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-text-muted">No supporting documents attached.</p>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="min-w-0 flex-1 basis-36 text-sm text-text-muted">No supporting documents attached.</p>
+                {!addReason && addButton}
+              </div>
             )}
-            {documents.appointment && (
+            {addButton && (!!documents.query.data?.length || !!addReason) && (
               <FormActions>
-                <PageAction
-                  ref={add}
-                  label="Add"
-                  context="documents"
-                  onClick={documents.open}
-                  disabled={documents.busy || !!addReason}
-                  describedBy={addReason ? targetReasonId : undefined}
-                />
+                {addButton}
                 {addReason && (
                   <p id={targetReasonId} className="order-last basis-full text-right text-sm text-text-muted">
                     {addReason}

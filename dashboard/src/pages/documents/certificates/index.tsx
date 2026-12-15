@@ -2,6 +2,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   CERTIFICATE_STATUSES,
+  DESTINATIONS,
+  SUPPORTING_DOCUMENTS,
   PERSONAL_OWNERSHIP,
   useCompanyCertificates,
   useSubmissionOwner,
@@ -12,7 +14,7 @@ import {
   type OrderSubmissionOwner,
 } from '@ledova/shared';
 import { CompanyContextNotice } from '@components/CompanyContextNotice';
-import { LoadError, Loading, Section, Failure } from '@components/Ledger';
+import { LinkRow, LoadError, Loading, Section, Failure } from '@components/Ledger';
 import { Page, PageActions } from '@components/Page';
 import { SelectField } from '@components/SelectField';
 import { PageTitle } from '@components/PageTitle';
@@ -160,6 +162,19 @@ function CompanyCertificates({
           />
         )}
       </CertificateWorkspace>
+      {readable && !source.hasError && !editing && (
+        <Section title="Supporting documents">
+          <ul className="divide-y divide-border-subtle">
+            {SUPPORTING_DOCUMENTS.map(({ view, label, detail }) => (
+              <li key={label}>
+                <LinkRow to={`${DESTINATIONS.companyRegister.path}?company=${company}${view}`} label={label}>
+                  <span className="block text-xs text-text-muted">{detail}</span>
+                </LinkRow>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
     </>
   );
 }

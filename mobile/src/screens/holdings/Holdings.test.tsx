@@ -1589,6 +1589,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
     );
   await view.rerender(<CertificatesScreen route={{ key: 'member', name: 'Certificates', params: undefined }} />);
   expect(await screen.findByText(/^Transfer · ORD/)).toBeTruthy();
+  expect(screen.queryByText('Supporting documents')).toBeNull();
   expect(registerReads()).toHaveLength(0);
   expect(peopleReads()).toHaveLength(0);
   expect(outputPosts()).toHaveLength(0);
@@ -2922,12 +2923,14 @@ it('records an accepted officer invitation without changing the chosen company, 
     ],
   ]);
   await view.rerender(<CertificatesScreen route={{ key: 'register', name: 'Certificates', params: undefined }} />);
+  expect(await screen.findByText('Supporting documents')).toBeTruthy();
   await fireEvent.press(
     await screen.findByRole('button', {
       name: 'Prepare certificate (Synthetic Holder 1, 26 Oct 2026)',
       disabled: false,
     }),
   );
+  expect(screen.queryByText('Supporting documents')).toBeNull();
   const certificate = {
     name: 'Download (unsigned certificate for Synthetic Holder 1, 26 Oct 2026)',
     disabled: false,
