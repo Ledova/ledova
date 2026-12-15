@@ -4,6 +4,8 @@ import { BuildingsIcon } from '@phosphor-icons/react';
 import {
   DESTINATIONS,
   formatShareCount,
+  memberLabel,
+  PERSONAL_OWNERSHIP,
   ownershipView,
   pageWith,
   rankOwnershipClasses,
@@ -272,7 +274,7 @@ function SignedInOwnership({
                               : company.canReadRegister
                                 ? 'Company access'
                                 : null,
-                            record ? 'Member' : null,
+                            record ? memberLabel(record) : null,
                           ]
                             .filter(Boolean)
                             .join(' · ')}
@@ -404,9 +406,7 @@ function SignedInOwnership({
                               </>
                             ) : (
                               <>
-                                <p className="text-sm text-text-muted">
-                                  Only your own holdings and awards are shown. Other shareholders’ records are private.
-                                </p>
+                                <p className="text-sm text-text-muted">{PERSONAL_OWNERSHIP.privacy}</p>
                                 {record?.classes.some(({ uuid }) => uuid === selectedClass.uuid) && (
                                   <LinkRow
                                     to={
@@ -432,7 +432,7 @@ function SignedInOwnership({
                     </p>
                   </Section>
                 )}
-                {record && <MemberAwards record={record} token={selected || null} />}
+                {record && <MemberAwards record={record} classes={view?.classes} token={selected || null} />}
               </>
             )}
           </div>

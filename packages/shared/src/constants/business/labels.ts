@@ -2,6 +2,10 @@ import type { MemberInvitation, OwnCompanyAppointment } from '../../types';
 
 export const PERSONAL_OWNERSHIP = {
   basis: 'of your shares',
+  companyBasis: 'of all shares',
+  empty: 'You hold no issued shares.',
+  privacy: 'Other shareholders’ records are private.',
+  awardOnly: 'Certificates are for issued shares. View your employee awards on Dashboard.',
   note: 'Company totals are unavailable in this view.',
 } as const;
 

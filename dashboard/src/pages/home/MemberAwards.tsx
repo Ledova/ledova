@@ -1,4 +1,4 @@
-import { formatDate, formatShareCount, type OwnMemberRecord } from '@ledova/shared';
+import { formatDate, formatShareCount, memberAwards, type OwnershipClass, type OwnMemberRecord } from '@ledova/shared';
 import { Section, ShowMore } from '@components/Ledger';
 import { AwardStatus } from '@components/AwardStatus';
 
@@ -9,18 +9,23 @@ function vestingLabel(award: OwnMemberRecord['awards'][number], uuid: string) {
     : 'from an earlier vesting';
 }
 
-export function MemberAwards({ record, token }: { record: OwnMemberRecord; token: string | null }) {
-  const awards = record.awards.filter((award) => !token || award.token === token);
+export function MemberAwards({
+  record,
+  classes,
+  token,
+}: {
+  record: OwnMemberRecord;
+  classes: OwnershipClass[] | undefined;
+  token: string | null;
+}) {
+  const awards = memberAwards(record, classes, token);
   if (!awards.length) return null;
   return (
     <Section title="Your employee awards">
       <div className="divide-y divide-border-subtle">
-        {awards.map((award) => (
+        {awards.map(({ award, title }) => (
           <div key={award.uuid} className="space-y-3 py-3">
-            <h3 className="text-sm font-medium">
-              {record.classes.find(({ uuid }) => uuid === award.token)?.name ?? 'Employee award'} ·{' '}
-              {formatDate(award.termsOn)}
-            </h3>
+            <h3 className="text-sm font-medium">{title}</h3>
             <AwardStatus {...award} holdingNote />
             <ShowMore show="Show award details" hide="Hide award details">
               <div className="space-y-2 text-sm text-text-muted">

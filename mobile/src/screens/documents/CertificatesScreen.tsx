@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useNavigation, type NavigationProp, type RouteProp } from '@react-navigation/native';
-import { certificateFacts, shareChange, useSubmissionOwner } from '@ledova/shared';
+import { certificateFacts, PERSONAL_OWNERSHIP, shareChange, useSubmissionOwner } from '@ledova/shared';
 import { DocumentClass } from './DocumentClass';
 import { Action, Actions, LoadError, Loading, Rows, Section } from '../../components/Ledger';
 import { MemberNotice, RecordGate, useMemberRefresh } from '../../components/MemberRecords';
@@ -105,7 +105,11 @@ function MemberCertificates({
               <Text style={look.muted}>Loading your certificate records…</Text>
             ) : rows.length === 0 ? (
               <Text style={look.muted}>
-                {item ? 'No register entries for this class yet.' : 'No register entries yet.'}
+                {item
+                  ? 'No register entries for this class yet.'
+                  : selected?.awards.length
+                    ? PERSONAL_OWNERSHIP.awardOnly
+                    : 'No register entries yet.'}
               </Text>
             ) : (
               <Rows>

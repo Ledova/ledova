@@ -51,6 +51,8 @@ export function OwnershipClasses({
   const place = pageOf(found.length, requested);
   const turn = (page: number) => (selected ? setBrowsed({ scope, page }) : list.setPage(page));
   const shown = found.slice(place.start, place.end);
+  if (personalOnly && classes.length === 0)
+    return <p className="text-sm text-text-muted">{PERSONAL_OWNERSHIP.empty}</p>;
   const hasRing = complete && total !== null && total !== '0';
   return (
     <>
@@ -62,7 +64,9 @@ export function OwnershipClasses({
           Company totals are incomplete until every class has an opened ledger.
         </p>
       )}
-      {total === '0' && <p className="text-sm text-text-muted">No issued shares yet.</p>}
+      {total === '0' && (
+        <p className="text-sm text-text-muted">{personalOnly ? PERSONAL_OWNERSHIP.empty : 'No issued shares yet.'}</p>
+      )}
       <div className={hasRing ? 'grid min-w-0 gap-4 md:grid-cols-2 md:items-start' : 'min-w-0'}>
         {hasRing && (
           <OwnershipRing
@@ -121,10 +125,11 @@ export function OwnershipClasses({
                         <>
                           {' · '}
                           {sharePercentage(row.issuedSupply, total)}
-                          {personalOnly && ` ${PERSONAL_OWNERSHIP.basis}`}
-                          <span className="sr-only">
-                            {personalOnly ? ' in this company' : ' of company issued shares'}
-                          </span>
+                          {hasMember ? (
+                            ` ${personalOnly ? PERSONAL_OWNERSHIP.basis : PERSONAL_OWNERSHIP.companyBasis}`
+                          ) : (
+                            <span className="sr-only"> of company issued shares</span>
+                          )}
                         </>
                       )}
                       {!personalOnly && hasMember && row.ownShares !== null && BigInt(row.ownShares) > 0n && (

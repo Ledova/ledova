@@ -1,5 +1,6 @@
 import type { CompanyOwnershipSummary } from '../types/domain/company-token';
 import type { OwnMemberRecord } from '../types/domain/member-access';
+import { formatDate } from './date';
 import { hasWholeShares } from './share-quantities';
 
 export type OwnershipClass = Pick<
@@ -8,6 +9,19 @@ export type OwnershipClass = Pick<
 > & {
   ownShares: string | null;
 };
+
+export function memberLabel({ awards }: OwnMemberRecord) {
+  return awards.length ? `Member · ${awards.length} employee award${awards.length === 1 ? '' : 's'}` : 'Member';
+}
+
+export function memberAwards(record: OwnMemberRecord, classes: OwnershipClass[] | undefined, token: string | null) {
+  return record.awards
+    .filter((award) => !token || award.token === token)
+    .map((award) => {
+      const name = (classes ?? record.classes).find((row) => row.uuid === award.token)?.name ?? 'Employee award';
+      return { award, title: `${name} · ${formatDate(award.termsOn)}` };
+    });
+}
 
 export function ownershipView(summary: CompanyOwnershipSummary | undefined, record: OwnMemberRecord | undefined) {
   if (

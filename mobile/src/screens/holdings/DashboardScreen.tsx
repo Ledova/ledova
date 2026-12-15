@@ -5,6 +5,8 @@ import { BuildingsIcon } from 'phosphor-react-native';
 import {
   formatDate,
   formatShareCount,
+  memberAwards,
+  memberLabel,
   ownershipColorIndex,
   ownershipView,
   PERSONAL_OWNERSHIP,
@@ -23,7 +25,7 @@ import {
 } from '@ledova/shared';
 import { AwardStatus } from '../../components/AwardStatus';
 import { FilterPopover } from '../../components/FilterPopover';
-import { Action, Actions, Fact, LinkRow, LoadError, Rows, Section } from '../../components/Ledger';
+import { Action, Actions, Fact, LinkRow, LoadError, Rows, Section, ShowMore } from '../../components/Ledger';
 import { MemberNotice, useMemberRefresh } from '../../components/MemberRecords';
 import { Page } from '../../components/Page';
 import { Pager } from '../../components/Pager';
@@ -108,7 +110,6 @@ function useDashboardStyles() {
     fill: { height: '100%' as const },
     award: { gap: theme.spacing.smd, paddingVertical: theme.spacing.smd },
     awardTitle: { fontFamily: theme.fontFamily.medium, fontSize: 14, color: theme.colors.text.primary },
-    toggle: { paddingVertical: 6, fontFamily: theme.fontFamily.medium, fontSize: 14, color: theme.colors.brand.light },
   }));
 }
 
@@ -407,7 +408,7 @@ function CompanyRegister({
                     title="Ownership overview"
                     subtitle={[
                       company.canManage ? 'Company administrator' : company.canReadRegister ? 'Company access' : null,
-                      record ? 'Member' : null,
+                      record ? memberLabel(record) : null,
                     ]
                       .filter(Boolean)
                       .join(' · ')}
@@ -480,7 +481,7 @@ function CompanyRegister({
                 </Text>
               </Section>
             )}
-            {record && <MemberAwards record={record} token={chosen?.token ?? null} />}
+            {record && <MemberAwards record={record} classes={view?.classes} token={chosen?.token ?? null} />}
           </>
         )}
       </View>
@@ -577,7 +578,7 @@ function CompanyOwnership({
       {view ? (
         <>
           {!chosen ? (
-            <Section title="Ownership overview" subtitle="Member">
+            <Section title="Ownership overview" subtitle={memberLabel(company)}>
               <Metrics view={view} own={ownTotal(view)} />
               <OwnershipClasses view={view} onChoose={onChoose} />
             </Section>
@@ -594,7 +595,7 @@ function CompanyOwnership({
           </Text>
         </Section>
       )}
-      <MemberAwards record={company} token={chosen} />
+      <MemberAwards record={company} classes={view?.classes} token={chosen} />
     </>
   );
 }
@@ -663,11 +664,7 @@ function OwnershipClasses({ view, onChoose }: { view: Ownership; onChoose: (toke
   const theme = useAppTheme();
   const { classes, total, complete, personalOnly } = view;
   if (!classes.length)
-    return (
-      <Text style={styles.muted}>
-        {personalOnly ? 'Company ownership is unavailable. You hold no issued shares.' : 'No share classes yet.'}
-      </Text>
-    );
+    return <Text style={styles.muted}>{personalOnly ? PERSONAL_OWNERSHIP.empty : 'No share classes yet.'}</Text>;
   const shown = complete && total !== null && total !== '0';
   return (
     <>
@@ -685,7 +682,15 @@ function OwnershipClasses({ view, onChoose }: { view: Ownership; onChoose: (toke
                 key={row.uuid}
                 name={row.name}
                 shares={row.issuedSupply}
-                detail={[row.symbol, proportion, held].filter(Boolean).join(' · ')}
+                detail={[
+                  row.symbol,
+                  !personalOnly && percentage && row.ownShares !== null
+                    ? `${percentage} ${PERSONAL_OWNERSHIP.companyBasis}`
+                    : proportion,
+                  held,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
                 color={theme.colors.chart[ownershipColorIndex(classes, row.uuid)]}
                 accessibilityLabel={[
                   `Explore ${row.name} (${row.symbol})`,
@@ -762,9 +767,7 @@ function OwnRecords({ record, chosen }: { record: OwnMemberRecord; chosen: Owner
   const navigation = useNavigation<NavigationProp<SignedInStackParamList>>();
   return (
     <>
-      <Text style={styles.muted}>
-        Only your own holdings and awards are shown. Other shareholders’ records are private.
-      </Text>
+      <Text style={styles.muted}>{PERSONAL_OWNERSHIP.privacy}</Text>
       {record.classes.some(({ uuid }) => uuid === chosen.uuid) && (
         <Rows>
           <LinkRow
@@ -777,17 +780,23 @@ function OwnRecords({ record, chosen }: { record: OwnMemberRecord; chosen: Owner
   );
 }
 
-function MemberAwards({ record, token }: { record: OwnMemberRecord; token: string | null }) {
+function MemberAwards({
+  record,
+  classes,
+  token,
+}: {
+  record: OwnMemberRecord;
+  classes: OwnershipClass[] | undefined;
+  token: string | null;
+}) {
   const look = useDashboardStyles();
   const styles = useCompanyStyles();
-  const [open, setOpen] = useState<string[]>([]);
-  const awards = record.awards.filter((award) => !token || award.token === token);
+  const awards = memberAwards(record, classes, token);
   if (!awards.length) return null;
   return (
     <Section title="Your employee awards">
       <Rows>
-        {awards.map((award) => {
-          const shown = open.includes(award.uuid);
+        {awards.map(({ award, title }) => {
           const vestingOf = (uuid: string) => {
             const vesting = award.vestings.find((item) => item.uuid === uuid);
             return vesting
@@ -797,43 +806,31 @@ function MemberAwards({ record, token }: { record: OwnMemberRecord; token: strin
           return (
             <View key={award.uuid} style={look.award}>
               <Text accessibilityRole="header" style={look.awardTitle}>
-                {record.classes.find(({ uuid }) => uuid === award.token)?.name ?? 'Employee award'} ·{' '}
-                {formatDate(award.termsOn)}
+                {title}
               </Text>
               <AwardStatus award={award} holdingNote />
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ expanded: shown }}
-                onPress={() =>
-                  setOpen((items) => (shown ? items.filter((item) => item !== award.uuid) : [...items, award.uuid]))
-                }
-              >
-                <Text style={look.toggle}>{shown ? 'Hide award details' : 'Show award details'}</Text>
-              </Pressable>
-              {shown && (
-                <View style={{ gap: 6 }}>
-                  <Text style={styles.muted}>{award.terms}</Text>
-                  <Text style={styles.muted}>{award.schedule}</Text>
-                  <Text style={styles.muted}>Dates do not vest an award automatically.</Text>
-                  {award.vestings.map((vesting) => (
-                    <Text key={vesting.uuid} style={styles.muted}>
-                      {formatDate(vesting.vestedOn)} · {formatShareCount(vesting.shares)} recorded vested
-                    </Text>
-                  ))}
-                  {award.ends.map((event) => (
-                    <Text key={event.uuid} style={styles.muted}>
-                      {formatDate(event.companyEventOn)} · {formatShareCount(event.unvestedShares)} unvested and{' '}
-                      {formatShareCount(event.vestedShares)} vested unissued rights ended · {event.reason}
-                    </Text>
-                  ))}
-                  {award.vestingReversals.map((event) => (
-                    <Text key={event.uuid} style={styles.muted}>
-                      {formatDate(event.companyEventOn)} · {formatShareCount(event.reversedShares)} vesting reversed ·{' '}
-                      {vestingOf(event.vesting)} · {event.reason}
-                    </Text>
-                  ))}
-                </View>
-              )}
+              <ShowMore show="Show award details" hide="Hide award details">
+                <Text style={styles.muted}>{award.terms}</Text>
+                <Text style={styles.muted}>{award.schedule}</Text>
+                <Text style={styles.muted}>Dates do not vest an award automatically.</Text>
+                {award.vestings.map((vesting) => (
+                  <Text key={vesting.uuid} style={styles.muted}>
+                    {formatDate(vesting.vestedOn)} · {formatShareCount(vesting.shares)} recorded vested
+                  </Text>
+                ))}
+                {award.ends.map((event) => (
+                  <Text key={event.uuid} style={styles.muted}>
+                    {formatDate(event.companyEventOn)} · {formatShareCount(event.unvestedShares)} unvested and{' '}
+                    {formatShareCount(event.vestedShares)} vested unissued rights ended · {event.reason}
+                  </Text>
+                ))}
+                {award.vestingReversals.map((event) => (
+                  <Text key={event.uuid} style={styles.muted}>
+                    {formatDate(event.companyEventOn)} · {formatShareCount(event.reversedShares)} vesting reversed ·{' '}
+                    {vestingOf(event.vesting)} · {event.reason}
+                  </Text>
+                ))}
+              </ShowMore>
             </View>
           );
         })}

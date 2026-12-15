@@ -103,7 +103,9 @@ value nor voting power. A member sees their own position and permitted aggregate
 off, label personal percentages **of your shares** in the list and on the ring. Keep the
 denominator clear to screen readers and when the ring is hidden. Missing company totals are never zero.
 Keep awards separate below ownership, showing the promise and nonzero quantities with details
-on demand. Explain when issued shares already count in the holding.
+on demand. Show the award count beside the member role. Name the class from the authorised
+ownership view when available. With no personal position, explain the member’s own balance
+and why an award alone has no certificate. Explain when issued shares already count in the holding.
 
 - Place one ring at the top beside the class list on desktop. Keep the list usable on phones
   or chart failure. Rank classes by issued count. Show full names, codes, counts, percentages
@@ -156,8 +158,8 @@ and show a direct link for a single permitted page.
 - **Documents** groups **Certificates** (`/documents/certificates`) and **Reports**.
   Reports opens Inspection copies. Administrators can switch to Company pack.
 - **Settings** groups **Profile**, **Access** where permitted, and **Data and privacy**.
-  Profile also opens Account, including Invitations and Your appointments. Access groups
-  Member access for register readers and Team for administrators.
+  Profile also opens Account, including Invitations and Your appointments. Only administrators
+  see Access, which groups Member access and Team. Direct links still check authority.
 
 Use the same compact pair of links within each section on web and mobile. Only show the pair
 when both views are available. Keep direct links, draft guards and the active parent. Each
