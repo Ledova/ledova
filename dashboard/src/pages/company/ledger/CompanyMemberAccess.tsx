@@ -77,6 +77,18 @@ export function CompanyMemberAccess({
   const [revokeMember, setRevokeMember] = useState('');
   const [revoking, setRevoking] = useState<{ uuid: string; name: string } | null>(null);
   const [withdrawing, setWithdrawing] = useState<{ uuid: string; name: string } | null>(null);
+  const retryAction = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (access.retry && !access.busy) {
+      retryAction.current?.focus({ preventScroll: true });
+      retryAction.current?.scrollIntoView?.({ block: 'center' });
+    }
+  }, [access.retry, access.busy]);
+  const reasonField = useRef<HTMLTextAreaElement>(null);
+  const cancelledRevoke = useRef('');
+  useEffect(() => {
+    if (revokeMember) reasonField.current?.focus();
+  }, [revokeMember]);
   const invite = useRef<HTMLHeadingElement>(null);
   const inviteAction = useRef<HTMLButtonElement>(null);
   const restoreInviteFocus = useRef(false);
@@ -116,11 +128,14 @@ export function CompanyMemberAccess({
         )}
         <Outcome>{access.notice}</Outcome>
         {access.retry && (
-          <PageAction
-            label="Retry original company member action"
-            disabled={access.busy}
-            onClick={() => void access.recover()}
-          />
+          <Actions>
+            <PageAction
+              ref={retryAction}
+              label="Retry original company member action"
+              disabled={access.busy}
+              onClick={() => void access.recover()}
+            />
+          </Actions>
         )}
         <div hidden={inviting} className="space-y-4">
           {!access.readFailed && (!access.access || associations.length === 0) && (
@@ -170,6 +185,12 @@ export function CompanyMemberAccess({
                     {association.current && revokeMember !== association.uuid && (
                       <div className="col-span-2 flex items-start justify-end md:col-span-3 xl:col-span-1">
                         <PageAction
+                          ref={(button) => {
+                            if (button && cancelledRevoke.current === association.uuid) {
+                              cancelledRevoke.current = '';
+                              button.focus();
+                            }
+                          }}
                           compact
                           label="Revoke"
                           context={`access for ${memberName(association.member)}, ${association.acceptedEmail}`}
@@ -194,6 +215,7 @@ export function CompanyMemberAccess({
                       >
                         <Field {...checks.field('reason')} label="Company action reason">
                           <TextArea
+                            ref={reasonField}
                             maxLength={FIELD_LIMITS.REASON}
                             value={reason}
                             disabled={held}
@@ -206,6 +228,7 @@ export function CompanyMemberAccess({
                             disabled={held}
                             onClick={() => {
                               checks.reset();
+                              cancelledRevoke.current = association.uuid;
                               setRevokeMember('');
                             }}
                           />

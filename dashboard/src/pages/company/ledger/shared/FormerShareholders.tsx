@@ -34,15 +34,19 @@ function FormerMembers({
         <ul className="divide-y divide-border-subtle">
           {register.formerMembers.slice(0, shown).map((former) => (
             <li key={former.uuid} className="flex flex-col gap-2 py-4">
-              <p className="text-base text-text-primary">{former.name || 'Name not recorded'}</p>
-              {company && former.member && (
-                <PageLink
-                  to={shareholderPath(former.member, company)}
-                  label="Details"
-                  context={former.name || 'Name not recorded'}
-                  disabled={blocked}
-                />
-              )}
+              <div className="flex items-center justify-between gap-3">
+                <p className="min-w-0 flex-1 break-words text-base text-text-primary">
+                  {former.name || 'Name not recorded'}
+                </p>
+                {company && former.member && (
+                  <PageLink
+                    to={shareholderPath(former.member, company)}
+                    label="Details"
+                    context={former.name || 'Name not recorded'}
+                    disabled={blocked}
+                  />
+                )}
+              </div>
               <Rows>
                 <Row label="Shares at cessation">{formatShareCount(former.sharesAtCessation)}</Row>
                 <Row label="Ceased on">{formatDate(former.ceasedOn)}</Row>

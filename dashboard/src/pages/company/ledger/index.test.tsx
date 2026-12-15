@@ -1188,8 +1188,8 @@ it('reads every class page and groups exact holdings by member identity with sea
   expect(
     api.get.mock.calls.find(([url]) => url === COMPANY_TOKEN_ENDPOINTS.REGISTER_MEMBER_DOCUMENTS)?.[1]?.params,
   ).not.toHaveProperty('token');
+  expect(document.activeElement).toBe(screen.getByRole('form', { name: 'Add documents' }));
   await choose('Share class', 'Preference shares · PREF');
-  fireEvent.click(screen.getByRole('button', { name: 'Add document' }));
   fireEvent.change(within(screen.getByRole('group', { name: 'Document 1' })).getByLabelText('Category'), {
     target: { value: 'subscription_agreement' },
   });
@@ -1243,7 +1243,9 @@ it('reads every class page and groups exact holdings by member identity with sea
     return previousPost(url, body, config);
   });
   fireEvent.click(await screen.findByRole('button', { name: 'Add (documents)' }));
+  expect(screen.getByRole('group', { name: 'Document 1' })).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Add document' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Remove (document 2)' }));
   fireEvent.change(within(screen.getByRole('group', { name: 'Document 1' })).getByLabelText('File'), {
     target: { files: [pdf] },
   });
@@ -1255,6 +1257,7 @@ it('reads every class page and groups exact holdings by member identity with sea
   expect(screen.queryByRole('button', { name: 'Recover original save (documents)' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
   expect(documentRows).toHaveLength(1);
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Add (documents)' }));
 });
 
 it('brings complete mirror records, recovers uncertain requests and confirms one snapshot with separate company appointments', async () => {

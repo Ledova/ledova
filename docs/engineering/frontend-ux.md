@@ -42,6 +42,8 @@ Use the blocks in `dashboard/src/components/Ledger.tsx` and `mobile/src/componen
 - `Status` pairs a small decorative mark with words. Name the subject when the column
   heading disappears. Keep one tone map per status family. Compact record actions sit at
   the right edge, below the facts on phones unless the action fits their first line.
+  Let long filenames wrap across the row above Download and Delete. Keep inline errors
+  above the form footer so they stay visible after Save.
 - `MoreToggle` uses `aria-expanded`. `ShowMore` keeps optional content mounted while hidden.
   Keep key facts, status, next action and relevant privacy, authority and recovery guidance
   visible. Put long terms, history and optional documents behind disclosure controls.

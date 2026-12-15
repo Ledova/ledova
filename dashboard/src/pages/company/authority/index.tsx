@@ -56,7 +56,10 @@ function OwnAuthorityRequests({
   const form = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (preparing) form.current?.focus();
+    if (preparing) {
+      form.current?.focus({ preventScroll: true });
+      form.current?.scrollIntoView?.({ block: 'start' });
+    }
   }, [preparing]);
   const close = () => {
     setPreparing(false);
@@ -101,7 +104,7 @@ function OwnAuthorityRequests({
           )}
         </Section>
       </div>
-      <div ref={form} tabIndex={-1} hidden={!preparing} className="focus:outline-none">
+      <div ref={form} tabIndex={-1} hidden={!preparing} className="scroll-mt-16 focus:outline-none lg:scroll-mt-4">
         <Section title="New authority request">
           {companies.isLoading ? (
             <Loading>Loading your companies…</Loading>

@@ -216,7 +216,8 @@ it('invites and associates a member, recovers one exact request and refuses cach
   await choose('Member or award recipient', 'Company Recorded Member', 'recorded member');
   fireEvent.change(screen.getByLabelText('Intended recipient email'), { target: { value: 'member@example.test' } });
   fireEvent.click(screen.getByRole('button', { name: 'Send (invitation)' }));
-  await screen.findByRole('button', { name: 'Retry original company member action' });
+  const retry = await screen.findByRole('button', { name: 'Retry original company member action' });
+  await waitFor(() => expect(document.activeElement).toBe(retry));
   expect(memberHeld).toHaveBeenLastCalledWith(true);
   company.rerender(companyView);
   expect((screen.getByLabelText('Intended recipient email') as HTMLInputElement).value).toBe('member@example.test');

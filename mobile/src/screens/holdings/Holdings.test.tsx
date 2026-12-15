@@ -2901,9 +2901,11 @@ it('records an accepted officer invitation without changing the chosen company, 
     expect(client.getQueryState([...memberDocumentsKey(owner, ADMINISTERED.uuid), HOLDER_B.member])?.error).toBeNull(),
   );
   await fireEvent.press(await screen.findByRole('button', { name: 'Add (documents)', disabled: false }));
-  await fireEvent.press(screen.getByRole('button', { name: 'Add document' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Save (documents)' }));
+  await screen.findByText('Choose at least one document.');
   await fireEvent.press(screen.getByRole('button', { name: 'File. Choose file' }));
   await screen.findByRole('button', { name: 'File, synthetic.pdf. Choose file' });
+  expect(screen.queryByText('Choose at least one document.')).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Save (documents)' }));
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Save (documents)' })).toBeNull());
   expect(api.post.mock.calls.filter(([url]) => url === URLS.REGISTER_MEMBER_DOCUMENTS)).toEqual([
@@ -3080,7 +3082,9 @@ it('records an accepted officer invitation without changing the chosen company, 
   expect(sourceReads()).toHaveLength(beforeRefresh);
   await fireEvent.press(screen.getByRole('button', { name: 'Share class: Founders · FND' }));
   await fireEvent.press(screen.getByRole('radio', { name: 'Preference shares · PRF' }));
+  expect(screen.getByRole('button', { name: 'File. Choose file' })).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Add document' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Remove (document 2)' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Category: Other supporting document' }));
   await fireEvent.press(screen.getByRole('radio', { name: 'Shareholder agreement' }));
   await fireEvent.press(screen.getByRole('button', { name: 'File. Choose file' }));
