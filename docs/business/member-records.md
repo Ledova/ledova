@@ -220,7 +220,9 @@ extend a limit that ends on a weekend or public holiday, which also errs towards
 2. On the web or in the app, open **Documents → Reports → Inspection copies** for the selected company and
    choose the share class. Its prepared copies come first; choose **Prepare** below
    them and enter the reference, recipient and request date (typed as `YYYY-MM-DD` in the app).
-3. Choose **Preview**, check the request, then **Download**.
+3. Choose **Preview**, check the request, then **Download**. **Edit** keeps your entries and
+   requires a new preview. **Cancel** discards the draft and preview. **Prepare** starts a
+   fresh request, even for the same class.
 
 The file is `register-<symbol>-inspection-copy.csv`; the app hands it to the phone's share sheet.
 A register with no opening, a request date after today and a blank field are refused. If the
