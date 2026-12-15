@@ -223,8 +223,10 @@ Keep the same placement, order and wording on both clients.
 - Allow labels to wrap. Keep phone task buttons at least 44px on web and 44 points on native.
   Check narrow screens, long names, large text and returning to the list. On the web,
   submit through the form so Enter respects disabled submit buttons.
-- Keep full-width primary buttons on sign-in and signup forms. Group recovery actions below
-  the related fields or error. Use a link to change pages and a button to send a code or email.
+- Keep full-width primary buttons on sign-in and signup forms. On sign-in and signup email
+  verification, put password recovery below the divider in the centred footer. Match the
+  Get started text style. Web links to Reset password. Native keeps Send reset link as a
+  button because it requests an email. Keep Resend code with Verify.
 - Keep navigation, disclosures, form choices, filters and the notification bell distinct.
   Inline links and Show/Hide controls keep their existing styles and accessible tap areas.
 

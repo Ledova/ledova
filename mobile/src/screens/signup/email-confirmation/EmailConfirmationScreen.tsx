@@ -186,7 +186,6 @@ export function EmailConfirmationScreen() {
                 Verify
               </AuthSubmit>
               <Actions>
-                <AccountRecovery email={email} disabled={isLoading || isResending} />
                 <Action
                   label={isResending ? 'Sending…' : 'Resend code'}
                   disabled={isResending || isLoading}
@@ -198,6 +197,7 @@ export function EmailConfirmationScreen() {
             <AuthDivider />
 
             <AuthFooter>
+              <AccountRecovery email={email} disabled={isLoading || isResending} />
               <AuthFooterText>
                 Already reset it?{' '}
                 <AuthLink onPress={() => !isLoading && navigation.navigate('SignIn')}>Sign in</AuthLink>
