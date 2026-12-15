@@ -1695,6 +1695,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
       <QueryClientProvider client={client}>
         <ApiClientProvider client={apiClient}>
           <TestRouter initialEntries={[path]}>
+            <LedgerLocation />
             <Link
               to={`${DESTINATIONS.companyRegisterImport.path.replace(':uuid', token.uuid)}?record=${proposal?.uuid ?? ''}`}
             >
@@ -1908,6 +1909,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   );
   expect((screen.getByRole('button', { name: 'Confirm' }) as HTMLButtonElement).disabled).toBe(true);
   expect(screen.getByText(/review access must review them/)).toBeTruthy();
+  expect(JSON.parse(screen.getByLabelText('Ledger location').textContent!).search).toBe(`?company=${company.uuid}`);
   fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
   expect(await screen.findByRole('heading', { name: 'Share classes' })).toBeTruthy();
   expect(proposal!.status).toBe('submitted');

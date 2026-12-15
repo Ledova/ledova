@@ -1,4 +1,3 @@
-import { useRecordCompany } from '@pages/company/ledger/shared/useRecordCompany';
 import { PreparationNotice } from '@pages/company/ledger/shared/PreparationShell';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
@@ -85,7 +84,8 @@ export function ClassSetup({
   const classes = useRegisterClasses(owner, guard);
   const appointments = useOwnAppointments(owner, guard);
   const listed = classes.data?.find((item) => item.uuid === uuid);
-  const companyMatches = useRecordCompany(listed?.companyUuid, guard);
+  const company = search.get('company');
+  const companyMatches = !listed || company === listed.companyUuid;
   const steps =
     companyMatches && listed && appointments.data ? registerSteps(appointments.data, listed.companyUuid) : null;
   const readable = available && !!(steps?.prepare || steps?.approve || steps?.apply);
@@ -181,7 +181,7 @@ export function ClassSetup({
       throw createUserFriendlyError('Your company, authority or source records changed. Refresh before continuing.');
   };
   let content: ReactNode;
-  if (!companyMatches) content = <PreparationNotice />;
+  if (!companyMatches) content = company === null ? <Loading>Loading the register…</Loading> : <PreparationNotice />;
   else if (fresh && record && !saved)
     content = <p className="text-sm text-text-muted">This saved snapshot is not in the selected share class.</p>;
   else if (!retained || stale || !listed || !readable || (!keeping && (!fresh || !canOpen))) {
