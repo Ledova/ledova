@@ -123,7 +123,9 @@ export {
   memberAwards,
   memberLabel,
   ownershipColorIndex,
+  ownershipMetrics,
   ownershipView,
+  type OwnershipView,
   rankOwnershipClasses,
   type OwnershipClass,
 } from './memberOwnership';
@@ -134,6 +136,7 @@ export {
   certificateContext,
   certificateFacts,
   emptyCompanyCertificates,
+  memberCertificateHistory,
   certificateStatus,
   isCertificateEntry,
   type CertificateStatus,

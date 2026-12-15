@@ -33,7 +33,9 @@ shareholding, member access and staff permissions give no output authority.
 
 On the web and in the app, **Documents** opens one **Certificates** page for the selected company.
 Register readers prepare the company's certificates there; a member who is not a register reader sees
-the entries that changed their own holding.
+the entries that changed their own holding. Their history lists the most recent change first,
+with the signed share count, date and any reversal. A history entry alone does not mean
+there is a certificate to download.
 **Reports** groups **Inspection copies** and, for company administrators, **Company pack**.
 Certificates and Inspection copies show history for one share class at a time. A single
 available class opens automatically, as does a valid link to a class. Otherwise use **Share class**

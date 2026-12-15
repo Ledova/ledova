@@ -4,6 +4,7 @@ import {
   formatShareCount,
   rankOwnershipClasses,
   searchRows,
+  shareCount,
   sharePercentage,
   type OwnershipClass,
   PAGE_SIZE,
@@ -56,18 +57,10 @@ export function OwnershipClasses({
   const hasRing = complete && total !== null && total !== '0';
   return (
     <>
-      <p className="text-sm text-text-muted">
-        {personalOnly ? 'Your issued shares by class' : 'Company ownership by issued share count'}
-      </p>
-      {!complete && classes.length > 0 && (
-        <p role="status" className="text-sm text-text-muted">
-          Company totals are incomplete until every class has an opened ledger.
-        </p>
-      )}
       {total === '0' && (
         <p className="text-sm text-text-muted">{personalOnly ? PERSONAL_OWNERSHIP.empty : 'No issued shares yet.'}</p>
       )}
-      <div className={hasRing ? 'grid min-w-0 gap-4 md:grid-cols-2 md:items-start' : 'min-w-0'}>
+      <div className={hasRing ? 'grid min-w-0 gap-4 md:grid-cols-2 md:items-center' : 'min-w-0'}>
         {hasRing && (
           <OwnershipRing
             classes={classes}
@@ -101,7 +94,7 @@ export function OwnershipClasses({
                   onMouseLeave={() => setHovered(null)}
                   onFocus={() => setFocused(row.uuid)}
                   onBlur={() => setFocused(null)}
-                  className={`group flex w-full items-center gap-3 rounded-lg px-2 py-3 text-left text-sm hover:bg-surface-tertiary focus-visible:bg-surface-tertiary ${highlighted === row.uuid ? 'bg-surface-tertiary' : ''}`}
+                  className={`group flex w-full items-center gap-2 rounded-lg py-3 sm:gap-3 sm:px-2 text-left text-sm hover:bg-surface-tertiary focus-visible:bg-surface-tertiary ${highlighted === row.uuid ? 'bg-surface-tertiary' : ''}`}
                 >
                   <span
                     aria-hidden
@@ -109,16 +102,10 @@ export function OwnershipClasses({
                     style={{ backgroundColor: ownershipColor(classes, row.uuid) }}
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-baseline justify-between gap-3">
-                      <span className="min-w-0 break-words font-medium text-text-primary">{row.name}</span>
-                      <span id={`${id}-${row.uuid}`} className="shrink-0 tabular-nums text-text-primary">
-                        {row.issuedSupply === null ? 'Not recorded' : formatShareCount(row.issuedSupply)}
-                        <span className="sr-only"> {personalOnly ? 'held by you' : 'issued shares'}</span>
-                      </span>
-                    </span>
+                    <span className="block break-words font-medium text-text-primary">{row.name}</span>
                     <span
                       id={`${id}-${row.uuid}-facts`}
-                      className="block break-words text-xs tabular-nums text-text-muted"
+                      className="mt-0.5 block break-words text-xs tabular-nums text-text-muted"
                     >
                       {row.symbol}
                       {hasRing && row.issuedSupply !== null && (
@@ -132,10 +119,19 @@ export function OwnershipClasses({
                           )}
                         </>
                       )}
-                      {!personalOnly && hasMember && row.ownShares !== null && BigInt(row.ownShares) > 0n && (
-                        <> · You: {formatShareCount(row.ownShares)}</>
-                      )}
                     </span>
+                  </span>
+                  <span
+                    id={`${id}-${row.uuid}`}
+                    className="max-w-[48%] break-words text-right font-medium tabular-nums"
+                  >
+                    {row.issuedSupply === null ? 'Not recorded' : shareCount(row.issuedSupply)}
+                    <span className="sr-only"> {personalOnly ? 'held by you' : 'issued'}</span>
+                    {!personalOnly && hasMember && row.ownShares !== null && BigInt(row.ownShares) > 0n && (
+                      <span className="mt-0.5 block text-xs font-normal text-text-muted">
+                        You: {formatShareCount(row.ownShares)}
+                      </span>
+                    )}
                   </span>
                   <CaretRightIcon aria-hidden className="h-4 w-4 shrink-0 text-text-muted" />
                 </button>
@@ -158,9 +154,11 @@ export function OwnershipClasses({
           )}
         </div>
       </div>
-      <p className="text-xs text-text-muted">
-        {personalOnly ? PERSONAL_OWNERSHIP.note : 'Share counts show composition, not voting power or value.'}
-      </p>
+      {(personalOnly || hasRing) && (
+        <p className="text-xs text-text-muted">
+          {personalOnly ? PERSONAL_OWNERSHIP.note : 'Percentages reflect issued shares, not voting power or value.'}
+        </p>
+      )}
     </>
   );
 }

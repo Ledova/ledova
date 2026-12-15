@@ -1467,7 +1467,8 @@ it('associates a member by invitation code, switches to their company on Dashboa
   expect(screen.queryByLabelText('Your companies')).toBeNull();
   expect(screen.getByLabelText('Your shares: 10')).toBeTruthy();
   expect(screen.getByLabelText('Current shareholders: 3')).toBeTruthy();
-  expect(screen.getByText('ORD · 100.00% of all shares · You: 10')).toBeTruthy();
+  expect(screen.getByText('ORD · 100.00% of all shares')).toBeTruthy();
+  expect(screen.getByText('You: 10')).toBeTruthy();
   await view.rerender(<InvitationScreen />);
   await fireEvent.changeText(screen.getByLabelText('Link or code from the email'), OTHER_CODE);
   const acceptOther = await screen.findByRole('button', { name: 'Accept (invitation)' });
@@ -1495,7 +1496,8 @@ it('associates a member by invitation code, switches to their company on Dashboa
   expect(mockNavigate).toHaveBeenCalledWith('Certificates', { record, token });
   ownRecord = MEMBER_RECORD;
   await view.rerender(certificatesPage);
-  expect(await screen.findByText(/^Transfer · ORD/)).toBeTruthy();
+  expect(await screen.findByText('Transfer')).toBeTruthy();
+  expect(screen.getByText('+5 ORD shares')).toBeTruthy();
   expect(screen.queryByRole('button', { name: /Filters|Request certificate|Withdraw request|Share PDF/ })).toBeNull();
   await view.rerender(
     <CertificatesScreen
@@ -1506,7 +1508,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
   expect(screen.queryByText('Certificate records')).toBeNull();
   await view.rerender(certificatesPage);
   await act(async () => screen.getByTestId('certificates-scroll').props.refreshControl.props.onRefresh());
-  expect(await screen.findByText(/^Transfer · ORD/)).toBeTruthy();
+  expect(await screen.findByText('Transfer')).toBeTruthy();
   await view.rerender(<SettingsScreen />);
   expect(await screen.findByText('Personal information')).toBeTruthy();
   expect(screen.queryByText('Company details')).toBeNull();
@@ -1588,7 +1590,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
       ),
     );
   await view.rerender(<CertificatesScreen route={{ key: 'member', name: 'Certificates', params: undefined }} />);
-  expect(await screen.findByText(/^Transfer · ORD/)).toBeTruthy();
+  expect(await screen.findByText('Transfer')).toBeTruthy();
   expect(screen.queryByText('Supporting documents')).toBeNull();
   expect(registerReads()).toHaveLength(0);
   expect(peopleReads()).toHaveLength(0);
@@ -3131,7 +3133,7 @@ it('records an accepted officer invitation without changing the chosen company, 
   expect(screen.queryByText('synthetic.pdf')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Add (documents)' })).toBeNull();
   await view.rerender(certificatesPage);
-  expect(await screen.findByText(/^Transfer · ORD/)).toBeTruthy();
+  expect(await screen.findByText('Transfer')).toBeTruthy();
   refused = true;
   await act(async () => {
     await client.refetchQueries({
@@ -3140,7 +3142,7 @@ it('records an accepted officer invitation without changing the chosen company, 
     });
   });
   await waitFor(() => expect(screen.queryByText('Certificate records')).toBeNull());
-  expect(screen.queryByText(/^Transfer · ORD/)).toBeNull();
+  expect(screen.queryByText('Transfer')).toBeNull();
   expect(destinationOf({ type: 'publication', event: 'published', kind: 'meeting_notice' })).toBeUndefined();
   expect(destinationOf({ type: 'certificate', event: 'ready', company: MEMBER_RECORD.company.uuid })).toBeUndefined();
   const award = 'f5f5f5f5-f5f5-4f5f-8f5f-f5f5f5f5f5f5';
