@@ -63,7 +63,6 @@ export function ClassChanges({
           renderAction={(entry, ready) =>
             ready && privateReady && steps?.prepare && entry.deletable ? (
               <PageAction
-                compact
                 destructive
                 label="Delete"
                 context={entryLabel(entry)}

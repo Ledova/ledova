@@ -1,3 +1,4 @@
+import { Actions, PageAction } from '@components/Page';
 import { AuthLayout, AuthHeader, AuthDivider, AuthSubmit, AuthBack } from '@components/auth';
 import { SIGNUP_PATHS, SITE_PATHS } from '@utils/paths';
 import { useNavigate } from 'react-router-dom';
@@ -35,6 +36,7 @@ export default function SignupReview() {
     isResettingAuthority,
   } = useReview();
 
+  const busy = isSubmitting || isResettingAuthority;
   const handleBack = () => {
     navigate(isCompany ? SIGNUP_PATHS.companyRegistration : SIGNUP_PATHS.userProfile);
   };
@@ -124,19 +126,16 @@ export default function SignupReview() {
               {authorityError && (
                 <div role="alert" className="space-y-2 text-error-light">
                   <p>{authorityError}</p>
-                  {authorityRequest?.status === 'pending' && (
-                    <button
-                      type="button"
-                      disabled={isSubmitting || isResettingAuthority}
-                      onClick={() => void resetAuthorityRequest().catch(() => undefined)}
-                      className="font-semibold underline disabled:opacity-50"
-                    >
-                      Update saved setup
-                    </button>
-                  )}
-                  <button type="button" onClick={() => void retryLoad()} className="font-semibold underline">
-                    Refresh company setup
-                  </button>
+                  <Actions>
+                    {authorityRequest?.status === 'pending' && (
+                      <PageAction
+                        label="Update saved setup"
+                        disabled={busy}
+                        onClick={() => void resetAuthorityRequest().catch(() => undefined)}
+                      />
+                    )}
+                    <PageAction label="Try again" disabled={busy} onClick={() => void retryLoad()} />
+                  </Actions>
                 </div>
               )}
             </div>
@@ -176,7 +175,7 @@ export default function SignupReview() {
           <AuthSubmit
             busy={isSubmitting}
             busyLabel="Completing…"
-            disabled={!canCompleteSignup || isSubmitting || isResettingAuthority}
+            disabled={!canCompleteSignup || busy}
             type="button"
             onClick={() => void completeSignup().catch(() => undefined)}
           >
@@ -189,7 +188,7 @@ export default function SignupReview() {
 
       <div className="text-center">
         <p className="text-sm text-text-subtle">
-          <AuthBack onClick={handleBack} disabled={isSubmitting || isResettingAuthority} />
+          <AuthBack onClick={handleBack} disabled={busy} />
         </p>
       </div>
     </AuthLayout>

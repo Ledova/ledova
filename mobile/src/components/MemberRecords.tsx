@@ -18,7 +18,12 @@ export function MemberNotice({ read }: { read: Read }) {
       )}
       {read.retry && (
         <Actions>
-          <Action label="Retry original member action" disabled={read.busy} onPress={() => void read.recover()} />
+          <Action
+            label="Retry"
+            accessibilityLabel="Retry original member action"
+            disabled={read.busy}
+            onPress={() => void read.recover()}
+          />
         </Actions>
       )}
     </>

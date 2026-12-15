@@ -25,7 +25,7 @@ import {
   type RegisterParticularsChange,
   type TokenHoldersResponse,
 } from '@ledova/shared';
-import { Action, Fact, LoadError, Loading, Rows, Section, Status } from '../../components/Ledger';
+import { Action, Actions, Fact, LoadError, Loading, Rows, Section, Status } from '../../components/Ledger';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { SHARE_SHEET_FILES } from '../../services/documentCopies';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
@@ -72,7 +72,6 @@ function ParticularsRecord({
   focusKey?: string;
   onFocus: (record: ViewInstance) => void;
 }) {
-  const look = useLedgerStyles();
   const styles = useCompanyStyles();
   const download = useParticularsRecordDownload(change, guard, SHARE_SHEET_FILES, orderSubmissionSession);
   const edit = !change.supportingEvidence;
@@ -122,14 +121,14 @@ function ParticularsRecord({
             </Rows>
           )}
           {!edit && (
-            <View style={look.wrap}>
+            <Actions>
               <Action
                 label={downloadLabel}
                 accessibilityLabel={`${downloadLabel} (supporting document, change for ${member} prepared ${formatDateTime(change.createdAt)})`}
                 disabled={download.isPending}
                 onPress={() => download.mutate()}
               />
-            </View>
+            </Actions>
           )}
           {download.isError && (
             <Text accessibilityRole="alert" style={styles.error}>

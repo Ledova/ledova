@@ -1,3 +1,4 @@
+import { Actions, PageAction } from '@components/Page';
 import { Link, useLocation } from 'react-router-dom';
 import { EnvelopeIcon, LockIcon } from '@phosphor-icons/react';
 import { FIELD_LIMITS } from '@ledova/shared';
@@ -28,6 +29,11 @@ function PasswordResetForm({ fragment }: { fragment: string }) {
     reported.reported();
   }
 
+  const newLink = (
+    <Actions>
+      <PageAction label="Request a new link" onClick={reset.requestNewLink} disabled={reset.isSubmitting} />
+    </Actions>
+  );
   return (
     <AuthLayout>
       <AuthHeader
@@ -45,9 +51,7 @@ function PasswordResetForm({ fragment }: { fragment: string }) {
             <p role="status" className="text-sm text-text-body">
               If an eligible account exists, a password reset email will be sent.
             </p>
-            <button type="button" onClick={reset.requestNewLink} className={AUTH_LINK_CLASS}>
-              Request another link
-            </button>
+            {newLink}
           </div>
         ) : (
           <form noValidate onSubmit={submit} className="space-y-6">
@@ -105,16 +109,7 @@ function PasswordResetForm({ fragment }: { fragment: string }) {
             <AuthSubmit busy={reset.isSubmitting} busyLabel={reset.hasProof ? 'Resetting password…' : 'Sending link…'}>
               {reset.hasProof ? 'Reset password' : 'Send reset link'}
             </AuthSubmit>
-            {reset.hasProof && (
-              <button
-                type="button"
-                onClick={reset.requestNewLink}
-                disabled={reset.isSubmitting}
-                className={AUTH_LINK_CLASS}
-              >
-                Request a new link
-              </button>
-            )}
+            {reset.hasProof && newLink}
           </form>
         )}
       </AuthCard>

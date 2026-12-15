@@ -11,7 +11,7 @@ import {
   moreLabel,
   type RegisterEntry,
 } from '@ledova/shared';
-import { MoreToggle, Status } from '../../components/Ledger';
+import { Actions, MoreToggle, Status } from '../../components/Ledger';
 import { useLedgerStyles } from './useLedgerStyles';
 
 function Movements({ entry }: { entry: RegisterEntry }) {
@@ -57,13 +57,10 @@ function EntryRow({
   return (
     <View style={[look.record, ruled && look.ruled]}>
       <View style={look.terms}>
-        <View style={look.split}>
-          <Text accessibilityLabel={`${kind}, Date: ${date}`} style={[look.title, look.fill]}>
-            {kind}
-            <Text style={look.muted}>{` · ${date}`}</Text>
-          </Text>
-          {action}
-        </View>
+        <Text accessibilityLabel={`${kind}, Date: ${date}`} style={look.title}>
+          {kind}
+          <Text style={look.muted}>{` · ${date}`}</Text>
+        </Text>
         {companyDated && entry.effectiveOn !== entry.companyEventOn && (
           <Text style={look.muted}>{`Ledger date ${formatShortDate(entry.effectiveOn)}`}</Text>
         )}
@@ -79,6 +76,7 @@ function EntryRow({
         )}
         <Movements entry={entry} />
       </View>
+      {action && <Actions>{action}</Actions>}
     </View>
   );
 }

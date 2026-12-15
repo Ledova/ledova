@@ -301,7 +301,7 @@ function ParticularsForm(props: Omit<Parameters<typeof useParticularsEdit>[0], '
         </Text>
       )}
       <FormActions>
-        {conflict && <Action label={COPY.RELOAD} onPress={reload} />}
+        {conflict && <Action label="Reload" accessibilityLabel="Reload (current particulars)" onPress={reload} />}
         <Action
           primary
           label={busy ? 'Saving…' : COPY.SUBMIT}

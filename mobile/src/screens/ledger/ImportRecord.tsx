@@ -22,7 +22,7 @@ import {
   type RegisterImportMemberRow,
   type RegisterSteps,
 } from '@ledova/shared';
-import { Action, Fact, Rows, ShowMore, Status } from '../../components/Ledger';
+import { Action, Actions, Fact, Rows, ShowMore, Status } from '../../components/Ledger';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { SHARE_SHEET_FILES } from '../../services/documentCopies';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
@@ -57,10 +57,8 @@ export function MemberRow({
         <Text style={look.title}>{shares}</Text>
       </View>
       {!!address && <Text style={look.small}>{address}</Text>}
-      <View style={look.line}>
-        <Text style={[look.small, look.fill]}>{facts}</Text>
-        {children}
-      </View>
+      <Text style={look.small}>{facts}</Text>
+      {children && <Actions>{children}</Actions>}
     </View>
   );
 }
@@ -277,7 +275,7 @@ export function ImportRecord({
               </ShowMore>
             )}
             {copies.length > 0 && (
-              <View style={look.wrap}>
+              <Actions>
                 {copies.map(([copy, label]) => {
                   const shown = download.isPending && download.variables === copy ? 'Downloading…' : label;
                   return (
@@ -290,7 +288,7 @@ export function ImportRecord({
                     />
                   );
                 })}
-              </View>
+              </Actions>
             )}
             {download.isError && (
               <Text accessibilityRole="alert" style={styles.error}>

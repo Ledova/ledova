@@ -10,7 +10,7 @@ import {
 } from '@ledova/shared';
 import { LoadMore } from '@components/List';
 import { Rows, Row, Section, ShowMore } from '@components/Ledger';
-import { PageLink } from '@components/Page';
+import { Actions, PageLink } from '@components/Page';
 import { shareholderPath } from './shareholders';
 
 function FormerMembers({
@@ -34,19 +34,7 @@ function FormerMembers({
         <ul className="divide-y divide-border-subtle">
           {register.formerMembers.slice(0, shown).map((former) => (
             <li key={former.uuid} className="flex flex-col gap-2 py-4">
-              <div className="flex items-center justify-between gap-3">
-                <p className="min-w-0 flex-1 break-words text-base text-text-primary">
-                  {former.name || 'Name not recorded'}
-                </p>
-                {company && former.member && (
-                  <PageLink
-                    to={shareholderPath(former.member, company)}
-                    label="Details"
-                    context={former.name || 'Name not recorded'}
-                    disabled={blocked}
-                  />
-                )}
-              </div>
+              <p className="min-w-0 break-words text-base text-text-primary">{former.name || 'Name not recorded'}</p>
               <Rows>
                 <Row label="Shares at cessation">{formatShareCount(former.sharesAtCessation)}</Row>
                 <Row label="Ceased on">{formatDate(former.ceasedOn)}</Row>
@@ -63,6 +51,16 @@ function FormerMembers({
                 {former.correctedBy && <Row label="Correction">Cessation corrected by a later entry</Row>}
                 {former.returnedOn && <Row label="Returned on">{formatDate(former.returnedOn)}</Row>}
               </Rows>
+              {company && former.member && (
+                <Actions>
+                  <PageLink
+                    to={shareholderPath(former.member, company)}
+                    label="Details"
+                    context={former.name || 'Name not recorded'}
+                    disabled={blocked}
+                  />
+                </Actions>
+              )}
             </li>
           ))}
         </ul>

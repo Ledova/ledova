@@ -110,7 +110,7 @@ function CompanyActivity({
   };
   if (activity.readable && choosing)
     return (
-      <Page testID="activity-scroll" title={TITLE} lede={LEDE}>
+      <Page key="choose-class" testID="activity-scroll" title={TITLE} lede={LEDE}>
         <Section title={tasks[choosing]}>
           <Text style={look.muted}>Choose a share class.</Text>
           <Rows>
@@ -178,18 +178,6 @@ function CompanyActivity({
         ) : undefined
       }
     >
-      {activity.readable && classes.length > 0 && (
-        <Actions>
-          {ACTIVITY_ACTIONS.map(({ task, label }) => (
-            <Action
-              key={task}
-              label={label}
-              accessibilityLabel={tasks[task]}
-              onPress={() => open(task, token ?? (classes.length === 1 ? classes[0]?.uuid : undefined))}
-            />
-          ))}
-        </Actions>
-      )}
       {!available ? (
         <RegisterAccess owner={owner} />
       ) : read.isError ? (
@@ -239,6 +227,18 @@ function CompanyActivity({
             )}
           </Section>
         </View>
+      )}
+      {activity.readable && classes.length > 0 && (
+        <Actions>
+          {ACTIVITY_ACTIONS.map(({ task, label }) => (
+            <Action
+              key={task}
+              label={label}
+              accessibilityLabel={tasks[task]}
+              onPress={() => open(task, token ?? (classes.length === 1 ? classes[0]?.uuid : undefined))}
+            />
+          ))}
+        </Actions>
       )}
     </Page>
   );

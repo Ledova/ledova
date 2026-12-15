@@ -20,7 +20,7 @@ import {
 } from '@ledova/shared';
 import { Row, Rows, ShowMore, Section, Status, Failure } from '@components/Ledger';
 import { Table } from '@components/List';
-import { FormActions, PageAction } from '@components/Page';
+import { Actions, FormActions, PageAction } from '@components/Page';
 import { FormSteps } from '@components/FormSteps';
 import { ErrorSummary } from '@components/ErrorSummary';
 import { Field, TextArea, TextInput } from '@components/Field';
@@ -488,11 +488,12 @@ export function ImportForm({
                 {proposal.status === 'applied' && (
                   <FormActions>
                     <PageAction
-                      label="View company ownership"
+                      label="View ownership"
+                      context={pending ? 'company ownership' : 'company'}
                       primary
                       busy={pending}
                       disabled={classContentHeld}
-                      busyLabel="Opening company ownership…"
+                      busyLabel="Opening…"
                       onClick={() => track('finish', finish())}
                     />
                   </FormActions>
@@ -536,7 +537,9 @@ export function ImportForm({
           <p className="text-sm text-text-muted">
             The save result is uncertain. Keep the original details and recover the same request.
           </p>
-          <PageAction label="Recover saved records" disabled={busy} onClick={() => void prepare(true)} />
+          <Actions>
+            <PageAction label="Recover saved records" disabled={busy} onClick={() => void prepare(true)} />
+          </Actions>
         </div>
       )}
       {showRecovery && (
@@ -544,11 +547,13 @@ export function ImportForm({
           <p className="text-sm text-text-muted">
             The confirmation result is uncertain. Recover the original request before continuing.
           </p>
-          <PageAction
-            label="Recover confirmation"
-            disabled={retrying || !recovery || classContentHeld}
-            onClick={() => recovery && track('recover', recovery.recover())}
-          />
+          <Actions>
+            <PageAction
+              label="Recover confirmation"
+              disabled={retrying || !recovery || classContentHeld}
+              onClick={() => recovery && track('recover', recovery.recover())}
+            />
+          </Actions>
         </div>
       )}
       {errors.map((message, index) => (

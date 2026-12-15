@@ -18,7 +18,7 @@ Contents:
 
 ## Share classes
 
-Choose **Ledger** → **Share classes** → **Add share class** to start
+Choose **Ledger** → **Share classes** → **Add** to start
 [register setup](register.md#bringing-in-existing-records). A current company administrator or
 preparer can create, edit and delete classes. The server rechecks the appointment under the company
 lock. Ownership and platform staff status alone give no authority.
@@ -229,11 +229,11 @@ Each row links to its award in the correct class.
 
 The list shows the recipient, promised shares, agreement date and quantities vested and issued.
 Wide screens give Promised, Vested and Issued their own columns. The award page has
-a back arrow to the previous page and **Recipient details** at the top. Its **Entitlement** card holds the
+a back arrow to the previous page and **Recipient details** below the cards. Its **Entitlement** card holds the
 chart and the award's actions, followed by **Agreement** (its date and download, with the terms and
 vesting schedule one step away), **Vesting history** (the latest five events, with Show all), and
 **Entitlement changes** and **Non-paid issues from this award**, each shown only when it has records.
-Choose one share class to see **Record an employee award** below its card. The class stays fixed
+Choose one share class to see **Record award** below its card. The class stays fixed
 while the form is open. Cancel or a successful save returns to the records. Preparation groups
 recipient and promised shares above Agreement and Vesting, side by side
 on wide screens and stacked on smaller ones. Preparation, vesting and entitlement-change forms keep Cancel beside their recording
@@ -244,7 +244,7 @@ width, for a register reader of the selected company, with **Issue vested shares
 issue opening its record on Issue shares, and shares each retained document through the phone's share
 sheet.
 
-1. Choose Shareholders → Employee awards in the sidebar, select the share class, then Record an employee award. Choose the recipient
+1. Choose Shareholders → Employee awards in the sidebar, select the share class, then Record award. Choose the recipient
    ([choosing a person](register.md#choosing-a-person)) and give the promised shares, the agreement date and terms, the recorded vesting
    schedule and the agreement document. An award creates no entry, holding, issued share or
    certificate entitlement. A new recipient gets a person record, a member ID with their name and

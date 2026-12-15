@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator, Linking, Alert } from 'react-native';
+import { View, Text, ScrollView, ActivityIndicator, Linking, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GradientBackground } from '../../../components/GradientBackground';
 import { PrimaryButton } from '../../../components/buttons';
@@ -14,7 +14,7 @@ import { useAppTheme, useThemedStyles } from '../../../contexts';
 import { useReview } from './useReview';
 import { COMPANY_TYPES } from '@ledova/shared';
 import { PUBLIC_LINKS } from '../../../config/publicLinks';
-import { Fact, Rows, Section, useCardStyles } from '../../../components/Ledger';
+import { Action, Actions, Fact, Rows, Section, useCardStyles } from '../../../components/Ledger';
 
 export function ReviewScreen() {
   const theme = useAppTheme();
@@ -83,11 +83,6 @@ export function ReviewScreen() {
     linkText: {
       color: theme.colors.interactive.active,
       textDecorationLine: 'underline',
-    },
-    backLink: {
-      fontFamily: theme.fontFamily.semibold,
-      fontSize: theme.fontSize.sm,
-      color: theme.colors.interactive.active,
     },
   }));
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
@@ -236,22 +231,20 @@ export function ReviewScreen() {
                       <Text accessibilityRole="alert" style={styles.errorText}>
                         {authorityError}
                       </Text>
-                      {authorityRequest?.status === 'pending' ? (
-                        <TouchableOpacity
-                          accessibilityRole="button"
+                      <Actions>
+                        {authorityRequest?.status === 'pending' && (
+                          <Action
+                            label="Update saved setup"
+                            disabled={busy}
+                            onPress={() => void resetAuthorityRequest().catch(() => undefined)}
+                          />
+                        )}
+                        <Action
+                          label="Try again"
                           disabled={busy}
-                          onPress={() => void resetAuthorityRequest().catch(() => undefined)}
-                        >
-                          <Text style={styles.backLink}>Update saved setup</Text>
-                        </TouchableOpacity>
-                      ) : null}
-                      <TouchableOpacity
-                        accessibilityRole="button"
-                        disabled={busy}
-                        onPress={() => void retryLoad().catch(() => undefined)}
-                      >
-                        <Text style={styles.backLink}>Try again</Text>
-                      </TouchableOpacity>
+                          onPress={() => void retryLoad().catch(() => undefined)}
+                        />
+                      </Actions>
                     </View>
                   ) : null}
                 </View>

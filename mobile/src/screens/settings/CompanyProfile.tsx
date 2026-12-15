@@ -167,7 +167,6 @@ function CompanyDetails({
           {data.canAdmin && (
             <Actions>
               <Action
-                compact
                 label="Edit"
                 accessibilityLabel="Edit (company)"
                 disabled={data.isRefreshing}
@@ -177,7 +176,6 @@ function CompanyDetails({
                 }}
               />
               <Action
-                compact
                 destructive
                 label="Delete"
                 accessibilityLabel="Delete (company)"

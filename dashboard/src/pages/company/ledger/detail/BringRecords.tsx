@@ -9,7 +9,7 @@ import {
   type PreparationDraft,
   type RegisterTransferMember,
 } from '@ledova/shared';
-import { FormActions, PageAction } from '@components/Page';
+import { Actions, FormActions, PageAction } from '@components/Page';
 import { ErrorSummary } from '@components/ErrorSummary';
 import { MemberFields } from './MemberFields';
 import { MemberRow } from '@pages/company/ledger/shared/MemberRecords';
@@ -117,7 +117,6 @@ export function BringRecords({
                   }
                 >
                   <PageAction
-                    compact
                     label="Edit"
                     context={`shareholder ${index + 1}`}
                     disabled={busy}
@@ -127,7 +126,6 @@ export function BringRecords({
                     }}
                   />
                   <PageAction
-                    compact
                     label="Remove"
                     context={`shareholder ${index + 1}`}
                     disabled={busy}
@@ -240,11 +238,14 @@ export function BringRecords({
                   comparison before continuing.
                 </Failure>
               )}
-              <PageAction
-                label="Leave out ASIC comparison"
-                disabled={busy}
-                onClick={() => update((current) => ({ ...current, statedTotal: '', statedCount: '' }))}
-              />
+              <Actions>
+                <PageAction
+                  label="Skip comparison"
+                  context="ASIC"
+                  disabled={busy}
+                  onClick={() => update((current) => ({ ...current, statedTotal: '', statedCount: '' }))}
+                />
+              </Actions>
             </fieldset>
           )}
         </ShowMore>

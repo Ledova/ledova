@@ -133,7 +133,7 @@ export default function SignupUser() {
             <button
               type="button"
               onClick={togglePassword}
-              className="absolute inset-y-0 right-0 pr-3 flex items-center text-text-subtle hover:text-text-body transition-colors"
+              className="absolute inset-y-0 right-0 px-3 flex items-center text-text-subtle hover:text-text-body transition-colors"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
               disabled={isLoading}
             >

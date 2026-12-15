@@ -22,7 +22,7 @@ import { PhoneBar } from '@components/PhoneBar';
 import { PageTitle } from '@components/PageTitle';
 import { documentView, ledgerTask, pageTitle, type LedgerTask } from '@utils/destinations';
 import type { Landed } from '@pages/company/ledger/shared/registerPlace';
-import { Page, PageActions, PageLink } from '@components/Page';
+import { Actions, Page, PageActions, PageLink } from '@components/Page';
 import { CompanyContextNotice } from '@components/CompanyContextNotice';
 import { useCompanyContext } from '@hooks/useCompanyContext';
 import { certificatesLocation } from '@utils/paths';
@@ -625,11 +625,13 @@ function OwnRegister({
           <p role="status" className="text-sm text-text-muted">
             A person save is unfinished. Return to its original form to finish it.
           </p>
-          <PageLink
-            to={`${DESTINATIONS.companyRegister.path}?company=${scope.company.uuid}#shareholders`}
-            state={{ registerCompany: scope.company.uuid }}
-            label="Return to person form"
-          />
+          <Actions>
+            <PageLink
+              to={`${DESTINATIONS.companyRegister.path}?company=${scope.company.uuid}#shareholders`}
+              state={{ registerCompany: scope.company.uuid }}
+              label="Return to person form"
+            />
+          </Actions>
         </div>
       )}
       {scope && memberHeld && view !== heldShareholderView && (
@@ -637,11 +639,13 @@ function OwnRegister({
           <p role="status" className="text-sm text-text-muted">
             A member action is unfinished. Return to its original form to finish it.
           </p>
-          <PageLink
-            to={`${DESTINATIONS.companyRegister.path}?company=${scope.company.uuid}#${heldShareholderView}`}
-            state={{ registerCompany: scope.company.uuid }}
-            label="Return to member action"
-          />
+          <Actions>
+            <PageLink
+              to={`${DESTINATIONS.companyRegister.path}?company=${scope.company.uuid}#${heldShareholderView}`}
+              state={{ registerCompany: scope.company.uuid }}
+              label="Return to member action"
+            />
+          </Actions>
         </div>
       )}
       {scope && (includeEmptyCompanies || personHeld) && (

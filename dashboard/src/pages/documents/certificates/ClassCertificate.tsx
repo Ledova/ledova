@@ -54,7 +54,6 @@ function CertificateRequest({ onEditingChange, ...source }: ClassCertificateSour
   ) : (
     <PageAction
       ref={opener}
-      compact
       label="Prepare"
       context={`certificate for ${certificateContext(source.entry)}`}
       disabled={!source.sourceReady || !source.register.initialized}

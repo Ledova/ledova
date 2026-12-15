@@ -50,18 +50,18 @@ function usePanelStyles() {
     const small = { fontFamily: theme.fontFamily.regular, fontSize: theme.fontSize.xs, lineHeight: 16 };
     return {
       header: {
-        flexDirection: 'row' as const,
-        alignItems: 'center' as const,
-        justifyContent: 'space-between' as const,
-        gap: theme.spacing.sm,
         paddingHorizontal: theme.spacing.md,
         paddingVertical: 12,
         borderBottomWidth: 1,
         borderBottomColor: theme.colors.border.subtle,
       },
-      heading: { ...text, flexShrink: 1, fontFamily: theme.fontFamily.medium, color: theme.colors.text.primary },
-      markAll: { ...small, color: theme.colors.brand.light },
-      busy: { opacity: 0.5 },
+      heading: { ...text, fontFamily: theme.fontFamily.medium, color: theme.colors.text.primary },
+      footer: {
+        paddingHorizontal: theme.spacing.md,
+        paddingVertical: 12,
+        borderTopWidth: 1,
+        borderTopColor: theme.colors.border.subtle,
+      },
       list: { maxHeight: 384 },
       status: { gap: 12, paddingHorizontal: theme.spacing.md, paddingVertical: 20 },
       more: { paddingHorizontal: theme.spacing.md, paddingVertical: 12 },
@@ -89,7 +89,7 @@ function usePanelStyles() {
       title: { ...text, fontFamily: theme.fontFamily.medium, color: theme.colors.text.primary },
       body: { ...small, marginTop: 2, color: theme.colors.text.muted },
       time: { ...small, marginTop: theme.spacing.xs, color: theme.colors.text.subtle },
-      dismiss: { position: 'absolute' as const, top: 12, right: 12, padding: theme.spacing.xs },
+      dismiss: { position: 'absolute' as const, top: 2, right: 2, padding: 14 },
     };
   });
 }
@@ -150,7 +150,6 @@ function NotificationItem({
         accessibilityLabel={`Dismiss ${notification.title}`}
         style={styles.dismiss}
         onPress={() => onArchive(notification.uuid)}
-        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
       >
         <XIcon size={16} color={theme.colors.text.subtle} />
       </TouchableOpacity>
@@ -203,17 +202,6 @@ export function NotificationsPanel({ anchor, onClose }: { anchor: Anchor | null;
         <Text accessibilityRole="header" style={styles.heading}>
           Notifications
         </Text>
-        {unreadCount > 0 && (
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityState={{ disabled: isMarkingAllRead }}
-            disabled={isMarkingAllRead}
-            onPress={() => markAllAsRead()}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          >
-            <Text style={[styles.markAll, isMarkingAllRead && styles.busy]}>Mark all as read</Text>
-          </TouchableOpacity>
-        )}
       </View>
       <ScrollView style={styles.list}>
         {isLoadingNotifications && notifications.length === 0 ? (
@@ -258,6 +246,11 @@ export function NotificationsPanel({ anchor, onClose }: { anchor: Anchor | null;
           </>
         )}
       </ScrollView>
+      {unreadCount > 0 && (
+        <View style={styles.footer}>
+          <Action label="Mark all as read" disabled={isMarkingAllRead} onPress={() => markAllAsRead()} />
+        </View>
+      )}
     </AnchoredPanel>
   );
 }

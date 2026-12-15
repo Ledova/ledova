@@ -131,7 +131,8 @@ export function CompanyMemberAccess({
           <Actions>
             <PageAction
               ref={retryAction}
-              label="Retry original company member action"
+              label="Retry"
+              context="original company member action"
               disabled={access.busy}
               onClick={() => void access.recover()}
             />
@@ -191,7 +192,6 @@ export function CompanyMemberAccess({
                               button.focus();
                             }
                           }}
-                          compact
                           label="Revoke"
                           context={`access for ${memberName(association.member)}, ${association.acceptedEmail}`}
                           disabled={held}
@@ -282,7 +282,6 @@ export function CompanyMemberAccess({
                     {item.status !== 'accepted' && item.status !== 'revoked' && (
                       <div className="col-span-2 flex items-start justify-end md:col-span-3 xl:col-span-1">
                         <PageAction
-                          compact
                           destructive
                           label="Delete"
                           context={`invitation for ${memberName(item.member)}, ${item.intendedEmail}`}

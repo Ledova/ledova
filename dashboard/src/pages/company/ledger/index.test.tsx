@@ -423,7 +423,8 @@ it('reads every class page and groups exact holdings by member identity with sea
     'Shareholders',
     { entry: '/#shareholders' },
   );
-  const addPerson = await screen.findByRole('button', { name: 'Add shareholder' });
+  const addPerson = await screen.findByRole('button', { name: 'Add (shareholder)' });
+  expect(addPerson.closest('section')).toBeNull();
   await waitFor(() => expect(addPerson.matches(':disabled')).toBe(false));
   fireEvent.click(addPerson);
   expect(screen.getByRole('link', { name: 'Add share class' }).getAttribute('href')).toBe(
@@ -617,6 +618,7 @@ it('reads every class page and groups exact holdings by member identity with sea
     target: { value: '  Each share has one vote.  ' },
   });
   fireEvent.click(rightsForm.getByRole('button', { name: 'Add document' }));
+  expect(document.activeElement).toBe(rightsForm.getByLabelText('File'));
   fireEvent.change(rightsForm.getByLabelText('File'), { target: { files: [rightsFile] } });
   await waitFor(() => expect(client.isFetching()).toBe(0));
   const editingForm = screen.getByRole('form', { name: 'Edit class rights' });
@@ -1042,7 +1044,7 @@ it('reads every class page and groups exact holdings by member identity with sea
       COMPANY_TOKEN_ENDPOINTS.REGISTER_ENTRIES(token),
       expect.objectContaining({ params: { member: 'member-one', page: 1 } }),
     );
-  expect(screen.queryByRole('link', { name: REGISTER_PARTICULARS_COPY.PREPARE })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Edit (particulars)' })).toBeNull();
   expect(screen.queryByRole('heading', { name: 'Employee awards' })).toBeNull();
   pauseMemberHolders = true;
   let refreshingMember!: Promise<void>;
@@ -1727,7 +1729,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
     showJourney(path);
   };
   showJourney();
-  fireEvent.click(await screen.findByRole('link', { name: 'Add share class' }));
+  fireEvent.click(await screen.findByRole('link', { name: 'Add (share class)' }));
   expect(await screen.findByRole('heading', { name: 'Ledger setup' })).toBeTruthy();
   expect(screen.queryByLabelText('Reason')).toBeNull();
   expect(screen.queryByLabelText('Record source')).toBeNull();
@@ -1796,7 +1798,9 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
     target: { files: [attachment] },
   });
   fireEvent.click(screen.getByRole('button', { name: 'Add document' }));
-  fireEvent.change(within(screen.getByRole('group', { name: 'Document 2' })).getByLabelText('Category'), {
+  const category = within(screen.getByRole('group', { name: 'Document 2' })).getByLabelText('Category');
+  expect(document.activeElement).toBe(category);
+  fireEvent.change(category, {
     target: { value: 'shareholder_agreement' },
   });
   fireEvent.change(within(screen.getByRole('group', { name: 'Document 2' })).getByLabelText('File'), {
@@ -2274,7 +2278,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   expect(screen.queryByRole('list', { name: 'Ledger setup steps' })).toBeNull();
   expect(within(recorded).queryByText(/retires this saved draft/)).toBeNull();
   expect(within(recorded).queryByRole('button', { name: 'Confirm' })).toBeNull();
-  const ownership = within(recorded).getByRole('button', { name: 'View company ownership' });
+  const ownership = within(recorded).getByRole('button', { name: 'View ownership (company)' });
   fireEvent.click(ownership);
   expect(await screen.findByRole('region', { name: 'Company ownership summary' })).toBeTruthy();
   const rejected: RegisterImport = {
@@ -2345,7 +2349,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
   expect(screen.getByText(/Attach the optional ASIC extract/)).toBeTruthy();
   expect(api.post).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: 'Leave out ASIC comparison' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Skip comparison (ASIC)' }));
   expect(screen.queryByRole('group', { name: 'Earlier ASIC comparison' })).toBeNull();
   api.post.mockImplementation(async (url: string, request: RegisterImportPreparation) => {
     expect(url).toBe(IMPORTS);
@@ -2954,7 +2958,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   expect(screen.queryByRole('checkbox')).toBeNull();
   const selectClasses = screen.getByRole('button', { name: 'Select (share classes)' });
   fireEvent.click(selectClasses);
-  expect(screen.queryByRole('link', { name: 'Add share class' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Add (share class)' })).toBeNull();
   fireEvent.click(screen.getByText('Protected records'));
   expect((screen.getByRole('checkbox', { name: /^Select all/ }) as HTMLInputElement).indeterminate).toBe(true);
   expect(screen.queryByRole('button', { name: /Review deletion/ })).toBeNull();
@@ -3051,7 +3055,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
     </QueryClientProvider>,
   );
   expect(await screen.findByText('No share classes yet.')).toBeTruthy();
-  expect((await screen.findByRole('link', { name: 'Add share class' })).getAttribute('href')).toBe(
+  expect((await screen.findByRole('link', { name: 'Add (share class)' })).getAttribute('href')).toBe(
     `${DESTINATIONS.companyRegisterSetup.path}?company=${company.uuid}`,
   );
   await waitFor(() => expect(client.isFetching()).toBe(0));

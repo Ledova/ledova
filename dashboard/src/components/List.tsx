@@ -1,7 +1,7 @@
 import { useId, useRef, type ReactNode } from 'react';
 import { formatShareCount, pageOf } from '@ledova/shared';
 import { FIELD_BASE, LABEL } from '@components/fieldClass';
-import { PageAction } from '@components/Page';
+import { Actions, PageAction } from '@components/Page';
 import type { ListParams } from '@hooks/useListParams';
 import { LoadError } from '@components/Ledger';
 
@@ -161,12 +161,15 @@ export function LoadMore({
       </LoadError>
     );
   return hasMore ? (
-    <PageAction
-      label={`Load more ${noun[1]}`}
-      busy={loading}
-      busyLabel={`Loading ${noun[1]}…`}
-      onClick={onLoad}
-      disabled={disabled}
-    />
+    <Actions>
+      <PageAction
+        label="Load more"
+        context={noun[1]}
+        busy={loading}
+        busyLabel="Loading…"
+        onClick={onLoad}
+        disabled={disabled}
+      />
+    </Actions>
   ) : null;
 }

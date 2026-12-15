@@ -1,16 +1,9 @@
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { BuildingsIcon } from 'phosphor-react-native';
 import { COMPANY_TYPES, FIELD_LIMITS, COMPANY_DRAFT_ACN_NOTICE, useSignupCompanyRegistration } from '@ledova/shared';
+import { Action } from '../../../components/Ledger';
 import { GradientBackground } from '../../../components/GradientBackground';
 import { PrimaryButton } from '../../../components/buttons';
 import { AuthTopBar, ScreenHeader } from '../../../components/header';
@@ -55,11 +48,6 @@ export function CompanyRegistrationScreen() {
     problem: { gap: theme.spacing.sm, marginBottom: theme.spacing.md },
     pair: { flexDirection: 'row' as const, gap: theme.spacing.md },
     half: { flex: 1 },
-    link: {
-      fontFamily: theme.fontFamily.medium,
-      fontSize: theme.fontSize.sm,
-      color: theme.colors.interactive.active,
-    },
   }));
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const {
@@ -121,9 +109,7 @@ export function CompanyRegistrationScreen() {
                 <Text accessibilityRole="alert" style={formStyles.error}>
                   {loadError}
                 </Text>
-                <TouchableOpacity disabled={isSubmitting} onPress={retry} accessibilityRole="button">
-                  <Text style={styles.link}>Try again</Text>
-                </TouchableOpacity>
+                <Action label="Try again" disabled={isSubmitting} onPress={retry} />
               </View>
             )}
             <View style={styles.card}>

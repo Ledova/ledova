@@ -34,7 +34,7 @@ import {
 import { AccountCheck } from '../../components/AccountCheck';
 import { CompanyContextNotice } from '../../components/CompanyContextNotice';
 import { FilterPopover } from '../../components/FilterPopover';
-import { Action, Actions, LinkRow, LoadError, Loading, Rows, useCardStyles } from '../../components/Ledger';
+import { Action, Actions, LoadError, Loading, useCardStyles } from '../../components/Ledger';
 import { Page } from '../../components/Page';
 import { SelectField } from '../../components/SelectField';
 import { useAppTheme } from '../../contexts';
@@ -358,14 +358,25 @@ function ClassTransfers({
   }));
   const browsing = !reviewing;
   const prepareAction =
-    privateReady && steps?.prepare && supported ? (
+    privateReady &&
+    steps?.prepare &&
+    (supported ? (
       <Action
+        primary
         label={COPY.PREPARE}
         accessibilityLabel={`${COPY.PREPARE} (non-paid)`}
         disabled={held}
         onPress={onPrepare}
       />
-    ) : null;
+    ) : (
+      <Action
+        primary
+        label={DESTINATIONS.companyRegisterImport.title}
+        accessibilityLabel={`${DESTINATIONS.companyRegisterImport.title} (${register.token.name})`}
+        disabled={held}
+        onPress={onSetup}
+      />
+    ));
   return (
     <>
       <View style={reviewing ? undefined : card.card}>
@@ -376,15 +387,6 @@ function ClassTransfers({
         )}
         {!supported && sourceReady && (
           <Text style={look.muted}>Set up this share register before recording a transfer.</Text>
-        )}
-        {!supported && privateReady && steps?.prepare && (
-          <Rows>
-            <LinkRow
-              label={DESTINATIONS.companyRegisterImport.title}
-              accessibilityLabel={`${DESTINATIONS.companyRegisterImport.title} (${register.token.name})`}
-              onPress={onSetup}
-            />
-          </Rows>
         )}
         {appointments.isError && (
           <LoadError retry={() => appointments.refetch()} busy={appointments.isFetching}>

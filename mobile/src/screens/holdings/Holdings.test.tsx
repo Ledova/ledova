@@ -1764,7 +1764,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
   });
   const registrations = () => api.post.mock.calls.filter(([url]) => url === URLS.REGISTER_PEOPLE);
   const readsBeforeSave = api.get.mock.calls.filter(([url]) => url === APPOINTMENTS).length;
-  await fireEvent.press(screen.getByRole('button', { name: 'Save person' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Add person' }));
   expect(api.get.mock.calls.filter(([url]) => url === APPOINTMENTS)).toHaveLength(readsBeforeSave + 1);
   expect(registrations()).toHaveLength(0);
   expect(client.isFetching({ queryKey: ownAppointmentsKey(owner), exact: true })).toBe(0);
@@ -1896,7 +1896,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
   await view.rerender(scheme);
   expect(await screen.findByText(REGISTER_AWARD_COPY.EMPTY)).toBeTruthy();
   expect(screen.getByText('Founders · FND')).toBeTruthy();
-  await fireEvent.press(screen.getByRole('button', { name: REGISTER_AWARD_COPY.PREPARE, disabled: false }));
+  await fireEvent.press(screen.getByRole('button', { name: REGISTER_AWARD_COPY.SUBMIT, disabled: false }));
   await fireEvent.press(await screen.findByRole('button', { name: 'Recipient: New person' }));
   await fireEvent.press(screen.getByRole('radio', { name: /^Synthetic Holder B/ }));
   await fireEvent.changeText(screen.getByLabelText(REGISTER_AWARD_COPY.SHARES), '40');
@@ -2329,7 +2329,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
   expect(screen.queryByRole('button', { name: /^10 shares, prepared/ })).toBeNull();
   await view.rerender(scheme);
   expect(await screen.findByText(REGISTER_AWARD_COPY.READ_ONLY_NOTE)).toBeTruthy();
-  expect(screen.queryByRole('button', { name: REGISTER_AWARD_COPY.PREPARE })).toBeNull();
+  expect(screen.queryByRole('button', { name: REGISTER_AWARD_COPY.SUBMIT })).toBeNull();
   expect(awardPosts()).toHaveLength(2);
   await view.rerender(<IssueSharesScreen route={{ key: 'read-only', name: 'IssueShares', params: undefined }} />);
   expect(await screen.findByText(REGISTER_ALLOTMENT_COPY.READ_ONLY_NOTE)).toBeTruthy();
@@ -3041,7 +3041,7 @@ it('records an accepted officer invitation without changing the chosen company, 
   expect(screen.queryByRole('button', { name: 'Prepare (inspection copy)' })).toBeNull();
   await view.rerender(<EmployeeSchemeScreen />);
   expect(await screen.findByText('All share classes')).toBeTruthy();
-  expect(screen.queryByRole('button', { name: REGISTER_AWARD_COPY.PREPARE })).toBeNull();
+  expect(screen.queryByRole('button', { name: REGISTER_AWARD_COPY.SUBMIT })).toBeNull();
   await view.rerender(
     <ShareholderScreen route={{ key: 'holder-documents', name: 'Shareholder', params: shareholder }} />,
   );

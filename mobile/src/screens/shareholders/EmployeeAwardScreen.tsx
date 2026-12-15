@@ -241,20 +241,6 @@ function OwnAward({
       available={available}
       unavailable={preferences.isError ? content : <RegisterAccess owner={owner} />}
       lede={shown && register ? `Employee award · ${register.token.name} · ${register.token.symbol}` : undefined}
-      links={
-        shown &&
-        !held &&
-        !editing && (
-          <Actions>
-            <Action
-              compact
-              label="Recipient details"
-              accessibilityLabel={`Recipient details (${shown.recipientName})`}
-              onPress={() => navigation.navigate('Shareholder', { company, member: shown.member })}
-            />
-          </Actions>
-        )
-      }
       refreshControl={
         <RefreshControl
           testID="employee-award-refresh"
@@ -301,6 +287,15 @@ function OwnAward({
           onEditingChange={setEditing}
           onSettled={refresh}
         />
+      )}
+      {shown && !held && !editing && (
+        <Actions>
+          <Action
+            label="Recipient details"
+            accessibilityLabel={`Recipient details (${shown.recipientName})`}
+            onPress={() => navigation.navigate('Shareholder', { company, member: shown.member })}
+          />
+        </Actions>
       )}
     </Page>
   );

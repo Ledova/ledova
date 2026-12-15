@@ -19,7 +19,7 @@ import {
   useImportPreparation,
   type ImportPreparationOptions,
 } from '@ledova/shared';
-import { Action, Fact, FormActions, Rows, Section, ShowMore, Status } from '../../components/Ledger';
+import { Action, Actions, Fact, FormActions, Rows, Section, ShowMore, Status } from '../../components/Ledger';
 import { Field } from '../../components/Field';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
@@ -129,7 +129,9 @@ export function ImportForm({
           <Text style={look.muted}>
             The save result is uncertain. Keep the original details and recover the same request.
           </Text>
-          <Action label="Recover saved records" disabled={busy} onPress={() => void model.prepare(true)} />
+          <Actions>
+            <Action label="Recover saved records" disabled={busy} onPress={() => void model.prepare(true)} />
+          </Actions>
         </View>
       )}
       {retry && (
@@ -137,7 +139,9 @@ export function ImportForm({
           <Text style={look.muted}>
             The confirmation result is uncertain. Recover the original request before continuing.
           </Text>
-          <Action label="Recover confirmation" onPress={() => run(retry.recover())} />
+          <Actions>
+            <Action label="Recover confirmation" onPress={() => run(retry.recover())} />
+          </Actions>
         </View>
       )}
       {model.errors.map((message, index) => (
@@ -206,7 +210,8 @@ export function ImportForm({
           {recorded && (
             <Action
               primary
-              label={pending ? 'Opening company ownership…' : 'View company ownership'}
+              label={pending ? 'Opening…' : 'View ownership'}
+              accessibilityLabel={pending ? 'Opening… (company ownership)' : 'View ownership (company)'}
               disabled={pending}
               onPress={() => run(model.finish())}
             />

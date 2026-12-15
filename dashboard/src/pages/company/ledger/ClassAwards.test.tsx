@@ -253,7 +253,7 @@ it('retains original award, vesting and linked issue preparations through interr
   const view = show();
   for (const kind of ['award', 'vesting'] as const) {
     if (kind === 'vesting') await openAward();
-    const open = await screen.findByRole('button', { name: kind === 'award' ? COPY.PREPARE : 'Record vesting' });
+    const open = await screen.findByRole('button', { name: kind === 'award' ? COPY.SUBMIT : 'Record vesting' });
     await waitFor(() => expect((open as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(open);
     if (kind === 'award') {
@@ -545,7 +545,7 @@ it('retains original award, vesting and linked issue preparations through interr
   await waitFor(() => expect(screen.queryByText('Loading employee awards…')).toBeNull());
   await waitFor(() => expect(client.isFetching()).toBe(0));
   expect(screen.queryByRole('heading', { name: 'Preference shares · PRF' })).toBeNull();
-  expect(screen.getAllByRole('button', { name: COPY.PREPARE })).toHaveLength(1);
+  expect(screen.getAllByRole('button', { name: COPY.SUBMIT })).toHaveLength(1);
   const scopeClass = () => {
     const toggle = screen.getByRole('button', { name: 'Filters' });
     if (toggle.getAttribute('aria-expanded') !== 'true') fireEvent.click(toggle);
@@ -557,18 +557,18 @@ it('retains original award, vesting and linked issue preparations through interr
   const allClassesAward = await screen.findByRole('link', { name: AWARD_ROW });
   expect(allClassesAward.textContent).toContain('ORD');
   expect(allClassesAward.getAttribute('href')).toContain(REGISTER.token.uuid);
-  expect(screen.queryByRole('button', { name: COPY.PREPARE })).toBeNull();
+  expect(screen.queryByRole('button', { name: COPY.SUBMIT })).toBeNull();
   fireEvent.change(scopeClass(), { target: { value: siblingRegister.token.uuid } });
   expect(screen.queryByRole('combobox', { name: 'Share class' })).toBeNull();
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Filters' }));
   expect(await screen.findByRole('heading', { name: 'Preference shares · PRF' })).toBeTruthy();
   expect(screen.queryByRole('heading', { name: 'Ordinary shares · ORD' })).toBeNull();
-  expect(screen.getAllByRole('button', { name: COPY.PREPARE })).toHaveLength(1);
+  expect(screen.getAllByRole('button', { name: COPY.SUBMIT })).toHaveLength(1);
   await waitFor(() => expect(client.isFetching()).toBe(0));
   fireEvent.change(scopeClass(), { target: { value: REGISTER.token.uuid } });
   await screen.findByRole('link', { name: AWARD_ROW });
   const ordinaryClass = screen.getByRole('heading', { name: 'Ordinary shares · ORD' }).closest('li')!;
-  fireEvent.click(within(ordinaryClass).getByRole('button', { name: COPY.PREPARE }));
+  fireEvent.click(within(ordinaryClass).getByRole('button', { name: COPY.SUBMIT }));
   expect(scopeClass().disabled).toBe(true);
   const draftDocument = (await within(ordinaryClass).findByLabelText('Document')) as HTMLInputElement;
   fireEvent.change(draftDocument, { target: { files: [FILE] } });
@@ -650,7 +650,7 @@ it('retains original award, vesting and linked issue preparations through interr
   fireEvent.click(agreementDetails);
   nextGrant();
   fireEvent.click(screen.getByRole('button', { name: 'Prepare issue' }));
-  const recover = await screen.findByRole('button', { name: 'Recover original grant preparation' });
+  const recover = await screen.findByRole('button', { name: 'Recover preparation (original grant)' });
   await waitFor(() => expect((recover as HTMLButtonElement).disabled).toBe(false));
   const original = submissions(URLS.REGISTER_GRANTS)[0];
   expect(original).toEqual(
@@ -685,7 +685,9 @@ it('retains original award, vesting and linked issue preparations through interr
       .getAllByText(label)
       .filter((node) => !node.closest('[hidden]'));
   expect(shownStatus('Prepared')).toHaveLength(1);
-  await waitFor(() => expect(issues.queryByRole('button', { name: 'Recover original grant preparation' })).toBeNull());
+  await waitFor(() =>
+    expect(issues.queryByRole('button', { name: 'Recover preparation (original grant)' })).toBeNull(),
+  );
   slowReads = false;
   expect(submissions(URLS.REGISTER_GRANTS)).toEqual([original]);
   expect(submissions(URLS.REGISTER_EVIDENCE)).toHaveLength(3);
@@ -753,7 +755,7 @@ it('retains original award, vesting and linked issue preparations through interr
     }
   }
   const uncertainReview = await screen.findByRole('region', { name: 'Review share issue' });
-  await within(uncertainReview).findByRole('button', { name: 'Recover original decision receipt' });
+  await within(uncertainReview).findByRole('button', { name: 'Recover receipt (original decision)' });
   const cancelUncertain = within(uncertainReview).getByRole('button', { name: 'Cancel' });
   await waitFor(() => expect(cancelUncertain.matches(':disabled')).toBe(false));
   fireEvent.click(cancelUncertain);
@@ -905,7 +907,7 @@ it('retains original award, vesting and linked issue preparations through interr
   nextGrant();
   nextGrant();
   fireEvent.click(screen.getByRole('button', { name: 'Prepare issue' }));
-  const absentRecover = await screen.findByRole('button', { name: 'Recover original grant preparation' });
+  const absentRecover = await screen.findByRole('button', { name: 'Recover preparation (original grant)' });
   await waitFor(() => expect((absentRecover as HTMLButtonElement).disabled).toBe(false));
   const absentOriginal = submissions(URLS.REGISTER_GRANTS)[0];
   canPrepare = false;
@@ -913,7 +915,7 @@ it('retains original award, vesting and linked issue preparations through interr
   const beforeLookup = api.get.mock.calls.filter(([url]) => url === URLS.REGISTER_GRANTS).length;
   fireEvent.click(absentRecover);
   await screen.findByText(/The original grant was not recorded and the request was refused/);
-  expect(screen.queryByRole('button', { name: 'Recover original grant preparation' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Recover preparation (original grant)' })).toBeNull();
   expect(submissions(URLS.REGISTER_GRANTS)).toEqual([absentOriginal, absentOriginal]);
   expect(api.get.mock.calls.filter(([url]) => url === URLS.REGISTER_GRANTS)).toHaveLength(beforeLookup + 2);
   expect(submissions(URLS.REGISTER_EVIDENCE)).toHaveLength(1);
@@ -1187,7 +1189,7 @@ it('keeps awards stable until entry or an explicit read and preserves guarded or
   expect(screen.queryByText(AWARD_REQUEST.residentialAddress!)).toBeNull();
   expect(screen.queryByLabelText('Shares in this event')).toBeNull();
   expect(screen.queryByRole('button', { name: /^Download \(agreement, award for/ })).toBeNull();
-  expect(screen.queryByRole('button', { name: COPY.PREPARE })).toBeNull();
+  expect(screen.queryByRole('button', { name: COPY.SUBMIT })).toBeNull();
   expect(document.body.textContent).not.toContain(AWARD_REQUEST.name!);
   expect(screen.queryByRole('button', { name: new RegExp(AWARD_REQUEST.name!) })).toBeNull();
   expect((screen.getByRole('button', { name: 'Cancel (vesting recovery)' }) as HTMLButtonElement).disabled).toBe(true);

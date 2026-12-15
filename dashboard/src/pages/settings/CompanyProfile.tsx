@@ -118,14 +118,12 @@ function CompanyDetails({ data }: { data: ReturnType<typeof useCompanySelection>
                 <Actions>
                   <PageAction
                     ref={editAction}
-                    compact
                     label="Edit"
                     context="company"
                     onClick={() => setEditing(company)}
                     disabled={data.isRefreshing}
                   />
                   <PageAction
-                    compact
                     destructive
                     label="Delete"
                     context="company"

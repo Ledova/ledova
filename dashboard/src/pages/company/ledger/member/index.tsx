@@ -229,9 +229,9 @@ function OwnShareholder({
                 (holdings.length > 0 || recorded?.onRegister === false) && (
                   <div className="flex justify-end">
                     <PageLink
-                      compact
                       to={generatePath(DESTINATIONS.companyRegisterParticulars.path, { member })}
-                      label={REGISTER_PARTICULARS_COPY.PREPARE}
+                      label="Edit"
+                      context="particulars"
                       onClick={(event) => {
                         try {
                           guardEdit();
@@ -278,15 +278,14 @@ function OwnShareholder({
                       ) && (
                         <div className="flex justify-end">
                           <PageLink
-                            compact
                             to={
                               generatePath(DESTINATIONS.companyRegisterTransfer.path, { uuid: register.token.uuid }) +
                               '?company=' +
                               company
                             }
                             state={{ fromMember: member }}
-                            label="Transfer from this person"
-                            context={`shares, ${register.token.name}`}
+                            label="Transfer"
+                            context={`from this person, ${register.token.name}`}
                           />
                         </div>
                       )}
@@ -304,7 +303,7 @@ function OwnShareholder({
             ))}
             {prepare && recorded?.particularsRetained && !changing && (
               <div className="flex justify-end">
-                <PageAction compact label="New change" onClick={() => setChanging(true)} />
+                <PageAction label="New change" onClick={() => setChanging(true)} />
               </div>
             )}
           </Section>
@@ -376,10 +375,10 @@ function OwnShareholder({
               </ul>
               <div className="flex justify-end">
                 <PageLink
-                  compact
                   to={`${DESTINATIONS.companyRegister.path}?company=${company}#awards`}
                   state={{ registerCompany: company }}
-                  label="Open Employee share scheme"
+                  label="All awards"
+                  context="employee share scheme"
                 />
               </div>
             </Section>
@@ -396,7 +395,6 @@ function OwnShareholder({
               {!current && !invited && (
                 <div className="flex justify-end">
                   <PageLink
-                    compact
                     to={`${DESTINATIONS.companyRegister.path}?company=${company}#member-access`}
                     state={{ registerCompany: company, inviteMember: member }}
                     label="Invite"

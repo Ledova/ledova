@@ -76,7 +76,7 @@ it("keeps an edit's baseline after a conflict until the editor loads the current
   view.rerender(tree(theirs));
   api.post.mockRejectedValueOnce({ response: { status: 409, data: { detail: 'This member changed.' } } });
   fireEvent.click(screen.getByRole('button', { name: `${REGISTER_PARTICULARS_COPY.SUBMIT} (particulars change)` }));
-  const reload = await screen.findByRole('button', { name: REGISTER_PARTICULARS_COPY.RELOAD });
+  const reload = await screen.findByRole('button', { name: 'Reload (current particulars)' });
   expect(onConflict).toHaveBeenCalledTimes(1);
   await waitFor(() => expect(document.activeElement).toBe(reload));
   expect(api.post.mock.calls[0][1].expected).toEqual({ name: 'Old Name', residentialAddress: '1 Old Street' });
@@ -92,7 +92,7 @@ it("keeps an edit's baseline after a conflict until the editor loads the current
   expect(document.activeElement).toBe(name);
   expect(name.value).toBe('Old Name');
   expect(address.value).toBe('2 Their Street');
-  expect(screen.queryByRole('button', { name: REGISTER_PARTICULARS_COPY.RELOAD })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Reload (current particulars)' })).toBeNull();
   fireEvent.change(name, { target: { value: 'My New Name' } });
   api.post.mockImplementationOnce(async (_url: string, body: Record<string, unknown>) => ({
     data: {

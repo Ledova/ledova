@@ -265,7 +265,8 @@ function MemberAccess({
       {access.retry && (
         <Actions>
           <Action
-            label="Retry original company member action"
+            label="Retry"
+            accessibilityLabel="Retry original company member action"
             disabled={access.busy}
             onPress={() => void access.recover()}
           />
@@ -303,7 +304,6 @@ function MemberAccess({
                       {association.current && revokeMember !== association.uuid && (
                         <Actions>
                           <Action
-                            compact
                             label="Revoke"
                             accessibilityLabel={`Revoke access (${name}, ${association.acceptedEmail})`}
                             disabled={busy}
@@ -379,7 +379,6 @@ function MemberAccess({
                     {item.status !== 'accepted' && item.status !== 'revoked' && (
                       <Actions>
                         <Action
-                          compact
                           destructive
                           label="Delete"
                           accessibilityLabel={`Delete invitation (${memberName(item.member)}, ${item.intendedEmail})`}

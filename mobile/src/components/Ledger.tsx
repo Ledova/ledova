@@ -15,22 +15,6 @@ export function useCardStyles(inFrame = true) {
       borderRadius: inFrame ? theme.borderRadius.xl : theme.borderRadius.lg,
       backgroundColor: theme.colors.surface.raised,
     },
-    heading: {
-      flexDirection: 'row' as const,
-      flexWrap: 'wrap' as const,
-      alignItems: 'center' as const,
-      gap: theme.spacing.sm,
-      marginVertical: -theme.spacing.sm,
-    },
-    headingAction: {
-      marginLeft: 'auto' as const,
-      minWidth: 44,
-      minHeight: 44,
-      maxWidth: '100%' as const,
-      justifyContent: 'center' as const,
-      paddingLeft: 8,
-    },
-    headingText: { flexShrink: 1 },
     subtitle: { fontFamily: theme.fontFamily.regular, fontSize: 14, lineHeight: 21, color: theme.colors.text.muted },
     title: {
       fontFamily: theme.fontFamily.display,
@@ -45,41 +29,23 @@ export function useCardStyles(inFrame = true) {
 export function Section({
   title,
   subtitle,
-  action,
   inFrame = true,
   children,
 }: {
   title: string;
   subtitle?: string;
-  action?: ReactNode;
   inFrame?: boolean;
   children: ReactNode;
 }) {
   const styles = useCardStyles(inFrame);
-  const text = (
-    <Text accessibilityRole="header" style={styles.title}>
-      {title}
-    </Text>
-  );
-  const heading =
-    action || subtitle ? (
-      <View style={styles.headingText}>
-        {text}
-        {!!subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
-      </View>
-    ) : (
-      text
-    );
   return (
     <View style={styles.card}>
-      {action ? (
-        <View style={styles.heading}>
-          {heading}
-          <View style={styles.headingAction}>{action}</View>
-        </View>
-      ) : (
-        heading
-      )}
+      <View>
+        <Text accessibilityRole="header" style={styles.title}>
+          {title}
+        </Text>
+        {!!subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+      </View>
       {children}
     </View>
   );
@@ -348,7 +314,6 @@ export function Action({
   disabled = false,
   primary = false,
   destructive = false,
-  compact = false,
   accessibilityLabel,
 }: {
   label: string;
@@ -356,7 +321,6 @@ export function Action({
   disabled?: boolean;
   primary?: boolean;
   destructive?: boolean;
-  compact?: boolean;
   accessibilityLabel?: string;
 }) {
   const handlePress = () => {
@@ -367,26 +331,26 @@ export function Action({
   const styles = useThemedStyles((theme) => {
     const fill = destructive ? theme.colors.error.default : primary ? theme.colors.brand.default : undefined;
     return {
-      button: compact
-        ? { alignSelf: 'flex-start' as const, opacity: disabled ? 0.5 : 1 }
-        : {
-            alignSelf: 'flex-start' as const,
-            borderWidth: 1,
-            borderColor: fill ?? theme.colors.border.default,
-            minHeight: 44,
-            justifyContent: 'center' as const,
-            borderRadius: theme.borderRadius.md,
-            paddingHorizontal: 14,
-            paddingVertical: 8,
-            backgroundColor: fill ?? theme.colors.utility.transparent,
-            opacity: disabled ? 0.5 : 1,
-          },
+      button: {
+        alignSelf: 'flex-end' as const,
+        maxWidth: '100%' as const,
+        minWidth: 44,
+        borderWidth: 1,
+        borderColor: fill ?? theme.colors.border.default,
+        minHeight: 44,
+        justifyContent: 'center' as const,
+        borderRadius: theme.borderRadius.md,
+        paddingHorizontal: 14,
+        paddingVertical: 8,
+        backgroundColor: fill ?? theme.colors.utility.transparent,
+        opacity: disabled ? 0.5 : 1,
+      },
       label: {
         fontFamily: theme.fontFamily.medium,
         fontSize: 14,
-        ...(compact
-          ? { lineHeight: 20, color: destructive ? theme.colors.error.light : theme.colors.brand.light }
-          : { color: fill ? theme.colors.utility.white : theme.colors.text.primary }),
+        lineHeight: 20,
+        textAlign: 'center' as const,
+        color: fill ? theme.colors.utility.white : theme.colors.text.primary,
       },
     };
   });
@@ -396,7 +360,6 @@ export function Action({
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       disabled={disabled}
-      hitSlop={compact ? 12 : undefined}
       onPress={handlePress}
       onAccessibilityTap={handlePress}
       style={styles.button}
@@ -414,14 +377,13 @@ function useActionsStyles() {
       justifyContent: 'flex-end' as const,
       gap: theme.spacing.sm,
     },
-    compact: { rowGap: theme.spacing.lg },
     ruled: { paddingTop: theme.spacing.md, borderTopWidth: 1, borderTopColor: theme.colors.border.subtle },
   }));
 }
 
-export function Actions({ compact = false, children }: { compact?: boolean; children: ReactNode }) {
+export function Actions({ children }: { children: ReactNode }) {
   const styles = useActionsStyles();
-  return <View style={[styles.actions, compact && styles.compact]}>{children}</View>;
+  return <View style={styles.actions}>{children}</View>;
 }
 
 export function LoadError({
@@ -477,7 +439,8 @@ export function LoadMore({
     );
   return hasMore ? (
     <Action
-      label={loading ? `Loading ${noun}…` : `Load more ${noun}`}
+      label={loading ? 'Loading…' : 'Load more'}
+      accessibilityLabel={loading ? `Loading ${noun}…` : `Load more ${noun}`}
       disabled={disabled || loading}
       onPress={() => void onLoad()}
     />

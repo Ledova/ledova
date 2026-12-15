@@ -1,6 +1,5 @@
 export const REGISTER_AWARD_COPY = {
   TITLE: 'Employee awards',
-  PREPARE: 'Record an employee award',
   SUBMIT: 'Record award',
   EMPTY: 'No employee award has been recorded for this share class.',
   COMPANY_EMPTY: 'No employee awards have been recorded for this company.',

@@ -79,7 +79,7 @@ it('sends the held sign-up password with the code, else requires it, and offers 
   post.mockResolvedValueOnce({
     data: { message: 'If an eligible account exists, a password reset email will be sent.' },
   });
-  await fireEvent.press(screen.getByRole('link', { name: 'Reset it' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Send reset link' }));
   await waitFor(() =>
     expect(alert).toHaveBeenCalledWith('Check your email', expect.stringContaining('return here to sign in')),
   );

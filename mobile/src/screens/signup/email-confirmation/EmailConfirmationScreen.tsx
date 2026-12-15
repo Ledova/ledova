@@ -11,6 +11,7 @@ import { layout } from '../../../styles';
 import { useAppTheme, useThemedStyles } from '../../../contexts';
 import { AuthTopBar, ScreenHeader } from '../../../components/header';
 import { Field } from '../../../components/Field';
+import { Action, Actions } from '../../../components/Ledger';
 import { AccountRecovery } from '../../../components/AccountRecovery';
 import { AuthDivider } from '../../../components/auth/AuthDivider';
 import { AuthSubmit } from '../../../components/auth/AuthSubmit';
@@ -33,6 +34,7 @@ export function EmailConfirmationScreen() {
       paddingBottom: layout.screenBottomPadding,
     },
     formContainer: {
+      gap: theme.spacing.lg,
       backgroundColor: theme.colors.surface.raised,
       borderRadius: theme.borderRadius.lg,
       borderWidth: 1,
@@ -47,7 +49,6 @@ export function EmailConfirmationScreen() {
       borderColor: `${theme.colors.success.dark}80`,
       borderRadius: theme.borderRadius.md,
       padding: theme.spacing.md,
-      marginBottom: theme.spacing.lg,
     },
     successText: {
       color: theme.colors.status.success.icon,
@@ -63,16 +64,12 @@ export function EmailConfirmationScreen() {
       borderColor: theme.colors.form.borderError,
       borderRadius: theme.borderRadius.md,
       padding: theme.spacing.md,
-      marginBottom: theme.spacing.lg,
     },
     errorText: {
       color: theme.colors.form.error,
       fontSize: theme.fontSize.sm,
       marginLeft: theme.spacing.sm,
       flex: 1,
-    },
-    fieldContainer: {
-      marginBottom: theme.spacing.lg,
     },
   }));
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
@@ -151,62 +148,59 @@ export function EmailConfirmationScreen() {
                 </View>
               )}
 
-              <View style={styles.fieldContainer}>
-                <Field
-                  filled
-                  label="Verification code"
-                  icon={<KeyIcon size={theme.icon.sizes.md} color={theme.colors.text.subtle} />}
-                  placeholder="Enter verification code"
-                  value={verificationCode}
-                  onChange={(text) => {
-                    const cleaned = formatVerificationToken(text).slice(0, FIELD_LIMITS.VERIFICATION_CODE);
-                    setVerificationCode(cleaned);
-                  }}
-                  keyboardType="number-pad"
-                  maxLength={6}
-                  autoFocus
-                  editable={!isLoading}
-                  error={errors.token?.join(' ')}
-                />
-              </View>
+              <Field
+                filled
+                label="Verification code"
+                icon={<KeyIcon size={theme.icon.sizes.md} color={theme.colors.text.subtle} />}
+                placeholder="Enter verification code"
+                value={verificationCode}
+                onChange={(text) => {
+                  const cleaned = formatVerificationToken(text).slice(0, FIELD_LIMITS.VERIFICATION_CODE);
+                  setVerificationCode(cleaned);
+                }}
+                keyboardType="number-pad"
+                maxLength={6}
+                autoFocus
+                editable={!isLoading}
+                error={errors.token?.join(' ')}
+              />
 
               {needsPassword && (
-                <View style={styles.fieldContainer}>
-                  <Field
-                    filled
-                    label="Current password"
-                    icon={<LockIcon size={theme.icon.sizes.md} color={theme.colors.text.subtle} />}
-                    value={password}
-                    onChange={setPassword}
-                    secureTextEntry
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    autoComplete="current-password"
-                    maxLength={FIELD_LIMITS.PASSWORD}
-                    editable={!isLoading}
-                    error={errors.password?.join(' ')}
-                  />
-                </View>
+                <Field
+                  filled
+                  label="Current password"
+                  icon={<LockIcon size={theme.icon.sizes.md} color={theme.colors.text.subtle} />}
+                  value={password}
+                  onChange={setPassword}
+                  secureTextEntry
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete="current-password"
+                  maxLength={FIELD_LIMITS.PASSWORD}
+                  editable={!isLoading}
+                  error={errors.password?.join(' ')}
+                />
               )}
 
               <AuthSubmit busy={isLoading} busyLabel="Verifying…" onPress={handleConfirm}>
                 Verify
               </AuthSubmit>
+              <Actions>
+                <AccountRecovery email={email} disabled={isLoading || isResending} />
+                <Action
+                  label={isResending ? 'Sending…' : 'Resend code'}
+                  disabled={isResending || isLoading}
+                  onPress={() => void handleResend()}
+                />
+              </Actions>
             </View>
 
             <AuthDivider />
 
             <AuthFooter>
-              <AccountRecovery email={email} disabled={isLoading || isResending} />
               <AuthFooterText>
                 Already reset it?{' '}
                 <AuthLink onPress={() => !isLoading && navigation.navigate('SignIn')}>Sign in</AuthLink>
-              </AuthFooterText>
-              <AuthFooterText>
-                Didn&apos;t receive the code?{' '}
-                <AuthLink disabled={isResending || isLoading} onPress={() => void handleResend()}>
-                  {isResending ? 'Sending…' : 'Resend'}
-                </AuthLink>
               </AuthFooterText>
               <AuthFooterText>
                 <AuthLink disabled={isLoading || isResending} onPress={() => navigation.navigate('SignUp')}>

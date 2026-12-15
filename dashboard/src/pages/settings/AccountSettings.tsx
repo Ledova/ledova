@@ -23,8 +23,8 @@ import { YourAppointments } from './YourAppointments';
 
 function SettingRow({ label, detail, action }: { label?: string; detail?: ReactNode; action: ReactNode }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-3">
-      <div className="min-w-0 space-y-1 text-sm">
+    <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 py-3">
+      <div className="mr-auto min-w-0 flex-1 basis-32 space-y-1 text-sm">
         {label && <p className="break-words font-medium text-text-primary">{label}</p>}
         {detail && <p className="break-words text-text-muted">{detail}</p>}
       </div>
@@ -69,7 +69,7 @@ function PasswordInput({
         aria-pressed={visible}
         disabled={disabled}
         onClick={() => setVisible(!visible)}
-        className="text-sm text-brand-light underline"
+        className="ml-auto block min-h-11 text-sm text-brand-light underline"
       >
         {visible ? 'Hide' : 'Show'}
       </button>
@@ -116,7 +116,6 @@ export function AccountSettings() {
             label="Password"
             action={
               <PageAction
-                compact
                 label="Change"
                 context="password"
                 onClick={() => {
@@ -152,7 +151,6 @@ export function AccountSettings() {
                 </a>
                 {profile.userProfile.termsAcceptance?.version !== TERMS_VERSION && (
                   <PageAction
-                    compact
                     label="Accept"
                     context="Terms of Service"
                     disabled={profile.isFetching || profile.isUpdating}
@@ -193,14 +191,13 @@ export function AccountSettings() {
           <SettingRow
             label="Shareholder invitation"
             detail="Use the link or code from your company’s email."
-            action={<PageLink compact to={MEMBER_INVITATION_PATH} label="Accept" context="shareholder invitation" />}
+            action={<PageLink to={MEMBER_INVITATION_PATH} label="Accept" context="shareholder invitation" />}
           />
           <SettingRow
             label="Company officer invitation"
             detail="Use the code the company gave you."
             action={
               <PageLink
-                compact
                 to={`${context?.companyPath(DESTINATIONS.companyTeam.path) ?? DESTINATIONS.companyTeam.path}#accept`}
                 label="Accept"
                 context="company officer invitation"
@@ -286,7 +283,6 @@ export function AccountData() {
             detail="Download your account summary. Company records are separate."
             action={
               <PageAction
-                compact
                 label="Export"
                 context="account data"
                 onClick={() => {
@@ -301,7 +297,6 @@ export function AccountData() {
             detail="Ends sign-in and erases unnecessary personal details. Company records remain separate."
             action={
               <PageAction
-                compact
                 destructive
                 label="Delete"
                 context="account"

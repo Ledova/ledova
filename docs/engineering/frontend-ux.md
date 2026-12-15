@@ -16,7 +16,7 @@ details and [business processes](../business/README.md) for permissions and proc
 ## Signed-in page conventions
 
 Use `Page` in `dashboard/src/components/Page.tsx` and `mobile/src/components/Page.tsx`.
-Keep one title, contextual actions and an optional muted sentence that adds information.
+Keep one title, view controls and an optional muted sentence that adds information.
 Use the page gap between title and sections. Use `Page narrow` for simple tasks and most
 record details. Profile, Dashboard, shareholder records, collections, stepped preparations,
 invitation reviews and wide tables take the workspace width. Keep that frame when a collection
@@ -28,10 +28,8 @@ Use the blocks in `dashboard/src/components/Ledger.tsx` and `mobile/src/componen
 
 - `Section` is one raised card with a hairline border and a Newsreader heading. Web uses
   `rounded-2xl` in the frame and `rounded-xl` outside it. Use a small heading or rule for
-  groups inside. Keep paragraphs and the lede at `max-w-prose`. Put secondary controls in the
-  heading's `actions` slot (`action` on mobile). Put creation after the last card, right-aligned.
-  For long lists such as Current shareholders, put the single **Add shareholder** action
-  beside the heading so it stays discoverable. Wrap it to the right below on narrow screens.
+  groups inside. Keep paragraphs and the lede at `max-w-prose`. Reserve headings for the title
+  and supporting context. Put page actions below the last relevant card, including long lists.
 - `Rows` holds labelled `Row` values (`Fact` on mobile). Use tabular figures. Stack labels
   over values below `sm` unless `inline` keeps a right-aligned, wrapping value beside its
   label. Use inline facts for authority requests, class summaries and setup review figures.
@@ -40,7 +38,7 @@ Use the blocks in `dashboard/src/components/Ledger.tsx` and `mobile/src/componen
   main figure at right and secondary facts below. Disable blocked rows during held work.
   Use underlined links in prose or for external resources.
 - `Status` pairs a small decorative mark with words. Name the subject when the column
-  heading disappears. Keep one tone map per status family. Compact record actions sit at
+  heading disappears. Keep one tone map per status family. Record actions sit at
   the right edge, below the facts on phones unless the action fits their first line.
   Let long filenames wrap across the row above Download and Delete. Keep inline errors
   above the form footer so they stay visible after Save.
@@ -81,15 +79,15 @@ hold Cancel, backdrop, Escape or Android Back and name the work.
 
 | Screen | Interaction to preserve |
 | --- | --- |
-| [Share classes](../business/register.md#the-share-class-page) | List classes oldest first throughout register tasks. Use compact links with issued count and `classFacts`. Offer Select beside the heading only if a class is removable. Replace links with whole-row checkboxes and Add with Review deletion for removable selections. Keep a 44px checkbox column on web and 44-point targets on mobile. Select all includes protected rows, supports mixed state and appears only for multiple classes. Review removals and reasons for keeping others. Report partial outcomes. |
+| [Share classes](../business/register.md#the-share-class-page) | List classes oldest first throughout register tasks. Use compact links with issued count and `classFacts`. Offer Select next to Add below the list only if a class is removable. Reveal the start of the list, replace links with whole-row checkboxes and show Cancel beside Review deletion for removable selections. Keep a 44px checkbox column on web and 44-point targets on mobile. Select all includes protected rows, supports mixed state and appears only for multiple classes. Review removals and reasons for keeping others. Report partial outcomes. |
 | [Ledger setup](../business/register.md#opening-a-register) | One card with Share class, Class rights, Shareholders and Review. Omit presets whose code is used. Ask for custom fields only for Another class. Group class fields and record date in a responsive grid. Put step-specific actions together in the footer. On Review, keep Cancel beside confirmation and preserve the saved draft on exit. Block cancellation during submission and recovery. Metadata and rights editors replace the footer and block step changes until saved, cancelled or recovered. |
 | [Completed class](../business/issuing-shares.md#class-rights) | Class details, Class rights, then Summary. Keep Edit with details and Delete below the cards. Hide deletion while editing. For authorised preparers link disabled actions to visible server reasons. Confirm the named class and irreversible loss of all its records for everyone. Rights groups start unrecorded. Reveal relevant fields on selection and collect extra conditions in Additional terms. |
-| [Shareholders](../business/register.md#choosing-a-person) | Below `md` list only classes held per person. Add shareholder and New change reuse the same choices. Preserve list filters and page. An opening shortcut hides unrelated steps, rows and source copies while editing a person. Restore the draft on return. Saving a person alone must say no shares were assigned. |
+| [Shareholders](../business/register.md#choosing-a-person) | Below `md` list only classes held per person. Add and New change reuse the same choices. Preserve list filters and page. An opening shortcut hides unrelated steps, rows and source copies while editing a person. Restore the draft on return. Saving a person alone must say no shares were assigned. |
 | [Shareholder](../business/register.md#a-shareholders-page) | Keep holdings and history compact. Show profile-managed particulars in place of editing when applicable. Show changes before and after side by side or stacked. Documents belong to the person. Add appends files and needs a holding. Confirm deletion once. Keep class-wide documents with rights. |
 | [Member access](../business/member-records.md#member-access) | Separate People and Invitations, with dates, status and any deadline. Invite replaces the list. Ask for a reason only on the selected revocation. Distinguish provider acceptance from delivery. |
 | [Employee awards](../business/issuing-shares.md#employee-awards-and-vesting) | Show all classes until filtered. Lock the class through preparation and recovery. Link recipient, date and promised, vested and issued counts to the award. Keep Agreement visible while Entitlement hosts vesting or adjustment forms. Hide unrelated actions. Keep correction beside its eligible event. |
 | [Issues](../business/issuing-shares.md#ways-to-issue-shares) and [transfers](../business/register.md#non-paid-transfers-between-members) | Use `GroupedRecords` and shared `recordGroups`. Group by pending decision, completed or rejected, newest company date first, undated last. Expand the whole summary for details. Reveal a focused or pending record beyond the cap. Return to records after preparation, except a saved grant can open for review once with current approval and issue permissions. |
-| [Corrections](../business/register.md#deleting-a-register-entry) | Keep Changes rows flat with kind, date, signed movements and any different ledger date or reversal. Compact red Delete names entry and people in confirmation. Keep opening and particulars records separate, including retained downloads. |
+| [Corrections](../business/register.md#deleting-a-register-entry) | Keep Changes rows flat with kind, date, signed movements and any different ledger date or reversal. The red Delete button names entry and people in confirmation. Keep opening and particulars records separate, including retained downloads. |
 | [Certificates and reports](../business/member-records.md#outputs-at-a-glance) | Select one class for certificates and copies, opening a valid link or sole class directly. Lock it during preparation. Keep class and reversal status visible on certificate rows. Member-only rows have no company action. Packs use company scope. Show one focused preparation with captured preview facts, appropriate privacy guidance and a Cancel/Preview or Cancel/Download footer. |
 
 Keep invitation codes out of logs and query keys. Strip the code from the web address on arrival.
@@ -138,7 +136,7 @@ is open, and Escape or a choice closes it. The first Tab on a signed-in page rea
 content", which moves focus to the page's heading.
 
 Keep the 208px sidebar's brand and footer fixed while navigation scrolls. Below `lg`, `PhoneBar`
-shows the menu or back arrow, title, contextual actions and bell. Keep the page `h1` accessible.
+shows the menu or back arrow, title, filters or company switcher and bell. Keep the page `h1` accessible.
 Put Dark theme beside Sign out in the footer, with the company below the person's name.
 Keep each name on one `text-xs` line in its stored case, truncated with a title. Repeat the
 company only for a picker, profile field, multi-company context or exact legal or recovery target.
@@ -190,8 +188,8 @@ with `data-unsaved` so picking a person counts and typing a search alone does no
 locked during submission and uncertain retries. Show retry guidance only after an uncertain result.
 
 `registerPlace` retains company, class and task. On success a web particulars change or transfer
-preparation lands on the focused record with its [outcome](#feedback). In the shareholder chooser, keep **Back** by
-the heading so it stays within reach above long lists. Return from class to source, then to the
+preparation lands on the focused record with its [outcome](#feedback). In the shareholder chooser, put **Back**
+below the choices. Return from class to source, then to the
 filtered list. **Cancel** closes an existing person’s change. Show a shared class once only if
 every available share action has that same sole class.
 
@@ -210,17 +208,25 @@ fields and action buttons, keep their own focus rings.
 
 ## Actions
 
-Use `PageAction` for buttons and `PageLink` for navigation (`Action` on mobile). Keep one
-primary action and style destructive actions red, including compact text buttons. Keep actions
-beside their target. Use `FormActions` for a rule and one right-aligned wrapping row, plain
-actions before the primary submit. Run work in the form submit handler so Enter respects a
-disabled submit. `Actions` omits the rule. Below `sm` keep 44px tap targets including
-`MoreToggle`'s overlay.
+Use `PageAction` for a task and `PageLink` for a link styled as a button. Native uses `Action`.
+Keep the same placement, order and wording on both clients.
 
-Prefer one verb where the object is obvious. Begin the accessible name with the visible label
-and include the object through `context` or `accessibilityLabel`. Keep the object visible for
-ambiguous actions, destinations, recovery, Load more, preparation and decision confirmations.
-Explain irreversible consequences in the confirmation.
+- Put creation and selection at the bottom right of the page. Keep a record action at the
+  right edge of that record. Put controls for repeated inputs below their own group.
+- `Actions` wraps buttons at the right edge. `FormActions` adds the rule above a form footer.
+  Put Back or Cancel first and the primary action last. Keep one primary action. Use solid
+  green for primary, outlined for secondary and red for destructive actions.
+- Prefer a short verb when the target is clear. Start the accessible name with the visible
+  label and add the object through `context` or `accessibilityLabel`. Distinguish nearby
+  actions such as Add allocation and Add document. Keep decisions and recovery explicit.
+  Name the item and explain irreversible consequences in the confirmation.
+- Allow labels to wrap. Keep phone task buttons at least 44px on web and 44 points on native.
+  Check narrow screens, long names, large text and returning to the list. On the web,
+  submit through the form so Enter respects disabled submit buttons.
+- Keep full-width primary buttons on sign-in and signup forms. Group recovery actions below
+  the related fields or error. Use a link to change pages and a button to send a code or email.
+- Keep navigation, disclosures, form choices, filters and the notification bell distinct.
+  Inline links and Show/Hide controls keep their existing styles and accessible tap areas.
 
 Web actions starting requests use `busy` and `busyLabel` to disable and name the action,
 including an individual download. Use `useRunningAction` if a hook reports only shared activity.

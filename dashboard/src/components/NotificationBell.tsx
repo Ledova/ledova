@@ -4,6 +4,7 @@ import { BellIcon, XIcon } from '@phosphor-icons/react';
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
 import { formatDateTime, DESTINATIONS, useNotifications } from '@ledova/shared';
 import { ICON_SM, ICON_MD } from './iconSizes';
+import { Actions, PageAction } from './Page';
 import { LoadMore } from './List';
 import type { DestinationKey, Notification } from '@ledova/shared';
 import { LoadError, Loading } from './Ledger';
@@ -58,7 +59,7 @@ function NotificationItem({
       <button
         onClick={() => onArchive(notification.uuid)}
         aria-label={`Dismiss ${notification.title}`}
-        className="absolute right-3 top-3 rounded-md p-1 text-text-subtle transition-colors hover:bg-surface-tertiary hover:text-text-primary"
+        className="absolute right-0.5 top-0.5 inline-flex h-11 w-11 items-center justify-center rounded-md text-text-subtle transition-colors hover:bg-surface-tertiary hover:text-text-primary"
       >
         <XIcon size={ICON_SM} aria-hidden="true" />
       </button>
@@ -210,25 +211,17 @@ export function NotificationBell({ align }: NotificationBellProps) {
       <PopoverPanel
         anchor={align === 'start' ? 'bottom start' : 'bottom end'}
         transition
-        className="z-50 w-80 overflow-hidden rounded-lg border border-border bg-surface-raised shadow-lg transition [--anchor-gap:8px] data-[closed]:opacity-0 data-[enter]:duration-150 data-[leave]:duration-100"
+        className="z-50 flex w-80 max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-lg border border-border bg-surface-raised shadow-lg transition [--anchor-gap:8px] data-[closed]:opacity-0 data-[enter]:duration-150 data-[leave]:duration-100"
       >
         {({ close }) => (
           <>
-            <div className="flex items-center justify-between border-b border-border-subtle px-4 py-3">
-              <h2 ref={heading} tabIndex={-1} className="text-sm font-medium text-text-primary focus:outline-none">
-                Notifications
-              </h2>
-              {unreadCount > 0 && (
-                <button
-                  onClick={() => markAllAsRead(undefined, { onSuccess: () => heading.current?.focus() })}
-                  disabled={isMarkingAllRead}
-                  className="text-xs text-brand-light transition-colors hover:text-brand-subtle disabled:opacity-50"
-                >
-                  Mark all as read
-                </button>
-              )}
-            </div>
-
+            <h2
+              ref={heading}
+              tabIndex={-1}
+              className="border-b border-border-subtle px-4 py-3 text-sm font-medium text-text-primary focus:outline-none"
+            >
+              Notifications
+            </h2>
             <div className="max-h-96 overflow-y-auto">
               <NotificationList
                 load={load}
@@ -247,6 +240,17 @@ export function NotificationBell({ align }: NotificationBellProps) {
                 onFollow={(followed) => follow(followed, close)}
               />
             </div>
+            {unreadCount > 0 && (
+              <div className="border-t border-border-subtle px-4 py-3">
+                <Actions>
+                  <PageAction
+                    label="Mark all as read"
+                    disabled={isMarkingAllRead}
+                    onClick={() => markAllAsRead(undefined, { onSuccess: () => heading.current?.focus() })}
+                  />
+                </Actions>
+              </div>
+            )}
           </>
         )}
       </PopoverPanel>

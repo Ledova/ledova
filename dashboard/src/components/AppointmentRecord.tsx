@@ -9,7 +9,7 @@ import {
   scopeLabels,
 } from '@ledova/shared';
 import { MoreToggle } from '@components/Ledger';
-import { PageAction } from '@components/Page';
+import { Actions, PageAction } from '@components/Page';
 
 export function AppointmentRecord({
   appointment,
@@ -47,41 +47,36 @@ export function AppointmentRecord({
           .join(' · ')}
       </p>
       <p className="break-words text-xs text-text-muted">{appointmentDates(appointment)}</p>
-      {(declaration || revocable) && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          {declaration && (
-            <MoreToggle
-              open={declarationShown}
-              controls={declarationId}
-              onToggle={() => setDeclarationShown((value) => !value)}
-            >
-              {declarationShown ? 'Hide the declaration' : 'Show the declaration'}
-              <span className="sr-only"> for {title}</span>
-            </MoreToggle>
-          )}
-          {revocable && (
-            <div className="ml-auto">
-              <PageAction
-                compact
-                label="Revoke"
-                context={`appointment for ${title} · ${scopeLabels(appointment.capabilities)} · appointed ${formatDate(appointment.createdAt)}`}
-                describedBy={blockedReason ? reasonId : undefined}
-                disabled={disabled || !!blockedReason}
-                onClick={onRevoke}
-              />
-            </div>
-          )}
-          {blockedReason && (
-            <p id={reasonId} className="basis-full text-text-muted">
-              {blockedReason}
-            </p>
-          )}
-        </div>
-      )}
       {declaration && (
-        <p id={declarationId} hidden={!declarationShown} className="text-text-muted">
-          {declaration}
+        <>
+          <MoreToggle
+            open={declarationShown}
+            controls={declarationId}
+            onToggle={() => setDeclarationShown((value) => !value)}
+          >
+            {declarationShown ? 'Hide the declaration' : 'Show the declaration'}
+            <span className="sr-only"> for {title}</span>
+          </MoreToggle>
+          <p id={declarationId} hidden={!declarationShown} className="text-text-muted">
+            {declaration}
+          </p>
+        </>
+      )}
+      {blockedReason && (
+        <p id={reasonId} className="text-text-muted">
+          {blockedReason}
         </p>
+      )}
+      {revocable && (
+        <Actions>
+          <PageAction
+            label="Revoke"
+            context={`appointment for ${title} · ${scopeLabels(appointment.capabilities)} · appointed ${formatDate(appointment.createdAt)}`}
+            describedBy={blockedReason ? reasonId : undefined}
+            disabled={disabled || !!blockedReason}
+            onClick={onRevoke}
+          />
+        </Actions>
       )}
     </li>
   );

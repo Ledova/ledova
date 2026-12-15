@@ -16,9 +16,10 @@ import { Field, FileField, TextArea, TextInput } from '@components/Field';
 import { ErrorSummary } from '@components/ErrorSummary';
 import { ShowMore, LoadError, Loading, Outcome, Row, Rows, Section, Failure } from '@components/Ledger';
 import { LoadMore } from '@components/List';
-import { FormActions, PageAction } from '@components/Page';
+import { Actions, FormActions, PageAction } from '@components/Page';
 import { useErrorSummary } from '@hooks/useErrorSummary';
 import { useIncompleteDates } from '@hooks/useIncompleteDates';
+import { useNewDocument } from '@pages/company/ledger/shared/useNewDocument';
 import { StructuredRightsFields } from './StructuredRightsFields';
 
 export function RightsSummary({
@@ -67,8 +68,8 @@ export function RightsSummary({
           <h3 className="text-sm font-medium text-text-primary">Documents</h3>
           <ul className="divide-y divide-border-subtle">
             {revision.documents.map((document) => (
-              <li key={document.evidence} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <p className="min-w-0 break-words text-sm text-text-primary">{document.name}</p>
+              <li key={document.evidence} className="flex flex-wrap items-center justify-end gap-3 py-3">
+                <p className="mr-auto min-w-0 break-words text-sm text-text-primary">{document.name}</p>
                 {rights && (
                   <PageAction
                     label="Download"
@@ -106,6 +107,7 @@ export function RightsEditor({
   useEffect(() => {
     form.current?.querySelector('select')?.focus();
   }, []);
+  const added = useNewDocument();
   const editor = rights.editor!;
   const dates = useIncompleteDates<'effectiveDate'>();
   const validation = useErrorSummary<string>({
@@ -162,18 +164,13 @@ export function RightsEditor({
       </Field>
       <fieldset disabled={locked} className="space-y-3 border-t border-border-subtle pt-4">
         <legend className="sr-only">Documents</legend>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-sm font-medium text-text-primary">Documents</h3>
-          <PageAction
-            label="Add document"
-            disabled={locked || editor.documents.length >= 100}
-            onClick={() =>
-              rights.setEditor({ ...editor, documents: [...editor.documents, { id: crypto.randomUUID(), file: null }] })
-            }
-          />
-        </div>
+        <h3 className="text-sm font-medium text-text-primary">Documents</h3>
         {editor.documents.map((document, index) => (
-          <fieldset key={document.id} className="min-w-0 space-y-3 border-t border-border-subtle pt-3">
+          <fieldset
+            key={document.id}
+            ref={(row) => added.focus(row, document.id)}
+            className="min-w-0 space-y-3 border-t border-border-subtle pt-3"
+          >
             <legend className="sr-only">Document {index + 1}</legend>
             {document.snapshot || document.file ? (
               <p className="break-words text-sm text-text-primary">{document.snapshot?.name ?? document.file?.name}</p>
@@ -202,6 +199,13 @@ export function RightsEditor({
             </div>
           </fieldset>
         ))}
+        <Actions>
+          <PageAction
+            label="Add document"
+            disabled={locked || editor.documents.length >= 100}
+            onClick={() => rights.setEditor({ ...editor, documents: [...editor.documents, added.create()] })}
+          />
+        </Actions>
       </fieldset>
       {rights.stale && !rights.pending && (
         <Failure>
@@ -290,11 +294,6 @@ export function ClassRights({
           ) : (
             <p className="text-sm text-text-muted">No rights recorded.</p>
           )}
-          {!embedded && (rights.appointment || rights.pending) && !rights.editor && (
-            <FormActions>
-              <ClassRightsEditAction ref={editAction} rights={rights} blocked={blocked} />
-            </FormActions>
-          )}
           <Outcome>{rights.outcome}</Outcome>
           {!rights.editor && rights.error && <Failure>{rights.error}</Failure>}
           {!rights.editor && rights.count > 1 && (
@@ -318,6 +317,11 @@ export function ClassRights({
                 onLoad={() => void rights.query.fetchNextPage()}
               />
             </ShowMore>
+          )}
+          {!embedded && (rights.appointment || rights.pending) && !rights.editor && (
+            <FormActions>
+              <ClassRightsEditAction ref={editAction} rights={rights} blocked={blocked} />
+            </FormActions>
           )}
         </>
       )}

@@ -327,7 +327,6 @@ function ClassIssues({
   }
   const status = (
     <>
-      {investor.setup}
       {(investor.loading || nonPaid.loading) && <Loading>Loading share issues…</Loading>}
       {investor.status}
       {nonPaid.status}
@@ -352,6 +351,7 @@ function ClassIssues({
           browsing={browsing}
         />
       </View>
+      {browsing && investor.setup}
       {investor.prepare && browsing && (
         <Actions>
           <Action
@@ -384,6 +384,7 @@ function ClassIssues({
           )}
           {investor.form}
           {nonPaid.form}
+          {preparing && investor.setup}
           {!formShown && (
             <FormActions>
               <Action label="Cancel" accessibilityLabel="Cancel (share issue)" disabled={held} onPress={close} />

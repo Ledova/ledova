@@ -330,7 +330,7 @@ function ClassAwards({
   const className = register ? `${register.token.name} · ${register.token.symbol}` : 'All share classes';
   return (
     <>
-      <Section title={editing ? COPY.PREPARE : sourceReady && readable ? className : COPY.TITLE}>
+      <Section title={editing ? COPY.SUBMIT : sourceReady && readable ? className : COPY.TITLE}>
         {editing && sourceReady && readable && <Text style={look.muted}>{className}</Text>}
         {status}
         {!register && appointment && visible && <Text style={look.muted}>{COPY.CHOOSE_CLASS}</Text>}
@@ -396,7 +396,7 @@ function ClassAwards({
         <Actions>
           <Action
             primary
-            label={COPY.PREPARE}
+            label={COPY.SUBMIT}
             disabled={blocked || formHeld}
             onPress={() => {
               onPrepareClass(token);

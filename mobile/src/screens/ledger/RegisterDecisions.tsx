@@ -14,7 +14,7 @@ import {
   type RegisterDecisionKind,
   type RegisterSteps,
 } from '@ledova/shared';
-import { Action, FormActions, Loading, useCardStyles } from '../../components/Ledger';
+import { Action, Actions, FormActions, Loading, useCardStyles } from '../../components/Ledger';
 import { Field } from '../../components/Field';
 import { CustomModal } from '../../components/modal';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
@@ -174,7 +174,14 @@ export function RegisterDecisions<Shown extends Proposal, Previewed extends Prev
             <Text style={look.muted}>
               Recovering the original request and its receipt. No new preview or decision key is created.
             </Text>
-            <Action label="Recover original decision receipt" disabled={busy} onPress={() => void decision.recover()} />
+            <Actions>
+              <Action
+                label="Recover receipt"
+                accessibilityLabel="Recover receipt (original decision)"
+                disabled={busy}
+                onPress={() => void decision.recover()}
+              />
+            </Actions>
           </>
         )}
         {active === 'reject' && (
@@ -189,16 +196,18 @@ export function RegisterDecisions<Shown extends Proposal, Previewed extends Prev
               error={checks.field('reason').error}
               onChange={setReason}
             />
-            <Action
-              label="Preview"
-              accessibilityLabel="Preview (rejection)"
-              disabled={decision.busy || !!decision.recovery || target?.request.reason === reason.trim()}
-              onPress={() => {
-                if (!checks.check()) return;
-                Keyboard.dismiss();
-                void reject.open('reject', reason.trim());
-              }}
-            />
+            <Actions>
+              <Action
+                label="Preview"
+                accessibilityLabel="Preview (rejection)"
+                disabled={decision.busy || !!decision.recovery || target?.request.reason === reason.trim()}
+                onPress={() => {
+                  if (!checks.check()) return;
+                  Keyboard.dismiss();
+                  void reject.open('reject', reason.trim());
+                }}
+              />
+            </Actions>
           </>
         )}
         {!!decision.error && (
@@ -286,12 +295,14 @@ export function RegisterDecisions<Shown extends Proposal, Previewed extends Prev
             <Text style={look.muted}>
               The original decision receipt is uncertain. Recover it with the same request.
             </Text>
-            <Action
-              label={label}
-              accessibilityLabel={`${label} (${context})`}
-              disabled={busy}
-              onPress={() => void decisions[kind].recover()}
-            />
+            <Actions>
+              <Action
+                label={label}
+                accessibilityLabel={`${label} (${context})`}
+                disabled={busy}
+                onPress={() => void decisions[kind].recover()}
+              />
+            </Actions>
             {active !== kind && !!decisions[kind].error && (
               <Text accessibilityRole="alert" style={styles.error}>
                 {decisions[kind].error}

@@ -1,3 +1,4 @@
+import { Actions, PageLink, PageAction } from '@components/Page';
 import { FIELD_LIMITS } from '@ledova/shared';
 import {
   AuthCard,
@@ -118,6 +119,16 @@ export function EmailConfirmationForm({
           <AuthSubmit busy={isLoading} busyLabel="Verifying…">
             Verify
           </AuthSubmit>
+          <Actions>
+            <PageLink to={PASSWORD_RESET_PATH} label="Reset password" />
+            <PageAction
+              label="Resend code"
+              busy={isResending}
+              busyLabel="Sending…"
+              disabled={isLoading}
+              onClick={onResendCode}
+            />
+          </Actions>
         </form>
       </AuthCard>
 
@@ -125,22 +136,10 @@ export function EmailConfirmationForm({
 
       <div className="text-center space-y-3">
         <p className="text-sm text-text-subtle">
-          Forgot your password?{' '}
-          <Link to={PASSWORD_RESET_PATH} className={AUTH_LINK_CLASS}>
-            Reset it
-          </Link>
-        </p>
-        <p className="text-sm text-text-subtle">
           Already reset it?{' '}
           <Link to={SIGNIN_PATH} className={AUTH_LINK_CLASS}>
             Sign in
           </Link>
-        </p>
-        <p className="text-sm text-text-subtle">
-          Didn&apos;t receive the code?{' '}
-          <button type="button" onClick={onResendCode} disabled={isResending || isLoading} className={AUTH_LINK_CLASS}>
-            {isResending ? 'Sending…' : 'Resend'}
-          </button>
         </p>
         <p className="text-sm text-text-subtle">
           <AuthBack onClick={onBack} disabled={isLoading || isResending} />

@@ -73,23 +73,7 @@ export function ShareClasses({
   return (
     <div hidden={!visible || !available} className="space-y-4">
       <div hidden={!ready} className="space-y-4">
-        <Section
-          title="Share classes"
-          headingRef={heading}
-          actions={
-            hasControls && (
-              <div className="[&_button]:min-w-11 [&_button]:justify-end">
-                <PageAction
-                  compact
-                  label={selecting ? 'Cancel' : 'Select'}
-                  context={selecting ? 'selection' : 'share classes'}
-                  disabled={locked}
-                  onClick={() => setSelected(selecting ? null : new Set())}
-                />
-              </div>
-            )
-          }
-        >
+        <Section title="Share classes" headingRef={heading}>
           <Outcome>{deletion.outcome || notice}</Outcome>
           {registers.length === 0 ? (
             <p className="text-sm text-text-muted">No share classes yet.</p>
@@ -182,29 +166,41 @@ export function ShareClasses({
             </ul>
           )}
         </Section>
-        {selecting
-          ? deletableCount > 0 && (
-              <Actions>
-                <PageAction
-                  label={`Review deletion (${deletableCount})`}
-                  disabled={locked}
-                  onClick={() => {
-                    onNoticeClear();
-                    deletion.open(selected);
-                  }}
-                />
-              </Actions>
-            )
-          : canAdd && (
-              <Actions>
-                <PageLink
-                  primary
-                  disabled={locked}
-                  to={`${DESTINATIONS.companyRegisterSetup.path}?company=${company}`}
-                  label={DESTINATIONS.companyRegisterSetup.title}
-                />
-              </Actions>
+        {(hasControls || canAdd) && (
+          <Actions>
+            {hasControls && (
+              <PageAction
+                label={selecting ? 'Cancel' : 'Select'}
+                context={selecting ? 'selection' : 'share classes'}
+                disabled={locked}
+                onClick={() => {
+                  setSelected(selecting ? null : new Set());
+                  if (!selecting) heading.current?.focus();
+                }}
+              />
             )}
+            {selecting
+              ? deletableCount > 0 && (
+                  <PageAction
+                    label={`Review deletion (${deletableCount})`}
+                    disabled={locked}
+                    onClick={() => {
+                      onNoticeClear();
+                      deletion.open(selected);
+                    }}
+                  />
+                )
+              : canAdd && (
+                  <PageLink
+                    primary
+                    disabled={locked}
+                    to={`${DESTINATIONS.companyRegisterSetup.path}?company=${company}`}
+                    label="Add"
+                    context="share class"
+                  />
+                )}
+          </Actions>
+        )}
       </div>
       {!operation && <Failure>{deletion.error}</Failure>}
       {operation && (

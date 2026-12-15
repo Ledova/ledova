@@ -476,7 +476,7 @@ it('downloads exact unsigned outputs and refuses late files after source or curr
   fireEvent.click(screen.getByRole('button', { name: 'Filters' }));
   expect((screen.getByRole('searchbox', { name: 'Shareholder' }) as HTMLInputElement).value).toBe('');
   fireEvent.keyDown(screen.getByRole('searchbox', { name: 'Shareholder' }), { key: 'Escape' });
-  fireEvent.click(screen.getByRole('button', { name: 'Load more register entries' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Load more (register entries)' }));
   await waitFor(() => expect(client.isFetching()).toBe(0));
   await screen.findByText('More register entries could not be loaded. The list is incomplete.');
   expect(within(records).getAllByRole('listitem')).toHaveLength(2);

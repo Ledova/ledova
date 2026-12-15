@@ -139,7 +139,6 @@ interface ActionContent {
   label: string;
   context?: string;
   primary?: boolean;
-  compact?: boolean;
 }
 
 type PageActionProps = ActionContent & {
@@ -158,15 +157,9 @@ const ACTION_LOOKS = {
 };
 
 const actionClass = (look: string) =>
-  `relative inline-flex min-h-11 w-fit items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 ${look}`;
+  `inline-flex min-h-11 min-w-11 w-fit max-w-full items-center justify-center text-center [overflow-wrap:anywhere] rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 ${look}`;
 
-const compactClass = (color: string) =>
-  `relative inline-flex w-fit items-center gap-2 whitespace-nowrap text-sm font-medium ${color} after:absolute after:inset-x-0 after:-inset-y-3 hover:underline disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:no-underline`;
-
-const COMPACT_ACTION = compactClass('text-brand-light');
-const COMPACT_DESTRUCTIVE = compactClass('text-error-light');
-
-function ActionText({ label, context }: Omit<ActionContent, 'primary' | 'compact'>) {
+function ActionText({ label, context }: Omit<ActionContent, 'primary'>) {
   return (
     <>
       <span>{label}</span>
@@ -186,7 +179,6 @@ export function PageAction({
   context,
   describedBy,
   primary = false,
-  compact = false,
   destructive = false,
   busy = false,
   busyLabel,
@@ -204,7 +196,7 @@ export function PageAction({
       onClick={onClick}
       disabled={disabled || busy}
       aria-describedby={describedBy}
-      className={compact ? (destructive ? COMPACT_DESTRUCTIVE : COMPACT_ACTION) : actionClass(look)}
+      className={actionClass(look)}
     >
       <ActionText label={busy && busyLabel ? busyLabel : label} context={context} />
     </button>
@@ -218,33 +210,15 @@ interface PageLinkProps extends ActionContent {
   onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
 }
 
-export function PageLink({
-  label,
-  context,
-  primary = false,
-  compact = false,
-  to,
-  state,
-  disabled = false,
-  onClick,
-}: PageLinkProps) {
+export function PageLink({ label, context, primary = false, to, state, disabled = false, onClick }: PageLinkProps) {
   if (disabled)
-    return (
-      <PageAction
-        label={label}
-        context={context}
-        primary={primary}
-        compact={compact}
-        disabled
-        onClick={() => undefined}
-      />
-    );
+    return <PageAction label={label} context={context} primary={primary} disabled onClick={() => undefined} />;
   return (
     <Link
       to={to}
       state={state}
       onClick={onClick}
-      className={compact ? COMPACT_ACTION : actionClass(primary ? ACTION_LOOKS.primary : ACTION_LOOKS.plain)}
+      className={actionClass(primary ? ACTION_LOOKS.primary : ACTION_LOOKS.plain)}
     >
       <ActionText label={label} context={context} />
     </Link>

@@ -12,6 +12,7 @@ import type { RootStackParamList } from '../../navigation/AppNavigator';
 import { AuthTopBar, ScreenHeader } from '../../components/header';
 import { PasswordToggle } from '../../components/Input';
 import { Field } from '../../components/Field';
+import { Actions } from '../../components/Ledger';
 import { AccountRecovery } from '../../components/AccountRecovery';
 import { AuthDivider } from '../../components/auth/AuthDivider';
 import { AuthSubmit } from '../../components/auth/AuthSubmit';
@@ -34,6 +35,7 @@ export function SignInScreen() {
       paddingBottom: layout.screenBottomPadding,
     },
     formContainer: {
+      gap: theme.spacing.lg,
       backgroundColor: theme.colors.surface.raised,
       borderRadius: theme.borderRadius.lg,
       borderWidth: 1,
@@ -48,16 +50,12 @@ export function SignInScreen() {
       borderColor: theme.colors.form.borderError,
       borderRadius: theme.borderRadius.md,
       padding: theme.spacing.md,
-      marginBottom: theme.spacing.lg,
     },
     errorText: {
       color: theme.colors.form.error,
       fontSize: theme.fontSize.sm,
       marginLeft: theme.spacing.sm,
       flex: 1,
-    },
-    fieldContainer: {
-      marginBottom: theme.spacing.lg,
     },
     buttonContent: {
       flexDirection: 'row',
@@ -196,37 +194,33 @@ export function SignInScreen() {
                 </View>
               )}
 
-              <View style={styles.fieldContainer}>
-                <Field
-                  filled
-                  label="Email"
-                  icon={<EnvelopeSimpleIcon size={theme.icon.sizes.md} color={theme.colors.text.subtle} />}
-                  placeholder="you@example.com"
-                  value={form.email}
-                  onChange={(text) => setFieldValue('email', text)}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  editable={!isLoading}
-                  error={generalError ? null : errors.email?.join(' ')}
-                />
-              </View>
+              <Field
+                filled
+                label="Email"
+                icon={<EnvelopeSimpleIcon size={theme.icon.sizes.md} color={theme.colors.text.subtle} />}
+                placeholder="you@example.com"
+                value={form.email}
+                onChange={(text) => setFieldValue('email', text)}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                editable={!isLoading}
+                error={generalError ? null : errors.email?.join(' ')}
+              />
 
-              <View style={styles.fieldContainer}>
-                <Field
-                  filled
-                  label="Password"
-                  icon={<LockIcon size={theme.icon.sizes.md} color={theme.colors.text.subtle} />}
-                  trailing={<PasswordToggle shown={showPassword} disabled={isLoading} onPress={togglePassword} />}
-                  placeholder="••••••••"
-                  value={form.password}
-                  onChange={(text) => setFieldValue('password', text)}
-                  secureTextEntry={!showPassword}
-                  autoCapitalize="none"
-                  editable={!isLoading}
-                  error={generalError ? null : errors.password?.join(' ')}
-                />
-              </View>
+              <Field
+                filled
+                label="Password"
+                icon={<LockIcon size={theme.icon.sizes.md} color={theme.colors.text.subtle} />}
+                trailing={<PasswordToggle shown={showPassword} disabled={isLoading} onPress={togglePassword} />}
+                placeholder="••••••••"
+                value={form.password}
+                onChange={(text) => setFieldValue('password', text)}
+                secureTextEntry={!showPassword}
+                autoCapitalize="none"
+                editable={!isLoading}
+                error={generalError ? null : errors.password?.join(' ')}
+              />
 
               <AuthSubmit
                 accessibilityLabel="Sign in"
@@ -243,6 +237,9 @@ export function SignInScreen() {
                   'Sign in'
                 )}
               </AuthSubmit>
+              <Actions>
+                <AccountRecovery email={form.email} disabled={isLoading || biometricLoading} />
+              </Actions>
             </View>
 
             <AuthDivider />
@@ -254,7 +251,6 @@ export function SignInScreen() {
                   Get started
                 </AuthLink>
               </AuthFooterText>
-              <AccountRecovery email={form.email} disabled={isLoading || biometricLoading} />
             </AuthFooter>
           </ScrollView>
         </KeyboardAvoidingView>

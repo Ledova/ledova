@@ -17,7 +17,7 @@ import {
   useTransferRecordDownload,
 } from '@ledova/shared';
 import { Row, Rows } from '@components/Ledger';
-import { PageAction } from '@components/Page';
+import { Actions, PageAction } from '@components/Page';
 import { DecisionTrail } from './DecisionTrail';
 import { RegisterDecisions } from '@pages/company/shared/RegisterDecisions';
 import { BROWSER_FILES } from '@utils/saveFile';
@@ -95,11 +95,11 @@ export function TransferRecord({
   );
   const documents = (
     <>
-      <div className="flex flex-wrap gap-2">
+      <Actions>
         {(['authority', 'instrument'] as const).map((kind) => (
           <PageAction
             key={kind}
-            label={`Download ${kind} document`}
+            label={`Download ${kind}`}
             busy={download.isPending && download.variables === kind}
             busyLabel="Downloading…"
             context={context}
@@ -107,7 +107,7 @@ export function TransferRecord({
             onClick={() => download.mutate(kind)}
           />
         ))}
-      </div>
+      </Actions>
       {download.isError && <RecordDownloadFailure error={download.error} />}
     </>
   );

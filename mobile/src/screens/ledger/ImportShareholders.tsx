@@ -179,14 +179,12 @@ export function ImportShareholders({
                       }
                     >
                       <Action
-                        compact
                         label="Edit"
                         accessibilityLabel={`Edit (shareholder ${index + 1})`}
                         disabled={locked}
                         onPress={() => edit(row.member, row)}
                       />
                       <Action
-                        compact
                         label="Remove"
                         accessibilityLabel={`Remove (shareholder ${index + 1})`}
                         disabled={locked}
@@ -323,7 +321,8 @@ export function ImportShareholders({
               )}
               <Actions>
                 <Action
-                  label="Leave out ASIC comparison"
+                  label="Skip comparison"
+                  accessibilityLabel="Skip comparison (ASIC)"
                   disabled={locked}
                   onPress={() => update((current) => ({ ...current, statedTotal: '', statedCount: '' }))}
                 />
@@ -480,12 +479,13 @@ function PersonFields({
         onChange={(enteredOn) => update({ enteredOn })}
       />
       {!row.enteredOn && isCalendarDate(asAt) && (
-        <Action
-          compact
-          label={REGISTER_IMPORT_COPY.SAME_DATE}
-          disabled={locked}
-          onPress={() => update({ enteredOn: asAt })}
-        />
+        <Actions>
+          <Action
+            label={REGISTER_IMPORT_COPY.SAME_DATE}
+            disabled={locked}
+            onPress={() => update({ enteredOn: asAt })}
+          />
+        </Actions>
       )}
       <Field
         label="Current shares held"
@@ -558,17 +558,9 @@ function AllotmentFields({
   };
   return (
     <View accessibilityLabel="Allocation history" style={look.group}>
-      <View style={look.line}>
-        <Text accessibilityRole="header" style={look.title}>
-          Allocation history
-        </Text>
-        <Action
-          label="Add allocation"
-          accessibilityLabel={`Add allocation (shareholder ${shareholder})`}
-          disabled={locked}
-          onPress={add}
-        />
-      </View>
+      <Text accessibilityRole="header" style={look.title}>
+        Allocation history
+      </Text>
       {allotments.map((allotment, at) => {
         const shown = active === allotment.id;
         const problems = allotmentProblems(allotment, asAt);
@@ -578,8 +570,8 @@ function AllotmentFields({
         return (
           <View key={allotment.id} style={[look.summary, at > 0 && look.ruled]}>
             {!shown && (
-              <View style={look.line}>
-                <View style={[look.fill, look.terms]}>
+              <View style={look.summary}>
+                <View style={look.terms}>
                   <Text style={look.title}>
                     {formatDate(allotment.allottedOn, 'Date not entered')} ·{' '}
                     {shares === null
@@ -591,7 +583,7 @@ function AllotmentFields({
                   </Text>
                   {problems.length > 0 && <Text style={styles.error}>Needs details</Text>}
                 </View>
-                <View style={look.wrap}>
+                <Actions>
                   <Action
                     label="Edit"
                     accessibilityLabel={`Edit (allocation ${at + 1})`}
@@ -604,7 +596,7 @@ function AllotmentFields({
                     disabled={locked}
                     onPress={() => remove(allotment.id)}
                   />
-                </View>
+                </Actions>
               </View>
             )}
             <View style={[look.fields, !shown && look.hidden]}>
@@ -658,6 +650,14 @@ function AllotmentFields({
           </View>
         );
       })}
+      <Actions>
+        <Action
+          label="Add allocation"
+          accessibilityLabel={`Add allocation (shareholder ${shareholder})`}
+          disabled={locked}
+          onPress={add}
+        />
+      </Actions>
     </View>
   );
 }
@@ -678,16 +678,9 @@ function DocumentAttachments({
   const rows = [...documents, ...kept.filter(({ id }) => !current.has(id))];
   return (
     <View accessibilityLabel="Documents" style={look.group}>
-      <View style={look.line}>
-        <Text accessibilityRole="header" style={look.title}>
-          Documents
-        </Text>
-        <Action
-          label="Add document"
-          disabled={locked}
-          onPress={() => update([...documents, { id: randomUUID(), category: 'other', file: null }])}
-        />
-      </View>
+      <Text accessibilityRole="header" style={look.title}>
+        Documents
+      </Text>
       {rows.map((document) => {
         const position = documents.findIndex(({ id }) => id === document.id);
         return (
@@ -723,6 +716,13 @@ function DocumentAttachments({
           </View>
         );
       })}
+      <Actions>
+        <Action
+          label="Add document"
+          disabled={locked}
+          onPress={() => update([...documents, { id: randomUUID(), category: 'other', file: null }])}
+        />
+      </Actions>
     </View>
   );
 }

@@ -34,7 +34,7 @@ export function MemberRow({
       {address && <p className="break-words text-xs text-text-muted">{address}</p>}
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <p className="min-w-0 break-words text-xs tabular-nums text-text-muted">{facts}</p>
-        {children && <span className="ml-auto flex gap-4">{children}</span>}
+        {children && <span className="ml-auto flex flex-wrap justify-end gap-2">{children}</span>}
       </div>
     </li>
   );
@@ -56,7 +56,7 @@ export function MemberRecords({ members }: { members: RegisterImportMemberRow[] 
             address={member.residentialAddress}
             facts={memberRecordFacts(member, total)}
           >
-            <PageAction compact label="Allotments" context={member.name} onClick={() => setSelectedId(member.member)} />
+            <PageAction label="Allotments" context={member.name} onClick={() => setSelectedId(member.member)} />
           </MemberRow>
         ))}
       </ul>

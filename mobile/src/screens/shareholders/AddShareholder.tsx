@@ -3,7 +3,7 @@ import { Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { shareChanges, type ShareChangeOptions } from '@ledova/shared';
-import { Action, LinkRow, Rows, Section } from '../../components/Ledger';
+import { Action, FormActions, LinkRow, Rows, Section } from '../../components/Ledger';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { useShareholderStyles } from './useShareholderStyles';
 
@@ -25,14 +25,6 @@ export function AddShareholder(props: ShareChangeOptions & { onPerson?: () => vo
       title={active?.label ?? 'Source of shares'}
       subtitle={
         active ? 'Choose a share class.' : commonClass && `${commonClass.token.name} · ${commonClass.token.symbol}`
-      }
-      action={
-        <Action
-          compact
-          label={active || !member ? 'Back' : 'Cancel'}
-          accessibilityLabel={active || member ? undefined : 'Back to shareholders'}
-          onPress={active ? () => setChoice('') : onClose}
-        />
       }
     >
       {active ? (
@@ -81,6 +73,13 @@ export function AddShareholder(props: ShareChangeOptions & { onPerson?: () => vo
           )}
         </Rows>
       )}
+      <FormActions>
+        <Action
+          label={active || !member ? 'Back' : 'Cancel'}
+          accessibilityLabel={active || member ? undefined : 'Back to shareholders'}
+          onPress={active ? () => setChoice('') : onClose}
+        />
+      </FormActions>
     </Section>
   );
 }

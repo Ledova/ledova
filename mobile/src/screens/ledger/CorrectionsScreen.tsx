@@ -29,7 +29,7 @@ import {
 import { AccountCheck } from '../../components/AccountCheck';
 import { CompanyContextNotice } from '../../components/CompanyContextNotice';
 import { FilterPopover } from '../../components/FilterPopover';
-import { Action, LinkRow, LoadError, LoadMore, Loading, Outcome, Rows, useCardStyles } from '../../components/Ledger';
+import { Action, Actions, LoadError, LoadMore, Loading, Outcome, useCardStyles } from '../../components/Ledger';
 import { CustomModal } from '../../components/modal';
 import { Page } from '../../components/Page';
 import { SelectField } from '../../components/SelectField';
@@ -383,7 +383,6 @@ function ClassChanges({
             renderAction={(entry) =>
               entriesReady && !history.moreFailed && steps?.prepare && entry.deletable ? (
                 <Action
-                  compact
                   destructive
                   label="Delete"
                   accessibilityLabel={`Delete (${entryLabel(entry)})`}
@@ -419,11 +418,6 @@ function ClassChanges({
                 Opening records
               </Text>
               {readOnly && <Text style={look.muted}>{REGISTER_IMPORT_COPY.READ_ONLY_NOTE}</Text>}
-              {!!link && !!steps?.prepare && (
-                <Rows>
-                  <LinkRow label={link} accessibilityLabel={`${link} (${register.token.name})`} onPress={onSetup} />
-                </Rows>
-              )}
               {imports.isPending ? (
                 <Loading>Loading imports…</Loading>
               ) : imports.isError ? (
@@ -454,6 +448,11 @@ function ClassChanges({
               />
             ))}
           </View>
+          {!openingReview && !!link && !!steps?.prepare && (
+            <Actions>
+              <Action label={link} accessibilityLabel={`${link} (${register.token.name})`} onPress={onSetup} />
+            </Actions>
+          )}
         </View>
       )}
       <CustomModal

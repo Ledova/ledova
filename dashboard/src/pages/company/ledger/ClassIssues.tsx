@@ -142,7 +142,6 @@ export function ClassIssues({
   }
   const status = (
     <>
-      {investor.setup}
       {(investor.loading || nonPaid.loading) && <Loading>Loading share issues…</Loading>}
       {investor.status}
       {nonPaid.status}
@@ -162,6 +161,7 @@ export function ClassIssues({
           />
         </Section>
       </div>
+      {browsing && investor.setup}
       {investor.prepare && browsing && (
         <Actions>
           <PageAction
@@ -205,6 +205,7 @@ export function ClassIssues({
           )}
           {investor.form}
           {nonPaid.form}
+          {preparing && investor.setup}
           {!formShown && (
             <FormActions>
               <PageAction label="Cancel" disabled={held} onClick={() => close()} />

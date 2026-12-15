@@ -673,13 +673,14 @@ export function GrantForm({
             model.busy
               ? 'Preparing grant…'
               : model.held
-                ? 'Recover original grant preparation'
+                ? 'Recover preparation'
                 : step !== 'review'
                   ? 'Continue'
                   : award
                     ? 'Prepare issue'
                     : GRANT_COPY.SUBMIT
           }
+          accessibilityLabel={!model.busy && model.held ? 'Recover preparation (original grant)' : undefined}
           disabled={blocked || (!model.held && !canPrepare)}
           onPress={() => {
             Keyboard.dismiss();

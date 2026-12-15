@@ -26,7 +26,6 @@ export const REGISTER_PARTICULARS_COPY = {
   AS_AT: 'As at',
   REASON: 'Reason',
   SUBMIT: 'Save',
-  RELOAD: 'Load current particulars',
   DOWNLOAD: 'Download',
   RECEIPT_FAILED:
     'The change could not be confirmed. Check the particulars changes under Corrections before changing them again.',

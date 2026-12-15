@@ -263,17 +263,7 @@ export function AwardRecord({
       )}
       {visible && (
         <Section title="Agreement">
-          <View style={look.line}>
-            <Text style={[look.muted, look.fill]}>Dated {formatShortDate(award.termsOn)}</Text>
-            <Action
-              compact
-              label={busy() ? 'Downloading…' : 'Download'}
-              accessibilityLabel={`${busy() ? 'Downloading…' : 'Download agreement'} (award for ${award.recipientName})`}
-              disabled={blocked || download.isPending}
-              onPress={() => download.mutate(undefined)}
-            />
-          </View>
-          {download.isError && !download.variables && downloadFailure}
+          <Text style={look.muted}>Dated {formatShortDate(award.termsOn)}</Text>
           <ShowMore show="Show terms and vesting schedule" hide="Hide terms and vesting schedule">
             <Rows>
               <Fact label={COPY.TERMS}>{award.terms}</Fact>
@@ -284,6 +274,15 @@ export function AwardRecord({
               {award.preparedByName ? ` by ${award.preparedByName}` : ''}
             </Text>
           </ShowMore>
+          {download.isError && !download.variables && downloadFailure}
+          <Actions>
+            <Action
+              label={busy() ? 'Downloading…' : 'Download'}
+              accessibilityLabel={`${busy() ? 'Downloading…' : 'Download agreement'} (award for ${award.recipientName})`}
+              disabled={blocked || download.isPending}
+              onPress={() => download.mutate(undefined)}
+            />
+          </Actions>
         </Section>
       )}
       {visible && !formOpen && (
@@ -306,9 +305,8 @@ export function AwardRecord({
                           <Text style={[look.title, look.fill]}>{shareCount(event.shares)} vested</Text>
                           <Text style={[look.figure, look.title]}>{formatShortDate(event.vestedOn)}</Text>
                         </View>
-                        <Actions compact>
+                        <Actions>
                           <Action
-                            compact
                             label={busy('vesting', event.uuid) ? 'Downloading…' : 'Download'}
                             accessibilityLabel={`${busy('vesting', event.uuid) ? 'Downloading…' : 'Download evidence'} (${name})`}
                             disabled={blocked || download.isPending || !eventReady}
@@ -316,7 +314,6 @@ export function AwardRecord({
                           />
                           {correctable && (
                             <Action
-                              compact
                               label="Correct"
                               accessibilityLabel={`Correct (${name})`}
                               disabled={blocked || !eventReady || formHeld}
@@ -365,7 +362,6 @@ export function AwardRecord({
                       </View>
                       <Actions>
                         <Action
-                          compact
                           label={busy('end', event.uuid) ? 'Downloading…' : 'Download'}
                           accessibilityLabel={`${busy('end', event.uuid) ? 'Downloading…' : 'Download evidence'} (rights ended ${formatDate(event.companyEventOn)})`}
                           disabled={blocked || download.isPending || !eventReady}
@@ -387,7 +383,6 @@ export function AwardRecord({
                       </View>
                       <Actions>
                         <Action
-                          compact
                           label={busy('reversal', event.uuid) ? 'Downloading…' : 'Download'}
                           accessibilityLabel={`${busy('reversal', event.uuid) ? 'Downloading…' : 'Download evidence'} (correction ${formatDate(event.companyEventOn)})`}
                           disabled={blocked || download.isPending || !eventReady}
