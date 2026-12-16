@@ -94,7 +94,9 @@ other. Contextual screens open over their list, preserving its search, filters a
 The top-bar arrow pops the stack like Android Back and the iOS swipe. Only an empty history
 uses the named parent, with `keepParams` when it needs the record. An unresolved transfer hides
 the arrow and locks Cancel. `FilterPopover` and `NotificationsPanel` share `AnchoredPanel`.
-Use 16-point page margins, gaps, card padding and corners under the 20-point title.
+Keep panels 16 points inside the safe area on both sides. Opening a `SelectField` dismisses the
+keyboard so options remain reachable. Use 16-point page margins, gaps, card padding and corners
+under the 20-point title.
 
 | Area in `mobile/src/screens/` | Screen responsibilities |
 | --- | --- |

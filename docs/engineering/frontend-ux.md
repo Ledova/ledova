@@ -226,8 +226,9 @@ particulars change's) keeps its destination's title there through `documentTitle
 out of the browser's history. After
 a route change, including a Ledger view, focus moves to the page's heading once any closing dialog
 has handed focus back, unless the page has already focused something of its own, such as the
-register class it opens at. Focus stays where it is when a dialog stays open, after a redirect such
-as from `/` to your dashboard, and after a change to the search, filter or page in the address.
+register class it opens at. Keep focus in an open dialog and avoid moving it on redirects or
+while filtering. In Shareholders, paging focuses the list heading. Back from a current shareholder
+returns to the visible link for that person in the same list entry when available.
 
 Focus outlines come in one style: two pixels in the focus colour (`--color-border-focus`), set once
 for `:focus-visible` in `dashboard/src/styles/index.css`. Text fields, and the sign-in and sign-up
@@ -450,7 +451,10 @@ permitted result set. Use these patterns on both clients.
   Escape and outside dismissal, scrolling inside viewport bounds. Opening the panel or editing
   a draft starts no new results read. Keep the class visible and respect unfinished work.
 - **Applying filters.** Shareholders puts Search people above Share class and applies class
-  changes immediately. Certificates retains dismissed drafts. Apply writes `class`, `q`
+  changes immediately. Keep Clear on one line beside search. Show the selected class code in
+  the results heading, even for no matches. Bring new results into view when criteria change.
+  Dismissing an unchanged filter keeps the list position.
+  Certificates retains dismissed drafts. Apply writes `class`, `q`
   and `certificate_status` to the address. Clear keeps the class. Both close the panel and
   return focus to its button. Filter company entries on the server before paging.
 - **Address.** `useListParams` keeps search (`q`), filters and page in the URL. Typing replaces

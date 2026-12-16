@@ -101,7 +101,8 @@ export function shareholderList(
   const shareholders = [...grouped.values()].sort(
     (left, right) => left.name.localeCompare(right.name) || left.member.localeCompare(right.member),
   );
-  const classFilter = registers.some(({ token }) => token.uuid === filter.class) ? filter.class : '';
+  const selected = registers.find(({ token }) => token.uuid === filter.class);
+  const classFilter = selected?.token.uuid ?? '';
   const found = searchRows(
     classFilter
       ? shareholders.filter((member) => member.holdings.some(({ register }) => register.token.uuid === classFilter))
@@ -122,7 +123,8 @@ export function shareholderList(
     shareholders,
     classFilter,
     count,
-    visibleClasses: classFilter ? registers.filter(({ token }) => token.uuid === classFilter) : registers,
+    title: selected ? `Current shareholders · ${selected.token.symbol}` : 'Current shareholders',
+    visibleClasses: selected ? [selected] : registers,
     shownShareholders: found.slice(start, end),
     shownPeople: withoutShares.slice(Math.max(0, start - found.length), Math.max(0, end - found.length)),
     unresolved: shareholders.filter(({ holdings }) => holdings.some(needsIdentityReview)).length,

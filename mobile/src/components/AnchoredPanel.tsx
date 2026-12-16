@@ -37,6 +37,8 @@ export function AnchoredPanel({
   children: ReactNode;
 }) {
   const window = useWindowDimensions();
+  const insets = useDialogInsets();
+  const width = Math.min(WIDTH, window.width - insets.left - insets.right - 2 * EDGE);
   const styles = useThemedStyles((theme) => ({
     panel: {
       position: 'absolute' as const,
@@ -66,9 +68,9 @@ export function AnchoredPanel({
               styles.panel,
               {
                 top: anchor.top,
-                right: anchor.right,
-                width: Math.min(WIDTH, window.width - 2 * EDGE),
-                maxHeight: window.height - anchor.top - EDGE,
+                right: Math.min(Math.max(anchor.right, insets.right + EDGE), window.width - insets.left - EDGE - width),
+                width,
+                maxHeight: window.height - anchor.top - insets.bottom - EDGE,
               },
             ]}
           >
