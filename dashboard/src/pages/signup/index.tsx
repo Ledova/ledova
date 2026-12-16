@@ -12,10 +12,11 @@ import {
 } from '@components/auth';
 import { SIGNIN_PATH, SIGNUP_PATHS } from '@utils/paths';
 import { Link, useNavigate } from 'react-router-dom';
-import { EyeIcon, EyeSlashIcon, EnvelopeIcon, LockIcon, UserIcon } from '@phosphor-icons/react';
+import { EnvelopeIcon, LockIcon, UserIcon } from '@phosphor-icons/react';
 
 import { FIELD_LIMITS, useAuth, useSignupUser } from '@ledova/shared';
 import { YourAccount } from './YourAccount';
+import { PasswordToggle } from '@components/PasswordToggle';
 import { ICON_MD } from '@components/iconSizes';
 import { ErrorSummary } from '@components/ErrorSummary';
 import { useFieldErrorSummary } from '@hooks/useErrorSummary';
@@ -130,15 +131,7 @@ export default function SignupUser() {
               invalid={!!password.error}
               disabled={isLoading}
             />
-            <button
-              type="button"
-              onClick={togglePassword}
-              className="absolute inset-y-0 right-0 px-3 flex items-center text-text-subtle hover:text-text-body transition-colors"
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-              disabled={isLoading}
-            >
-              {showPassword ? <EyeSlashIcon size={ICON_MD} /> : <EyeIcon size={ICON_MD} />}
-            </button>
+            <PasswordToggle shown={showPassword} onClick={togglePassword} disabled={isLoading} />
           </AuthField>
 
           <AuthSubmit busy={isLoading} busyLabel="Creating account…">

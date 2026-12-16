@@ -87,10 +87,12 @@ export function Input({
 
 export function PasswordToggle({
   shown,
+  field = 'password',
   disabled,
   onPress,
 }: {
   shown: boolean;
+  field?: string;
   disabled?: boolean;
   onPress: () => void;
 }) {
@@ -99,7 +101,7 @@ export function PasswordToggle({
   return (
     <TouchableOpacity
       accessibilityRole="button"
-      accessibilityLabel={shown ? 'Hide password' : 'Show password'}
+      accessibilityLabel={`${shown ? 'Hide' : 'Show'} ${field}`}
       onPress={onPress}
       disabled={disabled}
       style={{ padding: theme.spacing.smd, marginRight: -theme.spacing.smd }}

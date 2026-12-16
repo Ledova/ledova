@@ -1,7 +1,10 @@
+import { FIELD_BASE } from '@components/fieldClass';
+import { PasswordToggle } from '@components/PasswordToggle';
 import { Field, TextInput } from '@components/Field';
 import { useState, type ReactNode } from 'react';
 import {
   FIELD_LIMITS,
+  PASSWORD_PROBLEMS,
   DESTINATIONS,
   PERSONAL_OWNERSHIP,
   failureSentence,
@@ -41,6 +44,7 @@ function PasswordInput({
   value,
   onChange,
   autoComplete,
+  hint,
   disabled,
 }: {
   id: string;
@@ -49,32 +53,32 @@ function PasswordInput({
   value: string;
   onChange: (value: string) => void;
   autoComplete: string;
+  hint?: string;
   disabled: boolean;
 }) {
   const [visible, setVisible] = useState(false);
   return (
-    <div className="space-y-1">
-      <Field id={id} error={error} label={label}>
+    <Field id={id} error={error} label={label} hint={!error && hint}>
+      <div className="relative mt-1">
         <TextInput
+          className={`${FIELD_BASE} min-h-11 pr-12`}
           type={visible ? 'text' : 'password'}
           maxLength={FIELD_LIMITS.PASSWORD}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           autoComplete={autoComplete}
+          autoCapitalize="none"
+          spellCheck={false}
           disabled={disabled}
         />
-      </Field>
-      <button
-        type="button"
-        aria-label={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
-        aria-pressed={visible}
-        disabled={disabled}
-        onClick={() => setVisible(!visible)}
-        className="ml-auto block min-h-11 text-sm text-brand-light underline"
-      >
-        {visible ? 'Hide' : 'Show'}
-      </button>
-    </div>
+        <PasswordToggle
+          shown={visible}
+          field={label.toLowerCase()}
+          disabled={disabled}
+          onClick={() => setVisible(!visible)}
+        />
+      </div>
+    </Field>
   );
 }
 
@@ -251,6 +255,7 @@ export function AccountSettings() {
             <PasswordInput
               {...passwordField('newPassword')}
               label="New password"
+              hint={PASSWORD_PROBLEMS.LENGTH}
               value={newPassword}
               onChange={setNewPassword}
               autoComplete="new-password"
@@ -353,7 +358,7 @@ export function AccountData() {
         busyLabel="Deleting…"
       >
         <p className="mb-3 text-sm font-medium">This action cannot be undone.</p>
-        <p className="text-sm text-text-muted">
+        <p className="mb-3 text-sm text-text-muted">
           This ends sign-in and erases unnecessary account details. Company records, required security receipts and
           specific legal holds remain separate. Contact hello@ledova.io for privacy questions.
         </p>
