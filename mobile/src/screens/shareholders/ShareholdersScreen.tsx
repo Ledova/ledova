@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Keyboard, RefreshControl, Text, View, type ViewInstance } from 'react-native';
+import { Keyboard, RefreshControl, Text, View, type ScrollViewInstance, type ViewInstance } from 'react-native';
 import { useNavigation, usePreventRemove } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { randomUUID } from 'expo-crypto';
@@ -119,6 +119,10 @@ function CompanyShareholders({
   const [classFilter, setClassFilter] = useState('');
   const [page, setPage] = useState(1);
   const listTop = useRef<ViewInstance>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
+  useEffect(() => {
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }, [search, classFilter]);
   useEffect(() => {
     const text = typed.trim();
     if (text === search) return;
@@ -158,6 +162,7 @@ function CompanyShareholders({
       : '';
   return (
     <Page
+      ref={scroll}
       key={adding === null ? 'list' : 'add'}
       testID="shareholders-scroll"
       title={TITLE}
@@ -298,7 +303,7 @@ function CompanyShareholders({
       ) : (
         <>
           <View ref={listTop}>
-            <Section title="Current shareholders">
+            <Section title={list.title}>
               {registers.some(({ initialized }) => !initialized) && (
                 <Text style={look.muted}>
                   Unopened classes have no recorded holdings. This list includes only the opened registers.
