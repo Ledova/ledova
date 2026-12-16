@@ -155,7 +155,9 @@ breakdown and terms under **Show award details**. This read-only overview is the
 **Settings** → **Profile** shows the person's own Personal information, and Company details for a company
 administrator; it has no card for how a company's register records them. The entries
 that changed their holding in each class are in **Documents** → **Certificates**. On the web and on mobile, a class card's **Certificates** opens
-the same page for that class.
+the same page for that class. If its history is temporarily unavailable, the member can
+retry it or choose another class. Ledova hides the failed history, including cached entries.
+Unverified access still blocks the member record.
 
 ### Particulars from Profile
 
