@@ -118,7 +118,7 @@ export {
   type RecordRow,
 } from './record-groups';
 export { classFacts, ownershipSummary } from './register-ownership';
-export { hasWholeShares, wholeShares } from './share-quantities';
+export { wholeShares } from './share-quantities';
 export {
   memberAwards,
   memberLabel,

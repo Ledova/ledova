@@ -2,7 +2,7 @@ import type { CompanyOwnershipSummary } from '../types/domain/company-token';
 import type { OwnMemberRecord } from '../types/domain/member-access';
 import { formatDate } from './date';
 import { formatShareCount } from './formatting';
-import { hasWholeShares } from './share-quantities';
+import { validMemberHoldings } from './share-quantities';
 
 export type OwnershipClass = Pick<
   CompanyOwnershipSummary['classes'][number],
@@ -25,11 +25,7 @@ export function memberAwards(record: OwnMemberRecord, classes: OwnershipClass[] 
 }
 
 export function ownershipView(summary: CompanyOwnershipSummary | undefined, record: OwnMemberRecord | undefined) {
-  if (
-    record &&
-    (!hasWholeShares(record.classes) || new Set(record.classes.map(({ uuid }) => uuid)).size !== record.classes.length)
-  )
-    return null;
+  if (record && !validMemberHoldings(record.classes)) return null;
   const recorded = summary ?? (record ? sharedMemberOwnership(record) : null);
   const company =
     recorded && recorded.classes.length === 0

@@ -808,7 +808,9 @@ function OwnRecords({ record, chosen }: { record: OwnMemberRecord; chosen: Owner
         <Rows>
           <LinkRow
             label="Certificates"
-            onPress={() => navigation.navigate('Certificates', { record: record.uuid, token: chosen.uuid })}
+            onPress={() =>
+              navigation.navigate('Certificates', { record: record.uuid, token: chosen.uuid, fromDashboard: true })
+            }
           />
         </Rows>
       )}

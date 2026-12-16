@@ -59,7 +59,7 @@ export type SignedInStackParamList = {
   EmployeeScheme: undefined;
   EmployeeAward: { company: string; token: string; award: string };
   MemberAccess: { company?: string; inviteMember?: string } | undefined;
-  Certificates: { record?: string; token?: string } | undefined;
+  Certificates: { record?: string; token?: string; fromDashboard?: true } | undefined;
   InspectionCopies: undefined;
   CompanyPack: undefined;
   Settings: undefined;
@@ -165,7 +165,16 @@ export function SignedInNavigator() {
               options={topBar('Shareholders', { route: 'EmployeeScheme', label: 'Back to Employee share scheme' })}
             />
             <Stack.Screen name="MemberAccess" component={MemberAccessScreen} options={topBar('Settings')} />
-            <Stack.Screen name="Certificates" component={CertificatesScreen} options={topBar('Documents')} />
+            <Stack.Screen
+              name="Certificates"
+              component={CertificatesScreen}
+              options={({ route }) =>
+                topBar(
+                  'Documents',
+                  route.params?.fromDashboard ? { route: 'Dashboard', label: 'Back to Dashboard' } : undefined,
+                )
+              }
+            />
             <Stack.Screen name="InspectionCopies" component={InspectionCopiesScreen} options={topBar('Documents')} />
             <Stack.Screen name="CompanyPack" component={CompanyPackScreen} options={topBar('Documents')} />
             <Stack.Screen name="Settings" component={SettingsScreen} options={topBar('Settings')} />

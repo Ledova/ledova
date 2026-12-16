@@ -1546,7 +1546,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
   );
   expect(screen.getByLabelText('Your share of this class: 25.00%')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Certificates' }));
-  expect(mockNavigate).toHaveBeenCalledWith('Certificates', { record, token });
+  expect(mockNavigate).toHaveBeenCalledWith('Certificates', { record, token, fromDashboard: true });
   ownRecord = MEMBER_RECORD;
   await view.rerender(certificatesPage);
   expect(await screen.findByText('Transfer')).toBeTruthy();

@@ -30,7 +30,17 @@ export default function CertificatesPage() {
   const { owner, boundary } = useSubmissionOwner();
   const authentication = useAuth();
   const preferences = useUserPreferences();
-  const query = new URLSearchParams(useLocation().search);
+  const { search, state } = useLocation();
+  const query = new URLSearchParams(search);
+  const back =
+    typeof state?.fromHolding === 'string'
+      ? {
+          label: 'Back to Dashboard',
+          to:
+            context?.companyPath(`${DESTINATIONS.home.path}?class=${encodeURIComponent(state.fromHolding)}`) ??
+            DESTINATIONS.home.path,
+        }
+      : undefined;
   const filters: CertificateFilterValues = {
     search: (query.get('q') ?? '').slice(0, 100),
     status: (query.get('certificate_status') ?? 'all') as CertificateStatus,
@@ -62,7 +72,7 @@ export default function CertificatesPage() {
     confirmed && (currentAccess !== 'personal' || (!read.readFailed && !read.loading && !waitingForMember));
   return (
     <PageTitle.Provider value="Certificates">
-      <Page>
+      <Page back={back}>
         {currentAccess === 'personal' && read.readFailed ? (
           <LoadError retry={read.refresh} busy={read.refreshing}>
             Your member records could not be loaded.
@@ -262,7 +272,13 @@ function CertificateWorkspace({
     const query = new URLSearchParams(location.search);
     query.set('class', uuid);
     query.delete('page');
-    navigate({ search: query.toString(), hash: location.hash }, { state: location.state });
+    navigate(
+      { search: query.toString(), hash: location.hash },
+      {
+        state: location.state,
+        replace: !!location.state?.fromHolding,
+      },
+    );
   };
   useEffect(() => {
     if (!available || requested || !selected) return;
