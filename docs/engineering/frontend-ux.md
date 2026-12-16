@@ -71,9 +71,11 @@ alone from approval with issue. Recheck the exact preview and permissions. A wit
 stays visible with its confirmation disabled.
 
 Use `Modal` on web and `CustomModal` on mobile for brief confirmations. Label by the heading
-and use `accessibilityViewIsModal` on mobile. Scroll the body inside. End with `ModalActions`,
-plain action first and primary last. Web `formId` lets Enter submit the body form. While busy,
-hold Cancel, backdrop, Escape or Android Back and name the work.
+and use `accessibilityViewIsModal` on mobile. On web, scroll the whole dialog in the overlay
+so the fields and actions stay reachable with enlarged text. On native, scroll the body
+between the heading and actions. End with `ModalActions`, plain action first and primary last.
+Web `formId` lets Enter submit the body form. While busy, hold Cancel, backdrop, Escape or
+Android Back and name the work.
 
 ### Register screens
 
@@ -184,10 +186,9 @@ invitations keep their own exits. Show the invitation without Team management co
 Protect unsaved name and address changes when switching away from Profile. Keep the draft
 when the user stays. Opening the editor or restoring the original values needs no warning.
 
-Keep a labelled visibility control inside each password field. Reveal only that field and
-reopen password forms empty and masked. Put the length hint with the new password and show
-it once. On native, dismiss the keyboard on Save and bring any refusal into view. Use one
-scroll area for web dialogs so fields, errors and actions stay reachable with enlarged text.
+In Settings, give each password field its own labelled visibility control. Reopen password
+forms empty and masked. Put the length hint with the new password and show
+it once. On native, dismiss the keyboard on Save and bring any refusal into view.
 
 Keep personal Profile editing separate from company details. Use compact rows with the label
 at left and status, value or action at right for Account and Data and privacy. Use Team's
