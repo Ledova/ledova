@@ -2,7 +2,7 @@ import { pageOf } from './paging';
 import { HOLDER_TYPE_LABELS } from '../constants/business/register';
 import type { CompanyShareTokenListItem, TokenHoldersResponse } from '../types';
 import { formatShortDate } from './date';
-import { sharePercentage } from './formatting';
+import { shareCount, sharePercentage } from './formatting';
 import type { Person } from './people';
 import { searchRows } from './search';
 
@@ -10,14 +10,18 @@ type ShareholderHolding = { register: TokenHoldersResponse; holder: TokenHolders
 
 type Shareholder = { member: string; name: string; holdings: ShareholderHolding[] };
 
-export function needsIdentityReview({ holder }: Pick<ShareholderHolding, 'holder'>) {
+function needsIdentityReview({ holder }: ShareholderHolding) {
   return holder.holderType === 'unidentified';
 }
 
-export function holdingFacts({ register, holder }: ShareholderHolding) {
+export function holdingPercentage({ register, holder }: ShareholderHolding) {
   const share = sharePercentage(holder.balance, register.issuedSupply);
+  return share === 'Not recorded' ? '% of class not recorded' : `${share} of class`;
+}
+
+export function holdingFacts({ register, holder }: ShareholderHolding) {
   return [
-    share === 'Not recorded' ? '% of class not recorded' : `${share} of class`,
+    holdingPercentage({ register, holder }),
     HOLDER_TYPE_LABELS[holder.holderType],
     holder.enteredOn ? `added ${formatShortDate(holder.enteredOn)}` : 'date added not recorded',
   ].join(' · ');
@@ -125,7 +129,17 @@ export function shareholderList(
     count,
     title: selected ? `Current shareholders · ${selected.token.symbol}` : 'Current shareholders',
     visibleClasses: selected ? [selected] : registers,
-    shownShareholders: found.slice(start, end),
+    shownShareholders: found.slice(start, end).map((member) => {
+      const lines = member.holdings
+        .filter(({ register }) => register.initialized && (!selected || register === selected))
+        .map((holding) => ({
+          key: holding.register.token.uuid,
+          text: `${shareCount(holding.holder.balance, holding.register.token.symbol)} · ${holdingPercentage(holding)}`,
+        }));
+      const warning = member.holdings.some(needsIdentityReview) ? 'Identity needs review' : '';
+      const summary = [...lines.map(({ text }) => text), warning].filter(Boolean).join(', ');
+      return { ...member, lines, warning, summary };
+    }),
     shownPeople: withoutShares.slice(Math.max(0, start - found.length), Math.max(0, end - found.length)),
     unresolved: shareholders.filter(({ holdings }) => holdings.some(needsIdentityReview)).length,
   };

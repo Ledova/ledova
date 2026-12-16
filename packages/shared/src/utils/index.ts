@@ -184,7 +184,7 @@ export {
 export { searchEntries, searchMatches, searchRows, type SearchChoice } from './search';
 export {
   holdingFacts,
-  needsIdentityReview,
+  holdingPercentage,
   shareholderList,
   shareChanges,
   type ShareChangeOptions,

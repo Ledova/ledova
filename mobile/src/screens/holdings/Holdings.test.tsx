@@ -1796,10 +1796,10 @@ it('associates a member by invitation code, switches to their company on Dashboa
   await fireEvent.press(await screen.findByRole('button', { name: 'Add share class' }));
   expect(mockNavigate).toHaveBeenLastCalledWith('RegisterSetup', setup);
   await view.rerender(<ShareholdersScreen />);
-  expect(await screen.findByText('FND 5 · 62.50%')).toBeTruthy();
+  expect(await screen.findByText('5 FND shares · 62.50% of class')).toBeTruthy();
   expect(screen.getByText('1–2 of 2 people')).toBeTruthy();
   expect(screen.queryByText('Synthetic Elsewhere Holder')).toBeNull();
-  await fireEvent.press(screen.getByRole('button', { name: 'Synthetic Holder A' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Synthetic Holder A, 5 FND shares · 62.50% of class' }));
   expect(mockNavigate).toHaveBeenCalledWith('Shareholder', shareholder);
   await fireEvent.press(await screen.findByRole('button', { name: 'Add shareholder', disabled: false }));
   const adding = { ...founders, from: 'Shareholders' as const };
@@ -1830,7 +1830,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
   expect(registrations()).toHaveLength(1);
   await fireEvent.press(screen.getByRole('button', { name: 'Back to shareholders' }));
   expect(screen.getByText('People without shares')).toBeTruthy();
-  expect(screen.getByText('FND 5 · 62.50%')).toBeTruthy();
+  expect(screen.getByText('5 FND shares · 62.50% of class')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Add shares (Synthetic Recipient)' }));
   expect(screen.queryByRole('button', { name: 'Add person without shares' })).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Issue new shares' }));
@@ -2382,7 +2382,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
     await client.refetchQueries({ queryKey: ownAppointmentsKey(owner), exact: true });
   });
   await view.rerender(<ShareholdersScreen />);
-  expect(await screen.findByText('FND 5 · 62.50%')).toBeTruthy();
+  expect(await screen.findByText('5 FND shares · 62.50% of class')).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Add shareholder' })).toBeNull();
   await view.rerender(awardPage);
   expect(await screen.findByText(REGISTER_AWARD_COPY.READ_ONLY_NOTE)).toBeTruthy();

@@ -5,10 +5,9 @@ import { SelectField } from '@components/SelectField';
 import { FilterPopover } from '@components/FilterPopover';
 import {
   formatShareCount,
-  needsIdentityReview,
+  holdingPercentage,
   shareholderList,
   type TokenHoldersResponse,
-  sharePercentage,
   type Person,
 } from '@ledova/shared';
 import { LinkRow, Section } from '@components/Ledger';
@@ -124,9 +123,7 @@ export function CompanyShareholders({
                   <tr key={member.member}>
                     <th scope="row" className="break-words px-4 py-3 text-left font-normal">
                       <p className="font-medium text-text-primary">{member.name}</p>
-                      {member.holdings.some(needsIdentityReview) && (
-                        <p className="mt-1 text-xs text-text-muted">Identity needs review</p>
-                      )}
+                      {member.warning && <p className="mt-1 text-xs text-text-muted">{member.warning}</p>}
                     </th>
                     {visibleClasses.map((register) => {
                       const holding = member.holdings.find(
@@ -142,9 +139,7 @@ export function CompanyShareholders({
                           ) : holding ? (
                             <>
                               {formatShareCount(holding.holder.balance)}
-                              <span className="mt-1 block text-xs text-text-muted">
-                                {sharePercentage(holding.holder.balance, register.issuedSupply)}
-                              </span>
+                              <span className="mt-1 block text-xs text-text-muted">{holdingPercentage(holding)}</span>
                             </>
                           ) : (
                             <>
@@ -174,22 +169,12 @@ export function CompanyShareholders({
               {shownShareholders.map((member) => {
                 const details = (
                   <>
-                    {visibleClasses.map((register) => {
-                      const holding =
-                        register.initialized &&
-                        member.holdings.find(({ register: held }) => held.token.uuid === register.token.uuid);
-                      return (
-                        holding && (
-                          <span key={register.token.uuid} className="mt-1 block tabular-nums text-text-muted">
-                            {register.token.symbol} {formatShareCount(holding.holder.balance)} ·{' '}
-                            {sharePercentage(holding.holder.balance, register.issuedSupply)}
-                          </span>
-                        )
-                      );
-                    })}
-                    {member.holdings.some(needsIdentityReview) && (
-                      <span className="mt-1 block text-xs text-text-muted">Identity needs review</span>
-                    )}
+                    {member.lines.map(({ key, text }) => (
+                      <span key={key} className="mt-1 block break-words tabular-nums text-text-muted">
+                        {text}
+                      </span>
+                    ))}
+                    {member.warning && <span className="mt-1 block text-xs text-text-muted">{member.warning}</span>}
                   </>
                 );
                 return (
@@ -200,8 +185,13 @@ export function CompanyShareholders({
                         {details}
                       </div>
                     ) : (
-                      <LinkRow to={shareholderPath(member.member, company)} state={fromList} label={member.name}>
-                        {details}
+                      <LinkRow
+                        to={shareholderPath(member.member, company)}
+                        state={fromList}
+                        label={member.name}
+                        context={member.summary}
+                      >
+                        <span aria-hidden="true">{details}</span>
                       </LinkRow>
                     )}
                   </li>

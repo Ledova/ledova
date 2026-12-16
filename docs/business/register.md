@@ -473,18 +473,19 @@ records and Particulars changes at phone width, for a register reader of the sel
 opening record's review replaces the records, and documents go to the phone's share sheet. Opening records have Bring records or Correct copied
 opening and the reviewing and confirming of copied openings, as on the web.
 
-The Shareholders view lists Current shareholders: one row per shareholder across classes, with a
-name search, a Share class filter and 10 rows per page, giving each class's shares and percentage
-and flagging an identity that needs review. The search, the filter and the page stay in the address.
-Details opens the shareholder's page. On narrow screens each shareholder is one row listing only the
-classes they hold, and the row opens their page. Former shareholders follows, holding each class's
-Former-member history 10 at a time, with Details for a former member the register names.
+**Shareholders → All shareholders** groups current holdings by person, with name search, a
+class filter and 10 rows per page. Each percentage is the holder's share of the issued shares
+in that class. For example, 40 shares out of 60 in a class is 66.67% of that class. The list
+flags identities that need review. The desktop table has a column for each visible class.
+On phones, each row lists only the classes the person holds within the filter. The screen reader
+label includes the same holdings and any identity warning.
+
+Open a shareholder with **Details** on desktop or by selecting the row on a phone. The search,
+class and page are preserved on return. Finish or recover any pending register work first.
+Only users with permission to prepare changes see **Add**. Former shareholders appear below,
+grouped by class and paged in tens. Named former members have a **Details** link.
 **Shareholders → Employee awards** opens the employee scheme. **Settings → Access** opens
-[member access](member-records.md). While register work is unfinished,
-Details is unavailable, so the work and its recovery stay on the page. The mobile app's Shareholders
-shows the same list, filters, pages, former shareholders and **Add** for a register reader of
-the selected company, keeping the search, class and page on the screen; each row opens the
-shareholder's page.
+[member access](member-records.md).
 
 **Employee awards** lists the company's [awards](issuing-shares.md#employee-awards-and-vesting)
 across share classes. Filter by class to narrow the list or record an award. A single class
