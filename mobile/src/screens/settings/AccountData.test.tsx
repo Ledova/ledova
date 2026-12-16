@@ -37,9 +37,11 @@ it('confirms account closure with the current password and keeps the session aft
   const password = view.getByLabelText('Current password');
   expect(password.props.secureTextEntry).toBe(true);
   await fireEvent.changeText(password, 'discarded password');
+  await fireEvent.press(view.getByRole('button', { name: 'Show current password' }));
+  expect(view.getByLabelText('Current password').props.secureTextEntry).toBe(false);
   await fireEvent.press(view.getByRole('button', { name: 'Cancel' }));
   await fireEvent.press(view.getByRole('button', { name: 'Delete account' }));
-  expect(view.getByLabelText('Current password').props.value).toBe('');
+  expect(view.getByLabelText('Current password').props).toMatchObject({ value: '', secureTextEntry: true });
   expect(post).not.toHaveBeenCalled();
   await fireEvent.changeText(view.getByLabelText('Current password'), 'wrong');
   await fireEvent.press(view.getByRole('button', { name: 'Delete', disabled: false }));

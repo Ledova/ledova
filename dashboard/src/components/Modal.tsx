@@ -18,7 +18,6 @@ interface ModalProps {
   destructive?: boolean;
   formId?: string;
   size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
-  fullHeight?: boolean;
 }
 
 const sizeClasses = {
@@ -89,7 +88,6 @@ export function Modal({
   destructive = false,
   formId,
   size = 'md',
-  fullHeight = false,
 }: ModalProps) {
   return (
     <Transition appear show={isOpen} as={Fragment}>
@@ -124,7 +122,7 @@ export function Modal({
                   {title}
                 </DialogTitle>
 
-                <div className={`-m-1 overflow-y-auto p-1 ${fullHeight ? '' : 'max-h-[70vh]'}`}>{children}</div>
+                <div>{children}</div>
 
                 {showFooter && (
                   <ModalActions>

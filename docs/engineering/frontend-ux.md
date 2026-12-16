@@ -184,6 +184,11 @@ invitations keep their own exits. Show the invitation without Team management co
 Protect unsaved name and address changes when switching away from Profile. Keep the draft
 when the user stays. Opening the editor or restoring the original values needs no warning.
 
+Keep a labelled visibility control inside each password field. Reveal only that field and
+reopen password forms empty and masked. Put the length hint with the new password and show
+it once. On native, dismiss the keyboard on Save and bring any refusal into view. Use one
+scroll area for web dialogs so fields, errors and actions stay reachable with enlarged text.
+
 Keep personal Profile editing separate from company details. Use compact rows with the label
 at left and status, value or action at right for Account and Data and privacy. Use Team's
 appointment rows and keep [platform-specific confirmations](../business/participants.md#settings).
@@ -268,8 +273,8 @@ Mobile asks before sign-out and disabling biometric sign-in.
 Use `Outcome` for a one-line result under the change or on the record reached. Name the record
 in words and keep the line until the next action. Mount an empty, visually hidden `role="status"`
 region before the update, or focus the destination record. Avoid toasts. Class deletion reports
-at the top of Share classes. Sign-in and signup keep boxed outcomes. Mobile uses native alerts
-for password changes and some failures and warnings.
+at the top of Share classes. Sign-in and signup keep boxed outcomes. Mobile confirms password changes
+under Security and shows failures in the form.
 
 ## Copy
 
