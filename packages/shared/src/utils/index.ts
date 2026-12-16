@@ -94,6 +94,8 @@ export { isRegisterParticularsEditReceipt, particularsChanged, registerMembers }
 export { isPreparedRegisterGrant } from './register-grants';
 export {
   awardSummary,
+  awardStatus,
+  type RegisterAwardTotals,
   hasValidRegisterAwardTotals,
   isRecordedRegisterAward,
   isRecordedRegisterAwardVesting,

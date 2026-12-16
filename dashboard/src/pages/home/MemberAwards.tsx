@@ -1,13 +1,6 @@
-import { formatDate, formatShareCount, memberAwards, type OwnershipClass, type OwnMemberRecord } from '@ledova/shared';
+import { formatDate, memberAwards, type OwnershipClass, type OwnMemberRecord } from '@ledova/shared';
 import { Section, ShowMore } from '@components/Ledger';
 import { AwardStatus } from '@components/AwardStatus';
-
-function vestingLabel(award: OwnMemberRecord['awards'][number], uuid: string) {
-  const vesting = award.vestings.find((item) => item.uuid === uuid);
-  return vesting
-    ? `from ${formatShareCount(vesting.shares)} vested ${formatDate(vesting.vestedOn)}`
-    : 'from an earlier vesting';
-}
 
 export function MemberAwards({
   record,
@@ -22,33 +15,27 @@ export function MemberAwards({
   if (!awards.length) return null;
   return (
     <Section title="Your employee awards">
-      <div className="divide-y divide-border-subtle">
-        {awards.map(({ award, title }) => (
+      <div className="min-w-0 divide-y divide-border-subtle [overflow-wrap:anywhere]">
+        {awards.map(({ award, title, show, hide, history }) => (
           <div key={award.uuid} className="space-y-3 py-3">
             <h3 className="text-sm font-medium">{title}</h3>
-            <AwardStatus {...award} holdingNote />
-            <ShowMore show="Show award details" hide="Hide award details">
+            <AwardStatus award={award} holdingNote />
+            <ShowMore show={show} hide={hide}>
               <div className="space-y-2 text-sm text-text-muted">
-                <p>{award.terms}</p>
-                <p>{award.schedule}</p>
+                {history.map(({ key, date, text }) => (
+                  <p key={key}>
+                    <span className="font-medium text-text-primary">{formatDate(date)}</span> · {text}
+                  </p>
+                ))}
+                <p>
+                  <span className="block font-medium text-text-primary">Terms</span>
+                  {award.terms}
+                </p>
+                <p>
+                  <span className="block font-medium text-text-primary">Vesting schedule</span>
+                  {award.schedule}
+                </p>
                 <p>Dates do not vest an award automatically.</p>
-                {award.vestings.map((vesting) => (
-                  <p key={vesting.uuid}>
-                    {formatDate(vesting.vestedOn)} · {formatShareCount(vesting.shares)} recorded vested
-                  </p>
-                ))}
-                {award.ends.map((event) => (
-                  <p key={event.uuid}>
-                    {formatDate(event.companyEventOn)} · {formatShareCount(event.unvestedShares)} unvested and{' '}
-                    {formatShareCount(event.vestedShares)} vested unissued rights ended · {event.reason}
-                  </p>
-                ))}
-                {award.vestingReversals.map((event) => (
-                  <p key={event.uuid}>
-                    {formatDate(event.companyEventOn)} · {formatShareCount(event.reversedShares)} vesting reversed ·{' '}
-                    {vestingLabel(award, event.vesting)} · {event.reason}
-                  </p>
-                ))}
               </div>
             </ShowMore>
           </div>

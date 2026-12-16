@@ -840,44 +840,30 @@ function MemberAwards({
   return (
     <Section title="Your employee awards">
       <Rows>
-        {awards.map(({ award, title }) => {
-          const vestingOf = (uuid: string) => {
-            const vesting = award.vestings.find((item) => item.uuid === uuid);
-            return vesting
-              ? `from ${formatShareCount(vesting.shares)} vested ${formatDate(vesting.vestedOn)}`
-              : 'from an earlier vesting';
-          };
-          return (
-            <View key={award.uuid} ref={focus?.uuid === award.uuid ? focused : undefined} style={look.award}>
-              <Text accessibilityRole="header" style={look.awardTitle}>
-                {title}
-              </Text>
-              <AwardStatus award={award} holdingNote />
-              <ShowMore show="Show award details" hide="Hide award details" defaultOpen={focus?.uuid === award.uuid}>
+        {awards.map(({ award, title, show, hide, history }) => (
+          <View key={award.uuid} ref={focus?.uuid === award.uuid ? focused : undefined} style={look.award}>
+            <Text accessibilityRole="header" style={look.awardTitle}>
+              {title}
+            </Text>
+            <AwardStatus award={award} holdingNote />
+            <ShowMore show={show} hide={hide} defaultOpen={focus?.uuid === award.uuid}>
+              {history.map(({ key, date, text }) => (
+                <Text key={key} style={styles.muted}>
+                  <Text style={look.awardTitle}>{formatDate(date)}</Text> · {text}
+                </Text>
+              ))}
+              <View>
+                <Text style={look.awardTitle}>Terms</Text>
                 <Text style={styles.muted}>{award.terms}</Text>
+              </View>
+              <View>
+                <Text style={look.awardTitle}>Vesting schedule</Text>
                 <Text style={styles.muted}>{award.schedule}</Text>
-                <Text style={styles.muted}>Dates do not vest an award automatically.</Text>
-                {award.vestings.map((vesting) => (
-                  <Text key={vesting.uuid} style={styles.muted}>
-                    {formatDate(vesting.vestedOn)} · {formatShareCount(vesting.shares)} recorded vested
-                  </Text>
-                ))}
-                {award.ends.map((event) => (
-                  <Text key={event.uuid} style={styles.muted}>
-                    {formatDate(event.companyEventOn)} · {formatShareCount(event.unvestedShares)} unvested and{' '}
-                    {formatShareCount(event.vestedShares)} vested unissued rights ended · {event.reason}
-                  </Text>
-                ))}
-                {award.vestingReversals.map((event) => (
-                  <Text key={event.uuid} style={styles.muted}>
-                    {formatDate(event.companyEventOn)} · {formatShareCount(event.reversedShares)} vesting reversed ·{' '}
-                    {vestingOf(event.vesting)} · {event.reason}
-                  </Text>
-                ))}
-              </ShowMore>
-            </View>
-          );
-        })}
+              </View>
+              <Text style={styles.muted}>Dates do not vest an award automatically.</Text>
+            </ShowMore>
+          </View>
+        ))}
       </Rows>
     </Section>
   );
