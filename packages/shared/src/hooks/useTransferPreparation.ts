@@ -11,6 +11,7 @@ import type {
 } from '../types';
 import { isCalendarDate, utcToday } from '../utils/date';
 import { apiErrorSentence, createUserFriendlyError, failureStatus, refusalSentence } from '../utils/errors';
+import { shareCount } from '../utils/formatting';
 import type { Person } from '../utils/people';
 import { isRegisterEvidenceReceipt } from '../utils/register-commands';
 import { isPreparedRegisterTransfer } from '../utils/register-transfers';
@@ -56,6 +57,10 @@ export type TransferPreparationOptions = {
   session?: OrderSubmissionSession;
 };
 
+function canTransfer(person: Person) {
+  return person.particularsRetained && BigInt(person.currentShares) > 0n;
+}
+
 export function useTransferPreparation({
   owner,
   guard,
@@ -75,11 +80,7 @@ export function useTransferPreparation({
   const client = useQueryClient();
   const today = utcToday();
   const [initial] = useState<Draft>(() => ({
-    fromMember: people.some(
-      (person) => person.member === initialFrom && person.particularsRetained && BigInt(person.currentShares) > 0n,
-    )
-      ? initialFrom
-      : '',
+    fromMember: people.some((person) => person.member === initialFrom && canTransfer(person)) ? initialFrom : '',
     toMember: people.some((person) => person.member === initialTo) ? initialTo : '',
     name: '',
     residentialAddress: '',
@@ -122,16 +123,19 @@ export function useTransferPreparation({
     if (blocked || held || pending.current) return;
     setError('');
     setDraft((current) => {
-      if (current[key] === value) return current;
+      if (
+        current[key] === value ||
+        (key === 'fromMember' && value === current.toMember) ||
+        (key === 'toMember' && value === current.fromMember)
+      )
+        return current;
       if (key === 'toMember') return { ...current, toMember: value, name: '', residentialAddress: '' };
-      if (key === 'fromMember' && value === current.toMember)
-        return { ...current, fromMember: value, toMember: '', name: '', residentialAddress: '' };
       return { ...current, [key]: value };
     });
   };
-  const from = people.find(
-    (member) => member.member === draft.fromMember && member.particularsRetained && BigInt(member.currentShares) > 0n,
-  );
+  const senders = people.filter(canTransfer);
+  const from = senders.find((person) => person.member === draft.fromMember);
+  const excludedRecipient = draft.fromMember || (senders.length === 1 ? senders[0]?.member : undefined);
   const recipient = people.find((member) => member.member === draft.toMember);
   const fresh = operation?.newParticulars ?? (!!recipient && !recipient.particularsRetained);
   const invalidDate = (date: string) => !isCalendarDate(date) || date > today;
@@ -256,8 +260,9 @@ export function useTransferPreparation({
     retry,
     change,
     edited: draft !== initial || !!files.instrument || !!files.authority,
-    transferors: people.filter((person) => person.particularsRetained && BigInt(person.currentShares) > 0n),
-    recipients: people.filter((person) => person.member !== draft.fromMember),
+    transferors: senders.filter((person) => person.member !== draft.toMember),
+    recipients: people.filter((person) => person.member !== excludedRecipient),
+    holdingHint: from ? `Sender holds ${shareCount(from.currentShares)}.` : undefined,
     from,
     recipient,
     fresh,

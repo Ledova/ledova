@@ -99,16 +99,7 @@ export function useShareholder(
   const named = listed[0];
   const current = registers.data ?? [];
   const holdings = current.flatMap((register) =>
-    register.holders
-      .filter((holder) => holder.member === member)
-      .map((holder) => ({
-        register,
-        holder,
-        transferable:
-          register.initialized &&
-          holder.holderType !== 'unidentified' &&
-          listed.some((item) => item.uuid === register.token.uuid && item.isTransferable),
-      })),
+    register.holders.filter((holder) => holder.member === member).map((holder) => ({ register, holder })),
   );
   return {
     classes,

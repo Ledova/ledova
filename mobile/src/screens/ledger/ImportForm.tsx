@@ -39,6 +39,7 @@ type ImportFormProps = Omit<ImportPreparationOptions, 'newKey' | 'session' | 'in
   rightsActions?: ReactNode;
   classReview: ReactNode;
   classContentHeld?: boolean;
+  onCancelInitial?: () => boolean;
   onCancel: () => void;
 };
 
@@ -53,6 +54,7 @@ export function ImportForm({
   rightsActions,
   classReview,
   classContentHeld = false,
+  onCancelInitial,
   onCancel,
   ...options
 }: ImportFormProps) {
@@ -248,6 +250,7 @@ export function ImportForm({
           {phase === 'shareholders' && (
             <ImportShareholders
               initialShareholder={initialShareholder}
+              onCancelInitial={onCancelInitial}
               draft={draft}
               locked={locked}
               differs={model.differs}

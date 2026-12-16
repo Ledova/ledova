@@ -1831,7 +1831,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
   await fireEvent.press(screen.getByRole('button', { name: 'Back to shareholders' }));
   expect(screen.getByText('People without shares')).toBeTruthy();
   expect(screen.getByText('FND 5 · 62.50%')).toBeTruthy();
-  await fireEvent.press(screen.getByRole('button', { name: 'New change (Synthetic Recipient)' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Add shares (Synthetic Recipient)' }));
   expect(screen.queryByRole('button', { name: 'Add person without shares' })).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Issue new shares' }));
   expect(mockNavigate).toHaveBeenLastCalledWith('IssueShares', {
@@ -2124,8 +2124,8 @@ it('associates a member by invitation code, switches to their company on Dashboa
     [URLS.REGISTER_GRANT_DECIDE(grant.uuid), { ...decided('approve'), ...combined }, expect.anything()],
   ]);
   await view.rerender(<ShareholderScreen route={{ key: 'holder-a', name: 'Shareholder', params: shareholder }} />);
-  await fireEvent.press(await screen.findByRole('button', { name: 'New change' }));
-  await fireEvent.press(screen.getByRole('button', { name: 'Transfer shares to this person' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Change holdings' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Transfer in' }));
   expect(mockNavigate).toHaveBeenLastCalledWith('TransferPreparation', { ...founders, toMember: HOLDER_A.member });
   await fireEvent.press(screen.getByRole('button', { name: 'Issue new shares' }));
   const investorIssue = { company: ADMINISTERED.uuid, token: FOUNDERS.uuid, member: HOLDER_A.member };
@@ -2212,16 +2212,22 @@ it('associates a member by invitation code, switches to their company on Dashboa
   ]);
   const transferPosts = () => api.post.mock.calls.filter(([url]) => url.startsWith(URLS.REGISTER_TRANSFERS));
   await view.rerender(<ShareholderScreen route={{ key: 'transferor', name: 'Shareholder', params: shareholder }} />);
-  await fireEvent.press(await screen.findByRole('button', { name: 'Transfer from this person (Founders)' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Change holdings' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Transfer out' }));
   const transferFrom = { company: ADMINISTERED.uuid, token: FOUNDERS.uuid, fromMember: HOLDER_A.member };
   expect(mockNavigate).toHaveBeenLastCalledWith('TransferPreparation', transferFrom);
   await view.rerender(
     <TransferPreparationScreen route={{ key: 'transfer', name: 'TransferPreparation', params: transferFrom }} />,
   );
-  expect(await screen.findByRole('button', { name: 'Transferor: Synthetic Holder A' })).toBeTruthy();
+  expect(await screen.findByRole('button', { name: 'From: Synthetic Holder A' })).toBeTruthy();
   await settled();
-  await fireEvent.press(screen.getByRole('button', { name: 'Recipient: none chosen' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'To: none chosen' }));
+  expect(screen.queryByRole('radio', { name: /^Synthetic Holder A/ })).toBeNull();
   await fireEvent.press(screen.getByRole('radio', { name: /^Synthetic Holder B/ }));
+  await fireEvent.press(screen.getByRole('button', { name: 'From: Synthetic Holder A' }));
+  expect(screen.queryByRole('radio', { name: /^Synthetic Holder B/ })).toBeNull();
+  await fireEvent.press(screen.getByRole('radio', { name: /^Synthetic Holder A/ }));
+  expect(screen.getByRole('button', { name: 'To: Synthetic Holder B' })).toBeTruthy();
   await fireEvent.changeText(screen.getByLabelText(REGISTER_TRANSFER_COPY.SHARES), '1');
   await fireEvent.changeText(screen.getByLabelText(REGISTER_TRANSFER_COPY.COMPANY_EVENT_ON), utcToday());
   await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
@@ -2411,7 +2417,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
   expect(screen.queryByRole('button', { name: /^(Transfer \(non-paid\)|Review and approve|Reject)/ })).toBeNull();
   await view.rerender(<ShareholderScreen route={{ key: 'read-only', name: 'Shareholder', params: shareholder }} />);
   expect(await screen.findByText('Founders · FND')).toBeTruthy();
-  expect(screen.queryByRole('button', { name: /^(Transfer from this person \(|New change$)/ })).toBeNull();
+  expect(screen.queryByRole('button', { name: /^(Change holdings|Add shares)$/ })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Add (documents)' })).toBeNull();
   expect(transferPosts()).toHaveLength(3);
   await view.rerender(

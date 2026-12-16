@@ -372,8 +372,8 @@ function CompanyShareholders({
                               <Actions>
                                 {row.particularsRetained && (
                                   <Action
-                                    label="New change"
-                                    accessibilityLabel={'New change (' + row.name + ')'}
+                                    label="Add shares"
+                                    accessibilityLabel={'Add shares (' + row.name + ')'}
                                     disabled={held || person.busy}
                                     onPress={() => {
                                       person.clearOutcome();

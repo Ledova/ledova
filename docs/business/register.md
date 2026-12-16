@@ -351,18 +351,20 @@ A company can record a genuine non-paid transfer between members of an opened re
 no account, payment or application.
 
 1. On the web or in the app, open **Ledger → Activity → Transfer**, choose the class if asked, then **Transfer**, or
-   open **Transfer** on a holding on the shareholder page, which chooses the transferor.
-2. In **People and shares**, choose the transferor, recipient and shares
-   ([choosing a person](#choosing-a-person)), and give the company transfer date. An
+   choose **Change holdings** on a shareholder’s page. **Transfer out** sets that person as
+   the sender. **Transfer in** sets them as the recipient.
+2. In **Details**, check **From** and **To**, the number of shares and the company transfer
+   date. The sender’s holding appears below the quantity field. Each picker excludes the person
+   chosen on the other side ([choosing a person](#choosing-a-person)). An
    existing company recipient keeps their member ID, including someone holding only another class,
    a former member returning from zero, or someone without shares. Register a first-time recipient
    under **Shareholders → Add → Add person without shares**. This saves their
    particulars without issuing shares or granting access. If a returning
    member's particulars were lawfully purged, the company supplies current ones against the same
    existing identity. The API keeps its existing new-recipient path.
-3. In **Transfer documents**, give the separate dates the instrument was signed and lodged,
+3. In **Documents**, give the separate dates the instrument was signed and lodged,
    the non-paid terms and the signed transfer instrument.
-4. In **Company authority and review**, check the transfer summary, choose the approving director,
+4. In **Review**, check the transfer summary, choose the approving director,
    give the authority reference and reason, and attach the authority document. **Prepare transfer**
    saves the proposal; it moves no shares. Back and Continue keep the draft fields and selected
    files without saving or uploading.
@@ -500,8 +502,8 @@ show the same sections in this order.
 
 - **Holdings** shows each class, share count, percentage of that class, holder type and date
   added. Former holdings show the closing balance and date, any return or corrected cessation.
-  When available, **Transfer** sits beside **New change** for a single holding. With several
-  holdings, each transfer starts from its own class. **New change** applies to the person.
+  With permission to prepare changes and retained particulars, choose **Change holdings** or,
+  for someone without current holdings, **Add shares**. The choices replace the holdings summary.
 - **Documents** lists the person's files by category and class. Register preparers can add
   files to a current holding.
 - **Employee awards** appears for recipients. Open an award to see its agreement and vesting
@@ -532,13 +534,16 @@ Each flow keeps its own rule for who can be chosen:
 - register setup: everyone on the list;
 - invitations: current and former members and award recipients.
 
-On the web and in the app, choose **Add** below the Shareholders list or **New change**
-beside a saved person under People without shares or under Holdings on a person's page. Select the **Source of shares**. The class filter
-applies when starting from the list. If several classes qualify for the chosen action, choose
-one. If the same single class applies throughout, its name and code appear once above the
-choices. Otherwise each single-class action identifies its class. Add a class if none exist.
-Use **Back** below the choices to change the source or return to Shareholders. **Cancel**
-closes a new change for an existing person.
+On the web and in the app, choose **Add** below the Shareholders list and select the **Source
+of shares**. For a saved person, choose **Add shares** under People without shares or open
+their [Holdings](#a-shareholders-page). The class filter applies when starting from the list.
+Choose a class only if several qualify. If the same single class applies throughout, its name
+and code appear once above the choices. Otherwise each single-class action identifies its class.
+Add a class if none exist.
+
+**Back** returns to the choices or list. **Cancel** closes the choices for a saved person.
+From a shareholder’s page, cancelling a transfer, issue or initial opening shortcut returns to
+that person. Editing a later row in ledger setup keeps the rest of the draft.
 
 **Record existing holdings** copies shares the company has already recorded. Select a saved person
 or enter a new one, the date they joined the register and their share count. Saved people are
@@ -557,9 +562,8 @@ and choose **Issue vested shares**.
 
 **Transfer existing shares** moves shares between people and preserves the total. It requires
 a transferable class with holdings. If there is only one person, save the recipient first and
-choose Transfer again. **Transfer shares to this person** selects them as recipient.
-**Transfer** on a transferable holding selects them as transferor for that
-class. This requires an identified holder with retained particulars.
+choose Transfer again. [Transfer out and Transfer in](#non-paid-transfers-between-members)
+use the same form. Only an identified holder with retained particulars can send shares.
 
 **Add person without shares** saves a person's name and residential
 address without a class, shares, an award, a login or an invitation. People without shares remain separate from

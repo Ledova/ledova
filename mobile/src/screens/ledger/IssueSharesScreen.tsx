@@ -29,6 +29,7 @@ import { RegisterAccess } from '../../components/RegisterAccess';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { GroupedRecords } from './GroupedRecords';
+import { returnToShareholder } from './returnToShareholder';
 import { useInvestorIssues } from './useInvestorIssues';
 import { useRecordFocus } from '../../hooks/useRecordFocus';
 import { useLedgerStyles } from './useLedgerStyles';
@@ -228,7 +229,8 @@ function ClassIssues({
   const look = useLedgerStyles();
   const client = useQueryClient();
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
-  const [preparing, setPreparing] = useState(false);
+  const [origin, setOrigin] = useState<'issue' | 'shareholder'>();
+  const preparing = !!origin;
   const [reviewing, setReviewing] = useState<string | null>(null);
   const reviewChanged = useCallback((uuid: string, open: boolean) => {
     setReviewing((current) => (open ? uuid : current === uuid ? null : current));
@@ -247,10 +249,11 @@ function ClassIssues({
     markEdited();
     setMember(next);
   };
-  const close = () => {
-    setEdited(false);
+  const close = (recorded = false) => {
     Keyboard.dismiss();
-    setPreparing(false);
+    if (!recorded && origin === 'shareholder' && returnToShareholder(navigation, company, request?.member)) return;
+    setEdited(false);
+    setOrigin(undefined);
     setKind('');
     setAward(undefined);
     setMember('new');
@@ -318,9 +321,9 @@ function ClassIssues({
   if (request && answered !== request.key && !held) {
     setAnswered(request.key);
     if (request.record) {
-      setPreparing(false);
+      setOrigin(undefined);
     } else if (request.award || request.member) {
-      setPreparing(true);
+      setOrigin(request.member && request.member !== 'new' && !request.award ? 'shareholder' : 'issue');
       setKind(request.award ? 'nonpaid' : '');
       setAward(request.award);
       setMember(request.member ?? 'new');
@@ -360,7 +363,7 @@ function ClassIssues({
             label={prepareLabel}
             accessibilityLabel={`${prepareLabel} (issue)`}
             disabled={held || !sourceReady}
-            onPress={() => setPreparing(true)}
+            onPress={() => setOrigin('issue')}
           />
         </Actions>
       )}
