@@ -283,7 +283,13 @@ it('reads every class page and groups exact holdings by member identity with sea
   expect(namesakes).toHaveLength(2);
   expect(within(namesakes[0]).getAllByText('9,007,199,254,740,993')).toHaveLength(2);
   expect(within(namesakes[1]).getByText('1')).toBeTruthy();
-  expect(within(namesakes[1]).getByText('<0.01%')).toBeTruthy();
+  expect(within(namesakes[1]).getByText('<0.01% of class')).toBeTruthy();
+  const compact = screen.getByRole('list', { name: 'Company shareholders' });
+  expect(
+    within(compact).getByRole('link', {
+      name: /Example Member .*1 ORDINARY share · <0.01% of class, Identity needs review/,
+    }),
+  ).toBeTruthy();
   expect(within(namesakes[1]).getByText('No PREFERENCE holding')).toBeTruthy();
   expect(within(namesakes[1]).getByText('Identity needs review')).toBeTruthy();
   expect(screen.getByText(/1 shareholder needs identity review/)).toBeTruthy();
@@ -331,7 +337,8 @@ it('reads every class page and groups exact holdings by member identity with sea
   filterClass('preference');
   expect(within(table).getAllByRole('row', { name: /Example Member/ })).toHaveLength(1);
   expect(within(table).getAllByText('9,007,199,254,740,993')).toHaveLength(1);
-  expect(within(table).queryByText('<0.01%')).toBeNull();
+  expect(within(table).queryByText('<0.01% of class')).toBeNull();
+  expect(within(compact).getByRole('link', { name: /PREFERENCE shares/ }).textContent).not.toContain('ORDINARY');
   expect(screen.getByText('1–1 of 1 person')).toBeTruthy();
   expect(screen.getByText(/1 shareholder needs identity review/)).toBeTruthy();
   filterClass('ordinary');

@@ -10,8 +10,6 @@ import {
   REGISTER_ENTRY_COPY,
   formatDate,
   formatShareCount,
-  needsIdentityReview,
-  sharePercentage,
   shareholderList,
   useErrorSummary,
   usePersonRegistration,
@@ -148,7 +146,7 @@ function CompanyShareholders({
     () => shareholderList(registers, people, { class: classFilter, search, page }),
     [registers, people, classFilter, search, page],
   );
-  const { shareholders, count, visibleClasses, shownShareholders, shownPeople, unresolved } = list;
+  const { shareholders, count, shownShareholders, shownPeople, unresolved } = list;
   const open = (member: string) => navigation.navigate('Shareholder', { company, member });
   const clear = () => {
     setTyped('');
@@ -331,22 +329,12 @@ function CompanyShareholders({
                         {shownShareholders.map((member) => {
                           const details = (
                             <>
-                              {visibleClasses.map((register) => {
-                                const holding =
-                                  register.initialized &&
-                                  member.holdings.find(({ register: kept }) => kept.token.uuid === register.token.uuid);
-                                return (
-                                  holding && (
-                                    <Text key={register.token.uuid} style={look.muted}>
-                                      {register.token.symbol} {formatShareCount(holding.holder.balance)} ·{' '}
-                                      {sharePercentage(holding.holder.balance, register.issuedSupply)}
-                                    </Text>
-                                  )
-                                );
-                              })}
-                              {member.holdings.some(needsIdentityReview) && (
-                                <Text style={look.small}>Identity needs review</Text>
-                              )}
+                              {member.lines.map(({ key, text }) => (
+                                <Text key={key} style={look.muted}>
+                                  {text}
+                                </Text>
+                              ))}
+                              {!!member.warning && <Text style={look.small}>{member.warning}</Text>}
                             </>
                           );
                           return held ? (
@@ -355,7 +343,12 @@ function CompanyShareholders({
                               {details}
                             </View>
                           ) : (
-                            <LinkRow key={member.member} label={member.name} onPress={() => open(member.member)}>
+                            <LinkRow
+                              key={member.member}
+                              label={member.name}
+                              accessibilityLabel={[member.name, member.summary].filter(Boolean).join(', ')}
+                              onPress={() => open(member.member)}
+                            >
                               {details}
                             </LinkRow>
                           );
