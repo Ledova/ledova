@@ -194,7 +194,7 @@ export function CompanyShareholders({
                     <Actions>
                       {onChange && person.particularsRetained && (
                         <PageAction
-                          label="New change"
+                          label="Add shares"
                           context={person.name}
                           disabled={blocked || deleting}
                           onClick={() => onChange(person.member)}

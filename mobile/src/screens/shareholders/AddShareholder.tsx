@@ -7,7 +7,9 @@ import { Action, FormActions, LinkRow, Rows, Section } from '../../components/Le
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { useShareholderStyles } from './useShareholderStyles';
 
-export function AddShareholder(props: ShareChangeOptions & { onPerson?: () => void; onClose: () => void }) {
+export function AddShareholder(
+  props: ShareChangeOptions & { title?: string; onPerson?: () => void; onClose: () => void },
+) {
   const { company, member, registers, hasRecipient, onPerson, onClose } = props;
   const look = useShareholderStyles();
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
@@ -18,11 +20,16 @@ export function AddShareholder(props: ShareChangeOptions & { onPerson?: () => vo
     if (change.id === 'issue') navigation.navigate('IssueShares', { company, token, member: member ?? 'new' });
     else if (change.id === 'opening')
       navigation.navigate('RegisterSetup', { company, token, from: 'Shareholders', openingMember: member });
-    else navigation.navigate('TransferPreparation', { company, token, toMember: member });
+    else
+      navigation.navigate('TransferPreparation', {
+        company,
+        token,
+        ...(change.id === 'outgoing' ? { fromMember: member } : { toMember: member }),
+      });
   };
   return (
     <Section
-      title={active?.label ?? 'Source of shares'}
+      title={active?.label ?? props.title ?? (member ? 'Add shares' : 'Source of shares')}
       subtitle={
         active ? 'Choose a share class.' : commonClass && `${commonClass.token.name} · ${commonClass.token.symbol}`
       }

@@ -20,7 +20,8 @@ import {
   useTransferPreparation,
   useUserPreferences,
   type OrderSubmissionOwner,
-  type Person,
+  REGISTER_TRANSFER_STEPS as STEPS,
+  transferHolding,
   type TransferDocumentKind,
   type TransferPreparationOptions,
 } from '@ledova/shared';
@@ -39,24 +40,6 @@ import { useLedgerStyles } from './useLedgerStyles';
 
 const TITLE = DESTINATIONS.companyRegister.tasks.transfer;
 
-const STEPS = [
-  {
-    id: 'people',
-    label: 'People and shares',
-    fields: ['fromMember', 'toMember', 'name', 'residentialAddress', 'shares', 'companyEventOn'],
-  },
-  {
-    id: 'documents',
-    label: 'Transfer documents',
-    fields: ['signedOn', 'lodgedOn', 'terms', 'instrumentDocument'],
-  },
-  {
-    id: 'review',
-    label: 'Company authority and review',
-    fields: ['approvingDirector', 'authorityReference', 'reason', 'authorityDocument'],
-  },
-] as const;
-
 type Draft = ReturnType<typeof useTransferPreparation>['draft'];
 type FieldKey = Exclude<keyof Draft, 'fromMember' | 'toMember' | 'name' | 'residentialAddress'>;
 
@@ -67,10 +50,6 @@ const LIMITS: Partial<Record<FieldKey, number>> = {
   authorityReference: FIELD_LIMITS.REFERENCE,
   reason: FIELD_LIMITS.REASON,
 };
-
-function inClass(person: Person) {
-  return person.onRegister === false ? '' : `${shareCount(person.currentShares)} in this class`;
-}
 
 export function TransferPreparationScreen({
   route,
@@ -313,6 +292,7 @@ function TransferForm({
       <Field
         label={label}
         accessibilityLabel={accessibilityLabel}
+        hint={key === 'shares' ? model.holdingHint : undefined}
         value={model.draft[key]}
         editable={!locked}
         maxLength={LIMITS[key]}
@@ -325,11 +305,10 @@ function TransferForm({
       />
     );
   };
-  const document = (kind: TransferDocumentKind, accessibilityLabel: string) => (
+  const document = (kind: TransferDocumentKind, label: string) => (
     <FileField
-      label="Document"
+      label={label}
       value={model.files[kind]}
-      accessibilityLabel={accessibilityLabel}
       disabled={locked}
       {...validation(`${kind}Document`)}
       onFile={(file) => model.changeFile(kind, file)}
@@ -362,15 +341,12 @@ function TransferForm({
       {model.edited && !prepared && <LeaveWarning held={model.held} />}
       <FormSteps label="Transfer steps" steps={STEPS} current={step} />
       <View style={[look.fields, step !== 'people' && look.hidden]}>
-        <Text accessibilityRole="header" style={look.heading}>
-          People and shares
-        </Text>
         <PersonSelect
           label={COPY.FROM}
           people={model.transferors}
           value={model.draft.fromMember}
           onChange={(value) => model.change('fromMember', value)}
-          context={inClass}
+          context={transferHolding}
           disabled={locked}
           {...validation('fromMember')}
         />
@@ -379,7 +355,7 @@ function TransferForm({
           people={model.recipients}
           value={model.draft.toMember}
           onChange={(value) => model.change('toMember', value)}
-          context={inClass}
+          context={transferHolding}
           disabled={locked}
           {...validation('toMember')}
         />
@@ -420,9 +396,6 @@ function TransferForm({
         {field('companyEventOn', COPY.COMPANY_EVENT_ON)}
       </View>
       <View style={[look.fields, step !== 'documents' && look.hidden]}>
-        <Text accessibilityRole="header" style={look.heading}>
-          Transfer documents
-        </Text>
         {field('signedOn', 'Signed on')}
         {field('lodgedOn', 'Lodged with company on')}
         {field('terms', 'Terms', 'Transfer terms')}

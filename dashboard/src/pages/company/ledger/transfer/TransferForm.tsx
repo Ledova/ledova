@@ -4,7 +4,8 @@ import { Field, TextInput, TextArea, FileField } from '@components/Field';
 import {
   FIELD_LIMITS,
   REGISTER_TRANSFER_COPY as COPY,
-  type Person,
+  REGISTER_TRANSFER_STEPS as STEPS,
+  transferHolding,
   type TransferPreparationOptions,
   formatDate,
   shareCount,
@@ -31,28 +32,6 @@ const LIMITS: Partial<Record<string, number>> = {
   authorityReference: FIELD_LIMITS.REFERENCE,
   reason: FIELD_LIMITS.REASON,
 };
-
-const STEPS = [
-  {
-    id: 'people',
-    label: 'People and shares',
-    fields: ['fromMember', 'toMember', 'name', 'residentialAddress', 'shares', 'companyEventOn'],
-  },
-  {
-    id: 'documents',
-    label: 'Transfer documents',
-    fields: ['signedOn', 'lodgedOn', 'terms', 'instrumentDocument'],
-  },
-  {
-    id: 'review',
-    label: 'Company authority and review',
-    fields: ['approvingDirector', 'authorityReference', 'reason', 'authorityDocument'],
-  },
-] as const;
-
-function inClass(person: Person) {
-  return person.onRegister === false ? '' : `${shareCount(person.currentShares)} in this class`;
-}
 
 export function TransferForm({
   owner,
@@ -84,6 +63,7 @@ export function TransferForm({
     edited,
     transferors,
     recipients,
+    holdingHint,
     from,
     recipient,
     fresh,
@@ -120,7 +100,7 @@ export function TransferForm({
     key: Exclude<keyof typeof draft, 'fromMember' | 'toMember' | 'name' | 'residentialAddress'>,
     label: string,
   ) => (
-    <Field {...checks.field(key)} label={label}>
+    <Field {...checks.field(key)} label={label} hint={key === 'shares' ? holdingHint : undefined}>
       {key === 'terms' ? (
         <TextArea
           rows={3}
@@ -178,7 +158,7 @@ export function TransferForm({
       <fieldset disabled={locked} className="space-y-4">
         <div hidden={step !== 'people'}>
           <fieldset className="space-y-4">
-            <legend className="pb-4 text-base font-medium">People and shares</legend>
+            <legend className="sr-only">People and shares</legend>
             <div className="grid items-start gap-4 sm:grid-cols-2">
               <PersonSelect
                 {...checks.field('fromMember')}
@@ -187,7 +167,7 @@ export function TransferForm({
                 value={draft.fromMember}
                 onChange={(value) => change('fromMember', value)}
                 allowNew={false}
-                context={inClass}
+                context={transferHolding}
               />
               <PersonSelect
                 {...checks.field('toMember')}
@@ -196,7 +176,7 @@ export function TransferForm({
                 value={draft.toMember}
                 onChange={(value) => change('toMember', value)}
                 allowNew={false}
-                context={inClass}
+                context={transferHolding}
               />
             </div>
             {fresh && (
@@ -231,13 +211,13 @@ export function TransferForm({
         </div>
         <div hidden={step !== 'documents'}>
           <fieldset className="space-y-4">
-            <legend className="pb-4 text-base font-medium">Transfer documents</legend>
+            <legend className="sr-only">Transfer documents</legend>
             <div className="grid gap-4 sm:grid-cols-2">
               {field('signedOn', 'Signed on')}
               {field('lodgedOn', 'Lodged with company on')}
             </div>
             {field('terms', 'Terms')}
-            {document('instrument', 'Document')}
+            {document('instrument', 'Signed transfer instrument')}
           </fieldset>
         </div>
         <div hidden={step !== 'review'}>
@@ -262,7 +242,7 @@ export function TransferForm({
                   {field('authorityReference', 'Authority reference')}
                 </div>
                 {field('reason', 'Reason')}
-                {document('authority', 'Document')}
+                {document('authority', 'Authority document')}
               </fieldset>
             </div>
           </fieldset>

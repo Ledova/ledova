@@ -103,7 +103,7 @@ export {
   hasValidRegisterAwardVestingReversal,
   remainingRegisterAwardVesting,
 } from './register-awards';
-export { isPreparedRegisterTransfer } from './register-transfers';
+export { isPreparedRegisterTransfer, transferHolding } from './register-transfers';
 export {
   ISSUE_GROUPS,
   PARTICULARS_GROUPS,

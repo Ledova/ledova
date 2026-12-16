@@ -485,7 +485,7 @@ it('reads every class page and groups exact holdings by member identity with sea
   expect(screen.getByText('No current shareholders yet.')).toBeTruthy();
   expect(screen.queryByText('Award recipient without shares')).toBeNull();
   expect(await screen.findByText('3 Fictional Lane, Sydney NSW 2000')).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'New change (Taylor Demo)' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Add shares (Taylor Demo)' }));
   expect(screen.queryByRole('button', { name: 'Add person without shares' })).toBeNull();
   expect(screen.getByRole('link', { name: 'Add share class' })).toBeTruthy();
   cleanup();
@@ -1045,6 +1045,7 @@ it('reads every class page and groups exact holdings by member identity with sea
       expect.objectContaining({ params: { member: 'member-one', page: 1 } }),
     );
   expect(screen.queryByRole('link', { name: 'Edit (particulars)' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Change holdings' })).toBeNull();
   expect(screen.queryByRole('heading', { name: 'Employee awards' })).toBeNull();
   pauseMemberHolders = true;
   let refreshingMember!: Promise<void>;

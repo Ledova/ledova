@@ -35,32 +35,42 @@ export interface ShareChangeOptions {
 export function shareChanges({ company, classes, registers, selected, member, hasRecipient }: ShareChangeOptions) {
   const scoped = registers.filter(({ token }) => !selected || token.uuid === selected);
   const opened = scoped.filter(({ initialized }) => initialized);
-  const changes = [
-    {
-      id: 'opening',
-      label: 'Record existing holdings',
-      detail: 'Copy shares already held at the start, or check whether a missed holding can be added.',
-      registers: scoped.filter(({ holders }) => !member || !holders.some((holder) => holder.member === member)),
-    },
-    {
-      id: 'issue',
-      label: 'Issue new shares',
-      detail: 'The company is increasing the number of shares in this class.',
-      registers: opened,
-    },
-    {
-      id: 'transfer',
-      label: member ? 'Transfer shares to this person' : 'Transfer existing shares',
-      detail: hasRecipient
-        ? 'Another holder is giving up shares. The class total stays the same.'
+  const transferable = opened.filter(({ token }) =>
+    classes.some((item) => item.companyUuid === company && item.uuid === token.uuid && item.isTransferable),
+  );
+  const opening = {
+    id: 'opening',
+    label: 'Record existing holdings',
+    detail: 'Include shares held at opening.',
+    registers: scoped.filter(({ holders }) => !member || !holders.some((holder) => holder.member === member)),
+  } as const;
+  const issue = {
+    id: 'issue',
+    label: 'Issue new shares',
+    detail: 'Increase the number of shares in the class.',
+    registers: opened,
+  } as const;
+  const incoming = {
+    id: 'transfer',
+    label: member ? 'Transfer in' : 'Transfer existing shares',
+    detail: member
+      ? 'This person receives shares.'
+      : hasRecipient
+        ? 'Move shares between people without changing the class total.'
         : 'Save the recipient first, then choose the shares to transfer.',
-      registers: opened.filter(
-        ({ token, holders }) =>
-          classes.some((item) => item.companyUuid === company && item.uuid === token.uuid && item.isTransferable) &&
-          holders.some((holder) => holder.member !== member && holder.holderType !== 'unidentified'),
-      ),
-    },
-  ] as const;
+    registers: transferable.filter(({ holders }) =>
+      holders.some((holder) => holder.member !== member && holder.holderType !== 'unidentified'),
+    ),
+  } as const;
+  const outgoing = {
+    id: 'outgoing',
+    label: 'Transfer out',
+    detail: 'This person sends shares.',
+    registers: transferable.filter(({ holders }) =>
+      holders.some((holder) => holder.member === member && holder.holderType !== 'unidentified'),
+    ),
+  } as const;
+  const changes = member ? [outgoing, incoming, issue, opening] : [opening, issue, incoming];
   const available = changes
     .filter(({ registers }) => registers.length > 0)
     .map((change) => ({ ...change, only: change.registers.length === 1 ? change.registers[0] : undefined }));

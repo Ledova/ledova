@@ -27,6 +27,7 @@ import { Field, TextArea, TextInput } from '@components/Field';
 import { useId, useRef, useState, type ReactNode } from 'react';
 
 import { BringRecords } from './BringRecords';
+import { useShareholderReturn } from '@pages/company/ledger/shared/shareholders';
 import { registerPlace } from '@pages/company/ledger/shared/registerPlace';
 import { MemberRecords, MemberRow } from '@pages/company/ledger/shared/MemberRecords';
 
@@ -74,6 +75,7 @@ export function ImportForm({
   const navigate = useNavigate();
   const { state } = useLocation();
   const fromShareholders = state?.fromShareholders === company;
+  const returnToShareholder = useShareholderReturn(fromShareholders ? company : undefined, state?.openingMember);
   const [initialShareholder] = useState(() => {
     if (!fromShareholders || (!register && !state?.openingMember) || saved) return;
     return openingMemberDraft(
@@ -279,6 +281,7 @@ export function ImportForm({
                     {phase === 'shareholders' && (
                       <BringRecords
                         initialShareholder={initialShareholder}
+                        onCancelInitial={returnToShareholder}
                         draft={draft}
                         busy={busy}
                         differs={differs}

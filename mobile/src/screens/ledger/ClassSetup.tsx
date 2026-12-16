@@ -57,6 +57,7 @@ type Opener = 'Ledger' | 'IssueShares' | 'TransferShares' | 'Corrections';
 
 type Flow = {
   openingMember?: string;
+  onCancelInitial?: () => boolean;
   onCancel: () => void;
   onOpen: (place: Opener) => void;
   onFinished: () => void;
@@ -624,6 +625,7 @@ export function ClassSetup({
             visible={showForm}
             onConflict={retry}
             onHeldChange={setHeld}
+            onCancelInitial={flow.onCancelInitial}
             onCancel={flow.onCancel}
             onFinished={flow.onFinished}
           />

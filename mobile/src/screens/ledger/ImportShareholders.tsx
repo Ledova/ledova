@@ -79,6 +79,7 @@ function started(row: MemberDraft) {
 
 export function ImportShareholders({
   initialShareholder,
+  onCancelInitial,
   draft,
   locked,
   differs,
@@ -91,6 +92,7 @@ export function ImportShareholders({
   footer,
 }: {
   initialShareholder?: MemberDraft;
+  onCancelInitial?: () => boolean;
   draft: PreparationDraft;
   locked: boolean;
   differs: boolean;
@@ -245,6 +247,7 @@ export function ImportShareholders({
               disabled={locked}
               onPress={() => {
                 Keyboard.dismiss();
+                if (session === 0 && onCancelInitial?.()) return;
                 const original = editor?.original;
                 if (original && editing) rekey(editing.member, original.member);
                 update((current) => ({
