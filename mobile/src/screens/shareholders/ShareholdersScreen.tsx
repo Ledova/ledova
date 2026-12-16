@@ -219,6 +219,7 @@ function CompanyShareholders({
                   value={list.classFilter}
                   onChange={(value) => {
                     close();
+                    if (value === list.classFilter) return;
                     setClassFilter(value);
                     setPage(1);
                   }}
