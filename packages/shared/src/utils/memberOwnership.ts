@@ -1,7 +1,7 @@
 import type { CompanyOwnershipSummary } from '../types/domain/company-token';
 import type { OwnMemberRecord } from '../types/domain/member-access';
 import { formatDate } from './date';
-import { formatShareCount } from './formatting';
+import { formatShareCount, shareCount } from './formatting';
 import { validMemberHoldings } from './share-quantities';
 
 export type OwnershipClass = Pick<
@@ -15,13 +15,50 @@ export function memberLabel({ awards }: OwnMemberRecord) {
   return awards.length ? `Member · ${awards.length} employee award${awards.length === 1 ? '' : 's'}` : 'Member';
 }
 
+function awardHistory(award: OwnMemberRecord['awards'][number]) {
+  const originals = new Map(award.vestings.map((entry) => [entry.uuid, entry]));
+  return [
+    ...award.vestings.map(({ uuid, vestedOn, shares }) => ({
+      key: `vest-${uuid}`,
+      date: vestedOn,
+      text: `${shareCount(shares)} vested`,
+    })),
+    ...award.vestingReversals.map(({ uuid, vesting, companyEventOn, reversedShares, reason }) => {
+      const original = originals.get(vesting);
+      const source = original
+        ? `${formatShareCount(original.shares)} vested on ${formatDate(original.vestedOn)}`
+        : 'an earlier vesting';
+      return {
+        key: `reverse-${uuid}`,
+        date: companyEventOn,
+        text: `Vesting reversed for ${shareCount(reversedShares)} from ${source} · ${reason}`,
+      };
+    }),
+    ...award.ends.map(({ uuid, companyEventOn, unvestedShares, vestedShares, reason }) => ({
+      key: `end-${uuid}`,
+      date: companyEventOn,
+      text: `Unissued rights ended · ${formatShareCount(unvestedShares)} unvested and ${formatShareCount(vestedShares)} vested · ${reason}`,
+    })),
+  ].sort((a, b) => a.date.localeCompare(b.date));
+}
+
 export function memberAwards(record: OwnMemberRecord, classes: OwnershipClass[] | undefined, token: string | null) {
-  return record.awards
-    .filter((award) => !token || award.token === token)
-    .map((award) => {
-      const name = (classes ?? record.classes).find((row) => row.uuid === award.token)?.name ?? 'Employee award';
-      return { award, title: `${name} · ${formatDate(award.termsOn)}` };
-    });
+  const multiple = record.awards.length > 1;
+  return record.awards.flatMap((award, index) => {
+    if (token && award.token !== token) return [];
+    const name = (classes ?? record.classes).find((row) => row.uuid === award.token)?.name;
+    const heading = multiple ? `Award ${index + 1}${name ? ` · ${name}` : ''}` : (name ?? 'Employee award');
+    const details = multiple ? `details for award ${index + 1}` : 'award details';
+    return [
+      {
+        award,
+        title: `${heading} · ${formatDate(award.termsOn)}`,
+        show: `Show ${details}`,
+        hide: `Hide ${details}`,
+        history: awardHistory(award),
+      },
+    ];
+  });
 }
 
 export function ownershipView(summary: CompanyOwnershipSummary | undefined, record: OwnMemberRecord | undefined) {

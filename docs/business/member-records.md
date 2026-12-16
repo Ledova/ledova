@@ -147,11 +147,16 @@ inspection arrangements remain with the company.
 These charts count issued shares, not voting power or value; different classes can carry different
 rights. Class-rights disclosure remains separate work. Mobile **Dashboard** shows the same overview
 for the selected company, with the class card and the member's awards; **Switch company** chooses
-among the person's companies. The web and mobile both keep employee awards
-separate, with the original promise and its remaining and ended quantities. The
-web award bar includes unvested, vested but unissued, issued and ended rights; issued award shares
-already belong to the holding. Its summary shows the promise and nonzero quantities, with the full
-breakdown and terms under **Show award details**. This read-only overview is the whole web Dashboard.
+among the person's companies. The Dashboard keeps employee awards separate from holdings.
+Each award shows the original promise and its nonzero quantities, including ended rights.
+**Issued from award** is the cumulative number issued through that award. A transfer changes
+the holding while leaving that figure unchanged. Use the class balance for current ownership.
+
+For multiple awards, the heading and details control use the same list number, even when
+filtering by class. These numbers describe the current list and can change when records are
+added. Expand an award to see vestings, reversals and ended rights in date order, followed
+by the terms and vesting schedule. The company records vesting separately from the schedule.
+
 **Settings** → **Profile** shows the person's own Personal information, and Company details for a company
 administrator; it has no card for how a company's register records them. The entries
 that changed their holding in each class are in **Documents** → **Certificates**. On the web and on mobile, a class card's **Certificates** opens

@@ -114,7 +114,10 @@ breakdown and let long values wrap.
 Keep awards separate below ownership, showing the promise and nonzero quantities with details
 on demand. Show the award count beside the member role. Name the class from the authorised
 ownership view when available. With no personal position, explain the member’s own balance
-and why an award alone has no certificate. Explain when issued shares already count in the holding.
+and why an award alone has no certificate. Distinguish cumulative issues from
+current holdings after transfers. On both clients use the shared award breakdown and dated
+history. Distinguish multiple awards by list position before filtering and pair each disclosure
+with its award. Wrap long references and quantities within the card.
 
 - Place one ring at the top beside the class list on desktop. Keep the list usable on phones
   or chart failure. Rank classes by issued count. Show full names, codes, counts, percentages

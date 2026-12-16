@@ -10,7 +10,8 @@ import type {
   OwnMemberRecord,
 } from '../types';
 import { formatShortDate } from './date';
-import { formatShareCount } from './formatting';
+import { REGISTER_AWARD_COPY as COPY } from '../constants/business/register-awards';
+import { formatShareCount, shareCount } from './formatting';
 
 function awardQuantity(value: string) {
   if (typeof value !== 'string' || !/^(0|[1-9]\d{0,77})$/.test(value)) return null;
@@ -25,19 +26,44 @@ export function awardSummary(award: Pick<RegisterAward, 'shares' | 'vestedShares
   };
 }
 
-export function hasValidRegisterAwardTotals(
-  award: Pick<
-    RegisterAward,
-    | 'shares'
-    | 'vestedShares'
-    | 'issuedShares'
-    | 'availableShares'
-    | 'endedUnvestedShares'
-    | 'endedVestedShares'
-    | 'unvestedRemainingShares'
-    | 'remainingUnissuedShares'
-  >,
-) {
+export type RegisterAwardTotals = Pick<
+  RegisterAward,
+  | 'shares'
+  | 'vestedShares'
+  | 'issuedShares'
+  | 'availableShares'
+  | 'endedUnvestedShares'
+  | 'endedVestedShares'
+  | 'unvestedRemainingShares'
+  | 'remainingUnissuedShares'
+>;
+
+export function awardStatus(award: RegisterAwardTotals) {
+  if (!hasValidRegisterAwardTotals(award)) return null;
+  const total = BigInt(award.shares);
+  const parts = [
+    ['unvested', 'Unvested', award.unvestedRemainingShares],
+    ['available', 'Vested, awaiting issue', award.availableShares],
+    ['issued', 'Issued from award', award.issuedShares],
+    ['ended', COPY.ENDED_UNVESTED, award.endedUnvestedShares],
+    ['ended', COPY.ENDED_VESTED, award.endedVestedShares],
+  ] as const;
+  const promise = `${shareCount(award.shares)} promised`;
+  return {
+    promise,
+    description: `Award status: ${parts.map(([, label, quantity]) => `${formatShareCount(quantity)} ${label.toLowerCase()}`).join(', ')}. ${promise}.`,
+    parts: parts
+      .filter(([, , quantity]) => quantity !== '0')
+      .map(([tone, label, quantity]) => ({
+        tone,
+        label,
+        count: shareCount(quantity),
+        percent: Number((BigInt(quantity) * 10000n) / total) / 100,
+      })),
+  };
+}
+
+export function hasValidRegisterAwardTotals(award: RegisterAwardTotals) {
   const promised = awardQuantity(award.shares);
   const vested = awardQuantity(award.vestedShares);
   const issued = awardQuantity(award.issuedShares);

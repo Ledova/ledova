@@ -8,6 +8,8 @@ export const REGISTER_AWARD_COPY = {
   SHARES: 'Promised shares',
   TERMS: 'Agreement terms',
   SCHEDULE: 'Recorded vesting schedule',
+  ISSUED_NOTE:
+    'The issued total includes shares you may have since transferred. Check your holdings for your current balance.',
   ENDED_UNVESTED: 'Unvested rights ended',
   ENDED_VESTED: 'Vested rights ended',
   END: 'End unissued rights',

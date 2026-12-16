@@ -141,7 +141,7 @@ export function AwardRecord({
     <>
       {(visible || formOpen) && (
         <Section title="Entitlement">
-          {visible && <AwardStatus {...award} />}
+          {visible && <AwardStatus award={award} />}
           {visible && !formOpen && (
             <FormActions>
               {appointment && BigInt(award.unvestedRemainingShares) > 0n && (
