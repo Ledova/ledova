@@ -1,28 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, type ReactNode } from 'react';
 import { Text, View, type ViewInstance } from 'react-native';
-import { useQueryClient } from '@tanstack/react-query';
 import {
-  REGISTER_GRANT_COPY as COPY,
-  allPeopleKey,
   appointmentForRegisterStep,
-  awardsKey,
-  companyAwardsKey,
-  entriesKey,
-  grantsKey,
-  hasCurrentRegisterReadAuthority,
-  ownAppointmentsKey,
-  peopleFrom,
-  registerHoldersKey,
-  registerSteps,
-  useOwnAppointments,
-  usePeople,
-  usePreparedGrant,
-  useRegisterAward,
-  useRegisterGrants,
+  useNonPaidIssues as useNonPaidIssueModel,
   type OrderSubmissionOwner,
-  type OwnCompanyAppointment,
   type RecordRow,
-  type RegisterDecisionKind,
   type TokenHoldersResponse,
 } from '@ledova/shared';
 import { LoadError, Loading } from '../../components/Ledger';
@@ -71,199 +53,107 @@ export function useNonPaidIssues({
   onFocusRecord: (record: ViewInstance) => void;
 }) {
   const look = useLedgerStyles();
-  const client = useQueryClient();
-  const token = register.token.uuid;
-  const source = useRef(sourceReady);
-  useLayoutEffect(() => {
-    source.current = sourceReady;
-  }, [sourceReady]);
-  const appointments = useOwnAppointments(owner, accountGuard, { session: orderSubmissionSession });
-  const readable = hasCurrentRegisterReadAuthority(appointments.isSuccess ? appointments.data : [], company);
-  const check = useMemo(
-    () => () => {
-      guard();
-      const state = client.getQueryState<OwnCompanyAppointment[]>(ownAppointmentsKey(owner));
-      if (
-        !source.current ||
-        state?.status !== 'success' ||
-        state.fetchStatus !== 'idle' ||
-        !hasCurrentRegisterReadAuthority(state.data ?? [], company)
-      )
-        throw new Error('Refresh the register and your current company appointment.');
-    },
-    [client, owner, company, guard],
-  );
-  const grants = useRegisterGrants(
+  const heldChange = useCallback((_: string, held: boolean) => onHeldChange(held), [onHeldChange]);
+  const model = useNonPaidIssueModel({
     owner,
+    guard,
+    accountGuard,
+    register,
     company,
-    token,
-    check,
-    readable && !appointments.isFetching && sourceReady,
-    orderSubmissionSession,
-  );
-  const steps = appointments.isSuccess ? registerSteps(appointments.data, company) : {};
-  const privateReady = sourceReady && readable && grants.isSuccess && !grants.isFetching && !appointments.isFetching;
-  const privateGuard = () => {
-    check();
-    const state = client.getQueryState(grantsKey(owner, token));
-    if (state?.status !== 'success' || state.fetchStatus !== 'idle')
-      throw new Error('Refresh the non-paid issues before continuing.');
-  };
-  const [heldRecords, setHeldRecords] = useState<ReadonlySet<string>>(() => new Set());
-  const recordHeld = useCallback((uuid: string, held: boolean) => {
-    setHeldRecords((current) => {
-      if (current.has(uuid) === held) return current;
-      const next = new Set(current);
-      if (held) next.add(uuid);
-      else next.delete(uuid);
-      return next;
-    });
-  }, []);
-  const [formAppointment, setFormAppointment] = useState<OwnCompanyAppointment | null>(null);
-  const [formHeld, setFormHeld] = useState(false);
-  const { prepared, record, review } = usePreparedGrant(grants.isFetching);
-  const held = formHeld || heldRecords.size > 0;
-  useEffect(() => {
-    onHeldChange(held);
-    return () => onHeldChange(false);
-  }, [held, onHeldChange]);
-  const refresh = async () => {
-    guard();
-    await appointments.refetch({ throwOnError: true });
-    check();
-    await grants.refetch({ throwOnError: true });
-    check();
-    await Promise.all(
-      [
-        awardsKey(owner, token),
-        companyAwardsKey(owner, company),
-        registerHoldersKey(owner),
-        entriesKey(owner, token),
-        allPeopleKey(owner),
-      ].map((queryKey) => client.invalidateQueries({ queryKey })),
-    );
-  };
-  const supported = register.initialized;
-  const newEffectGuard = (kind: RegisterDecisionKind) => {
-    privateGuard();
-    const rows = client.getQueryData<OwnCompanyAppointment[]>(ownAppointmentsKey(owner)) ?? [];
-    if (!supported || !appointmentForRegisterStep(rows, company, kind))
-      throw new Error('Current company authority is required for this issue.');
-  };
-  const appointment =
-    readable && appointments.isSuccess ? appointmentForRegisterStep(appointments.data, company, 'prepare') : undefined;
-  const reading = (open || !!formAppointment) && !!appointment && supported && sourceReady;
-  const people = usePeople(owner, token, check, reading, orderSubmissionSession);
-  const award = useRegisterAward(owner, company, token, awardUuid, check, reading, orderSubmissionSession);
-  const awardMember = people.data?.members.find((row) => row.member === award.data?.member) ?? null;
-  const recipientReady = !awardUuid || (award.isSuccess && people.isSuccess && !!awardMember?.particularsRetained);
-  const busy = appointments.isFetching || people.isFetching || (!!awardUuid && award.isFetching);
-  const stale = appointments.isError || people.isError || (!!awardUuid && award.isError);
-  const ready =
-    sourceReady &&
-    readable &&
-    people.isSuccess &&
-    (!awardUuid || award.isSuccess) &&
-    (!!formAppointment || (!!appointment && supported && recipientReady));
-  const formVisible = ready && !stale && !busy;
-  if (
-    open &&
-    formVisible &&
-    appointment &&
-    (!formAppointment || (!formHeld && formAppointment.uuid !== appointment.uuid))
-  )
-    setFormAppointment(appointment);
-  if (draft === 'closed' && formAppointment && !formHeld) setFormAppointment(null);
-  const retry = async () => {
-    await appointments.refetch();
-    void client.invalidateQueries({ queryKey: registerHoldersKey(owner) });
-    if (reading) {
-      void people.refetch();
-      if (awardUuid) void award.refetch();
-    }
-  };
-  const shown = open || formHeld;
-  const form = (shown || !!formAppointment) && (
-    <View style={[look.fields, !shown && look.hidden]}>
-      {stale ? (
-        <LoadError retry={retry} busy={busy}>
+    sourceReady,
+    onHeldChange: heldChange,
+    award: awardUuid,
+    open,
+    draft,
+    onClosed,
+    session: orderSubmissionSession,
+  });
+  const form = (model.shown || !!model.formAppointment) && (
+    <View style={[look.fields, !model.shown && look.hidden]}>
+      {model.stale ? (
+        <LoadError retry={model.retry} busy={model.busy}>
           The non-paid issue form could not be loaded.
         </LoadError>
-      ) : appointments.isSuccess && !appointment && !formAppointment ? (
-        <Text style={look.muted}>{COPY.READ_ONLY_NOTE}</Text>
-      ) : award.isSuccess && people.isSuccess && !recipientReady ? (
+      ) : model.appointments.isSuccess && !model.appointment && !model.formAppointment ? (
+        <Text style={look.muted}>{model.readOnlyNote}</Text>
+      ) : model.award.isSuccess && model.members.isSuccess && !model.recipientReady ? (
         <Text style={look.muted}>
           This award’s recipient needs current retained particulars before a grant can be prepared.
         </Text>
       ) : (
-        !formVisible && <Loading>Loading the non-paid issue form…</Loading>
+        !model.formVisible && <Loading>Loading the non-paid issue form…</Loading>
       )}
-      {formAppointment && (
+      {model.formAppointment && (
         <GrantForm
-          key={`${formAppointment.uuid}/${awardUuid}/${member}`}
+          key={`${model.formAppointment.uuid}/${awardUuid}/${member}`}
           owner={owner}
-          guard={check}
+          guard={model.check}
           company={company}
-          token={token}
-          people={peopleFrom(people.data)}
+          token={register.token.uuid}
+          people={model.people}
           classLabel={register.token.name + ' (' + register.token.symbol + ')'}
           member={member}
           onMemberChange={onMemberChange}
           onEdit={onEdit}
-          appointment={formAppointment}
-          blocked={!open || !ready || stale || busy}
-          visible={formVisible}
-          onHeldChange={setFormHeld}
+          appointment={model.formAppointment}
+          blocked={!open || !model.ready || model.stale || model.busy}
+          visible={model.formVisible}
+          onHeldChange={model.setFormHeld}
           canPrepare={
-            supported &&
-            recipientReady &&
+            model.supported &&
+            model.recipientReady &&
             !!appointmentForRegisterStep(
-              appointments.isSuccess ? appointments.data.filter((item) => item.uuid === formAppointment.uuid) : [],
+              model.appointments.isSuccess
+                ? model.appointments.data.filter((item) => item.uuid === model.formAppointment?.uuid)
+                : [],
               company,
               'prepare',
             )
           }
-          onRefused={retry}
-          onCancel={() => onClosed()}
-          onRecorded={(uuid) => {
-            record(uuid);
-            setFormAppointment(null);
-            onClosed(true);
-          }}
-          award={awardUuid ? award.data : undefined}
-          awardMember={awardMember}
+          onRefused={model.retry}
+          onCancel={model.cancel}
+          onRecorded={model.recorded}
+          award={awardUuid ? model.award.data : undefined}
+          awardMember={model.awardMember}
         />
       )}
     </View>
   );
-  const loading = readable && !appointments.isFetching && (grants.isPending || grants.isFetching);
   const status =
-    !loading && sourceReady && readable && grants.isError ? (
-      <LoadError retry={() => refresh().catch(() => {})} busy={grants.isFetching || appointments.isFetching}>
+    !model.loading && sourceReady && model.readable && model.grants.isError ? (
+      <LoadError
+        retry={() => model.refresh().catch(() => {})}
+        busy={model.grants.isFetching || model.appointments.isFetching}
+      >
         Non-paid issues could not be loaded.
       </LoadError>
     ) : null;
-  const listed = privateReady && draft !== 'open';
-  const records: RecordRow<ReactNode>[] = (grants.data ?? []).map((grant) => ({
+  const records: RecordRow<ReactNode>[] = (model.grants.data ?? []).map((grant) => ({
     uuid: grant.uuid,
     stage: grant.stage,
     companyEventOn: grant.companyEventOn,
     createdAt: grant.createdAt,
-    shown: listed,
-    held: heldRecords.has(grant.uuid),
+    shown: model.listed,
+    held: model.heldRecords.has(grant.uuid),
     render: ({ collapsed, ruled }) => (
       <GrantRecord
         grant={grant}
-        onPrepared={supported && prepared === grant.uuid ? review : undefined}
-        steps={steps}
-        guard={privateGuard}
-        newEffectGuard={newEffectGuard}
-        visible={listed}
+        onPrepared={model.supported && model.prepared === grant.uuid ? model.review : undefined}
+        steps={model.steps}
+        guard={model.privateGuard}
+        newEffectGuard={model.newEffectGuard}
+        visible={model.listed}
         collapsed={collapsed}
-        focusKey={focusRecord?.uuid === grant.uuid ? focusRecord.key : prepared === grant.uuid ? prepared : undefined}
+        focusKey={
+          focusRecord?.uuid === grant.uuid
+            ? focusRecord.key
+            : model.prepared === grant.uuid
+              ? model.prepared
+              : undefined
+        }
         onFocus={onFocusRecord}
-        onHeldChange={recordHeld}
-        onSettled={refresh}
+        onHeldChange={model.recordHeld}
+        onSettled={model.refresh}
         classLabel={`${register.token.name} (${register.token.symbol})`}
         reviewing={reviewing}
         onReviewChange={onReviewChange}
@@ -273,12 +163,12 @@ export function useNonPaidIssues({
   }));
   return {
     form,
-    loading,
+    loading: model.loading,
     status,
     records,
-    empty: privateReady && grants.data?.length === 0,
-    held,
-    formShown: shown && !!formAppointment && formVisible,
-    refreshRecords: () => grants.refetch({ cancelRefetch: false, throwOnError: true }),
+    empty: model.empty,
+    held: model.held,
+    formShown: model.formShown,
+    refreshRecords: model.refreshRecords,
   };
 }

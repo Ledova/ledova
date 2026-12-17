@@ -3,40 +3,29 @@ import { Text, View } from 'react-native';
 import {
   companyPackFacts,
   inspectionCopyFacts,
-  useCompanyPacks,
-  useInspectionCopies,
+  useCompanyPackHistory,
+  useInspectionCopyHistory,
   type OrderSubmissionOwner,
+  type OutputHistoryState,
 } from '@ledova/shared';
 import { LoadError, Loading, Rows } from '../../components/Ledger';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { useDocumentStyles } from './useDocumentStyles';
 
-function History<Row>({
-  title,
-  noun,
-  empty,
-  query,
-  render,
-}: {
-  title: string;
-  noun: string;
-  empty: string;
-  query: { data?: Row[]; isPending: boolean; isError: boolean; isFetching: boolean; refetch: () => unknown };
-  render: (row: Row) => ReactElement;
-}) {
+function History<Row>({ history, render }: { history: OutputHistoryState<Row>; render: (row: Row) => ReactElement }) {
   const look = useDocumentStyles();
-  return query.isPending ? (
-    <Loading>{`Loading ${noun}…`}</Loading>
-  ) : query.isError ? (
-    <LoadError retry={() => query.refetch()} busy={query.isFetching}>
-      {`The ${noun} could not be loaded.`}
+  return history.state === 'loading' ? (
+    <Loading>{`Loading ${history.noun}…`}</Loading>
+  ) : history.state === 'error' ? (
+    <LoadError retry={history.retry} busy={history.isRefreshing}>
+      {`The ${history.noun} could not be loaded.`}
     </LoadError>
-  ) : query.data?.length ? (
-    <View accessibilityLabel={title}>
-      <Rows>{query.data.map(render)}</Rows>
+  ) : history.state === 'list' ? (
+    <View accessibilityLabel={history.title}>
+      <Rows>{history.rows.map(render)}</Rows>
     </View>
   ) : (
-    <Text style={look.muted}>{empty}</Text>
+    <Text style={look.muted}>{history.empty}</Text>
   );
 }
 
@@ -52,13 +41,10 @@ export function InspectionCopyHistory({
   enabled: boolean;
 }) {
   const look = useDocumentStyles();
-  const copies = useInspectionCopies(owner, token, guard, enabled, orderSubmissionSession);
+  const history = useInspectionCopyHistory(owner, token, guard, enabled, orderSubmissionSession);
   return (
     <History
-      title="Prepared copies"
-      noun="prepared copies"
-      empty="No inspection copies prepared yet."
-      query={copies}
+      history={history}
       render={(copy) => (
         <View key={copy.uuid} style={look.row}>
           <Text style={look.title}>For {copy.recipient}</Text>
@@ -82,13 +68,10 @@ export function CompanyPackHistory({
   enabled: boolean;
 }) {
   const look = useDocumentStyles();
-  const packs = useCompanyPacks(owner, company, guard, enabled, orderSubmissionSession);
+  const history = useCompanyPackHistory(owner, company, guard, enabled, orderSubmissionSession);
   return (
     <History
-      title="Prepared packs"
-      noun="prepared packs"
-      empty="No company packs prepared yet."
-      query={packs}
+      history={history}
       render={(pack) => (
         <View key={pack.digest} style={look.row}>
           <Text style={look.title}>For {pack.recipient}</Text>
