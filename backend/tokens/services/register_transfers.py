@@ -435,10 +435,6 @@ def _apply(proposal, actor, decision):
     proposal.save(update_fields=["status", "register_entry", "reviewed_by", "reviewed_at", "updated_at"])
 
 
-def _apply_transfer(proposal, actor, decision):
-    return _apply(proposal, actor, decision)
-
-
 TRANSFERS = DecisionFamily(
     model=RegisterTransfer,
     decision_model=RegisterTransferDecision,
@@ -448,7 +444,7 @@ TRANSFERS = DecisionFamily(
     digest_function="tokens_register_transfer_decision_digest",
     effect_requirements=_effect_requirements,
     lock=_lock,
-    apply=_apply_transfer,
+    apply=_apply,
     noun="transfer",
     completion_field="complete_transfer",
     completion_subject="share transfer",

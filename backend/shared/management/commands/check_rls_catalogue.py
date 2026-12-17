@@ -2,7 +2,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import DatabaseError, connections
 
 from shared.db import MIGRATE_ALIAS, atomic
-from shared.db.policies import HELPERS, POLICIES
+from shared.db.policies import CLASSIFIED_TABLES, HELPERS, POLICIES
 from shared.db.policy_sql import install
 
 POLICY_STATE = """
@@ -51,6 +51,7 @@ NOT_POSTGRES = (
 )
 
 MISSING_TABLE = "{table}: the catalogue names it, and public has no such table"
+UNCLASSIFIED_TABLE = "{table}: public has this table, and the catalogue neither policies nor documents it"
 RLS_OFF = "{table}: the catalogue policies it, and ROW LEVEL SECURITY is {state} on the table"
 POLICY_MISSING = "{table}: {policy} is in the catalogue and not in the database"
 POLICY_EXTRA = "{table}: {policy} is in the database and not in the catalogue"
@@ -134,6 +135,10 @@ def policy_findings(installed, rendered):
     return findings
 
 
+def classification_findings(tables):
+    return [UNCLASSIFIED_TABLE.format(table=table) for table in sorted(set(tables) - CLASSIFIED_TABLES)]
+
+
 def relation_findings(relations, tables):
     findings = []
     for table in tables:
@@ -179,10 +184,13 @@ class Command(BaseCommand):
         tables, helpers = sorted(POLICIES), sorted(HELPERS)
         with owner.cursor() as cursor:
             installed, relations, functions = state_of(cursor, tables, helpers)
+            cursor.execute("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")
+            public_tables = [table for (table,) in cursor.fetchall()]
         rendered, _, would_be = would_be_installed(owner, tables, helpers)
 
         findings = (
-            relation_findings(relations, tables)
+            classification_findings(public_tables)
+            + relation_findings(relations, tables)
             + policy_findings(installed, rendered)
             + helper_findings(functions, would_be)
         )

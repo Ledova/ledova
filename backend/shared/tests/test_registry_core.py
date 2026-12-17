@@ -1,6 +1,7 @@
 import hashlib
 import io
 import zipfile
+from dataclasses import replace
 from datetime import timedelta
 from unittest.mock import patch
 from urllib.parse import urlencode
@@ -65,6 +66,7 @@ from tokens.models import (
 from tokens.services.creation import create_share_token
 from tokens.services.register_authority import require_register_company
 from tokens.services.register_events import record_entry
+from tokens.services.register_transfers import TRANSFERS as TRANSFER_DECISIONS
 from tokens.services.register_transfers import _apply as apply_register_transfer
 from users.models import FinancialProfile
 from users.services.setup import ensure_defaults
@@ -1299,8 +1301,17 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
             apply_register_transfer(*args)
             revoke_company_appointment(requester=self.owner, appointment_id=application.pk)
 
-        for target, effect in (("record_entry", revoke_after_entry), ("_apply", revoke_after_apply)):
-            with patch(f"tokens.services.register_transfers.{target}", side_effect=effect):
+        for patcher, effect in (
+            (patch("tokens.services.register_transfers.record_entry", side_effect=revoke_after_entry), None),
+            (
+                patch(
+                    "tokens.services.register_transfers.TRANSFERS",
+                    replace(TRANSFER_DECISIONS, apply=revoke_after_apply),
+                ),
+                None,
+            ),
+        ):
+            with patcher:
                 refused = self.client.post(f"{endpoint}{fresh_id}/decide/", exact, format="json")
             self.assertEqual(refused.status_code, 409, refused.content)
             self.assertFalse(RegisterTransferDecision.objects.filter(register_transfer_id=fresh_id).exists())
