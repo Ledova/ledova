@@ -76,15 +76,6 @@ What it prints matches what the job would delete only when it runs with the work
 the same database roles, `STORAGE_BACKEND` and bucket. Without `--dry-run` it runs the sweep
 immediately.
 
-### Repairing stray uploads
-
-`python manage.py reconcile_private_media` repairs local uploads whose bytes sit under `MEDIA_ROOT`
-instead of `PRIVATE_MEDIA_ROOT`. For every private file field it moves each stray file back under
-`PRIVATE_MEDIA_ROOT`, removes the public copy only when a private copy with the same bytes already
-exists, and leaves alone, and reports, a pair whose bytes differ. `--check` reports without moving
-and exits non-zero when it finds a stray or a conflict. With a `STORAGE_BACKEND` other than `local`
-it does nothing.
-
 ## Malware scanning
 
 Uploads need Redis and a running ClamAV daemon with current signatures. Compose runs

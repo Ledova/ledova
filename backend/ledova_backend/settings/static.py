@@ -21,8 +21,6 @@ _storage_backend = resolve_storage_backend(debug=DEBUG)
 STORAGE_BACKEND = _storage_backend
 
 if _storage_backend == "local":
-    MEDIA_URL = "/media/"
-    MEDIA_ROOT = os.path.join(BASE_DIR, "media")
     PRIVATE_MEDIA_ROOT = os.path.join(BASE_DIR, "private-media")
     STORAGES = {
         "default": {
