@@ -6,7 +6,7 @@ from django.db import models
 from shared.models import BaseModel
 from shared.storage import private_storage
 from tokens.models.register_correction import RegisterProposalAuthority
-from tokens.models.register_decision import RegisterDecision
+from tokens.models.register_decision import RegisterDecision, decision_constraints
 from tokens.querysets.register_allotment import RegisterAllotmentQuerySet
 
 
@@ -79,13 +79,4 @@ class RegisterAllotmentDecision(RegisterDecision):
     )
 
     class Meta(RegisterDecision.Meta):
-        constraints = [
-            models.UniqueConstraint(
-                fields=["decided_by", "idempotency_key"], name="one_register_allotment_decision_per_key"
-            ),
-            models.UniqueConstraint(
-                fields=["register_allotment"],
-                condition=models.Q(kind__in=["apply", "reject"]),
-                name="one_register_allotment_outcome",
-            ),
-        ]
+        constraints = decision_constraints("register_allotment")

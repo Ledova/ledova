@@ -8,7 +8,7 @@ from tokens.models.register_correction import (
     RegisterCorrectionAuthority,
     RegisterProposalAuthority,
 )
-from tokens.models.register_decision import RegisterDecision
+from tokens.models.register_decision import RegisterDecision, decision_constraints
 
 
 def import_evidence_path(instance, filename):
@@ -120,16 +120,7 @@ class RegisterImportDecision(RegisterDecision):
     register_import = models.ForeignKey(RegisterImport, on_delete=models.PROTECT, related_name="decisions")
 
     class Meta(RegisterDecision.Meta):
-        constraints = [
-            models.UniqueConstraint(
-                fields=["decided_by", "idempotency_key"], name="one_register_import_decision_per_key"
-            ),
-            models.UniqueConstraint(
-                fields=["register_import"],
-                condition=models.Q(kind__in=["apply", "reject"]),
-                name="one_register_import_outcome",
-            ),
-        ]
+        constraints = decision_constraints("register_import")
 
 
 def _particulars_source_condition():
