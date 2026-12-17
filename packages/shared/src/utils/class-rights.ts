@@ -1,5 +1,5 @@
 import { FIELD_LIMITS } from '../constants/business/field-limits';
-import type { ClassRightsAttributes } from '../types';
+import type { ClassRightsAttributes, ClassRightsDocument, ClassRightsRevision, RegisterDocumentFile } from '../types';
 
 type Choice = { value: string; label: string };
 type RightsField = {
@@ -289,7 +289,30 @@ export function rightsDetailsRecorded(draft: {
   );
 }
 
-export function rightsWithoutConditions(attributes: ClassRightsAttributes): ClassRightsAttributes {
+export type ClassRightsDraft = {
+  appointment: string;
+  previousRevision: number;
+  attributes: ClassRightsAttributes;
+  effectiveDate: string;
+  summary: string;
+  documents: { id: string; file: RegisterDocumentFile | null; snapshot?: ClassRightsDocument }[];
+};
+
+export function classRightsOpeningDraft(
+  revision: ClassRightsRevision | null | undefined,
+  appointment: string,
+): ClassRightsDraft {
+  return {
+    appointment,
+    previousRevision: revision?.revision ?? 0,
+    attributes: rightsWithoutConditions(revision?.attributes ?? {}),
+    effectiveDate: revision?.effectiveDate ?? '',
+    summary: classRightsTerms(revision?.attributes ?? {}, revision?.summary ?? ''),
+    documents: (revision?.documents ?? []).map((snapshot) => ({ id: snapshot.evidence, file: null, snapshot })),
+  };
+}
+
+function rightsWithoutConditions(attributes: ClassRightsAttributes): ClassRightsAttributes {
   return Object.fromEntries(
     Object.entries(attributes).map(([key, value]) => {
       const fields = { ...value };

@@ -168,7 +168,7 @@ export {
   RIGHTS_GROUPS,
   classRightsTerms,
   rightsDetailsRecorded,
-  rightsWithoutConditions,
+  classRightsOpeningDraft,
   preferenceMeasure,
   rightsAttributeProblems,
   rightsGroupEditor,

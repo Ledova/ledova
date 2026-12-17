@@ -1,10 +1,5 @@
 import { useEffect, useRef, type Ref, type RefObject } from 'react';
-import {
-  classRightsTerms,
-  rightsDetailsRecorded,
-  rightsWithoutConditions,
-  type useNewClassRights,
-} from '@ledova/shared';
+import { classRightsOpeningDraft, rightsDetailsRecorded, type useNewClassRights } from '@ledova/shared';
 import { Failure, Outcome } from '@components/Ledger';
 import { PageAction } from '@components/Page';
 import { RightsEditor, RightsSummary } from './ClassRights';
@@ -30,14 +25,7 @@ export function NewClassRightsAction({
       disabled={rights.busy || blocked}
       onClick={() => {
         if (blocked) return;
-        rights.open({
-          appointment: administrator,
-          previousRevision: revision?.revision ?? 0,
-          attributes: rightsWithoutConditions(revision?.attributes ?? {}),
-          summary: classRightsTerms(revision?.attributes ?? {}, revision?.summary ?? ''),
-          effectiveDate: revision?.effectiveDate ?? '',
-          documents: (revision?.documents ?? []).map((snapshot) => ({ id: snapshot.evidence, file: null, snapshot })),
-        });
+        rights.open(classRightsOpeningDraft(revision, administrator));
       }}
     />
   );

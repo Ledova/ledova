@@ -4,7 +4,7 @@ import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { READ_TIMING } from '../constants/api';
 import { downloadClassRightsFile, getClassRights } from '../services/class-rights';
 import type { ClassRightsDocument, ClassRightsRevision } from '../types';
-import { classRightsTerms, isRightsAttributes, rightsWithoutConditions } from '../utils/class-rights';
+import { classRightsOpeningDraft, isRightsAttributes } from '../utils/class-rights';
 import { isCalendarDate } from '../utils/date';
 import { downloadedFile, type FileDelivery } from '../utils/downloads';
 import { createUserFriendlyError, failureSentence } from '../utils/errors';
@@ -160,14 +160,7 @@ export function useClassRights(
   const open = () => {
     actionGuard();
     if (!ready || !appointment || running.current) return;
-    writer.open({
-      appointment,
-      previousRevision: current?.revision ?? 0,
-      attributes: rightsWithoutConditions(current?.attributes ?? {}),
-      effectiveDate: current?.effectiveDate ?? '',
-      summary: classRightsTerms(current?.attributes ?? {}, current?.summary ?? ''),
-      documents: (current?.documents ?? []).map((snapshot) => ({ id: snapshot.evidence, file: null, snapshot })),
-    });
+    writer.open(classRightsOpeningDraft(current, appointment));
   };
   const download = async (revision: ClassRightsRevision, document: ClassRightsDocument) => {
     if (running.current || !ready || writer.pending || actionsBlocked) return;

@@ -3,27 +3,23 @@ import { useMountedRef } from './useMountedRef';
 import { getClassRights, recordClassRights } from '../services/class-rights';
 import { uploadRegisterEvidence } from '../services/register-commands';
 import type {
-  ClassRightsAttributes,
   ClassRightsDocument,
   ClassRightsRequest,
   ClassRightsRevision,
   RegisterDocumentFile,
   RegisterEvidence,
 } from '../types';
-import { cleanRightsAttributes, isRightsAttributes, sameRightsAttributes } from '../utils/class-rights';
+import {
+  cleanRightsAttributes,
+  isRightsAttributes,
+  sameRightsAttributes,
+  type ClassRightsDraft,
+} from '../utils/class-rights';
 import { createUserFriendlyError, failureSentence, failureStatus } from '../utils/errors';
 import { isRegisterEvidenceReceipt } from '../utils/register-commands';
 import { useApiClient } from './useApiClient';
 import type { OrderSubmissionSession } from './useSubmissionOwner';
 
-type ClassRightsDraft = {
-  appointment: string;
-  previousRevision: number;
-  attributes: ClassRightsAttributes;
-  effectiveDate: string;
-  summary: string;
-  documents: { id: string; file: RegisterDocumentFile | null; snapshot?: ClassRightsDocument }[];
-};
 type ClassRightsTarget = {
   token: string;
   company: string;
