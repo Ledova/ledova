@@ -3,7 +3,7 @@ import uuid
 from django.db import models
 
 from shared.storage import private_storage
-from tokens.models.register_correction import RegisterProposal
+from tokens.models.register_correction import RegisterProposalAuthority
 from tokens.models.register_decision import RegisterDecision
 from tokens.querysets.register_award import RegisterAwardGrantQuerySet
 
@@ -12,7 +12,7 @@ def grant_evidence_path(instance, filename):
     return f"companies/{instance.company_id}/register-grants/{instance.pk}/{uuid.uuid4()}.bin"
 
 
-class RegisterGrant(RegisterProposal):
+class RegisterGrant(RegisterProposalAuthority):
     objects = RegisterAwardGrantQuerySet.as_manager()
     company = models.ForeignKey("companies.Company", on_delete=models.PROTECT, related_name="register_grants")
     token = models.ForeignKey("tokens.ShareToken", on_delete=models.PROTECT, related_name="register_grants")
@@ -24,11 +24,8 @@ class RegisterGrant(RegisterProposal):
     shares = models.DecimalField(max_digits=78, decimal_places=0)
     company_event_on = models.DateField(null=True)
     terms_on = models.DateField()
-    approving_director = models.CharField(max_length=255)
     terms = models.CharField(max_length=1000)
     acceptance_required = models.BooleanField()
-    authority_reference = models.CharField(max_length=255)
-    reason = models.CharField(max_length=1000)
     authority_evidence = models.ForeignKey("tokens.RegisterEvidence", on_delete=models.PROTECT, related_name="+")
     evidence_fingerprint = models.CharField(max_length=64)
     evidence_snapshot = models.JSONField()
