@@ -16,26 +16,16 @@ export {
   sharePercentage,
   signedShares,
 } from './formatting';
-export {
-  validatePassword,
-  PASSWORD_PROBLEMS,
-  changePasswordProblems,
-  newPasswordProblem,
-  formatVerificationToken,
-  isValidFullName,
-  isUuid,
-} from './validation';
-export { assertNextPageAdvances, firstOfEach, getNextPageParam, readEveryPage, readGuardedPages } from './pagination';
+export { PASSWORD_PROBLEMS, changePasswordProblems, newPasswordProblem, formatVerificationToken } from './validation';
+export { readEveryPage } from './pagination';
 export {
   createUserFriendlyError,
   hasServiceErrorDetail,
   failureStatus,
   describeFailure,
-  readSignInError,
   readApiError,
   apiErrorSentence,
   failureSentence,
-  refusalSentence,
   refusalSentences,
 } from './errors';
 export {
@@ -45,15 +35,12 @@ export {
   hasCurrentAdminAppointment,
   issuedInvitationDates,
   requestScopeLabels,
-  sameScope,
   scopeFacts,
   scopeLabels,
 } from './appointments';
 export {
   appointmentForRegisterStep,
   hasCurrentRegisterReadAuthority,
-  isRegisterDecisionReceipt,
-  isRegisterEvidenceReceipt,
   registerSteps,
   type RegisterSteps,
 } from './register-commands';
@@ -62,7 +49,6 @@ export {
   importFigures,
   importSourceRecord,
   isPreparedRegisterImport,
-  isRegisterImportMembers,
   allotmentMoney,
   memberAddedOn,
   memberRecordFacts,
@@ -77,21 +63,17 @@ export {
   openingSharesError,
   canOpenEmptyRegister,
   memberStarted,
-  figuresDiffer,
-  formerRows,
   initialMembers,
   openingMemberDraft,
   memberIdentityProblems,
   memberRows,
   preparationProblems,
-  recordDetailProblems,
-  statedFigures,
   type AllotmentDraft,
   type MemberDraft,
   type PreparationDraft,
 } from './register-import-drafts';
 export { entryDate, entryLabel, entryName, entryWithPeople, formatRegisterChanges } from './register-entries';
-export { isRegisterParticularsEditReceipt, particularsChanged, registerMembers } from './register-particulars';
+export { particularsChanged, registerMembers } from './register-particulars';
 export { isPreparedRegisterGrant } from './register-grants';
 export {
   awardSummary,
@@ -106,7 +88,7 @@ export {
   hasValidRegisterAwardVestingReversal,
   remainingRegisterAwardVesting,
 } from './register-awards';
-export { isPreparedRegisterTransfer, transferHolding } from './register-transfers';
+export { transferHolding } from './register-transfers';
 export {
   ISSUE_GROUPS,
   PARTICULARS_GROUPS,
@@ -115,8 +97,6 @@ export {
   moreLabel,
   TRANSFER_GROUPS,
   recordGroup,
-  recordGroups,
-  type RecordGroupKey,
   type RecordGrouping,
   type RecordRow,
 } from './record-groups';
@@ -146,19 +126,15 @@ export {
   isCertificateEntry,
   type CertificateStatus,
 } from './certificateRecords';
-export { retainedName } from './downloads';
 export type { FileDelivery } from './downloads';
 export { companyPackFacts, inspectionCopyFacts } from './output-history';
 export { parseTheme } from './theme';
-
 export {
   allotmentAud,
   allotmentOwnershipImpact,
   isPreparedRegisterAllotment,
   isRegisterAllotmentDecisionReceipt,
 } from './register-allotments';
-
-export { invitationMembers } from './invitationMembers';
 export {
   isRegisterMemberDocument,
   isRegisterMemberDocumentReceipt,
@@ -175,15 +151,7 @@ export {
   structuredRightsRows,
   visibleRightsFields,
 } from './class-rights';
-export {
-  NEW_PERSON,
-  NEW_PERSON_PROBLEMS,
-  peopleFrom,
-  personChoices,
-  personRequest,
-  type Person,
-  type PersonChoice,
-} from './people';
+export { NEW_PERSON, peopleFrom, personChoices, type Person, type PersonChoice } from './people';
 export { searchEntries, searchMatches, searchRows, type SearchChoice } from './search';
 export {
   holdingFacts,
@@ -193,4 +161,3 @@ export {
   type ShareChangeOptions,
 } from './shareholders';
 export { pageOf, pageWith } from './paging';
-export { isRegisterPersonRegistrationReceipt } from './register-people';

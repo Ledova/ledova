@@ -11,7 +11,6 @@ import { useSignIn } from './useSignIn';
 vi.mock('@ledova/shared', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@ledova/shared')>()),
   signin: vi.fn(),
-  verifyAuth: vi.fn(),
 }));
 
 const signinMock = vi.mocked(signin);

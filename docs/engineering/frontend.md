@@ -36,8 +36,10 @@ resolves it through Metro ([shared package resolution](mobile.md#shared-package-
 site cannot import it, because its Docker context is `site/`. The package declares
 `"sideEffects": false`, so the dashboard's bundler drops shared code no module imports.
 
-Clients import the package as `@ledova/shared`, never by a deep path; inside a workspace package,
-imports are relative and never use the package's own name (`make check-self-imports` refuses that).
+Clients import from `@ledova/shared`. Its service, hook and utility indexes expose only the
+names clients and tests import. Keep internal helpers in their modules and use relative imports
+within the package.
+`make check-self-imports` flags a package importing itself by name.
 
 The account audience (`company`, `investing` or both) selects navigation, not company authority
 ([company authority boundaries](README.md#company-authority-boundaries)). Clients scope caches and
