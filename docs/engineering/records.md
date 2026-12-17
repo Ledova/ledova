@@ -841,11 +841,10 @@ carries `recorded_at`, `recorded_by_name`, its preparing appointment, `sources` 
 `company_recorded: true` and `verified_by_ledova: false`. People are named with their platform
 account numbers (`prepared_by_id`, `decided_by_id`, `recorded_by`, `appointee_id`).
 
-Every source `path` names a copy the archive carries. The history files' copies cover imports (with
-the ASIC extract), corrections and particulars changes; `retained_sources` in
-[company_pack_documents.py](../../backend/tokens/services/company_pack_documents.py) adds awards,
-vesting events, entitlement endings, vesting reversals, agreements, contributions, allotments,
-grants (with terms and acceptance) and transfers (with the instrument).
+Every source `path` names a copy the archive carries. The history files cover imports (including
+the ASIC extract), corrections and particulars changes. The mandate builder collects the other
+files as it reads each record, including grant terms and acceptance and transfer instruments.
+It uses the same sections to identify the appointments to include.
 
 ### Authority records and history
 
@@ -868,8 +867,8 @@ their profile carries `provided_by` `member`. `retain_until` is `FORMER_MEMBER_R
 [company_pack_documents.py](../../backend/tokens/services/company_pack_documents.py) chooses the
 stored files, all under `companies/<company id>/` ([private files](security.md#private-files)).
 
-- The history files' evidence copies come from the objects those files list, and `retained_sources`
-  adds the other company records' copies from the same snapshot.
+- The history and mandate builders select files from the same records they list in the pack.
+  Both run within the register snapshot.
 - While streaming a stored file the builder computes its size and SHA-256 and refuses the pack,
   naming the record, unless they are those its snapshot recorded.
 - Before writing, the builder sums the stored files, a member or class document by the size its

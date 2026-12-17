@@ -22,19 +22,10 @@ from tokens.exceptions import RegisterIntegrityError
 from tokens.models import (
     ClassDetailsRevision,
     ClassRightsRevision,
-    RegisterAgreement,
-    RegisterAllotment,
-    RegisterAward,
-    RegisterAwardEnd,
-    RegisterAwardVesting,
-    RegisterAwardVestingReversal,
-    RegisterContribution,
     RegisterEntry,
     RegisterExport,
     RegisterExportKind,
     RegisterExportRoute,
-    RegisterGrant,
-    RegisterTransfer,
     ShareRegister,
     ShareToken,
 )
@@ -294,24 +285,9 @@ def _build_company_pack(company, *, instruction, recipient, validate_contents=No
         member_documents, member_files = documents.member_documents(company)
         class_documents, class_files = documents.class_documents(company)
         copies = documents.evidence([*changes, *(item for share_class in classes for item in share_class["evidence"])])
-        mandate_source = mandates.section(company)
+        mandate_source, mandate_files = mandates.section(company)
         mandate_records = _json(mandate_source)
-        source_records = [
-            record
-            for model in (
-                RegisterAward,
-                RegisterAwardEnd,
-                RegisterAwardVestingReversal,
-                RegisterAwardVesting,
-                RegisterAgreement,
-                RegisterContribution,
-                RegisterAllotment,
-                RegisterGrant,
-                RegisterTransfer,
-            )
-            for record in model.objects.filter(company=company).order_by("created_at", "uuid")
-        ]
-        copies.update(documents.retained_sources(source_records))
+        copies.update(mandate_files)
         if validate_contents is not None:
             validate_contents(company, classes)
     stored = {**copies, **member_files, **class_files}

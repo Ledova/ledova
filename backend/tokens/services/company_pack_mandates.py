@@ -1,3 +1,5 @@
+from functools import partial
+
 from companies.models import CompanyAppointment
 from tokens.exceptions import RegisterIntegrityError
 from tokens.models import (
@@ -16,7 +18,7 @@ from tokens.models import (
     RegisterParticularsChange,
     RegisterTransfer,
 )
-from tokens.services.company_pack_documents import retained_evidence_path
+from tokens.services.company_pack_documents import retained_evidence
 from tokens.services.company_pack_history import _name
 
 
@@ -32,7 +34,7 @@ def _appointment(record, appointment, actor_id):
     return None if appointment is None else appointment.pk
 
 
-def _source(record, evidence_field, fingerprint_field, snapshot_field, document_field=None):
+def _source(record, evidence_field, fingerprint_field, snapshot_field, document_field=None, *, copies=None):
     evidence = getattr(record, evidence_field) if evidence_field else None
     document_id = getattr(record, document_field) if document_field else None
     snapshot = getattr(record, snapshot_field) or {}
@@ -52,7 +54,7 @@ def _source(record, evidence_field, fingerprint_field, snapshot_field, document_
         "name": snapshot.get("name"),
         "mime_type": snapshot.get("mime_type"),
         "size": snapshot.get("file_size"),
-        "path": retained_evidence_path(record, snapshot_field),
+        "path": retained_evidence(record, snapshot_field, snapshot, copies),
     }
 
 
@@ -245,14 +247,16 @@ def section(company):
         )
         for record in _records(RegisterParticularsChange, company).filter(member_association__isnull=True)
     ]
+    files = {}
+    retained = partial(_source, copies=files)
     grants = [
         _record(
             record,
             token=record.token,
             sources={
-                "authority": _source(record, "authority_evidence", "evidence_fingerprint", "evidence_snapshot"),
-                "terms": _source(record, "terms_evidence", "terms_fingerprint", "terms_snapshot"),
-                "acceptance": _source(record, "acceptance_evidence", "acceptance_fingerprint", "acceptance_snapshot"),
+                "authority": retained(record, "authority_evidence", "evidence_fingerprint", "evidence_snapshot"),
+                "terms": retained(record, "terms_evidence", "terms_fingerprint", "terms_snapshot"),
+                "acceptance": retained(record, "acceptance_evidence", "acceptance_fingerprint", "acceptance_snapshot"),
             },
             command={
                 "member": _member(record, record.member),
@@ -273,8 +277,8 @@ def section(company):
             record,
             token=record.token,
             sources={
-                "authority": _source(record, "authority_evidence", "evidence_fingerprint", "evidence_snapshot"),
-                "instrument": _source(record, "instrument_evidence", "instrument_fingerprint", "instrument_snapshot"),
+                "authority": retained(record, "authority_evidence", "evidence_fingerprint", "evidence_snapshot"),
+                "instrument": retained(record, "instrument_evidence", "instrument_fingerprint", "instrument_snapshot"),
             },
             command={
                 "from_member": _member(record, record.from_member),
@@ -294,7 +298,9 @@ def section(company):
         _fact(
             record,
             record.submitted_by,
-            sources={"agreement": _source(record, "agreement_evidence", "agreement_fingerprint", "agreement_snapshot")},
+            sources={
+                "agreement": retained(record, "agreement_evidence", "agreement_fingerprint", "agreement_snapshot")
+            },
             data={
                 "token": record.token_id,
                 "member": _member(record, record.member),
@@ -313,7 +319,7 @@ def section(company):
         _fact(
             record,
             record.submitted_by,
-            sources={"evidence": _source(record, "evidence", "evidence_fingerprint", "evidence_snapshot")},
+            sources={"evidence": retained(record, "evidence", "evidence_fingerprint", "evidence_snapshot")},
             data={"award": _related(record, record.award), "shares": str(record.shares), "vested_on": record.vested_on},
         )
         for record in _facts(RegisterAwardVesting, company)
@@ -322,7 +328,7 @@ def section(company):
         _fact(
             record,
             record.submitted_by,
-            sources={"evidence": _source(record, "evidence", "evidence_fingerprint", "evidence_snapshot")},
+            sources={"evidence": retained(record, "evidence", "evidence_fingerprint", "evidence_snapshot")},
             data={
                 "award": _related(record, record.award),
                 "unvested_shares": str(record.unvested_shares),
@@ -337,7 +343,7 @@ def section(company):
         _fact(
             record,
             record.submitted_by,
-            sources={"evidence": _source(record, "evidence", "evidence_fingerprint", "evidence_snapshot")},
+            sources={"evidence": retained(record, "evidence", "evidence_fingerprint", "evidence_snapshot")},
             data={
                 "award": _related(record, record.award),
                 "vesting": _related(record, record.vesting),
@@ -352,7 +358,7 @@ def section(company):
         _fact(
             record,
             record.recorded_by,
-            sources={"agreement": _source(record, "evidence", "evidence_fingerprint", "evidence_snapshot")},
+            sources={"agreement": retained(record, "evidence", "evidence_fingerprint", "evidence_snapshot")},
             data={"reference": record.reference, "agreed_on": record.agreed_on, "terms": record.terms},
         )
         for record in _facts(RegisterAgreement, company)
@@ -361,7 +367,7 @@ def section(company):
         _fact(
             record,
             record.recorded_by,
-            sources={"receipt": _source(record, "evidence", "evidence_fingerprint", "evidence_snapshot")},
+            sources={"receipt": retained(record, "evidence", "evidence_fingerprint", "evidence_snapshot")},
             data={
                 "amount": str(record.amount),
                 "currency": record.currency,
@@ -376,7 +382,7 @@ def section(company):
         _record(
             record,
             token=record.token,
-            sources={"authority": _source(record, "authority_evidence", "evidence_fingerprint", "evidence_snapshot")},
+            sources={"authority": retained(record, "authority_evidence", "evidence_fingerprint", "evidence_snapshot")},
             command={
                 "member": _member(record, record.member),
                 "new_member": record.new_member,
@@ -394,6 +400,13 @@ def section(company):
         for record in _records(RegisterAllotment, company)
     ]
     records = {
+        "awards": awards,
+        "vestings": vestings,
+        "award_ends": award_ends,
+        "vesting_reversals": vesting_reversals,
+        "agreements": agreements,
+        "contributions": contributions,
+        "allotments": allotments,
         "imports": imports,
         "corrections": corrections,
         "particulars_changes": particulars,
@@ -402,16 +415,7 @@ def section(company):
     }
     appointment_ids = {
         appointment
-        for rows in [
-            *records.values(),
-            awards,
-            vestings,
-            award_ends,
-            vesting_reversals,
-            agreements,
-            contributions,
-            allotments,
-        ]
+        for rows in records.values()
         for record in rows
         for appointment in [
             record["preparing_appointment"],
@@ -425,15 +429,4 @@ def section(company):
         .select_related("appointee__userprofile", "revocation__revoked_by__userprofile")
         .order_by("created_at", "uuid")
     ]
-    return {
-        "company": company.pk,
-        "appointments": appointments,
-        "awards": awards,
-        "vestings": vestings,
-        "award_ends": award_ends,
-        "vesting_reversals": vesting_reversals,
-        "agreements": agreements,
-        "contributions": contributions,
-        "allotments": allotments,
-        **records,
-    }
+    return {"company": company.pk, "appointments": appointments, **records}, files
