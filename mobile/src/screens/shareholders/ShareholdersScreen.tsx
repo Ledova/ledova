@@ -43,7 +43,7 @@ import { useAppTheme } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
 import { useCompanyPageScope } from '../../hooks/useCompanyPageScope';
-import { CompanyAccessNotice, RegisterUnavailable } from '../../components/RegisterAccess';
+import { CompanyAccessNotice, RegisterLoadState, RegisterUnavailable } from '../../components/RegisterAccess';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { AddShareholder } from './AddShareholder';
@@ -244,16 +244,8 @@ function CompanyShareholders({
           )}
         </>
       )}
-      {source.accountError ? (
-        <LoadError retry={source.retryAccount} busy={source.isRefreshing}>
-          Your account could not be loaded.
-        </LoadError>
-      ) : source.hasError || source.invalid ? (
-        <LoadError retry={source.retry} busy={source.isRefreshing}>
-          The register could not be loaded.
-        </LoadError>
-      ) : !source.ownershipReady ? (
-        <Loading>Loading the register…</Loading>
+      {source.accountError || source.hasError || source.invalid || !source.ownershipReady ? (
+        <RegisterLoadState source={source} loading={!source.ownershipReady} />
       ) : person.editing ? (
         <PersonForm person={person} />
       ) : adding !== null ? (
