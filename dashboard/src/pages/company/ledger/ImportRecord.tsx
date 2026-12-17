@@ -1,9 +1,9 @@
 import { RecordShell, RecordDownloadFailure, RecordStage } from '@pages/company/ledger/shared/RecordShell';
+import { stageStatus } from '@pages/company/ledger/shared/recordStatus';
 import { useRegisterTaskGuard } from './useRegisterTaskGuard';
 import {
   REGISTER_IMPORT_COPY,
   REGISTER_IMPORT_DECISIONS,
-  STAGE_TONES,
   formatDate,
   formatDateTime,
   formatShareCount,
@@ -108,14 +108,7 @@ export function ImportRecord({
           name={proposal.correctionOf ? 'Copied opening correction' : 'Copied opening'}
           figure={shareCount(totals.total)}
           facts={`${formatShortDate(proposal.asAt)} · ${totals.count} ${totals.count === 1 ? 'member' : 'members'}`}
-          status={
-            proposal.stage !== 'applied'
-              ? {
-                  tone: STAGE_TONES[proposal.stage] ?? 'waiting',
-                  label: REGISTER_IMPORT_COPY.STAGES[proposal.stage] ?? proposal.stage,
-                }
-              : undefined
-          }
+          status={proposal.stage !== 'applied' ? stageStatus(proposal.stage, REGISTER_IMPORT_COPY.STAGES) : undefined}
         >
           <Rows>
             <RecordStage stage={proposal.stage}>
