@@ -147,7 +147,7 @@ update-api-types:
 	node scripts/check-api-types.mjs --schema "$(API_TYPES_SCHEMA)" --update
 
 generate-api-schema:
-	cd backend && $(PYTHON) manage.py export_api_schema --settings=ledova_backend.settings.test_postgres \
+	cd backend && $(PYTHON) manage.py export_api_schema --settings=ledova_backend.settings.test \
 	  --file "$(abspath $(SCHEMA))" --report "$(abspath $(SCHEMA_ENVIRONMENT))"
 
 check-api-schema: generate-api-schema
