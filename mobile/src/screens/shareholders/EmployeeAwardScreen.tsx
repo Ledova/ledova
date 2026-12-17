@@ -32,6 +32,7 @@ import { RegisterAccess } from '../../components/RegisterAccess';
 import { useAppTheme } from '../../contexts';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
+import { useOwnerGuard } from '../../hooks/useOwnerGuard';
 import { useRetainedCompanyScope } from '../../hooks/useRetainedCompanyScope';
 import { AwardRecord } from './AwardRecord';
 import { useShareholderStyles } from './useShareholderStyles';
@@ -83,18 +84,8 @@ function OwnAward({
   const client = useQueryClient();
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
   const [refreshing, setRefreshing] = useState(false);
-  const guard = useMemo(
-    () => () => {
-      if (currentOwner() !== owner) throw new Error('Your signed-in account changed. Reopen the register.');
-    },
-    [owner, currentOwner],
-  );
-  const accountGuard = useMemo(
-    () => () => {
-      if (accountOwner() !== owner) throw new Error('Your signed-in account changed. Reopen the register.');
-    },
-    [owner, accountOwner],
-  );
+  const guard = useOwnerGuard(owner, currentOwner, 'Your signed-in account changed. Reopen the register.');
+  const accountGuard = useOwnerGuard(owner, accountOwner, 'Your signed-in account changed. Reopen the register.');
   const preferences = useUserPreferences();
   const classes = useRegisterClasses(owner, accountGuard, orderSubmissionSession, available);
   const listed = classes.data?.find((item) => item.uuid === token);
