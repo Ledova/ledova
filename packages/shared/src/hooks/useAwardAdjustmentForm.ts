@@ -1,26 +1,24 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { REGISTER_AWARD_COPY as COPY, REGISTER_AWARD_UNMET_COPY } from '../constants/business/register-awards';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { REGISTER_AWARD_COPY as COPY } from '../constants/business/register-awards';
 import {
   getRegisterAwardEnd,
   getRegisterAwardVestingReversal,
   recordRegisterAwardEnd,
   recordRegisterAwardVestingReversal,
 } from '../services/register-awards';
-import { uploadRegisterEvidence } from '../services/register-commands';
 import type {
   OwnCompanyAppointment,
   RegisterAward,
   RegisterAwardEndPreparation,
   RegisterAwardVestingReversalPreparation,
-  RegisterEvidence,
   RegisterEvidenceFile,
 } from '../types';
 import { utcToday } from '../utils/date';
-import { apiErrorSentence, createUserFriendlyError, failureStatus, refusalSentence } from '../utils/errors';
+import { createUserFriendlyError, failureStatus } from '../utils/errors';
 import { isRecordedRegisterAwardEnd, isRecordedRegisterAwardVestingReversal } from '../utils/register-awards';
-import { isRegisterEvidenceReceipt } from '../utils/register-commands';
 import { useApiClient } from './useApiClient';
-import { hasProblems, type Problems } from './useErrorSummary';
+import { useAwardSubmission } from './useAwardSubmission';
+import type { Problems } from './useErrorSummary';
 import type { OrderSubmissionSession } from './useSubmissionOwner';
 
 type Command = (
@@ -63,35 +61,10 @@ export function useAwardAdjustmentForm({
   const [companyEventOn, setCompanyEventOn] = useState('');
   const [reason, setReason] = useState('');
   const [file, setFile] = useState<RegisterEvidenceFile | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [held, setHeld] = useState(false);
-  const [error, setError] = useState('');
-  const live = useRef(true);
-  const unavailable = useRef(blocked || !visible);
   const preparable = useRef(canPrepare);
   useLayoutEffect(() => {
-    unavailable.current = blocked || !visible;
     preparable.current = canPrepare;
-  }, [blocked, visible, canPrepare]);
-  useEffect(() => {
-    live.current = true;
-    return () => {
-      live.current = false;
-    };
-  }, []);
-  const pending = useRef(false);
-  const upload = useRef<{ file: RegisterEvidenceFile; key: string; receipt: RegisterEvidence | null } | null>(null);
-  const operation = useRef<Command | null>(null);
-  const check = () => {
-    guard();
-    if (!live.current || unavailable.current)
-      throw createUserFriendlyError('Refresh company access and the current award records before continuing.');
-  };
-  const beforeWrite = () => {
-    check();
-    if (!preparable.current) throw createUserFriendlyError('Current preparation authority is required.');
-  };
-  const config = (current: () => void) => ({ ...session?.requestConfig(), ledovaSubmissionGuard: current });
+  }, [canPrepare]);
   const today = utcToday();
   const whole = (value: string) => /^\d+$/.test(value);
   const problems: Problems<
@@ -121,172 +94,116 @@ export function useAwardAdjustmentForm({
     reason: !reason.trim() && 'Enter the company’s reason.',
     file: !file && 'Choose the company’s supporting evidence.',
   };
-  const submit = async () => {
-    if (pending.current || busy || blocked || (!operation.current && hasProblems(problems))) return;
-    pending.current = true;
-    setBusy(true);
-    onHeldChange(true);
-    setError('');
-    try {
-      check();
-      let command = operation.current;
-      if (!command) {
-        beforeWrite();
-        if (!file) return;
-        const captured = {
-          unvestedShares,
-          vestedShares,
-          reversedShares,
-          companyEventOn,
-          reason: reason.trim(),
-          vesting,
-        };
-        if (upload.current?.file !== file) upload.current = { file, key: newKey(), receipt: null };
-        const request = {
-          companyId: award.company,
-          appointment: appointment.uuid,
-          kind: 'supporting' as const,
-          idempotencyKey: upload.current.key,
-        };
-        if (!upload.current.receipt) {
-          const { data } = await uploadRegisterEvidence(apiClient, { ...request, file }, config(beforeWrite));
-          beforeWrite();
-          if (!isRegisterEvidenceReceipt(data, request, file.size)) {
-            upload.current = null;
-            throw createUserFriendlyError('The uploaded evidence could not be confirmed. Upload it again.');
-          }
-          upload.current.receipt = data;
-        }
-        const common = {
-          operationId: newKey(),
-          appointment: appointment.uuid,
-          companyEventOn: captured.companyEventOn,
-          reason: captured.reason,
-          evidence: upload.current.receipt.uuid,
-        };
-        command = captured.vesting
-          ? {
-              kind: 'reversal',
-              request: { ...common, vesting: captured.vesting, reversedShares: captured.reversedShares },
-              confirmed: false,
-              uncertain: false,
-              evidenceFingerprint: upload.current.receipt.sha256,
-            }
-          : {
-              kind: 'end',
-              request: {
-                ...common,
-                award: award.uuid,
-                unvestedShares: captured.unvestedShares,
-                vestedShares: captured.vestedShares,
-              },
-              confirmed: false,
-              uncertain: false,
-              evidenceFingerprint: upload.current.receipt.sha256,
-            };
-        operation.current = command;
-        setHeld(true);
-      }
-      const lookup = async () => {
-        try {
-          check();
-          const valid =
-            command.kind === 'end'
-              ? isRecordedRegisterAwardEnd(
-                  (await getRegisterAwardEnd(apiClient, command.request.operationId, config(check))).data,
-                  command.request,
-                  award.company,
-                  command.evidenceFingerprint,
-                )
-              : isRecordedRegisterAwardVestingReversal(
-                  (await getRegisterAwardVestingReversal(apiClient, command.request.operationId, config(check))).data,
-                  command.request,
-                  award.company,
-                  award.uuid,
-                  command.evidenceFingerprint,
-                );
-          check();
-          if (!valid) throw createUserFriendlyError(COPY.ADJUSTMENT_FAILED);
-          return true;
-        } catch (cause) {
-          check();
-          if (failureStatus(cause) !== 404) throw cause;
-          return false;
-        }
+  const { busy, held, error, submit } = useAwardSubmission<Command>({
+    guard,
+    blocked,
+    visible,
+    session,
+    newKey,
+    file,
+    problems,
+    onHeldChange,
+    onRecorded,
+    clearUploadOnConflict: false,
+    ensureAuthority: () => {
+      if (!preparable.current) throw createUserFriendlyError('Current preparation authority is required.');
+    },
+    messages: {
+      unavailable: 'Refresh company access and the current award records before continuing.',
+      upload: 'The uploaded evidence could not be confirmed. Upload it again.',
+      refused:
+        'The original change was not recorded and was refused. Close this form and start again with current company authority.',
+      failed: COPY.ADJUSTMENT_FAILED,
+    },
+    create: async ({ beforeWrite, upload }, target) => {
+      beforeWrite();
+      const captured = {
+        unvestedShares,
+        vestedShares,
+        reversedShares,
+        companyEventOn,
+        reason: reason.trim(),
+        vesting,
       };
-      let absent = false;
-      if (command.uncertain && !command.confirmed) {
-        command.confirmed = await lookup();
-        absent = !command.confirmed;
+      const receipt = await upload(target, award.company, appointment.uuid, beforeWrite);
+      const common = {
+        operationId: newKey(),
+        appointment: appointment.uuid,
+        companyEventOn: captured.companyEventOn,
+        reason: captured.reason,
+        evidence: receipt.uuid,
+      };
+      if (captured.vesting) {
+        return {
+          kind: 'reversal',
+          request: { ...common, vesting: captured.vesting, reversedShares: captured.reversedShares },
+          confirmed: false,
+          uncertain: false,
+          evidenceFingerprint: receipt.sha256,
+        };
       }
-      if (!command.confirmed) {
-        try {
-          const writeGuard = command.uncertain ? check : beforeWrite;
-          writeGuard();
-          const valid =
-            command.kind === 'end'
-              ? isRecordedRegisterAwardEnd(
-                  (await recordRegisterAwardEnd(apiClient, command.request, config(writeGuard))).data,
-                  command.request,
-                  award.company,
-                  command.evidenceFingerprint,
-                )
-              : isRecordedRegisterAwardVestingReversal(
-                  (await recordRegisterAwardVestingReversal(apiClient, command.request, config(writeGuard))).data,
-                  command.request,
-                  award.company,
-                  award.uuid,
-                  command.evidenceFingerprint,
-                );
-          check();
-          if (!valid) throw createUserFriendlyError(COPY.ADJUSTMENT_FAILED);
-          command.confirmed = true;
-        } catch (cause) {
-          const status = failureStatus(cause);
-          if (!absent || !status || status < 400 || status >= 500) throw cause;
-          command.confirmed = await lookup();
-          if (!command.confirmed) {
-            operation.current = null;
-            setHeld(false);
-            setError(
-              'The original change was not recorded and was refused. Close this form and start again with current company authority.',
-            );
-            return;
-          }
-        }
-      }
-      await onRecorded();
-      operation.current = null;
-      if (live.current) {
-        setHeld(false);
-        onHeldChange(false);
-      }
-    } catch (cause) {
-      const status = failureStatus(cause);
-      if (operation.current && !operation.current.confirmed) {
-        if (!status || status >= 500) operation.current.uncertain = true;
-        else if (!operation.current.uncertain) {
-          operation.current = null;
-          if (live.current) setHeld(false);
-        }
-      }
+      return {
+        kind: 'end',
+        request: {
+          ...common,
+          award: award.uuid,
+          unvestedShares: captured.unvestedShares,
+          vestedShares: captured.vestedShares,
+        },
+        confirmed: false,
+        uncertain: false,
+        evidenceFingerprint: receipt.sha256,
+      };
+    },
+    lookup: async (command, { check, config }) => {
       try {
         check();
-      } catch {
-        return;
+        const valid =
+          command.kind === 'end'
+            ? isRecordedRegisterAwardEnd(
+                (await getRegisterAwardEnd(apiClient, command.request.operationId, config(check))).data,
+                command.request,
+                award.company,
+                command.evidenceFingerprint,
+              )
+            : isRecordedRegisterAwardVestingReversal(
+                (await getRegisterAwardVestingReversal(apiClient, command.request.operationId, config(check))).data,
+                command.request,
+                award.company,
+                award.uuid,
+                command.evidenceFingerprint,
+              );
+        check();
+        if (!valid) throw createUserFriendlyError(COPY.ADJUSTMENT_FAILED);
+        return true;
+      } catch (cause) {
+        check();
+        if (failureStatus(cause) !== 404) throw cause;
+        return false;
       }
-      setError(
-        refusalSentence(cause, REGISTER_AWARD_UNMET_COPY) ??
-          apiErrorSentence(cause, COPY.ADJUSTMENT_FAILED, COPY.ADJUSTMENT_FAILED),
-      );
-    } finally {
-      pending.current = false;
-      if (live.current) {
-        setBusy(false);
-        onHeldChange(!!operation.current);
-      }
-    }
-  };
+    },
+    record: async (command, { check, beforeWrite, config }) => {
+      const current = command.uncertain ? check : beforeWrite;
+      current();
+      const valid =
+        command.kind === 'end'
+          ? isRecordedRegisterAwardEnd(
+              (await recordRegisterAwardEnd(apiClient, command.request, config(current))).data,
+              command.request,
+              award.company,
+              command.evidenceFingerprint,
+            )
+          : isRecordedRegisterAwardVestingReversal(
+              (await recordRegisterAwardVestingReversal(apiClient, command.request, config(current))).data,
+              command.request,
+              award.company,
+              award.uuid,
+              command.evidenceFingerprint,
+            );
+      check();
+      if (!valid) throw createUserFriendlyError(COPY.ADJUSTMENT_FAILED);
+    },
+  });
   return {
     unvestedShares,
     setUnvestedShares,
