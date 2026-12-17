@@ -9,15 +9,7 @@ import type { useCompanySelection } from './useCompanySelection';
 
 type CompanyActionRead = Pick<
   ReturnType<typeof useCompanySelection>,
-  | 'assertCurrent'
-  | 'requestConfig'
-  | 'companyKey'
-  | 'scopeKey'
-  | 'canAdmin'
-  | 'ownerBusiness'
-  | 'error'
-  | 'isRefreshing'
-  | 'refetch'
+  'assertCurrent' | 'requestConfig' | 'canAdmin' | 'error' | 'isRefreshing' | 'refetch'
 >;
 export const COMPANY_EDIT_FIELDS = [
   ['name', 'Company name', FIELD_LIMITS.COMPANY_NAME],

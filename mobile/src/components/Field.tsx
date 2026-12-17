@@ -1,13 +1,5 @@
 import type { ReactNode, Ref } from 'react';
-import {
-  Pressable,
-  Text,
-  View,
-  type PressableProps,
-  type StyleProp,
-  type ViewInstance,
-  type ViewStyle,
-} from 'react-native';
+import { Pressable, Text, View, type PressableProps, type ViewInstance } from 'react-native';
 import { CheckIcon, MinusIcon } from 'phosphor-react-native';
 import type { UploadFile } from '@ledova/shared';
 import { useAppTheme, useThemedStyles } from '../contexts';
@@ -89,23 +81,19 @@ export function Field({
 export function Checkbox({
   label,
   children,
-  accessibilityLabel = label,
   checked,
   indeterminate = false,
   disabled,
   error,
-  style,
   hitSlop = label ? 4 : 12,
   onChange,
 }: {
   label: string;
-  accessibilityLabel?: string;
   children?: ReactNode;
   checked: boolean;
   indeterminate?: boolean;
   disabled: boolean;
   error: string | null;
-  style?: StyleProp<ViewStyle>;
   hitSlop?: PressableProps['hitSlop'];
   onChange: (checked: boolean) => void;
 }) {
@@ -142,13 +130,13 @@ export function Checkbox({
   return (
     <Pressable
       accessibilityRole="checkbox"
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={label}
       accessibilityState={{ checked: indeterminate ? 'mixed' : checked, disabled }}
       accessibilityHint={error ?? undefined}
       disabled={disabled}
       hitSlop={hitSlop}
       onPress={() => onChange(indeterminate || !checked)}
-      style={[look.choice, !!children && look.record, disabled && look.disabled, style]}
+      style={[look.choice, !!children && look.record, disabled && look.disabled]}
     >
       <View style={[look.box, (checked || indeterminate) && look.ticked]}>
         {indeterminate ? (

@@ -136,7 +136,9 @@ in the address, with a breadcrumb and browser Back/Forward. Shares and percentag
 A company administrator can enable **Share ownership overview with members** in Settings → Profile →
 Company details, with **Edit**. It starts off. When enabled, the selected company's overview shows its issued-share
 total, shareholder count and share classes, alongside the member's own quantity and percentage
-within each class. Selecting a class shows the member's position, without reading other holders.
+within each class. For example, if a class accounts for 15 of 375 shares, its code sits beside
+**4.00% of all shares**. A member holding 10 sees **You hold 10** and **66.67% of class**
+under the 15 issued shares. Selecting the class shows their position without reading other holders.
 The company retains who last changed the setting and when. The overview shares no other holder's
 name, identifier, address, award, documents or entry details and grants no company appointment.
 Turning sharing off or losing current association access removes the shared figures. Without that
@@ -147,15 +149,22 @@ inspection arrangements remain with the company.
 These charts count issued shares, not voting power or value; different classes can carry different
 rights. Class-rights disclosure remains separate work. Mobile **Dashboard** shows the same overview
 for the selected company, with the class card and the member's awards; **Switch company** chooses
-among the person's companies. The web and mobile both keep employee awards
-separate, with the original promise and its remaining and ended quantities. The
-web award bar includes unvested, vested but unissued, issued and ended rights; issued award shares
-already belong to the holding. Its summary shows the promise and nonzero quantities, with the full
-breakdown and terms under **Show award details**. This read-only overview is the whole web Dashboard.
+among the person's companies. The Dashboard keeps employee awards separate from holdings.
+Each award shows the original promise and its nonzero quantities, including ended rights.
+**Issued from award** is the cumulative number issued through that award. A transfer changes
+the holding while leaving that figure unchanged. Use the class balance for current ownership.
+
+For multiple awards, the heading and details control use the same list number, even when
+filtering by class. These numbers describe the current list and can change when records are
+added. Expand an award to see vestings, reversals and ended rights in date order, followed
+by the terms and vesting schedule. The company records vesting separately from the schedule.
+
 **Settings** → **Profile** shows the person's own Personal information, and Company details for a company
 administrator; it has no card for how a company's register records them. The entries
 that changed their holding in each class are in **Documents** → **Certificates**. On the web and on mobile, a class card's **Certificates** opens
-the same page for that class.
+the same page for that class. If its history is temporarily unavailable, the member can
+retry it or choose another class. Ledova hides the failed history, including cached entries.
+Unverified access still blocks the member record.
 
 ### Particulars from Profile
 
@@ -188,10 +197,10 @@ that day, using only the Profile fields that were filled in.
 A member with a current association receives an ordinary notification when shares vest under their
 award, and when the company applies a grant or allotment that issues shares to them (an award's
 shares included). Each one names the company (and the class, for an issue) but no quantities,
-because notifications can show on a locked screen. On mobile, a vesting notice opens the award’s
-details on Dashboard and an issue opens the class in Certificates. If access has ended, the app
-shows that the records are unavailable. A
-**Certificate ready** notice sent before certificate requests were removed stays in the inbox and
+because notifications can show on a locked screen. On web and mobile, a vesting notice opens the specific award’s
+details on Dashboard. An issue notice opens the member’s share class in Certificates, even when
+the member also manages the company. If access has ended, the app explains that the record is
+unavailable. A **Certificate ready** notice sent before certificate requests were removed stays in the inbox and
 opens nothing, and so does a notification of a company notice sent before Notices were removed.
 Nothing is sent for a revoked association, for changes recorded before the member accepted an
 invitation, for transfers or for a change to their particulars.

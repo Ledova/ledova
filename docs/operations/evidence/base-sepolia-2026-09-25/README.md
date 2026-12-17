@@ -5,7 +5,7 @@ synthetic test controls on Base Sepolia, chain 84532. They contain public wallet
 and contract addresses, code hashes, block identities, registry state and
 zero-value self-transfer `eth_call` inputs/results. They contain no credentials,
 private paths, internal infrastructure or database identifiers, or queue records.
-The [approval-control evidence](../../approval-controls.md#base-sepolia) explains
+The [approval-control evidence](../approval-controls-2026-09.md#base-sepolia) explains
 the fixture exceptions, transaction history and acceptance limits.
 
 | Snapshot | Recorded at, 25 September 2026 UTC | Finalized block | Observed result |

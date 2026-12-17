@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { Alert, Keyboard, Text, View, type ScrollViewInstance } from 'react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import {
   PASSWORD_PROBLEMS,
@@ -8,10 +8,11 @@ import {
   formatDateTime,
   formatShortDate,
 } from '@ledova/shared';
-import { Action, Actions, Outcome, Rows, Section, SwitchRow } from '../../components/Ledger';
+import { Action, Outcome, Rows, Section, SwitchRow } from '../../components/Ledger';
 import { CustomModal } from '../../components/modal';
 import { useAppLock, useThemedStyles } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
+import { PasswordToggle } from '../../components/Input';
 import { Field } from '../../components/Field';
 import { useUserProfile } from '../../hooks/useUserProfile';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
@@ -61,6 +62,29 @@ function SettingRow({
   );
 }
 
+function PasswordField({ label, editable, ...props }: ComponentProps<typeof Field>) {
+  const [shown, setShown] = useState(false);
+  return (
+    <Field
+      {...props}
+      label={label}
+      editable={editable}
+      secureTextEntry={!shown}
+      autoCapitalize="none"
+      autoCorrect={false}
+      spellCheck={false}
+      trailing={
+        <PasswordToggle
+          field={label.toLowerCase()}
+          shown={shown}
+          disabled={!editable}
+          onPress={() => setShown(!shown)}
+        />
+      }
+    />
+  );
+}
+
 export function AccountSettings() {
   const styles = useCompanyStyles();
   const navigation = useNavigation<NavigationProp<SignedInStackParamList>>();
@@ -71,7 +95,7 @@ export function AccountSettings() {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [showPasswords, setShowPasswords] = useState(false);
+  const passwordForm = useRef<ScrollViewInstance>(null);
   const [error, setError] = useState<string | null>(null);
   const [changed, setChanged] = useState(false);
   const [securityPending, setSecurityPending] = useState(false);
@@ -83,7 +107,6 @@ export function AccountSettings() {
     setCurrentPassword('');
     setNewPassword('');
     setConfirmPassword('');
-    setShowPasswords(false);
     setError(null);
   };
   const secure = async (action: () => Promise<unknown>) => {
@@ -112,9 +135,11 @@ export function AccountSettings() {
   };
   const savePassword = async () => {
     if (busy) return;
+    Keyboard.dismiss();
     const problem = Object.values(changePasswordProblems(currentPassword, newPassword, confirmPassword)).find(Boolean);
     const failure = problem || (await settings.changeUserPassword(currentPassword, newPassword, confirmPassword));
     if (failure) {
+      passwordForm.current?.scrollTo({ y: 0, animated: false });
       setError(failure);
       return;
     }
@@ -202,6 +227,7 @@ export function AccountSettings() {
       <CustomModal
         visible={changing}
         title="Change password"
+        scrollRef={passwordForm}
         busy={busy}
         onClose={close}
         actions={
@@ -214,38 +240,31 @@ export function AccountSettings() {
           />
         }
       >
-        {(
-          [
-            ['Current password', currentPassword, setCurrentPassword],
-            ['New password', newPassword, setNewPassword],
-            ['Confirm new password', confirmPassword, setConfirmPassword],
-          ] as const
-        ).map(([label, value, onChange]) => (
-          <Field
-            key={label}
-            label={label}
-            value={value}
-            onChange={onChange}
-            editable={!busy}
-            secureTextEntry={!showPasswords}
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
-        ))}
-        <Actions>
-          <Action
-            label={showPasswords ? 'Hide' : 'Show'}
-            accessibilityLabel={`${showPasswords ? 'Hide' : 'Show'} (passwords)`}
-            disabled={busy}
-            onPress={() => setShowPasswords(!showPasswords)}
-          />
-        </Actions>
-        <Text style={styles.muted}>{PASSWORD_PROBLEMS.LENGTH}</Text>
         {error && (
           <Text accessibilityRole="alert" style={styles.error}>
             {error}
           </Text>
         )}
+        {(
+          [
+            ['Current password', currentPassword, setCurrentPassword, 'current-password'],
+            ['New password', newPassword, setNewPassword, 'new-password', PASSWORD_PROBLEMS.LENGTH],
+            ['Confirm new password', confirmPassword, setConfirmPassword, 'new-password'],
+          ] as const
+        ).map(([label, value, onChange, autoComplete, hint]) => (
+          <PasswordField
+            key={label}
+            label={label}
+            value={value}
+            autoComplete={autoComplete}
+            hint={error === hint ? undefined : hint}
+            onChange={(text) => {
+              if (error) setError(null);
+              onChange(text);
+            }}
+            editable={!busy}
+          />
+        ))}
       </CustomModal>
     </>
   );
@@ -354,14 +373,11 @@ export function AccountData() {
           inbox notifications. Company records and documents and session-security records remain. Contact
           hello@ledova.io for other privacy requests.
         </Text>
-        <Field
+        <PasswordField
           label="Current password"
           value={currentPassword}
           onChange={setCurrentPassword}
           editable={!busy}
-          secureTextEntry
-          autoCapitalize="none"
-          autoCorrect={false}
           autoComplete="current-password"
           maxLength={255}
         />

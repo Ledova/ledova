@@ -312,6 +312,7 @@ it('invites and associates a member, recovers one exact request and refuses cach
   const shareClasses = screen.getByRole('list', { name: 'Share classes' });
   expect(within(shareClasses).getByRole('button', { name: 'Explore Ordinary (ORD)' })).toBeTruthy();
   expect(within(shareClasses).getByText('10 shares')).toBeTruthy();
+  expect(within(shareClasses).queryByText(/of class/)).toBeNull();
   expect(screen.queryByText(MEMBER_RECORD.name)).toBeNull();
   expect(screen.queryByText(MEMBER_RECORD.residentialAddress)).toBeNull();
   expect(screen.queryByRole('button', { name: 'Read own entries for Ordinary' })).toBeNull();
@@ -360,6 +361,9 @@ it('invites and associates a member, recovers one exact request and refuses cach
   expect(screen.queryByRole('button', { name: 'Your shares' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Back to overview' })).toBeNull();
   const preference = screen.getByRole('button', { name: 'Explore Preference (PRF)' });
+  expect(within(shareClasses).getByText('You hold 10')).toBeTruthy();
+  expect(within(shareClasses).getByText('1.00% of class')).toBeTruthy();
+  expect(within(preference).queryByText(/You hold/)).toBeNull();
   fireEvent.click(preference);
   await screen.findByRole('heading', { name: 'Preference' });
   const classDetails = screen.getByRole('heading', { name: 'Preference' }).closest('section')!;
@@ -371,6 +375,11 @@ it('invites and associates a member, recovers one exact request and refuses cach
   const ordinaryDetails = (await screen.findByRole('heading', { name: 'Ordinary' })).closest('section')!;
   expect(within(ordinaryDetails).getByText('1.00%')).toBeTruthy();
   expect(within(ordinaryDetails).getByText('10')).toBeTruthy();
+  fireEvent.click(within(ordinaryDetails).getByRole('link', { name: /Certificates/ }));
+  await screen.findByRole('list', { name: 'Certificate records' });
+  fireEvent.click(screen.getByRole('link', { name: 'Back to Dashboard' }));
+  const restored = await screen.findByRole('heading', { name: 'Ordinary' });
+  await waitFor(() => expect(document.activeElement).toBe(restored));
   fireEvent.click(screen.getByRole('button', { name: 'Back to overview' }));
   holdMemberRecord = true;
   release = undefined;
@@ -477,11 +486,11 @@ it('invites and associates a member, recovers one exact request and refuses cach
   expect(screen.queryByRole('list', { name: 'Your companies' })).toBeNull();
   await switchCompany('Company 2', 'company 2');
   expect((await screen.findByRole('region', { name: 'Company ownership summary' })).textContent).toContain('2,000');
-  expect(screen.getByRole('list', { name: 'Share classes' }).textContent).toContain('You: 20');
+  expect(screen.getByRole('list', { name: 'Share classes' }).textContent).toContain('You hold 20');
   expect(screen.queryByText('1,500')).toBeNull();
   await switchCompany('Company 3', 'company 3');
   expect((await screen.findByRole('region', { name: 'Company ownership summary' })).textContent).toContain('3,000');
-  expect(screen.getByRole('list', { name: 'Share classes' }).textContent).toContain('You: 30');
+  expect(screen.getByRole('list', { name: 'Share classes' }).textContent).toContain('You hold 30');
   expect(screen.queryByText('2,000')).toBeNull();
   await switchCompany(MEMBER_RECORD.company.name);
   expect((await screen.findByRole('region', { name: 'Company ownership summary' })).textContent).toContain('1,500');
@@ -531,6 +540,7 @@ it('invites and associates a member, recovers one exact request and refuses cach
   expect(within(certificateRow).queryByText(MEMBER_RECORD.name)).toBeNull();
   expect(within(certificateRow).queryByText(/Certificate:|Can prepare|None due|Not applicable/)).toBeNull();
   expect(within(certificatesCard).queryByRole('button')).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Back to Dashboard' })).toBeNull();
   expect(screen.queryByRole('button', { name: /^Filters/ })).toBeNull();
   expect(screen.queryByRole('heading', { name: 'Share history' })).toBeNull();
   fireEvent.click(screen.getByRole('link', { name: 'Dashboard' }));

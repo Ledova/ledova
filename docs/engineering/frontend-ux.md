@@ -71,9 +71,11 @@ alone from approval with issue. Recheck the exact preview and permissions. A wit
 stays visible with its confirmation disabled.
 
 Use `Modal` on web and `CustomModal` on mobile for brief confirmations. Label by the heading
-and use `accessibilityViewIsModal` on mobile. Scroll the body inside. End with `ModalActions`,
-plain action first and primary last. Web `formId` lets Enter submit the body form. While busy,
-hold Cancel, backdrop, Escape or Android Back and name the work.
+and use `accessibilityViewIsModal` on mobile. On web, scroll the whole dialog in the overlay
+so the fields and actions stay reachable with enlarged text. On native, scroll the body
+between the heading and actions. End with `ModalActions`, plain action first and primary last.
+Web `formId` lets Enter submit the body form. While busy, hold Cancel, backdrop, Escape or
+Android Back and name the work.
 
 ### Register screens
 
@@ -82,8 +84,8 @@ hold Cancel, backdrop, Escape or Android Back and name the work.
 | [Share classes](../business/register.md#the-share-class-page) | List classes oldest first throughout register tasks. Use compact links with issued count and `classFacts`. Offer Select next to Add below the list only if a class is removable. Reveal the start of the list, replace links with whole-row checkboxes and show Cancel beside Review deletion for removable selections. Keep a 44px checkbox column on web and 44-point targets on mobile. Select all includes protected rows, supports mixed state and appears only for multiple classes. Review removals and reasons for keeping others. Report partial outcomes. |
 | [Ledger setup](../business/register.md#opening-a-register) | One card with Share class, Class rights, Shareholders and Review. Omit presets whose code is used. Ask for custom fields only for Another class. Group class fields and record date in a responsive grid. Put step-specific actions together in the footer. On Review, keep Cancel beside confirmation and preserve the saved draft on exit. Block cancellation during submission and recovery. Metadata and rights editors replace the footer and block step changes until saved, cancelled or recovered. |
 | [Completed class](../business/issuing-shares.md#class-rights) | Class details, Class rights, then Summary. Keep Edit with details and Delete below the cards. Hide deletion while editing. For authorised preparers link disabled actions to visible server reasons. Confirm the named class and irreversible loss of all its records for everyone. Rights groups start unrecorded. Reveal relevant fields on selection and collect extra conditions in Additional terms. |
-| [Shareholders](../business/register.md#choosing-a-person) | Below `md` list only classes held per person. Add and New change reuse the same choices. Preserve list filters and page. An opening shortcut hides unrelated steps, rows and source copies while editing a person. Restore the draft on return. Saving a person alone must say no shares were assigned. |
-| [Shareholder](../business/register.md#a-shareholders-page) | Lead with holdings and personal documents. Pair Transfer with New change for one holding and keep Transfer on its class for multiple holdings. Group address and member access under Shareholder details, with history last. Show profile-managed particulars in place of editing when applicable. Show changes before and after side by side or stacked. Documents belong to the person. Add appends files and needs a holding. Confirm deletion once. Keep class-wide documents with rights. |
+| [Shareholders](../business/register.md#choosing-a-person) | Below `md` list only classes held per person. Add and Add shares reuse the same choices. Preserve list filters and page. An opening shortcut hides unrelated steps, rows and source copies while editing a person. Restore the draft on return. Saving a person alone must say no shares were assigned. |
+| [Shareholder](../business/register.md#a-shareholders-page) | Lead with holdings and personal documents. End Holdings with one Change holdings action, or Add shares for a person without holdings. Replace the card with eligible actions. Show Transfer out and Transfer in separately, then ask for a class only when necessary. Preserve direction and return to the person on cancellation. Group address and member access under Shareholder details, with history last. Show profile-managed particulars in place of editing when applicable. Show changes before and after side by side or stacked. Documents belong to the person. Add appends files and needs a holding. Confirm deletion once. Keep class-wide documents with rights. |
 | [Member access](../business/member-records.md#member-access) | Separate People and Invitations, with dates, status and any deadline. Invite replaces the list. Ask for a reason only on the selected revocation. Distinguish provider acceptance from delivery. |
 | [Employee awards](../business/issuing-shares.md#employee-awards-and-vesting) | Show all classes until filtered. Lock the class through preparation and recovery. Link recipient, date and promised, vested and issued counts to the award. Keep Agreement visible while Entitlement hosts vesting or adjustment forms. Hide unrelated actions. Keep correction beside its eligible event. |
 | [Issues](../business/issuing-shares.md#ways-to-issue-shares) and [transfers](../business/register.md#non-paid-transfers-between-members) | Use `GroupedRecords` and shared `recordGroups`. Group by pending decision, completed or rejected, newest company date first, undated last. Expand the whole summary for details. Reveal a focused or pending record beyond the cap. Return to records after preparation, except a saved grant can open for review once with current approval and issue permissions. |
@@ -107,12 +109,17 @@ recording step. Keep administrator and member labels separate. The label grants 
 On phones, use compact label and value rows below 370px for three figures or 320px for two
 columns, or when a formatted value exceeds seven or nine characters respectively. Otherwise
 show four figures in two rows on phones and one row on desktop. Where company totals are
-shared, align the member's count under the class total. Pair labels and values in the class
-breakdown and let long values wrap.
+shared, keep the class's percentage of all issued shares with its code. For a positive holding,
+align **You hold** and the member's percentage **of class** under the class total. Use
+`memberClassPosition` on web and native. Omit the percentage when the class total is unavailable.
+Pair labels and values in the class breakdown and let long values wrap.
 Keep awards separate below ownership, showing the promise and nonzero quantities with details
 on demand. Show the award count beside the member role. Name the class from the authorised
 ownership view when available. With no personal position, explain the member’s own balance
-and why an award alone has no certificate. Explain when issued shares already count in the holding.
+and why an award alone has no certificate. Distinguish cumulative issues from
+current holdings after transfers. On both clients use the shared award breakdown and dated
+history. Distinguish multiple awards by list position before filtering and pair each disclosure
+with its award. Wrap long references and quantities within the card.
 
 - Place one ring at the top beside the class list on desktop. Keep the list usable on phones
   or chart failure. Rank classes by issued count. Show full names, codes, counts, percentages
@@ -128,7 +135,10 @@ and why an award alone has no certificate. Explain when issued shares already co
   immediately above the details. Return to the class row on its page or to search if unavailable.
   Native restores the overview scroll position. Keep decisions on the overview.
 - Show Class details for authorised readers and Certificates for members in a class they hold.
-  Use a chevron for rows that open detail. No second class filter.
+  Open Certificates from a holding with a header Back action to that Dashboard class.
+  Choosing another history here replaces the current view so Back takes one step.
+  Direct and menu visits keep normal navigation. Bring a linked or restored class into
+  view when its details load. Use a chevron for rows that open detail. No second class filter.
 - Only company-authorised readers see ranked holders. Keep exact quantities and percentages
   visible beside bars, stacking above them on narrow screens. Use the full class on a fixed
   0–100% scale across pages. Never inflate small holdings. Holder rows highlight only.
@@ -181,6 +191,10 @@ invitations keep their own exits. Show the invitation without Team management co
 Protect unsaved name and address changes when switching away from Profile. Keep the draft
 when the user stays. Opening the editor or restoring the original values needs no warning.
 
+In Settings, give each password field its own labelled visibility control. Reopen password
+forms empty and masked. Put the length hint with the new password and show
+it once. On native, dismiss the keyboard on Save and bring any refusal into view.
+
 Keep personal Profile editing separate from company details. Use compact rows with the label
 at left and status, value or action at right for Account and Data and privacy. Use Team's
 appointment rows and keep [platform-specific confirmations](../business/participants.md#settings).
@@ -217,8 +231,9 @@ particulars change's) keeps its destination's title there through `documentTitle
 out of the browser's history. After
 a route change, including a Ledger view, focus moves to the page's heading once any closing dialog
 has handed focus back, unless the page has already focused something of its own, such as the
-register class it opens at. Focus stays where it is when a dialog stays open, after a redirect such
-as from `/` to your dashboard, and after a change to the search, filter or page in the address.
+register class it opens at. Keep focus in an open dialog and avoid moving it on redirects or
+while filtering. In Shareholders, paging focuses the list heading. Back from a current shareholder
+returns to the visible link for that person in the same list entry when available.
 
 Focus outlines come in one style: two pixels in the focus colour (`--color-border-focus`), set once
 for `:focus-visible` in `dashboard/src/styles/index.css`. Text fields, and the sign-in and sign-up
@@ -265,8 +280,8 @@ Mobile asks before sign-out and disabling biometric sign-in.
 Use `Outcome` for a one-line result under the change or on the record reached. Name the record
 in words and keep the line until the next action. Mount an empty, visually hidden `role="status"`
 region before the update, or focus the destination record. Avoid toasts. Class deletion reports
-at the top of Share classes. Sign-in and signup keep boxed outcomes. Mobile uses native alerts
-for password changes and some failures and warnings.
+at the top of Share classes. Sign-in and signup keep boxed outcomes. Mobile confirms password changes
+under Security and shows failures in the form.
 
 ## Copy
 
@@ -441,7 +456,10 @@ permitted result set. Use these patterns on both clients.
   Escape and outside dismissal, scrolling inside viewport bounds. Opening the panel or editing
   a draft starts no new results read. Keep the class visible and respect unfinished work.
 - **Applying filters.** Shareholders puts Search people above Share class and applies class
-  changes immediately. Certificates retains dismissed drafts. Apply writes `class`, `q`
+  changes immediately. Keep Clear on one line beside search. Show the selected class code in
+  the results heading, even for no matches. Bring new results into view when criteria change.
+  Dismissing an unchanged filter keeps the list position.
+  Certificates retains dismissed drafts. Apply writes `class`, `q`
   and `certificate_status` to the address. Clear keeps the class. Both close the panel and
   return focus to its button. Filter company entries on the server before paging.
 - **Address.** `useListParams` keeps search (`q`), filters and page in the URL. Typing replaces
@@ -598,8 +616,10 @@ by a local helper or a browser `toLocale…` call:
 - **Share counts** use `formatShareCount`, a count with its noun uses `shareCount` ("1 share",
   "1,315 shares", or with a qualifier, "1 issued share") and a signed change uses `shareChange`
   ("+1,000"). Gathered in `packages/shared/src/utils/formatting.ts` with `sharePercentage`.
-- **Percentages of a class** use `sharePercentage`, rounded half-up to two places, "<0.01%" for a
-  holding too small to show and "Not recorded" without issued shares.
+- **Share percentages** use `sharePercentage` in visible text and accessibility labels. Round
+  half-up to two places. For partial holdings that round to zero or the full total, show
+  `<0.01%` or `>99.99%`. Keep `0.00%` and `100.00%` for exact values. Without an issued total,
+  show "Not recorded". Use the original counts for calculations and chart sizes.
 - **Amounts** use `formatMoney`, which names its currency: "AUD 1,234.50".
 - **On screen** the dashboard's records format their dates, share counts and amounts: register
   records, team invitations and confirmations. A

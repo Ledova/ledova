@@ -18,6 +18,7 @@ import { ShowMore, Failure } from '@components/Ledger';
 export function BringRecords({
   draft,
   initialShareholder,
+  onCancelInitial,
   busy,
   differs,
   update,
@@ -30,6 +31,7 @@ export function BringRecords({
 }: {
   draft: PreparationDraft;
   initialShareholder?: MemberDraft;
+  onCancelInitial?: () => void;
   busy: boolean;
   differs: boolean;
   update: (apply: (current: PreparationDraft) => PreparationDraft) => void;
@@ -40,10 +42,11 @@ export function BringRecords({
   onEditorChange: (open: boolean) => void;
   footer: (addAction: ReactNode) => ReactNode;
 }) {
-  const [editor, setEditor] = useState<{ member: string; original: MemberDraft | null } | null>(() =>
-    initialShareholder && draft.members.includes(initialShareholder)
-      ? { member: initialShareholder.member, original: null }
-      : null,
+  const [editor, setEditor] = useState<{ member: string; original: MemberDraft | null; initial?: boolean } | null>(
+    () =>
+      initialShareholder && draft.members.includes(initialShareholder)
+        ? { member: initialShareholder.member, original: null, initial: true }
+        : null,
   );
   const [memberCheck, setMemberCheck] = useState<{ attempt: number; problems: string[] }>({ attempt: 0, problems: [] });
   const editingIndex = draft.members.findIndex((row) => row.member === editor?.member);
@@ -172,6 +175,7 @@ export function BringRecords({
                 context="shareholder edit"
                 disabled={busy}
                 onClick={() => {
+                  if (editor?.initial && onCancelInitial) return onCancelInitial();
                   const original = editor?.original;
                   update((current) => ({
                     ...current,

@@ -282,8 +282,21 @@ it('reads every class page and groups exact holdings by member identity with sea
   const namesakes = within(table).getAllByRole('row', { name: /Example Member/ });
   expect(namesakes).toHaveLength(2);
   expect(within(namesakes[0]).getAllByText('9,007,199,254,740,993')).toHaveLength(2);
+  expect(within(namesakes[0]).getByText('>99.99% of class')).toBeTruthy();
+  expect(within(namesakes[0]).getByText('100.00% of class')).toBeTruthy();
   expect(within(namesakes[1]).getByText('1')).toBeTruthy();
-  expect(within(namesakes[1]).getByText('<0.01%')).toBeTruthy();
+  expect(within(namesakes[1]).getByText('<0.01% of class')).toBeTruthy();
+  const compact = screen.getByRole('list', { name: 'Company shareholders' });
+  expect(
+    within(compact).getByRole('link', {
+      name: /ORDINARY shares · >99\.99% of class, .*PREFERENCE shares · 100\.00% of class/,
+    }),
+  ).toBeTruthy();
+  expect(
+    within(compact).getByRole('link', {
+      name: /Example Member .*1 ORDINARY share · <0.01% of class, Identity needs review/,
+    }),
+  ).toBeTruthy();
   expect(within(namesakes[1]).getByText('No PREFERENCE holding')).toBeTruthy();
   expect(within(namesakes[1]).getByText('Identity needs review')).toBeTruthy();
   expect(screen.getByText(/1 shareholder needs identity review/)).toBeTruthy();
@@ -331,7 +344,8 @@ it('reads every class page and groups exact holdings by member identity with sea
   filterClass('preference');
   expect(within(table).getAllByRole('row', { name: /Example Member/ })).toHaveLength(1);
   expect(within(table).getAllByText('9,007,199,254,740,993')).toHaveLength(1);
-  expect(within(table).queryByText('<0.01%')).toBeNull();
+  expect(within(table).queryByText('<0.01% of class')).toBeNull();
+  expect(within(compact).getByRole('link', { name: /PREFERENCE shares/ }).textContent).not.toContain('ORDINARY');
   expect(screen.getByText('1–1 of 1 person')).toBeTruthy();
   expect(screen.getByText(/1 shareholder needs identity review/)).toBeTruthy();
   filterClass('ordinary');
@@ -485,7 +499,7 @@ it('reads every class page and groups exact holdings by member identity with sea
   expect(screen.getByText('No current shareholders yet.')).toBeTruthy();
   expect(screen.queryByText('Award recipient without shares')).toBeNull();
   expect(await screen.findByText('3 Fictional Lane, Sydney NSW 2000')).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'New change (Taylor Demo)' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Add shares (Taylor Demo)' }));
   expect(screen.queryByRole('button', { name: 'Add person without shares' })).toBeNull();
   expect(screen.getByRole('link', { name: 'Add share class' })).toBeTruthy();
   cleanup();
@@ -1027,14 +1041,16 @@ it('reads every class page and groups exact holdings by member identity with sea
   });
   expect(await screen.findByRole('heading', { level: 1, name: 'Example Member' })).toBeTruthy();
   expect(await screen.findByText('1 Example Street, Sydney NSW 2000')).toBeTruthy();
-  for (const [name, date] of [
-    [/^Ordinary shares ·/, '2026-09-01'],
-    [/^Preference shares ·/, '2026-09-03'],
+  for (const [name, date, percentage] of [
+    [/^Ordinary shares ·/, '2026-09-01', '>99.99%'],
+    [/^Preference shares ·/, '2026-09-03', '100.00%'],
   ] as const) {
     const holding = screen.getByRole('heading', { name }).closest('li')!;
     expect(within(holding).getByText('9,007,199,254,740,993 shares')).toBeTruthy();
     expect(
-      within(holding).getByText(`100.00% of class · ${HOLDER_TYPE_LABELS.member} · added ${formatShortDate(date)}`),
+      within(holding).getByText(
+        `${percentage} of class · ${HOLDER_TYPE_LABELS.member} · added ${formatShortDate(date)}`,
+      ),
     ).toBeTruthy();
   }
   expect(screen.getByText('Name for this class: Preference Member Name')).toBeTruthy();
@@ -1045,6 +1061,7 @@ it('reads every class page and groups exact holdings by member identity with sea
       expect.objectContaining({ params: { member: 'member-one', page: 1 } }),
     );
   expect(screen.queryByRole('link', { name: 'Edit (particulars)' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Change holdings' })).toBeNull();
   expect(screen.queryByRole('heading', { name: 'Employee awards' })).toBeNull();
   pauseMemberHolders = true;
   let refreshingMember!: Promise<void>;

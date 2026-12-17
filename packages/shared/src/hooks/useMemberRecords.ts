@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -126,6 +127,7 @@ export function useMemberRecords(
   const entries = useQuery({
     ...refreshOptions,
     queryKey: entriesKey,
+    retry: false,
     enabled:
       enabled &&
       !!token &&
@@ -163,7 +165,7 @@ export function useMemberRecords(
         const hasToken =
           !!token && client.getQueryData<OwnMemberRecord>(detailKey)?.classes.some((row) => row.uuid === token);
         if (token && !hasToken) setToken('');
-        if (hasToken) await entries.refetch({ throwOnError: true });
+        if (hasToken) await entries.refetch();
       }
     } finally {
       if (coordinatedRefresh && live.current && boundary.get() === owner) setRefreshing(false);
@@ -207,14 +209,20 @@ export function useMemberRecords(
     client.getQueryState(USER_PREFERENCES_QUERY_KEY)?.status === 'success' &&
     client.getQueryState(USER_PREFERENCES_QUERY_KEY)?.fetchStatus === 'idle';
   const listReady = available && list.isSuccess && list.fetchStatus === 'idle';
+  const failure = entries.error && 'originalError' in entries.error ? entries.error.originalError : entries.error;
+  const status = failureStatus(failure);
+  const historyUnavailable =
+    entries.isError && (status ? status >= 500 || status === 408 || status === 429 : isAxiosError(failure));
+  const readFailed = list.isError || detail.isError || (entries.isError && !historyUnavailable);
   const ready =
     listReady &&
+    !readFailed &&
     !refreshing &&
     detail.isSuccess &&
     detail.fetchStatus === 'idle' &&
-    list.data.some((row) => row.uuid === selected) &&
-    !entries.isError;
-  const readFailed = [list, detail, entries].some((read) => read.isError);
+    list.data.some((row) => row.uuid === selected);
+  const currentClass = ready && detail.data.classes.some((row) => row.uuid === token);
+  const entriesReady = currentClass && entries.isSuccess && entries.fetchStatus === 'idle';
   return {
     scopeOwner: owner,
     owner: available ? owner : null,
@@ -223,8 +231,9 @@ export function useMemberRecords(
     listReady,
     records: listReady ? list.data : [],
     record: ready ? detail.data : null,
-    entriesReady: ready && entries.isSuccess && entries.fetchStatus === 'idle',
-    entries: ready && entries.isSuccess && entries.fetchStatus === 'idle' ? entries.data : [],
+    entriesReady,
+    entries: entriesReady ? entries.data : [],
+    retryEntries: currentClass && historyUnavailable && entries.fetchStatus === 'idle' ? () => entries.refetch() : null,
     busy,
     refreshing,
     retry,

@@ -94,6 +94,8 @@ export { isRegisterParticularsEditReceipt, particularsChanged, registerMembers }
 export { isPreparedRegisterGrant } from './register-grants';
 export {
   awardSummary,
+  awardStatus,
+  type RegisterAwardTotals,
   hasValidRegisterAwardTotals,
   isRecordedRegisterAward,
   isRecordedRegisterAwardVesting,
@@ -103,7 +105,7 @@ export {
   hasValidRegisterAwardVestingReversal,
   remainingRegisterAwardVesting,
 } from './register-awards';
-export { isPreparedRegisterTransfer } from './register-transfers';
+export { isPreparedRegisterTransfer, transferHolding } from './register-transfers';
 export {
   ISSUE_GROUPS,
   PARTICULARS_GROUPS,
@@ -118,9 +120,10 @@ export {
   type RecordRow,
 } from './record-groups';
 export { classFacts, ownershipSummary } from './register-ownership';
-export { hasWholeShares, wholeShares } from './share-quantities';
+export { wholeShares } from './share-quantities';
 export {
   memberAwards,
+  memberClassPosition,
   memberLabel,
   ownershipColorIndex,
   ownershipMetrics,
@@ -182,7 +185,7 @@ export {
 export { searchEntries, searchMatches, searchRows, type SearchChoice } from './search';
 export {
   holdingFacts,
-  needsIdentityReview,
+  holdingPercentage,
   shareholderList,
   shareChanges,
   type ShareChangeOptions,

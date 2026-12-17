@@ -129,7 +129,8 @@ The account-erasure case requires the locked account's current password and a li
 unnecessary account-only data, ends access, preserves separate company records and refuses stale
 writes that could recreate erased data. It retains the last administrator's ability to close an
 account. The mobile and browser closure cases check cancellation, password refusal without losing
-the session and successful confirmation with the exact password supplied.
+the session and successful confirmation with the exact password supplied. Both also check that
+a revealed password is cleared and masked again when the user cancels and reopens the form.
 
 Two sign-out cases guard current-session revocation, unrelated-session preservation, anonymous
 cookie-only logout and real PostgreSQL serialization of sign-out everywhere with refresh, including

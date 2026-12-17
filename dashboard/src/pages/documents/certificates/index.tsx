@@ -30,15 +30,27 @@ export default function CertificatesPage() {
   const { owner, boundary } = useSubmissionOwner();
   const authentication = useAuth();
   const preferences = useUserPreferences();
-  const query = new URLSearchParams(useLocation().search);
+  const { search, state } = useLocation();
+  const query = new URLSearchParams(search);
+  const back =
+    typeof state?.fromHolding === 'string'
+      ? {
+          label: 'Back to Dashboard',
+          to:
+            context?.companyPath(`${DESTINATIONS.home.path}?class=${encodeURIComponent(state.fromHolding)}`) ??
+            DESTINATIONS.home.path,
+        }
+      : undefined;
   const filters: CertificateFilterValues = {
     search: (query.get('q') ?? '').slice(0, 100),
     status: (query.get('certificate_status') ?? 'all') as CertificateStatus,
   };
   const company = context?.company;
-  const personal = !!company && !company.canReadRegister && company.memberUuids.length > 0;
+  const notice = state?.noticeRecord;
+  const personal = notice ? company?.memberUuids.includes(notice) : !!company?.memberUuids.length;
   const companyUuid = context?.companyUuid ?? company?.uuid ?? '';
-  const scope = owner && companyUuid ? `${owner.userUuid}/${owner.ownerAccountUuid}/${companyUuid}` : '';
+  const scope =
+    owner && companyUuid ? `${owner.userUuid}/${owner.ownerAccountUuid}/${companyUuid}/${notice ?? ''}` : '';
   const confirmed =
     !!owner &&
     !authentication.isFetching &&
@@ -50,7 +62,7 @@ export default function CertificatesPage() {
     !context.directory.hasError &&
     !context.directory.isLoading &&
     !context.directory.isRefreshing;
-  const access = company?.canReadRegister ? 'company' : personal ? 'personal' : null;
+  const access = !notice && company?.canReadRegister ? 'company' : personal ? 'personal' : null;
   const [retained, setRetained] = useState({ scope, access: confirmed ? access : null });
   if (retained.scope !== scope || (confirmed && retained.access !== access))
     setRetained({ scope, access: confirmed ? access : null });
@@ -62,7 +74,7 @@ export default function CertificatesPage() {
     confirmed && (currentAccess !== 'personal' || (!read.readFailed && !read.loading && !waitingForMember));
   return (
     <PageTitle.Provider value="Certificates">
-      <Page>
+      <Page back={back}>
         {currentAccess === 'personal' && read.readFailed ? (
           <LoadError retry={read.refresh} busy={read.refreshing}>
             Your member records could not be loaded.
@@ -73,6 +85,8 @@ export default function CertificatesPage() {
           </LoadError>
         ) : !available ? (
           <Loading>Loading certificate records…</Loading>
+        ) : notice && !access ? (
+          <Failure>This holding is no longer available.</Failure>
         ) : !company ? (
           <CompanyContextNotice />
         ) : !access ? (
@@ -209,6 +223,8 @@ function PersonalCertificates({ company, available }: { company: string; availab
         <p className="text-sm text-text-muted">Your account has no member record for this share class.</p>
       ) : !classes.length && record.awards.length ? (
         <p className="text-sm text-text-muted">{PERSONAL_OWNERSHIP.awardOnly}</p>
+      ) : selected && read.selectedToken === selected.uuid && read.retryEntries ? (
+        <LoadError retry={read.retryEntries}>{PERSONAL_OWNERSHIP.historyUnavailable}</LoadError>
       ) : selected && !history ? (
         <Loading>Loading your certificate records…</Loading>
       ) : !history?.rows.length ? (
@@ -260,7 +276,13 @@ function CertificateWorkspace({
     const query = new URLSearchParams(location.search);
     query.set('class', uuid);
     query.delete('page');
-    navigate({ search: query.toString(), hash: location.hash }, { state: location.state });
+    navigate(
+      { search: query.toString(), hash: location.hash },
+      {
+        state: location.state,
+        replace: !!location.state?.fromHolding,
+      },
+    );
   };
   useEffect(() => {
     if (!available || requested || !selected) return;

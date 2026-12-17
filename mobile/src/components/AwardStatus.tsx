@@ -1,24 +1,6 @@
 import { Text, View } from 'react-native';
-import {
-  formatShareCount,
-  hasValidRegisterAwardTotals,
-  REGISTER_AWARD_COPY as COPY,
-  shareCount,
-  type RegisterAward,
-} from '@ledova/shared';
+import { awardStatus, REGISTER_AWARD_COPY as COPY, type RegisterAwardTotals } from '@ledova/shared';
 import { useThemedStyles } from '../contexts';
-
-type Award = Pick<
-  RegisterAward,
-  | 'shares'
-  | 'vestedShares'
-  | 'issuedShares'
-  | 'availableShares'
-  | 'endedUnvestedShares'
-  | 'endedVestedShares'
-  | 'unvestedRemainingShares'
-  | 'remainingUnissuedShares'
->;
 
 function useStyles() {
   return useThemedStyles((theme) => ({
@@ -37,7 +19,8 @@ function useStyles() {
       flexDirection: 'row' as const,
       alignItems: 'center' as const,
       justifyContent: 'space-between' as const,
-      gap: theme.spacing.md,
+      flexWrap: 'wrap' as const,
+      columnGap: theme.spacing.md,
     },
     term: { flexShrink: 1, flexDirection: 'row' as const, alignItems: 'center' as const, gap: theme.spacing.sm },
     swatch: { width: 10, height: 10, borderRadius: 4 },
@@ -48,7 +31,13 @@ function useStyles() {
       lineHeight: 20,
       color: theme.colors.text.muted,
     },
-    quantity: { fontFamily: theme.fontFamily.medium, fontSize: 14, lineHeight: 20, color: theme.colors.text.primary },
+    quantity: {
+      maxWidth: '100%' as const,
+      fontFamily: theme.fontFamily.medium,
+      fontSize: 14,
+      lineHeight: 20,
+      color: theme.colors.text.primary,
+    },
     unvested: { backgroundColor: theme.colors.text.muted, opacity: 0.35 },
     available: { backgroundColor: theme.colors.brand.mid, opacity: 0.45 },
     issued: { backgroundColor: theme.colors.brand.mid },
@@ -56,61 +45,35 @@ function useStyles() {
   }));
 }
 
-export function AwardStatus({ award, holdingNote = false }: { award: Award; holdingNote?: boolean }) {
+export function AwardStatus({ award, holdingNote = false }: { award: RegisterAwardTotals; holdingNote?: boolean }) {
   const styles = useStyles();
-  if (!hasValidRegisterAwardTotals(award))
+  const status = awardStatus(award);
+  if (!status)
     return (
       <Text accessibilityRole="alert" style={styles.muted}>
         Award quantities are unavailable. Refresh the current record.
       </Text>
     );
-  const promised = BigInt(award.shares);
-  const parts = [
-    { label: 'Unvested', quantity: BigInt(award.unvestedRemainingShares), look: styles.unvested },
-    { label: 'Vested, awaiting issue', quantity: BigInt(award.availableShares), look: styles.available },
-    { label: 'Issued from award', quantity: BigInt(award.issuedShares), look: styles.issued },
-    { label: COPY.ENDED_UNVESTED, quantity: BigInt(award.endedUnvestedShares), look: styles.ended },
-    { label: COPY.ENDED_VESTED, quantity: BigInt(award.endedVestedShares), look: styles.ended },
-  ];
   return (
     <View style={styles.status}>
-      <Text style={styles.muted}>{shareCount(award.shares)} promised</Text>
-      <View
-        accessible
-        accessibilityRole="image"
-        accessibilityLabel={`Award status: ${parts
-          .map((part) => `${formatShareCount(String(part.quantity))} ${part.label.toLowerCase()}`)
-          .join(', ')}. ${shareCount(award.shares)} promised.`}
-        style={styles.bar}
-      >
-        {parts.map((part) => (
-          <View
-            key={part.label}
-            style={[part.look, { width: `${Number((part.quantity * 10000n) / promised) / 100}%` }]}
-          />
+      <Text style={styles.muted}>{status.promise}</Text>
+      <View accessible accessibilityRole="image" accessibilityLabel={status.description} style={styles.bar}>
+        {status.parts.map(({ label, tone, percent }) => (
+          <View key={label} style={[styles[tone], { width: `${percent}%` }]} />
         ))}
       </View>
       <View style={styles.parts}>
-        {parts
-          .filter((part) => part.quantity > 0n)
-          .map((part) => (
-            <View
-              key={part.label}
-              accessible
-              accessibilityLabel={`${part.label}: ${shareCount(String(part.quantity))}`}
-              style={styles.part}
-            >
-              <View style={styles.term}>
-                <View style={[styles.swatch, part.look]} />
-                <Text style={styles.label}>{part.label}</Text>
-              </View>
-              <Text style={styles.quantity}>{shareCount(String(part.quantity))}</Text>
+        {status.parts.map(({ label, tone, count }) => (
+          <View key={label} accessible accessibilityLabel={`${label}: ${count}`} style={styles.part}>
+            <View style={styles.term}>
+              <View style={[styles.swatch, styles[tone]]} />
+              <Text style={styles.label}>{label}</Text>
             </View>
-          ))}
+            <Text style={styles.quantity}>{count}</Text>
+          </View>
+        ))}
       </View>
-      {holdingNote && BigInt(award.issuedShares) > 0n && (
-        <Text style={styles.note}>Issued award shares are already included in the holding.</Text>
-      )}
+      {holdingNote && award.issuedShares !== '0' && <Text style={styles.note}>{COPY.ISSUED_NOTE}</Text>}
     </View>
   );
 }

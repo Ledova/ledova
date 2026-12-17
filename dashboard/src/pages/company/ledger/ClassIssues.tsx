@@ -3,6 +3,7 @@ import { ISSUE_GROUPS, type OrderSubmissionOwner, type TokenHoldersResponse } fr
 import { Choices } from '@components/Choices';
 import { Loading, Section } from '@components/Ledger';
 import { Actions, FormActions, PageAction } from '@components/Page';
+import { useShareholderReturn } from './shared/shareholders';
 import { GroupedRecords } from './GroupedRecords';
 import { useInvestorIssues } from './useInvestorIssues';
 import { useNonPaidIssues } from './useNonPaidIssues';
@@ -43,7 +44,9 @@ export function ClassIssues({
   onGrantHeld: (token: string, held: boolean) => void;
   request?: IssueRequest;
 }) {
-  const [preparing, setPreparing] = useState(false);
+  const returnToShareholder = useShareholderReturn(company, request?.member);
+  const [origin, setOrigin] = useState<'issue' | 'shareholder'>();
+  const preparing = !!origin;
   const [reviewing, setReviewing] = useState<string | null>(null);
   const [reviewTarget, setReviewTarget] = useState<HTMLDivElement | null>(null);
   const reviewChanged = useCallback((uuid: string, open: boolean) => {
@@ -64,7 +67,8 @@ export function ClassIssues({
   const draft = preparing ? 'open' : kind ? 'paused' : 'closed';
   const prepareLabel = draft === 'paused' ? 'Resume preparation' : 'Prepare';
   const close = (recorded = false) => {
-    setPreparing(false);
+    if (!recorded && origin === 'shareholder' && returnToShareholder) return returnToShareholder();
+    setOrigin(undefined);
     setReturnToAction(!recorded);
     setKind('');
     setAward(undefined);
@@ -129,10 +133,10 @@ export function ClassIssues({
   if (request && answered !== request.key && !held) {
     setAnswered(request.key);
     if (request.record) {
-      setPreparing(false);
+      setOrigin(undefined);
       setReturnToAction(false);
     } else if (request.award || request.member) {
-      setPreparing(true);
+      setOrigin(!request.award && returnToShareholder ? 'shareholder' : 'issue');
       setReturnToAction(false);
       setKind(request.award ? 'nonpaid' : '');
       setAward(request.award);
@@ -172,7 +176,7 @@ export function ClassIssues({
             disabled={held || !sourceReady}
             onClick={() => {
               setReturnToAction(false);
-              setPreparing(true);
+              setOrigin('issue');
             }}
           />
         </Actions>

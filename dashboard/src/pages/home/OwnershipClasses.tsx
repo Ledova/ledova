@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { CaretRightIcon } from '@phosphor-icons/react';
 import {
-  formatShareCount,
+  memberClassPosition,
   rankOwnershipClasses,
   searchRows,
   shareCount,
@@ -101,37 +101,41 @@ export function OwnershipClasses({
                     className="h-2.5 w-2.5 shrink-0 rounded-full"
                     style={{ backgroundColor: ownershipColor(classes, row.uuid) }}
                   />
-                  <span className="min-w-0 flex-1">
-                    <span className="block break-words font-medium text-text-primary">{row.name}</span>
-                    <span
-                      id={`${id}-${row.uuid}-facts`}
-                      className="mt-0.5 block break-words text-xs tabular-nums text-text-muted"
-                    >
-                      {row.symbol}
-                      {hasRing && row.issuedSupply !== null && (
-                        <>
-                          {' · '}
-                          {sharePercentage(row.issuedSupply, total)}
-                          {hasMember ? (
-                            ` ${personalOnly ? PERSONAL_OWNERSHIP.basis : PERSONAL_OWNERSHIP.companyBasis}`
-                          ) : (
-                            <span className="sr-only"> of company issued shares</span>
-                          )}
-                        </>
-                      )}
-                    </span>
-                  </span>
-                  <span
-                    id={`${id}-${row.uuid}`}
-                    className="max-w-[48%] break-words text-right font-medium tabular-nums"
-                  >
-                    {row.issuedSupply === null ? 'Not recorded' : shareCount(row.issuedSupply)}
-                    <span className="sr-only"> {personalOnly ? 'held by you' : 'issued'}</span>
-                    {!personalOnly && hasMember && row.ownShares !== null && BigInt(row.ownShares) > 0n && (
-                      <span className="mt-0.5 block text-xs font-normal text-text-muted">
-                        You: {formatShareCount(row.ownShares)}
+                  <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-3">
+                    <span className="min-w-0 flex-1 basis-28">
+                      <span className="block break-words font-medium text-text-primary">{row.name}</span>
+                      <span
+                        id={`${id}-${row.uuid}-facts`}
+                        className="mt-0.5 block break-words text-xs tabular-nums text-text-muted"
+                      >
+                        {row.symbol}
+                        {hasRing && row.issuedSupply !== null && (
+                          <>
+                            {' · '}
+                            {sharePercentage(row.issuedSupply, total)}
+                            {hasMember ? (
+                              ` ${personalOnly ? PERSONAL_OWNERSHIP.basis : PERSONAL_OWNERSHIP.companyBasis}`
+                            ) : (
+                              <span className="sr-only"> of company issued shares</span>
+                            )}
+                          </>
+                        )}
                       </span>
-                    )}
+                    </span>
+                    <span
+                      id={`${id}-${row.uuid}`}
+                      className="ml-auto max-w-full break-words text-right font-medium tabular-nums"
+                    >
+                      {row.issuedSupply === null ? 'Not recorded' : shareCount(row.issuedSupply)}
+                      <span className="sr-only"> {personalOnly ? 'held by you' : 'issued'}</span>
+                      {hasMember &&
+                        memberClassPosition(row, personalOnly)?.map((line) => (
+                          <span key={line} className="mt-0.5 block text-xs font-normal text-text-muted">
+                            <span className="sr-only">, </span>
+                            {line}
+                          </span>
+                        ))}
+                    </span>
                   </span>
                   <CaretRightIcon aria-hidden className="h-4 w-4 shrink-0 text-text-muted" />
                 </button>

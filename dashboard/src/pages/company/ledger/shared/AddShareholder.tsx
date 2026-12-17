@@ -6,7 +6,9 @@ import { FormActions, PageAction } from '@components/Page';
 import { registerPlace } from './registerPlace';
 import { classOption } from './shareholders';
 
-export function AddShareholder(props: ShareChangeOptions & { onPerson?: () => void; onClose: () => void }) {
+export function AddShareholder(
+  props: ShareChangeOptions & { title?: string; onPerson?: () => void; onClose: () => void },
+) {
   const { company, member, registers, hasRecipient, onPerson, onClose } = props;
   const navigate = useNavigate();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -29,11 +31,11 @@ export function AddShareholder(props: ShareChangeOptions & { onPerson?: () => vo
       });
     } else
       navigate(generatePath(DESTINATIONS.companyRegisterTransfer.path, { uuid: token }) + search, {
-        state: { toMember: member },
+        state: change.id === 'outgoing' ? { fromMember: member } : { toMember: member },
       });
   };
   return (
-    <Section title={active?.label ?? 'Source of shares'} headingRef={heading}>
+    <Section title={active?.label ?? props.title ?? (member ? 'Add shares' : 'Source of shares')} headingRef={heading}>
       {subtitle && <p className="text-sm text-text-muted">{subtitle}</p>}
       {active ? (
         <div className="divide-y divide-border-subtle">

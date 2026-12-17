@@ -2,9 +2,7 @@
 
 interface ImportMetaEnv {
   readonly VITE_API_URL: string;
-  readonly VITE_HOST: string;
-  readonly VITE_PORT: string;
-  readonly VITE_ALLOWED_HOSTS: string;
+  readonly VITE_MARKETING_URL?: string;
 }
 
 interface ImportMeta {
