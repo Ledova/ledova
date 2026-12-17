@@ -3,6 +3,8 @@ from rest_framework import serializers
 from tokens.constants import REGISTER_IMPORT_ADDRESS_LENGTH
 from tokens.models import RegisterParticularsChange, RegisterParticularsChangeDecision
 from tokens.serializers.register_decision import (
+    DECIDED_HEAD_FIELDS,
+    DECIDED_TAIL_FIELDS,
     RegisterDecidedSerializer,
     RegisterDecisionSerializer,
 )
@@ -65,16 +67,7 @@ class RegisterParticularsChangeSerializer(RegisterDecidedSerializer):
             "evidence_fingerprint",
             "evidence_snapshot",
             "supporting_evidence",
-            "preparing_appointment",
-            "prepared_by_name",
-            "provided_by",
-            "submitted_by",
-            "status",
-            "stage",
-            "reviewed_by",
-            "reviewed_at",
-            "rejection_reason",
-            "decisions",
-            "created_at",
+            *DECIDED_HEAD_FIELDS,
+            *DECIDED_TAIL_FIELDS,
         ]
         read_only_fields = fields
