@@ -1,4 +1,8 @@
+import uuid
+
+import django.db.models.deletion
 import django.utils.timezone
+from django.conf import settings
 from django.db import migrations, models
 
 import authentication.email
@@ -58,20 +62,54 @@ class Migration(migrations.Migration):
                     ),
                 ),
             ],
-            options={
-                "constraints": [
-                    models.CheckConstraint(
-                        condition=authentication.email.EmailIsPrintableASCII(models.F("email")),
-                        name="auth_user_email_v2_ascii_ck",
+        ),
+        migrations.CreateModel(
+            name="TermsAcceptance",
+            fields=[
+                (
+                    "uuid",
+                    models.UUIDField(
+                        default=uuid.uuid4,
+                        editable=False,
+                        help_text="Unique identifier (primary key)",
+                        primary_key=True,
+                        serialize=False,
                     ),
-                    models.CheckConstraint(
-                        condition=models.Q(("email", authentication.email.EmailDestinationKey(models.F("email")))),
-                        name="auth_user_email_v2_canon_ck",
+                ),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
+                ("version", models.CharField(editable=False, max_length=10)),
+                ("statement", models.TextField(editable=False)),
+                (
+                    "user",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.PROTECT, related_name="+", to=settings.AUTH_USER_MODEL
                     ),
-                    models.UniqueConstraint(
-                        authentication.email.EmailDestinationKey(models.F("email")), name="auth_user_email_v2_key_uniq"
-                    ),
-                ],
-            },
+                ),
+            ],
+        ),
+        migrations.AddConstraint(
+            model_name="customuser",
+            constraint=models.CheckConstraint(
+                condition=authentication.email.EmailIsPrintableASCII(models.F("email")),
+                name="auth_user_email_v2_ascii_ck",
+            ),
+        ),
+        migrations.AddConstraint(
+            model_name="customuser",
+            constraint=models.CheckConstraint(
+                condition=models.Q(("email", authentication.email.EmailDestinationKey(models.F("email")))),
+                name="auth_user_email_v2_canon_ck",
+            ),
+        ),
+        migrations.AddConstraint(
+            model_name="customuser",
+            constraint=models.UniqueConstraint(
+                authentication.email.EmailDestinationKey(models.F("email")), name="auth_user_email_v2_key_uniq"
+            ),
+        ),
+        migrations.AddConstraint(
+            model_name="termsacceptance",
+            constraint=models.UniqueConstraint(fields=("user", "version"), name="authentication_user_terms_version"),
         ),
     ]
