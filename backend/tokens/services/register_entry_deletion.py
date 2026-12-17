@@ -75,18 +75,15 @@ def deletable_entries(token, actor, entries):
     )
 
 
-def _name(token, entry):
+def _first(entry):
     day = entry.company_event_on or entry.effective_on
     label = f"{RegisterEntryKind(entry.kind).label.lower()} of {day.day} {day:%B %Y}"
     members = [UUID(change["member"]) for change in entry.changes]
     people = member_identities(sorted(set(members)))
     names = list(dict.fromkeys(people[member].name for member in members if people[member].name))
     who = f"{names[0]} and {len(names) - 1} others" if len(names) > 2 else " and ".join(names)
-    return f"{label} for {who}" if who else label
-
-
-def _first(token, entry):
-    return f"Delete the {_name(token, entry)} first."
+    name = f"{label} for {who}" if who else label
+    return f"Delete the {name} first."
 
 
 def _source(entry):
@@ -218,10 +215,10 @@ def delete_register_entry(*, actor, token, entry_id):
             raise ValidationError(ENTRY_KEPT)
         correction = with_company_event_dates(RegisterEntry.objects.filter(corrects=entry)).first()
         if correction is not None:
-            raise ValidationError(_first(token, correction))
+            raise ValidationError(_first(correction))
         blocking = _blocking(register, entry)
         if blocking is not None:
-            raise ValidationError(_first(token, blocking))
+            raise ValidationError(_first(blocking))
         rows, detached = entry_rows(entry, source)
         files = stored_files(rows)
         remove(

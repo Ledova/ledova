@@ -227,7 +227,6 @@ export function AccountSettings() {
           closePassword();
         }}
         title="Change password"
-        showFooter
         confirmLabel="Save"
         formId="change-password"
         busy={passwordMutation.isPending}
@@ -328,7 +327,6 @@ export function AccountData() {
         isOpen={modal === 'export'}
         onClose={() => setModal(null)}
         title="Export data"
-        showFooter
         confirmLabel="Export"
         onConfirm={() => exportMutation.mutate()}
         busy={exportMutation.isPending}
@@ -347,7 +345,6 @@ export function AccountData() {
         isOpen={modal === 'delete'}
         onClose={closeDeletion}
         title="Delete account"
-        showFooter
         confirmLabel="Delete"
         destructive
         confirmDisabled={!closurePassword || deleteMutation.isPending}

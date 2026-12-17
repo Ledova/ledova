@@ -202,9 +202,8 @@ Enforced today: ESLint and Prettier (`make lint`, with the shared type naming ru
 [the logging privacy gate](gates.md#the-logging-privacy-gate), the self-import gate,
 [the frontend import gate](gates.md#the-frontend-import-gate) and
 [the API type drift gate](gates.md#the-api-type-drift-gate). The frontend gate covers `routes/`
-and `pages/` import direction, climbing relative paths and `apiClient` placement, with existing
-debt pinned by file and rule. Other placement rules, data access, query keys, paths, naming and
-test placement remain review checks. Moves remove the corresponding debt in the same change.
+and `pages/` import direction, climbing relative paths and `apiClient` placement. Other placement
+rules, data access, query keys, paths, naming and test placement remain review checks.
 
 ## Adding a page or feature
 
