@@ -251,7 +251,7 @@ def _stored_register(token):
         return None
     positions = list(
         RegisterPosition.objects.filter(register=register, shares__gt=0)
-        .select_related("last_entry")
+        .annotate(last_entry_sequence=F("last_entry__sequence"))
         .order_by("-shares", "member_id")
     )
     people = member_identities([position.member_id for position in positions])
@@ -269,7 +269,7 @@ def _stored_register(token):
         continuing = imported.get(member) if member in imported_dates else None
         if continuing is not None:
             entered_on = imported_dates[member]
-            if position.last_entry.sequence <= imported_at:
+            if position.last_entry_sequence <= imported_at:
                 amount_paid = None if continuing["amount_paid"] is None else Decimal(continuing["amount_paid"])
         if member in external_paid:
             backing = external_paid[member]
