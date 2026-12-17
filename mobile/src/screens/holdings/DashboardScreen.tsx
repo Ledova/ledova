@@ -39,6 +39,7 @@ import { Pager } from '../../components/Pager';
 import { ShareClassRow } from '../../components/ShareClassRow';
 import { memberOf, useAppTheme, useMemberRecordsState, useThemedStyles } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
+import { useOwnerGuard } from '../../hooks/useOwnerGuard';
 import { useRecordFocus } from '../../hooks/useRecordFocus';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
@@ -223,12 +224,7 @@ function Dashboard({
     directory.owner?.ownerAccountUuid === owner.ownerAccountUuid &&
     !directory.hasError &&
     !directory.isLoading;
-  const guard = useMemo(
-    () => () => {
-      if (currentOwner() !== owner) throw new Error('Your signed-in account changed. Reopen your dashboard.');
-    },
-    [owner, currentOwner],
-  );
+  const guard = useOwnerGuard(owner, currentOwner, 'Your signed-in account changed. Reopen your dashboard.');
   const ownership = useCompanyOwnership(
     owner,
     guard,

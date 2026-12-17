@@ -17,6 +17,7 @@ import { Page } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
 import { Field } from '../../components/Field';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
+import { useOwnerGuard } from '../../hooks/useOwnerGuard';
 import { useRetainedCompanyScope } from '../../hooks/useRetainedCompanyScope';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
@@ -64,18 +65,8 @@ function OwnParticulars({
 }) {
   const look = useShareholderStyles();
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
-  const guard = useMemo(
-    () => () => {
-      if (currentOwner() !== owner) throw new Error('Your signed-in account changed. Reopen the register.');
-    },
-    [owner, currentOwner],
-  );
-  const accountGuard = useMemo(
-    () => () => {
-      if (accountOwner() !== owner) throw new Error('Your signed-in account changed. Reopen the register.');
-    },
-    [owner, accountOwner],
-  );
+  const guard = useOwnerGuard(owner, currentOwner, 'Your signed-in account changed. Reopen the register.');
+  const accountGuard = useOwnerGuard(owner, accountOwner, 'Your signed-in account changed. Reopen the register.');
   const { classes, appointments, editing, registers, people, found } = useParticularsMember(
     owner,
     guard,

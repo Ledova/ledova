@@ -10,6 +10,7 @@ import {
   type TokenHoldersResponse,
 } from '@ledova/shared';
 import { orderSubmissionSession } from '../services/orderSubmissions';
+import { useOwnerGuard } from './useOwnerGuard';
 
 const EMPTY_REGISTERS: TokenHoldersResponse[] = [];
 
@@ -22,12 +23,7 @@ export function useCompanyRegisters(
 ) {
   const client = useQueryClient();
   const preferenceRead = useUserPreferences();
-  const accountGuard = useMemo(
-    () => () => {
-      if (currentOwner() !== owner) throw new Error(`Your signed-in account changed. Reopen ${page}.`);
-    },
-    [currentOwner, owner, page],
-  );
+  const accountGuard = useOwnerGuard(owner, currentOwner, `Your signed-in account changed. Reopen ${page}.`);
   const live = useRef(available);
   useLayoutEffect(() => {
     live.current = available;

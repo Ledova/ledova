@@ -18,6 +18,7 @@ import { Pager } from '../../components/Pager';
 import { CompanyAccessNotice, RegisterAccess } from '../../components/RegisterAccess';
 import { SelectField } from '../../components/SelectField';
 import { useCompanyPageScope } from '../../hooks/useCompanyPageScope';
+import { ownerGuard } from '../../hooks/useOwnerGuard';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { useLedgerStyles } from './useLedgerStyles';
@@ -72,9 +73,7 @@ function CompanyActivity({
   const [chosen, setChosen] = useState('');
   const [attention, setAttention] = useState(pending);
   const [page, setPage] = useState(1);
-  const guard = () => {
-    if (currentOwner() !== owner) throw new Error('Your signed-in account changed. Reopen Activity.');
-  };
+  const guard = ownerGuard(owner, currentOwner, 'Your signed-in account changed. Reopen Activity.');
   const read = useRegisterClasses(owner, guard, orderSubmissionSession, available && focused);
   const classes = (read.data ?? []).filter((item) => item.companyUuid === company);
   const activity = useRegisterActivity(

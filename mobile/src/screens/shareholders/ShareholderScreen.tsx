@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { RefreshControl, Text, View } from 'react-native';
 import { useNavigation, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -32,6 +32,7 @@ import { useAppTheme } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
+import { useOwnerGuard } from '../../hooks/useOwnerGuard';
 import { useRetainedCompanyScope } from '../../hooks/useRetainedCompanyScope';
 import { useShareholderStyles } from './useShareholderStyles';
 
@@ -95,18 +96,8 @@ function OwnShareholder({
   const [documentsHeld, setDocumentsHeld] = useState(false);
   const [changing, setChanging] = useState(false);
   const [navigationError, setNavigationError] = useState(false);
-  const guard = useMemo(
-    () => () => {
-      if (currentOwner() !== owner) throw new Error('Your signed-in account changed. Reopen the register.');
-    },
-    [owner, currentOwner],
-  );
-  const accountGuard = useMemo(
-    () => () => {
-      if (accountOwner() !== owner) throw new Error('Your signed-in account changed. Reopen the register.');
-    },
-    [owner, accountOwner],
-  );
+  const guard = useOwnerGuard(owner, currentOwner, 'Your signed-in account changed. Reopen the register.');
+  const accountGuard = useOwnerGuard(owner, accountOwner, 'Your signed-in account changed. Reopen the register.');
   const data = useShareholder(owner, guard, company, member, orderSubmissionSession, { available, accountGuard });
   const preferenceRead = useUserPreferences();
   const { appointments, sourceReady, authorised, settled, guardEdit } = data;

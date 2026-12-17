@@ -1,5 +1,5 @@
 import { WorkspaceLinks } from '../../components/WorkspaceLinks';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { usePreventRemove } from '@react-navigation/native';
 import { Keyboard, RefreshControl, Text, View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
@@ -16,6 +16,7 @@ import { Action, Actions, FormActions, LoadError, Loading, Outcome, Section, Sho
 import { Page } from '../../components/Page';
 import { CompanyAccessNotice, RegisterAccess } from '../../components/RegisterAccess';
 import { useCompanyPageScope } from '../../hooks/useCompanyPageScope';
+import { useOwnerGuard } from '../../hooks/useOwnerGuard';
 import { Field } from '../../components/Field';
 import { useAppTheme } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
@@ -62,12 +63,7 @@ function OwnCompanyPack({
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const guard = useMemo(
-    () => () => {
-      if (currentOwner() !== owner) throw new Error('Your signed-in account changed. Reopen the register.');
-    },
-    [owner, currentOwner],
-  );
+  const guard = useOwnerGuard(owner, currentOwner, 'Your signed-in account changed. Reopen the register.');
   const { appointments, appointment, check } = useCompanyPackAuthority({
     owner,
     guard,
