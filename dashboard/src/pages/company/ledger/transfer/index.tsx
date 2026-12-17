@@ -7,7 +7,6 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   REGISTER_TRANSFER_COPY as COPY,
   appointmentForRegisterStep,
-  type OrderSubmissionOwner,
   peopleFrom,
   useOwnAppointments,
   useRegisterClasses,
@@ -19,6 +18,7 @@ import { Section, LoadError, Loading } from '@components/Ledger';
 import { Page } from '@components/Page';
 import { returnsInApp } from '@utils/destinations';
 import { PageTitle } from '@components/PageTitle';
+import type { OwnerProps } from '@components/OwnerProps';
 import { ownerGuard } from '@pages/company/shared/ownerGuard';
 import { TransferForm } from './TransferForm';
 import { registerPlace } from '@pages/company/ledger/shared/registerPlace';
@@ -48,10 +48,8 @@ function OwnTransfer({
   uuid,
   owner,
   currentOwner,
-}: {
+}: OwnerProps & {
   uuid: string;
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
 }) {
   const { state } = useLocation();
   const navigate = useNavigate();

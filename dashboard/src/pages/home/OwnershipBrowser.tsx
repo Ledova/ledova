@@ -14,7 +14,6 @@ import {
   useCompanyOwnership,
   useRegisterActivity,
   useSubmissionOwner,
-  type OrderSubmissionOwner,
 } from '@ledova/shared';
 import { Actions, Page, PageAction, PageLink } from '@components/Page';
 import { MEMBER_INVITATION_PATH } from '@utils/paths';
@@ -35,6 +34,7 @@ import { OwnershipLoading } from './OwnershipLoading';
 import { MemberAwards } from './MemberAwards';
 import { GettingStarted } from './GettingStarted';
 import { AccountCheck } from '@components/AccountCheck';
+import type { OwnerProps } from '@components/OwnerProps';
 
 export function OwnershipBrowser() {
   const { owner, boundary } = useSubmissionOwner();
@@ -47,13 +47,7 @@ export function OwnershipBrowser() {
   );
 }
 
-function SignedInOwnership({
-  owner,
-  currentOwner,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-}) {
+function SignedInOwnership({ owner, currentOwner }: OwnerProps) {
   const { phone } = useContext(PhoneBar);
   const context = useCompanyContext();
   const directory = context?.directory;

@@ -14,7 +14,6 @@ import {
   useCompanyMemberAccess,
   useSubmissionOwner,
   useUserPreferences,
-  type OrderSubmissionOwner,
   shareCount,
   signedShares,
   useShareholder,
@@ -23,6 +22,7 @@ import { LinkRow, Section, LoadError, QueryLoadError, Loading, Failure } from '@
 import { AddShareholder } from '@pages/company/ledger/shared/AddShareholder';
 import { Actions, Page, PageAction, PageLink } from '@components/Page';
 import { PageTitle } from '@components/PageTitle';
+import type { OwnerProps } from '@components/OwnerProps';
 import { ownerGuard } from '@pages/company/shared/ownerGuard';
 import { MemberDocuments } from './MemberDocuments';
 import { awardPath } from '@pages/company/ledger/shared/awards';
@@ -66,9 +66,7 @@ function OwnShareholder({
   currentOwner,
   company,
   member,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
+}: OwnerProps & {
   company: string;
   member: string;
 }) {

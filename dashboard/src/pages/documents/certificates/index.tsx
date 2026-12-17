@@ -11,7 +11,6 @@ import {
   useAuth,
   type CertificateFilterValues,
   type CertificateStatus,
-  type OrderSubmissionOwner,
 } from '@ledova/shared';
 import { CompanyContextNotice } from '@components/CompanyContextNotice';
 import { LinkRow, LoadError, Loading, Section, Failure } from '@components/Ledger';
@@ -22,6 +21,7 @@ import { useMemberWorkspace } from '@components/member-records/useMemberWorkspac
 import { useCompanyContext } from '@hooks/useCompanyContext';
 import { CertificateRecords, type CertificateClass } from './CertificateRecords';
 import { CertificateFilters } from './CertificateFilters';
+import type { OwnerProps } from '@components/OwnerProps';
 
 export default function CertificatesPage() {
   const context = useCompanyContext();
@@ -113,9 +113,7 @@ function CompanyCertificates({
   company,
   filters,
   available,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
+}: OwnerProps & {
   company: string;
   filters: CertificateFilterValues;
   available: boolean;
