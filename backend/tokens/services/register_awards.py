@@ -17,7 +17,6 @@ from tokens.models import (
     RegisterAwardEnd,
     RegisterAwardVesting,
     RegisterAwardVestingReversal,
-    RegisterEvidence,
     RegisterEvidenceKind,
     RegisterImport,
     RegisterMember,
@@ -40,7 +39,7 @@ from tokens.services.register_evidence import (
     discard,
     evidence_snapshot,
     matching_bytes,
-    own_evidence_bytes,
+    optional_evidence_bytes,
 )
 
 _text = text_validator("Record {label} with at most {limit} characters.")
@@ -182,9 +181,8 @@ def record_award(
                 raise ValidationError("The new recipient UUID already identifies a member.")
             if not new_member:
                 name, residential_address = retained_particulars(company, member, name, residential_address)
-            evidence = RegisterEvidence.objects.select_for_update().filter(pk=agreement_evidence).first()
-            raw = own_evidence_bytes(
-                evidence,
+            evidence, raw = optional_evidence_bytes(
+                agreement_evidence,
                 RegisterEvidenceKind.SUPPORTING,
                 company,
                 current_actor,
@@ -260,9 +258,8 @@ def record_award_vesting(*, actor, operation_id, appointment, award, shares, ves
             _require_fact_date(held, values["vested_on"])
             if values["shares"] > int(award_quantities(held)["unvested_remaining_shares"]):
                 raise ValidationError("Recorded vesting exceeds the promised award quantity.")
-            source_evidence = RegisterEvidence.objects.select_for_update().filter(pk=evidence).first()
-            raw = own_evidence_bytes(
-                source_evidence,
+            source_evidence, raw = optional_evidence_bytes(
+                evidence,
                 RegisterEvidenceKind.SUPPORTING,
                 company,
                 current_actor,
@@ -345,9 +342,8 @@ def _record_award_adjustment(*, actor, operation_id, appointment, award, vesting
                     raise ValidationError(
                         "Reverse only this vesting's uncorrected amount without removing issued or ended rights."
                     )
-            source_evidence = RegisterEvidence.objects.select_for_update().filter(pk=evidence).first()
-            raw = own_evidence_bytes(
-                source_evidence,
+            source_evidence, raw = optional_evidence_bytes(
+                evidence,
                 RegisterEvidenceKind.SUPPORTING,
                 company,
                 current_actor,
