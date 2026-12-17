@@ -13,6 +13,25 @@ import { AllotmentRecord } from './AllotmentRecord';
 import { AllotmentForm } from './IssueForms';
 import { useLedgerStyles } from './useLedgerStyles';
 
+export type IssueSectionProps = {
+  owner: OrderSubmissionOwner;
+  company: string;
+  register: TokenHoldersResponse;
+  guard: () => void;
+  accountGuard: () => void;
+  sourceReady: boolean;
+  member: string;
+  onMemberChange: (member: string) => void;
+  onEdit: () => void;
+  focusRecord?: { key: string; uuid: string };
+  open: boolean;
+  draft: 'open' | 'paused' | 'closed';
+  onClosed: (recorded?: boolean) => void;
+  reviewing: string | null;
+  onReviewChange: (uuid: string, open: boolean) => void;
+  onFocusRecord: (record: ViewInstance) => void;
+};
+
 export function useInvestorIssues({
   owner,
   company,
@@ -31,25 +50,7 @@ export function useInvestorIssues({
   onReviewChange,
   onFocusRecord,
   onSetup,
-}: {
-  owner: OrderSubmissionOwner;
-  company: string;
-  register: TokenHoldersResponse;
-  guard: () => void;
-  accountGuard: () => void;
-  sourceReady: boolean;
-  member: string;
-  onMemberChange: (member: string) => void;
-  onEdit: () => void;
-  focusRecord?: { key: string; uuid: string };
-  open: boolean;
-  draft: 'open' | 'paused' | 'closed';
-  onClosed: (recorded?: boolean) => void;
-  reviewing: string | null;
-  onReviewChange: (uuid: string, open: boolean) => void;
-  onFocusRecord: (record: ViewInstance) => void;
-  onSetup: () => void;
-}) {
+}: IssueSectionProps & { onSetup: () => void }) {
   const look = useLedgerStyles();
   const model = useInvestorIssueModel({
     owner,
