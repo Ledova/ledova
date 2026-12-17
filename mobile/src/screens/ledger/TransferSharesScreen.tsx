@@ -17,7 +17,6 @@ import {
   transfersKey,
   useHeldRecords,
   useRegisterTransfers,
-  useSubmissionOwner,
   type OrderSubmissionOwner,
   type OwnCompanyAppointment,
   type RecordRow,
@@ -43,14 +42,13 @@ const LEDE = REGISTER_INTRO.transfer;
 type Landing = SignedInStackParamList['TransferShares'];
 
 export function TransferSharesScreen({ route }: { route: RouteProp<SignedInStackParamList, 'TransferShares'> }) {
-  const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
-  const { scope, choosing, directory } = useCompanyPageScope(owner, boundary.get);
+  const { owner, currentOwner, scope, choosing, directory } = useCompanyPageScope();
   if (owner && scope.scope)
     return (
       <CompanyTransfers
         key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${scope.scope}`}
         owner={owner}
-        currentOwner={boundary.get}
+        currentOwner={currentOwner}
         company={scope.scope}
         available={scope.available}
         landing={route.params?.company === scope.scope ? route.params : undefined}

@@ -9,7 +9,6 @@ import {
   ISSUE_GROUPS,
   hasCurrentRegisterReadAuthority,
   ownAppointmentsKey,
-  useSubmissionOwner,
   type OrderSubmissionOwner,
   type OwnCompanyAppointment,
   type TokenHoldersResponse,
@@ -44,8 +43,7 @@ type IssueKind = (typeof KINDS)[number][0];
 type IssueRequest = { key: string; token?: string; member?: string; award?: string; record?: string };
 
 export function IssueSharesScreen({ route }: { route: RouteProp<SignedInStackParamList, 'IssueShares'> }) {
-  const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
-  const { scope, choosing, directory } = useCompanyPageScope(owner, boundary.get);
+  const { owner, currentOwner, scope, choosing, directory } = useCompanyPageScope();
   if (owner && scope.scope) {
     const request =
       route.params?.company === scope.scope
@@ -55,7 +53,7 @@ export function IssueSharesScreen({ route }: { route: RouteProp<SignedInStackPar
       <CompanyIssues
         key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${scope.scope}`}
         owner={owner}
-        currentOwner={boundary.get}
+        currentOwner={currentOwner}
         company={scope.scope}
         available={scope.available}
         request={request}

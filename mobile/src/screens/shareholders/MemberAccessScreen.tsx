@@ -11,7 +11,6 @@ import {
   formatShortDate,
   useErrorSummary,
   useMemberAccessForm,
-  useSubmissionOwner,
   type MemberInvitation,
   type OrderSubmissionOwner,
   type TokenHoldersResponse,
@@ -34,15 +33,14 @@ const TITLE = 'Member access';
 const LEDE = 'Invite people to their records and manage their access.';
 
 export function MemberAccessScreen({ route }: { route: RouteProp<SignedInStackParamList, 'MemberAccess'> }) {
-  const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
-  const { scope, choosing, directory } = useCompanyPageScope(owner, boundary.get);
+  const { owner, currentOwner, scope, choosing, directory } = useCompanyPageScope();
   if (owner && scope.scope) {
     const inviteMember = route.params?.company === scope.scope ? route.params.inviteMember : undefined;
     return (
       <CompanyMemberAccess
         key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${scope.scope}/${inviteMember ?? ''}`}
         owner={owner}
-        currentOwner={boundary.get}
+        currentOwner={currentOwner}
         company={scope.scope}
         available={scope.available}
         inviteMember={inviteMember}
