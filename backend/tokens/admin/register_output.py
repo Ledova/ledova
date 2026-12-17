@@ -9,6 +9,7 @@ from django.views.decorators.http import require_http_methods
 from rest_framework.exceptions import ValidationError
 
 from shared.utils.admin_actions import admin_action_path, admin_page_path
+from shared.utils.admin_readonly import ReadOnlyAdmin
 from tokens.exceptions import RegisterNotInitialized
 from tokens.models import RegisterExportKind, RegisterOutput
 from tokens.services.register import (
@@ -37,33 +38,12 @@ def _download(content, content_type, filename):
 
 
 @admin.register(RegisterOutput)
-class RegisterOutputAdmin(admin.ModelAdmin):
+class RegisterOutputAdmin(ReadOnlyAdmin, admin.ModelAdmin):
     list_display = ["symbol", "name", "company", "notice_figures_link"]
     list_select_related = ["company"]
     search_fields = ["symbol", "name", "company__name"]
     fields = ["name", "symbol", "company", "notice_figures_link"]
     readonly_fields = fields
-    actions = None
-
-    def has_add_permission(self, request):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
-        return False
-
-    @method_decorator(require_http_methods(["GET"]))
-    def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
-        return super().changeform_view(
-            request,
-            object_id,
-            form_url,
-            {
-                **(extra_context or {}),
-                "show_save": False,
-                "show_save_and_continue": False,
-                "show_save_and_add_another": False,
-            },
-        )
 
     def get_urls(self):
         return [
