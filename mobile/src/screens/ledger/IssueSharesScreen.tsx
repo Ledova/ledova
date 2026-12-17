@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { Keyboard, RefreshControl, Text, View, type ViewInstance } from 'react-native';
+import { Keyboard, Text, View, type ViewInstance } from 'react-native';
 import { useNavigation, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
@@ -14,19 +14,17 @@ import {
   type OwnCompanyAppointment,
   type TokenHoldersResponse,
 } from '@ledova/shared';
-import { FilterPopover } from '../../components/FilterPopover';
-import { Action, Actions, FormActions, LoadError, Loading, Section, useCardStyles } from '../../components/Ledger';
+import { Action, Actions, FormActions, Loading, Section, useCardStyles } from '../../components/Ledger';
 import { LeaveWarning } from '../../components/LeaveWarning';
 import { Page } from '../../components/Page';
 import { Choices } from '../../components/Field';
-import { SelectField } from '../../components/SelectField';
-import { useAppTheme } from '../../contexts';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
 import { useCompanyPageScope } from '../../hooks/useCompanyPageScope';
-import { CompanyAccessNotice, RegisterAccess } from '../../components/RegisterAccess';
+import { CompanyAccessNotice } from '../../components/RegisterAccess';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { GroupedRecords } from './GroupedRecords';
+import { RegisterTaskPage } from './RegisterTaskPage';
 import { returnToShareholder } from './returnToShareholder';
 import { useInvestorIssues } from './useInvestorIssues';
 import { useRecordFocus } from '../../hooks/useRecordFocus';
@@ -84,107 +82,46 @@ function CompanyIssues({
   company: string;
   request?: IssueRequest;
 }) {
-  const theme = useAppTheme();
-  const look = useLedgerStyles();
   const { page, content, toTop, focusRecord } = useRecordFocus();
   const source = useCompanyRegisters(owner, currentOwner, company, TITLE, available);
   const [chosen, setChosen] = useState(request?.token ?? '');
   const [busy, setBusy] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
   const refreshIssues = useRef<() => Promise<unknown>>(async () => undefined);
-  const registers = source.registers ?? [];
-  const register = registers.find(({ token }) => token.uuid === chosen) ?? registers[0];
   return (
-    <Page
-      ref={page}
-      innerViewRef={content}
-      testID="issue-shares-scroll"
+    <RegisterTaskPage
+      page={page}
+      content={content}
+      owner={owner}
+      available={available}
+      source={source}
       title={TITLE}
       lede={LEDE}
-      available={available && source.sourceReady}
-      unavailable={
-        !available ? (
-          <RegisterAccess owner={owner} />
-        ) : source.accountError ? (
-          <LoadError retry={source.retryAccount} busy={source.isRefreshing}>
-            Your account could not be loaded.
-          </LoadError>
-        ) : source.hasError || source.invalid ? (
-          <LoadError retry={source.retry} busy={source.isRefreshing}>
-            The register could not be loaded.
-          </LoadError>
-        ) : (
-          <Loading>Loading the register…</Loading>
+      testID="issue-shares-scroll"
+      refreshTestID="issue-shares-refresh"
+      busy={busy}
+      chosen={chosen}
+      onChoose={setChosen}
+      onRefresh={() => Promise.all([source.retry(), refreshIssues.current()])}
+    >
+      {(register) =>
+        register && (
+          <ClassIssues
+            key={`${company}/${register.token.uuid}`}
+            owner={owner}
+            company={company}
+            register={register}
+            guard={source.guard}
+            accountGuard={source.accountGuard}
+            sourceReady={source.sourceReady}
+            request={request && (!request.token || request.token === register.token.uuid) ? request : undefined}
+            refreshRef={refreshIssues}
+            onBusyChange={setBusy}
+            onOpen={toTop}
+            onFocusRecord={focusRecord}
+          />
         )
       }
-      titleAction={
-        available && source.sourceReady && registers.length > 1 && register ? (
-          <FilterPopover>
-            {(close) => (
-              <SelectField
-                label="Share class"
-                options={registers.map(({ token }) => ({
-                  value: token.uuid,
-                  label: `${token.name} · ${token.symbol}`,
-                }))}
-                value={register.token.uuid}
-                disabled={busy}
-                onChange={(token) => {
-                  if (busy || !source.sourceReady) return;
-                  close();
-                  setChosen(token);
-                }}
-              />
-            )}
-          </FilterPopover>
-        ) : undefined
-      }
-      refreshControl={
-        <RefreshControl
-          testID="issue-shares-refresh"
-          refreshing={refreshing}
-          tintColor={theme.colors.interactive.active}
-          onRefresh={() => {
-            if (!available || refreshing || busy) return;
-            setRefreshing(true);
-            void Promise.all([source.retry(), refreshIssues.current()]).finally(() => setRefreshing(false));
-          }}
-        />
-      }
-    >
-      {source.accountError ? (
-        <LoadError retry={source.retryAccount} busy={source.isRefreshing}>
-          Your account could not be loaded.
-        </LoadError>
-      ) : source.hasError || source.invalid ? (
-        <LoadError retry={source.retry} busy={source.isRefreshing}>
-          The register could not be loaded.
-        </LoadError>
-      ) : !source.sourceReady && !register ? (
-        <Loading>Loading the register…</Loading>
-      ) : null}
-      {source.sourceReady && register && (
-        <Text style={look.muted}>
-          {register.token.name} · {register.token.symbol}
-        </Text>
-      )}
-      {register && (
-        <ClassIssues
-          key={`${company}/${register.token.uuid}`}
-          owner={owner}
-          company={company}
-          register={register}
-          guard={source.guard}
-          accountGuard={source.accountGuard}
-          sourceReady={source.sourceReady}
-          request={request && (!request.token || request.token === register.token.uuid) ? request : undefined}
-          refreshRef={refreshIssues}
-          onBusyChange={setBusy}
-          onOpen={toTop}
-          onFocusRecord={focusRecord}
-        />
-      )}
-    </Page>
+    </RegisterTaskPage>
   );
 }
 
