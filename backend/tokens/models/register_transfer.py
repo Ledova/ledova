@@ -4,17 +4,15 @@ from django.db import models
 
 from shared.models import BaseModel
 from shared.storage import private_storage
-from tokens.models.register_correction import RegisterProposal
+from tokens.models.register_correction import RegisterProposalAuthority
 from tokens.models.register_decision import RegisterDecision
-from tokens.querysets import RegisterProposalQuerySet
 
 
 def transfer_evidence_path(instance, filename):
     return f"companies/{instance.company_id}/register-transfers/{instance.pk}/{uuid.uuid4()}.bin"
 
 
-class RegisterTransfer(RegisterProposal):
-    objects = RegisterProposalQuerySet.as_manager()
+class RegisterTransfer(RegisterProposalAuthority):
     company = models.ForeignKey("companies.Company", on_delete=models.PROTECT, related_name="register_transfers")
     token = models.ForeignKey("tokens.ShareToken", on_delete=models.PROTECT, related_name="register_transfers")
     from_member = models.UUIDField()
@@ -33,9 +31,6 @@ class RegisterTransfer(RegisterProposal):
     lodged_on = models.DateField()
     terms = models.CharField(max_length=1000)
     authority = models.CharField(max_length=24, default="director_resolution")
-    approving_director = models.CharField(max_length=255)
-    authority_reference = models.CharField(max_length=255)
-    reason = models.CharField(max_length=1000)
     authority_evidence = models.ForeignKey("tokens.RegisterEvidence", on_delete=models.PROTECT, related_name="+")
     evidence_fingerprint = models.CharField(max_length=64)
     evidence_snapshot = models.JSONField()
