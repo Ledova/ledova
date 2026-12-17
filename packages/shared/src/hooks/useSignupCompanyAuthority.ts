@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
+import { useMountedRef } from './useMountedRef';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
@@ -72,13 +73,7 @@ export function useSignupCompanyAuthority(
   const key = useRef<string | null>(null);
   const current = useRef({ company, profile });
   current.current = { company, profile };
-  const mounted = useRef(true);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
+  const mounted = useMountedRef();
   useEffect(() => {
     key.current = null;
   }, [

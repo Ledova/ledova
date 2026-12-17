@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useMountedRef } from './useMountedRef';
 import { createCompanyTeamInvitation } from '../services/company-authority';
 import type { CompanyCapability, OwnCompanyAppointment } from '../types';
 import { sameScope } from '../utils/appointments';
@@ -39,13 +40,7 @@ export function useTeamInvitationForm({
   const [recorded, setRecorded] = useState<{ code: string | null } | null>(null);
   const keyRef = useRef<string | null>(null);
   const pending = useRef(false);
-  const mounted = useRef(true);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
+  const mounted = useMountedRef();
   const check = () => {
     guard();
     if (!mounted.current) throw new Error('Your selected appointment changed. Reopen the invitation.');

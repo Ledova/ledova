@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { useMountedRef } from './useMountedRef';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { COMPANY_AUTHORITY_CAPABILITIES, canOpen } from '../constants';
 import { getCompanies, getCompany } from '../services/companies';
@@ -47,13 +48,7 @@ export function useCompanySelection({
   const client = useQueryClient();
   const { owner, boundary, preferences } = useSubmissionOwner(session);
   const id = useId();
-  const mounted = useRef(true);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
+  const mounted = useMountedRef();
   const scope = useRef({ owner, generation: 0 });
   if (scope.current.owner !== owner) scope.current = { owner, generation: scope.current.generation + 1 };
   const scopeKey = `${id}/${scope.current.generation}`;

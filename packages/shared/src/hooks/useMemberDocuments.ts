@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { useMountedRef } from './useMountedRef';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { REGISTER_MEMBER_DOCUMENT_CATEGORIES } from '../constants/business/register';
 import { READ_TIMING } from '../constants/api';
@@ -69,7 +70,7 @@ export function useMemberDocuments({
 }) {
   const apiClient = useApiClient();
   const client = useQueryClient();
-  const mounted = useRef(true);
+  const mounted = useMountedRef();
   const running = useRef(false);
   const pending = useRef<Pending | null>(null);
   const uploads = useRef(new Map<string, Upload>());
@@ -93,12 +94,6 @@ export function useMemberDocuments({
   useLayoutEffect(() => {
     latest.current = { sourceReady, holdings };
   }, [sourceReady, holdings]);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
   const check = () => {
     guard();
     if (!mounted.current || !latest.current.sourceReady)

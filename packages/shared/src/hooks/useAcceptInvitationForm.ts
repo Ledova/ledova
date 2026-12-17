@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useMountedRef } from './useMountedRef';
 import { isInvitationCode } from '../constants/business/field-limits';
 import { acceptCompanyTeamInvitation } from '../services/company-authority';
 import { appointmentReceipt } from '../utils/appointments';
@@ -26,13 +27,7 @@ export function useAcceptInvitationForm({
   const [error, setError] = useState('');
   const [receipt, setReceipt] = useState('');
   const pending = useRef(false);
-  const mounted = useRef(true);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
+  const mounted = useMountedRef();
   const check = () => {
     guard();
     if (!mounted.current) throw new Error('Your signed-in account changed. Reopen company team.');

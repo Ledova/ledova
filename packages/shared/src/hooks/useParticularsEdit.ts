@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useMountedRef } from './useMountedRef';
 import { useQueryClient } from '@tanstack/react-query';
 import { REGISTER_PARTICULARS_COPY as COPY } from '../constants/business/register-particulars';
 import { editRegisterParticulars } from '../services/register-particulars';
@@ -68,13 +69,7 @@ export function useParticularsEdit({
   const [error, setError] = useState('');
   const operation = useRef<{ signature: string; key: string } | null>(null);
   const pending = useRef(false);
-  const mounted = useRef(true);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
+  const mounted = useMountedRef();
   const check = () => {
     guard();
     if (!mounted.current) throw createUserFriendlyError(CLOSED);

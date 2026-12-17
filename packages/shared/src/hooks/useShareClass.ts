@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useMountedRef } from './useMountedRef';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getCompanyToken } from '../services/company-tokens';
 import type { CompanyShareToken } from '../types';
@@ -18,17 +19,11 @@ export function useShareClass(uuid: string, session?: OrderSubmissionSession, av
   const [view, setView] = useState({ owner, generation: 0 });
   if (view.owner !== owner) setView({ owner, generation: view.generation + 1 });
   const [readHolds, setReadHolds] = useState<Record<string, boolean>>({});
-  const mounted = useRef(true);
+  const mounted = useMountedRef();
   const sourceAvailable = useRef(available);
   useLayoutEffect(() => {
     sourceAvailable.current = available;
   }, [available]);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
   const accountGuard = () => {
     if (!mounted.current || !owner || boundary.get() !== owner)
       throw createUserFriendlyError('Your signed-in account changed. Reopen the share class.');

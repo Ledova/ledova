@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useMountedRef } from './useMountedRef';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   REGISTER_IMPORT_COPY,
@@ -158,7 +159,7 @@ export function useImportPreparation({
   const activeRegister = useRef(register);
   const uploads = useRef<Record<string, Upload>>({});
   const pending = useRef(false);
-  const mounted = useRef(true);
+  const mounted = useMountedRef();
   const currentSteps = useRef(steps);
   const currentPreparation = useRef(appointment);
   const currentContext = useRef({
@@ -175,12 +176,6 @@ export function useImportPreparation({
     currentContext.current = { newEffectGuard, blocked, visible, companyMembers, emptyOpeningAllowed };
     currentMembers.current = knownMembers;
   }, [steps, appointment, newEffectGuard, blocked, visible, knownMembers, companyMembers, emptyOpeningAllowed]);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
   const check = () => {
     guard();
     if (!mounted.current) throw createUserFriendlyError(CLOSED);

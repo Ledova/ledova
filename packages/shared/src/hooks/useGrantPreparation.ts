@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { useMountedRef } from './useMountedRef';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   REGISTER_GRANT_COPY as COPY,
@@ -90,7 +91,7 @@ export function useGrantPreparation({
   const [busy, setBusy] = useState(false);
   const [held, setHeld] = useState(false);
   const [error, setError] = useState('');
-  const mounted = useRef(true);
+  const mounted = useMountedRef();
   const unavailable = useRef(blocked || !visible);
   useLayoutEffect(() => {
     unavailable.current = blocked || !visible;
@@ -103,12 +104,6 @@ export function useGrantPreparation({
     confirmed: boolean;
     uncertain: boolean;
   } | null>(null);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
   const check = () => {
     guard();
     if (unavailable.current)
