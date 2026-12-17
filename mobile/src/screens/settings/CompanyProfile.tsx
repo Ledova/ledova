@@ -5,9 +5,9 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   COMPANY_EDIT_FIELDS,
-  REGISTER_QUERY_KEY,
   failureSentence,
-  ownCompaniesKey,
+  formatCompanyAddress,
+  invalidateCompanyQueries,
   readApiError,
   useCompanyDeletion,
   useCompanySelection,
@@ -80,21 +80,8 @@ function CompanyDetails({
   const [saved, setSaved] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const { company } = data;
-  const refresh = () =>
-    Promise.all([
-      client.invalidateQueries({ queryKey: data.companyKey, exact: true }),
-      client.invalidateQueries({ queryKey: ownCompaniesKey(data.owner) }),
-      client.invalidateQueries({ queryKey: REGISTER_QUERY_KEY }),
-      client.invalidateQueries({ queryKey: ['member-records'] }),
-    ]);
-  const street = company
-    ? [
-        company.addressLine1,
-        company.addressLine2,
-        [company.city, company.state, company.postcode].filter(Boolean).join(' '),
-      ].filter(Boolean)
-    : [];
-  const address = street.length ? [...street, company?.country].filter(Boolean).join(', ') : '';
+  const refresh = () => invalidateCompanyQueries(client, data.owner, { companyKey: data.companyKey });
+  const address = formatCompanyAddress(company);
   return (
     <Section title="Company details">
       {data.isLoading ? (

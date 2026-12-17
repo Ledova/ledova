@@ -8,6 +8,7 @@ export {
   utcToday,
 } from './date';
 export {
+  formatCompanyAddress,
   formatMoney,
   formatShareCount,
   shareChange,
