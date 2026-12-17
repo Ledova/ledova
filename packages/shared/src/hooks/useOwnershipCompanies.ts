@@ -3,7 +3,7 @@ import { READ_TIMING } from '../constants/api';
 import { getCompanies } from '../services/companies';
 import { getOwnMemberRecords } from '../services/member-access';
 import type { OwnMemberRecord } from '../types';
-import { readEveryPage } from '../utils/pagination';
+import { readGuardedPages } from '../utils/pagination';
 import { memberLabel } from '../utils/memberOwnership';
 import { hasCurrentRegisterReadAuthority, registerSteps } from '../utils/register-commands';
 import { useApiClient } from './useApiClient';
@@ -64,15 +64,8 @@ export function useOwnershipCompanies(session?: OrderSubmissionSession) {
     queryKey: ownershipCompaniesKey(owner),
     enabled: ready,
     queryFn: async ({ signal }) => {
-      const rows = await readEveryPage(async (page) => {
-        guard();
-        const result = await getCompanies(apiClient, page, {
-          ...session?.requestConfig(),
-          signal,
-          ledovaSubmissionGuard: guard,
-        });
-        guard();
-        return result;
+      const rows = await readGuardedPages(guard, (page, config) => getCompanies(apiClient, page, config), session, {
+        signal,
       });
       if (new Set(rows.map(({ uuid }) => uuid)).size !== rows.length || rows.some(({ uuid }) => !uuid))
         throw new Error('Your company list could not be confirmed.');
@@ -89,16 +82,12 @@ export function useOwnershipCompanies(session?: OrderSubmissionSession) {
     queryKey: ownMemberRecordsKey(owner, session?.getEpoch() ?? 0),
     enabled: ready,
     queryFn: async ({ signal }) => {
-      const rows = await readEveryPage(async (page) => {
-        guard();
-        const result = await getOwnMemberRecords(apiClient, page, {
-          ...session?.requestConfig(),
-          signal,
-          ledovaSubmissionGuard: guard,
-        });
-        guard();
-        return result;
-      });
+      const rows = await readGuardedPages(
+        guard,
+        (page, config) => getOwnMemberRecords(apiClient, page, config),
+        session,
+        { signal },
+      );
       if (!confirmedMemberRows(rows)) throw new Error('Your member associations could not be confirmed.');
       return rows;
     },

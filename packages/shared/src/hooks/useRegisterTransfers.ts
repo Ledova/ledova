@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { READ_TIMING } from '../constants/api';
 import { getRegisterTransfers } from '../services/register-transfers';
-import { readEveryPage } from '../utils/pagination';
+import { readGuardedPages } from '../utils/pagination';
 import { useApiClient } from './useApiClient';
 import { registerKey } from './useCompanyOwnership';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
@@ -23,16 +23,11 @@ export function useRegisterTransfers(
     queryKey: transfersKey(owner, token),
     enabled,
     queryFn: async () => {
-      const transfers = await readEveryPage(async (page) => {
-        guard();
-        const result = await getRegisterTransfers(
-          apiClient,
-          { token, page },
-          { ...session?.requestConfig(), ledovaSubmissionGuard: guard },
-        );
-        guard();
-        return result;
-      });
+      const transfers = await readGuardedPages(
+        guard,
+        (page, config) => getRegisterTransfers(apiClient, { token, page }, config),
+        session,
+      );
       if (transfers.some((transfer) => transfer.token !== token || transfer.company !== company))
         throw new Error('The transfers do not belong to this share class.');
       return transfers.sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt));

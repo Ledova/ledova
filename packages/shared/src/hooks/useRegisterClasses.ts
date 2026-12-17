@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { READ_TIMING } from '../constants/api';
 import { getRegisterClasses } from '../services/company-tokens';
-import { readEveryPage } from '../utils/pagination';
+import { readGuardedPages } from '../utils/pagination';
 import { useApiClient } from './useApiClient';
 import { registerClassesKey } from './useCompanyOwnership';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
@@ -16,17 +16,7 @@ export function useRegisterClasses(
   return useQuery({
     queryKey: registerClassesKey(owner),
     enabled: available && !!owner,
-    queryFn: () =>
-      readEveryPage(async (page) => {
-        guard();
-        const response = await getRegisterClasses(
-          apiClient,
-          { page },
-          { ...session?.requestConfig(), ledovaSubmissionGuard: guard },
-        );
-        guard();
-        return response;
-      }),
+    queryFn: () => readGuardedPages(guard, (page, config) => getRegisterClasses(apiClient, { page }, config), session),
     ...READ_TIMING,
   });
 }

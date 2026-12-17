@@ -4,7 +4,7 @@ import { READ_TIMING } from '../constants/api';
 import { getRegisterAwards } from '../services/register-awards';
 import type { TokenHoldersResponse } from '../types';
 import { invitationMembers } from '../utils/invitationMembers';
-import { readEveryPage } from '../utils/pagination';
+import { readGuardedPages } from '../utils/pagination';
 import { useApiClient } from './useApiClient';
 import { registerKey } from './useCompanyOwnership';
 import { useCompanyMemberAccess } from './useCompanyMemberAccess';
@@ -44,16 +44,11 @@ export function useMemberAccessForm({
     queryKey: [...registerKey(owner), 'invitation-awards', company],
     enabled: !!access.admin && sourceReady,
     queryFn: () =>
-      readEveryPage(async (page) => {
-        guardRecipients();
-        const response = await getRegisterAwards(
-          apiClient,
-          { company, page },
-          { ...session?.requestConfig(), ledovaSubmissionGuard: guardRecipients },
-        );
-        guardRecipients();
-        return response;
-      }),
+      readGuardedPages(
+        guardRecipients,
+        (page, config) => getRegisterAwards(apiClient, { company, page }, config),
+        session,
+      ),
     ...READ_TIMING,
   });
   let candidates = [] as ReturnType<typeof invitationMembers>;

@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { AxiosInstance } from 'axios';
 import { READ_TIMING } from '../constants/api';
 import { getOwnCompanyAppointments } from '../services/company-authority';
-import { readEveryPage } from '../utils/pagination';
+import { readGuardedPages } from '../utils/pagination';
 import { useApiClient } from './useApiClient';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
 
@@ -13,15 +13,7 @@ export function ownAppointmentsKey(owner: OrderSubmissionOwner) {
 }
 
 export function readOwnAppointments(apiClient: AxiosInstance, guard: () => void, session?: OrderSubmissionSession) {
-  return readEveryPage(async (page) => {
-    guard();
-    const result = await getOwnCompanyAppointments(apiClient, page, {
-      ...session?.requestConfig(),
-      ledovaSubmissionGuard: guard,
-    });
-    guard();
-    return result;
-  });
+  return readGuardedPages(guard, (page, config) => getOwnCompanyAppointments(apiClient, page, config), session);
 }
 
 export function useOwnAppointments(

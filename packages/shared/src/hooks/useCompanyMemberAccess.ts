@@ -10,7 +10,7 @@ import {
 } from '../services/member-access';
 import { hasCurrentRegisterReadAuthority } from '../utils/register-commands';
 import { failureStatus, failureSentence } from '../utils/errors';
-import { readEveryPage } from '../utils/pagination';
+import { readGuardedPages } from '../utils/pagination';
 import { useSubmissionOwner } from './useSubmissionOwner';
 import { USER_PREFERENCES_QUERY_KEY } from './useUserPreferences';
 import type { OrderSubmissionSession } from './useSubmissionOwner';
@@ -81,12 +81,7 @@ export function useCompanyMemberAccess(
     queryKey: appointmentKey,
     enabled: !!owner && sourceReady,
     queryFn: () =>
-      readEveryPage(async (page) => {
-        guardOwner();
-        const response = await getOwnCompanyAppointments(api, page, config());
-        guardOwner();
-        return response;
-      }),
+      readGuardedPages(guardOwner, (page, config) => getOwnCompanyAppointments(api, page, config), session),
   });
   const currentAppointments = () => {
     guardOwner();
@@ -121,18 +116,8 @@ export function useCompanyMemberAccess(
     enabled: !!admin,
     queryFn: async () => {
       const [invitations, associations] = await Promise.all([
-        readEveryPage(async (page) => {
-          guardAdmin();
-          const response = await getMemberInvitations(api, company, page, config(guardAdmin));
-          guardAdmin();
-          return response;
-        }),
-        readEveryPage(async (page) => {
-          guardAdmin();
-          const response = await getMemberAssociations(api, company, page, config(guardAdmin));
-          guardAdmin();
-          return response;
-        }),
+        readGuardedPages(guardAdmin, (page, config) => getMemberInvitations(api, company, page, config), session),
+        readGuardedPages(guardAdmin, (page, config) => getMemberAssociations(api, company, page, config), session),
       ]);
       if ([...invitations, ...associations].some((row) => row.company !== company))
         throw new Error('The member access belongs to another company.');

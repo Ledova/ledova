@@ -25,7 +25,7 @@ export {
   isValidFullName,
   isUuid,
 } from './validation';
-export { assertNextPageAdvances, firstOfEach, getNextPageParam, readEveryPage } from './pagination';
+export { assertNextPageAdvances, firstOfEach, getNextPageParam, readEveryPage, readGuardedPages } from './pagination';
 export {
   createUserFriendlyError,
   hasServiceErrorDetail,

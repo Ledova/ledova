@@ -17,7 +17,7 @@ import type {
 } from '../types';
 import { downloadedFile, type FileDelivery } from '../utils/downloads';
 import { createUserFriendlyError, failureSentence, failureStatus } from '../utils/errors';
-import { readEveryPage } from '../utils/pagination';
+import { readGuardedPages } from '../utils/pagination';
 import {
   appointmentForRegisterStep,
   hasCurrentRegisterReadAuthority,
@@ -127,12 +127,11 @@ export function useMemberDocuments({
     queryKey: [...memberDocumentsKey(owner, company), member],
     enabled: authorised && !readsPaused,
     queryFn: () =>
-      readEveryPage(async (page) => {
-        check();
-        const result = await getRegisterMemberDocuments(apiClient, { company, member, page }, config(check));
-        check();
-        return result;
-      }),
+      readGuardedPages(
+        check,
+        (page, config) => getRegisterMemberDocuments(apiClient, { company, member, page }, config),
+        session,
+      ),
     ...READ_TIMING,
     refetchOnMount: 'always',
   });
