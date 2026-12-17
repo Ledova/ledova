@@ -16,7 +16,6 @@ import {
   usePeople,
   useRegisterClasses,
   useRegisters,
-  useSubmissionOwner,
   useTransferPreparation,
   type OrderSubmissionOwner,
   REGISTER_TRANSFER_STEPS as STEPS,
@@ -29,8 +28,7 @@ import { Page } from '../../components/Page';
 import { PersonSelect } from '../../components/PersonSelect';
 import { RegisterAccess } from '../../components/RegisterAccess';
 import { Field, FileField } from '../../components/Field';
-import { useMemberRecordsState } from '../../contexts';
-import { useRetainedScope } from '../../hooks/useRetainedScope';
+import { useRetainedCompanyScope } from '../../hooks/useRetainedCompanyScope';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { FormNote, FormSteps, useStepFields } from './IssueForms';
@@ -56,19 +54,9 @@ export function TransferPreparationScreen({
   route: RouteProp<SignedInStackParamList, 'TransferPreparation'>;
 }) {
   const { company, token, fromMember, toMember } = route.params;
-  const { owner, boundary, preferences } = useSubmissionOwner(orderSubmissionSession);
-  const { directory, companies } = useMemberRecordsState();
-  const readable = companies.some((row) => row.uuid === company && row.canReadRegister);
-  const scope = useRetainedScope(
-    owner,
-    boundary.get,
+  const { owner, scope, accountOwner } = useRetainedCompanyScope(
+    company,
     `${company}/${token}/${fromMember ?? ''}/${toMember ?? ''}`,
-    !preferences.isError &&
-      !preferences.isFetching &&
-      readable &&
-      !directory.hasError &&
-      !directory.isLoading &&
-      !directory.isRefreshing,
   );
   if (owner && scope.scope !== undefined)
     return (
@@ -76,7 +64,7 @@ export function TransferPreparationScreen({
         key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${scope.scope}`}
         owner={owner}
         currentOwner={scope.currentOwner}
-        accountOwner={boundary.get}
+        accountOwner={accountOwner}
         available={scope.available}
         company={company}
         token={token}
