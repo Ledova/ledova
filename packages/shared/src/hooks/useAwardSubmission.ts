@@ -3,7 +3,7 @@ import { useMountedRef } from './useMountedRef';
 import type { AxiosRequestConfig } from 'axios';
 import { REGISTER_AWARD_UNMET_COPY } from '../constants/business/register-awards';
 import { uploadRegisterEvidence } from '../services/register-commands';
-import type { RegisterEvidence, RegisterEvidenceFile } from '../types';
+import type { OwnCompanyAppointment, RegisterEvidence, RegisterEvidenceFile } from '../types';
 import { apiErrorSentence, createUserFriendlyError, failureStatus, refusalSentence } from '../utils/errors';
 import { isRegisterEvidenceReceipt } from '../utils/register-commands';
 import { useApiClient } from './useApiClient';
@@ -11,6 +11,18 @@ import { hasProblems, type Problems } from './useErrorSummary';
 import type { OrderSubmissionSession } from './useSubmissionOwner';
 
 type SubmissionCommand = { confirmed: boolean; uncertain: boolean };
+
+export type AwardFormOptions = {
+  appointment: OwnCompanyAppointment;
+  guard: () => void;
+  blocked: boolean;
+  onRecorded: () => Promise<unknown>;
+  onHeldChange?: (held: boolean) => void;
+  visible?: boolean;
+  canPrepare?: boolean;
+  newKey: () => string;
+  session?: OrderSubmissionSession;
+};
 
 type SubmissionHelpers = {
   check: () => void;

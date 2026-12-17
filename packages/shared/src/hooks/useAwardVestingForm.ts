@@ -1,19 +1,13 @@
 import { useState } from 'react';
 import { REGISTER_AWARD_COPY as COPY } from '../constants/business/register-awards';
 import { getRegisterAwardVesting, recordRegisterAwardVesting } from '../services/register-awards';
-import type {
-  OwnCompanyAppointment,
-  RegisterAward,
-  RegisterAwardVestingPreparation,
-  RegisterEvidenceFile,
-} from '../types';
+import type { RegisterAward, RegisterAwardVestingPreparation, RegisterEvidenceFile } from '../types';
 import { utcToday } from '../utils/date';
 import { createUserFriendlyError, failureStatus } from '../utils/errors';
 import { isRecordedRegisterAwardVesting } from '../utils/register-awards';
 import { useApiClient } from './useApiClient';
-import { useAwardSubmission } from './useAwardSubmission';
+import { useAwardSubmission, type AwardFormOptions } from './useAwardSubmission';
 import type { Problems } from './useErrorSummary';
-import type { OrderSubmissionSession } from './useSubmissionOwner';
 
 type Command = { request: RegisterAwardVestingPreparation; confirmed: boolean; uncertain: boolean };
 
@@ -28,18 +22,7 @@ export function useAwardVestingForm({
   canPrepare = true,
   newKey,
   session,
-}: {
-  award: RegisterAward;
-  appointment: OwnCompanyAppointment;
-  guard: () => void;
-  blocked: boolean;
-  onRecorded: () => Promise<unknown>;
-  onHeldChange?: (held: boolean) => void;
-  visible?: boolean;
-  canPrepare?: boolean;
-  newKey: () => string;
-  session?: OrderSubmissionSession;
-}) {
+}: AwardFormOptions & { award: RegisterAward }) {
   const apiClient = useApiClient();
   const [shares, setShares] = useState('');
   const [vestedOn, setVestedOn] = useState(utcToday);

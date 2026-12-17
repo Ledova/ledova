@@ -7,7 +7,6 @@ import {
   recordRegisterAwardVestingReversal,
 } from '../services/register-awards';
 import type {
-  OwnCompanyAppointment,
   RegisterAward,
   RegisterAwardEndPreparation,
   RegisterAwardVestingReversalPreparation,
@@ -17,9 +16,8 @@ import { utcToday } from '../utils/date';
 import { createUserFriendlyError, failureStatus } from '../utils/errors';
 import { isRecordedRegisterAwardEnd, isRecordedRegisterAwardVestingReversal } from '../utils/register-awards';
 import { useApiClient } from './useApiClient';
-import { useAwardSubmission } from './useAwardSubmission';
+import { useAwardSubmission, type AwardFormOptions } from './useAwardSubmission';
 import type { Problems } from './useErrorSummary';
-import type { OrderSubmissionSession } from './useSubmissionOwner';
 
 type Command = (
   | { kind: 'end'; request: RegisterAwardEndPreparation }
@@ -39,20 +37,14 @@ export function useAwardAdjustmentForm({
   onHeldChange,
   newKey,
   session,
-}: {
+}: AwardFormOptions & {
   award: RegisterAward;
-  appointment: OwnCompanyAppointment;
   vesting?: string;
   reversibleShares?: string;
   vestingLabel?: string;
-  guard: () => void;
-  blocked: boolean;
   visible: boolean;
   canPrepare: boolean;
-  onRecorded: () => Promise<unknown>;
   onHeldChange: (held: boolean) => void;
-  newKey: () => string;
-  session?: OrderSubmissionSession;
 }) {
   const apiClient = useApiClient();
   const [unvestedShares, setUnvestedShares] = useState('0');
