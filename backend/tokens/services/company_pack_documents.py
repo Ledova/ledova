@@ -188,11 +188,11 @@ RETAINED_SOURCES = {
     "agreement_snapshot": "file",
     "terms_snapshot": "terms_file",
     "acceptance_snapshot": "acceptance_file",
+    "instrument_snapshot": "instrument_file",
 }
 
 
-def retained_evidence_path(record, snapshot_field):
-    snapshot = getattr(record, snapshot_field) or {}
+def retained_evidence(record, snapshot_field, snapshot, copies):
     if not snapshot:
         return None
     suffix = (
@@ -200,26 +200,11 @@ def retained_evidence_path(record, snapshot_field):
         if snapshot_field in {"evidence_snapshot", "agreement_snapshot"}
         else "-" + snapshot_field.removesuffix("_snapshot")
     )
-    return _path(f"{EVIDENCE_FOLDER}/{record._meta.model_name}{suffix}", record.pk, snapshot.get("mime_type"))
-
-
-def retained_sources(records):
-    copies = {}
-    for record in records:
-        fields = ["agreement_snapshot"] if record._meta.model_name == "registeraward" else ["evidence_snapshot"]
-        if record._meta.model_name == "registergrant":
-            fields += ["terms_snapshot", "acceptance_snapshot"]
-        if record._meta.model_name == "registertransfer":
-            fields += ["instrument_snapshot"]
-        for field in fields:
-            snapshot = getattr(record, field) or {}
-            if not snapshot:
-                continue
-            file_field = "instrument_file" if field == "instrument_snapshot" else RETAINED_SOURCES[field]
-            path = retained_evidence_path(record, field)
-            copies[path] = _stored_unknown_size(
-                getattr(record, file_field),
-                snapshot,
-                f"the retained {field.removesuffix('_snapshot')} of {record._meta.verbose_name} {record.pk}",
-            )
-    return copies
+    path = _path(f"{EVIDENCE_FOLDER}/{record._meta.model_name}{suffix}", record.pk, snapshot.get("mime_type"))
+    if copies is not None:
+        copies[path] = _stored_unknown_size(
+            getattr(record, RETAINED_SOURCES[snapshot_field]),
+            snapshot,
+            f"the retained {snapshot_field.removesuffix('_snapshot')} of {record._meta.verbose_name} {record.pk}",
+        )
+    return path
