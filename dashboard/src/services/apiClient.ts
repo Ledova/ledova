@@ -5,7 +5,8 @@ import {
   USER_PREFERENCES_QUERY_KEY,
   createUserFriendlyError,
   describeFailure,
-  hasServiceErrorDetail,
+  serverFailure,
+  transportFailure,
 } from '@ledova/shared';
 import { queryClient } from './queryClient';
 
@@ -69,37 +70,8 @@ apiClient.interceptors.response.use(
 
     console.error(`API request failed: ${describeFailure(error)}`);
 
-    if (!error.response) {
-      if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
-        return Promise.reject(
-          createUserFriendlyError('Request timed out. Please check your connection and try again.', error),
-        );
-      }
-
-      if (
-        error.code === 'ERR_NETWORK' ||
-        error.message?.includes('Network Error') ||
-        error.message?.includes('ECONNREFUSED') ||
-        error.message?.includes('ENOTFOUND')
-      ) {
-        return Promise.reject(
-          createUserFriendlyError(
-            'Unable to connect to our servers. Please check your internet connection and try again.',
-            error,
-          ),
-        );
-      }
-    }
-
-    if (error.response?.status && error.response.status >= 500) {
-      if (error.response.status === 503 && hasServiceErrorDetail(error)) {
-        return Promise.reject(error);
-      }
-
-      return Promise.reject(
-        createUserFriendlyError('Our servers are temporarily unavailable. Please try again in a few moments.', error),
-      );
-    }
+    const failure = transportFailure(error, true) ?? serverFailure(error);
+    if (failure) return Promise.reject(failure);
 
     return Promise.reject(error);
   },
