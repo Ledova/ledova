@@ -218,14 +218,8 @@ Only `App.tsx` imports route modules from outside `routes/`; route modules may u
 and table. Only pages and routes import pages, and routes import page entries. A page imports its
 own code and the `shared/` folders of its own or enclosing page or area, not another page's files.
 Only `main.tsx`, non-JSX `use*.ts` hooks and `services/` import the API singleton. Relative paths
-cannot climb. The gate reports each new finding with its file, line and rule.
-
-`scripts/frontend-import-debt.json` pins existing counts by file and rule. A count above its pin fails;
-a pin above the actual count also fails. Remove or lower stale pins as code moves; a moved file
-may retain its pin under the new path only while its findings are unchanged. Review compares the
-debt change with the merging base: pins may only shrink, never excuse new violations. There is no
-automatic repinning. The gate covers these path rules, not query-key semantics, UI behaviour or
-every placement rule; review still checks those.
+cannot climb. The gate fails on every violation and reports the file, line, rule and import.
+Review still checks query keys, UI behaviour and the other placement rules.
 
 ## The documentation gate
 
@@ -267,7 +261,7 @@ The committed [OpenAPI document](../../backend/schema/openapi.json) is generated
 3.13.15, PostgreSQL 16 and packages constrained by
 [the schema requirements](../../backend/schema/requirements.txt). In an isolated environment, run
 `make install-schema-environment`, migrate a dedicated database using
-`ledova_backend.settings.test_postgres`, then run `make check-api-schema`. `POSTGRES_*` selects the
+`ledova_backend.settings.test`, then run `make check-api-schema`. `POSTGRES_*` selects the
 database. Generation refuses other toolchains, SQLite, pending migrations, warnings and errors; it
 never migrates for you. `make update-api-schema` explicitly generates and checks before updating the
 snapshot; ordinary comparison never rewrites it. Mapping keys are canonicalised; array order,

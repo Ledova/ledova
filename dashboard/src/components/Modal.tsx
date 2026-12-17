@@ -7,7 +7,6 @@ interface ModalProps {
   onClose: () => void;
   title: string;
   children: ReactNode;
-  showFooter?: boolean;
   cancelLabel?: string;
   cancelDisabled?: boolean;
   confirmLabel?: string;
@@ -17,17 +16,14 @@ interface ModalProps {
   busyLabel?: string;
   destructive?: boolean;
   formId?: string;
-  size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
-  fullHeight?: boolean;
+  size?: keyof typeof sizeClasses;
 }
 
 const sizeClasses = {
   sm: 'max-w-sm',
   md: 'max-w-md',
   lg: 'max-w-lg',
-  xl: 'max-w-xl',
   '2xl': 'max-w-2xl',
-  '3xl': 'max-w-3xl',
 };
 
 export function Confirmation({
@@ -56,7 +52,6 @@ export function Confirmation({
       isOpen={isOpen}
       onClose={onClose}
       title={title}
-      showFooter
       confirmLabel={confirmLabel}
       confirmDisabled={confirmDisabled}
       destructive
@@ -78,7 +73,6 @@ export function Modal({
   onClose,
   title,
   children,
-  showFooter = false,
   cancelLabel = 'Cancel',
   cancelDisabled = false,
   confirmLabel = 'Confirm',
@@ -89,8 +83,8 @@ export function Modal({
   destructive = false,
   formId,
   size = 'md',
-  fullHeight = false,
 }: ModalProps) {
+  const confirm = formId ? { type: 'submit' as const, form: formId } : onConfirm && { onClick: onConfirm };
   return (
     <Transition appear show={isOpen} as={Fragment}>
       <Dialog as="div" className="relative z-50" onClose={busy || cancelDisabled ? () => undefined : onClose}>
@@ -124,37 +118,22 @@ export function Modal({
                   {title}
                 </DialogTitle>
 
-                <div className={`-m-1 overflow-y-auto p-1 ${fullHeight ? '' : 'max-h-[70vh]'}`}>{children}</div>
+                <div>{children}</div>
 
-                {showFooter && (
-                  <ModalActions>
-                    <PageAction label={cancelLabel} onClick={onClose} disabled={busy || cancelDisabled} />
-                    {formId ? (
-                      <PageAction
-                        type="submit"
-                        form={formId}
-                        label={confirmLabel}
-                        primary={!destructive}
-                        destructive={destructive}
-                        busy={busy}
-                        busyLabel={busyLabel}
-                        disabled={confirmDisabled}
-                      />
-                    ) : (
-                      onConfirm && (
-                        <PageAction
-                          label={confirmLabel}
-                          primary={!destructive}
-                          destructive={destructive}
-                          busy={busy}
-                          busyLabel={busyLabel}
-                          disabled={confirmDisabled}
-                          onClick={onConfirm}
-                        />
-                      )
-                    )}
-                  </ModalActions>
-                )}
+                <ModalActions>
+                  <PageAction label={cancelLabel} onClick={onClose} disabled={busy || cancelDisabled} />
+                  {confirm && (
+                    <PageAction
+                      {...confirm}
+                      label={confirmLabel}
+                      primary={!destructive}
+                      destructive={destructive}
+                      busy={busy}
+                      busyLabel={busyLabel}
+                      disabled={confirmDisabled}
+                    />
+                  )}
+                </ModalActions>
               </DialogPanel>
             </TransitionChild>
           </div>

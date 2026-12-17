@@ -2,9 +2,6 @@
 
 interface ImportMetaEnv {
   readonly VITE_LEDOVA_URL: string;
-  readonly VITE_HOST: string;
-  readonly VITE_PORT: string;
-  readonly VITE_ALLOWED_HOSTS: string;
 }
 
 interface ImportMeta {

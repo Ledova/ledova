@@ -25,5 +25,7 @@ export function sharePercentage(shares: string, total: string | null) {
   const part = BigInt(shares);
   const whole = BigInt(total);
   const rounded = (part * 10000n + whole / 2n) / whole;
-  return rounded === 0n && part > 0n ? '<0.01%' : `${(Number(rounded) / 100).toFixed(2)}%`;
+  if (rounded === 0n && part > 0n) return '<0.01%';
+  if (rounded === 10000n && part < whole) return '>99.99%';
+  return `${(Number(rounded) / 100).toFixed(2)}%`;
 }

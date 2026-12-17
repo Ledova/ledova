@@ -1,11 +1,11 @@
-import { useUserPreferences } from '@ledova/shared';
+import { useAccountCheck } from '@ledova/shared';
 import { LoadError, Loading } from './Ledger';
 
 export function AccountCheck() {
-  const preferences = useUserPreferences();
-  return preferences.isLoading || preferences.isFetching ? (
+  const { isLoading, retry } = useAccountCheck();
+  return isLoading ? (
     <Loading>Loading your account…</Loading>
   ) : (
-    <LoadError retry={() => preferences.refetch()}>Your account could not be loaded.</LoadError>
+    <LoadError retry={retry}>Your account could not be loaded.</LoadError>
   );
 }

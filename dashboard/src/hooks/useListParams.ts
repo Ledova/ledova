@@ -15,7 +15,10 @@ export interface ListParams<F extends string> {
   setPage(page: number, replace?: boolean): void;
 }
 
-export function useListParams<F extends string = never>(filterNames: readonly F[] = []): ListParams<F> {
+export function useListParams<F extends string = never>(
+  filterNames: readonly F[] = [],
+  { preserveState = true } = {},
+): ListParams<F> {
   const location = useLocation();
   const navigate = useNavigate();
   const latest = useRef<Pick<Location, 'search' | 'hash' | 'state'>>(location);
@@ -36,7 +39,8 @@ export function useListParams<F extends string = never>(filterNames: readonly F[
     }
   }
   const update = (changes: Record<string, string>, replace = false) => {
-    const { search: current, hash, state } = latest.current;
+    const { search: current, hash } = latest.current;
+    const state = preserveState ? latest.current.state : null;
     const next = new URLSearchParams(current);
     for (const [name, value] of Object.entries(changes)) {
       if (value) next.set(name, value);

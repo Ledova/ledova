@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Keyboard, Pressable, Text, View } from 'react-native';
 import { CaretDownIcon, CheckIcon } from 'phosphor-react-native';
 import { useAppTheme, useThemedStyles } from '../contexts';
 import { useCompanyStyles } from '../hooks/useCompanyStyles';
@@ -62,7 +62,10 @@ export function SelectField<T extends string>({
         accessibilityState={{ expanded: open, disabled }}
         accessibilityHint={error ?? undefined}
         disabled={disabled}
-        onPress={() => setOpen((shown) => !shown)}
+        onPress={() => {
+          if (!open) Keyboard.dismiss();
+          setOpen(!open);
+        }}
         style={[
           frame.frame,
           filled && frame.filled,

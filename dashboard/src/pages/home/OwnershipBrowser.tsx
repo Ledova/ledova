@@ -1,9 +1,10 @@
 import { useContext, useMemo, useRef, useLayoutEffect } from 'react';
-import { generatePath } from 'react-router-dom';
+import { generatePath, useLocation } from 'react-router-dom';
 import { BuildingsIcon } from '@phosphor-icons/react';
 import {
   DESTINATIONS,
   formatShareCount,
+  failureStatus,
   ownershipLabel,
   PERSONAL_OWNERSHIP,
   ownershipView,
@@ -19,7 +20,7 @@ import {
 import { Actions, Page, PageAction, PageLink } from '@components/Page';
 import { MEMBER_INVITATION_PATH } from '@utils/paths';
 import { PhoneBar } from '@components/PhoneBar';
-import { LinkRow, LoadError, Loading, Row, Rows, Section } from '@components/Ledger';
+import { Failure, LinkRow, LoadError, Loading, Row, Rows, Section } from '@components/Ledger';
 import { Pager } from '@components/List';
 import { CompanyPicker } from '@components/CompanyPicker';
 import { FilterPopover } from '@components/FilterPopover';
@@ -72,16 +73,19 @@ function SignedInOwnership({
     },
     [owner, currentOwner],
   );
-  const list = useListParams(['class']);
+  const { state, key } = useLocation();
+  const notice = state?.noticeRecord;
+  const list = useListParams(['class'], { preserveState: !notice });
   const ownership = useCompanyOwnership(owner, guard, company?.uuid ?? '', current && !!company?.canReadRegister, {
     token: list.filters.class,
     page: list.page,
     toFirstPage: () => list.setPage(1, true),
   });
   const memberSummary = directory?.members.find(
-    (row) => row.company.uuid === company?.uuid && company?.memberUuids.includes(row.uuid),
+    (row) =>
+      row.company.uuid === company?.uuid && company?.memberUuids.includes(row.uuid) && (!notice || notice === row.uuid),
   );
-  const member = useOwnershipMember(company?.uuid ?? '', memberSummary, current && !!company);
+  const member = useOwnershipMember(company?.uuid ?? '', memberSummary, current && !!company, !!notice);
   const memberInvalid =
     member.isSuccess &&
     !member.isFetching &&
@@ -99,6 +103,11 @@ function SignedInOwnership({
       !ownership.overview.isFetching);
   const ready = current && !!company && memberReady && registerReady;
   const record = ready && !memberInvalid && memberSummary ? member.data : undefined;
+  const missingAward =
+    notice &&
+    (!memberSummary ||
+      [403, 404].includes(failureStatus(member.error) ?? 0) ||
+      (ready && !record?.awards.some(({ uuid }) => uuid === state.noticeAward)));
   const summary = ready && company?.canReadRegister ? ownership.overview.data : undefined;
   const attention = useRegisterActivity(
     owner,
@@ -122,15 +131,17 @@ function SignedInOwnership({
   const overview = !phone || !selected || awaitingLedger;
   const trail = useRef<HTMLElement>(null);
   const details = useRef<HTMLHeadingElement>(null);
-  const previous = useRef({ companyUuid, selected });
+  const previous = useRef({ companyUuid, selected: '', phone });
+  const showDetails = !!view && !awaitingLedger;
   useLayoutEffect(() => {
+    if (selected && !showDetails) return;
     const returned = previous.current;
-    previous.current = { companyUuid, selected };
-    if (returned.companyUuid !== companyUuid) return;
+    previous.current = { companyUuid, selected, phone };
     if (selected) {
-      if (returned.selected !== selected) details.current?.focus({ preventScroll: true });
+      if (returned.companyUuid === companyUuid && returned.selected === selected && returned.phone === phone) return;
+      details.current?.focus({ preventScroll: true });
       (phone ? document.getElementById('main') : trail.current)?.scrollIntoView?.();
-    } else if (returned.selected) {
+    } else if (returned.companyUuid === companyUuid && returned.selected) {
       const rows = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-class-uuid]'));
       const target =
         rows.find((row) => row.dataset.classUuid === returned.selected) ??
@@ -139,7 +150,7 @@ function SignedInOwnership({
         rows[0];
       target?.focus();
     }
-  }, [companyUuid, selected, phone]);
+  }, [companyUuid, selected, phone, showDetails]);
   const failed =
     directory?.hasError ||
     memberInvalid ||
@@ -182,13 +193,7 @@ function SignedInOwnership({
           <FilterPopover label="Switch company" icon={<BuildingsIcon size={ICON_MD} aria-hidden="true" />}>
             {(close) => (
               <CompanyPicker
-                label="Your companies"
-                labelHidden
-                companies={directory.companies.map((item) => ({
-                  uuid: item.uuid,
-                  name: item.name,
-                  detail: ownershipLabel(item),
-                }))}
+                companies={directory.companies}
                 value={company?.uuid ?? ''}
                 onChange={(uuid) => {
                   if (context?.selectCompany(uuid)) close();
@@ -205,6 +210,8 @@ function SignedInOwnership({
         </LoadError>
       ) : !current ? (
         <OwnershipLoading />
+      ) : missingAward ? (
+        <Failure>This award is no longer available.</Failure>
       ) : directory.companies.length === 0 ? (
         <Section title="Your companies">
           <p className="text-sm text-text-muted">
@@ -377,6 +384,7 @@ function SignedInOwnership({
                                         `${DESTINATIONS.certificates.path}?class=${selectedClass.uuid}`,
                                       ) ?? `${DESTINATIONS.certificates.path}?class=${selectedClass.uuid}`
                                     }
+                                    state={{ fromHolding: selectedClass.uuid }}
                                     label="Certificates"
                                     context={selectedClass.name}
                                   />
@@ -395,7 +403,15 @@ function SignedInOwnership({
                     </p>
                   </Section>
                 )}
-                {record && <MemberAwards record={record} classes={view?.classes} token={selected || null} />}
+                {record && (
+                  <MemberAwards
+                    key={state?.noticeAward ? key : undefined}
+                    target={state?.noticeAward}
+                    record={record}
+                    classes={view?.classes}
+                    token={selected || null}
+                  />
+                )}
               </>
             )}
           </div>

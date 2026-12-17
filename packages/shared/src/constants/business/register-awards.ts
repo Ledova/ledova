@@ -8,6 +8,8 @@ export const REGISTER_AWARD_COPY = {
   SHARES: 'Promised shares',
   TERMS: 'Agreement terms',
   SCHEDULE: 'Recorded vesting schedule',
+  ISSUED_NOTE:
+    'The issued total includes shares you may have since transferred. Check your holdings for your current balance.',
   ENDED_UNVESTED: 'Unvested rights ended',
   ENDED_VESTED: 'Vested rights ended',
   END: 'End unissued rights',
@@ -24,7 +26,7 @@ export const REGISTER_AWARD_COPY = {
   ADJUSTMENT_DOCUMENT: 'Supporting evidence',
   ADJUSTMENT_FAILED:
     'The award adjustment response could not be confirmed. Recover the same request before recording another.',
-  MEMBER_RECORDS_FAILED: 'Your award records could not be confirmed. Refresh before continuing.',
+  MEMBER_RECORDS_FAILED: 'Your member records could not be confirmed. Try again.',
   RECOVERY_NOTE: 'If the response is interrupted, retry the same recorded request before starting another.',
   RECORDING_FAILED: 'The award response could not be confirmed. Refresh the awards and retry the same request.',
   VESTING_FAILED: 'The vesting response could not be confirmed. Refresh the events and retry the same request.',

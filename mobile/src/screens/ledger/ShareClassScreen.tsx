@@ -32,6 +32,7 @@ import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { ClassRights, ClassRightsEditAction, RightsSummary } from './ClassRights';
 import { ClassDeleteAction, ClassDetails, ClassDetailsActions, ClassDetailsContent } from './ClassDetails';
 import { ClassSetup, NewClassSetup } from './ClassSetup';
+import { returnToShareholder } from './returnToShareholder';
 import { useLedgerStyles } from './useLedgerStyles';
 
 const TITLE = DESTINATIONS.companyClass.title;
@@ -108,10 +109,14 @@ function useClassFlow(company: string, token?: string, from?: ClassOrigin, openi
       else navigation.replace(place, params);
     }
   };
+  const cancelShortcut = () => from === 'Shareholders' && returnToShareholder(navigation, company, openingMember);
   return {
     fromShareholders: from === 'Shareholders',
     openingMember,
-    onCancel: () => open(from ?? 'Ledger'),
+    onCancelInitial: cancelShortcut,
+    onCancel: () => {
+      if (!cancelShortcut()) open(from ?? 'Ledger');
+    },
     onOpen: open,
     onContinue: (started: string) => navigation.replace('ShareClass', { company, token: started }),
     onFinished: () => navigation.popTo('Dashboard'),

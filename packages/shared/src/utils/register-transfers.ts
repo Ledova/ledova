@@ -4,7 +4,13 @@ import type {
   RegisterTransferDecideRequest,
   RegisterTransferDecisionPreview,
 } from '../types';
+import { shareCount } from './formatting';
+import type { Person } from './people';
 import { isRegisterDecisionReceipt } from './register-commands';
+
+export function transferHolding(person: Person) {
+  return person.onRegister === false ? '' : `${shareCount(person.currentShares)} in this class`;
+}
 
 export function isPreparedRegisterTransfer(
   transfer: RegisterTransfer,

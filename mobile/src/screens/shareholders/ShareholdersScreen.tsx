@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Keyboard, RefreshControl, Text, View, type ViewInstance } from 'react-native';
+import { Keyboard, RefreshControl, Text, View, type ScrollViewInstance, type ViewInstance } from 'react-native';
 import { useNavigation, usePreventRemove } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { randomUUID } from 'expo-crypto';
@@ -10,8 +10,6 @@ import {
   REGISTER_ENTRY_COPY,
   formatDate,
   formatShareCount,
-  needsIdentityReview,
-  sharePercentage,
   shareholderList,
   useErrorSummary,
   usePersonRegistration,
@@ -21,8 +19,6 @@ import {
   type RegisterEntryKind,
   type TokenHoldersResponse,
 } from '@ledova/shared';
-import { AccountCheck } from '../../components/AccountCheck';
-import { CompanyContextNotice } from '../../components/CompanyContextNotice';
 import { FilterPopover } from '../../components/FilterPopover';
 import { CustomModal } from '../../components/modal';
 import {
@@ -47,7 +43,7 @@ import { useAppTheme } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
 import { useCompanyPageScope } from '../../hooks/useCompanyPageScope';
-import { RegisterAccess } from '../../components/RegisterAccess';
+import { CompanyAccessNotice, RegisterAccess } from '../../components/RegisterAccess';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { AddShareholder } from './AddShareholder';
@@ -78,17 +74,7 @@ export function ShareholdersScreen() {
     );
   return (
     <Page testID="shareholders-scroll" title={TITLE} lede={LEDE}>
-      {!owner ? (
-        <AccountCheck />
-      ) : directory.hasError ? (
-        <LoadError retry={directory.retry} busy={directory.isRefreshing}>
-          Your company access could not be confirmed.
-        </LoadError>
-      ) : choosing ? (
-        <Loading>Loading the register…</Loading>
-      ) : (
-        <CompanyContextNotice />
-      )}
+      <CompanyAccessNotice accountReady={!!owner} directory={directory} choosing={choosing} />
     </Page>
   );
 }
@@ -119,6 +105,10 @@ function CompanyShareholders({
   const [classFilter, setClassFilter] = useState('');
   const [page, setPage] = useState(1);
   const listTop = useRef<ViewInstance>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
+  useEffect(() => {
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }, [search, classFilter]);
   useEffect(() => {
     const text = typed.trim();
     if (text === search) return;
@@ -144,7 +134,7 @@ function CompanyShareholders({
     () => shareholderList(registers, people, { class: classFilter, search, page }),
     [registers, people, classFilter, search, page],
   );
-  const { shareholders, count, visibleClasses, shownShareholders, shownPeople, unresolved } = list;
+  const { shareholders, count, shownShareholders, shownPeople, unresolved } = list;
   const open = (member: string) => navigation.navigate('Shareholder', { company, member });
   const clear = () => {
     setTyped('');
@@ -158,6 +148,7 @@ function CompanyShareholders({
       : '';
   return (
     <Page
+      ref={scroll}
       key={adding === null ? 'list' : 'add'}
       testID="shareholders-scroll"
       title={TITLE}
@@ -214,6 +205,7 @@ function CompanyShareholders({
                   value={list.classFilter}
                   onChange={(value) => {
                     close();
+                    if (value === list.classFilter) return;
                     setClassFilter(value);
                     setPage(1);
                   }}
@@ -298,7 +290,7 @@ function CompanyShareholders({
       ) : (
         <>
           <View ref={listTop}>
-            <Section title="Current shareholders">
+            <Section title={list.title}>
               {registers.some(({ initialized }) => !initialized) && (
                 <Text style={look.muted}>
                   Unopened classes have no recorded holdings. This list includes only the opened registers.
@@ -325,22 +317,12 @@ function CompanyShareholders({
                         {shownShareholders.map((member) => {
                           const details = (
                             <>
-                              {visibleClasses.map((register) => {
-                                const holding =
-                                  register.initialized &&
-                                  member.holdings.find(({ register: kept }) => kept.token.uuid === register.token.uuid);
-                                return (
-                                  holding && (
-                                    <Text key={register.token.uuid} style={look.muted}>
-                                      {register.token.symbol} {formatShareCount(holding.holder.balance)} ·{' '}
-                                      {sharePercentage(holding.holder.balance, register.issuedSupply)}
-                                    </Text>
-                                  )
-                                );
-                              })}
-                              {member.holdings.some(needsIdentityReview) && (
-                                <Text style={look.small}>Identity needs review</Text>
-                              )}
+                              {member.lines.map(({ key, text }) => (
+                                <Text key={key} style={look.muted}>
+                                  {text}
+                                </Text>
+                              ))}
+                              {!!member.warning && <Text style={look.small}>{member.warning}</Text>}
                             </>
                           );
                           return held ? (
@@ -349,7 +331,12 @@ function CompanyShareholders({
                               {details}
                             </View>
                           ) : (
-                            <LinkRow key={member.member} label={member.name} onPress={() => open(member.member)}>
+                            <LinkRow
+                              key={member.member}
+                              label={member.name}
+                              accessibilityLabel={[member.name, member.summary].filter(Boolean).join(', ')}
+                              onPress={() => open(member.member)}
+                            >
                               {details}
                             </LinkRow>
                           );
@@ -372,8 +359,8 @@ function CompanyShareholders({
                               <Actions>
                                 {row.particularsRetained && (
                                   <Action
-                                    label="New change"
-                                    accessibilityLabel={'New change (' + row.name + ')'}
+                                    label="Add shares"
+                                    accessibilityLabel={'Add shares (' + row.name + ')'}
                                     disabled={held || person.busy}
                                     onPress={() => {
                                       person.clearOutcome();

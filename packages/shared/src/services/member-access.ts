@@ -2,6 +2,7 @@ import type { AxiosInstance, AxiosRequestConfig } from 'axios';
 import { COMPANY_TOKEN_ENDPOINTS as URLS } from '../constants/api';
 import { REGISTER_AWARD_COPY } from '../constants/business/register-awards';
 import { createUserFriendlyError } from '../utils/errors';
+import { validMemberHoldings } from '../utils/share-quantities';
 import { hasValidOwnMemberAward } from '../utils/register-awards';
 import type {
   MemberAssociation,
@@ -31,7 +32,8 @@ export const getOwnMemberRecords = async (api: AxiosInstance, page = 1, config: 
 };
 export const getOwnMemberRecord = async (api: AxiosInstance, uuid: string, config: AxiosRequestConfig = {}) => {
   const response = await api.get<OwnMemberRecord>(URLS.MEMBER_RECORD(uuid), config);
-  if (!validOwnAwards(response.data)) throw createUserFriendlyError(REGISTER_AWARD_COPY.MEMBER_RECORDS_FAILED);
+  if (!validOwnAwards(response.data) || !validMemberHoldings(response.data.classes))
+    throw createUserFriendlyError(REGISTER_AWARD_COPY.MEMBER_RECORDS_FAILED);
   return response;
 };
 export const getOwnMemberEntries = (api: AxiosInstance, uuid: string, token: string, config: AxiosRequestConfig = {}) =>

@@ -2,6 +2,7 @@
 
 import { TestRouter } from '../../testSupport/TestRouter';
 
+import { NotificationBell } from '@components/NotificationBell';
 import { PageTitle } from '@components/PageTitle';
 import { MemberRecordsProvider } from './MemberRecordsProvider';
 import { CompanyContextProvider } from '@components/CompanyContextProvider';
@@ -9,10 +10,12 @@ import { LedgerNavigationProvider } from '@components/LedgerNavigationProvider';
 import { useCompanyContext } from '@hooks/useCompanyContext';
 import {
   ApiClientProvider,
+  createUserFriendlyError,
   AUTH_QUERY_KEY,
   COMPANY_ENDPOINTS,
   COMPANY_TOKEN_ENDPOINTS as URLS,
   ownMemberRecordsKey,
+  NOTIFICATION_ENDPOINTS,
   USER_PREFERENCES_QUERY_KEY,
   DESTINATIONS,
 } from '@ledova/shared';
@@ -97,6 +100,7 @@ it('updates ownership and member workflows after invalidation without idle refre
   client.setQueryData(USER_PREFERENCES_QUERY_KEY, { data: preferences });
   let refused = false;
   let detailRefused = false;
+  let historyStatus = 0;
   let includeOther = false;
   let record: typeof MEMBER_RECORD = { ...MEMBER_RECORD, classes: [] };
   const otherRecordWithShares = {
@@ -108,10 +112,10 @@ it('updates ownership and member workflows after invalidation without idle refre
     awards: [],
   };
   let otherRecord = otherRecordWithShares;
+  const key = ownMemberRecordsKey({ userUuid: 'profile-one', ownerAccountUuid: 'account-one' });
   const refreshRead = async () => {
     const previous = api.get.mock.calls.filter(([url]) => url === URLS.MEMBER_RECORDS).length;
     await act(async () => {
-      const key = ownMemberRecordsKey({ userUuid: 'profile-one', ownerAccountUuid: 'account-one' });
       await client.invalidateQueries({ queryKey: key, exact: true });
       await client.invalidateQueries({ queryKey: key, predicate: (query) => query.queryKey.length === key.length + 1 });
       await client.invalidateQueries({ queryKey: key, predicate: (query) => query.queryKey.length > key.length + 1 });
@@ -123,6 +127,17 @@ it('updates ownership and member workflows after invalidation without idle refre
     if (url === '/api/user-preferences/') return { data: currentPreferences };
     if (url === COMPANY_ENDPOINTS.BASE || url === '/api/v1/company-authority/appointments/')
       return { data: { results: [], next: null, count: 0 } };
+    if (url === NOTIFICATION_ENDPOINTS.UNREAD_COUNT) return { data: { unreadCount: 0 } };
+    if (url === NOTIFICATION_ENDPOINTS.BASE) {
+      const results = [
+        { title: 'Shares vested', data: { type: 'award', record: record.uuid, award: record.awards[0].uuid } },
+        {
+          title: 'Shares issued',
+          data: { type: 'holding', record: otherRecord.uuid, token: otherRecordWithShares.classes[0].uuid },
+        },
+      ].map((notice) => ({ ...notice, uuid: notice.title, isRead: true }));
+      return { data: { results, count: results.length, next: null } };
+    }
     if (url === URLS.MEMBER_RECORDS) {
       if (currentPreferences.userAccount.uuid !== preferences.userAccount.uuid)
         return { data: { results: [], next: null, count: 0 } };
@@ -139,7 +154,10 @@ it('updates ownership and member workflows after invalidation without idle refre
       if (!includeOther) throw Object.assign(new Error('Association revoked'), { response: { status: 404 } });
       return { data: otherRecord };
     }
-    if (url === URLS.MEMBER_ENTRIES(MEMBER_RECORD.uuid)) return { data: { entries: [MEMBER_ENTRY] } };
+    if (url === URLS.MEMBER_ENTRIES(MEMBER_RECORD.uuid)) {
+      if (historyStatus) throw createUserFriendlyError('History unavailable', { response: { status: historyStatus } });
+      return { data: { entries: [MEMBER_ENTRY] } };
+    }
     if (url === URLS.MEMBER_ENTRIES(otherRecord.uuid)) return { data: { entries: [{ ...MEMBER_ENTRY, delta: '25' }] } };
     throw new Error(`Unexpected request: ${url}`);
   });
@@ -152,6 +170,7 @@ it('updates ownership and member workflows after invalidation without idle refre
               <CompanyContextProvider>
                 <PageTitle.Provider value="My shares">
                   <MemberNavigation />
+                  <NotificationBell align="end" />
                   <Routes>
                     <Route path="/home" element={<MemberRecordsPage />} />
                     <Route path={DESTINATIONS.certificates.path} element={<CertificatesPage />} />
@@ -314,6 +333,20 @@ it('updates ownership and member workflows after invalidation without idle refre
   expect(screen.queryByText('Your issued shares')).toBeNull();
   expect(screen.queryByRole('img')).toBeNull();
   expect(await certificateRecords()).toBeTruthy();
+  historyStatus = 502;
+  await refreshRead();
+  const retry = await screen.findByRole('button', {
+    name: 'Try again',
+    description: 'This class’s history could not be loaded.',
+  });
+  expect(screen.queryByRole('list', { name: 'Certificate records' })).toBeNull();
+  historyStatus = 403;
+  fireEvent.click(retry);
+  await screen.findByText('Your member records could not be loaded.');
+  expect(screen.queryByRole('list', { name: 'Certificate records' })).toBeNull();
+  historyStatus = 0;
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  await certificateRecords();
   fireEvent.click(screen.getByRole('link', { name: 'Test Dashboard navigation' }));
   await ownShares('10');
   expect(screen.getByRole('list', { name: 'Share classes' })).toBeTruthy();
@@ -380,6 +413,36 @@ it('updates ownership and member workflows after invalidation without idle refre
   fireEvent.click(screen.getByRole('link', { name: 'Test Dashboard navigation' }));
   await ownShares('10');
   await waitFor(() => expect(client.isFetching()).toBe(0));
+  const follow = async (name: string) => {
+    fireEvent.click(screen.getByRole('button', { name: 'Notifications' }));
+    fireEvent.click(await screen.findByRole('button', { name: new RegExp('^' + name) }));
+  };
+  let finishEarlierRead!: () => void;
+  api.get.mockReturnValueOnce(
+    new Promise((resolve) => {
+      finishEarlierRead = () => resolve({ data: { results: [record], count: 1, next: null } });
+    }),
+  );
+  const earlierRead = client.refetchQueries({ queryKey: key, exact: true });
+  includeOther = true;
+  await follow('Shares issued');
+  await screen.findByText('+25 ORD shares');
+  await act(async () => {
+    finishEarlierRead();
+    await earlierRead;
+  });
+  expect(screen.getByText('+25 ORD shares')).toBeTruthy();
+  await follow('Shares vested');
+  await screen.findByRole('button', { name: 'Hide award details' });
+  const ordinary = screen.getByRole('button', { name: 'Explore Ordinary (ORD)' });
+  fireEvent.click(ordinary);
+  fireEvent.click(await screen.findByRole('button', { name: 'Back to overview' }));
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Explore Ordinary (ORD)' }));
+  expect(screen.getByRole('button', { name: 'Show award details' })).toBeTruthy();
+  includeOther = false;
+  await follow('Shares issued');
+  await screen.findByText('This record is no longer available.');
+  expect(screen.queryByText('+25 ORD shares')).toBeNull();
   view.unmount();
   const beforeUnmounted = api.get.mock.calls.length;
   await act(async () => vi.advanceTimersByTimeAsync(60_000));

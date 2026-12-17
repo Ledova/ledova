@@ -55,9 +55,6 @@
         }
       ],
       "./plugins/withMobileSecurity.cjs"
-    ],
-    "experiments": {
-      "typedRoutes": true
-    }
+    ]
   }
 }

@@ -199,15 +199,24 @@ function OwnShareholder({
           : privately(data.particulars, 'Their particulars', () => absent);
     } else {
       const canChange = prepare && !!recorded?.particularsRetained;
-      const single = holdings.length === 1;
-      const newChange = canChange && !changing && <PageAction label="New change" onClick={() => setChanging(true)} />;
-      content = (
-        <>
+      const label = holdings.length ? 'Change holdings' : 'Add shares';
+      content =
+        canChange && changing ? (
+          <AddShareholder
+            company={company}
+            classes={data.classes.data ?? []}
+            registers={registers}
+            member={member}
+            title={label}
+            hasRecipient
+            onClose={() => setChanging(false)}
+          />
+        ) : (
           <Section title="Holdings">
             {!holdings.length && <p className="text-sm text-text-muted">No current holding.</p>}
             {holdings.length > 0 && (
               <ul aria-label="Current holdings" className="divide-y divide-border-subtle">
-                {holdings.map(({ register, holder, transferable }) => (
+                {holdings.map(({ register, holder }) => (
                   <li key={register.token.uuid} className="flex flex-col gap-1 py-3 text-sm first:pt-0 last:pb-0">
                     <div className="flex items-baseline justify-between gap-3 font-medium text-text-primary">
                       <h3 className="min-w-0 break-words">
@@ -222,23 +231,6 @@ function OwnShareholder({
                     {holder.holderType === 'unidentified' && (
                       <p className="text-sm text-text-muted">{REGISTER_COPY.UNIDENTIFIED_NOTE}</p>
                     )}
-                    {canChange && (transferable || (single && newChange)) && (
-                      <Actions>
-                        {transferable && (
-                          <PageLink
-                            to={
-                              generatePath(DESTINATIONS.companyRegisterTransfer.path, { uuid: register.token.uuid }) +
-                              '?company=' +
-                              company
-                            }
-                            state={{ fromMember: member }}
-                            label="Transfer"
-                            context={`from this person, ${register.token.name}`}
-                          />
-                        )}
-                        {single && newChange}
-                      </Actions>
-                    )}
                   </li>
                 ))}
               </ul>
@@ -251,20 +243,13 @@ function OwnShareholder({
                 {row.correctedBy ? ' · cessation corrected' : ''}
               </p>
             ))}
-            {!single && newChange && <Actions>{newChange}</Actions>}
+            {canChange && (
+              <Actions>
+                <PageAction label={label} onClick={() => setChanging(true)} />
+              </Actions>
+            )}
           </Section>
-          {canChange && changing && (
-            <AddShareholder
-              company={company}
-              classes={data.classes.data ?? []}
-              registers={registers}
-              member={member}
-              hasRecipient
-              onClose={() => setChanging(false)}
-            />
-          )}
-        </>
-      );
+        );
       details = (
         <>
           {authorised && data.awards.isError && (

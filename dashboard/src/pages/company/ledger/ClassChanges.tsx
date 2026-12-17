@@ -1,14 +1,14 @@
 import { useRef, useState } from 'react';
 import {
   REGISTER_ENTRY_COPY,
+  appointmentForRegisterStep,
   hasCurrentRegisterReadAuthority,
   type RegisterEntry,
-  type TokenHoldersResponse,
   type OrderSubmissionOwner,
   useOwnAppointments,
-  registerSteps,
   entryLabel,
   entryWithPeople,
+  useRegisterEntries,
   useRegisterEntryDeletion,
 } from '@ledova/shared';
 import { Failure, LoadError, Outcome } from '@components/Ledger';
@@ -22,29 +22,24 @@ export function ClassChanges({
   guard,
   token,
   company,
-  register,
-  sourceReady = true,
-  visible = true,
+  visible,
 }: {
   owner: OrderSubmissionOwner;
   guard: () => void;
   token: string;
   company: string;
-  register: TokenHoldersResponse;
-  sourceReady?: boolean;
-  visible?: boolean;
+  visible: boolean;
 }) {
   const appointments = useOwnAppointments(owner, guard);
+  const history = useRegisterEntries(owner, token, guard);
   const removal = useRegisterEntryDeletion({ owner, token, guard });
   const [deleting, setDeleting] = useState<RegisterEntry | null>(null);
   const changes = useRef<HTMLDivElement>(null);
-  const steps = appointments.isSuccess ? registerSteps(appointments.data, company) : null;
-  const privateReady =
-    visible &&
-    sourceReady &&
+  const readable =
     appointments.isSuccess &&
     appointments.fetchStatus === 'idle' &&
     hasCurrentRegisterReadAuthority(appointments.data, company);
+  const canPrepare = readable && !!appointmentForRegisterStep(appointments.data, company, 'prepare');
   return (
     <>
       <div ref={changes} tabIndex={-1} className="flex flex-col gap-3 focus:outline-none">
@@ -54,14 +49,11 @@ export function ClassChanges({
           </LoadError>
         )}
         <ClassEntries
-          owner={owner}
-          guard={guard}
-          company={company}
-          register={register}
-          sourceReady={sourceReady}
+          history={history}
+          readable={readable}
           visible={visible}
-          renderAction={(entry, ready) =>
-            ready && privateReady && steps?.prepare && entry.deletable ? (
+          renderAction={(entry) =>
+            canPrepare && entry.deletable ? (
               <PageAction
                 destructive
                 label="Delete"
@@ -81,7 +73,6 @@ export function ClassChanges({
           if (!removal.busy) setDeleting(null);
         }}
         title={`Delete this ${deleting ? (REGISTER_ENTRY_COPY.ENTRY_KINDS[deleting.kind] ?? 'entry').toLowerCase() : 'entry'}?`}
-        showFooter
         confirmLabel="Delete"
         destructive
         busy={removal.busy}

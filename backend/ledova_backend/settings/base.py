@@ -9,18 +9,6 @@ SECRET_KEY = os.environ["SECRET_KEY"]
 DEBUG = read_bool("DEBUG", default=False)
 ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "").split(",")
 
-MIGRATION_ONLY_APPS = (
-    "assets",
-    "blockchain",
-    "compliance",
-    "documents",
-    "feature_flags",
-    "portfolios",
-    "shareholders",
-    "wallets",
-    "whitelist",
-)
-
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -43,7 +31,6 @@ INSTALLED_APPS = [
     "companies",
     "tokens",
     "shared",
-    *MIGRATION_ONLY_APPS,
 ]
 
 MIDDLEWARE = [
