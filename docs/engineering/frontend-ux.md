@@ -614,8 +614,10 @@ by a local helper or a browser `toLocale…` call:
 - **Share counts** use `formatShareCount`, a count with its noun uses `shareCount` ("1 share",
   "1,315 shares", or with a qualifier, "1 issued share") and a signed change uses `shareChange`
   ("+1,000"). Gathered in `packages/shared/src/utils/formatting.ts` with `sharePercentage`.
-- **Percentages of a class** use `sharePercentage`, rounded half-up to two places, "<0.01%" for a
-  holding too small to show and "Not recorded" without issued shares.
+- **Share percentages** use `sharePercentage` in visible text and accessibility labels. Round
+  half-up to two places. For partial holdings that round to zero or the full total, show
+  `<0.01%` or `>99.99%`. Keep `0.00%` and `100.00%` for exact values. Without an issued total,
+  show "Not recorded". Use the original counts for calculations and chart sizes.
 - **Amounts** use `formatMoney`, which names its currency: "AUD 1,234.50".
 - **On screen** the dashboard's records format their dates, share counts and amounts: register
   records, team invitations and confirmations. A
