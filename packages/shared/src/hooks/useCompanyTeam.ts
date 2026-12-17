@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useMountedRef } from './useMountedRef';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   deleteCompanyTeamInvitation,
@@ -44,7 +45,7 @@ export function useCompanyTeam({
 }) {
   const apiClient = useApiClient();
   const client = useQueryClient();
-  const mounted = useRef(true);
+  const mounted = useMountedRef();
   const accountGuard = useCallback(() => {
     if (
       !mounted.current ||
@@ -76,13 +77,12 @@ export function useCompanyTeam({
   };
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const ticket = useRef<symbol | null>(null);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
+  useEffect(
+    () => () => {
       ticket.current = null;
-    };
-  }, []);
+    },
+    [],
+  );
   const refreshReady = !editing && !formBusy && !revoking && !confirmation;
   const own = useOwnAppointments(owner, accountGuard, { queryKey: ownKey, timing: {}, enabled: refreshReady, session });
   const invitations = useQuery({

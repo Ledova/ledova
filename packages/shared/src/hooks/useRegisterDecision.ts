@@ -7,6 +7,7 @@ import {
 import { isRegisterAllotmentDecisionReceipt } from '../utils/register-allotments';
 import type { RegisterAllotment, RegisterAllotmentDecisionPreview } from '../types';
 import { useEffect, useRef, useState } from 'react';
+import { useMountedRef } from './useMountedRef';
 import type { AxiosInstance, AxiosRequestConfig } from 'axios';
 import { REGISTER_IMPORT_COPY, REGISTER_IMPORT_UNMET_COPY } from '../constants/business/register-imports';
 import { REGISTER_GRANT_COPY, REGISTER_GRANT_UNMET_COPY } from '../constants/business/register-grants';
@@ -148,7 +149,7 @@ export function useRegisterDecision<Proposal, Preview extends DecisionPreview>(
   options: RegisterDecisionOptions<Proposal>,
 ) {
   const apiClient = useApiClient();
-  const mounted = useRef(true);
+  const mounted = useMountedRef();
   const pending = useRef(false);
   const confirmation = useRef<RegisterDecisionTarget<Preview> | null>(null);
   const retry = useRef<RegisterDecisionTarget<Preview> | null>(null);
@@ -156,14 +157,13 @@ export function useRegisterDecision<Proposal, Preview extends DecisionPreview>(
   const [recovery, setRecovery] = useState<RegisterDecisionTarget<Preview> | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
+  useEffect(
+    () => () => {
       confirmation.current = null;
       retry.current = null;
-    };
-  }, []);
+    },
+    [],
+  );
   const settle = (next: RegisterDecisionTarget<Preview> | null) => {
     confirmation.current = next;
     if (mounted.current) setTarget(next);

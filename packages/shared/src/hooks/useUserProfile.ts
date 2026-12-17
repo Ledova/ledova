@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useMountedRef } from './useMountedRef';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CACHE_TIMING, TERMS_VERSION } from '../constants';
 import { getUserProfiles, updateUserProfile } from '../services/users';
@@ -19,16 +20,9 @@ export function useUserProfile({ session }: { session?: OrderSubmissionSession }
   const { isAuthenticated } = useAuth();
   const { owner, boundary } = useSubmissionOwner(session);
   const key = [...USER_PROFILES_QUERY_KEY, owner?.userUuid, owner?.ownerAccountUuid, session?.getEpoch() ?? 0];
-  const mounted = useRef(true);
+  const mounted = useMountedRef();
   const pending = useRef(false);
   const transport = useRef<AbortController | null>(null);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-      transport.current?.abort();
-    };
-  }, []);
   useEffect(() => () => transport.current?.abort(), [owner]);
   const guard = () => {
     const auth = client.getQueryState<{ data: { valid: boolean } }>(AUTH_QUERY_KEY);
