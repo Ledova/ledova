@@ -30,9 +30,35 @@ class RegisterProposalViewSet(AuthenticatedReadOnlyViewSet):
     ordering = ["-created_at", "-uuid"]
     http_method_names = ["get", "post", "head", "options"]
     deletable_methods = ["get", "post", "delete", "head", "options"]
+    filters = {}
+    approved_function = ""
+    related = ()
 
     def narrow(self, queryset):
         return queryset.register_readable_by(self.request.user)
+
+    def filter_queryset(self, queryset):
+        queryset = super().filter_queryset(queryset)
+        for name, field in self.filters.items():
+            value = self.request.query_params.get(name)
+            if value:
+                queryset = queryset.filter(**{field: value})
+        queryset = with_decisions(queryset, self.approved_function)
+        if self.related:
+            queryset = queryset.select_related(*self.related)
+        return queryset
+
+    def _respond(self, proposal, status=200):
+        current = with_decisions(self.get_queryset(), self.approved_function)
+        if self.related:
+            current = current.select_related(*self.related)
+        return Response(self.get_serializer_class()(current.get(pk=proposal.pk)).data, status=status)
+
+    def _create(self, request, serializer_class, prepare):
+        serializer = serializer_class(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        proposal, created = prepare(actor=request.user, **serializer.validated_data)
+        return self._respond(proposal, status=201 if created else 200)
 
     def destroy(self, request, uuid=None):
         delete_proposal(actor=request.user, proposal=self.get_object())

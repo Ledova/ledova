@@ -11,6 +11,7 @@ from rest_framework.exceptions import ValidationError
 
 from companies.models import CompanyPack
 from shared.utils.admin_actions import admin_action_path
+from shared.utils.admin_readonly import ReadOnlyAdmin
 from tokens.exceptions import RegisterIntegrityError
 from tokens.services.company_pack import produce_company_pack
 
@@ -26,32 +27,11 @@ class CompanyPackForm(forms.Form):
 
 
 @admin.register(CompanyPack)
-class CompanyPackAdmin(admin.ModelAdmin):
+class CompanyPackAdmin(ReadOnlyAdmin, admin.ModelAdmin):
     list_display = ["name", "acn", "status", "pack_link"]
     search_fields = ["name", "acn"]
     fields = ["name", "acn", "status", "pack_link"]
     readonly_fields = fields
-    actions = None
-
-    def has_add_permission(self, request):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
-        return False
-
-    @method_decorator(require_http_methods(["GET"]))
-    def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
-        return super().changeform_view(
-            request,
-            object_id,
-            form_url,
-            {
-                **(extra_context or {}),
-                "show_save": False,
-                "show_save_and_continue": False,
-                "show_save_and_add_another": False,
-            },
-        )
 
     def get_urls(self):
         return [
