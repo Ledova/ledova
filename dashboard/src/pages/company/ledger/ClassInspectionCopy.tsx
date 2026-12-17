@@ -10,7 +10,7 @@ import {
   type TokenHoldersResponse,
   formatDate,
 } from '@ledova/shared';
-import { useQueryClient } from '@tanstack/react-query';
+import { type QueryKey, useQueryClient } from '@tanstack/react-query';
 import { LoadError, Outcome, Row, Rows, Section, Failure } from '@components/Ledger';
 import { Actions, FormActions, PageAction } from '@components/Page';
 import { ErrorSummary } from '@components/ErrorSummary';
@@ -22,6 +22,7 @@ export function ClassInspectionCopy({
   owner,
   company,
   register,
+  registerQueryKey,
   guard,
   sourceReady,
   onEditingChange,
@@ -29,6 +30,7 @@ export function ClassInspectionCopy({
   owner: OrderSubmissionOwner;
   company: string;
   register: TokenHoldersResponse;
+  registerQueryKey: QueryKey;
   guard: () => void;
   sourceReady: boolean;
   onEditingChange?: (key: string, open: boolean) => void;
@@ -48,14 +50,15 @@ export function ClassInspectionCopy({
         A current company register appointment is required to prepare inspection copies.
       </p>
     );
-  const ready = sourceReady && authorised;
+  const ready = sourceReady && authorised && appointments.fetchStatus === 'idle';
   return (
     <div className="space-y-6">
       <Section title="Prepared copies">
         <InspectionCopyHistory owner={owner} token={register.token.uuid} guard={guard} enabled={ready} />
       </Section>
       <InspectionRequest
-        key={JSON.stringify([register, ready])}
+        key={`${company}/${register.token.uuid}`}
+        registerQueryKey={registerQueryKey}
         register={register}
         guard={guard}
         sourceReady={ready}
@@ -68,6 +71,7 @@ export function ClassInspectionCopy({
 
 type InspectionSource = {
   register: TokenHoldersResponse;
+  registerQueryKey: QueryKey;
   guard: () => void;
   sourceReady: boolean;
   onPrepared: () => void;
@@ -106,11 +110,11 @@ function InspectionRequest({
   );
 }
 
-function InspectionForm({ register, guard, sourceReady, onPrepared, close }: InspectionSource & { close: () => void }) {
+function InspectionForm({ onPrepared, close, ...source }: InspectionSource & { close: () => void }) {
   const firstField = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const { today, draft, setDraft, target, setTarget, busy, error, downloaded, problems, blocked, preview, download } =
-    useClassInspectionCopy({ register, guard, sourceReady, onDownloaded: onPrepared, files: BROWSER_FILES });
+    useClassInspectionCopy({ ...source, onDownloaded: onPrepared, files: BROWSER_FILES });
   const checks = useErrorSummary(problems);
   useEffect(() => {
     (target ? heading.current : firstField.current)?.focus();
@@ -132,7 +136,7 @@ function InspectionForm({ register, guard, sourceReady, onPrepared, close }: Ins
         <ErrorSummary {...checks.summary} />
         {target ? (
           <Rows>
-            <Row label="Share class">{register.token.name}</Row>
+            <Row label="Share class">{source.register.token.name}</Row>
             <Row label="Instruction">{target.request.instruction}</Row>
             <Row label="Recipient">{target.request.recipient}</Row>
             <Row label="Request date">{formatDate(target.request.requestedOn)}</Row>

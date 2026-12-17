@@ -191,7 +191,7 @@ function OwnRegister({
     statedCompany ??
     (registerToken ? undefined : companyContext ? (companyContext.companyUuid ?? '') : undefined);
   const includeCompanyAppointments = activity || includeEmptyCompanies || !!companyContext?.companyUuid;
-  const { classes, companies, company, registers, companyAppointments } = useCompanyRegister(
+  const { classes, companies, company, registers, registerQueryKey, companyAppointments } = useCompanyRegister(
     owner,
     guard,
     retained,
@@ -820,28 +820,20 @@ function OwnRegister({
                       />
                     )}
                   </div>
-                  <div
-                    hidden={
-                      documents !== 'inspection-copies' ||
-                      (!!documentTask && documentTask !== `inspection/${register.token.uuid}`)
-                    }
-                  >
-                    {readable && (
+                  {readable &&
+                    documents === 'inspection-copies' &&
+                    selectedToken === register.token.uuid &&
+                    (!documentTask || documentTask === `inspection/${register.token.uuid}`) && (
                       <ClassInspectionCopy
                         owner={owner}
                         company={scope.company.uuid}
                         register={register}
+                        registerQueryKey={registerQueryKey}
                         guard={guard}
-                        sourceReady={
-                          sourceReady &&
-                          documents === 'inspection-copies' &&
-                          selectedToken === register.token.uuid &&
-                          (!documentTask || documentTask === `inspection/${register.token.uuid}`)
-                        }
+                        sourceReady={sourceReady}
                         onEditingChange={documentEditing}
                       />
                     )}
-                  </div>
                 </div>
               </section>
             </li>

@@ -45,7 +45,7 @@ export function useCompanyRegister(
         : undefined);
   const uuids = retained?.tokens ?? listed.filter((item) => item.companyUuid === company?.uuid).map(({ uuid }) => uuid);
   const empty = includeEmptyCompanies && !!company && uuids.length === 0;
-  const registers = useQuery({
+  const query = {
     ...registersQuery(apiClient, owner, uuids, guard),
     enabled: withHoldings && uuids.length > 0,
     ...(empty
@@ -58,12 +58,14 @@ export function useCompanyRegister(
           },
         }
       : {}),
-  });
+  };
+  const registers = useQuery(query);
   return {
     classes,
     companies,
     company,
     registers,
+    registerQueryKey: query.queryKey,
     companyAppointments: appointments,
   };
 }
