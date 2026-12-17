@@ -8,7 +8,7 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound
 from rest_framework.response import Response
 
-from shared.views import stream_stored_file
+from shared.views import stream_rechecked_file, stream_stored_file
 from tokens.models import RegisterGrant
 from tokens.serializers.register_grant import (
     RegisterGrantCreateSerializer,
@@ -66,14 +66,9 @@ class RegisterGrantViewSet(RegisterProposalViewSet):
         return self._create(request, RegisterGrantCreateSerializer, prepare_grant)
 
     def _private_file(self, grant, stored, mime_type):
-        response = stream_stored_file(stored, mime_type)
         if grant.award_id is not None:
-            try:
-                self.get_object()
-            except BaseException:
-                response.close()
-                raise
-        return response
+            return stream_rechecked_file(self, stored, mime_type)
+        return stream_stored_file(stored, mime_type)
 
     @extend_schema(responses={(200, "*/*"): OpenApiTypes.BINARY})
     @action(detail=True, methods=["get"])
