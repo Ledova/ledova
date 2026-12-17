@@ -1,6 +1,7 @@
 export { ApiClientProvider, useApiClient } from './useApiClient';
 export { AUTH_QUERY_KEY, useAuth, AUTH_QUERY_ROOT } from './useAuth';
 export { USER_PREFERENCES_QUERY_KEY, useUserPreferences } from './useUserPreferences';
+export { useAccountCheck } from './useAccountCheck';
 export { useRole } from './useRole';
 export { useSignInForm } from './useSignInForm';
 export { useNotifications } from './useNotifications';
@@ -52,6 +53,7 @@ export {
   useCompanyOwnership,
 } from './useCompanyOwnership';
 export { useRegisterClasses } from './useRegisterClasses';
+export { useGroupedRecords } from './useGroupedRecords';
 export { useRegisterActivity, type RegisterActivity } from './useRegisterActivity';
 export { useClassRegister } from './useClassRegister';
 export { useCompanyCertificates } from './useCompanyCertificates';
@@ -60,7 +62,13 @@ export { useClassCertificate } from './useClassCertificate';
 export type { ClassCertificateSource } from './useClassCertificate';
 export { useClassInspectionCopy } from './useClassInspectionCopy';
 export { useCompanyPack, useCompanyPackAuthority } from './useCompanyPack';
-export { companyPacksKey, inspectionCopiesKey, useCompanyPacks, useInspectionCopies } from './useOutputHistory';
+export {
+  companyPacksKey,
+  inspectionCopiesKey,
+  useCompanyPackHistory,
+  useInspectionCopyHistory,
+  type OutputHistoryState,
+} from './useOutputHistory';
 
 export { useUserProfile } from './useUserProfile';
 export { useOperator } from './useOperator';
@@ -95,6 +103,8 @@ export { useClassRightsWriter } from './useClassRightsWriter';
 export { memberDocumentsKey, useMemberDocuments } from './useMemberDocuments';
 export type { DocumentHolding } from './useMemberDocuments';
 export { allotmentsKey, useRegisterAllotments } from './useRegisterAllotments';
+export { useInvestorIssues } from './useInvestorIssues';
+export { useNonPaidIssues } from './useNonPaidIssues';
 export { useAllotmentForm } from './useAllotmentForm';
 export type { AllotmentDocumentKind } from './useAllotmentForm';
 export { useGrantPreparation } from './useGrantPreparation';

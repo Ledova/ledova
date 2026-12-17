@@ -14,7 +14,42 @@ export function companyPacksKey(owner: OrderSubmissionOwner, company: string) {
   return [...registerKey(owner), 'company-packs', company];
 }
 
-export function useInspectionCopies(
+type HistoryQuery<Row> = {
+  data?: Row[];
+  isPending: boolean;
+  isError: boolean;
+  isFetching: boolean;
+  refetch: () => unknown;
+};
+
+export type OutputHistoryState<Row> = {
+  state: 'loading' | 'error' | 'list' | 'empty';
+  title: string;
+  noun: string;
+  empty: string;
+  rows: Row[];
+  isRefreshing: boolean;
+  retry: () => unknown;
+};
+
+function outputHistory<Row>(
+  title: string,
+  noun: string,
+  empty: string,
+  query: HistoryQuery<Row>,
+): OutputHistoryState<Row> {
+  return {
+    state: query.isPending ? 'loading' : query.isError ? 'error' : query.data?.length ? 'list' : 'empty',
+    title,
+    noun,
+    empty,
+    rows: query.data ?? [],
+    isRefreshing: query.isFetching,
+    retry: () => query.refetch(),
+  };
+}
+
+function useInspectionCopies(
   owner: OrderSubmissionOwner,
   token: string,
   guard: () => void,
@@ -39,7 +74,7 @@ export function useInspectionCopies(
   });
 }
 
-export function useCompanyPacks(
+function useCompanyPacks(
   owner: OrderSubmissionOwner,
   company: string,
   guard: () => void,
@@ -62,4 +97,34 @@ export function useCompanyPacks(
       return data.packs;
     },
   });
+}
+
+export function useInspectionCopyHistory(
+  owner: OrderSubmissionOwner,
+  token: string,
+  guard: () => void,
+  enabled: boolean,
+  session?: OrderSubmissionSession,
+) {
+  return outputHistory(
+    'Prepared copies',
+    'prepared copies',
+    'No inspection copies prepared yet.',
+    useInspectionCopies(owner, token, guard, enabled, session),
+  );
+}
+
+export function useCompanyPackHistory(
+  owner: OrderSubmissionOwner,
+  company: string,
+  guard: () => void,
+  enabled: boolean,
+  session?: OrderSubmissionSession,
+) {
+  return outputHistory(
+    'Prepared packs',
+    'prepared packs',
+    'No company packs prepared yet.',
+    useCompanyPacks(owner, company, guard, enabled, session),
+  );
 }
