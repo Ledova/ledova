@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { PageHeader } from '../components/PageHeader';
-import { INLINE_LINK, PAGE_SECTION } from '../styles';
+import { TermsPage } from '../components/TermsPage';
+import { INLINE_LINK } from '../styles';
 
 const TERMS = [
   [
@@ -43,42 +43,30 @@ const TERMS = [
 
 export function InfrastructureTerms() {
   return (
-    <>
-      <PageHeader title="Terms of Service" lead="Version 2026-11-15" />
-      <section className="border-t border-border-subtle">
-        <div className={`${PAGE_SECTION} space-y-8 text-base leading-relaxed text-text-muted`}>
-          <p>
-            These terms apply when you explicitly accept them for your Ledova account and, where authorised, your
-            company.
-          </p>
-          {TERMS.map(([title, text]) => (
-            <div key={title}>
-              <h2 className="font-display text-2xl text-text-primary">{title}</h2>
-              <p className="mt-2">{text}</p>
-            </div>
-          ))}
-          <p>
-            Read our{' '}
-            <Link to="/privacy-policy" className={INLINE_LINK}>
-              Privacy policy
-            </Link>{' '}
-            and the earlier Terms,{' '}
-            <Link to="/terms-of-service/2026-11-09" className={INLINE_LINK}>
-              version 2026-11-09
-            </Link>{' '}
-            and the{' '}
-            <Link to="/terms-of-service/2026-10-14" className={INLINE_LINK}>
-              experimental version 2026-10-14
-            </Link>
-            . The{' '}
-            <a href="https://github.com/Ledova/ledova/blob/main/LICENSE" className={INLINE_LINK}>
-              software licence
-            </a>{' '}
-            governs source-code use separately; these terms grant no additional rights to operate or distribute the
-            code.
-          </p>
-        </div>
-      </section>
-    </>
+    <TermsPage
+      lead="Version 2026-11-15"
+      terms={TERMS}
+      footer={
+        <>
+          Read our{' '}
+          <Link to="/privacy-policy" className={INLINE_LINK}>
+            Privacy policy
+          </Link>{' '}
+          and the earlier Terms,{' '}
+          <Link to="/terms-of-service/2026-11-09" className={INLINE_LINK}>
+            version 2026-11-09
+          </Link>{' '}
+          and the{' '}
+          <Link to="/terms-of-service/2026-10-14" className={INLINE_LINK}>
+            experimental version 2026-10-14
+          </Link>
+          . The{' '}
+          <a href="https://github.com/Ledova/ledova/blob/main/LICENSE" className={INLINE_LINK}>
+            software licence
+          </a>{' '}
+          governs source-code use separately; these terms grant no additional rights to operate or distribute the code.
+        </>
+      }
+    />
   );
 }
