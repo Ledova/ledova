@@ -7,7 +7,6 @@ from django.db import IntegrityError, connections
 from django.utils import timezone
 from rest_framework.exceptions import NotFound, ValidationError
 
-from companies.models import CompanyCapability
 from shared.db import current_alias
 from tokens.constants import REGISTER_IMPORT_ADDRESS_LENGTH
 from tokens.exceptions import RegisterChangeConflict
@@ -23,7 +22,7 @@ from tokens.models import (
     ShareRegister,
     ShareToken,
 )
-from tokens.services.register_authority import register_appointment, register_command
+from tokens.services.register_authority import preparing_register
 from tokens.services.register_decisions import (
     DecisionFamily,
     _named,
@@ -42,7 +41,6 @@ from tokens.services.register_evidence import (
     matching_bytes,
     own_evidence_bytes,
 )
-from tokens.services.register_imports import _company_of
 
 
 def _text(value, label, limit):
@@ -142,16 +140,8 @@ def prepare_grant(
     }
     proposal = None
     try:
-        with register_command(actor, _company_of(actor, token_id), "register_grant_prepare") as (
-            company,
-            current_actor,
-            profile,
-        ):
-            source = register_appointment(company, current_actor, profile, appointment, CompanyCapability.PREPARE)
-            token = ShareToken.objects.select_for_update().filter(pk=token_id, company=company).first()
-            if token is None:
-                raise NotFound("Share class not found.")
-            list(ShareRegister.objects.select_for_update().filter(token=token).values_list("uuid", flat=True))
+        with preparing_register(actor, token_id, appointment, "register_grant_prepare") as prepared:
+            company, current_actor, profile, source, token = prepared
             promised = None
             if award is not None:
                 promised = RegisterAward.objects.select_for_update().filter(pk=award, company=company).first()
