@@ -15,8 +15,7 @@ permissions:
 jobs:
   checks:
     name: Source and client checks
-    needs: scope
-    runs-on: ${{ fromJSON(needs.scope.outputs.runners)['checks'] }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
@@ -64,39 +63,22 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  scope:
-    name: Select CI runners
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      runners: ${{ steps.scope.outputs.runners }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - name: Select the two execution runners
-        id: scope
-        run: python3 scripts/ci-runners.py select
-
   backend-suite:
     name: Django verdict
-    needs: [scope, checks, backend]
+    needs: [checks, backend]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - name: Every required checks and backend job succeeded
+      - name: Require both jobs to succeed
         env:
-          JOB_RESULTS: ${{ toJSON(needs) }}
-        run: python3 scripts/ci-runners.py verdict
+          CHECKS: ${{ needs.checks.result }}
+          BACKEND: ${{ needs.backend.result }}
+        run: test "$CHECKS" = success && test "$BACKEND" = success
 
   backend:
     name: Backend verification
-    needs: scope
-    runs-on: ${{ fromJSON(needs.scope.outputs.runners)['backend'] }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
       SECRET_KEY: ci-only
