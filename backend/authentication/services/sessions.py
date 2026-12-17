@@ -67,9 +67,6 @@ class SessionService:
 
         set_principal(user.pk)
 
-        if not user.is_active:
-            raise serializers.ValidationError({"error": ["User account is disabled."]})
-
         if not hasattr(user, "userprofile"):
             raise serializers.ValidationError({"error": ["Your signup profile is unavailable."]})
         if not user.userprofile.is_signup_completed and not user.is_email_verified:

@@ -7,9 +7,6 @@ from .base import BASE_DIR, DEBUG
 STATIC_URL = "/static/"
 STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
 
-_STATIC_SOURCE_DIR = os.path.join(BASE_DIR, "static")
-STATICFILES_DIRS = [_STATIC_SOURCE_DIR] if os.path.isdir(_STATIC_SOURCE_DIR) else []
-
 STATICFILES_FINDERS = [
     "django.contrib.staticfiles.finders.FileSystemFinder",
     "django.contrib.staticfiles.finders.AppDirectoriesFinder",

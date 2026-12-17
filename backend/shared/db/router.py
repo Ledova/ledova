@@ -1,4 +1,4 @@
-from .aliases import APP_ALIAS, MIGRATE_ALIAS, current_alias
+from .aliases import MIGRATE_ALIAS, current_alias
 
 
 class LedovaRouter:
@@ -14,6 +14,3 @@ class LedovaRouter:
 
     def allow_migrate(self, db, app_label, **hints):
         return db == MIGRATE_ALIAS
-
-
-__all__ = ["APP_ALIAS", "LedovaRouter"]

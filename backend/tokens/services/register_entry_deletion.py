@@ -32,6 +32,7 @@ from tokens.models import (
 from tokens.services.pending_deletion import (
     ALLOTMENT_PARTS,
     RECORD_GONE,
+    _unnotified,
 )
 from tokens.services.register import member_identities
 from tokens.services.register_authority import register_command
@@ -54,10 +55,6 @@ NO_ENTRY_PREPARER = "A current company administrator or preparer is required to 
 OPENING_KEPT = "The opening can't be deleted. To start the class again, delete the share class."
 COPIED_OPENING_KEPT = "A copied opening correction can't be deleted. Correct the copied opening again instead."
 ENTRY_KEPT = "Only an issue, transfer or correction recorded here can be deleted."
-
-
-def _unnotified(data):
-    return Q(pk__in=[])
 
 
 def deletable_entries(token, actor, entries):

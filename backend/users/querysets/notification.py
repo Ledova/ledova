@@ -12,6 +12,3 @@ class NotificationQuerySet(QuerySet):
 
     def mark_all_read(self):
         return self.unread().update(is_read=True, read_at=timezone.now())
-
-    def with_optimized_data(self):
-        return self.select_related("user")
