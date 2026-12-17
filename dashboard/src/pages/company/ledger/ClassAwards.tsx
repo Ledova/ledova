@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   REGISTER_AWARD_COPY as COPY,
@@ -14,7 +14,7 @@ import {
   peopleFrom,
   ownAppointmentsKey,
   READ_TIMING,
-  useMountedLayoutRef,
+  useLiveRegisterRead,
   useOwnAppointments,
   registerKey,
   allPeopleKey,
@@ -54,28 +54,19 @@ export function ClassAwards({
   const [returnToAction, setReturnToAction] = useState(false);
   const preparation = useRef<HTMLDivElement>(null);
   const prepareAction = useRef<HTMLButtonElement>(null);
-  const live = useMountedLayoutRef();
   const entered = useRef(false);
   const heldCallback = useRef(onHeldChange);
   const editingCallback = useRef(onEditingChange);
   useLayoutEffect(() => {
     heldCallback.current = onHeldChange;
   }, [onHeldChange]);
-  const latestAppointments = useRef<OwnCompanyAppointment[]>([]);
   const appointments = useOwnAppointments(owner, guard);
-  const readable = hasCurrentRegisterReadAuthority(appointments.isSuccess ? appointments.data : [], company);
-  useLayoutEffect(() => {
-    latestAppointments.current = appointments.isSuccess ? appointments.data : [];
-  }, [appointments.isSuccess, appointments.data]);
-  const check = useMemo(
-    () => () => {
-      guard();
-      if (!live.current) throw new Error('This award section is no longer open.');
-      if (!hasCurrentRegisterReadAuthority(latestAppointments.current, company))
-        throw new Error('A current company register appointment is required.');
-    },
-    [guard, company],
-  );
+  const {
+    check,
+    latestRef: latestAppointmentsRef,
+    live,
+    readable,
+  } = useLiveRegisterRead(appointments, guard, company, 'This award section is no longer open.');
   const register = registers.length === 1 ? registers[0] : undefined;
   const token = register?.token.uuid ?? '';
   const classes = new Map(registers.map(({ token }) => [token.uuid, token.symbol]));
@@ -120,7 +111,7 @@ export function ClassAwards({
     await appointments.refetch({ cancelRefetch: false, throwOnError });
     guard();
     const current = client.getQueryState<OwnCompanyAppointment[]>(ownAppointmentsKey(owner));
-    latestAppointments.current = current?.status === 'success' ? (current.data ?? []) : [];
+    latestAppointmentsRef.current = current?.status === 'success' ? (current.data ?? []) : [];
     if (available && !available()) return;
     if (
       current?.status !== 'success' ||

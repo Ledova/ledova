@@ -1,9 +1,13 @@
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { AxiosInstance } from 'axios';
 import { READ_TIMING } from '../constants/api';
 import { getOwnCompanyAppointments } from '../services/company-authority';
+import type { OwnCompanyAppointment } from '../types';
 import { readGuardedPages } from '../utils/pagination';
+import { hasCurrentRegisterReadAuthority } from '../utils/register-commands';
 import { useApiClient } from './useApiClient';
+import { useMountedLayoutRef } from './useMountedLayoutRef';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
 
 export const OWN_APPOINTMENTS_QUERY_KEY = ['company-appointments'] as const;
@@ -37,4 +41,28 @@ export function useOwnAppointments(
     ...(policy.passive ? { refetchOnMount: false, retryOnMount: false, retry: false } : {}),
     ...(policy.enabled === undefined ? {} : { enabled: policy.enabled }),
   });
+}
+
+export function useLiveRegisterRead(
+  appointments: { isSuccess: boolean; data?: OwnCompanyAppointment[] },
+  guard: () => void,
+  company: string,
+  closedMessage: string,
+) {
+  const latestRef = useRef<OwnCompanyAppointment[]>([]);
+  useLayoutEffect(() => {
+    latestRef.current = appointments.isSuccess ? (appointments.data ?? []) : [];
+  }, [appointments.isSuccess, appointments.data]);
+  const live = useMountedLayoutRef();
+  const readable = appointments.isSuccess && hasCurrentRegisterReadAuthority(appointments.data ?? [], company);
+  const check = useMemo(
+    () => () => {
+      guard();
+      if (!live.current) throw new Error(closedMessage);
+      if (!hasCurrentRegisterReadAuthority(latestRef.current, company))
+        throw new Error('A current company register appointment is required.');
+    },
+    [guard, company, closedMessage],
+  );
+  return { check, latestRef, live, readable };
 }

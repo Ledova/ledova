@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { RefreshControl, Text } from 'react-native';
 import { useNavigation, type RouteProp, usePreventRemove } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -15,16 +15,14 @@ import {
   awardsKey,
   companyAwardsKey,
   grantsKey,
-  hasCurrentRegisterReadAuthority,
   registerKey,
-  useMountedLayoutRef,
+  useLiveRegisterRead,
   useOwnAppointments,
   useRegisterAward,
   useRegisterClasses,
   useRegisterGrants,
   useRegisters,
   useUserPreferences,
-  type OwnCompanyAppointment,
 } from '@ledova/shared';
 import { Action, Actions, QueryLoadError, Loading } from '../../components/Ledger';
 import { Page, useRefreshControl } from '../../components/Page';
@@ -86,25 +84,13 @@ function OwnAward({
     enabled: companyMatches,
     session: orderSubmissionSession,
   });
-  const latestAppointments = useRef<OwnCompanyAppointment[]>([]);
-  useLayoutEffect(() => {
-    latestAppointments.current = appointments.isSuccess ? appointments.data : [];
-  }, [appointments.isSuccess, appointments.data]);
-  const live = useMountedLayoutRef();
-  const check = useMemo(
-    () => () => {
-      guard();
-      if (!live.current) throw new Error('This award is no longer open.');
-      if (!hasCurrentRegisterReadAuthority(latestAppointments.current, company))
-        throw new Error('A current company register appointment is required.');
-    },
-    [guard, company],
+  const { check, readable: registerReadable } = useLiveRegisterRead(
+    appointments,
+    guard,
+    company,
+    'This award is no longer open.',
   );
-  const readable =
-    available &&
-    companyMatches &&
-    appointments.isSuccess &&
-    hasCurrentRegisterReadAuthority(appointments.data, company);
+  const readable = available && companyMatches && registerReadable;
   const registers = useRegisters(
     owner,
     companyMatches ? [token] : [],
@@ -116,7 +102,8 @@ function OwnAward({
   const grants = useRegisterGrants(owner, company, token, check, readable, orderSubmissionSession);
   const register = registers.data?.[0];
   const supported = !!register?.initialized;
-  const appointment = readable ? appointmentForRegisterStep(appointments.data, company, 'prepare') : undefined;
+  const appointment =
+    readable && appointments.isSuccess ? appointmentForRegisterStep(appointments.data, company, 'prepare') : undefined;
   const [held, setHeld] = useState(false);
   usePreventRemove(held, () => {});
   const [editing, setEditing] = useState(false);

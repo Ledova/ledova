@@ -31,7 +31,12 @@ export { useSignupCompanyRegistration } from './useSignupCompanyRegistration';
 export { useSignupReview, USER_PROFILES_QUERY_KEY } from './useSignupReview';
 export { ownMemberRecordsKey, useMemberRecords } from './useMemberRecords';
 export { useCompanyMemberAccess } from './useCompanyMemberAccess';
-export { OWN_APPOINTMENTS_QUERY_KEY, ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
+export {
+  OWN_APPOINTMENTS_QUERY_KEY,
+  ownAppointmentsKey,
+  useLiveRegisterRead,
+  useOwnAppointments,
+} from './useOwnAppointments';
 export { useCompanyTeam } from './useCompanyTeam';
 export { useTeamInvitationForm } from './useTeamInvitationForm';
 export { useAcceptInvitationForm } from './useAcceptInvitationForm';

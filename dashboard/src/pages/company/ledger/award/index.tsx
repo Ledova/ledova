@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -6,11 +6,9 @@ import {
   REGISTER_AWARD_COPY as COPY,
   USER_PREFERENCES_QUERY_KEY,
   appointmentForRegisterStep,
-  hasCurrentRegisterReadAuthority,
-  useMountedLayoutRef,
+  useLiveRegisterRead,
   useSubmissionOwner,
   useUserPreferences,
-  type OwnCompanyAppointment,
   useOwnAppointments,
   registerKey,
   useRegisterClasses,
@@ -72,31 +70,20 @@ function OwnAward({
   const company = listed?.companyUuid ?? '';
   const companyMatches = useRecordCompany(listed?.companyUuid, guard);
   const appointments = useOwnAppointments(owner, guard, { enabled: !!company });
-  const latestAppointments = useRef<OwnCompanyAppointment[]>([]);
-  useLayoutEffect(() => {
-    latestAppointments.current = appointments.isSuccess ? appointments.data : [];
-  }, [appointments.isSuccess, appointments.data]);
-  const live = useMountedLayoutRef();
-  const check = useMemo(
-    () => () => {
-      guard();
-      if (!live.current) throw new Error('This award is no longer open.');
-      if (!hasCurrentRegisterReadAuthority(latestAppointments.current, company))
-        throw new Error('A current company register appointment is required.');
-    },
-    [guard, company],
+  const { check, readable: registerReadable } = useLiveRegisterRead(
+    appointments,
+    guard,
+    company,
+    'This award is no longer open.',
   );
-  const readable =
-    !!company &&
-    companyMatches &&
-    appointments.isSuccess &&
-    hasCurrentRegisterReadAuthority(appointments.data, company);
+  const readable = !!company && companyMatches && registerReadable;
   const registers = useRegisters(owner, readable ? [token] : [], guard);
   const award = useRegisterAward(owner, company, token, uuid, check, readable);
   const grants = useRegisterGrants(owner, company, token, check, readable);
   const register = registers.data?.[0];
   const supported = !!register?.initialized;
-  const appointment = readable ? appointmentForRegisterStep(appointments.data, company, 'prepare') : undefined;
+  const appointment =
+    readable && appointments.isSuccess ? appointmentForRegisterStep(appointments.data, company, 'prepare') : undefined;
   const [held, setHeld] = useState(false);
   const [editing, setEditing] = useState(false);
   const preferenceState = client.getQueryState(USER_PREFERENCES_QUERY_KEY);

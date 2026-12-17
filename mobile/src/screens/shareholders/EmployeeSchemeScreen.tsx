@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { RefreshControl, Text, View } from 'react-native';
 import { useNavigation, usePreventRemove } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -17,7 +17,7 @@ import {
   ownAppointmentsKey,
   peopleFrom,
   registerKey,
-  useMountedLayoutRef,
+  useLiveRegisterRead,
   useOwnAppointments,
   usePeople,
   useRegisterAwards,
@@ -146,22 +146,12 @@ function ClassAwards({
   const [formAppointment, setFormAppointment] = useState<OwnCompanyAppointment | null>(null);
   const editing = !!formAppointment;
   const [formHeld, setFormHeld] = useState(false);
-  const live = useMountedLayoutRef();
-  const latestAppointments = useRef<OwnCompanyAppointment[]>([]);
   const appointments = useOwnAppointments(owner, accountGuard, { session: orderSubmissionSession });
-  const readable = hasCurrentRegisterReadAuthority(appointments.isSuccess ? appointments.data : [], company);
-  useLayoutEffect(() => {
-    latestAppointments.current = appointments.isSuccess ? appointments.data : [];
-  }, [appointments.isSuccess, appointments.data]);
-  const check = useMemo(
-    () => () => {
-      guard();
-      if (!live.current) throw new Error('This award section is no longer open.');
-      if (!hasCurrentRegisterReadAuthority(latestAppointments.current, company))
-        throw new Error('A current company register appointment is required.');
-    },
-    [guard, company],
-  );
+  const {
+    check,
+    latestRef: latestAppointmentsRef,
+    readable,
+  } = useLiveRegisterRead(appointments, guard, company, 'This award section is no longer open.');
   const register = registers.length === 1 ? registers[0] : undefined;
   const token = register?.token.uuid ?? '';
   const classes = new Map(registers.map(({ token }) => [token.uuid, token.symbol]));
@@ -209,7 +199,7 @@ function ClassAwards({
     await appointments.refetch({ cancelRefetch: false, throwOnError });
     guard();
     const current = client.getQueryState<OwnCompanyAppointment[]>(ownAppointmentsKey(owner));
-    latestAppointments.current = current?.status === 'success' ? (current.data ?? []) : [];
+    latestAppointmentsRef.current = current?.status === 'success' ? (current.data ?? []) : [];
     if (
       current?.status !== 'success' ||
       current.fetchStatus !== 'idle' ||
