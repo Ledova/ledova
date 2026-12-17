@@ -20,7 +20,7 @@ import { useThemedStyles } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 
-function useFormStyles() {
+export function useFormStyles() {
   return useThemedStyles((theme) => ({
     form: { gap: theme.spacing.md },
     group: { gap: theme.spacing.sm },
@@ -36,19 +36,15 @@ function useFormStyles() {
   }));
 }
 
-export function AcceptInvitationForm({
-  disabled,
-  guard,
-  onRecorded,
-  onBusy,
-  onCancel,
-}: {
+type TeamFormProps = {
   disabled: boolean;
   guard: () => void;
   onRecorded: () => void;
   onBusy: (value: boolean) => void;
   onCancel: () => void;
-}) {
+};
+
+export function AcceptInvitationForm({ disabled, guard, onRecorded, onBusy, onCancel }: TeamFormProps) {
   const styles = useCompanyStyles();
   const look = useFormStyles();
   const { code, setCode, accepted, setAccepted, busy, error, setError, receipt, setReceipt, send } =
@@ -123,15 +119,7 @@ export function TeamInvitationForm({
   onRecorded,
   onBusy,
   onCancel,
-}: {
-  source: OwnCompanyAppointment;
-  available: CompanyCapability[];
-  disabled: boolean;
-  guard: () => void;
-  onRecorded: () => void;
-  onBusy: (value: boolean) => void;
-  onCancel: () => void;
-}) {
+}: TeamFormProps & { source: OwnCompanyAppointment; available: CompanyCapability[] }) {
   const styles = useCompanyStyles();
   const look = useFormStyles();
   const {
