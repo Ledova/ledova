@@ -11,7 +11,7 @@ from rest_framework.exceptions import NotFound, ValidationError
 from companies.models import CompanyCapability
 from shared.db import current_alias, use_operator
 from tokens.constants import REGISTER_IMPORT_ADDRESS_LENGTH
-from tokens.exceptions import RegisterChangeConflict
+from tokens.exceptions import RegisterChangeConflict, save_new
 from tokens.models import (
     RegisterAward,
     RegisterAwardEnd,
@@ -280,10 +280,7 @@ def record_award_vesting(*, actor, operation_id, appointment, award, shares, ves
                 **values,
             )
             vesting.file.save("vesting.bin", ContentFile(raw), save=False)
-            try:
-                vesting.save(force_insert=True)
-            except IntegrityError:
-                raise RegisterChangeConflict() from None
+            save_new(vesting)
             shares_vested(vesting)
             return vesting, True
     except BaseException:
@@ -363,10 +360,7 @@ def _record_award_adjustment(*, actor, operation_id, appointment, award, vesting
                 **expected,
             )
             fact.file.save("evidence.bin", ContentFile(raw), save=False)
-            try:
-                fact.save(force_insert=True)
-            except IntegrityError:
-                raise RegisterChangeConflict() from None
+            save_new(fact)
             return fact, True
     except BaseException:
         if fact is not None:

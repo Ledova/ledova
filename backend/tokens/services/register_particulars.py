@@ -1,7 +1,6 @@
 from uuid import UUID
 
 from django.contrib.auth import get_user_model
-from django.db import IntegrityError
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.exceptions import NotFound, ValidationError
@@ -11,7 +10,7 @@ from companies.services.administration import company_operation
 from companies.services.authority_requests import _requester_principal
 from shared.db import use_operator
 from tokens.constants import REGISTER_IMPORT_ADDRESS_LENGTH
-from tokens.exceptions import RegisterChangeConflict
+from tokens.exceptions import RegisterChangeConflict, save_new
 from tokens.models import (
     RegisterAward,
     RegisterMember,
@@ -150,10 +149,7 @@ def edit_particulars(*, actor, operation_id, appointment, member, name, resident
             reviewed_by=current_actor,
             **values,
         )
-        try:
-            change.save(force_insert=True)
-        except IntegrityError:
-            raise RegisterChangeConflict() from None
+        save_new(change)
         _hold(change)
         return change, True
 

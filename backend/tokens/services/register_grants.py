@@ -3,13 +3,13 @@ from datetime import date
 from uuid import UUID
 
 from django.core.files.base import ContentFile
-from django.db import IntegrityError, connections
+from django.db import connections
 from django.utils import timezone
 from rest_framework.exceptions import NotFound, ValidationError
 
 from shared.db import current_alias
 from tokens.constants import REGISTER_IMPORT_ADDRESS_LENGTH
-from tokens.exceptions import RegisterChangeConflict
+from tokens.exceptions import RegisterChangeConflict, save_new
 from tokens.models import (
     RegisterAward,
     RegisterEvidence,
@@ -224,10 +224,7 @@ def prepare_grant(
             unmet = _award_requirements(proposal)
             if unmet:
                 raise ValidationError({"unmet_requirements": unmet})
-            try:
-                proposal.save(force_insert=True)
-            except IntegrityError:
-                raise RegisterChangeConflict() from None
+            save_new(proposal)
             return proposal, True
     except BaseException:
         if proposal is not None:
