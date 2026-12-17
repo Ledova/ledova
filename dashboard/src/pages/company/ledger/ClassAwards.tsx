@@ -14,6 +14,7 @@ import {
   peopleFrom,
   ownAppointmentsKey,
   READ_TIMING,
+  useMountedLayoutRef,
   useOwnAppointments,
   registerKey,
   allPeopleKey,
@@ -53,7 +54,7 @@ export function ClassAwards({
   const [returnToAction, setReturnToAction] = useState(false);
   const preparation = useRef<HTMLDivElement>(null);
   const prepareAction = useRef<HTMLButtonElement>(null);
-  const live = useRef(true);
+  const live = useMountedLayoutRef();
   const entered = useRef(false);
   const heldCallback = useRef(onHeldChange);
   const editingCallback = useRef(onEditingChange);
@@ -66,12 +67,6 @@ export function ClassAwards({
   useLayoutEffect(() => {
     latestAppointments.current = appointments.isSuccess ? appointments.data : [];
   }, [appointments.isSuccess, appointments.data]);
-  useLayoutEffect(() => {
-    live.current = true;
-    return () => {
-      live.current = false;
-    };
-  }, []);
   const check = useMemo(
     () => () => {
       guard();
