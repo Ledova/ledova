@@ -1,9 +1,6 @@
 from pathlib import Path
 
-from shared.db.install import install_database_file
+from shared.db.install import database_file_installer
 
 SQL = Path(__file__).with_suffix(".sql").read_text()
-
-
-def install(apps, schema_editor):
-    install_database_file(Path(__file__).with_suffix(".sql"), schema_editor)
+install = database_file_installer(__file__)

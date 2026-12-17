@@ -1,5 +1,3 @@
-from shared.db.install import install_database_file
+from shared.db.install import database_file_installer
 
-
-def install(apps, schema_editor):
-    install_database_file(__file__, schema_editor, table="tokens_classrightsrevision")
+install = database_file_installer(__file__, table="tokens_classrightsrevision")

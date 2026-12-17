@@ -9,6 +9,13 @@ def install_database_file(path, schema_editor, table=None, require_table=False):
     )
 
 
+def database_file_installer(path, *, table=None, require_table=False):
+    def install(apps, schema_editor):
+        return install_database_file(path, schema_editor, table=table, require_table=require_table)
+
+    return install
+
+
 def install_database_sql(source, schema_editor, table=None, require_table=False):
     if schema_editor.connection.vendor != "postgresql":
         return False
