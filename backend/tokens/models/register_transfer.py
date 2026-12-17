@@ -4,7 +4,7 @@ from django.db import models
 
 from shared.models import BaseModel
 from shared.storage import private_storage
-from tokens.models.register_correction import RegisterProposalAuthority
+from tokens.models.register_correction import RegisterIssueProposal
 from tokens.models.register_decision import RegisterDecision, decision_constraints
 
 
@@ -12,26 +12,20 @@ def transfer_evidence_path(instance, filename):
     return f"companies/{instance.company_id}/register-transfers/{instance.pk}/{uuid.uuid4()}.bin"
 
 
-class RegisterTransfer(RegisterProposalAuthority):
+class RegisterTransfer(RegisterIssueProposal):
     company = models.ForeignKey("companies.Company", on_delete=models.PROTECT, related_name="register_transfers")
     token = models.ForeignKey("tokens.ShareToken", on_delete=models.PROTECT, related_name="register_transfers")
     from_member = models.UUIDField()
     to_member = models.UUIDField()
-    new_member = models.BooleanField()
     new_particulars = models.BooleanField()
     from_name = models.CharField(max_length=255)
     from_residential_address = models.TextField()
     from_particulars = models.JSONField()
-    name = models.CharField(max_length=255)
-    residential_address = models.TextField()
     to_particulars = models.JSONField(null=True)
-    shares = models.DecimalField(max_digits=78, decimal_places=0)
-    company_event_on = models.DateField(null=True)
     signed_on = models.DateField()
     lodged_on = models.DateField()
     terms = models.CharField(max_length=1000)
     authority = models.CharField(max_length=24, default="director_resolution")
-    authority_evidence = models.ForeignKey("tokens.RegisterEvidence", on_delete=models.PROTECT, related_name="+")
     file = models.FileField(upload_to=transfer_evidence_path, storage=private_storage, max_length=255)
     instrument_evidence = models.ForeignKey("tokens.RegisterEvidence", on_delete=models.PROTECT, related_name="+")
     instrument_fingerprint = models.CharField(max_length=64)
