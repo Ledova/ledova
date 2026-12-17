@@ -140,6 +140,29 @@ class RegisterImportDecision(RegisterDecision):
         ]
 
 
+def _particulars_source_condition():
+    active_fields = [
+        "source_import",
+        "source_change",
+        "source_grant",
+        "source_transfer",
+        "source_allotment",
+        "source_award",
+        "source_registration",
+    ]
+    field_order = [*active_fields[:-2], "source_registration", "source_award"]
+    swapped_order = [*active_fields[:-2], "source_award", "source_registration"]
+    conditions = []
+    for active in active_fields:
+        order = swapped_order if active == "source_registration" else field_order
+        conditions.append(models.Q(**{f"{name}__isnull": name != active for name in order}))
+    conditions.append(models.Q(**{f"{name}__isnull": True for name in swapped_order}))
+    condition = conditions[0]
+    for other in conditions[1:]:
+        condition |= other
+    return condition
+
+
 class RegisterMemberParticulars(BaseModel):
     member = models.OneToOneField("tokens.RegisterMember", on_delete=models.PROTECT, related_name="particulars")
     name = models.CharField(max_length=255)
@@ -170,78 +193,7 @@ class RegisterMemberParticulars(BaseModel):
     class Meta:
         constraints = [
             models.CheckConstraint(
-                condition=models.Q(
-                    source_import__isnull=False,
-                    source_change__isnull=True,
-                    source_grant__isnull=True,
-                    source_transfer__isnull=True,
-                    source_allotment__isnull=True,
-                    source_registration__isnull=True,
-                    source_award__isnull=True,
-                )
-                | models.Q(
-                    source_import__isnull=True,
-                    source_change__isnull=False,
-                    source_grant__isnull=True,
-                    source_transfer__isnull=True,
-                    source_allotment__isnull=True,
-                    source_registration__isnull=True,
-                    source_award__isnull=True,
-                )
-                | models.Q(
-                    source_import__isnull=True,
-                    source_change__isnull=True,
-                    source_grant__isnull=False,
-                    source_transfer__isnull=True,
-                    source_allotment__isnull=True,
-                    source_registration__isnull=True,
-                    source_award__isnull=True,
-                )
-                | models.Q(
-                    source_import__isnull=True,
-                    source_change__isnull=True,
-                    source_grant__isnull=True,
-                    source_transfer__isnull=False,
-                    source_allotment__isnull=True,
-                    source_registration__isnull=True,
-                    source_award__isnull=True,
-                )
-                | models.Q(
-                    source_import__isnull=True,
-                    source_change__isnull=True,
-                    source_grant__isnull=True,
-                    source_transfer__isnull=True,
-                    source_allotment__isnull=False,
-                    source_registration__isnull=True,
-                    source_award__isnull=True,
-                )
-                | models.Q(
-                    source_import__isnull=True,
-                    source_change__isnull=True,
-                    source_grant__isnull=True,
-                    source_transfer__isnull=True,
-                    source_allotment__isnull=True,
-                    source_registration__isnull=True,
-                    source_award__isnull=False,
-                )
-                | models.Q(
-                    source_import__isnull=True,
-                    source_change__isnull=True,
-                    source_grant__isnull=True,
-                    source_transfer__isnull=True,
-                    source_allotment__isnull=True,
-                    source_award__isnull=True,
-                    source_registration__isnull=False,
-                )
-                | models.Q(
-                    source_import__isnull=True,
-                    source_change__isnull=True,
-                    source_grant__isnull=True,
-                    source_transfer__isnull=True,
-                    source_allotment__isnull=True,
-                    source_award__isnull=True,
-                    source_registration__isnull=True,
-                ),
+                condition=_particulars_source_condition(),
                 name="register_member_particulars_at_most_one_source",
             ),
         ]
