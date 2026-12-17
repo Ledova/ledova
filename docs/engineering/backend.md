@@ -508,14 +508,17 @@ Each notice names its kind as `data.type`, and the dashboard bell opens that kin
 | `publication`      | Retained history only: the sender went with shareholder publications                    | Nothing        |
 | `transaction`      | Retained history only: the sender went with wallets                                     | Nothing        |
 | `certificate`      | Retained history only: the sender went with members' certificate requests               | Nothing        |
-| `award`            | `tokens/services/member_events.py`, when shares vest under a member's award             | Nothing        |
-| `holding`          | `tokens/services/member_events.py`, when a grant or allotment issues shares to a member | Nothing        |
+| `award`            | `tokens/services/member_events.py`, when shares vest under a member's award             | Award details  |
+| `holding`          | `tokens/services/member_events.py`, when a grant or allotment issues shares to a member | Certificates   |
 
 Other kinds, including earlier particulars and eligibility notices, stay in the inbox without an
 action. Award and holding notices go only to the member's current association. They name the
 company and, for holdings, the class. They omit quantities. Each carries `record` (the association),
-with `award` for vesting or `token` for an issue. [Mobile](mobile.md) opens these two kinds from
-the inbox or a tapped push. [Server push delivery](../operations/configuration.md#push-notifications)
+with `award` for vesting or `token` for an issue. The web bell checks the current association
+and opens the award on Dashboard or the member's class in Certificates. The destination checks
+the association again. If access changes, it reports the missing record without opening another
+membership or the company's register. [Mobile](mobile.md) also opens these two kinds from the
+inbox or a tapped push. [Server push delivery](../operations/configuration.md#push-notifications)
 is disabled by default. In-app notices still use the worker.
 
 Next: [security model](security.md), [records engine](records.md), [testing](testing.md) and

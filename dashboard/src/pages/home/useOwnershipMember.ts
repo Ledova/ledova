@@ -9,7 +9,12 @@ import {
 } from '@ledova/shared';
 import apiClient from '@services/apiClient';
 
-export function useOwnershipMember(company: string, summary: OwnMemberRecord | undefined, enabled: boolean) {
+export function useOwnershipMember(
+  company: string,
+  summary: OwnMemberRecord | undefined,
+  enabled: boolean,
+  fromNotice: boolean,
+) {
   const { owner, boundary } = useSubmissionOwner();
   const client = useQueryClient();
   return useQuery({
@@ -45,6 +50,7 @@ export function useOwnershipMember(company: string, summary: OwnMemberRecord | u
       return data;
     },
     ...READ_TIMING,
+    ...(fromNotice && { retry: false }),
     staleTime: 0,
   });
 }

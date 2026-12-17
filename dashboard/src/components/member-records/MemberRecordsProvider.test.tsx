@@ -2,6 +2,7 @@
 
 import { TestRouter } from '../../testSupport/TestRouter';
 
+import { NotificationBell } from '@components/NotificationBell';
 import { PageTitle } from '@components/PageTitle';
 import { MemberRecordsProvider } from './MemberRecordsProvider';
 import { CompanyContextProvider } from '@components/CompanyContextProvider';
@@ -14,6 +15,7 @@ import {
   COMPANY_ENDPOINTS,
   COMPANY_TOKEN_ENDPOINTS as URLS,
   ownMemberRecordsKey,
+  NOTIFICATION_ENDPOINTS,
   USER_PREFERENCES_QUERY_KEY,
   DESTINATIONS,
 } from '@ledova/shared';
@@ -125,6 +127,17 @@ it('updates ownership and member workflows after invalidation without idle refre
     if (url === '/api/user-preferences/') return { data: currentPreferences };
     if (url === COMPANY_ENDPOINTS.BASE || url === '/api/v1/company-authority/appointments/')
       return { data: { results: [], next: null, count: 0 } };
+    if (url === NOTIFICATION_ENDPOINTS.UNREAD_COUNT) return { data: { unreadCount: 0 } };
+    if (url === NOTIFICATION_ENDPOINTS.BASE) {
+      const results = [
+        { title: 'Shares vested', data: { type: 'award', record: record.uuid, award: record.awards[0].uuid } },
+        {
+          title: 'Shares issued',
+          data: { type: 'holding', record: otherRecord.uuid, token: otherRecordWithShares.classes[0].uuid },
+        },
+      ].map((notice) => ({ ...notice, uuid: notice.title, isRead: true }));
+      return { data: { results, count: results.length, next: null } };
+    }
     if (url === URLS.MEMBER_RECORDS) {
       if (currentPreferences.userAccount.uuid !== preferences.userAccount.uuid)
         return { data: { results: [], next: null, count: 0 } };
@@ -157,6 +170,7 @@ it('updates ownership and member workflows after invalidation without idle refre
               <CompanyContextProvider>
                 <PageTitle.Provider value="My shares">
                   <MemberNavigation />
+                  <NotificationBell align="end" />
                   <Routes>
                     <Route path="/home" element={<MemberRecordsPage />} />
                     <Route path={DESTINATIONS.certificates.path} element={<CertificatesPage />} />
@@ -399,6 +413,24 @@ it('updates ownership and member workflows after invalidation without idle refre
   fireEvent.click(screen.getByRole('link', { name: 'Test Dashboard navigation' }));
   await ownShares('10');
   await waitFor(() => expect(client.isFetching()).toBe(0));
+  const follow = async (name: string) => {
+    fireEvent.click(screen.getByRole('button', { name: 'Notifications' }));
+    fireEvent.click(await screen.findByRole('button', { name: new RegExp('^' + name) }));
+  };
+  includeOther = true;
+  await follow('Shares issued');
+  await screen.findByText('+25 ORD shares');
+  await follow('Shares vested');
+  await screen.findByRole('button', { name: 'Hide award details' });
+  const ordinary = screen.getByRole('button', { name: 'Explore Ordinary (ORD)' });
+  fireEvent.click(ordinary);
+  fireEvent.click(await screen.findByRole('button', { name: 'Back to overview' }));
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Explore Ordinary (ORD)' }));
+  expect(screen.getByRole('button', { name: 'Show award details' })).toBeTruthy();
+  includeOther = false;
+  await follow('Shares issued');
+  await screen.findByText('This record is no longer available.');
+  expect(screen.queryByText('+25 ORD shares')).toBeNull();
   view.unmount();
   const beforeUnmounted = api.get.mock.calls.length;
   await act(async () => vi.advanceTimersByTimeAsync(60_000));
