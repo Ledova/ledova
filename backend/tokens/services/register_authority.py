@@ -70,6 +70,22 @@ def register_output_access(actor, token, operation):
         yield company, actor, profile, token
 
 
+@contextmanager
+def preparing_register(actor, token_id, appointment, operation, lock=True):
+    with use_operator(), _requester_principal(actor.pk):
+        company_id = ShareToken.objects.filter(pk=token_id).values_list("company_id", flat=True).first()
+    if company_id is None:
+        raise NotFound("Share class not found.")
+    with register_command(actor, company_id, operation) as (company, current_actor, profile):
+        source = register_appointment(company, current_actor, profile, appointment, CompanyCapability.PREPARE)
+        token = ShareToken.objects.select_for_update().filter(pk=token_id, company=company).first()
+        if token is None:
+            raise NotFound("Share class not found.")
+        if lock:
+            list(ShareRegister.objects.select_for_update().filter(token=token).values_list("uuid", flat=True))
+        yield company, current_actor, profile, source, token
+
+
 def register_reader_appointment(company, actor, profile, appointment_id):
     appointment = register_appointment(company, actor, profile, appointment_id)
     if not set(REGISTER_READERS) & set(appointment.capabilities):

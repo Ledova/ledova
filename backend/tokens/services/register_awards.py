@@ -26,7 +26,11 @@ from tokens.models import (
     ShareToken,
 )
 from tokens.services.member_events import shares_vested
-from tokens.services.register_authority import register_appointment, register_command
+from tokens.services.register_authority import (
+    preparing_register,
+    register_appointment,
+    register_command,
+)
 from tokens.services.register_events import create_member, retained_particulars
 from tokens.services.register_evidence import (
     discard,
@@ -34,7 +38,6 @@ from tokens.services.register_evidence import (
     matching_bytes,
     own_evidence_bytes,
 )
-from tokens.services.register_imports import _company_of
 
 
 def _text(value, label, limit):
@@ -154,16 +157,8 @@ def record_award(
         residential_address = _text(residential_address, "the residential address", REGISTER_IMPORT_ADDRESS_LENGTH)
     award = None
     try:
-        with register_command(actor, _company_of(actor, token_id), "register_award_record") as (
-            company,
-            current_actor,
-            profile,
-        ):
-            source = register_appointment(company, current_actor, profile, appointment, CompanyCapability.PREPARE)
-            token = ShareToken.objects.select_for_update().filter(pk=token_id, company=company).first()
-            if token is None:
-                raise NotFound("Share class not found.")
-            list(ShareRegister.objects.select_for_update().filter(token=token).values_list("uuid", flat=True))
+        with preparing_register(actor, token_id, appointment, "register_award_record") as prepared:
+            company, current_actor, profile, source, token = prepared
             prior = RegisterAward.objects.select_for_update().filter(pk=operation_id).first()
             if prior is not None:
                 expected = {

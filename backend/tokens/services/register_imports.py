@@ -9,9 +9,7 @@ from django.db import IntegrityError, connections
 from django.utils import timezone
 from rest_framework.exceptions import NotFound, ValidationError
 
-from companies.models import CompanyCapability
-from companies.services.authority_requests import _requester_principal
-from shared.db import current_alias, use_operator
+from shared.db import current_alias
 from tokens.constants import MAX_UINT256, REGISTER_IMPORT_ADDRESS_LENGTH
 from tokens.exceptions import RegisterChangeConflict
 from tokens.models import (
@@ -34,7 +32,7 @@ from tokens.models import (
 from tokens.services.former_holders import retention_cutoff
 from tokens.services.member_events import current_associations
 from tokens.services.register import imported_membership_dates
-from tokens.services.register_authority import register_appointment, register_command
+from tokens.services.register_authority import preparing_register
 from tokens.services.register_decisions import DecisionFamily, decide, preview
 from tokens.services.register_events import create_member, record_entry
 from tokens.services.register_evidence import (
@@ -297,14 +295,6 @@ def correction_allowed(proposal):
     return not _correction_requirements(candidate)
 
 
-def _company_of(actor, token_id):
-    with use_operator(), _requester_principal(actor.pk):
-        company_id = ShareToken.objects.filter(pk=token_id).values_list("company_id", flat=True).first()
-    if company_id is None:
-        raise NotFound("Share class not found.")
-    return company_id
-
-
 def _award_identities_valid(company_id, operation_id, members):
     with connections[current_alias()].cursor() as cursor:
         cursor.execute(
@@ -379,15 +369,8 @@ def prepare_import(
     }
     proposal = None
     try:
-        with register_command(actor, _company_of(actor, token_id), "register_import_prepare") as (
-            company,
-            current_actor,
-            profile,
-        ):
-            source = register_appointment(company, current_actor, profile, appointment, CompanyCapability.PREPARE)
-            token = ShareToken.objects.select_for_update().filter(pk=token_id, company=company).first()
-            if token is None:
-                raise NotFound("Share class not found.")
+        with preparing_register(actor, token_id, appointment, "register_import_prepare", lock=False) as prepared:
+            company, current_actor, profile, source, token = prepared
             if not _award_identities_valid(company.pk, operation_id, current):
                 raise ValidationError(
                     "An award recipient must retain their exact company, name and residential address."
