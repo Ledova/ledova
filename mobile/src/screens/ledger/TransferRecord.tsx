@@ -2,7 +2,7 @@ import { useCallback, type ReactNode } from 'react';
 import { Text, View, type ViewInstance } from 'react-native';
 import {
   REGISTER_TRANSFER_COPY as COPY,
-  REGISTER_TRANSFER_DECISIONS,
+  transferDecisions,
   STAGE_TONES,
   TRANSFER_GROUPS,
   formatDate,
@@ -14,7 +14,6 @@ import {
   type RegisterSteps,
   type RegisterTransfer,
   type RegisterTransferDecisionPreview,
-  type RegisterTransferDecisionRequest,
 } from '@ledova/shared';
 import { Fact, Outcome, Rows, Section, Status } from '../../components/Ledger';
 import { SHARE_SHEET_FILES } from '../../services/documentCopies';
@@ -127,14 +126,7 @@ export function TransferRecord({
   const look = useLedgerStyles();
   const download = useTransferRecordDownload(transfer, guard, SHARE_SHEET_FILES, orderSubmissionSession);
   const context = `transfer from ${transfer.fromName} to ${transfer.name} prepared ${formatDateTime(transfer.createdAt)}`;
-  const decisionSteps = { ...steps, apply: undefined };
-  const family = {
-    ...REGISTER_TRANSFER_DECISIONS,
-    request: (request: RegisterTransferDecisionRequest): RegisterTransferDecisionRequest =>
-      request.kind === 'approve'
-        ? { ...request, completeTransfer: true, applyAppointment: steps.apply?.uuid ?? request.appointment }
-        : request,
-  };
+  const { family, steps: decisionSteps, guard: decisionGuard } = transferDecisions(steps, guard);
   const reviewChanged = useCallback(
     (open: boolean) => onReviewChange(transfer.uuid, open),
     [transfer.uuid, onReviewChange],
@@ -211,11 +203,7 @@ export function TransferRecord({
         proposal={transfer}
         steps={decisionSteps}
         guard={guard}
-        newEffectGuard={(kind) => {
-          guard();
-          if (kind === 'approve' && !steps.apply)
-            throw new Error('Company authority to record share transfers is required.');
-        }}
+        newEffectGuard={decisionGuard}
         noun="non-paid transfer"
         context={context}
         onDecided={onSettled}

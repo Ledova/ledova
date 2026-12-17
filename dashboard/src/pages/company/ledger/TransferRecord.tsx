@@ -3,11 +3,10 @@ import { decisionStatus, useRecordReviewChange } from '@pages/company/ledger/sha
 import { useRegisterTaskGuard } from './useRegisterTaskGuard';
 import {
   REGISTER_TRANSFER_COPY as COPY,
-  REGISTER_TRANSFER_DECISIONS,
+  transferDecisions,
   TRANSFER_GROUPS,
   formatDateTime,
   type RegisterTransfer,
-  type RegisterTransferDecisionRequest,
   shareCount,
   formatDate,
   formatShortDate,
@@ -78,14 +77,7 @@ export function TransferRecord({
   const check = useRegisterTaskGuard(visible, guard);
   const download = useTransferRecordDownload(transfer, check, BROWSER_FILES);
   const context = `transfer from ${transfer.fromName} to ${transfer.name} prepared ${formatDateTime(transfer.createdAt)}`;
-  const decisionSteps = { ...steps, apply: undefined };
-  const family = {
-    ...REGISTER_TRANSFER_DECISIONS,
-    request: (request: RegisterTransferDecisionRequest): RegisterTransferDecisionRequest =>
-      request.kind === 'approve'
-        ? { ...request, completeTransfer: true, applyAppointment: steps.apply?.uuid ?? request.appointment }
-        : request,
-  };
+  const { family, steps: decisionSteps, guard: decisionGuard } = transferDecisions(steps, check);
   const reviewChanged = useRecordReviewChange(transfer.uuid, onReviewChange);
   const documents = (
     <RecordDocumentActions documents={['authority', 'instrument'] as const} context={context} download={download} />
@@ -126,11 +118,7 @@ export function TransferRecord({
         proposal={transfer}
         steps={decisionSteps}
         guard={guard}
-        newEffectGuard={(kind) => {
-          check();
-          if (kind === 'approve' && !steps.apply)
-            throw new Error('Company authority to record share transfers is required.');
-        }}
+        newEffectGuard={decisionGuard}
         visible={visible}
         onHeldChange={onHeldChange}
         context={context}

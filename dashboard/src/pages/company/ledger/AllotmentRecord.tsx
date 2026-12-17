@@ -2,12 +2,11 @@ import { RecordDocumentActions, RecordShell, RecordStage } from '@pages/company/
 import { decisionStatus, useRecordReviewChange } from '@pages/company/ledger/shared/recordStatus';
 import {
   REGISTER_ALLOTMENT_COPY as COPY,
+  allotmentDecisions,
   allotmentStageSummary,
-  REGISTER_ALLOTMENT_DECISIONS,
   formatDateTime,
   type RegisterDecisionKind,
   type RegisterAllotment,
-  type RegisterAllotmentDecisionRequest,
   shareCount,
   formatMoney,
   formatDate,
@@ -81,14 +80,7 @@ export function AllotmentRecord({
 }) {
   const download = useAllotmentRecordDownload(allotment, guard, BROWSER_FILES);
   const context = `allotment for ${allotment.name} prepared ${formatDateTime(allotment.createdAt)}`;
-  const decisionSteps = { ...steps, apply: undefined };
-  const family = {
-    ...REGISTER_ALLOTMENT_DECISIONS,
-    request: (request: RegisterAllotmentDecisionRequest): RegisterAllotmentDecisionRequest =>
-      request.kind === 'approve'
-        ? { ...request, completeIssue: true, applyAppointment: steps.apply?.uuid ?? request.appointment }
-        : request,
-  };
+  const { family, steps: decisionSteps, guard: decisionGuard } = allotmentDecisions(steps, newEffectGuard);
   const reviewChanged = useRecordReviewChange(allotment.uuid, onReviewChange);
   const documentsView = (
     <RecordDocumentActions documents={['authority', 'agreement', 'receipt']} context={context} download={download} />
@@ -126,13 +118,7 @@ export function AllotmentRecord({
         proposal={allotment}
         steps={decisionSteps}
         guard={guard}
-        newEffectGuard={(kind) => {
-          newEffectGuard(kind);
-          if (kind === 'approve') {
-            if (!steps.apply) throw new Error('Company authority to record share issues is required.');
-            newEffectGuard('apply');
-          }
-        }}
+        newEffectGuard={decisionGuard}
         context={context}
         onDecided={onSettled}
         onRefused={onSettled}
