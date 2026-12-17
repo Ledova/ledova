@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { useMountedRef } from './useMountedRef';
 import type { AxiosRequestConfig } from 'axios';
 import { REGISTER_AWARD_UNMET_COPY } from '../constants/business/register-awards';
 import { uploadRegisterEvidence } from '../services/register-commands';
@@ -66,7 +67,7 @@ export function useAwardSubmission<Command extends SubmissionCommand>({
   const [busy, setBusy] = useState(false);
   const [held, setHeld] = useState(false);
   const [error, setError] = useState('');
-  const live = useRef(true);
+  const live = useMountedRef();
   const unavailable = useRef(blocked || !visible);
   useLayoutEffect(() => {
     unavailable.current = blocked || !visible;
@@ -74,12 +75,6 @@ export function useAwardSubmission<Command extends SubmissionCommand>({
   const pending = useRef(false);
   const upload = useRef<{ file: RegisterEvidenceFile; key: string; receipt: RegisterEvidence | null } | null>(null);
   const operation = useRef<Command | null>(null);
-  useEffect(() => {
-    live.current = true;
-    return () => {
-      live.current = false;
-    };
-  }, []);
   const check = () => {
     guard();
     if (unavailable.current) throw createUserFriendlyError(messages.unavailable);

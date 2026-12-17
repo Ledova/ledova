@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useMountedRef } from './useMountedRef';
 import {
   REGISTER_ALLOTMENT_COPY as COPY,
   REGISTER_ALLOTMENT_UNMET_COPY,
@@ -71,7 +72,7 @@ export function useAllotmentForm({
   const [busy, setBusy] = useState(false);
   const [held, setHeld] = useState(false);
   const [error, setError] = useState('');
-  const live = useRef(true);
+  const live = useMountedRef();
   const pending = useRef(false);
   const uploads = useRef<
     Partial<
@@ -81,12 +82,6 @@ export function useAllotmentForm({
   const operation = useRef<{ request: RegisterAllotmentPreparation; confirmed: boolean; uncertain: boolean } | null>(
     null,
   );
-  useEffect(() => {
-    live.current = true;
-    return () => {
-      live.current = false;
-    };
-  }, []);
   useEffect(() => {
     onHeldChange(busy || held);
     return () => onHeldChange(false);
