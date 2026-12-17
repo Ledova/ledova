@@ -10,6 +10,7 @@ export const PERSONAL_OWNERSHIP = {
   companyBasis: 'of all shares',
   empty: 'You hold no issued shares.',
   privacy: 'Other shareholders’ records are private.',
+  historyUnavailable: 'This class’s history could not be loaded.',
   awardOnly: 'Certificates are for issued shares. View your employee awards on Dashboard.',
   note: 'Company totals are unavailable in this view.',
 } as const;

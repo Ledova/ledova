@@ -27,6 +27,8 @@ import {
 
 import { ImportForm } from './ImportForm';
 import { LoadError, Loading, Section } from '@components/Ledger';
+import { FormActions, PageAction } from '@components/Page';
+import { useShareholderReturn } from '@pages/company/ledger/shared/shareholders';
 import { registerPlace } from '@pages/company/ledger/shared/registerPlace';
 
 type Retained = {
@@ -112,6 +114,7 @@ export function ClassSetup({
   const stale = classes.isError || appointments.isError || register.isError || imports.isError || members.isError;
   const fresh = !fetching && !stale && !!listed && readable && !!register.data && !!imports.data && !!members.data;
   const adding = !!listed && state?.fromShareholders === listed.companyUuid;
+  const returnToShareholder = useShareholderReturn(adding ? listed.companyUuid : undefined, state?.openingMember);
   const correctable =
     !!register.data &&
     (!register.data.initialized ||
@@ -214,6 +217,11 @@ export function ClassSetup({
             </Link>
             .
           </p>
+          {returnToShareholder && (
+            <FormActions>
+              <PageAction label="Cancel" onClick={returnToShareholder} />
+            </FormActions>
+          )}
         </Section>
       );
     } else if (!canOpen) content = <PreparationNotice>{REGISTER_IMPORT_COPY.READ_ONLY_NOTE}</PreparationNotice>;

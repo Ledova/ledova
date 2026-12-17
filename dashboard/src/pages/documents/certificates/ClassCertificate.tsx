@@ -3,13 +3,13 @@ import {
   certificateContext,
   formatDate,
   formatDateTime,
-  formatRegisterChanges,
   useClassCertificate,
   type ClassCertificateSource,
 } from '@ledova/shared';
 import { useEffect, useRef, useState } from 'react';
 import { Outcome, Row, Rows, Failure } from '@components/Ledger';
 import { FormActions, PageAction } from '@components/Page';
+import { RegisterChanges } from '@components/RegisterChanges';
 import { BROWSER_FILES } from '@utils/saveFile';
 
 type Editing = { onEditingChange?: (entry: string, open: boolean) => void };
@@ -91,11 +91,7 @@ function CertificateForm({
       <h3 className="text-sm font-medium text-text-primary">Unsigned certificate</h3>
       <Rows>
         <Row label="Share movements">
-          {formatRegisterChanges(entry.changes).map((line, index) => (
-            <span key={index} className="block break-words">
-              {line}
-            </span>
-          ))}
+          <RegisterChanges changes={entry.changes} />
         </Row>
         <Row label="Company date">{formatDate(entry.companyEventOn, 'Not recorded')}</Row>
         <Row label="Ledger date">{formatDate(entry.effectiveOn)}</Row>

@@ -15,7 +15,8 @@ import {
 import { ROOT_PATH, SIGNUP_PATH } from '@utils/paths';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSignIn } from './useSignIn';
-import { EyeIcon, EyeSlashIcon, EnvelopeIcon, LockIcon } from '@phosphor-icons/react';
+import { EnvelopeIcon, LockIcon } from '@phosphor-icons/react';
+import { PasswordToggle } from '@components/PasswordToggle';
 import { ICON_MD } from '@components/iconSizes';
 import { ErrorSummary } from '@components/ErrorSummary';
 import { useFieldErrorSummary } from '@hooks/useErrorSummary';
@@ -84,15 +85,7 @@ function SignInPage() {
               invalid={!!password.error}
               disabled={isLoading}
             />
-            <button
-              type="button"
-              onClick={togglePassword}
-              className="absolute inset-y-0 right-0 px-3 flex items-center text-text-subtle hover:text-text-body transition-colors"
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-              disabled={isLoading}
-            >
-              {showPassword ? <EyeSlashIcon size={ICON_MD} /> : <EyeIcon size={ICON_MD} />}
-            </button>
+            <PasswordToggle shown={showPassword} onClick={togglePassword} disabled={isLoading} />
           </AuthField>
 
           <AuthSubmit busy={isLoading} busyLabel="Signing in…">

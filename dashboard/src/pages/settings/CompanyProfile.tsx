@@ -161,7 +161,6 @@ function DeleteCompany({
       isOpen
       onClose={onClose}
       title={`Delete ${company.name}?`}
-      showFooter
       confirmLabel="Delete"
       destructive
       onConfirm={() => removal.mutate()}

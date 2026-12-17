@@ -74,7 +74,7 @@ export function ListSearch({
             maxLength={100}
             autoComplete="off"
             data-1p-ignore
-            className={`${FIELD_BASE} min-h-11 sm:min-h-0 [&::-webkit-search-cancel-button]:hidden`}
+            className={`${FIELD_BASE} min-h-11 min-w-0 flex-1 sm:min-h-0 [&::-webkit-search-cancel-button]:hidden`}
             onChange={(event) => list.type(event.target.value)}
           />
           {(list.typed || list.search) && (

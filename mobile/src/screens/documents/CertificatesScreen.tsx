@@ -101,6 +101,8 @@ function MemberCertificates({
             <DocumentClass classes={classes} selected={item?.uuid} disabled={held} onChoose={onChoose} />
             {unknownClass ? (
               <Text style={look.muted}>Your account has no member record for this share class.</Text>
+            ) : item && selectedToken === item.uuid && read.retryEntries ? (
+              <LoadError retry={read.retryEntries}>{PERSONAL_OWNERSHIP.historyUnavailable}</LoadError>
             ) : !item && classes.length > 1 ? null : !listed ? (
               <Text style={look.muted}>Loading your certificate records…</Text>
             ) : !history?.rows.length ? (

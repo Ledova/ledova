@@ -11,7 +11,6 @@ export function RevokeAppointmentDialog({
       isOpen={!!confirmation}
       onClose={close}
       title="Revoke appointment permanently?"
-      showFooter
       confirmLabel="Revoke"
       destructive
       busy={revoking}

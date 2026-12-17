@@ -1,6 +1,6 @@
-import { View, Text, ScrollView, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
+import { View, Text, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { GradientBackground } from '../../../components/GradientBackground';
+import { AuthFormLayout } from '../../../components/auth/AuthFormLayout';
 import { PrimaryButton } from '../../../components/buttons';
 import { AuthTopBar, ScreenHeader } from '../../../components/header';
 import { AuthDivider } from '../../../components/auth/AuthDivider';
@@ -11,7 +11,6 @@ import { useNavigation, NavigationProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../navigation/AppNavigator';
 import { UserIcon, WarningCircleIcon } from 'phosphor-react-native';
 import { FIELD_LIMITS, useRole, useSignupUserProfile } from '@ledova/shared';
-import { layout } from '../../../styles';
 import { useAppTheme, useThemedStyles } from '../../../contexts';
 
 export function UserProfileScreen() {
@@ -20,16 +19,6 @@ export function UserProfileScreen() {
   const styles = useThemedStyles((theme) => ({
     container: {
       flex: 1,
-    },
-    keyboardView: {
-      flex: 1,
-    },
-    scrollContent: {
-      flexGrow: 1,
-      justifyContent: 'center',
-      paddingHorizontal: theme.spacing.md,
-      paddingTop: theme.spacing.xs,
-      paddingBottom: layout.screenBottomPadding,
     },
     loadingContainer: {
       flex: 1,
@@ -132,75 +121,60 @@ export function UserProfileScreen() {
   }
 
   return (
-    <GradientBackground>
-      <SafeAreaView style={styles.container}>
-        <AuthTopBar signOutDisabled={isSubmitting} />
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboardView}>
-          <ScrollView
-            contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-          >
-            <ScreenHeader
-              icon={
-                <UserIcon
-                  size={theme.icon.sizes.md}
-                  color={theme.colors.text.muted}
-                  weight={theme.icon.weights.regular}
-                />
-              }
-              title="Personal details"
+    <AuthFormLayout signOutDisabled={isSubmitting}>
+      <ScreenHeader
+        icon={
+          <UserIcon size={theme.icon.sizes.md} color={theme.colors.text.muted} weight={theme.icon.weights.regular} />
+        }
+        title="Personal details"
+      />
+
+      <View style={styles.formContainer}>
+        {generalError && (
+          <View style={styles.errorContainer}>
+            <WarningCircleIcon
+              size={theme.icon.sizes.md}
+              color={theme.colors.status.error.icon}
+              weight={theme.icon.weights.regular}
             />
+            <Text style={styles.errorText}>{generalError}</Text>
+          </View>
+        )}
 
-            <View style={styles.formContainer}>
-              {generalError && (
-                <View style={styles.errorContainer}>
-                  <WarningCircleIcon
-                    size={theme.icon.sizes.md}
-                    color={theme.colors.status.error.icon}
-                    weight={theme.icon.weights.regular}
-                  />
-                  <Text style={styles.errorText}>{generalError}</Text>
-                </View>
-              )}
+        <View style={styles.fieldContainer}>
+          <Field
+            filled
+            label="Full name"
+            icon={
+              <UserIcon
+                size={theme.icon.sizes.md}
+                color={theme.colors.text.subtle}
+                weight={theme.icon.weights.regular}
+              />
+            }
+            placeholder="John Doe"
+            maxLength={FIELD_LIMITS.PROFILE_NAME}
+            value={form.fullName}
+            onChange={(text) => setFieldValue('fullName', text)}
+            editable={!isSubmitting}
+            error={errors.fullName?.join(' ')}
+          />
+        </View>
 
-              <View style={styles.fieldContainer}>
-                <Field
-                  filled
-                  label="Full name"
-                  icon={
-                    <UserIcon
-                      size={theme.icon.sizes.md}
-                      color={theme.colors.text.subtle}
-                      weight={theme.icon.weights.regular}
-                    />
-                  }
-                  placeholder="John Doe"
-                  maxLength={FIELD_LIMITS.PROFILE_NAME}
-                  value={form.fullName}
-                  onChange={(text) => setFieldValue('fullName', text)}
-                  editable={!isSubmitting}
-                  error={errors.fullName?.join(' ')}
-                />
-              </View>
+        <AuthSubmit busy={isSubmitting} busyLabel="Saving…" onPress={handleContinue}>
+          Continue
+        </AuthSubmit>
+      </View>
 
-              <AuthSubmit busy={isSubmitting} busyLabel="Saving…" onPress={handleContinue}>
-                Continue
-              </AuthSubmit>
-            </View>
+      <AuthDivider />
 
-            <AuthDivider />
-
-            <AuthFooter>
-              <AuthFooterText>
-                <AuthLink disabled={isSubmitting} onPress={handleBack}>
-                  Go back
-                </AuthLink>
-              </AuthFooterText>
-            </AuthFooter>
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
-    </GradientBackground>
+      <AuthFooter>
+        <AuthFooterText>
+          <AuthLink disabled={isSubmitting} onPress={handleBack}>
+            Go back
+          </AuthLink>
+        </AuthFooterText>
+      </AuthFooter>
+    </AuthFormLayout>
   );
 }

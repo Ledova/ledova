@@ -1,11 +1,13 @@
+import { useLayoutEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
+import { useLedgerNavigation } from '@components/LedgerNavigation';
 import { SelectField } from '@components/SelectField';
 import { FilterPopover } from '@components/FilterPopover';
 import {
   formatShareCount,
-  needsIdentityReview,
+  holdingPercentage,
   shareholderList,
   type TokenHoldersResponse,
-  sharePercentage,
   type Person,
 } from '@ledova/shared';
 import { LinkRow, Section } from '@components/Ledger';
@@ -37,8 +39,31 @@ export function CompanyShareholders({
   onDelete?: (person: Person) => void;
   deleting?: boolean;
 }) {
-  const { shareholders, classFilter, count, visibleClasses, shownShareholders, shownPeople, unresolved } =
+  const { title, shareholders, classFilter, count, visibleClasses, shownShareholders, shownPeople, unresolved } =
     shareholderList(registers, people, { class: list.filters.class, search: list.search, page: list.page });
+  const { key } = useLocation();
+  const { shareholderReturn } = useLedgerNavigation();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const fromList = { shareholderListKey: key };
+  useLayoutEffect(() => {
+    if (!visible || blocked || shareholderReturn?.current?.key !== key) return;
+    const { href } = shareholderReturn.current;
+    const frame = requestAnimationFrame(() => {
+      shareholderReturn.current = null;
+      const active = document.activeElement;
+      if (active !== document.body && active?.tagName !== 'H1') return;
+      const links = heading.current?.closest('section')?.querySelectorAll('a');
+      const target = Array.from(links ?? []).find(
+        (link) => link.getAttribute('href') === href && link.getClientRects().length,
+      );
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: 'center', inline: 'nearest' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [key, shareholderReturn, visible, blocked]);
+  useLayoutEffect(() => {
+    if (visible && window.scrollY > 0) window.scrollTo({ top: 0 });
+  }, [list.search, classFilter, visible]);
   const filters = visible && (shareholders.length > 0 || people.length > 0) && (
     <FilterPopover active={!!classFilter || !!list.search}>
       {(close) => (
@@ -58,7 +83,7 @@ export function CompanyShareholders({
     </FilterPopover>
   );
   return (
-    <Section title="Current shareholders">
+    <Section title={title} headingRef={heading}>
       <PageActions>{filters}</PageActions>
       {registers.some(({ initialized }) => !initialized) && (
         <p role="status" className="text-sm text-text-muted">
@@ -98,9 +123,7 @@ export function CompanyShareholders({
                   <tr key={member.member}>
                     <th scope="row" className="break-words px-4 py-3 text-left font-normal">
                       <p className="font-medium text-text-primary">{member.name}</p>
-                      {member.holdings.some(needsIdentityReview) && (
-                        <p className="mt-1 text-xs text-text-muted">Identity needs review</p>
-                      )}
+                      {member.warning && <p className="mt-1 text-xs text-text-muted">{member.warning}</p>}
                     </th>
                     {visibleClasses.map((register) => {
                       const holding = member.holdings.find(
@@ -116,9 +139,7 @@ export function CompanyShareholders({
                           ) : holding ? (
                             <>
                               {formatShareCount(holding.holder.balance)}
-                              <span className="mt-1 block text-xs text-text-muted">
-                                {sharePercentage(holding.holder.balance, register.issuedSupply)}
-                              </span>
+                              <span className="mt-1 block text-xs text-text-muted">{holdingPercentage(holding)}</span>
                             </>
                           ) : (
                             <>
@@ -132,6 +153,7 @@ export function CompanyShareholders({
                     <td className="px-4 py-3 text-right">
                       <PageLink
                         to={shareholderPath(member.member, company)}
+                        state={fromList}
                         label="Details"
                         context={member.name}
                         disabled={blocked}
@@ -147,22 +169,12 @@ export function CompanyShareholders({
               {shownShareholders.map((member) => {
                 const details = (
                   <>
-                    {visibleClasses.map((register) => {
-                      const holding =
-                        register.initialized &&
-                        member.holdings.find(({ register: held }) => held.token.uuid === register.token.uuid);
-                      return (
-                        holding && (
-                          <span key={register.token.uuid} className="mt-1 block tabular-nums text-text-muted">
-                            {register.token.symbol} {formatShareCount(holding.holder.balance)} ·{' '}
-                            {sharePercentage(holding.holder.balance, register.issuedSupply)}
-                          </span>
-                        )
-                      );
-                    })}
-                    {member.holdings.some(needsIdentityReview) && (
-                      <span className="mt-1 block text-xs text-text-muted">Identity needs review</span>
-                    )}
+                    {member.lines.map(({ key, text }) => (
+                      <span key={key} className="mt-1 block break-words tabular-nums text-text-muted">
+                        {text}
+                      </span>
+                    ))}
+                    {member.warning && <span className="mt-1 block text-xs text-text-muted">{member.warning}</span>}
                   </>
                 );
                 return (
@@ -173,8 +185,13 @@ export function CompanyShareholders({
                         {details}
                       </div>
                     ) : (
-                      <LinkRow to={shareholderPath(member.member, company)} label={member.name}>
-                        {details}
+                      <LinkRow
+                        to={shareholderPath(member.member, company)}
+                        state={fromList}
+                        label={member.name}
+                        context={member.summary}
+                      >
+                        <span aria-hidden="true">{details}</span>
                       </LinkRow>
                     )}
                   </li>
@@ -194,7 +211,7 @@ export function CompanyShareholders({
                     <Actions>
                       {onChange && person.particularsRetained && (
                         <PageAction
-                          label="New change"
+                          label="Add shares"
                           context={person.name}
                           disabled={blocked || deleting}
                           onClick={() => onChange(person.member)}
@@ -218,7 +235,10 @@ export function CompanyShareholders({
           <Pager
             label="Shareholder pages"
             page={list.page}
-            onPage={list.setPage}
+            onPage={(page) => {
+              heading.current?.focus({ preventScroll: true });
+              list.setPage(page);
+            }}
             noun={['person', 'people']}
             count={count}
           />

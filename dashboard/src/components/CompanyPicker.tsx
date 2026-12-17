@@ -1,25 +1,22 @@
+import { ownershipLabel, type OwnershipCompany } from '@ledova/shared';
 import { SearchSelect } from '@components/SearchSelect';
 
 const COMPANIES = ['company', 'companies'] as const;
 
 export function CompanyPicker({
-  label = 'Company',
-  labelHidden = false,
   companies,
   value,
   onChange,
 }: {
-  label?: string;
-  labelHidden?: boolean;
-  companies: { uuid: string; name: string; detail?: string }[];
+  companies: OwnershipCompany[];
   value: string;
   onChange: (uuid: string) => void;
 }) {
   return (
     <SearchSelect
-      label={label}
-      labelHidden={labelHidden}
-      choices={companies.map(({ uuid, name, detail }) => ({ value: uuid, label: name, detail }))}
+      label="Your companies"
+      labelHidden
+      choices={companies.map((item) => ({ value: item.uuid, label: item.name, detail: ownershipLabel(item) }))}
       value={value}
       onChange={onChange}
       placeholder="Type a company name"

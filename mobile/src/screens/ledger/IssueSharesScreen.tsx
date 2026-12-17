@@ -14,8 +14,6 @@ import {
   type OwnCompanyAppointment,
   type TokenHoldersResponse,
 } from '@ledova/shared';
-import { AccountCheck } from '../../components/AccountCheck';
-import { CompanyContextNotice } from '../../components/CompanyContextNotice';
 import { FilterPopover } from '../../components/FilterPopover';
 import { Action, Actions, FormActions, LoadError, Loading, Section, useCardStyles } from '../../components/Ledger';
 import { LeaveWarning } from '../../components/LeaveWarning';
@@ -25,10 +23,11 @@ import { SelectField } from '../../components/SelectField';
 import { useAppTheme } from '../../contexts';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
 import { useCompanyPageScope } from '../../hooks/useCompanyPageScope';
-import { RegisterAccess } from '../../components/RegisterAccess';
+import { CompanyAccessNotice, RegisterAccess } from '../../components/RegisterAccess';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { GroupedRecords } from './GroupedRecords';
+import { returnToShareholder } from './returnToShareholder';
 import { useInvestorIssues } from './useInvestorIssues';
 import { useRecordFocus } from '../../hooks/useRecordFocus';
 import { useLedgerStyles } from './useLedgerStyles';
@@ -67,17 +66,7 @@ export function IssueSharesScreen({ route }: { route: RouteProp<SignedInStackPar
   }
   return (
     <Page testID="issue-shares-scroll" title={TITLE} lede={LEDE}>
-      {!owner ? (
-        <AccountCheck />
-      ) : directory.hasError ? (
-        <LoadError retry={directory.retry} busy={directory.isRefreshing}>
-          Your company access could not be confirmed.
-        </LoadError>
-      ) : choosing ? (
-        <Loading>Loading the register…</Loading>
-      ) : (
-        <CompanyContextNotice />
-      )}
+      <CompanyAccessNotice accountReady={!!owner} directory={directory} choosing={choosing} />
     </Page>
   );
 }
@@ -228,7 +217,8 @@ function ClassIssues({
   const look = useLedgerStyles();
   const client = useQueryClient();
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
-  const [preparing, setPreparing] = useState(false);
+  const [origin, setOrigin] = useState<'issue' | 'shareholder'>();
+  const preparing = !!origin;
   const [reviewing, setReviewing] = useState<string | null>(null);
   const reviewChanged = useCallback((uuid: string, open: boolean) => {
     setReviewing((current) => (open ? uuid : current === uuid ? null : current));
@@ -239,18 +229,17 @@ function ClassIssues({
   const [answered, setAnswered] = useState('');
   const draft = preparing ? 'open' : kind ? 'paused' : 'closed';
   const prepareLabel = draft === 'paused' ? 'Resume preparation' : 'Prepare';
-  const [allotmentHeld, setAllotmentHeld] = useState(false);
-  const [grantHeld, setGrantHeld] = useState(false);
   const [edited, setEdited] = useState(false);
   const markEdited = () => setEdited(true);
   const changeMember = (next: string) => {
     markEdited();
     setMember(next);
   };
-  const close = () => {
-    setEdited(false);
+  const close = (recorded = false) => {
     Keyboard.dismiss();
-    setPreparing(false);
+    if (!recorded && origin === 'shareholder' && returnToShareholder(navigation, company, request?.member)) return;
+    setEdited(false);
+    setOrigin(undefined);
     setKind('');
     setAward(undefined);
     setMember('new');
@@ -262,7 +251,6 @@ function ClassIssues({
     guard,
     accountGuard,
     sourceReady,
-    onHeldChange: setAllotmentHeld,
     member,
     onMemberChange: changeMember,
     onEdit: markEdited,
@@ -282,7 +270,6 @@ function ClassIssues({
     guard,
     accountGuard,
     sourceReady,
-    onHeldChange: setGrantHeld,
     member,
     onMemberChange: changeMember,
     onEdit: markEdited,
@@ -295,7 +282,7 @@ function ClassIssues({
     onReviewChange: reviewChanged,
     onFocusRecord,
   });
-  const held = allotmentHeld || grantHeld;
+  const held = investor.held || nonPaid.held;
   const formShown = kind === 'investor' ? investor.formShown : kind === 'nonpaid' && nonPaid.formShown;
   const open = preparing || !!reviewing;
   useEffect(() => {
@@ -318,9 +305,9 @@ function ClassIssues({
   if (request && answered !== request.key && !held) {
     setAnswered(request.key);
     if (request.record) {
-      setPreparing(false);
+      setOrigin(undefined);
     } else if (request.award || request.member) {
-      setPreparing(true);
+      setOrigin(request.member && request.member !== 'new' && !request.award ? 'shareholder' : 'issue');
       setKind(request.award ? 'nonpaid' : '');
       setAward(request.award);
       setMember(request.member ?? 'new');
@@ -360,7 +347,7 @@ function ClassIssues({
             label={prepareLabel}
             accessibilityLabel={`${prepareLabel} (issue)`}
             disabled={held || !sourceReady}
-            onPress={() => setPreparing(true)}
+            onPress={() => setOrigin('issue')}
           />
         </Actions>
       )}

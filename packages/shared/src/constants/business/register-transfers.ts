@@ -27,14 +27,32 @@ export const REGISTER_TRANSFER_UNMET_COPY: Record<string, string> = {
   reason_not_allowed: 'Approval and application take no reason.',
 };
 
+export const REGISTER_TRANSFER_STEPS = [
+  {
+    id: 'people',
+    label: 'Details',
+    fields: ['fromMember', 'toMember', 'name', 'residentialAddress', 'shares', 'companyEventOn'],
+  },
+  {
+    id: 'documents',
+    label: 'Documents',
+    fields: ['signedOn', 'lodgedOn', 'terms', 'instrumentDocument'],
+  },
+  {
+    id: 'review',
+    label: 'Review',
+    fields: ['approvingDirector', 'authorityReference', 'reason', 'authorityDocument'],
+  },
+] as const;
+
 export const REGISTER_TRANSFER_COPY = {
   PREPARE: 'Transfer',
   SUBMIT: 'Prepare transfer',
   PREPARED: 'Non-paid transfer prepared.',
   EMPTY: 'No transfers recorded for this class yet.',
   READ_ONLY_NOTE: 'Changing transfers requires company permission.',
-  FROM: 'Transferor',
-  TO: 'Recipient',
+  FROM: 'From',
+  TO: 'To',
   ADDRESS: 'Recipient residential address',
   SHARES: 'Shares to transfer',
   SIGNED_ON: 'Instrument signed on',

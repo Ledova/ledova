@@ -1,13 +1,5 @@
 import type { ReactNode } from 'react';
-import {
-  TextInput,
-  TouchableOpacity,
-  View,
-  type StyleProp,
-  type TextInputProps,
-  type TextStyle,
-  type ViewStyle,
-} from 'react-native';
+import { TextInput, TouchableOpacity, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 import { EyeIcon, EyeSlashIcon } from 'phosphor-react-native';
 import { useAppTheme, useThemedStyles } from '../contexts';
 
@@ -38,7 +30,6 @@ export type InputProps = Omit<TextInputProps, 'style'> & {
   trailing?: ReactNode;
   rows?: number;
   style?: StyleProp<ViewStyle>;
-  textStyle?: StyleProp<TextStyle>;
 };
 
 const LINE = 22;
@@ -50,7 +41,6 @@ export function Input({
   trailing,
   rows = 2,
   style,
-  textStyle,
   multiline,
   editable = true,
   accessibilityState,
@@ -78,7 +68,7 @@ export function Input({
         editable={editable}
         accessibilityState={{ ...accessibilityState, disabled: !editable }}
         placeholderTextColor={placeholderTextColor ?? theme.colors.form.placeholder}
-        style={[frame.text, own.text, multiline && own.lines, textStyle]}
+        style={[frame.text, own.text, multiline && own.lines]}
       />
       {trailing}
     </View>
@@ -87,10 +77,12 @@ export function Input({
 
 export function PasswordToggle({
   shown,
+  field = 'password',
   disabled,
   onPress,
 }: {
   shown: boolean;
+  field?: string;
   disabled?: boolean;
   onPress: () => void;
 }) {
@@ -99,7 +91,7 @@ export function PasswordToggle({
   return (
     <TouchableOpacity
       accessibilityRole="button"
-      accessibilityLabel={shown ? 'Hide password' : 'Show password'}
+      accessibilityLabel={`${shown ? 'Hide' : 'Show'} ${field}`}
       onPress={onPress}
       disabled={disabled}
       style={{ padding: theme.spacing.smd, marginRight: -theme.spacing.smd }}

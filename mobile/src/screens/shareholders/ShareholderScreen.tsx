@@ -246,17 +246,26 @@ function OwnShareholder({
           : privately(data.particulars, 'Their particulars', () => absent);
     } else {
       const canChange = prepare && !!recorded?.particularsRetained;
-      const single = holdings.length === 1;
-      const newChange = canChange && !changing && <Action label="New change" onPress={() => setChanging(true)} />;
-      content = (
-        <>
+      const label = holdings.length ? 'Change holdings' : 'Add shares';
+      content =
+        canChange && changing ? (
+          <AddShareholder
+            company={company}
+            classes={data.classes.data ?? []}
+            registers={registers}
+            member={member}
+            title={label}
+            hasRecipient
+            onClose={() => setChanging(false)}
+          />
+        ) : (
           <Section title="Holdings">
             {!holdings.length && <Text style={look.muted}>No current holding.</Text>}
             {holdings.length > 0 && (
               <View accessibilityLabel="Current holdings">
                 <Rows>
-                  {holdings.map(({ register, holder, transferable }) => (
-                    <View key={register.token.uuid} style={single ? look.holding : look.row}>
+                  {holdings.map(({ register, holder }) => (
+                    <View key={register.token.uuid} style={holdings.length === 1 ? look.holding : look.row}>
                       <View style={look.line}>
                         <Text accessibilityRole="header" style={[look.title, look.fill]}>
                           {register.token.name} · {register.token.symbol}
@@ -269,24 +278,6 @@ function OwnShareholder({
                       )}
                       {holder.holderType === 'unidentified' && (
                         <Text style={look.muted}>{REGISTER_COPY.UNIDENTIFIED_NOTE}</Text>
-                      )}
-                      {canChange && (transferable || (single && newChange)) && (
-                        <Actions>
-                          {transferable && (
-                            <Action
-                              label="Transfer"
-                              accessibilityLabel={`Transfer from this person (${register.token.name})`}
-                              onPress={() =>
-                                navigation.navigate('TransferPreparation', {
-                                  company,
-                                  token: register.token.uuid,
-                                  fromMember: member,
-                                })
-                              }
-                            />
-                          )}
-                          {single && newChange}
-                        </Actions>
                       )}
                     </View>
                   ))}
@@ -301,20 +292,13 @@ function OwnShareholder({
                 {row.correctedBy ? ' · cessation corrected' : ''}
               </Text>
             ))}
-            {!single && newChange && <Actions>{newChange}</Actions>}
+            {canChange && (
+              <Actions>
+                <Action label={label} onPress={() => setChanging(true)} />
+              </Actions>
+            )}
           </Section>
-          {canChange && changing && (
-            <AddShareholder
-              company={company}
-              classes={data.classes.data ?? []}
-              registers={registers}
-              member={member}
-              hasRecipient
-              onClose={() => setChanging(false)}
-            />
-          )}
-        </>
-      );
+        );
       details = (
         <>
           {authorised && data.awards.isError && (

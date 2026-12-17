@@ -137,18 +137,3 @@ CREATE TRIGGER tokens_class_lifecycle BEFORE UPDATE OR DELETE ON public.tokens_s
 DROP TRIGGER IF EXISTS tokens_class_lifecycle_authority ON public.tokens_sharetoken;
 CREATE CONSTRAINT TRIGGER tokens_class_lifecycle_authority AFTER UPDATE OR DELETE ON public.tokens_sharetoken
     DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION tokens_check_class_lifecycle_authority();
-
-DO $$
-DECLARE retired record;
-BEGIN
-    FOR retired IN
-        SELECT trigger_record.tgname AS name, trigger_record.tgrelid::regclass AS relation
-        FROM pg_trigger trigger_record
-        WHERE NOT trigger_record.tgisinternal AND trigger_record.tgname LIKE 'tokens\_deleted\_class\_reference\_%'
-    LOOP
-        EXECUTE format('DROP TRIGGER %I ON %s', retired.name, retired.relation);
-    END LOOP;
-END;
-$$;
-DROP FUNCTION IF EXISTS tokens_guard_deleted_class_reference();
-DROP FUNCTION IF EXISTS tokens_class_review_retirement(uuid, bigint, uuid, uuid, uuid, text);

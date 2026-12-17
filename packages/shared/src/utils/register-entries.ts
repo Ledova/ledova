@@ -28,9 +28,9 @@ export function entryWithPeople(entry: EntryDates & Pick<RegisterEntry, 'changes
   return who ? `${entryName(entry)} for ${who}` : entryName(entry);
 }
 
-export function formatRegisterChanges(changes: RegisterChange[], named: RegisterChange[] = []) {
-  const names = new Map(named.map((change) => [change.member, change.name]));
-  return changes.map(({ member, shares, name }) => {
-    return `${name || names.get(member) || REGISTER_ENTRY_COPY.UNNAMED_MEMBER(shortReference(member))}: ${shareChange(shares)}`;
-  });
+export function formatRegisterChanges(changes: RegisterChange[]) {
+  return changes.map(
+    ({ member, shares, name }) =>
+      `${name || REGISTER_ENTRY_COPY.UNNAMED_MEMBER(shortReference(member))}: ${shareChange(shares)}`,
+  );
 }

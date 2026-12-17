@@ -7,7 +7,6 @@ import { sourceImports } from './source-imports.mjs';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const require = createRequire(path.join(ROOT, 'package.json'));
 const ts = require('typescript');
-const DEBT_FILE = 'scripts/frontend-import-debt.json';
 const SOURCE_FILE = /\.(tsx?|jsx?|mjs|cjs)$/;
 const TEST_FILE = /(?:\.(?:test|spec)\.[cm]?[jt]sx?$|^testSupport\.[jt]sx?$)/;
 const NOT_SOURCE = new Set(['node_modules', 'dist', 'build', 'coverage', '.git']);
@@ -101,49 +100,15 @@ export async function frontendFindings(root = ROOT) {
   return { findings, scanned: files.length };
 }
 
-export function checkDebt(findings, debt) {
-  const counts = {};
-  const failures = [];
-  for (const { file, rule } of findings) {
-    const key = `${file}:${rule}`;
-    counts[key] = (counts[key] || 0) + 1;
-  }
-  for (const [key, count] of Object.entries(debt)) {
-    const delimiter = key.lastIndexOf(':');
-    const file = key.slice(0, delimiter);
-    const rule = key.slice(delimiter + 1);
-    if (!file.startsWith('dashboard/src/') || !RULES[rule] || !Number.isSafeInteger(count) || count <= 0) {
-      failures.push(`${key}: invalid debt pin; use a dashboard file, a known rule and a positive integer`);
-    } else if ((counts[key] || 0) < count) {
-      failures.push(`${key}: stale debt pin ${count}, found ${counts[key] || 0}; lower or remove the pin`);
-    }
-  }
-  for (const { file, line, rule, specifier } of findings) {
-    const key = `${file}:${rule}`;
-    if (counts[key] > (debt[key] || 0)) {
-      failures.push(
-        `${file}:${line}: ${rule}: '${specifier}'; ${RULES[rule]} (pin ${debt[key] || 0}, found ${counts[key]})`,
-      );
-    }
-  }
-  return { failures: failures.sort(), counts };
-}
-
-export async function checkFrontendImports(root = ROOT, debt) {
-  const pinned = debt ?? JSON.parse(await readFile(path.join(root, DEBT_FILE), 'utf8'));
-  const { findings, scanned } = await frontendFindings(root);
-  return { ...checkDebt(findings, pinned), findings, scanned };
-}
-
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { failures, findings, scanned } = await checkFrontendImports();
-  if (process.argv.includes('--show-debt')) {
-    for (const { file, line, rule, specifier } of findings) console.log(`${file}:${line}: ${rule}: '${specifier}'`);
-  }
-  if (failures.length) {
-    console.error(`Frontend import violations (${failures.length}):\n${failures.join('\n')}`);
+  const { findings, scanned } = await frontendFindings();
+  if (findings.length) {
+    console.error(`Frontend import violations (${findings.length}):`);
+    for (const { file, line, rule, specifier } of findings) {
+      console.error(`${file}:${line}: ${rule}: '${specifier}' — ${RULES[rule]}`);
+    }
     process.exitCode = 1;
   } else {
-    console.log(`Frontend imports checked in ${scanned} non-test files (${findings.length} pinned findings).`);
+    console.log(`Frontend imports checked in ${scanned} non-test files.`);
   }
 }

@@ -1,6 +1,5 @@
-import { View, Text, ScrollView, KeyboardAvoidingView, Platform, Alert } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { GradientBackground } from '../../../components/GradientBackground';
+import { View, Text, Alert } from 'react-native';
+import { AuthFormLayout } from '../../../components/auth/AuthFormLayout';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../navigation/AppNavigator';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -9,9 +8,8 @@ import { useAuth, useSignupRestart, useSignupUser } from '@ledova/shared';
 import { useUserProfile } from '../../../hooks/useUserProfile';
 import { clearTokens } from '../../../services/tokenStorage';
 import { UserIcon, EnvelopeSimpleIcon, LockIcon, WarningCircleIcon } from 'phosphor-react-native';
-import { layout } from '../../../styles';
 import { useAppTheme, useThemedStyles } from '../../../contexts';
-import { AuthTopBar, ScreenHeader } from '../../../components/header';
+import { ScreenHeader } from '../../../components/header';
 import { AuthDivider } from '../../../components/auth/AuthDivider';
 import { AuthSubmit } from '../../../components/auth/AuthSubmit';
 import { AuthFooter, AuthFooterText, AuthLink } from '../../../components/auth/AuthFooter';
@@ -21,19 +19,6 @@ import { Field } from '../../../components/Field';
 export function SignUpScreen() {
   const theme = useAppTheme();
   const styles = useThemedStyles((theme) => ({
-    container: {
-      flex: 1,
-    },
-    keyboardView: {
-      flex: 1,
-    },
-    scrollContent: {
-      flexGrow: 1,
-      justifyContent: 'center',
-      paddingHorizontal: theme.spacing.md,
-      paddingTop: theme.spacing.xs,
-      paddingBottom: layout.screenBottomPadding,
-    },
     formContainer: {
       backgroundColor: theme.colors.surface.raised,
       borderRadius: theme.borderRadius.lg,
@@ -153,205 +138,189 @@ export function SignUpScreen() {
   };
 
   return (
-    <GradientBackground>
-      <SafeAreaView style={styles.container}>
-        <AuthTopBar signOutDisabled={account.isSubmitting} />
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboardView}>
-          <ScrollView
-            contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-          >
-            <ScreenHeader
-              icon={
-                <UserIcon
+    <AuthFormLayout signOutDisabled={account.isSubmitting}>
+      <ScreenHeader
+        icon={
+          <UserIcon size={theme.icon.sizes.md} color={theme.colors.text.muted} weight={theme.icon.weights.regular} />
+        }
+        title={isAuthenticated ? 'Your account' : 'Create your account'}
+      />
+
+      <View style={styles.formContainer}>
+        {isAuthenticated ? (
+          <>
+            {account.generalError && (
+              <View style={styles.errorContainer}>
+                <WarningCircleIcon
                   size={theme.icon.sizes.md}
-                  color={theme.colors.text.muted}
+                  color={theme.colors.status.error.icon}
                   weight={theme.icon.weights.regular}
                 />
-              }
-              title={isAuthenticated ? 'Your account' : 'Create your account'}
-            />
-
-            <View style={styles.formContainer}>
-              {isAuthenticated ? (
-                <>
-                  {account.generalError && (
-                    <View style={styles.errorContainer}>
-                      <WarningCircleIcon
-                        size={theme.icon.sizes.md}
-                        color={theme.colors.status.error.icon}
-                        weight={theme.icon.weights.regular}
-                      />
-                      <Text style={styles.errorText}>{account.generalError}</Text>
-                    </View>
-                  )}
-                  <View style={styles.fieldContainer}>
-                    <Field
-                      filled
-                      label="Email"
-                      icon={<EnvelopeSimpleIcon size={theme.icon.sizes.md} color={theme.colors.text.subtle} />}
-                      placeholder="you@example.com"
-                      value={account.email}
-                      onChange={account.setEmail}
-                      keyboardType="email-address"
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                      editable={!account.isSubmitting}
-                      error={account.errors.email?.join(' ')}
-                    />
-                    {!account.errors.email && !account.changed && (
-                      <Text style={styles.fieldNote}>Verified. Continue to keep your progress.</Text>
-                    )}
-                  </View>
-                  {account.changed && (
-                    <>
-                      <Text style={styles.restartNote}>
-                        Changing your email starts signup again. We will send a code to the new address and clear your
-                        saved signup answers and personal details. A company you have already saved stays with your
-                        account.
-                      </Text>
-                      <View style={styles.fieldContainer}>
-                        <Field
-                          filled
-                          label="Confirm new email"
-                          icon={<EnvelopeSimpleIcon size={theme.icon.sizes.md} color={theme.colors.text.subtle} />}
-                          placeholder="you@example.com"
-                          value={account.confirmEmail}
-                          onChange={account.setConfirmEmail}
-                          keyboardType="email-address"
-                          autoCapitalize="none"
-                          autoCorrect={false}
-                          editable={!account.isSubmitting}
-                          error={account.errors.confirmEmail?.join(' ')}
-                        />
-                      </View>
-                      <View style={styles.fieldContainer}>
-                        <Field
-                          filled
-                          label="Current password"
-                          icon={<LockIcon size={theme.icon.sizes.md} color={theme.colors.text.subtle} />}
-                          placeholder="••••••••"
-                          value={account.currentPassword}
-                          onChange={account.setCurrentPassword}
-                          secureTextEntry
-                          autoCapitalize="none"
-                          editable={!account.isSubmitting}
-                          error={account.errors.currentPassword?.join(' ')}
-                        />
-                      </View>
-                    </>
-                  )}
-                  <AuthSubmit busy={account.isSubmitting} busyLabel="Changing email…" onPress={handleContinue}>
-                    {account.changed ? 'Change email and start again' : 'Continue'}
-                  </AuthSubmit>
-                </>
-              ) : (
-                <>
-                  {generalError && (
-                    <View style={styles.errorContainer}>
-                      <WarningCircleIcon
-                        size={theme.icon.sizes.md}
-                        color={theme.colors.status.error.icon}
-                        weight={theme.icon.weights.regular}
-                      />
-                      <Text style={styles.errorText}>{generalError}</Text>
-                    </View>
-                  )}
-
-                  <View style={styles.fieldContainer}>
-                    <Field
-                      filled
-                      label="Email"
-                      icon={<EnvelopeSimpleIcon size={theme.icon.sizes.md} color={theme.colors.text.subtle} />}
-                      placeholder="you@example.com"
-                      value={form.email}
-                      onChange={(text) => setFieldValue('email', text)}
-                      keyboardType="email-address"
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                      editable={!isLoading}
-                      error={generalError ? null : errors.email?.join(' ')}
-                    />
-                  </View>
-
-                  <View style={styles.fieldContainer}>
-                    <Field
-                      filled
-                      label="Password"
-                      icon={<LockIcon size={theme.icon.sizes.md} color={theme.colors.text.subtle} />}
-                      trailing={<PasswordToggle shown={showPassword} disabled={isLoading} onPress={togglePassword} />}
-                      placeholder="••••••••"
-                      value={form.password}
-                      onChange={(text) => setFieldValue('password', text)}
-                      secureTextEntry={!showPassword}
-                      autoCapitalize="none"
-                      editable={!isLoading}
-                      error={generalError ? null : errors.password?.join(' ')}
-                      below={
-                        <View style={styles.passwordRequirements}>
-                          <Text style={styles.requirementsTitle}>New passwords must:</Text>
-                          <View style={styles.requirement}>
-                            <View
-                              style={[
-                                styles.requirementDot,
-                                form.password && !passwordValidation.lengthValid && styles.requirementDotError,
-                              ]}
-                            />
-                            <Text
-                              style={[
-                                styles.requirementText,
-                                form.password && !passwordValidation.lengthValid && styles.requirementTextError,
-                              ]}
-                            >
-                              Be at least 8 characters long
-                            </Text>
-                          </View>
-                          <View style={styles.requirement}>
-                            <View
-                              style={[
-                                styles.requirementDot,
-                                form.password && !passwordValidation.notNumeric && styles.requirementDotError,
-                              ]}
-                            />
-                            <Text
-                              style={[
-                                styles.requirementText,
-                                form.password && !passwordValidation.notNumeric && styles.requirementTextError,
-                              ]}
-                            >
-                              Not be entirely numeric
-                            </Text>
-                          </View>
-                        </View>
-                      }
-                    />
-                  </View>
-
-                  <AuthSubmit busy={isLoading} busyLabel="Creating account…" onPress={handleSignUp}>
-                    Continue
-                  </AuthSubmit>
-                </>
+                <Text style={styles.errorText}>{account.generalError}</Text>
+              </View>
+            )}
+            <View style={styles.fieldContainer}>
+              <Field
+                filled
+                label="Email"
+                icon={<EnvelopeSimpleIcon size={theme.icon.sizes.md} color={theme.colors.text.subtle} />}
+                placeholder="you@example.com"
+                value={account.email}
+                onChange={account.setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                editable={!account.isSubmitting}
+                error={account.errors.email?.join(' ')}
+              />
+              {!account.errors.email && !account.changed && (
+                <Text style={styles.fieldNote}>Verified. Continue to keep your progress.</Text>
               )}
             </View>
-
-            {!isAuthenticated && (
+            {account.changed && (
               <>
-                <AuthDivider />
-
-                <AuthFooter>
-                  <AuthFooterText>
-                    Already have an account?{' '}
-                    <AuthLink disabled={isLoading} onPress={() => navigation.navigate('SignIn')}>
-                      Sign in
-                    </AuthLink>
-                  </AuthFooterText>
-                </AuthFooter>
+                <Text style={styles.restartNote}>
+                  Changing your email starts signup again. We will send a code to the new address and clear your saved
+                  signup answers and personal details. A company you have already saved stays with your account.
+                </Text>
+                <View style={styles.fieldContainer}>
+                  <Field
+                    filled
+                    label="Confirm new email"
+                    icon={<EnvelopeSimpleIcon size={theme.icon.sizes.md} color={theme.colors.text.subtle} />}
+                    placeholder="you@example.com"
+                    value={account.confirmEmail}
+                    onChange={account.setConfirmEmail}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    editable={!account.isSubmitting}
+                    error={account.errors.confirmEmail?.join(' ')}
+                  />
+                </View>
+                <View style={styles.fieldContainer}>
+                  <Field
+                    filled
+                    label="Current password"
+                    icon={<LockIcon size={theme.icon.sizes.md} color={theme.colors.text.subtle} />}
+                    placeholder="••••••••"
+                    value={account.currentPassword}
+                    onChange={account.setCurrentPassword}
+                    secureTextEntry
+                    autoCapitalize="none"
+                    editable={!account.isSubmitting}
+                    error={account.errors.currentPassword?.join(' ')}
+                  />
+                </View>
               </>
             )}
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
-    </GradientBackground>
+            <AuthSubmit busy={account.isSubmitting} busyLabel="Changing email…" onPress={handleContinue}>
+              {account.changed ? 'Change email and start again' : 'Continue'}
+            </AuthSubmit>
+          </>
+        ) : (
+          <>
+            {generalError && (
+              <View style={styles.errorContainer}>
+                <WarningCircleIcon
+                  size={theme.icon.sizes.md}
+                  color={theme.colors.status.error.icon}
+                  weight={theme.icon.weights.regular}
+                />
+                <Text style={styles.errorText}>{generalError}</Text>
+              </View>
+            )}
+
+            <View style={styles.fieldContainer}>
+              <Field
+                filled
+                label="Email"
+                icon={<EnvelopeSimpleIcon size={theme.icon.sizes.md} color={theme.colors.text.subtle} />}
+                placeholder="you@example.com"
+                value={form.email}
+                onChange={(text) => setFieldValue('email', text)}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                editable={!isLoading}
+                error={generalError ? null : errors.email?.join(' ')}
+              />
+            </View>
+
+            <View style={styles.fieldContainer}>
+              <Field
+                filled
+                label="Password"
+                icon={<LockIcon size={theme.icon.sizes.md} color={theme.colors.text.subtle} />}
+                trailing={<PasswordToggle shown={showPassword} disabled={isLoading} onPress={togglePassword} />}
+                placeholder="••••••••"
+                value={form.password}
+                onChange={(text) => setFieldValue('password', text)}
+                secureTextEntry={!showPassword}
+                autoCapitalize="none"
+                editable={!isLoading}
+                error={generalError ? null : errors.password?.join(' ')}
+                below={
+                  <View style={styles.passwordRequirements}>
+                    <Text style={styles.requirementsTitle}>New passwords must:</Text>
+                    <View style={styles.requirement}>
+                      <View
+                        style={[
+                          styles.requirementDot,
+                          form.password && !passwordValidation.lengthValid && styles.requirementDotError,
+                        ]}
+                      />
+                      <Text
+                        style={[
+                          styles.requirementText,
+                          form.password && !passwordValidation.lengthValid && styles.requirementTextError,
+                        ]}
+                      >
+                        Be at least 8 characters long
+                      </Text>
+                    </View>
+                    <View style={styles.requirement}>
+                      <View
+                        style={[
+                          styles.requirementDot,
+                          form.password && !passwordValidation.notNumeric && styles.requirementDotError,
+                        ]}
+                      />
+                      <Text
+                        style={[
+                          styles.requirementText,
+                          form.password && !passwordValidation.notNumeric && styles.requirementTextError,
+                        ]}
+                      >
+                        Not be entirely numeric
+                      </Text>
+                    </View>
+                  </View>
+                }
+              />
+            </View>
+
+            <AuthSubmit busy={isLoading} busyLabel="Creating account…" onPress={handleSignUp}>
+              Continue
+            </AuthSubmit>
+          </>
+        )}
+      </View>
+
+      {!isAuthenticated && (
+        <>
+          <AuthDivider />
+
+          <AuthFooter>
+            <AuthFooterText>
+              Already have an account?{' '}
+              <AuthLink disabled={isLoading} onPress={() => navigation.navigate('SignIn')}>
+                Sign in
+              </AuthLink>
+            </AuthFooterText>
+          </AuthFooter>
+        </>
+      )}
+    </AuthFormLayout>
   );
 }

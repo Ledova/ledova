@@ -562,6 +562,7 @@ it('preserves original preparation and combined approval recovery through refres
   await act(async () => {
     await new Promise((resolve) => requestAnimationFrame(resolve));
   });
+  expect(screen.getByText('Sender holds 100 shares.')).toBeTruthy();
   act(() => screen.getByRole('combobox', { name: TRANSFER_COPY.TO }).focus());
   await choose(TRANSFER_COPY.TO, 'Name not recorded');
   fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Former holder' } });
@@ -581,7 +582,7 @@ it('preserves original preparation and combined approval recovery through refres
     ['Terms', 'Non-paid transfer'],
   ])
     fireEvent.change(transferDocuments().getByLabelText(label), { target: { value } });
-  fireEvent.change(transferDocuments().getByLabelText('Document'), {
+  fireEvent.change(transferDocuments().getByLabelText('Signed transfer instrument'), {
     target: { files: [new File(['synthetic'], 'instrument.pdf', { type: 'application/pdf' })] },
   });
   fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
@@ -595,7 +596,7 @@ it('preserves original preparation and combined approval recovery through refres
   expect(api.post.mock.calls).toHaveLength(requestsBeforeTransfer);
   expect(screen.getByText('Synthetic Recipient')).toBeTruthy();
   expect(screen.getByText('Ordinary shares (ORD)')).toBeTruthy();
-  fireEvent.change(companyAuthority().getByLabelText('Document'), {
+  fireEvent.change(companyAuthority().getByLabelText('Authority document'), {
     target: { files: [new File(['synthetic'], 'authority.pdf', { type: 'application/pdf' })] },
   });
   expect(api.post.mock.calls).toHaveLength(requestsBeforeTransfer);

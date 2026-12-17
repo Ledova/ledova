@@ -202,7 +202,6 @@ export function useCompanyMemberAccess(
   const readFailed = [appointments, access].some((query) => query.isError);
   return {
     checked,
-    readable,
     admin: accessReady ? admin : undefined,
     canAdminister: readable && !!admin,
     access: accessReady ? access.data : null,

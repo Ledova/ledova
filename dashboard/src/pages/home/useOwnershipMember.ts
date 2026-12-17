@@ -1,7 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   getOwnMemberRecord,
-  hasWholeShares,
   ownMemberRecordsKey,
   USER_PREFERENCES_QUERY_KEY,
   useSubmissionOwner,
@@ -10,7 +9,12 @@ import {
 } from '@ledova/shared';
 import apiClient from '@services/apiClient';
 
-export function useOwnershipMember(company: string, summary: OwnMemberRecord | undefined, enabled: boolean) {
+export function useOwnershipMember(
+  company: string,
+  summary: OwnMemberRecord | undefined,
+  enabled: boolean,
+  fromNotice: boolean,
+) {
   const { owner, boundary } = useSubmissionOwner();
   const client = useQueryClient();
   return useQuery({
@@ -40,14 +44,13 @@ export function useOwnershipMember(company: string, summary: OwnMemberRecord | u
         data.uuid !== summary!.uuid ||
         data.company.uuid !== company ||
         data.member !== summary!.member ||
-        data.identitySource !== 'company_recorded' ||
-        !hasWholeShares(data.classes) ||
-        new Set(data.classes.map(({ uuid }) => uuid)).size !== data.classes.length
+        data.identitySource !== 'company_recorded'
       )
         throw new Error('Your current company holdings could not be confirmed.');
       return data;
     },
     ...READ_TIMING,
+    ...(fromNotice && { retry: false }),
     staleTime: 0,
   });
 }
