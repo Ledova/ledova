@@ -27,8 +27,6 @@ import {
   type RegisterEntry,
   type TokenHoldersResponse,
 } from '@ledova/shared';
-import { AccountCheck } from '../../components/AccountCheck';
-import { CompanyContextNotice } from '../../components/CompanyContextNotice';
 import { FilterPopover } from '../../components/FilterPopover';
 import { Action, Actions, LoadError, LoadMore, Loading, Outcome, useCardStyles } from '../../components/Ledger';
 import { CustomModal } from '../../components/modal';
@@ -38,7 +36,7 @@ import { useAppTheme } from '../../contexts';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { useCompanyPageScope } from '../../hooks/useCompanyPageScope';
-import { RegisterAccess } from '../../components/RegisterAccess';
+import { CompanyAccessNotice, RegisterAccess } from '../../components/RegisterAccess';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { ClassEntries } from './ClassEntries';
@@ -68,17 +66,7 @@ export function CorrectionsScreen({ route }: { route: RouteProp<SignedInStackPar
     );
   return (
     <Page testID="corrections-scroll" title={TITLE} lede={LEDE}>
-      {!owner ? (
-        <AccountCheck />
-      ) : directory.hasError ? (
-        <LoadError retry={directory.retry} busy={directory.isRefreshing}>
-          Your company access could not be confirmed.
-        </LoadError>
-      ) : choosing ? (
-        <Loading>Loading the register…</Loading>
-      ) : (
-        <CompanyContextNotice />
-      )}
+      <CompanyAccessNotice accountReady={!!owner} directory={directory} choosing={choosing} />
     </Page>
   );
 }

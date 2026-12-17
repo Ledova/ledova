@@ -1,4 +1,4 @@
-import { useCallback, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Text, View, type ViewInstance } from 'react-native';
 import {
   DESTINATIONS,
@@ -20,7 +20,6 @@ export function useInvestorIssues({
   guard,
   accountGuard,
   sourceReady,
-  onHeldChange,
   member,
   onMemberChange,
   onEdit,
@@ -39,7 +38,6 @@ export function useInvestorIssues({
   guard: () => void;
   accountGuard: () => void;
   sourceReady: boolean;
-  onHeldChange: (held: boolean) => void;
   member: string;
   onMemberChange: (member: string) => void;
   onEdit: () => void;
@@ -53,7 +51,6 @@ export function useInvestorIssues({
   onSetup: () => void;
 }) {
   const look = useLedgerStyles();
-  const heldChange = useCallback((_: string, held: boolean) => onHeldChange(held), [onHeldChange]);
   const model = useInvestorIssueModel({
     owner,
     company,
@@ -61,7 +58,6 @@ export function useInvestorIssues({
     guard,
     accountGuard,
     sourceReady,
-    onHeldChange: heldChange,
     open,
     draft,
     onClosed,
