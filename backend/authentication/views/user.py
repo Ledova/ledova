@@ -56,14 +56,27 @@ from shared.views.principal import SetsThePrincipalOnTheConnection
 from users.services import lifecycle
 
 TRANSPORT_HEADER = "X-Auth-Transport"
-AUTH_IDENTITY = inline_serializer(
-    name="AuthIdentity",
-    fields={
+
+
+def _identity_schema(name, tokens=False):
+    fields = {
         "uuid": serializers.UUIDField(allow_null=True),
         "email": serializers.EmailField(),
         "is_email_verified": serializers.BooleanField(),
-    },
-)
+    }
+    if tokens:
+        fields["tokens"] = serializers.ListField(
+            child=AuthTokenPairSerializer(),
+            required=False,
+        )
+    return inline_serializer(name=name, fields=fields)
+
+
+def _message_schema(name):
+    return inline_serializer(name=name, fields={"message": serializers.CharField()})
+
+
+AUTH_IDENTITY = _identity_schema("AuthIdentity")
 
 
 def bearer_transport(request):
@@ -171,7 +184,7 @@ class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
 
     @extend_schema(
         request=PasswordResetRequestSerializer,
-        responses=inline_serializer(name="PasswordResetRequested", fields={"message": serializers.CharField()}),
+        responses=_message_schema("PasswordResetRequested"),
     )
     @action(detail=False, methods=["post"], url_path="password-reset/request", authentication_classes=[])
     def password_reset_request(self, request, format=None):
@@ -182,7 +195,7 @@ class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
 
     @extend_schema(
         request=PasswordResetConfirmSerializer,
-        responses=inline_serializer(name="PasswordResetCompleted", fields={"message": serializers.CharField()}),
+        responses=_message_schema("PasswordResetCompleted"),
     )
     @action(detail=False, methods=["post"], url_path="password-reset/confirm", authentication_classes=[])
     def password_reset_confirm(self, request, format=None):
@@ -210,18 +223,7 @@ class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
     @extend_schema(
         request=UserSigninSerializer,
         parameters=[AUTH_TRANSPORT_PARAMETER],
-        responses=inline_serializer(
-            name="AuthSession",
-            fields={
-                "uuid": serializers.UUIDField(allow_null=True),
-                "email": serializers.EmailField(),
-                "is_email_verified": serializers.BooleanField(),
-                "tokens": serializers.ListField(
-                    child=AuthTokenPairSerializer(),
-                    required=False,
-                ),
-            },
-        ),
+        responses=_identity_schema("AuthSession", tokens=True),
     )
     @action(detail=False, methods=["post"], url_path="signin")
     def signin(self, request, format=None):
@@ -241,10 +243,7 @@ class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
             "Clears authentication cookies. Server-side session revocation requires a live access token. "
             "Anonymous requests still clear cookies but do not revoke refresh sessions."
         ),
-        responses=inline_serializer(
-            name="AuthSignedOut",
-            fields={"message": serializers.CharField()},
-        ),
+        responses=_message_schema("AuthSignedOut"),
     )
     @action(detail=False, methods=["post"], url_path="signout")
     def signout(self, request, format=None):
@@ -257,10 +256,7 @@ class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
 
     @extend_schema(
         request=None,
-        responses=inline_serializer(
-            name="AuthSignedOutEverywhere",
-            fields={"message": serializers.CharField()},
-        ),
+        responses=_message_schema("AuthSignedOutEverywhere"),
     )
     @action(detail=False, methods=["post"], url_path="signout-all")
     def signout_all(self, request, format=None):
@@ -280,7 +276,7 @@ class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
                         name="AuthTokensRefreshed",
                         fields={"access": serializers.CharField(), "refresh": serializers.CharField()},
                     ),
-                    inline_serializer(name="AuthCookieRefreshed", fields={"message": serializers.CharField()}),
+                    _message_schema("AuthCookieRefreshed"),
                 ],
                 resource_type_field_name=None,
             ),
@@ -315,18 +311,7 @@ class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
     @extend_schema(
         request=EmailVerificationSerializer,
         parameters=[AUTH_TRANSPORT_PARAMETER],
-        responses=inline_serializer(
-            name="AuthEmailVerified",
-            fields={
-                "uuid": serializers.UUIDField(allow_null=True),
-                "email": serializers.EmailField(),
-                "is_email_verified": serializers.BooleanField(),
-                "tokens": serializers.ListField(
-                    child=AuthTokenPairSerializer(),
-                    required=False,
-                ),
-            },
-        ),
+        responses=_identity_schema("AuthEmailVerified", tokens=True),
     )
     @action(detail=False, methods=["post"], url_path="email-verification")
     def email_verification(self, request, format=None):
@@ -346,10 +331,7 @@ class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
     @extend_schema(
         request=ResendVerificationSerializer,
         description="Email is optional for authenticated requests. Anonymous requests must include email.",
-        responses=inline_serializer(
-            name="AuthVerificationResent",
-            fields={"message": serializers.CharField()},
-        ),
+        responses=_message_schema("AuthVerificationResent"),
     )
     @action(detail=False, methods=["post"], url_path="resend-verification")
     def resend_verification(self, request, format=None):
@@ -392,10 +374,7 @@ class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
 
     @extend_schema(
         request=ChangePasswordSerializer,
-        responses=inline_serializer(
-            name="AuthPasswordChanged",
-            fields={"message": serializers.CharField()},
-        ),
+        responses=_message_schema("AuthPasswordChanged"),
     )
     @action(detail=False, methods=["post"], url_path="change-password")
     def change_password(self, request, format=None):
