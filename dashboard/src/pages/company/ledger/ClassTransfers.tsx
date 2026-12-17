@@ -4,21 +4,19 @@ import { pageTitle } from '@utils/destinations';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   DESTINATIONS,
-  hasCurrentRegisterReadAuthority,
   REGISTER_TRANSFER_COPY as COPY,
   TRANSFER_GROUPS,
   type OrderSubmissionOwner,
   type RecordRow,
   type TokenHoldersResponse,
   registerHoldersKey,
-  useOwnAppointments,
   ownAppointmentsKey,
   allPeopleKey,
-  registerSteps,
   entriesKey,
   transfersKey,
   useHeldRecords,
   useRegisterTransfers,
+  useRegisterSectionReadiness,
 } from '@ledova/shared';
 import { LoadError, Loading, Section } from '@components/Ledger';
 import { Actions, PageLink } from '@components/Page';
@@ -52,15 +50,8 @@ export function ClassTransfers({
   const client = useQueryClient();
   const token = register.token.uuid;
   const transfers = useRegisterTransfers(owner, company, token, guard);
-  const appointments = useOwnAppointments(owner, guard);
-  const steps = appointments.isSuccess ? registerSteps(appointments.data, company) : null;
-  const privateReady =
-    visible &&
-    transfers.isSuccess &&
-    transfers.fetchStatus === 'idle' &&
-    appointments.isSuccess &&
-    appointments.fetchStatus === 'idle' &&
-    hasCurrentRegisterReadAuthority(appointments.data, company);
+  const { appointments, steps, readable } = useRegisterSectionReadiness(owner, guard, company, visible);
+  const privateReady = readable(transfers);
   const { heldRecords, recordHeld: updateHeld } = useHeldRecords();
   const recordHeld = useCallback(
     (uuid: string, held: boolean) => {

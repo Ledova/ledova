@@ -2,14 +2,13 @@ import type { ReactNode } from 'react';
 import {
   PARTICULARS_GROUPS,
   REGISTER_PARTICULARS_COPY,
-  hasCurrentRegisterReadAuthority,
   registerMembers,
   type OrderSubmissionOwner,
   type RecordRow,
   type TokenHoldersResponse,
-  useOwnAppointments,
   usePeople,
   useRegisterParticulars,
+  useRegisterSectionReadiness,
 } from '@ledova/shared';
 import { Section, LoadError, Loading } from '@components/Ledger';
 
@@ -35,14 +34,8 @@ export function RegisterParticulars({
   visible?: boolean;
 }) {
   const changes = useRegisterParticulars(owner, company, guard);
-  const appointments = useOwnAppointments(owner, guard);
-  const privateReady =
-    visible &&
-    changes.isSuccess &&
-    changes.fetchStatus === 'idle' &&
-    appointments.isSuccess &&
-    appointments.fetchStatus === 'idle' &&
-    hasCurrentRegisterReadAuthority(appointments.data, company);
+  const { appointments, readable } = useRegisterSectionReadiness(owner, guard, company, visible);
+  const privateReady = readable(changes);
   const names = registerMembers(registers);
   const firstClass = registers[0]?.token.uuid ?? '';
   const people = usePeople(

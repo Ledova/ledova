@@ -3,18 +3,16 @@ import { generatePath } from 'react-router-dom';
 import { useQueryClient, type QueryKey } from '@tanstack/react-query';
 import {
   DESTINATIONS,
-  hasCurrentRegisterReadAuthority,
   REGISTER_IMPORT_COPY,
   type OrderSubmissionOwner,
   type TokenHoldersResponse,
   registerHoldersKey,
-  useOwnAppointments,
   ownAppointmentsKey,
-  registerSteps,
   entriesKey,
   importsKey,
   openingRecordsLink,
   useRegisterImports,
+  useRegisterSectionReadiness,
 } from '@ledova/shared';
 import { Actions, PageLink } from '@components/Page';
 import { LoadError, Loading } from '@components/Ledger';
@@ -42,15 +40,8 @@ export function ClassImports({
   const token = register.token.uuid;
   const client = useQueryClient();
   const imports = useRegisterImports(owner, token, guard);
-  const appointments = useOwnAppointments(owner, guard);
-  const steps = appointments.isSuccess ? registerSteps(appointments.data, company) : null;
-  const privateReady =
-    visible &&
-    imports.isSuccess &&
-    imports.fetchStatus === 'idle' &&
-    appointments.isSuccess &&
-    appointments.fetchStatus === 'idle' &&
-    hasCurrentRegisterReadAuthority(appointments.data, company);
+  const { appointments, steps, readable } = useRegisterSectionReadiness(owner, guard, company, visible);
+  const privateReady = readable(imports);
   const recordHeld = useCallback(
     (uuid: string, held: boolean) => onHeldChange?.(token, uuid, held),
     [onHeldChange, token],

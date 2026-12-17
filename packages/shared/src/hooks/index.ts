@@ -120,6 +120,7 @@ export type { TransferDocumentKind, TransferPreparationOptions } from './useTran
 export { useTransferRecordDownload } from './useTransferRecordDownload';
 export { useRegisterEntries } from './useRegisterEntries';
 export { importsKey, useRegisterImports } from './useRegisterImports';
+export { useRegisterSectionReadiness } from './useRegisterSectionReadiness';
 export { useRegisterParticulars } from './useRegisterParticulars';
 export { useImportRecordDownload, useParticularsRecordDownload } from './useRegisterRecordDownload';
 export { importRegisterKey, useImportRegister } from './useImportRegister';
