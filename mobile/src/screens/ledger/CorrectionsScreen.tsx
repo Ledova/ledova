@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { RefreshControl, Text, View, type ViewInstance } from 'react-native';
+import { Text, View, type ViewInstance } from 'react-native';
 import { useNavigation, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
@@ -27,21 +27,19 @@ import {
   type RegisterEntry,
   type TokenHoldersResponse,
 } from '@ledova/shared';
-import { FilterPopover } from '../../components/FilterPopover';
 import { Action, Actions, LoadError, LoadMore, Loading, Outcome, useCardStyles } from '../../components/Ledger';
 import { CustomModal } from '../../components/modal';
 import { Page } from '../../components/Page';
-import { SelectField } from '../../components/SelectField';
-import { useAppTheme } from '../../contexts';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { useCompanyPageScope } from '../../hooks/useCompanyPageScope';
-import { CompanyAccessNotice, RegisterAccess } from '../../components/RegisterAccess';
+import { CompanyAccessNotice } from '../../components/RegisterAccess';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { ClassEntries } from './ClassEntries';
 import { ImportRecord } from './ImportRecord';
 import { ParticularsChanges } from './ParticularsChanges';
+import { RegisterTaskPage } from './RegisterTaskPage';
 import { useRecordFocus } from '../../hooks/useRecordFocus';
 import { useLedgerStyles } from './useLedgerStyles';
 
@@ -84,8 +82,6 @@ function CompanyCorrections({
   company: string;
   landing: Landing;
 }) {
-  const theme = useAppTheme();
-  const look = useLedgerStyles();
   const client = useQueryClient();
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
   const { page, content, toTop, focusRecord } = useRecordFocus();
@@ -94,15 +90,12 @@ function CompanyCorrections({
   const [answered, setAnswered] = useState(landing);
   const [busy, setBusy] = useState(false);
   const [reviewing, setReviewing] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
   const refreshClass = useRef<() => Promise<unknown>>(async () => undefined);
   const refreshParticulars = useRef<() => Promise<unknown>>(async () => undefined);
   if (landing !== answered) {
     setAnswered(landing);
     if (landing?.token && !busy) setChosen(landing.token);
   }
-  const registers = source.registers ?? [];
-  const register = registers.find(({ token }) => token.uuid === chosen) ?? registers[0];
   const refreshRecords = async () => {
     source.guard();
     await client.refetchQueries({ queryKey: ownAppointmentsKey(owner), exact: true });
@@ -111,116 +104,60 @@ function CompanyCorrections({
     await Promise.allSettled([refreshClass.current(), refreshParticulars.current()]);
   };
   return (
-    <Page
-      ref={page}
-      innerViewRef={content}
-      testID="corrections-scroll"
+    <RegisterTaskPage
+      page={page}
+      content={content}
+      owner={owner}
+      available={available}
+      source={source}
       title={TITLE}
       lede={LEDE}
-      available={available && source.sourceReady}
-      unavailable={
-        !available ? (
-          <RegisterAccess owner={owner} />
-        ) : source.accountError ? (
-          <LoadError retry={source.retryAccount} busy={source.isRefreshing}>
-            Your account could not be loaded.
-          </LoadError>
-        ) : source.hasError || source.invalid ? (
-          <LoadError retry={source.retry} busy={source.isRefreshing}>
-            The register could not be loaded.
-          </LoadError>
-        ) : (
-          <Loading>Loading the register…</Loading>
-        )
-      }
-      titleAction={
-        available && source.sourceReady && registers.length > 1 && register ? (
-          <FilterPopover>
-            {(close) => (
-              <SelectField
-                label="Share class"
-                options={registers.map(({ token }) => ({
-                  value: token.uuid,
-                  label: `${token.name} · ${token.symbol}`,
-                }))}
-                value={register.token.uuid}
-                disabled={busy}
-                onChange={(token) => {
-                  if (busy || !source.sourceReady) return;
-                  close();
-                  setChosen(token);
-                }}
-              />
-            )}
-          </FilterPopover>
-        ) : undefined
-      }
-      refreshControl={
-        <RefreshControl
-          testID="corrections-refresh"
-          refreshing={refreshing}
-          tintColor={theme.colors.interactive.active}
-          onRefresh={() => {
-            if (!available || refreshing || busy) return;
-            setRefreshing(true);
-            void Promise.all([source.retry(), refreshRecords()])
-              .catch(() => undefined)
-              .finally(() => setRefreshing(false));
-          }}
-        />
-      }
+      testID="corrections-scroll"
+      refreshTestID="corrections-refresh"
+      busy={busy}
+      chosen={chosen}
+      onChoose={setChosen}
+      onRefresh={() => Promise.all([source.retry(), refreshRecords()]).catch(() => undefined)}
     >
-      {source.accountError ? (
-        <LoadError retry={source.retryAccount} busy={source.isRefreshing}>
-          Your account could not be loaded.
-        </LoadError>
-      ) : source.hasError || source.invalid ? (
-        <LoadError retry={source.retry} busy={source.isRefreshing}>
-          The register could not be loaded.
-        </LoadError>
-      ) : !source.sourceReady && !register ? (
-        <Loading>Loading the register…</Loading>
-      ) : null}
-      {source.sourceReady && register && (
-        <Text style={look.muted}>
-          {register.token.name} · {register.token.symbol}
-        </Text>
+      {(register, registers) => (
+        <>
+          {register && (
+            <ClassChanges
+              key={`${company}/${register.token.uuid}`}
+              owner={owner}
+              company={company}
+              register={register}
+              guard={source.guard}
+              accountGuard={source.accountGuard}
+              sourceReady={source.sourceReady}
+              record={landing?.token === register.token.uuid ? landing.record : undefined}
+              onFocusRecord={focusRecord}
+              refreshRef={refreshClass}
+              onBusyChange={setBusy}
+              onReviewChange={setReviewing}
+              onOpen={toTop}
+              onSetup={() =>
+                navigation.navigate('RegisterSetup', { company, token: register.token.uuid, from: 'Corrections' })
+              }
+            />
+          )}
+          {source.registers && (
+            <ParticularsChanges
+              owner={owner}
+              company={company}
+              registers={registers}
+              guard={source.guard}
+              accountGuard={source.accountGuard}
+              sourceReady={source.sourceReady}
+              hidden={reviewing}
+              record={landing?.record}
+              onFocusRecord={focusRecord}
+              refreshRef={refreshParticulars}
+            />
+          )}
+        </>
       )}
-      {register && (
-        <ClassChanges
-          key={`${company}/${register.token.uuid}`}
-          owner={owner}
-          company={company}
-          register={register}
-          guard={source.guard}
-          accountGuard={source.accountGuard}
-          sourceReady={source.sourceReady}
-          record={landing?.token === register.token.uuid ? landing.record : undefined}
-          onFocusRecord={focusRecord}
-          refreshRef={refreshClass}
-          onBusyChange={setBusy}
-          onReviewChange={setReviewing}
-          onOpen={toTop}
-          onSetup={() =>
-            navigation.navigate('RegisterSetup', { company, token: register.token.uuid, from: 'Corrections' })
-          }
-        />
-      )}
-      {source.registers && (
-        <ParticularsChanges
-          owner={owner}
-          company={company}
-          registers={registers}
-          guard={source.guard}
-          accountGuard={source.accountGuard}
-          sourceReady={source.sourceReady}
-          hidden={reviewing}
-          record={landing?.record}
-          onFocusRecord={focusRecord}
-          refreshRef={refreshParticulars}
-        />
-      )}
-    </Page>
+    </RegisterTaskPage>
   );
 }
 

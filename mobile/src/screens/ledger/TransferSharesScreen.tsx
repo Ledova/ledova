@@ -8,7 +8,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { RefreshControl, Text, View, type ViewInstance } from 'react-native';
+import { Text, View, type ViewInstance } from 'react-native';
 import { useNavigation, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
@@ -32,17 +32,15 @@ import {
   type RecordRow,
   type TokenHoldersResponse,
 } from '@ledova/shared';
-import { FilterPopover } from '../../components/FilterPopover';
 import { Action, Actions, LoadError, Loading, useCardStyles } from '../../components/Ledger';
 import { Page } from '../../components/Page';
-import { SelectField } from '../../components/SelectField';
-import { useAppTheme } from '../../contexts';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
 import { useCompanyPageScope } from '../../hooks/useCompanyPageScope';
-import { CompanyAccessNotice, RegisterAccess } from '../../components/RegisterAccess';
+import { CompanyAccessNotice } from '../../components/RegisterAccess';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { GroupedRecords } from './GroupedRecords';
+import { RegisterTaskPage } from './RegisterTaskPage';
 import { TransferRecord } from './TransferRecord';
 import { useRecordFocus } from '../../hooks/useRecordFocus';
 import { useLedgerStyles } from './useLedgerStyles';
@@ -86,117 +84,56 @@ function CompanyTransfers({
   company: string;
   landing: Landing;
 }) {
-  const theme = useAppTheme();
-  const look = useLedgerStyles();
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
   const { page, content, toTop, focusRecord } = useRecordFocus();
   const source = useCompanyRegisters(owner, currentOwner, company, TITLE, available);
   const [chosen, setChosen] = useState(landing?.token ?? '');
   const [answered, setAnswered] = useState(landing);
   const [busy, setBusy] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
   const refreshTransfers = useRef<() => Promise<unknown>>(async () => undefined);
   if (landing !== answered) {
     setAnswered(landing);
     if (landing?.token && !busy) setChosen(landing.token);
   }
-  const registers = source.registers ?? [];
-  const register = registers.find(({ token }) => token.uuid === chosen) ?? registers[0];
   return (
-    <Page
-      ref={page}
-      innerViewRef={content}
-      testID="transfer-shares-scroll"
+    <RegisterTaskPage
+      page={page}
+      content={content}
+      owner={owner}
+      available={available}
+      source={source}
       title={TITLE}
       lede={LEDE}
-      available={available && source.sourceReady}
-      unavailable={
-        !available ? (
-          <RegisterAccess owner={owner} />
-        ) : source.accountError ? (
-          <LoadError retry={source.retryAccount} busy={source.isRefreshing}>
-            Your account could not be loaded.
-          </LoadError>
-        ) : source.hasError || source.invalid ? (
-          <LoadError retry={source.retry} busy={source.isRefreshing}>
-            The register could not be loaded.
-          </LoadError>
-        ) : (
-          <Loading>Loading the register…</Loading>
+      testID="transfer-shares-scroll"
+      refreshTestID="transfer-shares-refresh"
+      busy={busy}
+      chosen={chosen}
+      onChoose={setChosen}
+      onRefresh={() => Promise.all([source.retry(), refreshTransfers.current()])}
+    >
+      {(register) =>
+        register && (
+          <ClassTransfers
+            key={`${company}/${register.token.uuid}`}
+            owner={owner}
+            company={company}
+            register={register}
+            guard={source.guard}
+            accountGuard={source.accountGuard}
+            sourceReady={source.sourceReady}
+            landing={landing?.token === register.token.uuid ? landing : undefined}
+            refreshRef={refreshTransfers}
+            onBusyChange={setBusy}
+            onOpen={toTop}
+            onFocusRecord={focusRecord}
+            onPrepare={() => navigation.navigate('TransferPreparation', { company, token: register.token.uuid })}
+            onSetup={() =>
+              navigation.navigate('RegisterSetup', { company, token: register.token.uuid, from: 'TransferShares' })
+            }
+          />
         )
       }
-      titleAction={
-        available && source.sourceReady && registers.length > 1 && register ? (
-          <FilterPopover>
-            {(close) => (
-              <SelectField
-                label="Share class"
-                options={registers.map(({ token }) => ({
-                  value: token.uuid,
-                  label: `${token.name} · ${token.symbol}`,
-                }))}
-                value={register.token.uuid}
-                disabled={busy}
-                onChange={(token) => {
-                  if (busy || !source.sourceReady) return;
-                  close();
-                  setChosen(token);
-                }}
-              />
-            )}
-          </FilterPopover>
-        ) : undefined
-      }
-      refreshControl={
-        <RefreshControl
-          testID="transfer-shares-refresh"
-          refreshing={refreshing}
-          tintColor={theme.colors.interactive.active}
-          onRefresh={() => {
-            if (!available || refreshing || busy) return;
-            setRefreshing(true);
-            void Promise.all([source.retry(), refreshTransfers.current()]).finally(() => setRefreshing(false));
-          }}
-        />
-      }
-    >
-      {source.accountError ? (
-        <LoadError retry={source.retryAccount} busy={source.isRefreshing}>
-          Your account could not be loaded.
-        </LoadError>
-      ) : source.hasError || source.invalid ? (
-        <LoadError retry={source.retry} busy={source.isRefreshing}>
-          The register could not be loaded.
-        </LoadError>
-      ) : !source.sourceReady && !register ? (
-        <Loading>Loading the register…</Loading>
-      ) : null}
-      {source.sourceReady && register && (
-        <Text style={look.muted}>
-          {register.token.name} · {register.token.symbol}
-        </Text>
-      )}
-      {register && (
-        <ClassTransfers
-          key={`${company}/${register.token.uuid}`}
-          owner={owner}
-          company={company}
-          register={register}
-          guard={source.guard}
-          accountGuard={source.accountGuard}
-          sourceReady={source.sourceReady}
-          landing={landing?.token === register.token.uuid ? landing : undefined}
-          refreshRef={refreshTransfers}
-          onBusyChange={setBusy}
-          onOpen={toTop}
-          onFocusRecord={focusRecord}
-          onPrepare={() => navigation.navigate('TransferPreparation', { company, token: register.token.uuid })}
-          onSetup={() =>
-            navigation.navigate('RegisterSetup', { company, token: register.token.uuid, from: 'TransferShares' })
-          }
-        />
-      )}
-    </Page>
+    </RegisterTaskPage>
   );
 }
 
