@@ -2,7 +2,6 @@ from django.conf import settings
 
 from shared.db.policies import (
     ADMITTED,
-    AWAITING_RLS,
     BYPASSES_THE_POLICIES,
     FRAMEWORK,
     HELPERS,
@@ -31,7 +30,7 @@ def install(schema_editor):
 
 
 def reachable_by_the_app_role() -> tuple[str, ...]:
-    return (*POLICIES, *FRAMEWORK, *NOT_TENANCY, *AWAITING_RLS)
+    return (*POLICIES, *FRAMEWORK, *NOT_TENANCY)
 
 
 def grant_reachable_tables(schema_editor):

@@ -46,6 +46,8 @@ class DecisionFamily:
     lock: Callable
     apply: Callable
     noun: str = ""
+    completion_field: str = "complete_issue"
+    completion_subject: str = "share issue"
     before_command: Callable = _nothing_to_check
     command: Callable | None = None
 
@@ -248,7 +250,7 @@ def preview_issue(
             application = register_appointment(company, current_actor, profile, apply_appointment or appointment)
             unmet = _completion_requirements(family, proposal, approval, application)
             return proposal, {
-                "complete_issue": True,
+                family.completion_field: True,
                 "apply_appointment": application.pk,
                 "preview_digest": _completion_digest(family, proposal, current_actor, approval, application),
                 "unmet_requirements": unmet,
@@ -323,7 +325,7 @@ def _complete_issue(
     reason,
 ):
     if confirmation is not True or kind != RegisterDecisionKind.APPROVE or reason:
-        raise ValidationError("Confirm the exact approval and share issue.")
+        raise ValidationError(f"Confirm the exact approval and {family.completion_subject}.")
     initial = _readable(family, actor, proposal_id)
     with register_command(actor, initial.company_id, f"{family.operation}_complete") as (
         company,
