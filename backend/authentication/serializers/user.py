@@ -26,30 +26,26 @@ def _password_field():
     )
 
 
-class EmailVerificationSerializer(serializers.Serializer):
+class IdentitySerializer(serializers.Serializer):
+    def to_representation(self, instance):
+        return _identity(instance)
+
+
+class EmailVerificationSerializer(IdentitySerializer):
     token = serializers.CharField(required=True)
     email = NormalizedEmailField(required=True)
     password = _password_field()
 
-    def to_representation(self, instance):
-        return _identity(instance)
 
-
-class UserSignupSerializer(serializers.Serializer):
+class UserSignupSerializer(IdentitySerializer):
     email = NormalizedEmailField(required=True)
     password = _password_field()
     password_confirm = _password_field()
 
-    def to_representation(self, instance):
-        return _identity(instance)
 
-
-class UserSigninSerializer(serializers.Serializer):
+class UserSigninSerializer(IdentitySerializer):
     email = NormalizedEmailField(required=True)
     password = _password_field()
-
-    def to_representation(self, instance):
-        return _identity(instance)
 
 
 class ResendVerificationSerializer(serializers.Serializer):
@@ -66,12 +62,9 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
     new_password = _password_field()
 
 
-class SignupRestartSerializer(serializers.Serializer):
+class SignupRestartSerializer(IdentitySerializer):
     email = NormalizedEmailField(required=True)
     current_password = _password_field()
-
-    def to_representation(self, instance):
-        return _identity(instance)
 
 
 class ChangePasswordSerializer(serializers.Serializer):
