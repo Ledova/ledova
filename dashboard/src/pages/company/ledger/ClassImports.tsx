@@ -20,6 +20,16 @@ import { LoadError, Loading } from '@components/Ledger';
 import type { Landed } from './shared/registerPlace';
 import { ImportRecord } from './ImportRecord';
 
+export type RegisterSectionProps = {
+  owner: OrderSubmissionOwner;
+  guard: () => void;
+  register: TokenHoldersResponse;
+  company: string;
+  visible?: boolean;
+  landed?: Landed;
+  onHeldChange?: (token: string, uuid: string, held: boolean) => void;
+};
+
 export function ClassImports({
   owner,
   guard,
@@ -28,15 +38,7 @@ export function ClassImports({
   visible = true,
   landed,
   onHeldChange,
-}: {
-  owner: OrderSubmissionOwner;
-  guard: () => void;
-  register: TokenHoldersResponse;
-  company: string;
-  visible?: boolean;
-  landed?: Landed;
-  onHeldChange?: (token: string, uuid: string, held: boolean) => void;
-}) {
+}: RegisterSectionProps) {
   const token = register.token.uuid;
   const client = useQueryClient();
   const imports = useRegisterImports(owner, token, guard);
