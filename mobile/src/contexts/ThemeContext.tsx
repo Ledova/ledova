@@ -12,7 +12,6 @@ const BASE = {
     regular: 'InstrumentSans_400Regular',
     medium: 'InstrumentSans_500Medium',
     semibold: 'InstrumentSans_600SemiBold',
-    bold: 'InstrumentSans_700Bold',
     mono: Platform.select({ ios: 'ui-monospace', default: 'monospace' }),
   },
 } as const;

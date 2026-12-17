@@ -210,7 +210,6 @@ export function ShareClasses({
             void close();
           }}
           title={`Delete ${operation.targets.length} ${operation.targets.length === 1 ? 'share class' : 'share classes'}?`}
-          showFooter
           cancelLabel={operation.finished ? 'Close' : 'Cancel'}
           cancelDisabled={operation.pending}
           confirmLabel={

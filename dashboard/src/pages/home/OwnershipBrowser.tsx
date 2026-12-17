@@ -193,13 +193,7 @@ function SignedInOwnership({
           <FilterPopover label="Switch company" icon={<BuildingsIcon size={ICON_MD} aria-hidden="true" />}>
             {(close) => (
               <CompanyPicker
-                label="Your companies"
-                labelHidden
-                companies={directory.companies.map((item) => ({
-                  uuid: item.uuid,
-                  name: item.name,
-                  detail: ownershipLabel(item),
-                }))}
+                companies={directory.companies}
                 value={company?.uuid ?? ''}
                 onChange={(uuid) => {
                   if (context?.selectCompany(uuid)) close();

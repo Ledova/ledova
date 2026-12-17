@@ -81,7 +81,6 @@ export function ClassChanges({
           if (!removal.busy) setDeleting(null);
         }}
         title={`Delete this ${deleting ? (REGISTER_ENTRY_COPY.ENTRY_KINDS[deleting.kind] ?? 'entry').toLowerCase() : 'entry'}?`}
-        showFooter
         confirmLabel="Delete"
         destructive
         busy={removal.busy}
