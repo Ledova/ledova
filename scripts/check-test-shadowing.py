@@ -19,10 +19,6 @@ a CPython release moves an assertion rather than going quietly stale here. What
 is stable is that the split exists - the suite keeps failing where you look and
 stops checking where you do not.
 
-That happened here. `ReversingOnlyWhatWasDeductedTest.fail(tx_hash)` made six
-tuple assertions inert across the file, and they were found only because a
-deliberately reverted fix did not turn them red.
-
 The rule refuses a test-class method whose name is a TestCase attribute, except
 the documented override hooks - setUp, tearDown, their class forms,
 setUpTestData and the runner protocol - which exist to be overridden. It is
