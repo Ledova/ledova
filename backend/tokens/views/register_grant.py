@@ -42,6 +42,7 @@ class RegisterGrantViewSet(RegisterProposalViewSet):
     scoped_model = RegisterGrant
     filters = {"company": "company_id", "token": "token_id", "member": "member", "status": "status"}
     approved_function = GRANTS.approved_function
+    related = ("register_entry",)
     http_method_names = RegisterProposalViewSet.deletable_methods
     operator_actions = RegisterProposalViewSet.operator_actions | {
         "destroy",

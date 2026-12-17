@@ -30,10 +30,6 @@ def _named(name):
     return " ".join(name.split()).casefold()
 
 
-def _nothing_to_check(actor, proposal, kind, appointment):
-    return []
-
-
 @dataclass(frozen=True)
 class DecisionFamily:
     model: type
@@ -48,8 +44,6 @@ class DecisionFamily:
     noun: str = ""
     completion_field: str = "complete_issue"
     completion_subject: str = "share issue"
-    before_command: Callable = _nothing_to_check
-    command: Callable | None = None
 
     @property
     def subject(self):
@@ -84,7 +78,7 @@ def _check_kind(kind, reason):
         raise ValidationError("A rejection reason may have at most 1000 characters.")
 
 
-def _requirements(family, proposal, kind, appointment, reason, checked):
+def _requirements(family, proposal, kind, appointment, reason):
     unmet = []
     if not holds(appointment, CAPABILITY[kind]):
         unmet.append("appointment_capability_required")
@@ -107,7 +101,6 @@ def _requirements(family, proposal, kind, appointment, reason, checked):
         unmet.append("approval_lapsed" if approvals else "approval_required")
     if proposal.status == "submitted" and "appointment_capability_required" not in unmet:
         unmet.extend(family.effect_requirements(proposal))
-        unmet.extend(checked)
     return sorted(set(unmet))
 
 
@@ -119,21 +112,15 @@ def _readable(family, actor, proposal_id):
     return proposal
 
 
-def _recorded_before(family, actor, idempotency_key):
-    with use_operator(), _requester_principal(actor.pk):
-        return family.decision_model.objects.filter(decided_by_id=actor.pk, idempotency_key=idempotency_key).exists()
-
-
 def preview(family, details, *, actor, proposal_id, appointment, kind, reason):
     _check_kind(kind, reason)
     initial = _readable(family, actor, proposal_id)
-    checked = family.before_command(actor, initial, kind, appointment)
     with company_operation(actor, initial.company_id, f"{family.operation}_preview"):
         proposal = family.model.objects.select_related("company").get(pk=initial.pk)
         current_actor = type(actor).objects.get(pk=actor.pk)
         profile = UserProfile.objects.filter(user=current_actor).first()
         source = register_appointment(proposal.company, current_actor, profile, appointment)
-        unmet = _requirements(family, proposal, kind, source, reason, checked)
+        unmet = _requirements(family, proposal, kind, source, reason)
         return proposal, {
             "preview_digest": _digest(family, proposal, kind, current_actor, source, reason),
             "unmet_requirements": unmet,
@@ -155,17 +142,7 @@ def decide(family, *, actor, proposal_id, appointment, kind, idempotency_key, pr
         raise ValidationError(f"Confirm the exact register {family.subject} decision.")
     _check_kind(kind, reason)
     initial = _readable(family, actor, proposal_id)
-    recorded = _recorded_before(family, actor, idempotency_key)
-    if recorded:
-        checked = []
-    else:
-        checked = family.before_command(actor, initial, kind, appointment)
-    command = (
-        family.command(actor, initial, f"{family.operation}_{kind}", recorded)
-        if family.command is not None
-        else register_command(actor, initial.company_id, f"{family.operation}_{kind}")
-    )
-    with command as (
+    with register_command(actor, initial.company_id, f"{family.operation}_{kind}") as (
         company,
         current_actor,
         profile,
@@ -194,7 +171,7 @@ def decide(family, *, actor, proposal_id, appointment, kind, idempotency_key, pr
         proposal = family.lock(initial)
         if _digest(family, proposal, kind, current_actor, source, reason) != preview_digest:
             raise RegisterChangeConflict()
-        unmet = _requirements(family, proposal, kind, source, reason, checked)
+        unmet = _requirements(family, proposal, kind, source, reason)
         if unmet:
             raise ValidationError({"unmet_requirements": unmet})
         try:
@@ -226,7 +203,7 @@ def _completion_digest(family, proposal, actor, approval, application):
 
 
 def _completion_requirements(family, proposal, approval, application):
-    unmet = set(_requirements(family, proposal, RegisterDecisionKind.APPROVE, approval, "", []))
+    unmet = set(_requirements(family, proposal, RegisterDecisionKind.APPROVE, approval, ""))
     unmet.discard("already_approved")
     if not holds(application, CompanyCapability.APPLY):
         unmet.add("appointment_capability_required")

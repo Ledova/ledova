@@ -41,7 +41,7 @@ class RegisterAllotmentViewSet(RegisterProposalViewSet):
     scoped_model = RegisterAllotment
     filters = {"company": "company_id", "token": "token_id", "member": "member", "status": "status"}
     approved_function = ALLOTMENTS.approved_function
-    related = ("agreement", "contribution")
+    related = ("agreement", "contribution", "register_entry")
     http_method_names = RegisterProposalViewSet.deletable_methods
     operator_actions = RegisterProposalViewSet.operator_actions | {
         "destroy",
