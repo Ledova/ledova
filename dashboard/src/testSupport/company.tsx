@@ -82,8 +82,6 @@ export function companyRecord(overrides: Partial<Company> = {}): Company {
     postcode: '2000',
     country: 'Australia',
     activatedAt: null,
-    isActive: false,
-    canIssueTokens: false,
     shareOwnershipWithMembers: false,
     ownershipSharingChangedBy: null,
     ownershipSharingChangedAt: null,

@@ -1579,10 +1579,6 @@
             ],
             "readOnly": true
           },
-          "canIssueTokens": {
-            "readOnly": true,
-            "type": "boolean"
-          },
           "city": {
             "maxLength": 100,
             "type": "string"
@@ -1625,10 +1621,6 @@
           "industry": {
             "maxLength": 100,
             "type": "string"
-          },
-          "isActive": {
-            "readOnly": true,
-            "type": "boolean"
           },
           "isOwner": {
             "readOnly": true,
@@ -1707,12 +1699,10 @@
           "acn",
           "activatedAt",
           "administrativeAccess",
-          "canIssueTokens",
           "companyTypeDisplay",
           "createdAt",
           "displayName",
           "email",
-          "isActive",
           "isOwner",
           "name",
           "ownershipSharingChangedAt",
@@ -1769,10 +1759,6 @@
             "readOnly": true,
             "type": "string"
           },
-          "isActive": {
-            "readOnly": true,
-            "type": "boolean"
-          },
           "isOwner": {
             "readOnly": true,
             "type": "boolean"
@@ -1818,7 +1804,6 @@
           "createdAt",
           "displayName",
           "industry",
-          "isActive",
           "isOwner",
           "name",
           "state",
