@@ -192,8 +192,7 @@ def record_entry(*, register_id, operation_id, kind, changes, effective_on, reco
             register = ShareRegister.objects.select_for_update().get(pk=register_id)
             previous = RegisterEntry.objects.filter(register=register, operation_id=operation_id).first()
             if previous is not None:
-                if any(getattr(previous, key) != value for key, value in values.items()):
-                    raise RegisterChangeConflict()
+                RegisterChangeConflict.ensure(previous, values)
                 return previous
             if (
                 kind in (RegisterEntryKind.ISSUE, RegisterEntryKind.TRANSFER)

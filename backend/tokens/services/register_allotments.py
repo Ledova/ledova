@@ -161,14 +161,12 @@ def prepare_allotment(
                     "submitted_by_id": current_actor.pk,
                 }
                 if (
-                    any(getattr(existing, key) != value for key, value in expected.items())
-                    or any(
-                        getattr(existing.agreement, key) != value
-                        for key, value in {**agreement_values, "evidence_id": agreement_evidence}.items()
+                    RegisterChangeConflict.differs(existing, expected)
+                    or RegisterChangeConflict.differs(
+                        existing.agreement, {**agreement_values, "evidence_id": agreement_evidence}
                     )
-                    or any(
-                        getattr(existing.contribution, key) != value
-                        for key, value in {**contribution_values, "evidence_id": receipt_evidence}.items()
+                    or RegisterChangeConflict.differs(
+                        existing.contribution, {**contribution_values, "evidence_id": receipt_evidence}
                     )
                 ):
                     raise RegisterChangeConflict()

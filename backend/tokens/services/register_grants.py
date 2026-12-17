@@ -162,8 +162,7 @@ def prepare_grant(
                     "preparing_appointment_id": source.pk,
                     "submitted_by_id": current_actor.pk,
                 }
-                if any(getattr(existing, key) != value for key, value in expected.items()):
-                    raise RegisterChangeConflict()
+                RegisterChangeConflict.ensure(existing, expected)
                 return existing, False
             if not new_member:
                 name, residential_address = retained_particulars(company, member, name, residential_address)
