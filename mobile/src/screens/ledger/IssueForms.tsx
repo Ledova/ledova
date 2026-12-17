@@ -25,10 +25,9 @@ import {
   useErrorSummary,
   useGrantPreparation,
   type AllotmentDocumentKind,
+  type AllotmentFormOptions,
   type GrantDocumentKind,
   type GrantPreparationOptions,
-  type OwnCompanyAppointment,
-  type Person,
 } from '@ledova/shared';
 import { Action, Fact, FormActions, MoreToggle, Rows } from '../../components/Ledger';
 import { PageScroll } from '../../components/Page';
@@ -199,20 +198,10 @@ export function AllotmentForm({
   member,
   onMemberChange,
   onEdit,
-}: {
-  company: string;
-  token: string;
+}: Omit<AllotmentFormOptions, 'newKey' | 'session'> & {
   classLabel: string;
-  people: Person[];
-  appointment: OwnCompanyAppointment;
-  guard: () => void;
-  newEffectGuard: () => void;
-  blocked: boolean;
-  onRecorded: (uuid: string) => Promise<unknown>;
-  onHeldChange: (held: boolean) => void;
   onCancel: () => void;
   visible: boolean;
-  member: string;
   onMemberChange: (member: string) => void;
   onEdit: () => void;
 }) {

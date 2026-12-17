@@ -14,11 +14,17 @@ import {
   formatMoney,
   shareCount,
   type AllotmentDocumentKind,
-  type OwnCompanyAppointment,
-  type Person,
+  type AllotmentFormOptions,
   useAllotmentForm,
 } from '@ledova/shared';
 import { PersonFields, PersonSelect } from '@pages/company/ledger/shared/PersonPicker';
+
+type AllotmentFormProps = Omit<AllotmentFormOptions, 'newKey' | 'session'> & {
+  classLabel: string;
+  onCancel: () => void;
+  visible?: boolean;
+  onMemberChange: (member: string) => void;
+};
 
 const INPUT_MODES: Partial<Record<string, 'numeric' | 'decimal'>> = {
   shares: 'numeric',
@@ -41,22 +47,7 @@ export function AllotmentForm({
   visible = true,
   member,
   onMemberChange,
-}: {
-  company: string;
-  token: string;
-  classLabel: string;
-  people: Person[];
-  appointment: OwnCompanyAppointment;
-  guard: () => void;
-  newEffectGuard: () => void;
-  blocked: boolean;
-  onRecorded: (uuid: string) => Promise<unknown>;
-  onHeldChange: (held: boolean) => void;
-  onCancel: () => void;
-  visible?: boolean;
-  member: string;
-  onMemberChange: (member: string) => void;
-}) {
+}: AllotmentFormProps) {
   const { today, fields, files, setFiles, busy, held, error, problems, submit, setFields } = useAllotmentForm({
     company,
     token,
