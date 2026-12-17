@@ -4,6 +4,15 @@ from django.db import models
 from shared.models import BaseModel
 
 
+def decision_constraints(name, field=None):
+    return [
+        models.UniqueConstraint(fields=["decided_by", "idempotency_key"], name=f"one_{name}_decision_per_key"),
+        models.UniqueConstraint(
+            fields=[field or name], condition=models.Q(kind__in=["apply", "reject"]), name=f"one_{name}_outcome"
+        ),
+    ]
+
+
 class RegisterDecisionKind(models.TextChoices):
     APPROVE = "approve", "Approve"
     APPLY = "apply", "Apply"
