@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { type QueryKey, useQueryClient } from '@tanstack/react-query';
 import { useAbortableRequest } from './useAbortableRequest';
 import { createRegisterInspectionCopy, getRegisterInspectionPreview } from '../services/company-tokens';
 import type { RegisterInspectionPreview, RegisterInspectionRequest, TokenHoldersResponse } from '../types';
@@ -14,6 +15,7 @@ type Target = { preview: RegisterInspectionPreview; request: Readonly<RegisterIn
 
 export function useClassInspectionCopy({
   register,
+  registerQueryKey,
   guard,
   sourceReady,
   onDownloaded,
@@ -21,6 +23,7 @@ export function useClassInspectionCopy({
   session,
 }: {
   register: TokenHoldersResponse;
+  registerQueryKey: QueryKey;
   guard: () => void;
   sourceReady: boolean;
   onDownloaded?: () => void;
@@ -34,7 +37,24 @@ export function useClassInspectionCopy({
   const [busy, setBusy] = useState<'preview' | 'download' | null>(null);
   const [error, setError] = useState('');
   const [downloaded, setDownloaded] = useState(false);
-  const { mounted, pending, begin, finish } = useAbortableRequest();
+  const { mounted, pending, begin, finish, abort } = useAbortableRequest();
+  const cache = useQueryClient().getQueryCache();
+  const source = cache.find({ queryKey: registerQueryKey, exact: true });
+  const latest = useRef({ source, target });
+  useLayoutEffect(() => {
+    const changed = latest.current.source !== source;
+    latest.current = { source: sourceReady ? source : undefined, target };
+    const retire = () => {
+      latest.current.target = null;
+      abort();
+      setTarget(null);
+    };
+    if (changed || !sourceReady || !source) retire();
+    if (!sourceReady || !source) return;
+    return cache.subscribe((event) => {
+      if (event.query === source && (event.type === 'updated' || event.type === 'removed')) retire();
+    });
+  }, [abort, cache, source, sourceReady, target]);
   const missing = (value: string) => !value.trim() || value.trim().length > 255;
   const problems: Problems<keyof Draft> = {
     instruction: missing(draft.instruction) && 'Give the written instruction reference.',
@@ -46,7 +66,14 @@ export function useClassInspectionCopy({
   const blocked = !!busy || !sourceReady || !register.initialized;
   const assertCurrent = (controller: AbortController) => {
     guard();
-    if (!mounted.current || !sourceReady || controller.signal.aborted)
+    if (
+      !mounted.current ||
+      latest.current.source !== source ||
+      controller.signal.aborted ||
+      source?.state.status !== 'success' ||
+      source.state.fetchStatus !== 'idle' ||
+      source.state.isInvalidated
+    )
       throw new Error('The inspection source changed.');
   };
   const preview = async () => {
@@ -84,13 +111,14 @@ export function useClassInspectionCopy({
         request: Object.freeze({ ...request, appointment: data.appointment, sourceDigest: data.sourceDigest }),
       });
     } catch {
-      if (mounted.current) setError('The inspection preview could not be confirmed. Try again.');
+      if (mounted.current && !controller.signal.aborted)
+        setError('The inspection preview could not be confirmed. Try again.');
     } finally {
       finish(controller, () => setBusy(null));
     }
   };
   const download = async () => {
-    if (!target || pending.current || blocked) return;
+    if (!target || target !== latest.current.target || pending.current || blocked) return;
     const controller = begin();
     setBusy('download');
     setError('');
@@ -110,11 +138,12 @@ export function useClassInspectionCopy({
         `register-${register.token.symbol ?? register.token.uuid}-inspection-copy.csv`,
         file.type,
       );
+      assertCurrent(controller);
       setTarget(null);
       setDownloaded(true);
       onDownloaded?.();
     } catch {
-      if (mounted.current) {
+      if (mounted.current && !controller.signal.aborted) {
         setTarget(null);
         setError('The inspection copy could not be downloaded. Refresh the preview and try again.');
       }

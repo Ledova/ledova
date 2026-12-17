@@ -2,7 +2,7 @@ import { WorkspaceLinks } from '../../components/WorkspaceLinks';
 import { useEffect, useState } from 'react';
 import { usePreventRemove } from '@react-navigation/native';
 import { Keyboard, RefreshControl, Text, View } from 'react-native';
-import { useQueryClient } from '@tanstack/react-query';
+import { type QueryKey, useQueryClient } from '@tanstack/react-query';
 import {
   FIELD_LIMITS,
   formatDate,
@@ -139,6 +139,7 @@ function CompanyInspectionCopies({
             key={register.token.uuid}
             owner={owner}
             register={register}
+            registerQueryKey={source.registerQueryKey}
             guard={source.guard}
             sourceReady={source.ready}
             open={open}
@@ -157,6 +158,7 @@ function CompanyInspectionCopies({
 function ClassInspectionCopy({
   owner,
   register,
+  registerQueryKey,
   guard,
   sourceReady,
   open,
@@ -165,6 +167,7 @@ function ClassInspectionCopy({
 }: {
   owner: OrderSubmissionOwner;
   register: TokenHoldersResponse;
+  registerQueryKey: QueryKey;
   guard: () => void;
   sourceReady: boolean;
   open: boolean;
@@ -180,6 +183,7 @@ function ClassInspectionCopy({
       {open ? (
         <InspectionForm
           register={register}
+          registerQueryKey={registerQueryKey}
           guard={guard}
           sourceReady={sourceReady}
           onBusyChange={onBusyChange}
@@ -205,6 +209,7 @@ function ClassInspectionCopy({
 
 function InspectionForm({
   register,
+  registerQueryKey,
   guard,
   sourceReady,
   onBusyChange,
@@ -212,6 +217,7 @@ function InspectionForm({
   onPrepared,
 }: {
   register: TokenHoldersResponse;
+  registerQueryKey: QueryKey;
   guard: () => void;
   sourceReady: boolean;
   onBusyChange: (busy: boolean) => void;
@@ -222,6 +228,7 @@ function InspectionForm({
   const { draft, setDraft, target, setTarget, busy, error, downloaded, problems, blocked, preview, download } =
     useClassInspectionCopy({
       register,
+      registerQueryKey,
       guard,
       sourceReady,
       onDownloaded: onPrepared,
