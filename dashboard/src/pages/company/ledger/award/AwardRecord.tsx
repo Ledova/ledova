@@ -25,7 +25,18 @@ import {
   useRegisterAwardEnds,
   useRegisterAwardVestingReversals,
 } from '@ledova/shared';
-import { LinkRow, MoreToggle, Row, Rows, Section, ShowMore, Status, LoadError, Loading } from '@components/Ledger';
+import {
+  LinkRow,
+  MoreToggle,
+  Row,
+  Rows,
+  Section,
+  ShowMore,
+  Status,
+  LoadError,
+  QueryLoadError,
+  Loading,
+} from '@components/Ledger';
 import { Actions, FormActions, PageAction, PageLink } from '@components/Page';
 import { AwardStatus } from '@components/AwardStatus';
 import { AwardVestingForm } from './AwardVestingForm';
@@ -217,11 +228,7 @@ export function AwardRecord({
           </div>
         </Section>
       )}
-      {visible && events.isError && (
-        <LoadError retry={() => events.refetch()} busy={events.isFetching}>
-          Vesting events could not be loaded.
-        </LoadError>
-      )}
+      {visible && events.isError && <QueryLoadError query={events}>Vesting events could not be loaded.</QueryLoadError>}
       {visible && (ends.isError || reversals.isError) && (
         <LoadError
           retry={() => Promise.all([ends.refetch(), reversals.refetch()])}

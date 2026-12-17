@@ -11,7 +11,7 @@ import {
   INVITATION_FIELDS,
   useMemberAccessForm,
 } from '@ledova/shared';
-import { Outcome, Section, Loading, LoadError, Failure } from '@components/Ledger';
+import { Outcome, Section, Loading, LoadError, QueryLoadError, Failure } from '@components/Ledger';
 import { PersonSelect } from '@pages/company/ledger/shared/PersonPicker';
 import { Actions, FormActions, PageAction } from '@components/Page';
 import { Confirmation } from '@components/Modal';
@@ -353,9 +353,7 @@ export function CompanyMemberAccess({
                 </div>
                 {awards.isPending && <Loading>Loading company recipients…</Loading>}
                 {awards.isError ? (
-                  <LoadError retry={() => awards.refetch()} busy={awards.isFetching}>
-                    The company recipients could not be loaded.
-                  </LoadError>
+                  <QueryLoadError query={awards}>The company recipients could not be loaded.</QueryLoadError>
                 ) : (
                   recipientsError && <Failure>{recipientsError}</Failure>
                 )}

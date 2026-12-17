@@ -26,7 +26,7 @@ import {
 import { Actions, PageAction } from '@components/Page';
 import { AwardForm } from './AwardForm';
 import { awardPath } from '@pages/company/ledger/shared/awards';
-import { LinkRow, LoadError, Loading, Section } from '@components/Ledger';
+import { LinkRow, LoadError, QueryLoadError, Loading, Section } from '@components/Ledger';
 
 export function ClassAwards({
   owner,
@@ -173,9 +173,7 @@ export function ClassAwards({
   const status = (
     <>
       {appointments.isError && (
-        <LoadError retry={() => appointments.refetch()} busy={appointments.isFetching}>
-          Your appointments could not be loaded.
-        </LoadError>
+        <QueryLoadError query={appointments}>Your appointments could not be loaded.</QueryLoadError>
       )}
       {appointments.isSuccess && readable && !appointment && (
         <p className="text-sm text-text-muted">{COPY.READ_ONLY_NOTE}</p>
@@ -277,9 +275,7 @@ export function ClassAwards({
         <div ref={preparation} tabIndex={-1} hidden={!editing} className="space-y-4 focus:outline-none">
           {editing && members.isPending && <Loading>Loading retained recipients…</Loading>}
           {editing && members.isError && (
-            <LoadError retry={() => members.refetch()} busy={members.isFetching}>
-              The retained recipients could not be loaded.
-            </LoadError>
+            <QueryLoadError query={members}>The retained recipients could not be loaded.</QueryLoadError>
           )}
           {editing && formAppointment && (
             <AwardForm

@@ -21,7 +21,7 @@ import {
   type RegisterParticularsChange,
   type TokenHoldersResponse,
 } from '@ledova/shared';
-import { Action, Actions, Fact, LoadError, Loading, Rows, Section, Status } from '../../components/Ledger';
+import { Action, Actions, Fact, QueryLoadError, Loading, Rows, Section, Status } from '../../components/Ledger';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { SHARE_SHEET_FILES } from '../../services/documentCopies';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
@@ -228,9 +228,7 @@ export function ParticularsChanges({
         {changes.isPending ? (
           <Loading>Loading particulars changes…</Loading>
         ) : changes.isError ? (
-          <LoadError retry={() => changes.refetch()} busy={changes.isFetching}>
-            Particulars changes could not be loaded.
-          </LoadError>
+          <QueryLoadError query={changes}>Particulars changes could not be loaded.</QueryLoadError>
         ) : null}
         <GroupedRecords
           grouping={PARTICULARS_GROUPS}

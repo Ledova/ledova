@@ -7,7 +7,7 @@ import {
   type RecordRow,
   type TokenHoldersResponse,
 } from '@ledova/shared';
-import { Action, Actions, LoadError, Loading } from '../../components/Ledger';
+import { Action, Actions, LoadError, QueryLoadError, Loading } from '../../components/Ledger';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { AllotmentRecord } from './AllotmentRecord';
 import { AllotmentForm } from './IssueForms';
@@ -85,9 +85,7 @@ export function useInvestorIssues({
       {model.members.isPending ? (
         <Loading>Loading retained recipients…</Loading>
       ) : model.members.isError ? (
-        <LoadError retry={() => model.members.refetch()} busy={model.members.isFetching}>
-          The retained recipients could not be loaded.
-        </LoadError>
+        <QueryLoadError query={model.members}>The retained recipients could not be loaded.</QueryLoadError>
       ) : null}
       <AllotmentForm
         key={model.editing.uuid + '/' + member}
@@ -110,9 +108,7 @@ export function useInvestorIssues({
     </View>
   );
   const status = model.appointments.isError ? (
-    <LoadError retry={() => model.appointments.refetch()} busy={model.appointments.isFetching}>
-      Your appointments could not be loaded.
-    </LoadError>
+    <QueryLoadError query={model.appointments}>Your appointments could not be loaded.</QueryLoadError>
   ) : model.loading ? null : !model.readable ? (
     <Text style={look.muted}>A current company register appointment is required to read share issues.</Text>
   ) : (

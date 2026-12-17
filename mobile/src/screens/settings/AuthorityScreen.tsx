@@ -16,7 +16,7 @@ import {
   Actions,
   FormActions,
   LinkRow,
-  LoadError,
+  QueryLoadError,
   Loading,
   Outcome,
   Rows,
@@ -107,9 +107,7 @@ function OwnAuthorityRequests({
           {history.isLoading ? (
             <Loading>Loading your requests…</Loading>
           ) : history.isError ? (
-            <LoadError retry={() => history.refetch()} busy={history.isFetching}>
-              Your authority requests could not be loaded.
-            </LoadError>
+            <QueryLoadError query={history}>Your authority requests could not be loaded.</QueryLoadError>
           ) : requests.length === 0 ? (
             <Text style={styles.muted}>No authority requests yet.</Text>
           ) : (
@@ -140,9 +138,7 @@ function OwnAuthorityRequests({
           {companies.isLoading || directory.isLoading ? (
             <Loading>Loading your companies…</Loading>
           ) : companies.isError ? (
-            <LoadError retry={() => companies.refetch()} busy={companies.isFetching}>
-              Your companies could not be loaded.
-            </LoadError>
+            <QueryLoadError query={companies}>Your companies could not be loaded.</QueryLoadError>
           ) : !company ? (
             <CompanyContextNotice />
           ) : null}

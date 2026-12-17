@@ -34,6 +34,7 @@ import {
   FormActions,
   LinkRow,
   LoadError,
+  QueryLoadError,
   Loading,
   MoreToggle,
   Rows,
@@ -248,11 +249,7 @@ export function AwardRecord({
           )}
         </Section>
       )}
-      {visible && events.isError && (
-        <LoadError retry={() => events.refetch()} busy={events.isFetching}>
-          Vesting events could not be loaded.
-        </LoadError>
-      )}
+      {visible && events.isError && <QueryLoadError query={events}>Vesting events could not be loaded.</QueryLoadError>}
       {visible && (ends.isError || reversals.isError) && (
         <LoadError
           retry={() => Promise.all([ends.refetch(), reversals.refetch()])}

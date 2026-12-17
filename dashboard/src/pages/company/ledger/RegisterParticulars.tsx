@@ -10,7 +10,7 @@ import {
   useRegisterParticulars,
   useRegisterSectionReadiness,
 } from '@ledova/shared';
-import { Section, LoadError, Loading } from '@components/Ledger';
+import { Section, QueryLoadError, Loading } from '@components/Ledger';
 
 import { GroupedRecords } from './GroupedRecords';
 import { ParticularsRecord } from './ParticularsRecord';
@@ -69,16 +69,12 @@ export function RegisterParticulars({
   return (
     <Section title={COPY.TITLE}>
       {appointments.isError && (
-        <LoadError retry={() => appointments.refetch()} busy={appointments.isFetching}>
-          Your appointments could not be loaded.
-        </LoadError>
+        <QueryLoadError query={appointments}>Your appointments could not be loaded.</QueryLoadError>
       )}
       {changes.isPending ? (
         <Loading>Loading particulars changes…</Loading>
       ) : changes.isError ? (
-        <LoadError retry={() => changes.refetch()} busy={changes.isFetching}>
-          Particulars changes could not be loaded.
-        </LoadError>
+        <QueryLoadError query={changes}>Particulars changes could not be loaded.</QueryLoadError>
       ) : null}
       <GroupedRecords grouping={PARTICULARS_GROUPS} rows={rows} requested={landed} />
     </Section>

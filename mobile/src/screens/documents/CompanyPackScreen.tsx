@@ -11,7 +11,16 @@ import {
   useErrorSummary,
   type OrderSubmissionOwner,
 } from '@ledova/shared';
-import { Action, Actions, FormActions, LoadError, Loading, Outcome, Section, ShowMore } from '../../components/Ledger';
+import {
+  Action,
+  Actions,
+  FormActions,
+  QueryLoadError,
+  Loading,
+  Outcome,
+  Section,
+  ShowMore,
+} from '../../components/Ledger';
 import { Page } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
 import { CompanyScopedPage } from '../../components/CompanyScopedPage';
@@ -89,9 +98,7 @@ function OwnCompanyPack({
     >
       <Section title="Prepared packs">
         {appointments.isError ? (
-          <LoadError retry={() => appointments.refetch()} busy={appointments.isFetching}>
-            Your appointments could not be loaded.
-          </LoadError>
+          <QueryLoadError query={appointments}>Your appointments could not be loaded.</QueryLoadError>
         ) : appointments.isSuccess && !appointments.isFetching && !appointment ? (
           <Text style={styles.muted}>A current administrator appointment for this company is required.</Text>
         ) : !appointment ? (

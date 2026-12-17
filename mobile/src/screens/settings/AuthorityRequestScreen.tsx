@@ -21,7 +21,7 @@ import {
   Action,
   Fact,
   FormActions,
-  LoadError,
+  QueryLoadError,
   Loading,
   Rows,
   Section,
@@ -94,11 +94,7 @@ function OwnAuthorityRequest({
   const request = history.data?.find((item) => item.uuid === uuid);
   let content: ReactNode;
   if (history.isError)
-    content = (
-      <LoadError retry={() => history.refetch()} busy={history.isFetching}>
-        Your authority requests could not be loaded.
-      </LoadError>
-    );
+    content = <QueryLoadError query={history}>Your authority requests could not be loaded.</QueryLoadError>;
   else if (!history.data || (!request && history.isFetching)) content = <Loading>Loading your request…</Loading>;
   else if (!request) content = <Text style={styles.muted}>This authority request is not one of yours.</Text>;
   else

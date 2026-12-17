@@ -407,6 +407,20 @@ export function LoadError({
   );
 }
 
+export function QueryLoadError({
+  query,
+  children,
+}: {
+  query: { refetch: () => unknown; isFetching: boolean };
+  children: string;
+}) {
+  return (
+    <LoadError retry={() => query.refetch()} busy={query.isFetching}>
+      {children}
+    </LoadError>
+  );
+}
+
 export function FormActions({ children }: { children: ReactNode }) {
   const styles = useActionsStyles();
   return <View style={[styles.actions, styles.ruled]}>{children}</View>;

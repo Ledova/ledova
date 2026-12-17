@@ -10,7 +10,7 @@ import {
   useParticularsMember,
   useSubmissionOwner,
 } from '@ledova/shared';
-import { Row, Rows, Section, LoadError, Loading } from '@components/Ledger';
+import { Row, Rows, Section, LoadError, QueryLoadError, Loading } from '@components/Ledger';
 import { Page } from '@components/Page';
 import { PageTitle } from '@components/PageTitle';
 import { ownerGuard } from '@pages/company/shared/ownerGuard';
@@ -93,9 +93,7 @@ function OwnParticulars({
     content = (
       <>
         {found.particulars.isError && (
-          <LoadError retry={() => found.particulars.refetch()} busy={found.particulars.isFetching}>
-            Their recorded particulars could not be loaded.
-          </LoadError>
+          <QueryLoadError query={found.particulars}>Their recorded particulars could not be loaded.</QueryLoadError>
         )}
         {recorded?.followsProfile ? (
           !found.particulars.isError && (

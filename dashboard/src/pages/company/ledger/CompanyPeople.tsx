@@ -7,7 +7,7 @@ import {
   type TokenHoldersResponse,
 } from '@ledova/shared';
 import { ErrorSummary } from '@components/ErrorSummary';
-import { Loading, LoadError, Outcome, Section, Failure } from '@components/Ledger';
+import { Loading, QueryLoadError, Outcome, Section, Failure } from '@components/Ledger';
 import { Modal } from '@components/Modal';
 import { Actions, FormActions, PageAction } from '@components/Page';
 import { useErrorSummary } from '@hooks/useErrorSummary';
@@ -146,18 +146,14 @@ export function CompanyPeople({
         </>
       )}
       {person.readable && person.query.isError ? (
-        <LoadError retry={() => person.query.refetch()} busy={person.query.isFetching}>
-          The company people could not be loaded.
-        </LoadError>
+        <QueryLoadError query={person.query}>The company people could not be loaded.</QueryLoadError>
       ) : person.readable && !person.peopleReady && !person.busy ? (
         <Loading>Loading company people…</Loading>
       ) : null}
       <Outcome>{person.outcome && adding !== null ? `${person.outcome} No shares assigned.` : person.outcome}</Outcome>
       {!person.editing && <Failure>{person.error}</Failure>}
       {person.appointments.isError && (
-        <LoadError retry={() => person.appointments.refetch()} busy={person.appointments.isFetching}>
-          Your appointments could not be loaded.
-        </LoadError>
+        <QueryLoadError query={person.appointments}>Your appointments could not be loaded.</QueryLoadError>
       )}
       {person.editing ? (
         <PersonForm person={person} />

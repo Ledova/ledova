@@ -1,5 +1,5 @@
 import { DESTINATIONS, useCompanyTeam, useSubmissionOwner, type OrderSubmissionOwner } from '@ledova/shared';
-import { Failure, LoadError, Loading, Section } from '@components/Ledger';
+import { Failure, QueryLoadError, Loading, Section } from '@components/Ledger';
 import { PageLink } from '@components/Page';
 import { useCompanyContext } from '@hooks/useCompanyContext';
 import { useSettingsNavigation } from '@hooks/useSettingsNavigation';
@@ -34,9 +34,7 @@ function OwnAppointments({
     <>
       <Section title="Your appointments">
         {own.isError ? (
-          <LoadError retry={() => own.refetch()} busy={own.isFetching}>
-            Your appointments could not be loaded.
-          </LoadError>
+          <QueryLoadError query={own}>Your appointments could not be loaded.</QueryLoadError>
         ) : own.isPending || own.isFetching ? (
           <Loading>Loading your appointments…</Loading>
         ) : appointments.length === 0 ? (

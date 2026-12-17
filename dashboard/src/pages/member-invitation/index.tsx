@@ -13,7 +13,7 @@ import {
 import { AuthHeader, AuthLayout } from '@components/auth';
 import { Field, TextInput } from '@components/Field';
 import { InSignedInFrame } from '@components/InSignedInFrame';
-import { Loading, LoadError, Row, Rows, Section, Failure } from '@components/Ledger';
+import { Loading, LoadError, QueryLoadError, Row, Rows, Section, Failure } from '@components/Ledger';
 import { FormActions, Page, PageAction, PageLink } from '@components/Page';
 import { PageTitle } from '@components/PageTitle';
 import { useAccountReturn } from '@hooks/useAccountReturn';
@@ -76,14 +76,10 @@ export default function MemberInvitationPage() {
           <p className="text-sm text-text-muted">Sign in using the email address that received the invitation.</p>
         </>
       ) : preferences.isError ? (
-        <LoadError retry={() => preferences.refetch()} busy={preferences.isFetching}>
-          Your signed-in account could not be checked.
-        </LoadError>
+        <QueryLoadError query={preferences}>Your signed-in account could not be checked.</QueryLoadError>
       ) : profile.profile.isError ||
         (!profile.profile.isLoading && !profile.profile.isFetching && !profile.userProfile) ? (
-        <LoadError retry={() => profile.profile.refetch()} busy={profile.profile.isFetching}>
-          Your account setup could not be checked.
-        </LoadError>
+        <QueryLoadError query={profile.profile}>Your account setup could not be checked.</QueryLoadError>
       ) : setupRequired && !preferences.isLoading && !preferences.isFetching ? (
         <>
           <p className="text-sm text-text-muted">Complete your account setup to review this invitation.</p>

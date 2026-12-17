@@ -17,7 +17,7 @@ import {
 } from '@ledova/shared';
 import { Actions, Page } from '@components/Page';
 import { PageTitle } from '@components/PageTitle';
-import { LoadError, Loading, Row, Rows, Section, Status } from '@components/Ledger';
+import { LoadError, QueryLoadError, Loading, Row, Rows, Section, Status } from '@components/Ledger';
 import { registerPlace } from '@pages/company/ledger/shared/registerPlace';
 import { ClassRights, ClassRightsEditAction, RightsSummary } from './ClassRights';
 import { BROWSER_FILES } from '@utils/saveFile';
@@ -156,13 +156,9 @@ function ShareClassWorkspace({
         setup={
           setup === null ? (
             data.register.isError ? (
-              <LoadError retry={() => data.register.refetch()} busy={data.register.isFetching}>
-                The current ownership could not be loaded.
-              </LoadError>
+              <QueryLoadError query={data.register}>The current ownership could not be loaded.</QueryLoadError>
             ) : appointments.isError ? (
-              <LoadError retry={() => appointments.refetch()} busy={appointments.isFetching}>
-                Your class setup access could not be loaded.
-              </LoadError>
+              <QueryLoadError query={appointments}>Your class setup access could not be loaded.</QueryLoadError>
             ) : (
               <Loading>Loading the share class…</Loading>
             )
@@ -280,9 +276,7 @@ function ShareClassDetails({
                 </p>
               )}
               {preferencesRead?.status === 'error' ? (
-                <LoadError retry={() => preferences.refetch()} busy={preferences.isFetching}>
-                  Your account could not be loaded.
-                </LoadError>
+                <QueryLoadError query={preferences}>Your account could not be loaded.</QueryLoadError>
               ) : data.register.isError ? (
                 <LoadError retry={data.register.refetch} busy={data.register.isFetching}>
                   The current ownership could not be loaded.

@@ -15,7 +15,17 @@ import {
   type OrderSubmissionOwner,
   type TokenHoldersResponse,
 } from '@ledova/shared';
-import { Action, Actions, FormActions, LoadError, Loading, Outcome, Rows, Section } from '../../components/Ledger';
+import {
+  Action,
+  Actions,
+  FormActions,
+  LoadError,
+  QueryLoadError,
+  Loading,
+  Outcome,
+  Rows,
+  Section,
+} from '../../components/Ledger';
 import { CustomModal } from '../../components/modal';
 import { Page } from '../../components/Page';
 import { Field } from '../../components/Field';
@@ -398,9 +408,7 @@ function MemberAccess({
           />
           {awards.isPending && <Loading>Loading company recipients…</Loading>}
           {awards.isError ? (
-            <LoadError retry={() => awards.refetch()} busy={awards.isFetching}>
-              The company recipients could not be loaded.
-            </LoadError>
+            <QueryLoadError query={awards}>The company recipients could not be loaded.</QueryLoadError>
           ) : (
             !!recipientsError && (
               <Text accessibilityRole="alert" style={styles.error}>

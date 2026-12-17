@@ -23,7 +23,7 @@ import {
   useRegisterAward,
   useRegisterGrants,
 } from '@ledova/shared';
-import { LoadError, Loading } from '@components/Ledger';
+import { QueryLoadError, Loading } from '@components/Ledger';
 import { Actions, Page, PageLink } from '@components/Page';
 import { PageTitle } from '@components/PageTitle';
 import { useLedgerNavigation } from '@components/LedgerNavigation';
@@ -144,25 +144,13 @@ function OwnAward({
 
   let content: ReactNode;
   if (preferences.isError)
-    content = (
-      <LoadError retry={() => preferences.refetch()} busy={preferences.isFetching}>
-        Your account could not be loaded.
-      </LoadError>
-    );
+    content = <QueryLoadError query={preferences}>Your account could not be loaded.</QueryLoadError>;
   else if (classes.isError)
-    content = (
-      <LoadError retry={() => classes.refetch()} busy={classes.isFetching}>
-        The register could not be loaded.
-      </LoadError>
-    );
+    content = <QueryLoadError query={classes}>The register could not be loaded.</QueryLoadError>;
   else if (!classes.data) content = <Loading>Loading the register…</Loading>;
   else if (!listed || !companyMatches) content = <PreparationNotice />;
   else if (appointments.isError)
-    content = (
-      <LoadError retry={() => appointments.refetch()} busy={appointments.isFetching}>
-        Your appointments could not be loaded.
-      </LoadError>
-    );
+    content = <QueryLoadError query={appointments}>Your appointments could not be loaded.</QueryLoadError>;
   else if (!appointments.isSuccess) content = <Loading>Loading your appointments…</Loading>;
   else if (!readable)
     content = (
@@ -171,17 +159,9 @@ function OwnAward({
       </p>
     );
   else if (registers.isError)
-    content = (
-      <LoadError retry={() => registers.refetch()} busy={registers.isFetching}>
-        The share class could not be loaded.
-      </LoadError>
-    );
+    content = <QueryLoadError query={registers}>The share class could not be loaded.</QueryLoadError>;
   else if (award.isError)
-    content = (
-      <LoadError retry={() => award.refetch()} busy={award.isFetching}>
-        This employee award could not be loaded.
-      </LoadError>
-    );
+    content = <QueryLoadError query={award}>This employee award could not be loaded.</QueryLoadError>;
   else if (!visible) content = <Loading>Loading the employee award…</Loading>;
   else content = null;
 
@@ -200,9 +180,9 @@ function OwnAward({
         {content}
         {visible && !appointment && <p className="text-sm text-text-muted">{COPY.READ_ONLY_NOTE}</p>}
         {visible && grants.isError && (
-          <LoadError retry={() => grants.refetch()} busy={grants.isFetching}>
+          <QueryLoadError query={grants}>
             The non-paid issues prepared from this award could not be loaded.
-          </LoadError>
+          </QueryLoadError>
         )}
         {award.data && (
           <AwardRecord

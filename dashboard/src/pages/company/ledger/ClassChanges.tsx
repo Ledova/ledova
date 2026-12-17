@@ -10,7 +10,7 @@ import {
   useRegisterEntryDeletion,
   useRegisterSectionReadiness,
 } from '@ledova/shared';
-import { Failure, LoadError, Outcome } from '@components/Ledger';
+import { Failure, QueryLoadError, Outcome } from '@components/Ledger';
 import { Modal } from '@components/Modal';
 import { PageAction } from '@components/Page';
 
@@ -40,9 +40,7 @@ export function ClassChanges({
     <>
       <div ref={changes} tabIndex={-1} className="flex flex-col gap-3 focus:outline-none">
         {visible && appointments.isError && (
-          <LoadError retry={() => appointments.refetch()} busy={appointments.isFetching}>
-            Your appointments could not be loaded.
-          </LoadError>
+          <QueryLoadError query={appointments}>Your appointments could not be loaded.</QueryLoadError>
         )}
         <ClassEntries
           history={history}
