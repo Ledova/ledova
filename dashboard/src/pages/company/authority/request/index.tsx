@@ -1,12 +1,6 @@
 import type { ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
-import {
-  DESTINATIONS,
-  failureSentence,
-  useAuthorityRequests,
-  useSubmissionOwner,
-  type OrderSubmissionOwner,
-} from '@ledova/shared';
+import { DESTINATIONS, failureSentence, useAuthorityRequests, useSubmissionOwner } from '@ledova/shared';
 import { QueryLoadError, Loading, Failure } from '@components/Ledger';
 import { Page } from '@components/Page';
 import { PageTitle } from '@components/PageTitle';
@@ -14,6 +8,7 @@ import { useCompanyContext } from '@hooks/useCompanyContext';
 import { AuthorityRequestRecord } from './AuthorityRequestRecord';
 import { AccountCheck } from '@components/AccountCheck';
 import { saveFile } from '@utils/saveFile';
+import type { OwnerProps } from '@components/OwnerProps';
 
 export default function CompanyAuthorityRequestPage() {
   const { uuid = '' } = useParams();
@@ -38,9 +33,7 @@ function OwnAuthorityRequest({
   owner,
   currentOwner,
   uuid,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
+}: OwnerProps & {
   uuid: string;
 }) {
   const { history, lifecycle, opening } = useAuthorityRequests({

@@ -1,10 +1,11 @@
-import { DESTINATIONS, useCompanyTeam, useSubmissionOwner, type OrderSubmissionOwner } from '@ledova/shared';
+import { DESTINATIONS, useCompanyTeam, useSubmissionOwner } from '@ledova/shared';
 import { Failure, QueryLoadError, Loading, Section } from '@components/Ledger';
 import { PageLink } from '@components/Page';
 import { useCompanyContext } from '@hooks/useCompanyContext';
 import { useSettingsNavigation } from '@hooks/useSettingsNavigation';
 import { AppointmentRecord } from '@components/AppointmentRecord';
 import { RevokeAppointmentDialog } from '@components/RevokeAppointmentDialog';
+import type { OwnerProps } from '@components/OwnerProps';
 
 export function YourAppointments() {
   const { owner, boundary } = useSubmissionOwner();
@@ -13,13 +14,7 @@ export function YourAppointments() {
   ) : null;
 }
 
-function OwnAppointments({
-  owner,
-  currentOwner,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-}) {
+function OwnAppointments({ owner, currentOwner }: OwnerProps) {
   const settings = useSettingsNavigation();
   const context = useCompanyContext();
   const team = useCompanyTeam({

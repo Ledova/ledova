@@ -30,6 +30,7 @@ import {
 
 import { CompanyContextNotice } from '@components/CompanyContextNotice';
 import { useCompanyContext } from '@hooks/useCompanyContext';
+import type { OwnerProps } from '@components/OwnerProps';
 import { ownerGuard } from '@pages/company/shared/ownerGuard';
 import { ImportForm } from './ImportForm';
 import { LoadError, Loading } from '@components/Ledger';
@@ -52,13 +53,7 @@ type FreshClassProps = {
   onConflict: () => void;
   administrator?: string;
 };
-export function NewClassSetup({
-  owner,
-  currentOwner,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-}) {
+export function NewClassSetup({ owner, currentOwner }: OwnerProps) {
   const client = useQueryClient();
   const [search] = useSearchParams();
   const companyContext = useCompanyContext();

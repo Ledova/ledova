@@ -10,7 +10,6 @@ import {
   useMountedLayoutRef,
   useSubmissionOwner,
   useUserPreferences,
-  type OrderSubmissionOwner,
   type OwnCompanyAppointment,
   useOwnAppointments,
   registerKey,
@@ -27,6 +26,7 @@ import { QueryLoadError, Loading } from '@components/Ledger';
 import { Actions, Page, PageLink } from '@components/Page';
 import { PageTitle } from '@components/PageTitle';
 import { useLedgerNavigation } from '@components/LedgerNavigation';
+import type { OwnerProps } from '@components/OwnerProps';
 import { ownerGuard } from '@pages/company/shared/ownerGuard';
 import { useRecordCompany } from '@pages/company/ledger/shared/useRecordCompany';
 import { PreparationNotice } from '@pages/company/ledger/shared/PreparationShell';
@@ -59,9 +59,7 @@ function OwnAward({
   currentOwner,
   token,
   uuid,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
+}: OwnerProps & {
   token: string;
   uuid: string;
 }) {

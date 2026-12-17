@@ -3,16 +3,11 @@ import { PreparationNotice, PreparationShell } from '@pages/company/ledger/share
 import { useMemo, useState, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 
-import {
-  DESTINATIONS,
-  REGISTER_PARTICULARS_COPY,
-  type OrderSubmissionOwner,
-  useParticularsMember,
-  useSubmissionOwner,
-} from '@ledova/shared';
+import { DESTINATIONS, REGISTER_PARTICULARS_COPY, useParticularsMember, useSubmissionOwner } from '@ledova/shared';
 import { Row, Rows, Section, LoadError, QueryLoadError, Loading } from '@components/Ledger';
 import { Page } from '@components/Page';
 import { PageTitle } from '@components/PageTitle';
+import type { OwnerProps } from '@components/OwnerProps';
 import { ownerGuard } from '@pages/company/shared/ownerGuard';
 import { shareholderPath } from '@pages/company/ledger/shared/shareholders';
 import { ParticularsForm } from './ParticularsForm';
@@ -39,10 +34,8 @@ function OwnParticulars({
   member,
   owner,
   currentOwner,
-}: {
+}: OwnerProps & {
   member: string;
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
 }) {
   const guard = useMemo(() => ownerGuard(owner, currentOwner), [owner, currentOwner]);
   const { classes, appointments, editing, registers, people, found } = useParticularsMember(owner, guard, member);
