@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { RecordShell, RecordDownloadFailure, RecordStage } from '@pages/company/ledger/shared/RecordShell';
+import { RecordDocumentActions, RecordShell, RecordStage } from '@pages/company/ledger/shared/RecordShell';
 import {
   REGISTER_ALLOTMENT_COPY as COPY,
   REGISTER_ALLOTMENT_DECISIONS,
@@ -18,7 +18,6 @@ import {
   useAllotmentRecordDownload,
 } from '@ledova/shared';
 import { Row, Rows } from '@components/Ledger';
-import { Actions, PageAction } from '@components/Page';
 import { DecisionTrail } from './DecisionTrail';
 import { RegisterDecisions } from '@pages/company/shared/RegisterDecisions';
 import { BROWSER_FILES } from '@utils/saveFile';
@@ -83,7 +82,6 @@ export function AllotmentRecord({
 }) {
   const download = useAllotmentRecordDownload(allotment, guard, BROWSER_FILES);
   const context = `allotment for ${allotment.name} prepared ${formatDateTime(allotment.createdAt)}`;
-  const documents: ('authority' | 'agreement' | 'receipt')[] = ['authority', 'agreement', 'receipt'];
   const decisionSteps = { ...steps, apply: undefined };
   const family = {
     ...REGISTER_ALLOTMENT_DECISIONS,
@@ -97,22 +95,7 @@ export function AllotmentRecord({
     [allotment.uuid, onReviewChange],
   );
   const documentsView = (
-    <>
-      <Actions>
-        {documents.map((kind) => (
-          <PageAction
-            key={kind}
-            label={`Download ${kind}`}
-            busy={download.isPending && download.variables === kind}
-            busyLabel="Downloading…"
-            context={context}
-            disabled={download.isPending}
-            onClick={() => download.mutate(kind)}
-          />
-        ))}
-      </Actions>
-      {download.isError && <RecordDownloadFailure error={download.error} />}
-    </>
+    <RecordDocumentActions documents={['authority', 'agreement', 'receipt']} context={context} download={download} />
   );
   return (
     <RecordShell hidden={!visible || collapsed} ruled={ruled} focusKey={focusKey}>

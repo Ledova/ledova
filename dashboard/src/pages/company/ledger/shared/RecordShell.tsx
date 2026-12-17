@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { REGISTER_COPY, STAGE_TONES, apiErrorSentence } from '@ledova/shared';
 import { Outcome, Row, Status, Failure } from '@components/Ledger';
+import { Actions, PageAction } from '@components/Page';
 import type { Landed } from '@pages/company/ledger/shared/registerPlace';
 
 export function RecordShell({
@@ -51,5 +52,40 @@ export function RecordDownloadFailure({ error, children }: { error?: unknown; ch
     <Failure>
       {children ?? apiErrorSentence(error, REGISTER_COPY.DOWNLOAD_FAILED, REGISTER_COPY.DOWNLOAD_FAILED)}
     </Failure>
+  );
+}
+
+export function RecordDocumentActions<Kind extends string>({
+  documents,
+  context,
+  download,
+}: {
+  documents: readonly Kind[];
+  context: string;
+  download: {
+    isPending: boolean;
+    variables?: Kind;
+    isError: boolean;
+    error: unknown;
+    mutate: (kind: Kind) => void;
+  };
+}) {
+  return (
+    <>
+      <Actions>
+        {documents.map((kind) => (
+          <PageAction
+            key={kind}
+            label={`Download ${kind}`}
+            busy={download.isPending && download.variables === kind}
+            busyLabel="Downloading…"
+            context={context}
+            disabled={download.isPending}
+            onClick={() => download.mutate(kind)}
+          />
+        ))}
+      </Actions>
+      {download.isError && <RecordDownloadFailure error={download.error} />}
+    </>
   );
 }
