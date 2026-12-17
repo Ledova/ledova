@@ -1,7 +1,15 @@
-import { useSubmissionOwner } from '@ledova/shared';
+import { useSubmissionOwner, type OrderSubmissionOwner } from '@ledova/shared';
 import { useMemberRecordsState } from '../contexts';
 import { orderSubmissionSession } from '../services/orderSubmissions';
 import { useRetainedScope } from './useRetainedScope';
+
+export type RetainedCompanyScopeProps = {
+  owner: OrderSubmissionOwner;
+  currentOwner: () => OrderSubmissionOwner | null;
+  accountOwner: () => OrderSubmissionOwner | null;
+  available: boolean;
+  company: string;
+};
 
 export function useRetainedCompanyScope(company: string, requested: string) {
   const { owner, boundary, preferences } = useSubmissionOwner(orderSubmissionSession);

@@ -27,7 +27,7 @@ import {
 } from '../../components/Ledger';
 import { Page } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
-import { CompanyScopedPage } from '../../components/CompanyScopedPage';
+import { CompanyScopedPage, type CompanyPageProps } from '../../components/CompanyScopedPage';
 import { Field } from '../../components/Field';
 import { DocumentClass } from './DocumentClass';
 import { useAppTheme } from '../../contexts';
@@ -47,17 +47,7 @@ export function InspectionCopiesScreen() {
   );
 }
 
-function CompanyInspectionCopies({
-  owner,
-  currentOwner,
-  company,
-  available,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-  company: string;
-  available: boolean;
-}) {
+function CompanyInspectionCopies({ owner, currentOwner, company, available }: CompanyPageProps) {
   const theme = useAppTheme();
   const styles = useCompanyStyles();
   const [chosen, setChosen] = useState<string | null>(null);

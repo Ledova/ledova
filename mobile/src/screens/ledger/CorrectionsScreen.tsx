@@ -39,7 +39,7 @@ import {
 import { CustomModal } from '../../components/modal';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
-import { CompanyScopedPage } from '../../components/CompanyScopedPage';
+import { CompanyScopedPage, type CompanyPageProps } from '../../components/CompanyScopedPage';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { ClassEntries } from './ClassEntries';
@@ -75,11 +75,7 @@ function CompanyCorrections({
   available,
   company,
   landing,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-  available: boolean;
-  company: string;
+}: CompanyPageProps & {
   landing: Landing;
 }) {
   const client = useQueryClient();

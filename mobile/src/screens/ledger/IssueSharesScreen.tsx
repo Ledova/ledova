@@ -17,7 +17,7 @@ import { Action, Actions, FormActions, Loading, Section, useCardStyles } from '.
 import { LeaveWarning } from '../../components/LeaveWarning';
 import { Choices } from '../../components/Field';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
-import { CompanyScopedPage } from '../../components/CompanyScopedPage';
+import { CompanyScopedPage, type CompanyPageProps } from '../../components/CompanyScopedPage';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { GroupedRecords } from './GroupedRecords';
 import { RegisterTaskPage } from './RegisterTaskPage';
@@ -59,11 +59,7 @@ function CompanyIssues({
   available,
   company,
   request,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-  available: boolean;
-  company: string;
+}: CompanyPageProps & {
   request?: IssueRequest;
 }) {
   const { page, content, toTop, focusRecord } = useRecordFocus();

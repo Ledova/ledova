@@ -7,7 +7,6 @@ import {
   pageOf,
   useRegisterActivity,
   useRegisterClasses,
-  type OrderSubmissionOwner,
   type RegisterActivity,
 } from '@ledova/shared';
 import { FilterPopover } from '../../components/FilterPopover';
@@ -15,7 +14,7 @@ import { Action, Actions, LinkRow, LoadError, QueryLoadError, Loading, Rows, Sec
 import { Page } from '../../components/Page';
 import { Pager } from '../../components/Pager';
 import { RegisterAccess } from '../../components/RegisterAccess';
-import { CompanyScopedPage } from '../../components/CompanyScopedPage';
+import { CompanyScopedPage, type CompanyPageProps } from '../../components/CompanyScopedPage';
 import { SelectField } from '../../components/SelectField';
 import { ownerGuard } from '../../hooks/useOwnerGuard';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
@@ -45,13 +44,7 @@ function CompanyActivity({
   company,
   available,
   pending,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-  company: string;
-  available: boolean;
-  pending: boolean;
-}) {
+}: CompanyPageProps & { pending: boolean }) {
   const look = useLedgerStyles();
   const navigation = useNavigation<NavigationProp<SignedInStackParamList>>();
   const focused = useIsFocused();

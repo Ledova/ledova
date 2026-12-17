@@ -24,7 +24,6 @@ import {
   useRegisterGrants,
   useRegisters,
   useUserPreferences,
-  type OrderSubmissionOwner,
   type OwnCompanyAppointment,
 } from '@ledova/shared';
 import { Action, Actions, QueryLoadError, Loading } from '../../components/Ledger';
@@ -34,7 +33,7 @@ import { useAppTheme } from '../../contexts';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { useOwnerGuard } from '../../hooks/useOwnerGuard';
-import { useRetainedCompanyScope } from '../../hooks/useRetainedCompanyScope';
+import { useRetainedCompanyScope, type RetainedCompanyScopeProps } from '../../hooks/useRetainedCompanyScope';
 import { AwardRecord } from './AwardRecord';
 import { useShareholderStyles } from './useShareholderStyles';
 
@@ -71,12 +70,7 @@ function OwnAward({
   company,
   token,
   uuid,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-  accountOwner: () => OrderSubmissionOwner | null;
-  available: boolean;
-  company: string;
+}: RetainedCompanyScopeProps & {
   token: string;
   uuid: string;
 }) {

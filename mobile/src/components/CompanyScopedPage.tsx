@@ -5,13 +5,14 @@ import { orderSubmissionSession } from '../services/orderSubmissions';
 import { Page } from './Page';
 import { CompanyAccessNotice } from './RegisterAccess';
 
-type CompanyScopeProps = {
-  key: string;
+export type CompanyPageProps = {
   owner: OrderSubmissionOwner;
   currentOwner: () => OrderSubmissionOwner | null;
   company: string;
   available: boolean;
 };
+
+type CompanyScopeProps = CompanyPageProps & { key: string };
 
 export function CompanyScopedPage({
   testID,

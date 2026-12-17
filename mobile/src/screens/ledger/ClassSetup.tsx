@@ -49,6 +49,7 @@ import { ImportForm } from './ImportForm';
 import { NewClassRights, NewClassRightsAction } from './NewClassRights';
 import { RightsSummary } from './ClassRights';
 import { useLedgerStyles } from './useLedgerStyles';
+import type { RetainedCompanyScopeProps } from '../../hooks/useRetainedCompanyScope';
 
 const TITLE = DESTINATIONS.companyRegisterSetup.title;
 const NO_MEMBERS: RegisterTransferMember[] = [];
@@ -91,14 +92,10 @@ export function NewClassSetup({
   company,
   onContinue,
   ...flow
-}: Flow & {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-  accountOwner: () => OrderSubmissionOwner | null;
-  available: boolean;
-  company: string;
-  onContinue: (token: string) => void;
-}) {
+}: Flow &
+  RetainedCompanyScopeProps & {
+    onContinue: (token: string) => void;
+  }) {
   const look = useLedgerStyles();
   const client = useQueryClient();
   const [held, setHeld] = useState(false);
@@ -417,26 +414,22 @@ export function ClassSetup({
   classContentHeld,
   onCannotOpen,
   ...flow
-}: Flow & {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-  accountOwner: () => OrderSubmissionOwner | null;
-  available: boolean;
-  company: string;
-  token: string;
-  externalHeld: boolean;
-  fromShareholders: boolean;
-  onHeldChange: (held: boolean) => void;
-  onRecordsChanged: () => void;
-  classFields: (recordFields: ReactNode) => ReactNode;
-  classActions: ReactNode;
-  classHeld: boolean;
-  classContent: ReactNode;
-  rightsActions: ReactNode;
-  classReview: ReactNode;
-  classContentHeld: boolean;
-  onCannotOpen?: () => void;
-}) {
+}: Flow &
+  RetainedCompanyScopeProps & {
+    token: string;
+    externalHeld: boolean;
+    fromShareholders: boolean;
+    onHeldChange: (held: boolean) => void;
+    onRecordsChanged: () => void;
+    classFields: (recordFields: ReactNode) => ReactNode;
+    classActions: ReactNode;
+    classHeld: boolean;
+    classContent: ReactNode;
+    rightsActions: ReactNode;
+    classReview: ReactNode;
+    classContentHeld: boolean;
+    onCannotOpen?: () => void;
+  }) {
   const look = useLedgerStyles();
   const link = useLinkStyle();
   const client = useQueryClient();

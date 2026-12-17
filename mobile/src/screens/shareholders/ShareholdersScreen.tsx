@@ -13,7 +13,6 @@ import {
   shareholderList,
   useErrorSummary,
   usePersonRegistration,
-  type OrderSubmissionOwner,
   type Person,
   type RegisterEntryKind,
   type TokenHoldersResponse,
@@ -43,7 +42,7 @@ import { useAppTheme } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
 import { RegisterLoadState, RegisterUnavailable } from '../../components/RegisterAccess';
-import { CompanyScopedPage } from '../../components/CompanyScopedPage';
+import { CompanyScopedPage, type CompanyPageProps } from '../../components/CompanyScopedPage';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { AddShareholder } from './AddShareholder';
@@ -67,17 +66,7 @@ export function ShareholdersScreen() {
   );
 }
 
-function CompanyShareholders({
-  owner,
-  currentOwner,
-  available,
-  company,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-  available: boolean;
-  company: string;
-}) {
+function CompanyShareholders({ owner, currentOwner, available, company }: CompanyPageProps) {
   const theme = useAppTheme();
   const form = useCompanyStyles();
   const look = useShareholderStyles();
