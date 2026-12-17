@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { Text, View, type ViewInstance } from 'react-native';
 import { useNavigation, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -17,7 +17,6 @@ import {
   ownAppointmentsKey,
   registerHoldersKey,
   registerSteps,
-  useOwnAppointments,
   useRegisterEntries,
   useRegisterEntryDeletion,
   useRegisterImports,
@@ -42,6 +41,7 @@ import { ParticularsChanges } from './ParticularsChanges';
 import { RegisterTaskPage } from './RegisterTaskPage';
 import { useRecordFocus } from '../../hooks/useRecordFocus';
 import { useLedgerStyles } from './useLedgerStyles';
+import { useRegisterReadCheck } from './useRegisterReadCheck';
 
 const TITLE = DESTINATIONS.companyRegister.tasks.corrections;
 const LEDE = REGISTER_INTRO.corrections;
@@ -195,26 +195,7 @@ function ClassChanges({
   const form = useCompanyStyles();
   const client = useQueryClient();
   const token = register.token.uuid;
-  const source = useRef(sourceReady);
-  useLayoutEffect(() => {
-    source.current = sourceReady;
-  }, [sourceReady]);
-  const appointments = useOwnAppointments(owner, accountGuard, { session: orderSubmissionSession });
-  const readable = appointments.isSuccess && hasCurrentRegisterReadAuthority(appointments.data, company);
-  const check = useMemo(
-    () => () => {
-      guard();
-      const state = client.getQueryState<OwnCompanyAppointment[]>(ownAppointmentsKey(owner));
-      if (
-        !source.current ||
-        state?.status !== 'success' ||
-        state.fetchStatus !== 'idle' ||
-        !hasCurrentRegisterReadAuthority(state.data ?? [], company)
-      )
-        throw new Error('Refresh the register and your current company appointment.');
-    },
-    [client, owner, company, guard],
-  );
+  const { appointments, readable, check } = useRegisterReadCheck(owner, company, guard, accountGuard, sourceReady);
   const enabled = readable && !appointments.isFetching && sourceReady;
   const history = useRegisterEntries(owner, token, check, enabled, orderSubmissionSession);
   const imports = useRegisterImports(owner, token, check, enabled, orderSubmissionSession);

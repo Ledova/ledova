@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
+import { useLayoutEffect, type ReactNode, type RefObject } from 'react';
 import { Text, View, type ViewInstance } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -10,17 +10,13 @@ import {
   formatDate,
   formatDateTime,
   formatShortDate,
-  hasCurrentRegisterReadAuthority,
-  ownAppointmentsKey,
   particularsChanged,
   particularsKey,
   registerMembers,
-  useOwnAppointments,
   useParticularsRecordDownload,
   usePeople,
   useRegisterParticulars,
   type OrderSubmissionOwner,
-  type OwnCompanyAppointment,
   type RecordRow,
   type RegisterParticularsChange,
   type TokenHoldersResponse,
@@ -32,6 +28,7 @@ import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { GroupedRecords } from './GroupedRecords';
 import { RecordShell, RecordSummary, decisionTrail } from './IssueRecord';
 import { useLedgerStyles } from './useLedgerStyles';
+import { useRegisterReadCheck } from './useRegisterReadCheck';
 
 type Held = { name: string; residentialAddress: string; asAt: string };
 
@@ -166,26 +163,7 @@ export function ParticularsChanges({
 }) {
   const look = useLedgerStyles();
   const client = useQueryClient();
-  const source = useRef(sourceReady);
-  useLayoutEffect(() => {
-    source.current = sourceReady;
-  }, [sourceReady]);
-  const appointments = useOwnAppointments(owner, accountGuard, { session: orderSubmissionSession });
-  const readable = appointments.isSuccess && hasCurrentRegisterReadAuthority(appointments.data, company);
-  const check = useMemo(
-    () => () => {
-      guard();
-      const state = client.getQueryState<OwnCompanyAppointment[]>(ownAppointmentsKey(owner));
-      if (
-        !source.current ||
-        state?.status !== 'success' ||
-        state.fetchStatus !== 'idle' ||
-        !hasCurrentRegisterReadAuthority(state.data ?? [], company)
-      )
-        throw new Error('Refresh the register and your current company appointment.');
-    },
-    [client, owner, company, guard],
-  );
+  const { appointments, readable, check } = useRegisterReadCheck(owner, company, guard, accountGuard, sourceReady);
   const changes = useRegisterParticulars(
     owner,
     company,
