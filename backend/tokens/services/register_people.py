@@ -1,4 +1,3 @@
-from collections import deque
 from uuid import UUID
 
 from django.apps import apps
@@ -12,8 +11,8 @@ from companies.services.company_deletion import (
     current_appointment,
     discard,
     follow_ups,
+    related_rows,
     remove,
-    reverse_relations,
     stored_files,
 )
 from tokens.exceptions import RegisterChangeConflict
@@ -83,25 +82,7 @@ def company_people(*, actor, company_id):
 def person_rows(member):
     allowed = {apps.get_model("tokens", name) for name in PERSON_PARTS}
     rows = {RegisterMember: list(RegisterMember._base_manager.filter(pk=member.pk).values())}
-    queue = deque([RegisterMember])
-    while queue:
-        owner = queue.popleft()
-        selected = [row["uuid"] for row in rows[owner]]
-        for related in reverse_relations(owner):
-            found = list(
-                related.related_model._base_manager.filter(**{f"{related.field.attname}__in": selected})
-                .order_by("pk")
-                .select_for_update()
-                .values()
-            )
-            known = {row["uuid"] for row in rows.get(related.related_model, [])}
-            extra = [row for row in found if row["uuid"] not in known]
-            if not extra:
-                continue
-            if related.many_to_many or related.related_model not in allowed:
-                raise ValidationError(PERSON_IN_USE)
-            rows.setdefault(related.related_model, []).extend(extra)
-            queue.append(related.related_model)
+    related_rows(rows, allowed, PERSON_IN_USE)
     return rows
 
 

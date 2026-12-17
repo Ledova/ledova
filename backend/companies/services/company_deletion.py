@@ -1,3 +1,5 @@
+from collections import deque
+
 from django.apps import apps
 from django.contrib.admin.models import LogEntry
 from django.db import DatabaseError, connections
@@ -95,6 +97,29 @@ def reverse_relations(model):
         for field in model._meta.get_fields(include_hidden=True)
         if field.auto_created and not field.concrete and field.is_relation
     ]
+
+
+def related_rows(rows, allowed, error):
+    queue = deque(rows)
+    while queue:
+        owner = queue.popleft()
+        selected = [row["uuid"] for row in rows[owner]]
+        for related in reverse_relations(owner):
+            target = related.related_model
+            found = list(
+                target._base_manager.filter(**{f"{related.field.attname}__in": selected})
+                .order_by("pk")
+                .select_for_update()
+                .values()
+            )
+            known = {row["uuid"] for row in rows.get(target, [])}
+            extra = [row for row in found if row["uuid"] not in known]
+            if not extra:
+                continue
+            if related.many_to_many or target not in allowed:
+                raise ValidationError(error)
+            rows.setdefault(target, []).extend(extra)
+            queue.append(target)
 
 
 def follow_ups(rows, notified, alias=None):
