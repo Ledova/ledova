@@ -12,11 +12,13 @@ import type { RootStackParamList } from '../../../navigation/AppNavigator';
 import { UserIcon, WarningCircleIcon } from 'phosphor-react-native';
 import { FIELD_LIMITS, useRole, useSignupUserProfile } from '@ledova/shared';
 import { useAppTheme, useThemedStyles } from '../../../contexts';
+import { useSignupFormStyles } from '../useSignupFormStyles';
 
 export function UserProfileScreen() {
   const theme = useAppTheme();
+  const formStyles = useSignupFormStyles();
   const { isCompany, isLoading: roleLoading } = useRole();
-  const styles = useThemedStyles((theme) => ({
+  const pageStyles = useThemedStyles((theme) => ({
     container: {
       flex: 1,
     },
@@ -29,32 +31,6 @@ export function UserProfileScreen() {
       marginTop: theme.spacing.md,
       fontSize: theme.fontSize.base,
       color: theme.colors.text.muted,
-    },
-    formContainer: {
-      backgroundColor: theme.colors.surface.raised,
-      borderRadius: theme.borderRadius.lg,
-      borderWidth: 1,
-      borderColor: theme.colors.border.default,
-      padding: theme.spacing.md,
-    },
-    errorContainer: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      backgroundColor: theme.colors.error.default + '1A',
-      borderWidth: 1,
-      borderColor: theme.colors.form.borderError,
-      borderRadius: theme.borderRadius.md,
-      padding: theme.spacing.md,
-      marginBottom: theme.spacing.lg,
-    },
-    errorText: {
-      color: theme.colors.form.error,
-      fontSize: theme.fontSize.sm,
-      marginLeft: theme.spacing.sm,
-      flex: 1,
-    },
-    fieldContainer: {
-      marginBottom: theme.spacing.lg,
     },
     errorStateContainer: {
       flex: 1,
@@ -76,6 +52,7 @@ export function UserProfileScreen() {
       marginBottom: theme.spacing.xl,
     },
   }));
+  const styles = { ...formStyles, ...pageStyles };
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const { form, errors, generalError, isLoading, isSubmitting, setFieldValue, handleSubmit, retryLoad } =
     useSignupUserProfile();

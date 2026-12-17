@@ -15,36 +15,12 @@ import { AuthSubmit } from '../../../components/auth/AuthSubmit';
 import { AuthFooter, AuthFooterText, AuthLink } from '../../../components/auth/AuthFooter';
 import { PasswordToggle } from '../../../components/Input';
 import { Field } from '../../../components/Field';
+import { useSignupFormStyles } from '../useSignupFormStyles';
 
 export function SignUpScreen() {
   const theme = useAppTheme();
-  const styles = useThemedStyles((theme) => ({
-    formContainer: {
-      backgroundColor: theme.colors.surface.raised,
-      borderRadius: theme.borderRadius.lg,
-      borderWidth: 1,
-      borderColor: theme.colors.border.default,
-      padding: theme.spacing.md,
-    },
-    errorContainer: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      backgroundColor: theme.colors.error.default + '1A',
-      borderWidth: 1,
-      borderColor: theme.colors.form.borderError,
-      borderRadius: theme.borderRadius.md,
-      padding: theme.spacing.md,
-      marginBottom: theme.spacing.lg,
-    },
-    errorText: {
-      color: theme.colors.form.error,
-      fontSize: theme.fontSize.sm,
-      marginLeft: theme.spacing.sm,
-      flex: 1,
-    },
-    fieldContainer: {
-      marginBottom: theme.spacing.lg,
-    },
+  const formStyles = useSignupFormStyles();
+  const pageStyles = useThemedStyles((theme) => ({
     passwordRequirements: {
       backgroundColor: theme.colors.surface.tertiary,
       borderRadius: theme.borderRadius.md,
@@ -93,6 +69,7 @@ export function SignUpScreen() {
       marginBottom: theme.spacing.lg,
     },
   }));
+  const styles = { ...formStyles, ...pageStyles };
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
 
   const {
