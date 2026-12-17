@@ -3,15 +3,14 @@ import { generatePath, useLocation } from 'react-router-dom';
 import { BuildingsIcon } from '@phosphor-icons/react';
 import {
   DESTINATIONS,
-  formatShareCount,
   failureStatus,
+  ownershipClassFacts,
   ownershipLabel,
   PERSONAL_OWNERSHIP,
   ownershipView,
   pageWith,
   rankOwnershipClasses,
   REGISTER_IMPORT_COPY,
-  sharePercentage,
   useCompanyOwnership,
   useRegisterActivity,
   useSubmissionOwner,
@@ -297,32 +296,11 @@ function SignedInOwnership({
                         ) : (
                           <>
                             <Rows>
-                              <Row inline label="Share class">
-                                {selectedClass.symbol}
-                              </Row>
-                              {!view.personalOnly && (
-                                <Row inline label="Issued shares">
-                                  {selectedClass.issuedSupply === null
-                                    ? 'Not recorded'
-                                    : formatShareCount(selectedClass.issuedSupply)}
+                              {ownershipClassFacts(view, selectedClass, !!record).map(({ label, value }) => (
+                                <Row key={label} inline label={label}>
+                                  {value}
                                 </Row>
-                              )}
-                              {record && (
-                                <Row inline label="Your shares">
-                                  {selectedClass.ownShares === null
-                                    ? 'Not recorded'
-                                    : formatShareCount(selectedClass.ownShares)}
-                                </Row>
-                              )}
-                              {record &&
-                                !view.personalOnly &&
-                                selectedClass.issuedSupply !== null &&
-                                selectedClass.issuedSupply !== '0' &&
-                                selectedClass.ownShares !== null && (
-                                  <Row inline label="Your share of this class">
-                                    {sharePercentage(selectedClass.ownShares, selectedClass.issuedSupply)}
-                                  </Row>
-                                )}
+                              ))}
                             </Rows>
                             {company.canReadRegister ? (
                               <>

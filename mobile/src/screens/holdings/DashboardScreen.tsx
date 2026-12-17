@@ -11,6 +11,7 @@ import {
   memberLabel,
   ownershipLabel,
   ownMemberRecordsKey,
+  ownershipClassFacts,
   ownershipColorIndex,
   ownershipMetrics,
   ownershipView,
@@ -768,28 +769,11 @@ function ClassDetails({
   return (
     <Section title={chosen.name}>
       <Rows>
-        <Fact inline label="Share class">
-          {chosen.symbol}
-        </Fact>
-        {!view.personalOnly && (
-          <Fact inline label="Issued shares">
-            {chosen.issuedSupply === null ? 'Not recorded' : formatShareCount(chosen.issuedSupply)}
+        {ownershipClassFacts(view, chosen, !!record).map(({ label, value }) => (
+          <Fact key={label} inline label={label}>
+            {value}
           </Fact>
-        )}
-        {record && (
-          <Fact inline label="Your shares">
-            {chosen.ownShares === null ? 'Not recorded' : formatShareCount(chosen.ownShares)}
-          </Fact>
-        )}
-        {record &&
-          !view.personalOnly &&
-          chosen.issuedSupply !== null &&
-          chosen.issuedSupply !== '0' &&
-          chosen.ownShares !== null && (
-            <Fact inline label="Your share of this class">
-              {sharePercentage(chosen.ownShares, chosen.issuedSupply)}
-            </Fact>
-          )}
+        ))}
       </Rows>
       {children}
     </Section>

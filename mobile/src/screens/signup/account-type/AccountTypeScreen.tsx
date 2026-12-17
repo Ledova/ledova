@@ -2,7 +2,7 @@ import { View, Text, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 import { WarningCircleIcon, UserIcon, BuildingsIcon } from 'phosphor-react-native';
-import { useSignupAccountType } from '@ledova/shared';
+import { SIGNUP_ACCOUNT_TYPES, useSignupAccountType } from '@ledova/shared';
 import { GradientBackground } from '../../../components/GradientBackground';
 import { AuthTopBar, ScreenHeader } from '../../../components/header';
 import { AuthDivider } from '../../../components/auth/AuthDivider';
@@ -10,20 +10,7 @@ import { AuthFooter, AuthFooterText, AuthLink } from '../../../components/auth/A
 import type { RootStackParamList } from '../../../navigation/AppNavigator';
 import { useAppTheme, useThemedStyles } from '../../../contexts';
 
-const ACCOUNT_TYPES = [
-  {
-    role: 'investor',
-    title: 'Individual investor',
-    description: 'Invest in private-company shares and track your holdings.',
-    icon: UserIcon,
-  },
-  {
-    role: 'company',
-    title: 'Company representative',
-    description: 'Register your company and manage its share register.',
-    icon: BuildingsIcon,
-  },
-] as const;
+const ACCOUNT_ICONS = { investor: UserIcon, company: BuildingsIcon } as const;
 
 export function AccountTypeScreen() {
   const theme = useAppTheme();
@@ -115,8 +102,8 @@ export function AccountTypeScreen() {
           ) : null}
 
           <View style={styles.choices}>
-            {ACCOUNT_TYPES.map((option) => {
-              const Icon = option.icon;
+            {SIGNUP_ACCOUNT_TYPES.map((option) => {
+              const Icon = ACCOUNT_ICONS[option.role];
               return (
                 <Pressable
                   key={option.role}
