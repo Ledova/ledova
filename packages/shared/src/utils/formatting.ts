@@ -1,4 +1,15 @@
+import type { Company } from '../types';
+
 export const formatShareCount = (shares: string) => shares.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+export function formatCompanyAddress(company?: Company | null) {
+  const street = [
+    company?.addressLine1,
+    company?.addressLine2,
+    [company?.city, company?.state, company?.postcode].filter(Boolean).join(' '),
+  ].filter(Boolean);
+  return street.length ? [...street, company?.country].filter(Boolean).join(', ') : '';
+}
 
 export function formatMoney(amount: string, currency: string): string {
   const [whole = '0', fraction = ''] = amount.split('.');

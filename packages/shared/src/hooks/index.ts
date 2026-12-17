@@ -18,7 +18,7 @@ export {
 } from './useRegisterDecision';
 export type { RegisterDecisionFamily } from './useRegisterDecision';
 export { canAdministerCompany, useCompanySelection, ownCompaniesKey } from './useCompanySelection';
-export { useCompanyDeletion } from './useCompanyDeletion';
+export { invalidateCompanyQueries, useCompanyDeletion } from './useCompanyDeletion';
 export { useConfirmedDeletion } from './useConfirmedDeletion';
 export { COMPANY_EDIT_FIELDS, useEditCompanyForm } from './useEditCompanyForm';
 export type { EditCompanyFormProps } from './useEditCompanyForm';

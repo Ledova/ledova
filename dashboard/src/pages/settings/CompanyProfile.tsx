@@ -6,10 +6,10 @@ import {
   type Company,
   DESTINATIONS,
   failureSentence,
-  ownCompaniesKey,
+  formatCompanyAddress,
+  invalidateCompanyQueries,
   useCompanyDeletion,
   useCompanySelection,
-  REGISTER_QUERY_KEY,
 } from '@ledova/shared';
 import { Modal } from '@components/Modal';
 import { Actions, PageAction } from '@components/Page';
@@ -34,21 +34,8 @@ function CompanyDetails({ data }: { data: ReturnType<typeof useCompanySelection>
     setEditing(null);
     requestAnimationFrame(() => editAction.current?.focus());
   };
-  const refresh = () =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: data.companyKey, exact: true }),
-      queryClient.invalidateQueries({ queryKey: ownCompaniesKey(data.owner) }),
-      queryClient.invalidateQueries({ queryKey: REGISTER_QUERY_KEY }),
-      queryClient.invalidateQueries({ queryKey: ['member-records'] }),
-    ]);
-  const street = company
-    ? [
-        company.addressLine1,
-        company.addressLine2,
-        [company.city, company.state, company.postcode].filter(Boolean).join(' '),
-      ].filter(Boolean)
-    : [];
-  const address = street.length ? [...street, company?.country].filter(Boolean).join(', ') : '';
+  const refresh = () => invalidateCompanyQueries(queryClient, data.owner, { companyKey: data.companyKey });
+  const address = formatCompanyAddress(company);
   return (
     <Section title="Company details">
       {data.isLoading ? (
