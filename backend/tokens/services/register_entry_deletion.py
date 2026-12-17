@@ -1,4 +1,4 @@
-from collections import defaultdict, deque
+from collections import defaultdict
 from uuid import UUID
 
 from django.apps import apps
@@ -11,6 +11,7 @@ from companies.services.company_deletion import (
     current_appointment,
     discard,
     follow_ups,
+    related_rows,
     remove,
     reverse_relations,
     stored_files,
@@ -155,30 +156,14 @@ def entry_rows(entry, source):
             if identifier:
                 rows[target] = list(target._base_manager.filter(pk=identifier).select_for_update().values())
     detached = defaultdict(set)
-    queue = deque(owner for owner in rows if owner is not RegisterEntry)
-    while queue:
-        owner = queue.popleft()
-        selected = [row["uuid"] for row in rows[owner]]
-        for related in reverse_relations(owner):
-            target = related.related_model
-            found = list(
-                target._base_manager.filter(**{f"{related.field.attname}__in": selected})
-                .order_by("pk")
-                .select_for_update()
-                .values()
-            )
-            if target is RegisterMemberParticulars and not related.many_to_many:
-                for row in found:
-                    detached[row["uuid"]].add(related.field.column)
-                continue
-            known = {row["uuid"] for row in rows.get(target, [])}
-            extra = [row for row in found if row["uuid"] not in known]
-            if not extra:
-                continue
-            if related.many_to_many or target is not decision:
-                raise ValidationError(NOT_SUPPORTED)
-            rows.setdefault(decision, []).extend(extra)
-            queue.append(decision)
+    related_rows(
+        rows,
+        {decision},
+        NOT_SUPPORTED,
+        exclude={RegisterEntry},
+        detached=detached,
+        detached_target=RegisterMemberParticulars,
+    )
     handled = {RegisterPosition, RegisterMemberCessation, model}
     for related in reverse_relations(RegisterEntry):
         if related.related_model in handled:
