@@ -1,12 +1,11 @@
 from pathlib import Path
 
+from shared.db.install import install_database_sql
 from shared.db.roles import quoted_roles
 from tokens.database_mirror_guards import _function
 
 
 def install(apps, schema_editor):
-    if schema_editor.connection.vendor != "postgresql":
-        return
     source = Path(__file__).with_name("database_award_guards.sql").read_text()
     names = (
         "tokens_employee_award_reversed",
@@ -22,13 +21,13 @@ def install(apps, schema_editor):
         "tokens_check_employee_award_allocation",
         "tokens_guard_employee_award_adjustment",
     )
+    statements = [_function(source, name) for name in names]
+    for filename in ("database_award_guards.sql", "database_allotment_guards.sql"):
+        digest_source = Path(__file__).with_name(filename).read_text()
+        statements.append(_function(digest_source, "tokens_register_grant_decision_digest"))
+    if not install_database_sql("\n".join(statements), schema_editor):
+        return
     with schema_editor.connection.cursor() as cursor:
-        operator, migrate = quoted_roles(cursor, ("operator", "migrate"))
-        for name in names:
-            cursor.execute(_function(source, name).replace("__OPERATOR__", operator).replace("__MIGRATE__", migrate))
-        for filename in ("database_award_guards.sql", "database_allotment_guards.sql"):
-            digest_source = Path(__file__).with_name(filename).read_text()
-            cursor.execute(_function(digest_source, "tokens_register_grant_decision_digest"))
         app, operator = quoted_roles(cursor, (), ("app", "operator"))
         for table in ("tokens_registerawardend", "tokens_registerawardvestingreversal"):
             cursor.execute(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY")

@@ -1,7 +1,7 @@
 import re
 from pathlib import Path
 
-from shared.db.roles import quoted_roles
+from shared.db.install import install_database_sql
 
 SQL = Path(__file__).with_suffix(".sql").read_text()
 
@@ -21,15 +21,10 @@ def _function(source, name):
 
 
 def install_member_validation(apps, schema_editor):
-    if schema_editor.connection.vendor != "postgresql":
-        return
-    with schema_editor.connection.cursor() as cursor:
-        cursor.execute(_function(SQL, "tokens_mirror_members_valid"))
+    install_database_sql(_function(SQL, "tokens_mirror_members_valid"), schema_editor)
 
 
 def install(apps, schema_editor):
-    if schema_editor.connection.vendor != "postgresql":
-        return
     source = Path(__file__).with_name("database_guards.sql").read_text()
     guard = _function(source, "tokens_guard_register_import")
     retained = "    IF TG_OP = 'DELETE' THEN\n        RAISE EXCEPTION 'Retain register imports"
@@ -43,9 +38,4 @@ def install(apps, schema_editor):
         "('opening', 'issue', 'transfer', 'cessation')",
         "('opening', 'issue', 'transfer', 'cessation', 'mirror_correction')",
     )
-    with schema_editor.connection.cursor() as cursor:
-        operator, migrate, app = quoted_roles(cursor, ("operator", "migrate", "app"))
-        compiled = SQL + "\n" + guard + "\n" + entry
-        cursor.execute(
-            compiled.replace("__OPERATOR__", operator).replace("__MIGRATE__", migrate).replace("__APP__", app)
-        )
+    install_database_sql(SQL + "\n" + guard + "\n" + entry, schema_editor)

@@ -1,15 +1,14 @@
 from pathlib import Path
 
+from shared.db.install import install_database_sql
 from shared.db.roles import quoted_roles
 
 
 def install(apps, schema_editor):
-    if schema_editor.connection.vendor != "postgresql":
+    if not install_database_sql(Path(__file__).with_suffix(".sql").read_text(), schema_editor):
         return
     with schema_editor.connection.cursor() as cursor:
-        operator, migrate, operator_role, app_role = quoted_roles(cursor, ("operator", "migrate"), ("operator", "app"))
-        source = Path(__file__).with_suffix(".sql").read_text()
-        cursor.execute(source.replace("@OPERATOR_ROLE@", operator).replace("@MIGRATE_ROLE@", migrate))
+        operator_role, app_role = quoted_roles(cursor, (), ("operator", "app"))
         cursor.execute(
             f"GRANT EXECUTE ON FUNCTION companies_disposal_allows(text, uuid) TO {operator_role}, {app_role}"
         )
