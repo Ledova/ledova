@@ -86,3 +86,26 @@ class RegisterProposalViewSet(AuthenticatedReadOnlyViewSet):
         if not proposal.file:
             raise NotFound("This record keeps no uploaded document copy.")
         return stream_stored_file(proposal.file, proposal.evidence_snapshot["mime_type"])
+
+
+class RegisterDecisionProposalViewSet(RegisterProposalViewSet):
+    abstract = True
+    decision_request_serializer = None
+    decision_preview_serializer = None
+    decision_decide_serializer = None
+    preview_decision = None
+    decide_proposal = None
+    decision_id_field = ""
+
+    def _decision(self, request, uuid, serializer_class, service):
+        serializer = validated(serializer_class(data=request.data))
+        return service(actor=request.user, **{self.decision_id_field: uuid}, **serializer.validated_data)
+
+    @action(detail=True, methods=["post"], url_path="decision-preview")
+    def decision_preview(self, request, uuid=None, format=None):
+        _, result = self._decision(request, uuid, self.decision_request_serializer, self.preview_decision)
+        return Response(self.decision_preview_serializer(result).data)
+
+    @action(detail=True, methods=["post"])
+    def decide(self, request, uuid=None, format=None):
+        return self._respond(self._decision(request, uuid, self.decision_decide_serializer, self.decide_proposal))
