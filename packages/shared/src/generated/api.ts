@@ -2181,7 +2181,6 @@ export interface ApiComponents {
       addressLine1?: string;
       addressLine2?: string;
       administrativeAccess: ApiComponents['schemas']['CompanyAdministrativeAccess'];
-      canIssueTokens: boolean;
       city?: string;
       companyType?: ApiComponents['schemas']['CompanyTypeEnum'];
       companyTypeDisplay: string;
@@ -2192,7 +2191,6 @@ export interface ApiComponents {
       email: string | null;
       foundedYear?: number | null;
       industry?: string;
-      isActive: boolean;
       isOwner: boolean;
       name: string;
       ownershipSharingChangedAt: string | null;
@@ -2217,7 +2215,6 @@ export interface ApiComponents {
       createdAt: string;
       displayName: string;
       industry: string;
-      isActive: boolean;
       isOwner: boolean;
       name: string;
       state: string;

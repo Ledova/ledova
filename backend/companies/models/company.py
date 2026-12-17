@@ -175,14 +175,6 @@ class Company(BaseModel):
         self._save_transition(update_fields=["status", "delisted_at", "delisting_reason", "updated_at"])
 
     @property
-    def is_active(self) -> bool:
-        return self.status == CompanyStatus.ACTIVE
-
-    @property
-    def can_issue_tokens(self) -> bool:
-        return self.status == CompanyStatus.ACTIVE
-
-    @property
     def display_name(self) -> str:
         return self.trading_name or self.name
 
