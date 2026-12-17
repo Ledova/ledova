@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useMountedRef } from './useMountedRef';
 import { getClassRights, recordClassRights } from '../services/class-rights';
 import { uploadRegisterEvidence } from '../services/register-commands';
 import type {
@@ -84,7 +85,7 @@ export function useClassRightsWriter({
   onRefused?: () => void;
 }) {
   const apiClient = useApiClient();
-  const mounted = useRef(true);
+  const mounted = useMountedRef();
   const preparation = useRef<Preparation | null>(null);
   const pending = useRef<Pending | null>(null);
   const uploads = useRef(new Map<string, Upload>());
@@ -95,12 +96,6 @@ export function useClassRightsWriter({
   const [error, setError] = useState('');
   const [outcome, setOutcome] = useState('');
   const [saved, setSaved] = useState<ClassRightsRevision | null>(null);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
   const check = () => {
     if (!mounted.current) throw createUserFriendlyError('Reopen the class rights before saving.');
     guard();

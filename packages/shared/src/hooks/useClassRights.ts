@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { useMountedRef } from './useMountedRef';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { READ_TIMING } from '../constants/api';
 import { downloadClassRightsFile, getClassRights } from '../services/class-rights';
@@ -51,14 +52,8 @@ export function useClassRights(
   const apiClient = useApiClient();
   const { owner, boundary, preferences } = useSubmissionOwner(session);
   const queryClient = useQueryClient();
-  const mounted = useRef(true);
+  const mounted = useMountedRef();
   const [downloading, setDownloading] = useState<string | null>(null);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
   const preferencesRead = queryClient.getQueryState(USER_PREFERENCES_QUERY_KEY);
   const enabled =
     !!owner &&

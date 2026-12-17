@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { uploadRefusal, type UploadFile } from '@ledova/shared';
+import { useRef, useState } from 'react';
+import { uploadRefusal, useMountedRef, type UploadFile } from '@ledova/shared';
 import { discardDocument, pickDocument, type PickedDocument } from '../services/documentCopies';
 
 export function usePickedDocument(value: UploadFile | null | undefined, onFile: (file: PickedDocument | null) => void) {
@@ -7,13 +7,7 @@ export function usePickedDocument(value: UploadFile | null | undefined, onFile: 
   const [refusal, setRefusal] = useState<string | null>(null);
   const [isPicking, setIsPicking] = useState(false);
   const picking = useRef(false);
-  const mounted = useRef(true);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
+  const mounted = useMountedRef();
 
   const choose = async () => {
     if (picking.current) return;

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useMountedRef } from './useMountedRef';
 import { useMutation } from '@tanstack/react-query';
 import { FIELD_LIMITS } from '../constants';
 import { updateCompany } from '../services/companies';
@@ -42,13 +43,7 @@ export function useEditCompanyForm(props: EditCompanyFormProps) {
   } as Draft;
   const [draft, setDraft] = useState(initial);
   const pendingRef = useRef(false);
-  const mounted = useRef(true);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
+  const mounted = useMountedRef();
   const [assertCurrent] = useState(() => read.assertCurrent);
   const guard = (uuid: string) => {
     if (!mounted.current) throw createUserFriendlyError('This company action is closed. Reopen it before continuing.');

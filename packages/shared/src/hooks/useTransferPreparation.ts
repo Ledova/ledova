@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useMountedRef } from './useMountedRef';
 import { useQueryClient } from '@tanstack/react-query';
 import { REGISTER_TRANSFER_COPY as COPY, REGISTER_TRANSFER_UNMET_COPY } from '../constants/business/register-transfers';
 import { uploadRegisterEvidence } from '../services/register-commands';
@@ -97,18 +98,12 @@ export function useTransferPreparation({
   const [files, setFiles] = useState<Partial<Record<TransferDocumentKind, RegisterDocumentFile>>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const mounted = useRef(true);
+  const mounted = useMountedRef();
   const pending = useRef(false);
   const uploads = useRef<Partial<Record<TransferDocumentKind, Uploaded>>>({});
   const [operation, setOperation] = useState<{ request: RegisterTransferPreparation; newParticulars: boolean } | null>(
     null,
   );
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
   const check = () => {
     guard();
     if (!mounted.current) throw createUserFriendlyError('This transfer form is closed. Reopen it before continuing.');
