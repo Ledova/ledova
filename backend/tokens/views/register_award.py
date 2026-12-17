@@ -5,9 +5,7 @@ from drf_spectacular.utils import (
     extend_schema_view,
 )
 from rest_framework.decorators import action
-from rest_framework.response import Response
 
-from shared.api.validation import validated
 from shared.views import AuthenticatedReadOnlyViewSet, stream_rechecked_file
 from tokens.models import (
     RegisterAward,
@@ -31,13 +29,7 @@ from tokens.services.register_awards import (
     record_award_vesting,
     record_award_vesting_reversal,
 )
-
-
-def _create(view, request, serializer_class, create):
-    serializer = validated(serializer_class(data=request.data))
-    record, created = create(actor=request.user, **serializer.validated_data)
-    current = view.get_queryset().get(pk=record.pk)
-    return Response(view.get_serializer_class()(current).data, status=201 if created else 200)
+from tokens.views.creation import created_response
 
 
 @extend_schema_view(
@@ -75,7 +67,7 @@ class RegisterAwardViewSet(AuthenticatedReadOnlyViewSet):
         request=RegisterAwardCreateSerializer, responses={201: RegisterAwardSerializer, 200: RegisterAwardSerializer}
     )
     def create(self, request):
-        return _create(self, request, RegisterAwardCreateSerializer, record_award)
+        return created_response(request, RegisterAwardCreateSerializer, record_award, view=self)
 
     @extend_schema(responses={(200, "*/*"): OpenApiTypes.BINARY})
     @action(detail=True, methods=["get"])
@@ -119,7 +111,7 @@ class RegisterAwardVestingViewSet(AuthenticatedReadOnlyViewSet):
         responses={201: RegisterAwardVestingSerializer, 200: RegisterAwardVestingSerializer},
     )
     def create(self, request):
-        return _create(self, request, RegisterAwardVestingCreateSerializer, record_award_vesting)
+        return created_response(request, RegisterAwardVestingCreateSerializer, record_award_vesting, view=self)
 
     @extend_schema(responses={(200, "*/*"): OpenApiTypes.BINARY})
     @action(detail=True, methods=["get"])
@@ -147,7 +139,7 @@ class RegisterAwardEndViewSet(RegisterAwardVestingViewSet):
         responses={201: RegisterAwardEndSerializer, 200: RegisterAwardEndSerializer},
     )
     def create(self, request):
-        return _create(self, request, RegisterAwardEndCreateSerializer, record_award_end)
+        return created_response(request, RegisterAwardEndCreateSerializer, record_award_end, view=self)
 
 
 @extend_schema_view(
@@ -169,4 +161,6 @@ class RegisterAwardVestingReversalViewSet(RegisterAwardVestingViewSet):
         responses={201: RegisterAwardVestingReversalSerializer, 200: RegisterAwardVestingReversalSerializer},
     )
     def create(self, request):
-        return _create(self, request, RegisterAwardVestingReversalCreateSerializer, record_award_vesting_reversal)
+        return created_response(
+            request, RegisterAwardVestingReversalCreateSerializer, record_award_vesting_reversal, view=self
+        )
