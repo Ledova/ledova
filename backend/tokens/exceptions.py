@@ -17,6 +17,15 @@ class RegisterChangeConflict(APIException):
     default_detail = "The register operation conflicts with its recorded identity or holdings."
     default_code = "register_change_conflict"
 
+    @staticmethod
+    def differs(record, expected):
+        return any(getattr(record, key) != value for key, value in expected.items())
+
+    @staticmethod
+    def ensure(record, expected):
+        if RegisterChangeConflict.differs(record, expected):
+            raise RegisterChangeConflict()
+
 
 class InvitationEmailUnavailable(APIException):
     status_code = status.HTTP_503_SERVICE_UNAVAILABLE

@@ -92,11 +92,6 @@ def _own(association, actor):
     return result
 
 
-def _same(existing, values):
-    if any(getattr(existing, key) != value for key, value in values.items()):
-        raise RegisterChangeConflict()
-
-
 def issue_invitation(
     *, actor, operation_id, company, appointment, member, intended_email, acceptance_deadline=None, _code=None
 ):
@@ -112,7 +107,7 @@ def issue_invitation(
             "intended_email": intended_email,
         }
         if existing is not None:
-            _same(existing, values)
+            RegisterChangeConflict.ensure(existing, values)
             if acceptance_deadline is not None and existing.acceptance_deadline != acceptance_deadline:
                 raise RegisterChangeConflict()
             return existing, None, False
@@ -248,7 +243,7 @@ def accept_invitation(*, actor, code, user_account, confirmation):
             raise ValidationError("This invitation names a different recipient.")
         existing = MemberAssociation.objects.filter(invitation=invitation).first()
         if existing is not None:
-            _same(existing, {"user_id": current.pk, "user_account_id": account.pk})
+            RegisterChangeConflict.ensure(existing, {"user_id": current.pk, "user_account_id": account.pk})
             if not existing.current:
                 raise ValidationError("This association was revoked. Ask the company for a new invitation.")
             return existing
@@ -294,7 +289,7 @@ def revoke_association(*, actor, association_id, appointment, idempotency_key, r
             revoked_by=current, idempotency_key=idempotency_key
         ).first()
         if existing:
-            _same(existing, values)
+            RegisterChangeConflict.ensure(existing, values)
             return subject
         if not subject.current:
             raise RegisterChangeConflict()

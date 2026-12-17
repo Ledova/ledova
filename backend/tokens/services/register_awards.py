@@ -174,8 +174,7 @@ def record_award(
                     "preparing_appointment_id": source.pk,
                     "submitted_by_id": current_actor.pk,
                 }
-                if any(getattr(prior, key) != value for key, value in expected.items()):
-                    raise RegisterChangeConflict()
+                RegisterChangeConflict.ensure(prior, expected)
                 return prior, False
             _require_class(token)
             existing = RegisterMember.objects.filter(pk=member).first()
@@ -254,8 +253,7 @@ def record_award_vesting(*, actor, operation_id, appointment, award, shares, ves
                     "preparing_appointment_id": source.pk,
                     "submitted_by_id": current_actor.pk,
                 }
-                if any(getattr(prior, key) != value for key, value in expected.items()):
-                    raise RegisterChangeConflict()
+                RegisterChangeConflict.ensure(prior, expected)
                 return prior, False
             _require_class(token)
             _agreement_available(held)
@@ -330,8 +328,7 @@ def _record_award_adjustment(*, actor, operation_id, appointment, award, vesting
                 expected["vesting_id"] = vesting
             prior = model.objects.filter(pk=operation_id).first()
             if prior is not None:
-                if any(getattr(prior, key) != value for key, value in expected.items()):
-                    raise RegisterChangeConflict()
+                RegisterChangeConflict.ensure(prior, expected)
                 return prior, False
             _require_class(token)
             _agreement_available(held)

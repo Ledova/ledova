@@ -130,8 +130,7 @@ def _link(*, actor, company, member, token, evidence, category, appointment, ide
     if prior is None and source_import is not None:
         prior = RegisterMemberDocument.objects.filter(member_id=member, token_id=token, evidence=evidence).first()
     if prior is not None:
-        if any(getattr(prior, key) != value for key, value in expected.items()):
-            raise RegisterChangeConflict()
+        RegisterChangeConflict.ensure(prior, expected)
         if source_import is None and (prior.appointment_id != appointment.pk or prior.source_import_id is not None):
             raise RegisterChangeConflict()
         return prior, False

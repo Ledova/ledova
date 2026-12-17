@@ -149,8 +149,7 @@ def add_person(*, actor, operation_id, company, appointment, member, name, resid
         }
         prior = RegisterPersonRegistration.objects.filter(pk=operation_id).first()
         if prior is not None:
-            if any(getattr(prior, key) != value for key, value in expected.items()):
-                raise RegisterChangeConflict()
+            RegisterChangeConflict.ensure(prior, expected)
             return prior, False
         if RegisterMember.objects.filter(pk=member).exists():
             raise RegisterChangeConflict()

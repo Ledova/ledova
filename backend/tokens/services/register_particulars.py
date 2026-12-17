@@ -121,10 +121,7 @@ def edit_particulars(*, actor, operation_id, appointment, member, name, resident
                 "submitted_by_id": current_actor.pk,
                 "status": "applied",
             }
-            if (
-                any(getattr(existing, key) != value for key, value in recorded.items())
-                or _seen(existing.previous_particulars) != seen
-            ):
+            if RegisterChangeConflict.differs(existing, recorded) or _seen(existing.previous_particulars) != seen:
                 raise RegisterChangeConflict()
             return existing, False
         if current_associations(company_id=company.pk, member=subject.pk).exists():
