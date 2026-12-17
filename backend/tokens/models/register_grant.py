@@ -3,7 +3,7 @@ import uuid
 from django.db import models
 
 from shared.storage import private_storage
-from tokens.models.register_correction import RegisterProposalAuthority
+from tokens.models.register_correction import RegisterIssueProposal
 from tokens.models.register_decision import RegisterDecision, decision_constraints
 from tokens.querysets.register_award import RegisterAwardGrantQuerySet
 
@@ -12,21 +12,15 @@ def grant_evidence_path(instance, filename):
     return f"companies/{instance.company_id}/register-grants/{instance.pk}/{uuid.uuid4()}.bin"
 
 
-class RegisterGrant(RegisterProposalAuthority):
+class RegisterGrant(RegisterIssueProposal):
     objects = RegisterAwardGrantQuerySet.as_manager()
     company = models.ForeignKey("companies.Company", on_delete=models.PROTECT, related_name="register_grants")
     token = models.ForeignKey("tokens.ShareToken", on_delete=models.PROTECT, related_name="register_grants")
     award = models.ForeignKey("tokens.RegisterAward", on_delete=models.PROTECT, related_name="grants", null=True)
     member = models.UUIDField()
-    new_member = models.BooleanField()
-    name = models.CharField(max_length=255)
-    residential_address = models.TextField()
-    shares = models.DecimalField(max_digits=78, decimal_places=0)
-    company_event_on = models.DateField(null=True)
     terms_on = models.DateField()
     terms = models.CharField(max_length=1000)
     acceptance_required = models.BooleanField()
-    authority_evidence = models.ForeignKey("tokens.RegisterEvidence", on_delete=models.PROTECT, related_name="+")
     file = models.FileField(upload_to=grant_evidence_path, storage=private_storage, max_length=255)
     terms_evidence = models.ForeignKey("tokens.RegisterEvidence", on_delete=models.PROTECT, related_name="+")
     terms_fingerprint = models.CharField(max_length=64)

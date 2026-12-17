@@ -52,6 +52,18 @@ def correction_evidence_path(instance, filename):
     return f"companies/{instance.company_id}/register-corrections/{instance.pk}/{uuid.uuid4()}.bin"
 
 
+class RegisterIssueProposal(RegisterProposalAuthority):
+    new_member = models.BooleanField()
+    name = models.CharField(max_length=255)
+    residential_address = models.TextField()
+    shares = models.DecimalField(max_digits=78, decimal_places=0)
+    company_event_on = models.DateField(null=True)
+    authority_evidence = models.ForeignKey("tokens.RegisterEvidence", on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        abstract = True
+
+
 class RegisterCorrection(RegisterProposalAuthority):
     company = models.ForeignKey("companies.Company", on_delete=models.PROTECT, related_name="register_corrections")
     register = models.ForeignKey("tokens.ShareRegister", on_delete=models.PROTECT, related_name="corrections")

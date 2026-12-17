@@ -5,7 +5,7 @@ from django.db import models
 
 from shared.models import BaseModel
 from shared.storage import private_storage
-from tokens.models.register_correction import RegisterProposalAuthority
+from tokens.models.register_correction import RegisterIssueProposal
 from tokens.models.register_decision import RegisterDecision, decision_constraints
 from tokens.querysets.register_allotment import RegisterAllotmentQuerySet
 
@@ -42,21 +42,15 @@ class RegisterContribution(RegisterCapitalSource):
     received_on = models.DateField()
 
 
-class RegisterAllotment(RegisterProposalAuthority):
+class RegisterAllotment(RegisterIssueProposal):
     objects = RegisterAllotmentQuerySet.as_manager()
     company = models.ForeignKey("companies.Company", on_delete=models.PROTECT, related_name="register_allotments")
     token = models.ForeignKey("tokens.ShareToken", on_delete=models.PROTECT, related_name="register_allotments")
     agreement = models.OneToOneField(RegisterAgreement, on_delete=models.PROTECT, related_name="allotment")
     contribution = models.OneToOneField(RegisterContribution, on_delete=models.PROTECT, related_name="allotment")
     member = models.UUIDField()
-    new_member = models.BooleanField()
-    name = models.CharField(max_length=255)
-    residential_address = models.TextField()
-    shares = models.DecimalField(max_digits=78, decimal_places=0)
-    company_event_on = models.DateField(null=True)
     consideration = models.DecimalField(max_digits=20, decimal_places=2)
     currency = models.CharField(max_length=3, default="AUD")
-    authority_evidence = models.ForeignKey("tokens.RegisterEvidence", on_delete=models.PROTECT, related_name="+")
     file = models.FileField(upload_to=allotment_evidence_path, storage=private_storage, max_length=255)
     preparing_appointment = models.ForeignKey(
         "companies.CompanyAppointment", on_delete=models.PROTECT, related_name="+"
