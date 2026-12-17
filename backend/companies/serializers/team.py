@@ -1,5 +1,3 @@
-from collections.abc import Mapping
-
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -12,21 +10,12 @@ from companies.serializers.authority_request import (
     CompanyAppointmentSerializer,
     CompanyAuthorityRequestAdmissionSerializer,
 )
+from companies.serializers.strict import StrictObjectSerializer
 from companies.services.authority import DECLARATION_VERSION
 from companies.services.signup_terms import signup_terms_receipt
 
 
-class StrictTeamSerializer(serializers.Serializer):
-    def to_internal_value(self, data):
-        if not isinstance(data, Mapping):
-            raise serializers.ValidationError({"non_field_errors": ["Submit an object."]})
-        unexpected = set(data) - set(self.fields)
-        if unexpected:
-            raise serializers.ValidationError({key: "This field cannot be submitted." for key in sorted(unexpected)})
-        return super().to_internal_value(data)
-
-
-class CompanyTeamInvitationCreateSerializer(StrictTeamSerializer):
+class CompanyTeamInvitationCreateSerializer(StrictObjectSerializer):
     company = serializers.UUIDField()
     inviter_appointment = serializers.UUIDField()
     idempotency_key = serializers.UUIDField()
@@ -43,11 +32,11 @@ class CompanyTeamInvitationAcceptSerializer(CompanyAuthorityRequestAdmissionSeri
     code = serializers.RegexField(r"^[A-Za-z0-9_-]{43}$", trim_whitespace=False, write_only=True)
 
 
-class CompanyTeamQuerySerializer(StrictTeamSerializer):
+class CompanyTeamQuerySerializer(StrictObjectSerializer):
     company = serializers.UUIDField()
 
 
-class CompanyAppointmentRevokeSerializer(StrictTeamSerializer):
+class CompanyAppointmentRevokeSerializer(StrictObjectSerializer):
     pass
 
 
