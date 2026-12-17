@@ -149,7 +149,15 @@ class CompanyDetailSerializer(_CompanyAdministrativeSerializer):
         ]
 
 
-class CompanyRegistrationSerializer(serializers.ModelSerializer):
+class CompanyIdentifierSerializer(serializers.ModelSerializer):
+    def validate_abn(self, value):
+        return checked_abn(value)
+
+    def validate(self, data):
+        return with_matching_identifiers(self, data)
+
+
+class CompanyRegistrationSerializer(CompanyIdentifierSerializer):
 
     primary_contact = _CompanyUserProfileCreateSerializer(write_only=True, required=True)
 
@@ -168,12 +176,6 @@ class CompanyRegistrationSerializer(serializers.ModelSerializer):
     def validate_acn(self, value):
         return checked_acn(value)
 
-    def validate_abn(self, value):
-        return checked_abn(value)
-
-    def validate(self, data):
-        return with_matching_identifiers(self, data)
-
     def create(self, validated_data):
         contact_data = validated_data.pop("primary_contact")
         user = self.context["request"].user
@@ -181,7 +183,7 @@ class CompanyRegistrationSerializer(serializers.ModelSerializer):
         return register_company(owner=user, primary_contact_data=contact_data, **validated_data)
 
 
-class CompanyUpdateSerializer(serializers.ModelSerializer):
+class CompanyUpdateSerializer(CompanyIdentifierSerializer):
 
     class Meta:
         model = Company
@@ -207,12 +209,6 @@ class CompanyUpdateSerializer(serializers.ModelSerializer):
         if self.instance.status == CompanyStatus.DRAFT:
             return checked_acn(value)
         return an_acn_no_registered_company_holds(value, other_than=self.instance)
-
-    def validate_abn(self, value):
-        return checked_abn(value)
-
-    def validate(self, data):
-        return with_matching_identifiers(self, data)
 
     def update(self, instance, validated_data):
         return update_company(instance, validated_data, actor=self.context["request"].user)
