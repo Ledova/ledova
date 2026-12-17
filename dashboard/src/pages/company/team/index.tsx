@@ -288,7 +288,6 @@ function OwnTeam({
           if (!withdrawing) setWithdrawn(null);
         }}
         title="Delete this invitation?"
-        showFooter
         confirmLabel="Delete"
         destructive
         busy={withdrawing}

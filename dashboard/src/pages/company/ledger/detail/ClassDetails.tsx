@@ -194,7 +194,6 @@ export function ClassDetailsContent({
         onClose={details.close}
         title={`Delete ${target?.name ?? 'share class'}?`}
         size="sm"
-        showFooter
         cancelDisabled={details.pending}
         confirmLabel={
           details.pending ? (details.retry ? 'Retry original deletion' : 'Check original deletion') : 'Delete'

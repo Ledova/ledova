@@ -46,7 +46,6 @@ come only from it, and without it `migrate` stops on `KeyError: 'SECRET_KEY'`.
 | `DJANGO_ALLOWED_HOSTS`        | empty                   | Yes outside local use; comma separated                                                          |
 | `DJANGO_CORS_ALLOWED_ORIGINS` | empty                   | Yes; comma separated; must list the dashboard origin                                            |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | empty                   | Yes; comma separated; cookie-authenticated writes from an unlisted origin get `403 CSRF Failed` |
-| `PUBLIC_API_BASE_URL`         | `http://localhost:8000` | No                                                                                              |
 | `OPERATOR_NAME`               | `Ledova operator`       | No; used only when the operator row is created                                                  |
 | `REDIS_URL`                   | `redis://redis:6379/0`  | Yes                                                                                             |
 

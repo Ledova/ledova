@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import ts from 'typescript';
-import { checkDebt, frontendFindings, RULES } from '../check-frontend-imports.mjs';
+import { frontendFindings, RULES } from '../check-frontend-imports.mjs';
 import { sourceImports } from '../source-imports.mjs';
 
 test('source references retain their syntax and frontend import boundaries', async () => {
@@ -42,7 +42,7 @@ test('source references retain their syntax and frontend import boundaries', asy
         'import "@routes/guard"; import "@pages/first/local"; import "@services/apiClient";',
       'dashboard/src/services/apiClient.ts': 'export {};',
       'dashboard/src/pages/first/index.tsx':
-        'import "./local"; import "../second/local"; import "@services/apiClient";',
+        'import "./local";\nimport "../second/local";\nimport "@services/apiClient";',
       'dashboard/src/pages/first/local.ts': 'export {};',
       'dashboard/src/pages/first/useLocal.ts': 'import "@services/apiClient";',
       'dashboard/src/pages/first/child/index.tsx':
@@ -61,24 +61,20 @@ test('source references retain their syntax and frontend import boundaries', asy
     const { findings, scanned } = await frontendFindings(root);
     assert.equal(scanned, 14);
     assert.deepEqual(new Set(findings.map(({ rule }) => rule)), new Set(Object.keys(RULES)));
-    const { counts } = checkDebt(findings, {});
-    assert.deepEqual(checkDebt(findings, counts).failures, []);
-    const key = 'dashboard/src/pages/first/index.tsx:relative-parent';
-    assert.match(checkDebt(findings, { ...counts, [key]: 2 }).failures.join('\n'), /stale debt pin/);
-    assert.match(
-      checkDebt([...findings, findings.find(({ rule }) => rule === 'relative-parent')], counts).failures.join('\n'),
-      /relative-parent.*pin 1, found 2/,
+    assert.equal(findings.length, 8);
+    assert.deepEqual(
+      findings.filter(({ rule }) => rule === 'relative-parent'),
+      [{ file: 'dashboard/src/pages/first/index.tsx', line: 2, rule: 'relative-parent', specifier: '../second/local' }],
     );
-    await rename(
-      path.join(root, 'dashboard/src/components/Bad.tsx'),
-      path.join(root, 'dashboard/src/components/Moved.tsx'),
+
+    await writeFile(path.join(root, 'dashboard/src/components/Bad.tsx'), 'export {};');
+    await writeFile(path.join(root, 'dashboard/src/routes/guard.tsx'), 'import "./other"; import "@pages/first";');
+    await writeFile(path.join(root, 'dashboard/src/pages/first/index.tsx'), 'import "./local"; import "./useLocal";');
+    await writeFile(
+      path.join(root, 'dashboard/src/pages/first/child/index.tsx'),
+      'import "@pages/first/shared/helper";',
     );
-    const moved = (await frontendFindings(root)).findings;
-    assert.match(checkDebt(moved, counts).failures.join('\n'), /stale debt pin/);
-    const movedPins = Object.fromEntries(
-      Object.entries(counts).map(([file, count]) => [file.replace('/Bad.tsx:', '/Moved.tsx:'), count]),
-    );
-    assert.deepEqual(checkDebt(moved, movedPins).failures, []);
+    assert.deepEqual(await frontendFindings(root), { findings: [], scanned: 14 });
   } finally {
     await rm(root, { recursive: true, force: true });
   }

@@ -325,7 +325,6 @@ export function RegisterDecisions<Shown extends Proposal, Previewed extends Prev
       isOpen={!!active}
       onClose={close}
       title={title}
-      showFooter
       confirmLabel={active ? title : 'Confirm'}
       busy={!!decision?.busy}
       busyLabel="Recording decision…"
@@ -377,7 +376,6 @@ export function RegisterDecisions<Shown extends Proposal, Previewed extends Prev
           if (!removal.isPending) setDeleting(false);
         }}
         title={`Delete ${noun}?`}
-        showFooter
         confirmLabel="Delete"
         destructive
         busy={removal.isPending}

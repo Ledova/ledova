@@ -29,7 +29,7 @@ help:
 	@echo "  make generate-tokens          Regenerate the CSS design tokens from packages/shared"
 	@echo "  make check                    Run source and client static checks"
 	@echo "  make check-self-imports       Check workspace package imports after installing Node dependencies"
-	@echo "  make check-frontend-imports   Check frontend import direction and pinned debt"
+	@echo "  make check-frontend-imports   Check dashboard import boundaries"
 	@echo "  make lint                     Run ESLint across every workspace"
 	@echo "  make check-comments           Fail on any comment or docstring in source"
 	@echo "  make check-layers             Fail on a new backend layer violation"

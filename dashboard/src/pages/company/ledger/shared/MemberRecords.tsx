@@ -65,7 +65,6 @@ export function MemberRecords({ members }: { members: RegisterImportMemberRow[] 
         onClose={() => setSelectedId(null)}
         title={selected?.name ?? 'Shareholder details'}
         size="2xl"
-        showFooter
         cancelLabel="Close"
       >
         {selected && (
