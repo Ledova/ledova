@@ -109,8 +109,10 @@ recording step. Keep administrator and member labels separate. The label grants 
 On phones, use compact label and value rows below 370px for three figures or 320px for two
 columns, or when a formatted value exceeds seven or nine characters respectively. Otherwise
 show four figures in two rows on phones and one row on desktop. Where company totals are
-shared, align the member's count under the class total. Pair labels and values in the class
-breakdown and let long values wrap.
+shared, keep the class's percentage of all issued shares with its code. For a positive holding,
+align **You hold** and the member's percentage **of class** under the class total. Use
+`memberClassPosition` on web and native. Omit the percentage when the class total is unavailable.
+Pair labels and values in the class breakdown and let long values wrap.
 Keep awards separate below ownership, showing the promise and nonzero quantities with details
 on demand. Show the award count beside the member role. Name the class from the authorised
 ownership view when available. With no personal position, explain the member’s own balance

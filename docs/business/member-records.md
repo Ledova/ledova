@@ -136,7 +136,9 @@ in the address, with a breadcrumb and browser Back/Forward. Shares and percentag
 A company administrator can enable **Share ownership overview with members** in Settings → Profile →
 Company details, with **Edit**. It starts off. When enabled, the selected company's overview shows its issued-share
 total, shareholder count and share classes, alongside the member's own quantity and percentage
-within each class. Selecting a class shows the member's position, without reading other holders.
+within each class. For example, if a class accounts for 15 of 375 shares, its code sits beside
+**4.00% of all shares**. A member holding 10 sees **You hold 10** and **66.67% of class**
+under the 15 issued shares. Selecting the class shows their position without reading other holders.
 The company retains who last changed the setting and when. The overview shares no other holder's
 name, identifier, address, award, documents or entry details and grants no company appointment.
 Turning sharing off or losing current association access removes the shared figures. Without that
