@@ -5,9 +5,9 @@ from rest_framework import serializers
 from companies.models import (
     CompanyAppointment,
     CompanyAuthorityRequest,
-    CompanyCapability,
     CompanyType,
 )
+from companies.serializers.capabilities import CapabilityListField
 from companies.serializers.strict import StrictObjectSerializer
 from companies.services.administration import LAST_ADMINISTRATOR, last_administrator
 from companies.services.authority import (
@@ -30,12 +30,8 @@ class CompanyAuthorityRequestUploadSerializer(StrictObjectSerializer):
     company = serializers.UUIDField()
     idempotency_key = serializers.UUIDField()
     file = serializers.FileField(required=False)
-    requested_capabilities = serializers.ListField(
-        child=serializers.ChoiceField(choices=CompanyCapability.choices), required=False, default=list
-    )
-    delegatable_capabilities = serializers.ListField(
-        child=serializers.ChoiceField(choices=CompanyCapability.choices), required=False, default=list
-    )
+    requested_capabilities = CapabilityListField(required=False, default=list)
+    delegatable_capabilities = CapabilityListField(required=False, default=list)
     requested_expires_at = serializers.DateTimeField(required=False, allow_null=True, default=None)
 
 
@@ -69,12 +65,8 @@ class CompanyAuthorityRequestAdmissionSerializer(StrictObjectSerializer):
 
 class CompanyAppointmentSerializer(serializers.ModelSerializer):
     is_effective = serializers.SerializerMethodField()
-    capabilities = serializers.ListField(
-        child=serializers.ChoiceField(choices=CompanyCapability.choices), read_only=True
-    )
-    delegatable_capabilities = serializers.ListField(
-        child=serializers.ChoiceField(choices=CompanyCapability.choices), read_only=True
-    )
+    capabilities = CapabilityListField(read_only=True)
+    delegatable_capabilities = CapabilityListField(read_only=True)
     revoked_at = serializers.DateTimeField(
         source="revocation.created_at", read_only=True, allow_null=True, default=None
     )
@@ -125,12 +117,8 @@ class CompanyAuthorityRequestSerializer(serializers.ModelSerializer):
     verification_status = serializers.SerializerMethodField()
     verification_message = serializers.SerializerMethodField()
     appointment = CompanyAppointmentSerializer(read_only=True, allow_null=True, default=None)
-    requested_capabilities = serializers.ListField(
-        child=serializers.ChoiceField(choices=CompanyCapability.choices), read_only=True
-    )
-    delegatable_capabilities = serializers.ListField(
-        child=serializers.ChoiceField(choices=CompanyCapability.choices), read_only=True
-    )
+    requested_capabilities = CapabilityListField(read_only=True)
+    delegatable_capabilities = CapabilityListField(read_only=True)
 
     class Meta:
         model = CompanyAuthorityRequest

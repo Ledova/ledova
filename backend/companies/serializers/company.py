@@ -1,7 +1,8 @@
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from companies.models import Company, CompanyCapability, CompanyStatus
+from companies.models import Company, CompanyStatus
+from companies.serializers.capabilities import CapabilityListField
 from companies.services.administration import (
     company_administrative_access,
     company_contact,
@@ -28,9 +29,7 @@ class _CompanyUserProfileCreateSerializer(serializers.Serializer):
 
 
 class CompanyAdministrativeAccessSerializer(serializers.Serializer):
-    capabilities = serializers.ListField(
-        child=serializers.ChoiceField(choices=CompanyCapability.choices), read_only=True
-    )
+    capabilities = CapabilityListField(read_only=True)
     draft_setup = serializers.BooleanField(read_only=True)
 
 
