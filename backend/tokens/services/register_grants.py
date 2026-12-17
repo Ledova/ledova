@@ -34,6 +34,7 @@ from tokens.services.register_events import (
     company_event_requirements,
     issue_figures,
     retained_particulars,
+    text_validator,
 )
 from tokens.services.register_evidence import (
     discard,
@@ -42,11 +43,7 @@ from tokens.services.register_evidence import (
     own_evidence_bytes,
 )
 
-
-def _text(value, label, limit):
-    if not isinstance(value, str) or not value.strip() or len(value.strip()) > limit:
-        raise ValidationError(f"A non-paid grant needs a {label} with at most {limit} characters.")
-    return value.strip()
+_text = text_validator("A non-paid grant needs a {label} with at most {limit} characters.")
 
 
 def _state(proposal):

@@ -32,6 +32,15 @@ def _uuid(value):
         raise ValidationError("Register references must be UUIDs.") from None
 
 
+def text_validator(message):
+    def validate(value, label, limit):
+        if not isinstance(value, str) or not value.strip() or len(value.strip()) > limit:
+            raise ValidationError(message.format(label=label, limit=limit))
+        return value.strip()
+
+    return validate
+
+
 def _changes(changes):
     if not isinstance(changes, list):
         raise ValidationError("Register changes must be a list of member IDs and integer shares.")

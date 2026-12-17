@@ -32,6 +32,7 @@ from tokens.services.register_events import (
     apply_issue,
     issue_figures,
     retained_particulars,
+    text_validator,
 )
 from tokens.services.register_evidence import (
     discard,
@@ -41,11 +42,7 @@ from tokens.services.register_evidence import (
 )
 from tokens.services.register_grants import _state
 
-
-def _text(value, label, limit):
-    if not isinstance(value, str) or not value.strip() or len(value.strip()) > limit:
-        raise ValidationError(f"An external allotment needs a {label} with at most {limit} characters.")
-    return value.strip()
+_text = text_validator("An external allotment needs a {label} with at most {limit} characters.")
 
 
 def _money(value):

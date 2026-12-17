@@ -31,7 +31,11 @@ from tokens.services.register_authority import (
     register_appointment,
     register_command,
 )
-from tokens.services.register_events import create_member, retained_particulars
+from tokens.services.register_events import (
+    create_member,
+    retained_particulars,
+    text_validator,
+)
 from tokens.services.register_evidence import (
     discard,
     evidence_snapshot,
@@ -39,11 +43,7 @@ from tokens.services.register_evidence import (
     own_evidence_bytes,
 )
 
-
-def _text(value, label, limit):
-    if not isinstance(value, str) or not value.strip() or len(value.strip()) > limit:
-        raise ValidationError(f"Record {label} with at most {limit} characters.")
-    return value.strip()
+_text = text_validator("Record {label} with at most {limit} characters.")
 
 
 def _shares(value):
