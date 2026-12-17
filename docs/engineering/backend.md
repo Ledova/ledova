@@ -169,7 +169,8 @@ drop the migration-only apps, retirement migrations and inert guard bodies
 or per-migration upgrade test is required
 ([backend verification](testing.md#backend-verification)). A database on an older migration graph
 needs a [fresh rebuild](../decisions.md#minimum-tests-and-fresh-migrations); there is no adoption
-path.
+path. `migrate` refuses a database whose recorded migrations are no longer in the source, before
+applying anything, and names the fresh-rebuild rule in its error.
 
 The mirror guards keep the exact company, name and address of a selected award-only recipient in
 first copied holdings through commit. Earlier same-company ledger entries establish existing

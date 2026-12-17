@@ -40,17 +40,8 @@ class EmailIsPrintableASCII(Func):
             (*params, *params, r"[^ -~]"),
         )
 
-    def as_sqlite(self, compiler, connection, **extra_context):
-        expression, params = compiler.compile(self.source_expressions[0])
-        return (
-            f"(LENGTH(CAST({expression} AS BLOB)) BETWEEN 1 AND 254 "
-            f"AND LENGTH(CAST({expression} AS BLOB)) = LENGTH({expression}) "
-            f"AND {expression} NOT GLOB %s)",
-            (*params, *params, *params, *params, r"*[^ -~]*"),
-        )
-
     def as_sql(self, compiler, connection, **extra_context):
-        raise NotSupportedError("Email constraints support PostgreSQL and SQLite only.")
+        raise NotSupportedError("Email constraints require PostgreSQL.")
 
 
 def normalize_email(value):

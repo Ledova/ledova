@@ -23,7 +23,6 @@ SCHEMA_ENVIRONMENT = Path("/tmp/ledova-schema-environment.json")
 SCHEMA_COMPARISON = Path("/tmp/ledova-schema-comparison.json")
 SCHEMA_LOG = Path("/tmp/ledova-schema-diagnostics.log")
 TEST_SETTINGS = "ledova_backend.settings.test"
-POSTGRES_SETTINGS = "ledova_backend.settings.test_postgres"
 PROCESS_STOP_SECONDS = 5
 
 
@@ -311,7 +310,7 @@ def run(supplied=None):
                 management
                 + [
                     "export_api_schema",
-                    f"--settings={POSTGRES_SETTINGS}",
+                    f"--settings={TEST_SETTINGS}",
                     "--file",
                     str(directory / SCHEMA.name),
                     "--report",
