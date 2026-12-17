@@ -99,8 +99,8 @@ def reverse_relations(model):
     ]
 
 
-def related_rows(rows, allowed, error):
-    queue = deque(rows)
+def related_rows(rows, allowed, error, *, exclude=(), detached=None, detached_target=None):
+    queue = deque(owner for owner in rows if owner not in exclude)
     while queue:
         owner = queue.popleft()
         selected = [row["uuid"] for row in rows[owner]]
@@ -112,6 +112,10 @@ def related_rows(rows, allowed, error):
                 .select_for_update()
                 .values()
             )
+            if target is detached_target and not related.many_to_many:
+                for row in found:
+                    detached[row["uuid"]].add(related.field.column)
+                continue
             known = {row["uuid"] for row in rows.get(target, [])}
             extra = [row for row in found if row["uuid"] not in known]
             if not extra:
