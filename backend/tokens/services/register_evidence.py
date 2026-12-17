@@ -2,12 +2,11 @@ import hashlib
 
 from django.conf import settings
 from django.core.files.base import ContentFile
-from django.db import IntegrityError
 from rest_framework.exceptions import ValidationError
 
 from companies.models import CompanyCapability
 from shared.uploads import read_bounded, validate_upload
-from tokens.exceptions import RegisterChangeConflict
+from tokens.exceptions import RegisterChangeConflict, save_new
 from tokens.models import RegisterEvidence, RegisterEvidenceKind
 from tokens.services.register_authority import register_appointment, register_command
 
@@ -98,10 +97,7 @@ def retain_register_evidence(*, actor, company_id, appointment, kind, idempotenc
                 sha256=digest,
             )
             evidence.file.save("evidence.bin", ContentFile(raw), save=False)
-            try:
-                evidence.save(force_insert=True)
-            except IntegrityError:
-                raise RegisterChangeConflict() from None
+            save_new(evidence)
             return evidence, True
     except BaseException:
         if evidence is not None:
