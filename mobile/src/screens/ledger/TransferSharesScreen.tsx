@@ -22,7 +22,7 @@ import {
   type RecordRow,
   type TokenHoldersResponse,
 } from '@ledova/shared';
-import { Action, Actions, LoadError, Loading, useCardStyles } from '../../components/Ledger';
+import { Action, Actions, LoadError, QueryLoadError, Loading, useCardStyles } from '../../components/Ledger';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
 import { CompanyScopedPage } from '../../components/CompanyScopedPage';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
@@ -268,9 +268,7 @@ function ClassTransfers({
           <Text style={look.muted}>Set up this share register before recording a transfer.</Text>
         )}
         {appointments.isError && (
-          <LoadError retry={() => appointments.refetch()} busy={appointments.isFetching}>
-            Your appointments could not be loaded.
-          </LoadError>
+          <QueryLoadError query={appointments}>Your appointments could not be loaded.</QueryLoadError>
         )}
         {steps && !Object.values(steps).some(Boolean) && <Text style={look.muted}>{COPY.READ_ONLY_NOTE}</Text>}
         {appointments.isError ? null : !appointments.isSuccess ||

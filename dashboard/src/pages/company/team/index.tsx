@@ -3,7 +3,7 @@ import { useAccountReturn } from '@hooks/useAccountReturn';
 import { WorkspaceLinks } from '@components/WorkspaceLinks';
 import { SelectField } from '@components/SelectField';
 import { CompanyContextNotice } from '@components/CompanyContextNotice';
-import { Section, LoadError, Loading, Failure } from '@components/Ledger';
+import { Section, QueryLoadError, Loading, Failure } from '@components/Ledger';
 import { Actions, FormActions, Page, PageAction } from '@components/Page';
 import { Modal } from '@components/Modal';
 import { useSettingsNavigation } from '@hooks/useSettingsNavigation';
@@ -133,20 +133,14 @@ function OwnTeam({
   const invitationSource = source ?? (draftSource?.uuid === sourceId ? draftSource : null);
   const sourceReady = own.isSuccess && !own.isFetching && !!source;
   const accountStatus = own.isError ? (
-    <LoadError retry={() => own.refetch()} busy={own.isFetching}>
-      Your appointments could not be loaded.
-    </LoadError>
+    <QueryLoadError query={own}>Your appointments could not be loaded.</QueryLoadError>
   ) : own.isPending || own.isFetching ? (
     <Loading>Loading your appointments…</Loading>
   ) : null;
   return (
     <Page links={!task && <WorkspaceLinks current="Team" />} lede="Manage company appointments and invitations.">
       <div ref={collection} tabIndex={-1} hidden={!!task} className="space-y-6 focus:outline-none">
-        {own.isError && (
-          <LoadError retry={() => own.refetch()} busy={own.isFetching}>
-            Your appointments could not be loaded.
-          </LoadError>
-        )}
+        {own.isError && <QueryLoadError query={own}>Your appointments could not be loaded.</QueryLoadError>}
         <Section title="Appointments">
           {!companyName && !own.isPending && !own.isFetching && !own.isError && <CompanyContextNotice />}
           {company &&
@@ -156,9 +150,7 @@ function OwnTeam({
               team.isPending ? (
                 <Loading>Loading company team…</Loading>
               ) : team.isError ? (
-                <LoadError retry={() => team.refetch()} busy={team.isFetching}>
-                  Company team could not be loaded.
-                </LoadError>
+                <QueryLoadError query={team}>Company team could not be loaded.</QueryLoadError>
               ) : (team.data ?? []).length === 0 ? (
                 <p className="text-sm text-text-muted">No company team appointments.</p>
               ) : (
@@ -186,9 +178,7 @@ function OwnTeam({
           {invitations.isPending ? (
             <Loading>Loading your invitations…</Loading>
           ) : invitations.isError ? (
-            <LoadError retry={() => invitations.refetch()} busy={invitations.isFetching}>
-              Your invitations could not be loaded.
-            </LoadError>
+            <QueryLoadError query={invitations}>Your invitations could not be loaded.</QueryLoadError>
           ) : (invitations.data ?? []).length === 0 ? (
             <p className="text-sm text-text-muted">No invitations yet.</p>
           ) : (

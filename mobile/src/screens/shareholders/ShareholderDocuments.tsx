@@ -9,7 +9,7 @@ import {
   type RegisterMemberDocument,
   type RegisterMemberDocumentCategory,
 } from '@ledova/shared';
-import { Action, Actions, FormActions, LoadError, Loading, Rows, Section } from '../../components/Ledger';
+import { Action, Actions, FormActions, QueryLoadError, Loading, Rows, Section } from '../../components/Ledger';
 import { FileField } from '../../components/Field';
 import { CustomModal } from '../../components/modal';
 import { SearchSelect } from '../../components/SearchSelect';
@@ -71,17 +71,13 @@ function OwnShareholderDocuments({ onHeldChange, ...props }: Props) {
   return (
     <Section title="Documents">
       {documents.appointments.isError ? (
-        <LoadError retry={() => documents.appointments.refetch()} busy={documents.appointments.isFetching}>
-          Your company appointments could not be loaded.
-        </LoadError>
+        <QueryLoadError query={documents.appointments}>Your company appointments could not be loaded.</QueryLoadError>
       ) : !props.sourceReady || !documents.appointments.isSuccess || documents.appointments.isFetching ? (
         <Loading>Loading document access…</Loading>
       ) : !documents.authorised ? (
         <Text style={look.muted}>Documents are private to current company register appointees.</Text>
       ) : documents.query.isError ? (
-        <LoadError retry={() => documents.query.refetch()} busy={documents.query.isFetching}>
-          Documents could not be loaded.
-        </LoadError>
+        <QueryLoadError query={documents.query}>Documents could not be loaded.</QueryLoadError>
       ) : !documents.ready ? (
         <Loading>Loading documents…</Loading>
       ) : (

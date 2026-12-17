@@ -6,7 +6,7 @@ import { SIGNIN_PATH, SIGNUP_PATHS } from '@utils/paths';
 import { useUserProfile } from '@hooks/useUserProfile';
 import { AccountUnavailable, SessionUnavailable } from './AccountUnavailable';
 import { SIGNUP_RESUMES_AT } from '@utils/paths';
-import { LoadError, Loading } from '@components/Ledger';
+import { QueryLoadError, Loading } from '@components/Ledger';
 import { pendingMemberInvitation } from '@utils/memberInvitation';
 import { MEMBER_INVITATION_PATH } from '@utils/paths';
 
@@ -35,9 +35,7 @@ export function RootRedirect() {
     return (
       <PageTitle.Provider value="Dashboard">
         <Page>
-          <LoadError retry={() => preferences.refetch()} busy={preferences.isFetching}>
-            Your dashboard access could not be checked.
-          </LoadError>
+          <QueryLoadError query={preferences}>Your dashboard access could not be checked.</QueryLoadError>
         </Page>
       </PageTitle.Provider>
     );

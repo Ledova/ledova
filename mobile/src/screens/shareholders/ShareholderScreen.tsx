@@ -23,7 +23,17 @@ import {
   useUserPreferences,
   type OrderSubmissionOwner,
 } from '@ledova/shared';
-import { Action, Actions, LinkRow, LoadError, Loading, Outcome, Rows, Section } from '../../components/Ledger';
+import {
+  Action,
+  Actions,
+  LinkRow,
+  LoadError,
+  QueryLoadError,
+  Loading,
+  Outcome,
+  Rows,
+  Section,
+} from '../../components/Ledger';
 import { Page } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
 import { AddShareholder } from './AddShareholder';
@@ -104,9 +114,7 @@ function OwnShareholder({
   const access = useCompanyMemberAccess(company, randomUUID, orderSubmissionSession, sourceReady);
   const privately = (query: Read, noun: string, render: () => ReactNode) =>
     appointments.isError ? (
-      <LoadError retry={() => appointments.refetch()} busy={appointments.isFetching}>
-        Your appointments could not be loaded.
-      </LoadError>
+      <QueryLoadError query={appointments}>Your appointments could not be loaded.</QueryLoadError>
     ) : !appointments.isSuccess || appointments.fetchStatus !== 'idle' ? (
       <Loading>Loading your appointments…</Loading>
     ) : !authorised ? (
@@ -125,11 +133,7 @@ function OwnShareholder({
   let content: ReactNode;
   let details: ReactNode;
   if (preferenceRead.isError)
-    content = (
-      <LoadError retry={() => preferenceRead.refetch()} busy={preferenceRead.isFetching}>
-        Your account could not be loaded.
-      </LoadError>
-    );
+    content = <QueryLoadError query={preferenceRead}>Your account could not be loaded.</QueryLoadError>;
   else if (data.classes.isPending) content = <Loading>Loading the register…</Loading>;
   else if (data.classes.isError || data.registers.isError)
     content = (
@@ -222,9 +226,7 @@ function OwnShareholder({
         <>
           {authorised && data.awards.isError && (
             <Section title="Employee awards">
-              <LoadError retry={() => data.awards.refetch()} busy={data.awards.isFetching}>
-                Employee awards could not be loaded.
-              </LoadError>
+              <QueryLoadError query={data.awards}>Employee awards could not be loaded.</QueryLoadError>
             </Section>
           )}
           {settled(data.awards) && !!data.awards.data?.length && (

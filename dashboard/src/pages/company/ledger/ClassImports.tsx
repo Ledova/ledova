@@ -15,7 +15,7 @@ import {
   useRegisterSectionReadiness,
 } from '@ledova/shared';
 import { Actions, PageLink } from '@components/Page';
-import { LoadError, Loading } from '@components/Ledger';
+import { QueryLoadError, Loading } from '@components/Ledger';
 
 import type { Landed } from './shared/registerPlace';
 import { ImportRecord } from './ImportRecord';
@@ -63,9 +63,7 @@ export function ClassImports({
   return (
     <div className="flex flex-col gap-3">
       {appointments.isError ? (
-        <LoadError retry={() => appointments.refetch()} busy={appointments.isFetching}>
-          Your appointments could not be loaded.
-        </LoadError>
+        <QueryLoadError query={appointments}>Your appointments could not be loaded.</QueryLoadError>
       ) : (
         steps &&
         !Object.values(steps).some(Boolean) && (
@@ -75,9 +73,7 @@ export function ClassImports({
       {imports.isPending ? (
         <Loading>Loading imports…</Loading>
       ) : imports.isError ? (
-        <LoadError retry={() => imports.refetch()} busy={imports.isFetching}>
-          Imports could not be loaded.
-        </LoadError>
+        <QueryLoadError query={imports}>Imports could not be loaded.</QueryLoadError>
       ) : privateReady && imports.data.length === 0 ? (
         <p className="text-sm text-text-muted">{REGISTER_IMPORT_COPY.EMPTY}</p>
       ) : null}

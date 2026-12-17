@@ -11,7 +11,7 @@ import {
   type RegisterActivity,
 } from '@ledova/shared';
 import { FilterPopover } from '../../components/FilterPopover';
-import { Action, Actions, LinkRow, LoadError, Loading, Rows, Section } from '../../components/Ledger';
+import { Action, Actions, LinkRow, LoadError, QueryLoadError, Loading, Rows, Section } from '../../components/Ledger';
 import { Page } from '../../components/Page';
 import { Pager } from '../../components/Pager';
 import { RegisterAccess } from '../../components/RegisterAccess';
@@ -160,9 +160,7 @@ function CompanyActivity({
       {!available ? (
         <RegisterAccess owner={owner} />
       ) : read.isError ? (
-        <LoadError retry={() => read.refetch()} busy={read.isFetching}>
-          The share classes could not be loaded.
-        </LoadError>
+        <QueryLoadError query={read}>The share classes could not be loaded.</QueryLoadError>
       ) : (
         <View ref={top}>
           <Section title={attention ? 'Needs attention' : 'Register activity'}>

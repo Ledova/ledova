@@ -20,7 +20,7 @@ import {
   useShareClass,
   useUserPreferences,
 } from '@ledova/shared';
-import { Actions, Fact, LoadError, Loading, Rows, Section, Status } from '../../components/Ledger';
+import { Actions, Fact, QueryLoadError, Loading, Rows, Section, Status } from '../../components/Ledger';
 import { Page } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
 import { useAppTheme } from '../../contexts';
@@ -290,17 +290,13 @@ function ClassPage({
       {data.token.isPending ? (
         <Loading>Loading the share class…</Loading>
       ) : data.token.isError || !listed ? (
-        <LoadError retry={() => data.token.refetch()} busy={data.token.isFetching}>
+        <QueryLoadError query={data.token}>
           This share class could not be loaded. It may be unavailable to this account.
-        </LoadError>
+        </QueryLoadError>
       ) : setup !== false && data.register.isError ? (
-        <LoadError retry={() => data.register.refetch()} busy={data.register.isFetching}>
-          The current ownership could not be loaded.
-        </LoadError>
+        <QueryLoadError query={data.register}>The current ownership could not be loaded.</QueryLoadError>
       ) : setup !== false && appointments.isError ? (
-        <LoadError retry={() => appointments.refetch()} busy={appointments.isFetching}>
-          Your class setup access could not be loaded.
-        </LoadError>
+        <QueryLoadError query={appointments}>Your class setup access could not be loaded.</QueryLoadError>
       ) : setup === null ? (
         <Loading>Loading the share class…</Loading>
       ) : null}
@@ -363,13 +359,9 @@ function ClassPage({
             </Text>
           )}
           {preferencesRead?.status === 'error' ? (
-            <LoadError retry={() => preferences.refetch()} busy={preferences.isFetching}>
-              Your account could not be loaded.
-            </LoadError>
+            <QueryLoadError query={preferences}>Your account could not be loaded.</QueryLoadError>
           ) : data.register.isError ? (
-            <LoadError retry={() => data.register.refetch()} busy={data.register.isFetching}>
-              The current ownership could not be loaded.
-            </LoadError>
+            <QueryLoadError query={data.register}>The current ownership could not be loaded.</QueryLoadError>
           ) : !register ? (
             <Loading>Loading current ownership…</Loading>
           ) : (

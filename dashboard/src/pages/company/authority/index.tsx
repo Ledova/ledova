@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { generatePath, useLocation } from 'react-router-dom';
 import { CompanyContextNotice } from '@components/CompanyContextNotice';
 import { useCompanyContext } from '@hooks/useCompanyContext';
-import { LinkRow, Outcome, Section, LoadError, Loading, Status } from '@components/Ledger';
+import { LinkRow, Outcome, Section, QueryLoadError, Loading, Status } from '@components/Ledger';
 import { Actions, FormActions, Page, PageAction } from '@components/Page';
 import {
   AUTHORITY_REQUEST_TONES,
@@ -73,9 +73,7 @@ function OwnAuthorityRequests({
           {history.isLoading ? (
             <Loading>Loading your requests…</Loading>
           ) : history.isError ? (
-            <LoadError retry={() => history.refetch()} busy={history.isFetching}>
-              Your authority requests could not be loaded.
-            </LoadError>
+            <QueryLoadError query={history}>Your authority requests could not be loaded.</QueryLoadError>
           ) : (history.data ?? []).length === 0 ? (
             <p className="text-sm text-text-muted">No authority requests yet.</p>
           ) : (
@@ -109,9 +107,7 @@ function OwnAuthorityRequests({
           {companies.isLoading ? (
             <Loading>Loading your companies…</Loading>
           ) : companies.isError ? (
-            <LoadError retry={() => companies.refetch()} busy={companies.isFetching}>
-              Your companies could not be loaded.
-            </LoadError>
+            <QueryLoadError query={companies}>Your companies could not be loaded.</QueryLoadError>
           ) : !company ? (
             <CompanyContextNotice />
           ) : null}

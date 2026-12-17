@@ -16,7 +16,7 @@ import {
   useRegisterTransfers,
   useRegisterSectionReadiness,
 } from '@ledova/shared';
-import { LoadError, Loading, Section } from '@components/Ledger';
+import { LoadError, QueryLoadError, Loading, Section } from '@components/Ledger';
 import { Actions, PageLink } from '@components/Page';
 
 import { GroupedRecords } from './GroupedRecords';
@@ -107,9 +107,7 @@ export function ClassTransfers({
         <p className="text-sm text-text-muted">Set up this share register before recording a transfer.</p>
       )}
       {appointments.isError && (
-        <LoadError retry={() => appointments.refetch()} busy={appointments.isFetching}>
-          Your appointments could not be loaded.
-        </LoadError>
+        <QueryLoadError query={appointments}>Your appointments could not be loaded.</QueryLoadError>
       )}
       {steps && !Object.values(steps).some(Boolean) && <p className="text-sm text-text-muted">{COPY.READ_ONLY_NOTE}</p>}
       {transfers.isPending ? (

@@ -26,7 +26,7 @@ import {
   type TokenHoldersResponse,
 } from '@ledova/shared';
 import { FilterPopover } from '../../components/FilterPopover';
-import { Action, Actions, LinkRow, LoadError, Loading, Rows, Section } from '../../components/Ledger';
+import { Action, Actions, LinkRow, LoadError, QueryLoadError, Loading, Rows, Section } from '../../components/Ledger';
 import { Page } from '../../components/Page';
 import { SelectField } from '../../components/SelectField';
 import { useAppTheme } from '../../contexts';
@@ -256,9 +256,7 @@ function ClassAwards({
   const status = (
     <>
       {appointments.isError && (
-        <LoadError retry={() => appointments.refetch()} busy={appointments.isFetching}>
-          Your appointments could not be loaded.
-        </LoadError>
+        <QueryLoadError query={appointments}>Your appointments could not be loaded.</QueryLoadError>
       )}
       {appointments.isSuccess && readable && !appointment && <Text style={look.muted}>{COPY.READ_ONLY_NOTE}</Text>}
       {appointments.isError ? null : !appointments.isSuccess ||
@@ -305,9 +303,7 @@ function ClassAwards({
         )}
         {editing && members.isPending && <Loading>Loading retained recipients…</Loading>}
         {editing && members.isError && (
-          <LoadError retry={() => members.refetch()} busy={members.isFetching}>
-            The retained recipients could not be loaded.
-          </LoadError>
+          <QueryLoadError query={members}>The retained recipients could not be loaded.</QueryLoadError>
         )}
         {formAppointment && (
           <AwardForm

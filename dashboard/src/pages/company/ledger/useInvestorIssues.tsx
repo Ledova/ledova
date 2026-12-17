@@ -9,7 +9,7 @@ import {
   type TokenHoldersResponse,
 } from '@ledova/shared';
 import { Actions, PageLink } from '@components/Page';
-import { LoadError, Loading } from '@components/Ledger';
+import { LoadError, QueryLoadError, Loading } from '@components/Ledger';
 import { AllotmentForm } from './AllotmentForm';
 import { AllotmentRecord } from './AllotmentRecord';
 
@@ -80,9 +80,7 @@ export function useInvestorIssues({
       {model.members.isPending ? (
         <Loading>Loading retained recipients…</Loading>
       ) : model.members.isError ? (
-        <LoadError retry={() => model.members.refetch()} busy={model.members.isFetching}>
-          The retained recipients could not be loaded.
-        </LoadError>
+        <QueryLoadError query={model.members}>The retained recipients could not be loaded.</QueryLoadError>
       ) : null}
       <AllotmentForm
         key={model.editing.uuid + '/' + member}
@@ -104,9 +102,7 @@ export function useInvestorIssues({
     </div>
   );
   const status = model.appointments.isError ? (
-    <LoadError retry={() => model.appointments.refetch()} busy={model.appointments.isFetching}>
-      Your appointments could not be loaded.
-    </LoadError>
+    <QueryLoadError query={model.appointments}>Your appointments could not be loaded.</QueryLoadError>
   ) : model.loading ? null : !model.readable ? (
     <p className="text-sm text-text-muted">A current company register appointment is required to read share issues.</p>
   ) : (

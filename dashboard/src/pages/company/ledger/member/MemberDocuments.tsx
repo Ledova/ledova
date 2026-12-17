@@ -1,4 +1,4 @@
-import { LoadError, Loading, Section, Failure } from '@components/Ledger';
+import { QueryLoadError, Loading, Section, Failure } from '@components/Ledger';
 import { Modal } from '@components/Modal';
 import { Actions, FormActions, PageAction } from '@components/Page';
 import { SearchSelect } from '@components/SearchSelect';
@@ -61,17 +61,13 @@ function OwnMemberDocuments(props: Parameters<typeof MemberDocuments>[0]) {
   return (
     <Section title="Documents">
       {documents.appointments.isError ? (
-        <LoadError retry={() => documents.appointments.refetch()} busy={documents.appointments.isFetching}>
-          Your company appointments could not be loaded.
-        </LoadError>
+        <QueryLoadError query={documents.appointments}>Your company appointments could not be loaded.</QueryLoadError>
       ) : !props.sourceReady || !documents.appointments.isSuccess || documents.appointments.isFetching ? (
         <Loading>Loading document access…</Loading>
       ) : !documents.authorised ? (
         <p className="text-sm text-text-muted">Documents are private to current company register appointees.</p>
       ) : documents.query.isError ? (
-        <LoadError retry={() => documents.query.refetch()} busy={documents.query.isFetching}>
-          Documents could not be loaded.
-        </LoadError>
+        <QueryLoadError query={documents.query}>Documents could not be loaded.</QueryLoadError>
       ) : !documents.ready ? (
         <Loading>Loading documents…</Loading>
       ) : (

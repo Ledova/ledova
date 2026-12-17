@@ -26,7 +26,7 @@ import {
   Fact,
   FormActions,
   LinkRow,
-  LoadError,
+  QueryLoadError,
   LoadMore,
   Loading,
   Outcome,
@@ -213,9 +213,7 @@ function CompanyShareholders({
             <Outcome>{adding === null ? person.outcome : `${person.outcome} No shares assigned.`}</Outcome>
           )}
           {person.readable && person.query.isError ? (
-            <LoadError retry={() => person.query.refetch()} busy={person.query.isFetching}>
-              The company people could not be loaded.
-            </LoadError>
+            <QueryLoadError query={person.query}>The company people could not be loaded.</QueryLoadError>
           ) : person.readable && !person.peopleReady && !person.busy ? (
             <Loading>Loading company people…</Loading>
           ) : null}
@@ -225,9 +223,7 @@ function CompanyShareholders({
             </Text>
           )}
           {person.appointments.isError && (
-            <LoadError retry={() => person.appointments.refetch()} busy={person.appointments.isFetching}>
-              Your appointments could not be loaded.
-            </LoadError>
+            <QueryLoadError query={person.appointments}>Your appointments could not be loaded.</QueryLoadError>
           )}
         </>
       )}

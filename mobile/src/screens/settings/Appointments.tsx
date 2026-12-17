@@ -15,7 +15,7 @@ import {
   type OwnCompanyAppointment,
   useRole,
 } from '@ledova/shared';
-import { Action, Actions, LoadError, Loading, Rows, Section } from '../../components/Ledger';
+import { Action, Actions, QueryLoadError, Loading, Rows, Section } from '../../components/Ledger';
 import { CustomModal } from '../../components/modal';
 import { useMemberRecordsState, useThemedStyles } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
@@ -199,9 +199,7 @@ function OwnAppointments({
     <>
       <Section title="Your appointments">
         {own.isError ? (
-          <LoadError retry={() => own.refetch()} busy={own.isFetching}>
-            Your appointments could not be loaded.
-          </LoadError>
+          <QueryLoadError query={own}>Your appointments could not be loaded.</QueryLoadError>
         ) : own.isPending || own.isFetching ? (
           <Loading>Loading your appointments…</Loading>
         ) : appointments.length === 0 ? (

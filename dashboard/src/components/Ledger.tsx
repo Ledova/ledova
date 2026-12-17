@@ -267,3 +267,17 @@ export function LoadError({
     </div>
   );
 }
+
+export function QueryLoadError({
+  query,
+  children,
+}: {
+  query: { refetch: () => unknown; isFetching: boolean };
+  children: ReactNode;
+}) {
+  return (
+    <LoadError retry={() => query.refetch()} busy={query.isFetching}>
+      {children}
+    </LoadError>
+  );
+}

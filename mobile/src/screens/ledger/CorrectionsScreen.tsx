@@ -26,7 +26,16 @@ import {
   type RegisterEntry,
   type TokenHoldersResponse,
 } from '@ledova/shared';
-import { Action, Actions, LoadError, LoadMore, Loading, Outcome, useCardStyles } from '../../components/Ledger';
+import {
+  Action,
+  Actions,
+  LoadError,
+  QueryLoadError,
+  LoadMore,
+  Loading,
+  Outcome,
+  useCardStyles,
+} from '../../components/Ledger';
 import { CustomModal } from '../../components/modal';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
@@ -247,9 +256,7 @@ function ClassChanges({
         </Text>
         <View style={look.stack}>
           {appointments.isError && (
-            <LoadError retry={() => appointments.refetch()} busy={appointments.isFetching}>
-              Your appointments could not be loaded.
-            </LoadError>
+            <QueryLoadError query={appointments}>Your appointments could not be loaded.</QueryLoadError>
           )}
           {appointments.isError ? null : !appointments.isSuccess ||
             appointments.isFetching ||
@@ -309,9 +316,7 @@ function ClassChanges({
               {imports.isPending ? (
                 <Loading>Loading imports…</Loading>
               ) : imports.isError ? (
-                <LoadError retry={() => imports.refetch()} busy={imports.isFetching}>
-                  Imports could not be loaded.
-                </LoadError>
+                <QueryLoadError query={imports}>Imports could not be loaded.</QueryLoadError>
               ) : importsReady && imports.data.length === 0 ? (
                 <Text style={look.muted}>{REGISTER_IMPORT_COPY.EMPTY}</Text>
               ) : null}

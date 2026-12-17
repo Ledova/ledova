@@ -8,7 +8,7 @@ import {
   useCompanyPackAuthority,
   type OrderSubmissionOwner,
 } from '@ledova/shared';
-import { Outcome, Section, LoadError, Loading, ShowMore, Failure } from '@components/Ledger';
+import { Outcome, Section, QueryLoadError, Loading, ShowMore, Failure } from '@components/Ledger';
 import { Actions, FormActions, PageAction } from '@components/Page';
 import { ErrorSummary } from '@components/ErrorSummary';
 import { useErrorSummary } from '@hooks/useErrorSummary';
@@ -34,9 +34,7 @@ export function CompanyPack({
     <div className="space-y-6">
       <Section title="Prepared packs">
         {appointments.isError ? (
-          <LoadError retry={() => appointments.refetch()} busy={appointments.isFetching}>
-            Your appointments could not be loaded.
-          </LoadError>
+          <QueryLoadError query={appointments}>Your appointments could not be loaded.</QueryLoadError>
         ) : appointment ? (
           <CompanyPackHistory owner={owner} company={company} guard={check} enabled={sourceReady} />
         ) : appointments.isSuccess && !appointments.isFetching ? (

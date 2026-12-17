@@ -5,7 +5,7 @@ import {
   type OrderSubmissionOwner,
   useOwnAppointments,
 } from '@ledova/shared';
-import { Section, LoadError, Loading } from '@components/Ledger';
+import { Section, QueryLoadError, Loading } from '@components/Ledger';
 import { Actions, PageLink } from '@components/Page';
 import { useCompanyContext } from '@hooks/useCompanyContext';
 import { CompanyContextNotice } from '@components/CompanyContextNotice';
@@ -14,11 +14,7 @@ export function RegisterSetup({ owner, guard }: { owner: OrderSubmissionOwner; g
   const appointments = useOwnAppointments(owner, guard);
   const context = useCompanyContext();
   if (appointments.isError)
-    return (
-      <LoadError retry={() => appointments.refetch()} busy={appointments.isFetching}>
-        Your appointments could not be loaded.
-      </LoadError>
-    );
+    return <QueryLoadError query={appointments}>Your appointments could not be loaded.</QueryLoadError>;
   if (appointments.isPending || appointments.isFetching) return <Loading>Loading your appointments…</Loading>;
   const companies = new Set(
     appointments.data
