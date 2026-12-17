@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { COMPANY_AUTHORITY_CAPABILITIES, canOpen } from '../constants';
 import { getCompanies, getCompany } from '../services/companies';
-import type { Company, CompanyListItem, UserPreferences } from '../types';
+import type { Company, CompanyListItem } from '../types';
 import { readEveryPage } from '../utils/pagination';
 import { createUserFriendlyError } from '../utils/errors';
 import { AUTH_QUERY_KEY } from './useAuth';
@@ -37,22 +37,12 @@ function canPersonallyAdministerCompany(company: Company | CompanyListItem) {
 }
 
 export function useCompanySelection({
-  ownedOnly = false,
-  personalOnly = false,
-  session,
-  coordinatedReads = false,
-  paused = false,
-  pausedScope,
   selectedUuid,
+  session,
 }: {
-  ownedOnly?: boolean;
-  personalOnly?: boolean;
-  session?: OrderSubmissionSession;
-  coordinatedReads?: boolean;
-  paused?: boolean;
-  pausedScope?: string;
   selectedUuid?: string;
-} = {}) {
+  session?: OrderSubmissionSession;
+}) {
   const apiClient = useApiClient();
   const client = useQueryClient();
   const { owner, boundary } = useSubmissionOwner(session);
@@ -68,16 +58,11 @@ export function useCompanySelection({
   const scope = useRef({ owner, generation: 0 });
   if (scope.current.owner !== owner) scope.current = { owner, generation: scope.current.generation + 1 };
   const scopeKey = `${id}/${scope.current.generation}`;
-  const readingPaused = paused || pausedScope === scopeKey;
   const [selection, setSelection] = useState<{ scope: string; uuid: string } | null>(null);
   const ownerBusiness = !!preferences.userAccount?.role && canOpen(preferences.userAccount.role, 'company');
-  const enabled = !!owner && !preferences.isError && (!ownedOnly || ownerBusiness);
+  const enabled = !!owner && !preferences.isError;
   const readable = (item: Company | CompanyListItem) =>
-    personalOnly
-      ? canPersonallyAdministerCompany(item)
-      : ownedOnly
-        ? item.isOwner === true
-        : canAdministerCompany(item) || (ownerBusiness && item.isOwner === true);
+    canAdministerCompany(item) || (ownerBusiness && item.isOwner === true);
   const ownerGuard = () => {
     if (
       !mounted.current ||
@@ -87,11 +72,10 @@ export function useCompanySelection({
     )
       throw createUserFriendlyError('Your signed-in account changed. Reopen company information.');
   };
-  const companiesKey = [...ownCompaniesKey(owner), scopeKey, ownedOnly, personalOnly];
+  const companiesKey = [...ownCompaniesKey(owner), scopeKey];
   const companies = useQuery({
     queryKey: companiesKey,
-    enabled: enabled && (!coordinatedReads || !readingPaused),
-    ...(coordinatedReads ? { refetchOnWindowFocus: false, refetchOnReconnect: false } : {}),
+    enabled,
     queryFn: async ({ signal }) => {
       const rows = await readEveryPage(async (page) => {
         ownerGuard();
@@ -127,8 +111,7 @@ export function useCompanySelection({
   const companyKey = [...COMPANY_QUERY_KEY, companyUuid, owner?.userUuid, owner?.ownerAccountUuid, scopeKey];
   const detail = useQuery({
     queryKey: companyKey,
-    enabled: enabled && !!companyUuid && !companies.isError && (!coordinatedReads || !readingPaused),
-    ...(coordinatedReads ? { refetchOnWindowFocus: false, refetchOnReconnect: false } : {}),
+    enabled: enabled && !!companyUuid && !companies.isError,
     queryFn: async ({ signal }) => {
       const guard = () => {
         ownerGuard();
@@ -154,8 +137,8 @@ export function useCompanySelection({
     !!selectedCompany &&
     canPersonallyAdministerCompany(detail.data) &&
     canPersonallyAdministerCompany(selectedCompany);
-  const retainedCompany =
-    enabled && companyUuid && detail.data
+  const company =
+    !error && enabled && companyUuid && detail.data
       ? {
           ...detail.data,
           isOwner: detail.data.isOwner === true && selectedCompany?.isOwner === true,
@@ -169,14 +152,13 @@ export function useCompanySelection({
           }),
         }
       : null;
-  const company = !error ? retainedCompany : null;
   const isRefreshing = preferences.isFetching || companies.isFetching || detail.isFetching;
-  const assertCurrent = (targetUuid: string, mode: 'admin' | 'owner' | 'personal' = 'admin') => {
+  const assertCurrent = (targetUuid: string, mode: 'admin' | 'personal' = 'admin') => {
     ownerGuard();
     const current = client.getQueryData<Company>(companyKey);
     const list = client.getQueryData<CompanyListItem[]>(companiesKey);
     const listed = list?.find((item) => item.uuid === targetUuid);
-    const role = client.getQueryData<{ data: UserPreferences }>(USER_PREFERENCES_QUERY_KEY)?.data.userAccount?.role;
+    const allowed = mode === 'personal' ? canPersonallyAdministerCompany : canAdministerCompany;
     for (const key of [AUTH_QUERY_KEY, USER_PREFERENCES_QUERY_KEY, companiesKey, companyKey]) {
       const state = client.getQueryState(key);
       if (state?.status !== 'success' || state.fetchStatus !== 'idle')
@@ -186,35 +168,23 @@ export function useCompanySelection({
       selectedRef.current !== targetUuid ||
       current?.uuid !== targetUuid ||
       !listed ||
-      (mode === 'personal'
-        ? !canPersonallyAdministerCompany(current) || !canPersonallyAdministerCompany(listed)
-        : mode === 'admin'
-          ? !canAdministerCompany(current) || !canAdministerCompany(listed)
-          : current.isOwner !== true || listed.isOwner !== true || !role || !canOpen(role, 'company'))
+      !allowed(current) ||
+      !allowed(listed)
     )
       throw createUserFriendlyError('Your company or authority changed. Reopen this action.');
   };
   return {
     owner,
     company,
-    retainedCompany,
     companyUuid,
-    companies: choices,
-    selectionBlocked: !enabled || companies.isFetching || companies.isError || preferences.isFetching,
-    selectCompany: (next: string) => {
-      selectedRef.current = choices.some((item) => item.uuid === next) ? next : undefined;
-      setSelection({ scope: scopeKey, uuid: next });
-    },
     scopeKey,
-    ownerBusiness: company?.isOwner === true && selectedCompany?.isOwner === true && ownerBusiness,
-    canAdmin: !!company && !error && !isRefreshing && administration,
-    canPersonalAdmin: !!company && !error && !isRefreshing && personalAdministration,
+    canAdmin: !!company && !isRefreshing && administration,
+    canPersonalAdmin: !!company && !isRefreshing && personalAdministration,
     companyKey,
-    companiesKey,
     assertCurrent,
-    requestConfig: (targetUuid: string, mode: 'admin' | 'owner' | 'personal' = 'admin') => ({
+    requestConfig: (targetUuid: string) => ({
       ...session?.requestConfig(),
-      ledovaSubmissionGuard: () => assertCurrent(targetUuid, mode),
+      ledovaSubmissionGuard: () => assertCurrent(targetUuid),
     }),
     isLoading: enabled && (companies.isPending || (!!companyUuid && detail.isPending)),
     isRefreshing,
@@ -222,8 +192,8 @@ export function useCompanySelection({
     refetch: () =>
       Promise.all([
         ...(preferences.isError ? [preferences.refetch()] : []),
-        companies.refetch(coordinatedReads ? { cancelRefetch: false } : undefined),
-        ...(companyUuid ? [detail.refetch(coordinatedReads ? { cancelRefetch: false } : undefined)] : []),
+        companies.refetch(),
+        ...(companyUuid ? [detail.refetch()] : []),
       ]),
   };
 }

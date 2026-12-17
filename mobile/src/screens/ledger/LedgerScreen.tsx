@@ -9,10 +9,9 @@ import {
   useSubmissionOwner,
   type OrderSubmissionOwner,
 } from '@ledova/shared';
-import { AccountCheck } from '../../components/AccountCheck';
-import { CompanyContextNotice } from '../../components/CompanyContextNotice';
 import { LoadError, Loading } from '../../components/Ledger';
 import { Page } from '../../components/Page';
+import { CompanyAccessNotice } from '../../components/RegisterAccess';
 import { useAppTheme, useMemberRecordsState } from '../../contexts';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
@@ -37,17 +36,7 @@ export function LedgerScreen({ route }: { route: RouteProp<SignedInStackParamLis
     );
   return (
     <Page testID="ledger-scroll" title={TITLE}>
-      {!owner ? (
-        <AccountCheck />
-      ) : directory.hasError ? (
-        <LoadError retry={directory.retry} busy={directory.isRefreshing}>
-          Your company access could not be confirmed.
-        </LoadError>
-      ) : choosing ? (
-        <Loading>Loading the register…</Loading>
-      ) : (
-        <CompanyContextNotice />
-      )}
+      <CompanyAccessNotice accountReady={!!owner} directory={directory} choosing={choosing} />
     </Page>
   );
 }

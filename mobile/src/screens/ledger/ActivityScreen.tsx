@@ -11,13 +11,11 @@ import {
   type OrderSubmissionOwner,
   type RegisterActivity,
 } from '@ledova/shared';
-import { AccountCheck } from '../../components/AccountCheck';
-import { CompanyContextNotice } from '../../components/CompanyContextNotice';
 import { FilterPopover } from '../../components/FilterPopover';
 import { Action, Actions, LinkRow, LoadError, Loading, Rows, Section } from '../../components/Ledger';
 import { Page } from '../../components/Page';
 import { Pager } from '../../components/Pager';
-import { RegisterAccess } from '../../components/RegisterAccess';
+import { CompanyAccessNotice, RegisterAccess } from '../../components/RegisterAccess';
 import { SelectField } from '../../components/SelectField';
 import { useCompanyPageScope } from '../../hooks/useCompanyPageScope';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
@@ -43,17 +41,12 @@ export function ActivityScreen({ route }: { route: RouteProp<SignedInStackParamL
     );
   return (
     <Page title={TITLE} lede={LEDE}>
-      {!owner ? (
-        <AccountCheck />
-      ) : directory.hasError ? (
-        <LoadError retry={directory.retry} busy={directory.isRefreshing}>
-          Your company access could not be confirmed.
-        </LoadError>
-      ) : choosing ? (
-        <Loading>Loading activity…</Loading>
-      ) : (
-        <CompanyContextNotice />
-      )}
+      <CompanyAccessNotice
+        accountReady={!!owner}
+        directory={directory}
+        choosing={choosing}
+        loadingMessage="Loading activity…"
+      />
     </Page>
   );
 }

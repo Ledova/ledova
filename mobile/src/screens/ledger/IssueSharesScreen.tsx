@@ -14,8 +14,6 @@ import {
   type OwnCompanyAppointment,
   type TokenHoldersResponse,
 } from '@ledova/shared';
-import { AccountCheck } from '../../components/AccountCheck';
-import { CompanyContextNotice } from '../../components/CompanyContextNotice';
 import { FilterPopover } from '../../components/FilterPopover';
 import { Action, Actions, FormActions, LoadError, Loading, Section, useCardStyles } from '../../components/Ledger';
 import { LeaveWarning } from '../../components/LeaveWarning';
@@ -25,7 +23,7 @@ import { SelectField } from '../../components/SelectField';
 import { useAppTheme } from '../../contexts';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
 import { useCompanyPageScope } from '../../hooks/useCompanyPageScope';
-import { RegisterAccess } from '../../components/RegisterAccess';
+import { CompanyAccessNotice, RegisterAccess } from '../../components/RegisterAccess';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { GroupedRecords } from './GroupedRecords';
@@ -68,17 +66,7 @@ export function IssueSharesScreen({ route }: { route: RouteProp<SignedInStackPar
   }
   return (
     <Page testID="issue-shares-scroll" title={TITLE} lede={LEDE}>
-      {!owner ? (
-        <AccountCheck />
-      ) : directory.hasError ? (
-        <LoadError retry={directory.retry} busy={directory.isRefreshing}>
-          Your company access could not be confirmed.
-        </LoadError>
-      ) : choosing ? (
-        <Loading>Loading the register…</Loading>
-      ) : (
-        <CompanyContextNotice />
-      )}
+      <CompanyAccessNotice accountReady={!!owner} directory={directory} choosing={choosing} />
     </Page>
   );
 }
@@ -241,8 +229,6 @@ function ClassIssues({
   const [answered, setAnswered] = useState('');
   const draft = preparing ? 'open' : kind ? 'paused' : 'closed';
   const prepareLabel = draft === 'paused' ? 'Resume preparation' : 'Prepare';
-  const [allotmentHeld, setAllotmentHeld] = useState(false);
-  const [grantHeld, setGrantHeld] = useState(false);
   const [edited, setEdited] = useState(false);
   const markEdited = () => setEdited(true);
   const changeMember = (next: string) => {
@@ -265,7 +251,6 @@ function ClassIssues({
     guard,
     accountGuard,
     sourceReady,
-    onHeldChange: setAllotmentHeld,
     member,
     onMemberChange: changeMember,
     onEdit: markEdited,
@@ -285,7 +270,6 @@ function ClassIssues({
     guard,
     accountGuard,
     sourceReady,
-    onHeldChange: setGrantHeld,
     member,
     onMemberChange: changeMember,
     onEdit: markEdited,
@@ -298,7 +282,7 @@ function ClassIssues({
     onReviewChange: reviewChanged,
     onFocusRecord,
   });
-  const held = allotmentHeld || grantHeld;
+  const held = investor.held || nonPaid.held;
   const formShown = kind === 'investor' ? investor.formShown : kind === 'nonpaid' && nonPaid.formShown;
   const open = preparing || !!reviewing;
   useEffect(() => {
