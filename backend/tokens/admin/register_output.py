@@ -8,7 +8,11 @@ from django.utils.html import format_html
 from django.views.decorators.http import require_http_methods
 from rest_framework.exceptions import ValidationError
 
-from shared.utils.admin_actions import admin_action_path, admin_page_path
+from shared.utils.admin_actions import (
+    admin_action_path,
+    admin_page_path,
+    render_admin_form,
+)
 from shared.utils.admin_readonly import ReadOnlyAdmin
 from tokens.exceptions import RegisterNotInitialized
 from tokens.models import RegisterExportKind, RegisterOutput
@@ -25,16 +29,6 @@ PREPARE_PAGES = {
 class NoticeFiguresForm(forms.Form):
     period_from = forms.DateField(label="First day of the period", widget=forms.DateInput(attrs={"type": "date"}))
     instruction = forms.CharField(max_length=255, label="Reference of the company's written instruction")
-
-
-def _refusal(error):
-    return " ".join(str(item) for item in error.detail)
-
-
-def _download(content, content_type, filename):
-    response = HttpResponse(content, content_type=content_type)
-    response["Content-Disposition"] = f'attachment; filename="{filename}"'
-    return response
 
 
 @admin.register(RegisterOutput)
@@ -61,18 +55,7 @@ class RegisterOutputAdmin(ReadOnlyAdmin, admin.ModelAdmin):
         )
 
     def _page(self, request, token, template, form, refusal):
-        return render(
-            request,
-            template,
-            {
-                **self.admin_site.each_context(request),
-                "opts": self.model._meta,
-                "original": token,
-                "title": f"Register outputs: {token.symbol}",
-                "form": form,
-                "refusal": refusal,
-            },
-        )
+        return render_admin_form(self, request, template, token, f"Register outputs: {token.symbol}", form, refusal)
 
     @method_decorator(require_http_methods(["GET"]))
     def due(self, request):
@@ -107,8 +90,12 @@ class RegisterOutputAdmin(ReadOnlyAdmin, admin.ModelAdmin):
             except RegisterNotInitialized:
                 refusal = "This share class's register has not been opened, so there are no figures to prepare."
             except ValidationError as error:
-                refusal = _refusal(error)
+                refusal = " ".join(str(item) for item in error.detail)
             else:
                 period_from = form.cleaned_data["period_from"].isoformat()
-                return _download(content, "text/csv", f"notice-figures-{token.symbol}-{period_from}-to-{sequence}.csv")
+                response = HttpResponse(content, content_type="text/csv")
+                response["Content-Disposition"] = (
+                    f'attachment; filename="notice-figures-{token.symbol}-{period_from}-to-{sequence}.csv"'
+                )
+                return response
         return self._page(request, token, "admin/tokens/register_notice_figures.html", form, refusal)

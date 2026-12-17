@@ -1,5 +1,5 @@
 from django.core.exceptions import PermissionDenied
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, render
 from django.urls import path, re_path
 
 
@@ -37,3 +37,18 @@ def admin_action_re_path(model_admin, regex, name, view, rows=None):
 
 def admin_page_path(model_admin, route, name, view):
     return path(route, _admitted(model_admin, view), name=name)
+
+
+def render_admin_form(model_admin, request, template, original, title, form, refusal):
+    return render(
+        request,
+        template,
+        {
+            **model_admin.admin_site.each_context(request),
+            "opts": model_admin.model._meta,
+            "original": original,
+            "title": title,
+            "form": form,
+            "refusal": refusal,
+        },
+    )
