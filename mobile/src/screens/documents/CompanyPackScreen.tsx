@@ -13,8 +13,8 @@ import {
 } from '@ledova/shared';
 import { Action, Actions, FormActions, LoadError, Loading, Outcome, Section, ShowMore } from '../../components/Ledger';
 import { Page } from '../../components/Page';
-import { CompanyAccessNotice, RegisterAccess } from '../../components/RegisterAccess';
-import { useCompanyPageScope } from '../../hooks/useCompanyPageScope';
+import { RegisterAccess } from '../../components/RegisterAccess';
+import { CompanyScopedPage } from '../../components/CompanyScopedPage';
 import { useOwnerGuard } from '../../hooks/useOwnerGuard';
 import { Field } from '../../components/Field';
 import { useAppTheme } from '../../contexts';
@@ -27,21 +27,10 @@ const TITLE = 'Company pack';
 const LEDE = 'Prepare a package of the company’s records.';
 
 export function CompanyPackScreen() {
-  const { owner, currentOwner, scope, choosing, directory } = useCompanyPageScope();
-  if (owner && scope.scope)
-    return (
-      <OwnCompanyPack
-        key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${scope.scope}`}
-        owner={owner}
-        currentOwner={currentOwner}
-        company={scope.scope}
-        sourceReady={scope.available}
-      />
-    );
   return (
-    <Page testID="company-pack-scroll" title={TITLE} lede={LEDE}>
-      <CompanyAccessNotice accountReady={!!owner} directory={directory} choosing={choosing} />
-    </Page>
+    <CompanyScopedPage testID="company-pack-scroll" title={TITLE} lede={LEDE}>
+      {({ key, available, ...scope }) => <OwnCompanyPack key={key} {...scope} sourceReady={available} />}
+    </CompanyScopedPage>
   );
 }
 

@@ -25,8 +25,8 @@ import {
   Section,
 } from '../../components/Ledger';
 import { Page } from '../../components/Page';
-import { CompanyAccessNotice, RegisterAccess } from '../../components/RegisterAccess';
-import { useCompanyPageScope } from '../../hooks/useCompanyPageScope';
+import { RegisterAccess } from '../../components/RegisterAccess';
+import { CompanyScopedPage } from '../../components/CompanyScopedPage';
 import { Field } from '../../components/Field';
 import { DocumentClass } from './DocumentClass';
 import { useAppTheme } from '../../contexts';
@@ -39,21 +39,10 @@ const TITLE = 'Inspection copies';
 const LEDE = 'Prepare a copy of the register for someone who requests one.';
 
 export function InspectionCopiesScreen() {
-  const { owner, currentOwner, scope, choosing, directory } = useCompanyPageScope();
-  if (owner && scope.scope)
-    return (
-      <CompanyInspectionCopies
-        key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${scope.scope}`}
-        owner={owner}
-        currentOwner={currentOwner}
-        company={scope.scope}
-        available={scope.available}
-      />
-    );
   return (
-    <Page testID="inspection-copies-scroll" title={TITLE} lede={LEDE}>
-      <CompanyAccessNotice accountReady={!!owner} directory={directory} choosing={choosing} />
-    </Page>
+    <CompanyScopedPage testID="inspection-copies-scroll" title={TITLE} lede={LEDE}>
+      {({ key, ...scope }) => <CompanyInspectionCopies key={key} {...scope} />}
+    </CompanyScopedPage>
   );
 }
 

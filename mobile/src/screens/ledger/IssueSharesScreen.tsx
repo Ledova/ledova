@@ -15,13 +15,10 @@ import {
 } from '@ledova/shared';
 import { Action, Actions, FormActions, Loading, Section, useCardStyles } from '../../components/Ledger';
 import { LeaveWarning } from '../../components/LeaveWarning';
-import { Page } from '../../components/Page';
 import { Choices } from '../../components/Field';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
-import { useCompanyPageScope } from '../../hooks/useCompanyPageScope';
-import { CompanyAccessNotice } from '../../components/RegisterAccess';
+import { CompanyScopedPage } from '../../components/CompanyScopedPage';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
-import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { GroupedRecords } from './GroupedRecords';
 import { RegisterTaskPage } from './RegisterTaskPage';
 import { returnToShareholder } from './returnToShareholder';
@@ -43,27 +40,16 @@ type IssueKind = (typeof KINDS)[number][0];
 type IssueRequest = { key: string; token?: string; member?: string; award?: string; record?: string };
 
 export function IssueSharesScreen({ route }: { route: RouteProp<SignedInStackParamList, 'IssueShares'> }) {
-  const { owner, currentOwner, scope, choosing, directory } = useCompanyPageScope();
-  if (owner && scope.scope) {
-    const request =
-      route.params?.company === scope.scope
-        ? { key: `${route.key}/${route.params.record ?? ''}`, ...route.params }
-        : undefined;
-    return (
-      <CompanyIssues
-        key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${scope.scope}`}
-        owner={owner}
-        currentOwner={currentOwner}
-        company={scope.scope}
-        available={scope.available}
-        request={request}
-      />
-    );
-  }
   return (
-    <Page testID="issue-shares-scroll" title={TITLE} lede={LEDE}>
-      <CompanyAccessNotice accountReady={!!owner} directory={directory} choosing={choosing} />
-    </Page>
+    <CompanyScopedPage testID="issue-shares-scroll" title={TITLE} lede={LEDE}>
+      {({ key, ...scope }) => {
+        const request =
+          route.params?.company === scope.company
+            ? { key: `${route.key}/${route.params.record ?? ''}`, ...route.params }
+            : undefined;
+        return <CompanyIssues key={key} {...scope} request={request} />;
+      }}
+    </CompanyScopedPage>
   );
 }
 
