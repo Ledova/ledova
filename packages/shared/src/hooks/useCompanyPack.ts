@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { useAbortableRequest } from './useAbortableRequest';
 import { useQueryClient } from '@tanstack/react-query';
 import { createCompanyPack } from '../services/companies';
 import type { CompanyPackRequest, OwnCompanyAppointment } from '../types';
@@ -98,16 +99,7 @@ export function useCompanyPack({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [downloaded, setDownloaded] = useState(false);
-  const mounted = useRef(true);
-  const pending = useRef(false);
-  const transport = useRef<AbortController | null>(null);
-  useLayoutEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-      transport.current?.abort();
-    };
-  }, []);
+  const { mounted, pending, transport } = useAbortableRequest();
   const missing = (value: string) => !value.trim() || value.trim().length > 255;
   const problems: Problems<'instruction' | 'recipient'> = {
     instruction: missing(instruction) && 'Give the pack instruction reference.',

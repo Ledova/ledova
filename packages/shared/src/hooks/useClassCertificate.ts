@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { useAbortableRequest } from './useAbortableRequest';
 import { createRegisterCertificate, getRegisterCertificatePreview } from '../services/company-tokens';
 import type {
   RegisterCertificatePreview,
@@ -34,16 +35,7 @@ export function useClassCertificate({
   const [busy, setBusy] = useState<'preview' | 'download' | null>(null);
   const [error, setError] = useState('');
   const [downloaded, setDownloaded] = useState(false);
-  const mounted = useRef(true);
-  const pending = useRef(false);
-  const transport = useRef<AbortController | null>(null);
-  useLayoutEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-      transport.current?.abort();
-    };
-  }, []);
+  const { mounted, pending, transport } = useAbortableRequest();
   const blocked = !!busy || !sourceReady || !register.initialized;
   const assertCurrent = (controller: AbortController) => {
     guard();

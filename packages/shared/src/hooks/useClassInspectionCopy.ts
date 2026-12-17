@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { useAbortableRequest } from './useAbortableRequest';
 import { createRegisterInspectionCopy, getRegisterInspectionPreview } from '../services/company-tokens';
 import type { RegisterInspectionPreview, RegisterInspectionRequest, TokenHoldersResponse } from '../types';
 import { isCalendarDate, sydneyToday } from '../utils/date';
@@ -33,16 +34,7 @@ export function useClassInspectionCopy({
   const [busy, setBusy] = useState<'preview' | 'download' | null>(null);
   const [error, setError] = useState('');
   const [downloaded, setDownloaded] = useState(false);
-  const mounted = useRef(true);
-  const pending = useRef(false);
-  const transport = useRef<AbortController | null>(null);
-  useLayoutEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-      transport.current?.abort();
-    };
-  }, []);
+  const { mounted, pending, transport } = useAbortableRequest();
   const missing = (value: string) => !value.trim() || value.trim().length > 255;
   const problems: Problems<keyof Draft> = {
     instruction: missing(draft.instruction) && 'Give the written instruction reference.',
