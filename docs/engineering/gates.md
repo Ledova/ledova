@@ -261,7 +261,7 @@ The committed [OpenAPI document](../../backend/schema/openapi.json) is generated
 3.13.15, PostgreSQL 16 and packages constrained by
 [the schema requirements](../../backend/schema/requirements.txt). In an isolated environment, run
 `make install-schema-environment`, migrate a dedicated database using
-`ledova_backend.settings.test_postgres`, then run `make check-api-schema`. `POSTGRES_*` selects the
+`ledova_backend.settings.test`, then run `make check-api-schema`. `POSTGRES_*` selects the
 database. Generation refuses other toolchains, SQLite, pending migrations, warnings and errors; it
 never migrates for you. `make update-api-schema` explicitly generates and checks before updating the
 snapshot; ordinary comparison never rewrites it. Mapping keys are canonicalised; array order,
