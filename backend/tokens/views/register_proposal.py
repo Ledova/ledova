@@ -45,6 +45,10 @@ class RegisterProposalViewSet(AuthenticatedReadOnlyViewSet):
     approved_function = ""
     related = ()
 
+    @staticmethod
+    def create_schema(request, response):
+        return extend_schema(request=request, responses={201: response, 200: response})
+
     def narrow(self, queryset):
         return queryset.register_readable_by(self.request.user)
 

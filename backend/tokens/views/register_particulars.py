@@ -1,5 +1,3 @@
-from drf_spectacular.utils import extend_schema
-
 from tokens.models import RegisterParticularsChange
 from tokens.serializers.register_particulars import (
     RegisterParticularsChangeCreateSerializer,
@@ -26,9 +24,8 @@ class RegisterParticularsChangeViewSet(RegisterProposalViewSet):
         "A delete of one still awaiting a decision runs the bounded delete command under current preparation authority."
     )
 
-    @extend_schema(
-        request=RegisterParticularsChangeCreateSerializer,
-        responses={201: RegisterParticularsChangeSerializer, 200: RegisterParticularsChangeSerializer},
+    @RegisterProposalViewSet.create_schema(
+        RegisterParticularsChangeCreateSerializer, RegisterParticularsChangeSerializer
     )
     def create(self, request):
         return self._create(request, RegisterParticularsChangeCreateSerializer, edit_particulars)
