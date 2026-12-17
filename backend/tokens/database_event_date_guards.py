@@ -1,7 +1,6 @@
 from pathlib import Path
 
-from django.conf import settings
-
+from shared.db.roles import quoted_roles
 from tokens.database_mirror_guards import _function
 
 
@@ -39,11 +38,7 @@ def install(apps, schema_editor):
         ),
     }
     with schema_editor.connection.cursor() as cursor:
-        cursor.execute(
-            "SELECT quote_literal(%s), quote_literal(%s), quote_literal(%s)",
-            [settings.RLS_ROLES["operator"], settings.RLS_ROLES["migrate"], settings.RLS_ROLES["app"]],
-        )
-        operator, migrate, app = cursor.fetchone()
+        operator, migrate, app = quoted_roles(cursor, ("operator", "migrate", "app"))
         for filename, names in sources.items():
             source = Path(__file__).with_name(filename).read_text()
             for name in names:

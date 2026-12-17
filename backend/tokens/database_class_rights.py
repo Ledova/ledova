@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from django.conf import settings
+from shared.db.roles import quoted_roles
 
 
 def install(apps, schema_editor):
@@ -8,16 +8,7 @@ def install(apps, schema_editor):
         return
     source = Path(__file__).with_suffix(".sql").read_text()
     with schema_editor.connection.cursor() as cursor:
-        cursor.execute(
-            "SELECT quote_literal(%s), quote_literal(%s), quote_ident(%s), quote_ident(%s)",
-            [
-                settings.RLS_ROLES["operator"],
-                settings.RLS_ROLES["migrate"],
-                settings.RLS_ROLES["operator"],
-                settings.RLS_ROLES["app"],
-            ],
-        )
-        operator, migrate, operator_role, app_role = cursor.fetchone()
+        operator, migrate, operator_role, app_role = quoted_roles(cursor, ("operator", "migrate"), ("operator", "app"))
         cursor.execute(source.replace("__OPERATOR__", operator).replace("__MIGRATE__", migrate))
         cursor.execute("ALTER TABLE tokens_classrightsrevision ENABLE ROW LEVEL SECURITY")
         cursor.execute("ALTER TABLE tokens_classrightsrevision FORCE ROW LEVEL SECURITY")

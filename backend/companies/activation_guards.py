@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from django.conf import settings
+from shared.db.roles import quoted_roles
 
 TABLE = "companies_companyactivation"
 SQL = Path(__file__).with_suffix(".sql").read_text()
@@ -13,17 +13,10 @@ def install(apps, schema_editor):
         cursor.execute("SELECT to_regclass(%s) IS NOT NULL", [TABLE])
         if not cursor.fetchone()[0]:
             return
-        cursor.execute(
-            "SELECT quote_literal(%s), quote_literal(%s)",
-            [settings.RLS_ROLES["operator"], settings.RLS_ROLES["migrate"]],
-        )
-        operator, migrate = cursor.fetchone()
+        operator, migrate = quoted_roles(cursor, ("operator", "migrate"))
         cursor.execute(SQL.replace("@OPERATOR_ROLE@", operator).replace("@MIGRATE_ROLE@", migrate))
         cursor.execute(f"ALTER TABLE {TABLE} ENABLE ROW LEVEL SECURITY")
         cursor.execute(f"ALTER TABLE {TABLE} FORCE ROW LEVEL SECURITY")
-        cursor.execute(
-            "SELECT quote_ident(%s), quote_ident(%s)", [settings.RLS_ROLES["app"], settings.RLS_ROLES["operator"]]
-        )
-        app, operator = cursor.fetchone()
+        app, operator = quoted_roles(cursor, (), ("app", "operator"))
         cursor.execute(f"REVOKE ALL ON {TABLE} FROM {app}")
         cursor.execute(f"GRANT SELECT, INSERT, UPDATE, DELETE ON {TABLE} TO {operator}")

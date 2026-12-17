@@ -1,7 +1,7 @@
 import re
 from pathlib import Path
 
-from django.conf import settings
+from shared.db.roles import quoted_roles
 
 SQL = Path(__file__).with_suffix(".sql").read_text()
 
@@ -44,15 +44,7 @@ def install(apps, schema_editor):
         "('opening', 'issue', 'transfer', 'cessation', 'mirror_correction')",
     )
     with schema_editor.connection.cursor() as cursor:
-        cursor.execute(
-            "SELECT quote_literal(%s), quote_literal(%s), quote_literal(%s)",
-            [
-                settings.RLS_ROLES["operator"],
-                settings.RLS_ROLES["migrate"],
-                settings.RLS_ROLES["app"],
-            ],
-        )
-        operator, migrate, app = cursor.fetchone()
+        operator, migrate, app = quoted_roles(cursor, ("operator", "migrate", "app"))
         compiled = SQL + "\n" + guard + "\n" + entry
         cursor.execute(
             compiled.replace("__OPERATOR__", operator).replace("__MIGRATE__", migrate).replace("__APP__", app)

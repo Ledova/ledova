@@ -1,22 +1,15 @@
 from pathlib import Path
 
-from django.conf import settings
+from shared.db.roles import quoted_roles
 
 
 def install(apps, schema_editor):
     if schema_editor.connection.vendor != "postgresql":
         return
     with schema_editor.connection.cursor() as cursor:
-        cursor.execute(
-            "SELECT quote_literal(%s), quote_literal(%s), quote_ident(%s), quote_ident(%s)",
-            [
-                settings.RLS_ROLES["operator"],
-                settings.RLS_ROLES["migrate"],
-                settings.RLS_ROLES["app"],
-                settings.RLS_ROLES["operator"],
-            ],
+        operator_literal, migrate_literal, app, operator = quoted_roles(
+            cursor, ("operator", "migrate"), ("app", "operator")
         )
-        operator_literal, migrate_literal, app, operator = cursor.fetchone()
         cursor.execute(
             Path(__file__)
             .with_suffix(".sql")

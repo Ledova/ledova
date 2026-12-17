@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from django.conf import settings
+from shared.db.roles import quoted_roles
 
 SQL = Path(__file__).with_suffix(".sql").read_text()
 AWARD_SQL = Path(__file__).with_name("database_award_guards.sql").read_text()
@@ -26,11 +26,7 @@ def install(apps, schema_editor):
     if schema_editor.connection.vendor != "postgresql":
         return
     with schema_editor.connection.cursor() as cursor:
-        cursor.execute(
-            "SELECT quote_literal(%s), quote_literal(%s), quote_literal(%s)",
-            [settings.RLS_ROLES["operator"], settings.RLS_ROLES["migrate"], settings.RLS_ROLES["app"]],
-        )
-        operator, migrate, app = cursor.fetchone()
+        operator, migrate, app = quoted_roles(cursor, ("operator", "migrate", "app"))
         cursor.execute(SQL.replace("__OPERATOR__", operator).replace("__MIGRATE__", migrate).replace("__APP__", app))
         cursor.execute(
             AWARD_SQL.replace("__OPERATOR__", operator).replace("__MIGRATE__", migrate).replace("__APP__", app)
@@ -52,10 +48,7 @@ def install(apps, schema_editor):
         ):
             cursor.execute(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY")
             cursor.execute(f"ALTER TABLE {table} FORCE ROW LEVEL SECURITY")
-        cursor.execute(
-            "SELECT quote_ident(%s), quote_ident(%s)", [settings.RLS_ROLES["app"], settings.RLS_ROLES["operator"]]
-        )
-        app_role, operator_role = cursor.fetchone()
+        app_role, operator_role = quoted_roles(cursor, (), ("app", "operator"))
         for table in RESTRICTED_TABLES:
             cursor.execute(f"REVOKE ALL ON {table} FROM {app_role}")
             cursor.execute(f"GRANT SELECT, INSERT, UPDATE, DELETE ON {table} TO {operator_role}")
