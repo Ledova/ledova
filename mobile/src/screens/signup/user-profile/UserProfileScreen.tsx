@@ -13,6 +13,7 @@ import { UserIcon, WarningCircleIcon } from 'phosphor-react-native';
 import { FIELD_LIMITS, useRole, useSignupUserProfile } from '@ledova/shared';
 import { useAppTheme, useThemedStyles } from '../../../contexts';
 import { useAuthFormStyles } from '../../../hooks/useAuthFormStyles';
+import { AuthError } from '../../../components/auth/AuthError';
 
 export function UserProfileScreen() {
   const theme = useAppTheme();
@@ -107,16 +108,7 @@ export function UserProfileScreen() {
       />
 
       <View style={styles.formContainer}>
-        {generalError && (
-          <View style={styles.errorContainer}>
-            <WarningCircleIcon
-              size={theme.icon.sizes.md}
-              color={theme.colors.status.error.icon}
-              weight={theme.icon.weights.regular}
-            />
-            <Text style={styles.errorText}>{generalError}</Text>
-          </View>
-        )}
+        {generalError && <AuthError message={generalError} />}
 
         <View style={styles.fieldContainer}>
           <Field

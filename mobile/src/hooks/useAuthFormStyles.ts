@@ -1,6 +1,14 @@
 import { useThemedStyles } from '../contexts';
 
-export function useAuthFormStyles({ gap = false, errorMargin = true }: { gap?: boolean; errorMargin?: boolean } = {}) {
+export type AuthErrorMargin = 'none' | 'md' | 'lg';
+
+export function useAuthFormStyles({
+  gap = false,
+  errorMargin = 'lg',
+}: {
+  gap?: boolean;
+  errorMargin?: AuthErrorMargin;
+} = {}) {
   return useThemedStyles((theme) => ({
     formContainer: {
       ...(gap ? { gap: theme.spacing.lg } : {}),
@@ -18,7 +26,7 @@ export function useAuthFormStyles({ gap = false, errorMargin = true }: { gap?: b
       borderColor: theme.colors.form.borderError,
       borderRadius: theme.borderRadius.md,
       padding: theme.spacing.md,
-      ...(errorMargin ? { marginBottom: theme.spacing.lg } : {}),
+      ...(errorMargin === 'none' ? {} : { marginBottom: errorMargin === 'md' ? theme.spacing.md : theme.spacing.lg }),
     },
     errorText: {
       color: theme.colors.form.error,
