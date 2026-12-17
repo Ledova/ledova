@@ -2,14 +2,12 @@ import { Field, TextInput, FileField } from '@components/Field';
 import { FormActions, PageAction } from '@components/Page';
 import { ErrorSummary } from '@components/ErrorSummary';
 import { useErrorSummary } from '@hooks/useErrorSummary';
-import {
-  FIELD_LIMITS,
-  REGISTER_AWARD_COPY as COPY,
-  type OwnCompanyAppointment,
-  type RegisterAward,
-  useAwardVestingForm,
-} from '@ledova/shared';
+import { FIELD_LIMITS, REGISTER_AWARD_COPY as COPY, useAwardVestingForm } from '@ledova/shared';
 import { Failure } from '@components/Ledger';
+
+type AwardVestingFormProps = Omit<Parameters<typeof useAwardVestingForm>[0], 'newKey' | 'session'> & {
+  onCancel: () => void;
+};
 
 export function AwardVestingForm({
   award,
@@ -21,17 +19,7 @@ export function AwardVestingForm({
   onHeldChange,
   visible = true,
   canPrepare = true,
-}: {
-  award: RegisterAward;
-  appointment: OwnCompanyAppointment;
-  guard: () => void;
-  blocked: boolean;
-  onRecorded: () => Promise<unknown>;
-  onCancel: () => void;
-  onHeldChange?: (held: boolean) => void;
-  visible?: boolean;
-  canPrepare?: boolean;
-}) {
+}: AwardVestingFormProps) {
   const { shares, setShares, vestedOn, setVestedOn, file, setFile, busy, held, error, today, problems, submit } =
     useAwardVestingForm({
       award,
