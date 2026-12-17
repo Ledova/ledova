@@ -15,7 +15,7 @@ establishes legal ownership.
 
 Blueberry Money Pty Ltd operates the free registry at [ledova.io](https://ledova.io).
 The [roadmap](roadmap.md) tracks the separate iOS release. Use fictional data for
-[local development and demonstrations](demo-accounts.md).
+[local development and demonstrations](getting-started.md#demo-data).
 
 ## Current capability boundaries
 

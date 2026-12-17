@@ -340,8 +340,8 @@ upload does not update the App Store draft.
 To retake the screenshots:
 
 1. Run the app on an iPhone 17 simulator, which captures at 1206 × 2622.
-2. Point it at a local backend holding the data in [demo accounts](../demo-accounts.md), and sign
-   in as the demo company administrator.
+2. Point it at a local backend holding the seeded [demo data](../getting-started.md#demo-data), and
+   sign in as the demo company administrator.
 3. Set a clean status bar, for example with
    `xcrun simctl status_bar <device> override --time 9:41 --batteryLevel 100`.
 4. Capture each screen with `xcrun simctl io <device> screenshot --type=png <file>`.
