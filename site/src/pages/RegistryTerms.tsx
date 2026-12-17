@@ -1,6 +1,5 @@
-import { Link } from 'react-router-dom';
+import { TermsFooter } from '../components/TermsFooter';
 import { TermsPage } from '../components/TermsPage';
-import { INLINE_LINK } from '../styles';
 
 const TERMS = [
   [
@@ -42,23 +41,7 @@ export function RegistryTerms() {
     <TermsPage
       lead="Version 2026-11-09"
       terms={TERMS}
-      footer={
-        <>
-          Read our{' '}
-          <Link to="/privacy-policy" className={INLINE_LINK}>
-            Privacy policy
-          </Link>{' '}
-          and the{' '}
-          <Link to="/terms-of-service/2026-10-14" className={INLINE_LINK}>
-            previous experimental Terms
-          </Link>
-          . The{' '}
-          <a href="https://github.com/Ledova/ledova/blob/main/LICENSE" className={INLINE_LINK}>
-            software licence
-          </a>{' '}
-          governs source-code use separately; these terms grant no additional rights to operate or distribute the code.
-        </>
-      }
+      footer={<TermsFooter singular earlier={[['/terms-of-service/2026-10-14', 'previous experimental Terms']]} />}
     />
   );
 }
