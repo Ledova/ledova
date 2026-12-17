@@ -1,7 +1,6 @@
 from pathlib import Path
 
-from django.conf import settings
-
+from shared.db.roles import quoted_roles
 from tokens.database_mirror_guards import _function
 
 FUNCTIONS = {
@@ -38,11 +37,7 @@ def install(apps, schema_editor):
     if schema_editor.connection.vendor != "postgresql":
         return
     with schema_editor.connection.cursor() as cursor:
-        cursor.execute(
-            "SELECT quote_literal(%s), quote_literal(%s)",
-            [settings.RLS_ROLES["operator"], settings.RLS_ROLES["migrate"]],
-        )
-        operator, migrate = cursor.fetchone()
+        operator, migrate = quoted_roles(cursor, ("operator", "migrate"))
         for filename, names in FUNCTIONS.items():
             source = Path(__file__).with_name(filename).read_text()
             for name in names:

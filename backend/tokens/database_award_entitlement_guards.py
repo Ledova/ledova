@@ -1,7 +1,6 @@
 from pathlib import Path
 
-from django.conf import settings
-
+from shared.db.roles import quoted_roles
 from tokens.database_mirror_guards import _function
 
 
@@ -24,20 +23,13 @@ def install(apps, schema_editor):
         "tokens_guard_employee_award_adjustment",
     )
     with schema_editor.connection.cursor() as cursor:
-        cursor.execute(
-            "SELECT quote_literal(%s), quote_literal(%s)",
-            [settings.RLS_ROLES["operator"], settings.RLS_ROLES["migrate"]],
-        )
-        operator, migrate = cursor.fetchone()
+        operator, migrate = quoted_roles(cursor, ("operator", "migrate"))
         for name in names:
             cursor.execute(_function(source, name).replace("__OPERATOR__", operator).replace("__MIGRATE__", migrate))
         for filename in ("database_award_guards.sql", "database_allotment_guards.sql"):
             digest_source = Path(__file__).with_name(filename).read_text()
             cursor.execute(_function(digest_source, "tokens_register_grant_decision_digest"))
-        cursor.execute(
-            "SELECT quote_ident(%s), quote_ident(%s)", [settings.RLS_ROLES["app"], settings.RLS_ROLES["operator"]]
-        )
-        app, operator = cursor.fetchone()
+        app, operator = quoted_roles(cursor, (), ("app", "operator"))
         for table in ("tokens_registerawardend", "tokens_registerawardvestingreversal"):
             cursor.execute(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY")
             cursor.execute(f"ALTER TABLE {table} FORCE ROW LEVEL SECURITY")
