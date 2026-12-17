@@ -74,6 +74,7 @@ services:
     environment: *backend-environment
     command: sh -c "python manage.py migrate --noinput && python manage.py check_rls_roles"
     volumes:
+      - media_data:/usr/src/app/media
       - private_media_data:/usr/src/app/private-media
     depends_on:
       postgres:
@@ -94,6 +95,7 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
+      - media_data:/usr/src/app/media
       - private_media_data:/usr/src/app/private-media
     depends_on:
       clamav:
@@ -114,6 +116,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
+      - media_data:/usr/src/app/media
       - private_media_data:/usr/src/app/private-media
     depends_on:
       clamav:
@@ -147,6 +150,7 @@ services:
 
 volumes:
   clamav_data:
+  media_data:
   private_media_data:
   postgres_data:
   redis_data:
