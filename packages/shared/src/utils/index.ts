@@ -75,7 +75,7 @@ export {
 } from './register-import-drafts';
 export { entryDate, entryLabel, entryName, entryWithPeople, formatRegisterChanges } from './register-entries';
 export { particularsChanged, registerMembers } from './register-particulars';
-export { isPreparedRegisterGrant } from './register-grants';
+export { grantStageSummary, isPreparedRegisterGrant } from './register-grants';
 export {
   awardSummary,
   awardStatus,
@@ -133,6 +133,7 @@ export { parseTheme } from './theme';
 export {
   allotmentAud,
   allotmentOwnershipImpact,
+  allotmentStageSummary,
   isPreparedRegisterAllotment,
   isRegisterAllotmentDecisionReceipt,
 } from './register-allotments';

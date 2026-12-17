@@ -66,3 +66,11 @@ export function isRegisterGrantDecisionReceipt(
       (!!grant.registerEntry && !!grant.companyEventOn && grant.effectiveOn === grant.companyEventOn))
   );
 }
+
+export function grantStageSummary({ stage }: Pick<RegisterGrant, 'stage'>) {
+  if (stage === 'applied')
+    return 'These shares are issued ownership. An employee award and its vesting records remain separate.';
+  if (stage === 'approved') return 'Next: record the approved issue. Approval has not changed ownership.';
+  if (stage === 'rejected') return 'This rejected instruction issued no shares.';
+  return 'Ready for approval. No shares issued.';
+}

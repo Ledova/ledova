@@ -3,6 +3,7 @@ import { decisionStatus, useRecordReviewChange } from '@pages/company/ledger/sha
 import {
   REGISTER_GRANT_COPY as COPY,
   grantDecisions,
+  grantStageSummary,
   formatDateTime,
   type RegisterDecisionKind,
   type RegisterGrant,
@@ -93,15 +94,7 @@ export function GrantRecord({
           facts={`${grant.award ? 'Employee award' : 'Non-paid issue'} · ${formatShortDate(grant.companyEventOn, 'Date not recorded')}`}
           status={decisionStatus(grant.stage, ISSUE_GROUPS, COPY.STAGES)}
         >
-          <p className="text-sm text-text-muted">
-            {grant.stage === 'applied'
-              ? 'These shares are issued ownership. An employee award and its vesting records remain separate.'
-              : grant.stage === 'approved'
-                ? 'Next: record the approved issue. Approval has not changed ownership.'
-                : grant.stage === 'rejected'
-                  ? 'This rejected instruction issued no shares.'
-                  : 'Ready for approval. No shares issued.'}
-          </p>
+          <p className="text-sm text-text-muted">{grantStageSummary(grant)}</p>
           <Rows>
             <RecordStage stage={grant.stage}>{COPY.STAGES[grant.stage] ?? grant.stage}</RecordStage>
             <Row label="Prepared by">{grant.preparedByName || 'Name not recorded'}</Row>

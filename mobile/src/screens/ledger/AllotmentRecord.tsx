@@ -3,6 +3,7 @@ import { Text, View, type ViewInstance } from 'react-native';
 import {
   ISSUE_GROUPS,
   REGISTER_ALLOTMENT_COPY as COPY,
+  allotmentStageSummary,
   REGISTER_ALLOTMENT_DECISIONS,
   STAGE_TONES,
   formatDate,
@@ -98,15 +99,7 @@ export function AllotmentRecord({
                 : undefined
             }
           >
-            <Text style={look.muted}>
-              {allotment.stage === 'applied'
-                ? `${allotment.companyEventOn ? `Shares issued on ${formatDate(allotment.companyEventOn)}` : 'Shares issued; company issue date not recorded'}. The company remains responsible for any required ASIC notification and certificate execution and delivery. Generated certificates remain unsigned.`
-                : allotment.stage === 'approved'
-                  ? 'Approval is on file; the share issue has not been recorded.'
-                  : allotment.stage === 'rejected'
-                    ? 'No shares were issued by this rejected allotment. The agreement and company receipt remain recorded.'
-                    : 'Ready for approval. No shares issued.'}
-            </Text>
+            <Text style={look.muted}>{allotmentStageSummary(allotment)}</Text>
             <Rows>
               <Fact label="Stage">
                 <Status tone={STAGE_TONES[allotment.stage] ?? 'waiting'}>{stage}</Status>
