@@ -36,6 +36,11 @@ class CompanyAdministrativeAccessSerializer(serializers.Serializer):
 class _CompanyAdministrativeSerializer(serializers.ModelSerializer):
     is_owner = serializers.SerializerMethodField()
     administrative_access = serializers.SerializerMethodField()
+    status_display = serializers.CharField(source="get_status_display", read_only=True)
+    company_type_display = serializers.CharField(
+        source="get_company_type_display",
+        read_only=True,
+    )
 
     def get_is_owner(self, obj) -> bool:
         actor = getattr(self.context.get("request"), "user", None)
@@ -47,12 +52,6 @@ class _CompanyAdministrativeSerializer(serializers.ModelSerializer):
 
 
 class CompanyListSerializer(_CompanyAdministrativeSerializer):
-
-    status_display = serializers.CharField(source="get_status_display", read_only=True)
-    company_type_display = serializers.CharField(
-        source="get_company_type_display",
-        read_only=True,
-    )
 
     class Meta:
         model = Company
@@ -77,11 +76,6 @@ class CompanyListSerializer(_CompanyAdministrativeSerializer):
 
 
 class CompanyDetailSerializer(_CompanyAdministrativeSerializer):
-    status_display = serializers.CharField(source="get_status_display", read_only=True)
-    company_type_display = serializers.CharField(
-        source="get_company_type_display",
-        read_only=True,
-    )
     email = serializers.SerializerMethodField()
     primary_contact = serializers.SerializerMethodField()
 
