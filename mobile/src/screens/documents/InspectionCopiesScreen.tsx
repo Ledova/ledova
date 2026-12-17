@@ -14,8 +14,6 @@ import {
   type OrderSubmissionOwner,
   type TokenHoldersResponse,
 } from '@ledova/shared';
-import { AccountCheck } from '../../components/AccountCheck';
-import { CompanyContextNotice } from '../../components/CompanyContextNotice';
 import {
   Action,
   Actions,
@@ -28,7 +26,7 @@ import {
   Section,
 } from '../../components/Ledger';
 import { Page } from '../../components/Page';
-import { RegisterAccess } from '../../components/RegisterAccess';
+import { CompanyAccessNotice, RegisterAccess } from '../../components/RegisterAccess';
 import { useCompanyPageScope } from '../../hooks/useCompanyPageScope';
 import { Field } from '../../components/Field';
 import { DocumentClass } from './DocumentClass';
@@ -56,17 +54,7 @@ export function InspectionCopiesScreen() {
     );
   return (
     <Page testID="inspection-copies-scroll" title={TITLE} lede={LEDE}>
-      {!owner ? (
-        <AccountCheck />
-      ) : directory.hasError ? (
-        <LoadError retry={directory.retry} busy={directory.isRefreshing}>
-          Your company access could not be confirmed.
-        </LoadError>
-      ) : choosing ? (
-        <Loading>Loading the register…</Loading>
-      ) : (
-        <CompanyContextNotice />
-      )}
+      <CompanyAccessNotice accountReady={!!owner} directory={directory} choosing={choosing} />
     </Page>
   );
 }
