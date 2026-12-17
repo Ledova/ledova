@@ -181,7 +181,6 @@ export function useNonPaidIssues({
     newEffectGuard,
     members: people,
     people: peopleFrom(people.data),
-    prepare: !!appointment && supported,
     prepared,
     privateGuard,
     readOnlyNote: COPY.READ_ONLY_NOTE,
