@@ -9,9 +9,8 @@ import {
   useSubmissionOwner,
   type OrderSubmissionOwner,
 } from '@ledova/shared';
-import { LoadError, Loading } from '../../components/Ledger';
 import { Page } from '../../components/Page';
-import { CompanyAccessNotice } from '../../components/RegisterAccess';
+import { CompanyAccessNotice, RegisterLoadState } from '../../components/RegisterAccess';
 import { useAppTheme, useMemberRecordsState } from '../../contexts';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
@@ -86,17 +85,7 @@ function CompanyLedger({
         />
       }
     >
-      {source.accountError ? (
-        <LoadError retry={source.retryAccount} busy={source.isRefreshing}>
-          Your account could not be loaded.
-        </LoadError>
-      ) : source.hasError || source.invalid ? (
-        <LoadError retry={source.retry} busy={source.isRefreshing}>
-          The register could not be loaded.
-        </LoadError>
-      ) : !source.ownershipReady ? (
-        <Loading>Loading the register…</Loading>
-      ) : null}
+      <RegisterLoadState source={source} loading={!source.ownershipReady} />
       <ShareClasses
         owner={owner}
         company={company}

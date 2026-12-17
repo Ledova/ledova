@@ -32,7 +32,7 @@ import { SelectField } from '../../components/SelectField';
 import { useAppTheme } from '../../contexts';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
 import { useCompanyPageScope } from '../../hooks/useCompanyPageScope';
-import { CompanyAccessNotice, RegisterUnavailable } from '../../components/RegisterAccess';
+import { CompanyAccessNotice, RegisterLoadState, RegisterUnavailable } from '../../components/RegisterAccess';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { AwardForm } from './AwardForms';
@@ -128,17 +128,7 @@ function CompanyScheme({
         />
       }
     >
-      {source.accountError ? (
-        <LoadError retry={source.retryAccount} busy={source.isRefreshing}>
-          Your account could not be loaded.
-        </LoadError>
-      ) : source.hasError ? (
-        <LoadError retry={source.retry} busy={source.isRefreshing}>
-          The register could not be loaded.
-        </LoadError>
-      ) : !source.sourceReady && !registers.length ? (
-        <Loading>Loading the register…</Loading>
-      ) : null}
+      <RegisterLoadState source={source} loading={!source.sourceReady && !registers.length} invalid={false} />
       {source.sourceReady && !registers.length && <Text style={look.muted}>No share classes yet.</Text>}
       {registers.length > 0 && (
         <ClassAwards

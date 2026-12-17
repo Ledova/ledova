@@ -17,6 +17,28 @@ export function RegisterAccess({ owner }: { owner: OrderSubmissionOwner | null }
   );
 }
 
+export function RegisterLoadState({
+  source,
+  invalid = true,
+  loading,
+}: {
+  source: ReturnType<typeof useCompanyRegisters>;
+  invalid?: boolean;
+  loading: boolean;
+}) {
+  return source.accountError ? (
+    <LoadError retry={source.retryAccount} busy={source.isRefreshing}>
+      Your account could not be loaded.
+    </LoadError>
+  ) : source.hasError || (invalid && source.invalid) ? (
+    <LoadError retry={source.retry} busy={source.isRefreshing}>
+      The register could not be loaded.
+    </LoadError>
+  ) : loading ? (
+    <Loading>Loading the register…</Loading>
+  ) : null;
+}
+
 export function RegisterUnavailable({
   owner,
   available,
@@ -26,19 +48,7 @@ export function RegisterUnavailable({
   available: boolean;
   source: ReturnType<typeof useCompanyRegisters>;
 }) {
-  return !available ? (
-    <RegisterAccess owner={owner} />
-  ) : source.accountError ? (
-    <LoadError retry={source.retryAccount} busy={source.isRefreshing}>
-      Your account could not be loaded.
-    </LoadError>
-  ) : source.hasError || source.invalid ? (
-    <LoadError retry={source.retry} busy={source.isRefreshing}>
-      The register could not be loaded.
-    </LoadError>
-  ) : (
-    <Loading>Loading the register…</Loading>
-  );
+  return !available ? <RegisterAccess owner={owner} /> : <RegisterLoadState source={source} loading />;
 }
 
 export function CompanyAccessNotice({
