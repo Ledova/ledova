@@ -17,6 +17,7 @@ import {
   registerSteps,
   entriesKey,
   transfersKey,
+  useHeldRecords,
   useRegisterTransfers,
 } from '@ledova/shared';
 import { LoadError, Loading, Section } from '@components/Ledger';
@@ -60,19 +61,13 @@ export function ClassTransfers({
     appointments.isSuccess &&
     appointments.fetchStatus === 'idle' &&
     hasCurrentRegisterReadAuthority(appointments.data, company);
-  const [heldRecords, setHeldRecords] = useState<ReadonlySet<string>>(() => new Set());
+  const { heldRecords, recordHeld: updateHeld } = useHeldRecords();
   const recordHeld = useCallback(
     (uuid: string, held: boolean) => {
-      setHeldRecords((current) => {
-        if (current.has(uuid) === held) return current;
-        const next = new Set(current);
-        if (held) next.add(uuid);
-        else next.delete(uuid);
-        return next;
-      });
+      updateHeld(uuid, held);
       onHeldChange?.(token, uuid, held);
     },
-    [onHeldChange, token],
+    [onHeldChange, token, updateHeld],
   );
   const refresh = async () => {
     try {

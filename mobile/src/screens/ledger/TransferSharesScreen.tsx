@@ -15,6 +15,7 @@ import {
   registerHoldersKey,
   registerSteps,
   transfersKey,
+  useHeldRecords,
   useRegisterTransfers,
   useSubmissionOwner,
   type OrderSubmissionOwner,
@@ -187,17 +188,7 @@ function ClassTransfers({
   const reviewChanged = useCallback((uuid: string, open: boolean) => {
     setReviewing((current) => (open ? uuid : current === uuid ? null : current));
   }, []);
-  const [heldRecords, setHeldRecords] = useState<ReadonlySet<string>>(() => new Set());
-  const recordHeld = useCallback((uuid: string, held: boolean) => {
-    setHeldRecords((current) => {
-      if (current.has(uuid) === held) return current;
-      const next = new Set(current);
-      if (held) next.add(uuid);
-      else next.delete(uuid);
-      return next;
-    });
-  }, []);
-  const held = heldRecords.size > 0;
+  const { held, heldRecords, recordHeld } = useHeldRecords();
   const open = !!reviewing;
   useEffect(() => {
     onBusyChange(open || held);
