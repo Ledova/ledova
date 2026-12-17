@@ -1,13 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-  type RefObject,
-} from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Text, View, type ViewInstance } from 'react-native';
 import { useNavigation, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -24,7 +15,6 @@ import {
   registerHoldersKey,
   registerSteps,
   transfersKey,
-  useOwnAppointments,
   useRegisterTransfers,
   useSubmissionOwner,
   type OrderSubmissionOwner,
@@ -44,6 +34,7 @@ import { RegisterTaskPage } from './RegisterTaskPage';
 import { TransferRecord } from './TransferRecord';
 import { useRecordFocus } from '../../hooks/useRecordFocus';
 import { useLedgerStyles } from './useLedgerStyles';
+import { useRegisterReadCheck } from './useRegisterReadCheck';
 
 const TITLE = DESTINATIONS.companyRegister.tasks.transfer;
 const LEDE = REGISTER_INTRO.transfer;
@@ -170,26 +161,7 @@ function ClassTransfers({
   const look = useLedgerStyles();
   const client = useQueryClient();
   const token = register.token.uuid;
-  const source = useRef(sourceReady);
-  useLayoutEffect(() => {
-    source.current = sourceReady;
-  }, [sourceReady]);
-  const appointments = useOwnAppointments(owner, accountGuard, { session: orderSubmissionSession });
-  const readable = appointments.isSuccess && hasCurrentRegisterReadAuthority(appointments.data, company);
-  const check = useMemo(
-    () => () => {
-      guard();
-      const state = client.getQueryState<OwnCompanyAppointment[]>(ownAppointmentsKey(owner));
-      if (
-        !source.current ||
-        state?.status !== 'success' ||
-        state.fetchStatus !== 'idle' ||
-        !hasCurrentRegisterReadAuthority(state.data ?? [], company)
-      )
-        throw new Error('Refresh the register and your current company appointment.');
-    },
-    [client, owner, company, guard],
-  );
+  const { appointments, readable, check } = useRegisterReadCheck(owner, company, guard, accountGuard, sourceReady);
   const transfers = useRegisterTransfers(
     owner,
     company,
