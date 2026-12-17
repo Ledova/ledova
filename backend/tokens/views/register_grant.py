@@ -1,9 +1,7 @@
-from drf_spectacular.utils import OpenApiTypes, extend_schema
+from drf_spectacular.utils import OpenApiTypes, extend_schema, extend_schema_view
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound
-from rest_framework.response import Response
 
-from shared.api.validation import validated
 from shared.views import stream_rechecked_file, stream_stored_file
 from tokens.models import RegisterGrant
 from tokens.serializers.register_grant import (
@@ -19,16 +17,32 @@ from tokens.services.register_grants import (
     prepare_grant,
     preview_grant_decision,
 )
-from tokens.views.register_proposal import RegisterProposalViewSet, proposal_list_schema
+from tokens.views.register_proposal import (
+    RegisterDecisionProposalViewSet,
+    RegisterProposalViewSet,
+    proposal_list_schema,
+)
 
 
+@extend_schema_view(
+    decision_preview=extend_schema(
+        request=RegisterGrantDecisionRequestSerializer, responses=RegisterGrantDecisionPreviewSerializer
+    ),
+    decide=extend_schema(request=RegisterGrantDecideSerializer, responses=RegisterGrantSerializer),
+)
 @proposal_list_schema("company", "token", "member")
-class RegisterGrantViewSet(RegisterProposalViewSet):
+class RegisterGrantViewSet(RegisterDecisionProposalViewSet):
     queryset = RegisterGrant.objects.none()
     serializer_class = RegisterGrantSerializer
     scoped_model = RegisterGrant
     filters = {"company": "company_id", "token": "token_id", "member": "member", "status": "status"}
     approved_function = GRANTS.approved_function
+    decision_request_serializer = RegisterGrantDecisionRequestSerializer
+    decision_preview_serializer = RegisterGrantDecisionPreviewSerializer
+    decision_decide_serializer = RegisterGrantDecideSerializer
+    preview_decision = staticmethod(preview_grant_decision)
+    decide_proposal = staticmethod(decide_grant)
+    decision_id_field = "grant_id"
     related = ("register_entry",)
     http_method_names = RegisterProposalViewSet.deletable_methods
     operator_actions = RegisterProposalViewSet.operator_actions | {
@@ -74,16 +88,3 @@ class RegisterGrantViewSet(RegisterProposalViewSet):
         if not grant.acceptance_required:
             raise NotFound("This grant's terms require no acceptance document.")
         return self._private_file(grant, grant.acceptance_file, grant.acceptance_snapshot["mime_type"])
-
-    @extend_schema(request=RegisterGrantDecisionRequestSerializer, responses=RegisterGrantDecisionPreviewSerializer)
-    @action(detail=True, methods=["post"], url_path="decision-preview")
-    def decision_preview(self, request, uuid=None, format=None):
-        serializer = validated(RegisterGrantDecisionRequestSerializer(data=request.data))
-        _, preview = preview_grant_decision(actor=request.user, grant_id=uuid, **serializer.validated_data)
-        return Response(RegisterGrantDecisionPreviewSerializer(preview).data)
-
-    @extend_schema(request=RegisterGrantDecideSerializer, responses=RegisterGrantSerializer)
-    @action(detail=True, methods=["post"])
-    def decide(self, request, uuid=None, format=None):
-        serializer = validated(RegisterGrantDecideSerializer(data=request.data))
-        return self._respond(decide_grant(actor=request.user, grant_id=uuid, **serializer.validated_data))

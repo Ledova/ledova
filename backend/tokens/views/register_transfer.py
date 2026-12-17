@@ -1,8 +1,6 @@
-from drf_spectacular.utils import OpenApiTypes, extend_schema
+from drf_spectacular.utils import OpenApiTypes, extend_schema, extend_schema_view
 from rest_framework.decorators import action
-from rest_framework.response import Response
 
-from shared.api.validation import validated
 from shared.views import stream_stored_file
 from tokens.models import RegisterTransfer
 from tokens.serializers.register_transfer import (
@@ -18,11 +16,21 @@ from tokens.services.register_transfers import (
     prepare_transfer,
     preview_transfer_decision,
 )
-from tokens.views.register_proposal import RegisterProposalViewSet, proposal_list_schema
+from tokens.views.register_proposal import (
+    RegisterDecisionProposalViewSet,
+    RegisterProposalViewSet,
+    proposal_list_schema,
+)
 
 
+@extend_schema_view(
+    decision_preview=extend_schema(
+        request=RegisterTransferDecisionRequestSerializer, responses=RegisterTransferDecisionPreviewSerializer
+    ),
+    decide=extend_schema(request=RegisterTransferDecideSerializer, responses=RegisterTransferSerializer),
+)
 @proposal_list_schema("company", "token", "from_member", "to_member")
-class RegisterTransferViewSet(RegisterProposalViewSet):
+class RegisterTransferViewSet(RegisterDecisionProposalViewSet):
     queryset = RegisterTransfer.objects.none()
     serializer_class = RegisterTransferSerializer
     scoped_model = RegisterTransfer
@@ -34,6 +42,12 @@ class RegisterTransferViewSet(RegisterProposalViewSet):
         "status": "status",
     }
     approved_function = TRANSFERS.approved_function
+    decision_request_serializer = RegisterTransferDecisionRequestSerializer
+    decision_preview_serializer = RegisterTransferDecisionPreviewSerializer
+    decision_decide_serializer = RegisterTransferDecideSerializer
+    preview_decision = staticmethod(preview_transfer_decision)
+    decide_proposal = staticmethod(decide_transfer)
+    decision_id_field = "transfer_id"
     related = ("register_entry",)
     http_method_names = RegisterProposalViewSet.deletable_methods
     operator_actions = RegisterProposalViewSet.operator_actions | {
@@ -59,18 +73,3 @@ class RegisterTransferViewSet(RegisterProposalViewSet):
     def instrument_file(self, request, uuid=None, format=None):
         proposal = self.get_object()
         return stream_stored_file(proposal.instrument_file, proposal.instrument_snapshot["mime_type"])
-
-    @extend_schema(
-        request=RegisterTransferDecisionRequestSerializer, responses=RegisterTransferDecisionPreviewSerializer
-    )
-    @action(detail=True, methods=["post"], url_path="decision-preview")
-    def decision_preview(self, request, uuid=None, format=None):
-        serializer = validated(RegisterTransferDecisionRequestSerializer(data=request.data))
-        _, data = preview_transfer_decision(actor=request.user, transfer_id=uuid, **serializer.validated_data)
-        return Response(RegisterTransferDecisionPreviewSerializer(data).data)
-
-    @extend_schema(request=RegisterTransferDecideSerializer, responses=RegisterTransferSerializer)
-    @action(detail=True, methods=["post"])
-    def decide(self, request, uuid=None, format=None):
-        serializer = validated(RegisterTransferDecideSerializer(data=request.data))
-        return self._respond(decide_transfer(actor=request.user, transfer_id=uuid, **serializer.validated_data))

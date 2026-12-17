@@ -1,8 +1,6 @@
-from drf_spectacular.utils import OpenApiTypes, extend_schema
+from drf_spectacular.utils import OpenApiTypes, extend_schema, extend_schema_view
 from rest_framework.decorators import action
-from rest_framework.response import Response
 
-from shared.api.validation import validated
 from shared.views import stream_rechecked_file
 from tokens.models import RegisterAllotment
 from tokens.serializers.register_allotment import (
@@ -18,16 +16,32 @@ from tokens.services.register_allotments import (
     prepare_allotment,
     preview_allotment_decision,
 )
-from tokens.views.register_proposal import RegisterProposalViewSet, proposal_list_schema
+from tokens.views.register_proposal import (
+    RegisterDecisionProposalViewSet,
+    RegisterProposalViewSet,
+    proposal_list_schema,
+)
 
 
+@extend_schema_view(
+    decision_preview=extend_schema(
+        request=RegisterAllotmentDecisionRequestSerializer, responses=RegisterAllotmentDecisionPreviewSerializer
+    ),
+    decide=extend_schema(request=RegisterAllotmentDecideSerializer, responses=RegisterAllotmentSerializer),
+)
 @proposal_list_schema("company", "token", "member")
-class RegisterAllotmentViewSet(RegisterProposalViewSet):
+class RegisterAllotmentViewSet(RegisterDecisionProposalViewSet):
     queryset = RegisterAllotment.objects.none()
     serializer_class = RegisterAllotmentSerializer
     scoped_model = RegisterAllotment
     filters = {"company": "company_id", "token": "token_id", "member": "member", "status": "status"}
     approved_function = ALLOTMENTS.approved_function
+    decision_request_serializer = RegisterAllotmentDecisionRequestSerializer
+    decision_preview_serializer = RegisterAllotmentDecisionPreviewSerializer
+    decision_decide_serializer = RegisterAllotmentDecideSerializer
+    preview_decision = staticmethod(preview_allotment_decision)
+    decide_proposal = staticmethod(decide_allotment)
+    decision_id_field = "allotment_id"
     related = ("agreement", "contribution", "register_entry")
     http_method_names = RegisterProposalViewSet.deletable_methods
     operator_actions = RegisterProposalViewSet.operator_actions | {
@@ -69,18 +83,3 @@ class RegisterAllotmentViewSet(RegisterProposalViewSet):
     def receipt_file(self, request, uuid=None, format=None):
         allotment = self.get_object()
         return self._private_file(allotment, allotment.contribution)
-
-    @extend_schema(
-        request=RegisterAllotmentDecisionRequestSerializer, responses=RegisterAllotmentDecisionPreviewSerializer
-    )
-    @action(detail=True, methods=["post"], url_path="decision-preview")
-    def decision_preview(self, request, uuid=None, format=None):
-        serializer = validated(RegisterAllotmentDecisionRequestSerializer(data=request.data))
-        _, result = preview_allotment_decision(actor=request.user, allotment_id=uuid, **serializer.validated_data)
-        return Response(RegisterAllotmentDecisionPreviewSerializer(result).data)
-
-    @extend_schema(request=RegisterAllotmentDecideSerializer, responses=RegisterAllotmentSerializer)
-    @action(detail=True, methods=["post"])
-    def decide(self, request, uuid=None, format=None):
-        serializer = validated(RegisterAllotmentDecideSerializer(data=request.data))
-        return self._respond(decide_allotment(actor=request.user, allotment_id=uuid, **serializer.validated_data))
