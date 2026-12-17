@@ -18,7 +18,6 @@ from tokens.models import (
     MemberInvitation,
     RegisterEntry,
     RegisterEntryKind,
-    RegisterEvidence,
     RegisterEvidenceKind,
     RegisterImport,
     RegisterImportDecision,
@@ -39,7 +38,7 @@ from tokens.services.register_evidence import (
     discard,
     evidence_snapshot,
     matching_bytes,
-    own_evidence_bytes,
+    optional_evidence_bytes,
 )
 from tokens.services.register_member_documents import (
     check_import_documents,
@@ -437,29 +436,11 @@ def prepare_import(
                     if {row["member"] for row in current} != {str(member) for member in known}:
                         raise ValidationError("Every imported member must already be a member of this company.")
             _check_former(former, None if correction_of is not None else opening)
-            register_copy = (
-                None
-                if register_evidence is None
-                else RegisterEvidence.objects.select_for_update().filter(pk=register_evidence).first()
+            register_copy, register_raw = optional_evidence_bytes(
+                register_evidence, RegisterEvidenceKind.SHARE_REGISTER, company, current_actor, EVIDENCE_REFUSAL
             )
-            asic_copy = (
-                None
-                if asic_evidence is None
-                else RegisterEvidence.objects.select_for_update().filter(pk=asic_evidence).first()
-            )
-            register_raw = (
-                None
-                if register_evidence is None
-                else own_evidence_bytes(
-                    register_copy, RegisterEvidenceKind.SHARE_REGISTER, company, current_actor, EVIDENCE_REFUSAL
-                )
-            )
-            asic_raw = (
-                None
-                if asic_evidence is None
-                else own_evidence_bytes(
-                    asic_copy, RegisterEvidenceKind.ASIC_EXTRACT, company, current_actor, EVIDENCE_REFUSAL
-                )
+            asic_copy, asic_raw = optional_evidence_bytes(
+                asic_evidence, RegisterEvidenceKind.ASIC_EXTRACT, company, current_actor, EVIDENCE_REFUSAL
             )
             proposal = RegisterImport(
                 uuid=operation_id,

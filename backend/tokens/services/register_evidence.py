@@ -46,6 +46,13 @@ def own_evidence_bytes(evidence, kind, company, actor, refusal):
     return matching_bytes(evidence.file, evidence.file_size, evidence.sha256)
 
 
+def optional_evidence_bytes(reference, kind, company, actor, refusal):
+    if reference is None:
+        return None, None
+    evidence = RegisterEvidence.objects.select_for_update().filter(pk=reference).first()
+    return evidence, own_evidence_bytes(evidence, kind, company, actor, refusal)
+
+
 def discard(*files):
     for stored in files:
         if stored and stored._committed:
