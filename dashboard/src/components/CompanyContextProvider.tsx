@@ -113,6 +113,7 @@ export function CompanyContextProvider({ children }: { children: ReactNode }) {
           (changingPage && !!document.querySelector('main form[data-unsaved="true"]')) ||
           ((changingCompany ||
             internal ||
+            nextLocation.state?.noticeRecord ||
             ((historyAction === 'POP' || nextLocation.state?.workspaceSwitch) && changingPage)) &&
             isDirty());
         if (blocked) setBlockedAt({ owner, location: currentLocation.key });

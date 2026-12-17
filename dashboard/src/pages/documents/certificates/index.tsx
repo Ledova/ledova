@@ -46,9 +46,11 @@ export default function CertificatesPage() {
     status: (query.get('certificate_status') ?? 'all') as CertificateStatus,
   };
   const company = context?.company;
-  const personal = !!company && !company.canReadRegister && company.memberUuids.length > 0;
+  const notice = state?.noticeRecord;
+  const personal = notice ? company?.memberUuids.includes(notice) : !!company?.memberUuids.length;
   const companyUuid = context?.companyUuid ?? company?.uuid ?? '';
-  const scope = owner && companyUuid ? `${owner.userUuid}/${owner.ownerAccountUuid}/${companyUuid}` : '';
+  const scope =
+    owner && companyUuid ? `${owner.userUuid}/${owner.ownerAccountUuid}/${companyUuid}/${notice ?? ''}` : '';
   const confirmed =
     !!owner &&
     !authentication.isFetching &&
@@ -60,7 +62,7 @@ export default function CertificatesPage() {
     !context.directory.hasError &&
     !context.directory.isLoading &&
     !context.directory.isRefreshing;
-  const access = company?.canReadRegister ? 'company' : personal ? 'personal' : null;
+  const access = !notice && company?.canReadRegister ? 'company' : personal ? 'personal' : null;
   const [retained, setRetained] = useState({ scope, access: confirmed ? access : null });
   if (retained.scope !== scope || (confirmed && retained.access !== access))
     setRetained({ scope, access: confirmed ? access : null });
@@ -83,6 +85,8 @@ export default function CertificatesPage() {
           </LoadError>
         ) : !available ? (
           <Loading>Loading certificate records…</Loading>
+        ) : notice && !access ? (
+          <Failure>This holding is no longer available.</Failure>
         ) : !company ? (
           <CompanyContextNotice />
         ) : !access ? (

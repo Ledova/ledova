@@ -6,17 +6,15 @@ import { MemberWorkspaceContext } from './useMemberWorkspace';
 export function MemberRecordsProvider({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const certificates = pathname === DESTINATIONS.certificates.path;
-  const active = certificates;
   const read = useMemberRecords(undefined, {
     coordinatedRefresh: true,
-    enabled: active,
+    enabled: certificates,
     readList: certificates,
   });
   return (
     <MemberState
       key={`${read.scopeOwner?.userUuid}/${read.scopeOwner?.ownerAccountUuid}`}
       read={read}
-      active={active}
       certificates={certificates}
     >
       {children}
@@ -27,36 +25,36 @@ export function MemberRecordsProvider({ children }: { children: ReactNode }) {
 function MemberState({
   children,
   read,
-  active,
   certificates,
 }: {
   children: ReactNode;
   read: ReturnType<typeof useMemberRecords>;
-  active: boolean;
   certificates: boolean;
 }) {
   const location = useLocation();
-  const requested = new URLSearchParams(location.search).get('company');
-  const requestedClass =
-    location.pathname === DESTINATIONS.certificates.path ? new URLSearchParams(location.search).get('class') : null;
+  const query = new URLSearchParams(location.search);
+  const requested = query.get('company');
+  const requestedClass = query.get('class');
+  const notice = location.state?.noticeRecord;
+  const record = read.records.find(({ company }) => company.uuid === requested);
+  const wanted = record && (!notice || notice === record.uuid) ? record.uuid : '';
   const selectionOwner = useRef<typeof read.owner>(null);
   const initialHistory = useRef('');
   const held = read.refreshing || read.readFailed || !read.owner;
   useEffect(() => {
-    if (!active || !read.owner || !read.listReady || read.refreshing) return;
-    const wanted = requested ? (read.records.find(({ company }) => company.uuid === requested)?.uuid ?? '') : '';
+    if (!certificates || !read.owner || !read.listReady || read.refreshing) return;
     if (selectionOwner.current !== read.owner || read.selectedUuid !== wanted) {
       selectionOwner.current = read.owner;
       initialHistory.current = '';
       read.select(wanted);
     }
-  }, [read.owner, read.listReady, read.refreshing, read.records, read.selectedUuid, read.select, requested, active]);
+  }, [certificates, read.owner, read.listReady, read.refreshing, read.selectedUuid, read.select, wanted]);
   useEffect(() => {
     if (!certificates) {
       if (!initialHistory.current || held) return;
       initialHistory.current = '';
       read.selectToken('');
-    } else if (read.record && !held) {
+    } else if (read.record && read.record.uuid === wanted && !held) {
       const item = requestedClass
         ? read.record.classes.find((item) => item.uuid === requestedClass)
         : read.record.classes.length === 1
@@ -67,6 +65,6 @@ function MemberState({
       initialHistory.current = selection;
       read.selectToken(item?.uuid ?? '');
     }
-  }, [certificates, read.record, read.selectToken, held, requestedClass]);
+  }, [certificates, read.record, read.selectToken, held, requestedClass, wanted]);
   return <MemberWorkspaceContext.Provider value={{ read, held }}>{children}</MemberWorkspaceContext.Provider>;
 }

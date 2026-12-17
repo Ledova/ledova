@@ -195,10 +195,10 @@ that day, using only the Profile fields that were filled in.
 A member with a current association receives an ordinary notification when shares vest under their
 award, and when the company applies a grant or allotment that issues shares to them (an award's
 shares included). Each one names the company (and the class, for an issue) but no quantities,
-because notifications can show on a locked screen. On mobile, a vesting notice opens the award’s
-details on Dashboard and an issue opens the class in Certificates. If access has ended, the app
-shows that the records are unavailable. A
-**Certificate ready** notice sent before certificate requests were removed stays in the inbox and
+because notifications can show on a locked screen. On web and mobile, a vesting notice opens the specific award’s
+details on Dashboard. An issue notice opens the member’s share class in Certificates, even when
+the member also manages the company. If access has ended, the app explains that the record is
+unavailable. A **Certificate ready** notice sent before certificate requests were removed stays in the inbox and
 opens nothing, and so does a notification of a company notice sent before Notices were removed.
 Nothing is sent for a revoked association, for changes recorded before the member accepted an
 invitation, for transfers or for a change to their particulars.
