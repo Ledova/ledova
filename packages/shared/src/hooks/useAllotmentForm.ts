@@ -23,6 +23,21 @@ import type { OrderSubmissionSession } from './useSubmissionOwner';
 
 export type AllotmentDocumentKind = 'authority' | 'agreement' | 'receipt';
 
+export type AllotmentFormOptions = {
+  company: string;
+  token: string;
+  people: Person[];
+  member: string;
+  appointment: OwnCompanyAppointment;
+  guard: () => void;
+  newEffectGuard: () => void;
+  blocked: boolean;
+  onRecorded: (uuid: string) => Promise<unknown>;
+  onHeldChange: (held: boolean) => void;
+  newKey: () => string;
+  session?: OrderSubmissionSession;
+};
+
 export function useAllotmentForm({
   company,
   token,
@@ -36,20 +51,7 @@ export function useAllotmentForm({
   onHeldChange,
   newKey,
   session,
-}: {
-  company: string;
-  token: string;
-  people: Person[];
-  member: string;
-  appointment: OwnCompanyAppointment;
-  guard: () => void;
-  newEffectGuard: () => void;
-  blocked: boolean;
-  onRecorded: (uuid: string) => Promise<unknown>;
-  onHeldChange: (held: boolean) => void;
-  newKey: () => string;
-  session?: OrderSubmissionSession;
-}) {
+}: AllotmentFormOptions) {
   const apiClient = useApiClient();
   const today = utcToday();
   const [memberId] = useState(newKey);

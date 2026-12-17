@@ -109,7 +109,7 @@ export { useHeldRecords } from './useHeldRecords';
 export { useMountedRef } from './useMountedRef';
 export { useMountedLayoutRef } from './useMountedLayoutRef';
 export { useAllotmentForm } from './useAllotmentForm';
-export type { AllotmentDocumentKind } from './useAllotmentForm';
+export type { AllotmentDocumentKind, AllotmentFormOptions } from './useAllotmentForm';
 export { useGrantPreparation } from './useGrantPreparation';
 export type { GrantDocumentKind, GrantPreparationOptions } from './useGrantPreparation';
 export { useAllotmentRecordDownload } from './useAllotmentRecordDownload';
