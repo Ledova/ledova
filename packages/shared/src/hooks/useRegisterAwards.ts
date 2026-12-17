@@ -16,6 +16,7 @@ import {
   hasValidRegisterAwardTotals,
   hasValidRegisterAwardVestingReversal,
 } from '../utils/register-awards';
+import { registerRows } from '../utils/register-rows';
 
 export function awardsKey(owner: OrderSubmissionOwner, token: string) {
   return [...registerKey(owner), 'awards', token];
@@ -53,15 +54,12 @@ export function useRegisterAwards(
     guard,
     session,
     read: (apiClient, page, config) => getRegisterAwards(apiClient, { company, token, page }, config),
-    transform: (rows) => {
-      if (
-        rows.some((row) => row.company !== company || !tokens.includes(row.token) || !hasValidRegisterAwardTotals(row))
-      )
-        throw new Error('The awards do not match the selected classes or have inconsistent quantities.');
-      return [...new Map(rows.map((row) => [row.uuid, row])).values()].sort(
-        (left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt),
-      );
-    },
+    transform: (rows) =>
+      registerRows(
+        rows,
+        (row) => row.company === company && tokens.includes(row.token) && hasValidRegisterAwardTotals(row),
+        'The awards do not match the selected classes or have inconsistent quantities.',
+      ),
   });
   return { ...query, queryKey };
 }
@@ -106,13 +104,12 @@ export function useRegisterAwardVestings(
     guard,
     session,
     read: (apiClient, page, config) => getRegisterAwardVestings(apiClient, { company, award, page }, config),
-    transform: (rows) => {
-      if (rows.some((row) => row.company !== company || row.award !== award || !/^[1-9]\d*$/.test(row.shares)))
-        throw new Error('The vesting events do not belong to this award.');
-      return [...new Map(rows.map((row) => [row.uuid, row])).values()].sort(
-        (left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt),
-      );
-    },
+    transform: (rows) =>
+      registerRows(
+        rows,
+        (row) => row.company === company && row.award === award && /^[1-9]\d*$/.test(row.shares),
+        'The vesting events do not belong to this award.',
+      ),
   });
 }
 
@@ -128,13 +125,12 @@ export function useRegisterAwardEnds(
     guard,
     session,
     read: (apiClient, page, config) => getRegisterAwardEnds(apiClient, { company, award, page }, config),
-    transform: (rows) => {
-      if (rows.some((row) => row.company !== company || row.award !== award || !hasValidRegisterAwardEnd(row)))
-        throw new Error('The entitlement changes do not belong to this award.');
-      return [...new Map(rows.map((row) => [row.uuid, row])).values()].sort(
-        (left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt),
-      );
-    },
+    transform: (rows) =>
+      registerRows(
+        rows,
+        (row) => row.company === company && row.award === award && hasValidRegisterAwardEnd(row),
+        'The entitlement changes do not belong to this award.',
+      ),
   });
 }
 
@@ -150,14 +146,11 @@ export function useRegisterAwardVestingReversals(
     guard,
     session,
     read: (apiClient, page, config) => getRegisterAwardVestingReversals(apiClient, { company, award, page }, config),
-    transform: (rows) => {
-      if (
-        rows.some((row) => row.company !== company || row.award !== award || !hasValidRegisterAwardVestingReversal(row))
-      )
-        throw new Error('The vesting corrections do not belong to this award.');
-      return [...new Map(rows.map((row) => [row.uuid, row])).values()].sort(
-        (left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt),
-      );
-    },
+    transform: (rows) =>
+      registerRows(
+        rows,
+        (row) => row.company === company && row.award === award && hasValidRegisterAwardVestingReversal(row),
+        'The vesting corrections do not belong to this award.',
+      ),
   });
 }

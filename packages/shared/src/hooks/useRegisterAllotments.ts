@@ -1,6 +1,7 @@
 import { useGuardedPagesQuery } from './useGuardedPagesQuery';
 import { registerKey } from './useCompanyOwnership';
 import { getRegisterAllotments } from '../services/register-allotments';
+import { registerRows } from '../utils/register-rows';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
 
 export function allotmentsKey(owner: OrderSubmissionOwner, token: string) {
@@ -21,12 +22,11 @@ export function useRegisterAllotments(
     guard,
     session,
     read: (apiClient, page, config) => getRegisterAllotments(apiClient, { company, token, page }, config),
-    transform: (rows) => {
-      if (rows.some((row) => row.company !== company || row.token !== token))
-        throw new Error('The allotments do not belong to this class.');
-      return [...new Map(rows.map((row) => [row.uuid, row])).values()].sort(
-        (left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt),
-      );
-    },
+    transform: (rows) =>
+      registerRows(
+        rows,
+        (row) => row.company === company && row.token === token,
+        'The allotments do not belong to this class.',
+      ),
   });
 }

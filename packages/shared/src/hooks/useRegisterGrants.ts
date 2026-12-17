@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { getRegisterGrants } from '../services/register-grants';
+import { registerRows } from '../utils/register-rows';
 import { useGuardedPagesQuery } from './useGuardedPagesQuery';
 import { registerKey } from './useCompanyOwnership';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
@@ -40,10 +41,12 @@ export function useRegisterGrants(
     guard,
     session,
     read: (apiClient, page, config) => getRegisterGrants(apiClient, { token, page }, config),
-    transform: (grants) => {
-      if (grants.some((grant) => grant.token !== token || grant.company !== company))
-        throw new Error('The grants do not belong to this share class.');
-      return grants.sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt));
-    },
+    transform: (grants) =>
+      registerRows(
+        grants,
+        (grant) => grant.token === token && grant.company === company,
+        'The grants do not belong to this share class.',
+        'none',
+      ),
   });
 }

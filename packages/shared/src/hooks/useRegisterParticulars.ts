@@ -1,5 +1,5 @@
 import { getRegisterParticularsChanges } from '../services/register-particulars';
-import { firstOfEach } from '../utils/pagination';
+import { registerRows } from '../utils/register-rows';
 import { useGuardedPagesQuery } from './useGuardedPagesQuery';
 import { particularsKey } from './useParticularsEdit';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
@@ -17,12 +17,12 @@ export function useRegisterParticulars(
     guard,
     session,
     read: (apiClient, page, config) => getRegisterParticularsChanges(apiClient, { company, page }, config),
-    transform: (changes) => {
-      if (changes.some((change) => change.company !== company))
-        throw new Error('The particulars changes did not identify this company.');
-      return firstOfEach(changes, ({ uuid }) => uuid).sort(
-        (left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt),
-      );
-    },
+    transform: (changes) =>
+      registerRows(
+        changes,
+        (change) => change.company === company,
+        'The particulars changes did not identify this company.',
+        'first',
+      ),
   });
 }
