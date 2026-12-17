@@ -15,7 +15,7 @@ import {
   type OwnCompanyAppointment,
   useRole,
 } from '@ledova/shared';
-import { Action, Actions, QueryLoadError, Loading, Rows, Section } from '../../components/Ledger';
+import { Action, Actions, QueryLoadError, Loading, Rows, Section, ErrorText } from '../../components/Ledger';
 import { CustomModal } from '../../components/modal';
 import { useMemberRecordsState, useThemedStyles } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
@@ -222,11 +222,7 @@ function OwnAppointments({
             <Action label="Representative authority" onPress={() => navigation.navigate('Authority')} />
           </Actions>
         )}
-        {!!error && (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {error}
-          </Text>
-        )}
+        <ErrorText>{error}</ErrorText>
       </Section>
       <RevokeAppointmentModal team={team} />
     </>

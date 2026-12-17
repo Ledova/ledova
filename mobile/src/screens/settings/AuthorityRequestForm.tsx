@@ -9,7 +9,7 @@ import {
   type CompanyAuthorityRequest,
   type CompanyListItem,
 } from '@ledova/shared';
-import { Action, FormActions } from '../../components/Ledger';
+import { Action, FormActions, ErrorText } from '../../components/Ledger';
 import { Checkbox, Field, FileField } from '../../components/Field';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
@@ -107,9 +107,9 @@ export function AuthorityRequestForm({
         onFile={(file) => change(() => setFile(file && { uri: file.uri, name: file.name, type: file.type }))}
       />
       {submission.isError && (
-        <Text accessibilityRole="alert" style={styles.error}>
+        <ErrorText>
           {failureSentence(submission.error, 'The request could not be recorded. Retry with the same details.')}
-        </Text>
+        </ErrorText>
       )}
       <FormActions>
         <Action label="Cancel" disabled={unavailable} onPress={onCancel} />

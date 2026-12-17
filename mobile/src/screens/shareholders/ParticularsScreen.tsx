@@ -12,11 +12,10 @@ import {
   useParticularsMember,
   type OrderSubmissionOwner,
 } from '@ledova/shared';
-import { Action, Fact, FormActions, LoadError, Loading, Rows, Section } from '../../components/Ledger';
+import { Action, Fact, FormActions, LoadError, Loading, Rows, Section, ErrorText } from '../../components/Ledger';
 import { Page } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
 import { Field } from '../../components/Field';
-import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { useOwnerGuard } from '../../hooks/useOwnerGuard';
 import { useRetainedCompanyScope } from '../../hooks/useRetainedCompanyScope';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
@@ -221,7 +220,6 @@ function OwnParticulars({
 }
 
 function ParticularsForm(props: Omit<Parameters<typeof useParticularsEdit>[0], 'newKey' | 'session'>) {
-  const styles = useCompanyStyles();
   const look = useShareholderStyles();
   const { onChanged } = props;
   const [changed, setChanged] = useState<string | null>(null);
@@ -269,11 +267,7 @@ function ParticularsForm(props: Omit<Parameters<typeof useParticularsEdit>[0], '
         editable={!busy}
         onChange={(reason) => update({ reason })}
       />
-      {!!error && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {error}
-        </Text>
-      )}
+      <ErrorText>{error}</ErrorText>
       <FormActions>
         {conflict && <Action label="Reload" accessibilityLabel="Reload (current particulars)" onPress={reload} />}
         <Action

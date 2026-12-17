@@ -1,7 +1,7 @@
 import { useContext, useState } from 'react';
 import { Keyboard, Platform, Text, View, type TextInputInstance } from 'react-native';
 import { FIELD_LIMITS, PERSONAL_OWNERSHIP, failureSentence } from '@ledova/shared';
-import { Action, Actions, Fact, FormActions, Outcome, Rows, Section } from '../../components/Ledger';
+import { Action, Actions, Fact, FormActions, Outcome, Rows, Section, ErrorText } from '../../components/Ledger';
 import { LeaveWarning } from '../../components/LeaveWarning';
 import { PageScroll } from '../../components/Page';
 import { Field } from '../../components/Field';
@@ -36,9 +36,7 @@ export function PersonalProfile({ profile }: { profile: ReturnType<typeof useUse
     <Section title="Personal information">
       {state.isError ? (
         <View style={styles.group}>
-          <Text accessibilityRole="alert" style={styles.error}>
-            Your profile could not be loaded.
-          </Text>
+          <ErrorText>Your profile could not be loaded.</ErrorText>
           <Actions>
             <Action label="Try again" disabled={state.isFetching} onPress={() => void state.refetch()} />
           </Actions>
@@ -109,9 +107,9 @@ export function PersonalProfile({ profile }: { profile: ReturnType<typeof useUse
           />
           {state.isFetching && <Text style={styles.muted}>Refreshing profile information…</Text>}
           {update.isError && (
-            <Text accessibilityRole="alert" style={styles.error}>
+            <ErrorText>
               {failureSentence(update.error, 'Your personal details could not be saved. Try again.')}
-            </Text>
+            </ErrorText>
           )}
           <FormActions>
             <Action label="Cancel" disabled={update.isPending} onPress={() => setEditing(null)} />

@@ -9,9 +9,8 @@ import {
   type RegisterDecisionKind,
   type RegisterProposal,
 } from '@ledova/shared';
-import { Action, Actions, Fact, Status, type Tone } from '../../components/Ledger';
+import { Action, Actions, Fact, Status, type Tone, ErrorText } from '../../components/Ledger';
 import { useAppTheme } from '../../contexts';
-import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { useLedgerStyles } from './useLedgerStyles';
 
 export function RecordSummary({
@@ -133,7 +132,6 @@ export function DocumentActions<Kind extends string>({
   context: string;
   download: UseMutationResult<void, Error, Kind>;
 }) {
-  const styles = useCompanyStyles();
   return (
     <>
       <Actions>
@@ -151,9 +149,9 @@ export function DocumentActions<Kind extends string>({
         })}
       </Actions>
       {download.isError && (
-        <Text accessibilityRole="alert" style={styles.error}>
+        <ErrorText>
           {apiErrorSentence(download.error, REGISTER_COPY.DOWNLOAD_FAILED, REGISTER_COPY.DOWNLOAD_FAILED)}
-        </Text>
+        </ErrorText>
       )}
     </>
   );

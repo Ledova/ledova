@@ -22,6 +22,7 @@ import { FilterPopover } from '../../components/FilterPopover';
 import { CustomModal } from '../../components/modal';
 import {
   Action,
+  ErrorText,
   Actions,
   Fact,
   FormActions,
@@ -401,7 +402,6 @@ function CompanyShareholders({
 }
 
 function PersonForm({ person }: { person: ReturnType<typeof usePersonRegistration> }) {
-  const styles = useCompanyStyles();
   const checks = useErrorSummary(person.problems);
   const locked = person.busy || person.held || !person.canPrepare;
   return (
@@ -424,11 +424,7 @@ function PersonForm({ person }: { person: ReturnType<typeof usePersonRegistratio
         error={checks.field('address').error}
         onChange={person.setAddress}
       />
-      {!!person.error && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {person.error}
-        </Text>
-      )}
+      {!!person.error && <ErrorText>{person.error}</ErrorText>}
       <FormActions>
         <Action
           label="Cancel"

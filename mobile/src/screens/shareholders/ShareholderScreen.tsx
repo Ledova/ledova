@@ -25,6 +25,7 @@ import {
 } from '@ledova/shared';
 import {
   Action,
+  ErrorText,
   Actions,
   LinkRow,
   LoadError,
@@ -39,7 +40,6 @@ import { RegisterAccess } from '../../components/RegisterAccess';
 import { AddShareholder } from './AddShareholder';
 import { ShareholderDocuments } from './ShareholderDocuments';
 import { useAppTheme } from '../../contexts';
-import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { useOwnerGuard } from '../../hooks/useOwnerGuard';
@@ -98,7 +98,6 @@ function OwnShareholder({
   outcome?: string;
 }) {
   const theme = useAppTheme();
-  const styles = useCompanyStyles();
   const look = useShareholderStyles();
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
   const client = useQueryClient();
@@ -296,9 +295,7 @@ function OwnShareholder({
               )}
             </View>
             {navigationError && (
-              <Text accessibilityRole="alert" style={styles.error}>
-                Refresh the register and your current appointment before changing particulars.
-              </Text>
+              <ErrorText>Refresh the register and your current appointment before changing particulars.</ErrorText>
             )}
             {!!outcome && <Outcome>{outcome}</Outcome>}
             {access.access && (

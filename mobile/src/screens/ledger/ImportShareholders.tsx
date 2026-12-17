@@ -27,7 +27,7 @@ import {
   type RegisterMemberDocumentCategory,
   type RegisterTransferMember,
 } from '@ledova/shared';
-import { Action, Actions, FormActions, Rows, ShowMore } from '../../components/Ledger';
+import { Action, Actions, FormActions, Rows, ShowMore, ErrorText } from '../../components/Ledger';
 import { PersonSelect } from '../../components/PersonSelect';
 import { Field, FileField } from '../../components/Field';
 import { SelectField } from '../../components/SelectField';
@@ -86,7 +86,6 @@ export function ImportShareholders({
   footer?: (addAction: ReactNode) => ReactNode;
 }) {
   const look = useLedgerStyles();
-  const styles = useCompanyStyles();
   const [editor, setEditor] = useState<{ member: string; original: MemberDraft | null } | null>(() =>
     initialShareholder && draft.members.includes(initialShareholder)
       ? { member: initialShareholder.member, original: null }
@@ -298,10 +297,10 @@ export function ImportShareholders({
                 </Text>
               )}
               {differs && (
-                <Text accessibilityRole="alert" style={styles.error}>
+                <ErrorText>
                   The earlier comparison differs from the current shareholders. Check the source or leave out the
                   comparison before continuing.
-                </Text>
+                </ErrorText>
               )}
               <Actions>
                 <Action

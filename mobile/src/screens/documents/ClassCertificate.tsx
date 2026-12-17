@@ -9,7 +9,7 @@ import {
   useClassCertificate,
   type ClassCertificateSource,
 } from '@ledova/shared';
-import { Action, Actions, Fact, FormActions, Outcome, Rows } from '../../components/Ledger';
+import { Action, Actions, Fact, FormActions, Outcome, Rows, ErrorText } from '../../components/Ledger';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { SHARE_SHEET_FILES } from '../../services/documentCopies';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
@@ -90,11 +90,7 @@ function CertificateForm({
         {target && <Fact label="PDF pages">{String(target.preview.pageCount)}</Fact>}
       </Rows>
       <Text style={styles.muted}>Includes names and residential addresses. The company arranges signing.</Text>
-      {!!error && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {error}
-        </Text>
-      )}
+      <ErrorText>{error}</ErrorText>
       {downloaded && <Outcome>The unsigned certificate was downloaded.</Outcome>}
       <FormActions>
         <Action label="Cancel" accessibilityLabel={`Cancel (${context})`} disabled={!!busy} onPress={close} />

@@ -15,6 +15,7 @@ import {
 } from '@ledova/shared';
 import {
   Action,
+  ErrorText,
   Actions,
   Fact,
   FormActions,
@@ -282,11 +283,7 @@ function InspectionForm({
           />
         </>
       )}
-      {!!error && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {error}
-        </Text>
-      )}
+      <ErrorText>{error}</ErrorText>
       {downloaded && <Outcome>The inspection copy was downloaded.</Outcome>}
       <FormActions>
         <Action

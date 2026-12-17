@@ -29,7 +29,7 @@ import {
   type GrantDocumentKind,
   type GrantPreparationOptions,
 } from '@ledova/shared';
-import { Action, Fact, FormActions, MoreToggle, Rows } from '../../components/Ledger';
+import { Action, Fact, FormActions, MoreToggle, Rows, ErrorText } from '../../components/Ledger';
 import { PageScroll } from '../../components/Page';
 import { PersonSelect } from '../../components/PersonSelect';
 import { Checkbox, Field, FileField } from '../../components/Field';
@@ -57,11 +57,7 @@ export function FormNote({ error, note }: { error: string; note?: string }) {
   const styles = useCompanyStyles();
   return (
     <>
-      {!!error && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {error}
-        </Text>
-      )}
+      <ErrorText>{error}</ErrorText>
       {!!note && <Text style={styles.muted}>{note}</Text>}
     </>
   );

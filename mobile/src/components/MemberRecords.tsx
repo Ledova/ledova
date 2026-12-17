@@ -3,19 +3,14 @@ import { RefreshControl, Text } from 'react-native';
 import type { useMemberRecords } from '@ledova/shared';
 import { useAppTheme } from '../contexts';
 import { useCompanyStyles } from '../hooks/useCompanyStyles';
-import { Action, Actions } from './Ledger';
+import { Action, Actions, ErrorText } from './Ledger';
 
 type Read = ReturnType<typeof useMemberRecords>;
 
 export function MemberNotice({ read }: { read: Read }) {
-  const styles = useCompanyStyles();
   return (
     <>
-      {read.error && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {read.error}
-        </Text>
-      )}
+      {read.error && <ErrorText>{read.error}</ErrorText>}
       {read.retry && (
         <Actions>
           <Action
