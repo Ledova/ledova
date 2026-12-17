@@ -1,6 +1,5 @@
 from rest_framework import serializers
 
-from tokens.constants import REGISTER_IMPORT_ADDRESS_LENGTH
 from tokens.models import (
     RegisterAgreement,
     RegisterAllotment,
@@ -14,20 +13,11 @@ from tokens.serializers.register_decision import (
     RegisterDecideSerializer,
     RegisterIssueDecisionRequestSerializer,
     RegisterIssueDecisionSerializer,
+    RegisterMemberProposalCreateSerializer,
 )
 
 
-class RegisterAllotmentCreateSerializer(serializers.Serializer):
-    operation_id = serializers.UUIDField()
-    appointment = serializers.UUIDField()
-    token_id = serializers.UUIDField()
-    member = serializers.UUIDField()
-    new_member = serializers.BooleanField()
-    name = serializers.CharField(max_length=255, allow_blank=True, required=False, default="")
-    residential_address = serializers.CharField(
-        max_length=REGISTER_IMPORT_ADDRESS_LENGTH, allow_blank=True, required=False, default=""
-    )
-    shares = serializers.RegexField(regex=r"^[1-9][0-9]{0,77}$")
+class RegisterAllotmentCreateSerializer(RegisterMemberProposalCreateSerializer):
     company_event_on = serializers.DateField()
     consideration = serializers.RegexField(regex=r"^(?:0|[1-9][0-9]{0,17})(?:[.][0-9]{1,2})?$")
     currency = serializers.ChoiceField(choices=["AUD"])
