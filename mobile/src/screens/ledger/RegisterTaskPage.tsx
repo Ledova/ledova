@@ -2,9 +2,8 @@ import { useState, type ReactNode } from 'react';
 import { RefreshControl, Text } from 'react-native';
 import type { OrderSubmissionOwner, TokenHoldersResponse } from '@ledova/shared';
 import { FilterPopover } from '../../components/FilterPopover';
-import { LoadError, Loading } from '../../components/Ledger';
 import { Page } from '../../components/Page';
-import { RegisterUnavailable } from '../../components/RegisterAccess';
+import { RegisterLoadState, RegisterUnavailable } from '../../components/RegisterAccess';
 import { SelectField } from '../../components/SelectField';
 import { useAppTheme } from '../../contexts';
 import type { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
@@ -91,17 +90,7 @@ export function RegisterTaskPage({
         />
       }
     >
-      {source.accountError ? (
-        <LoadError retry={source.retryAccount} busy={source.isRefreshing}>
-          Your account could not be loaded.
-        </LoadError>
-      ) : source.hasError || source.invalid ? (
-        <LoadError retry={source.retry} busy={source.isRefreshing}>
-          The register could not be loaded.
-        </LoadError>
-      ) : !source.sourceReady && !register ? (
-        <Loading>Loading the register…</Loading>
-      ) : null}
+      <RegisterLoadState source={source} loading={!source.sourceReady && !register} />
       {source.sourceReady && register && (
         <Text style={look.muted}>
           {register.token.name} · {register.token.symbol}
