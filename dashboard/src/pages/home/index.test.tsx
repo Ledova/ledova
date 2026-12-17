@@ -361,7 +361,8 @@ it('invites and associates a member, recovers one exact request and refuses cach
   expect(screen.queryByRole('button', { name: 'Your shares' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Back to overview' })).toBeNull();
   const preference = screen.getByRole('button', { name: 'Explore Preference (PRF)' });
-  expect(within(shareClasses).getByText('You hold 10 1.00% of class')).toBeTruthy();
+  expect(within(shareClasses).getByText('You hold 10')).toBeTruthy();
+  expect(within(shareClasses).getByText('1.00% of class')).toBeTruthy();
   expect(within(preference).queryByText(/You hold/)).toBeNull();
   fireEvent.click(preference);
   await screen.findByRole('heading', { name: 'Preference' });
