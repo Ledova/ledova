@@ -68,6 +68,10 @@ def _references(*values):
         raise ValidationError("Award references must be UUIDs.") from None
 
 
+def _supporting_evidence(evidence, company, actor, refusal):
+    return optional_evidence_bytes(evidence, RegisterEvidenceKind.SUPPORTING, company, actor, refusal)
+
+
 def _require_class(token):
     if (
         not RegisterImport.objects.filter(token=token, status="applied").exists()
@@ -181,12 +185,8 @@ def record_award(
                 raise ValidationError("The new recipient UUID already identifies a member.")
             if not new_member:
                 name, residential_address = retained_particulars(company, member, name, residential_address)
-            evidence, raw = optional_evidence_bytes(
-                agreement_evidence,
-                RegisterEvidenceKind.SUPPORTING,
-                company,
-                current_actor,
-                "Name the agreement evidence you uploaded for this company.",
+            evidence, raw = _supporting_evidence(
+                agreement_evidence, company, current_actor, "Name the agreement evidence you uploaded for this company."
             )
             award = RegisterAward(
                 uuid=operation_id,
@@ -258,12 +258,8 @@ def record_award_vesting(*, actor, operation_id, appointment, award, shares, ves
             _require_fact_date(held, values["vested_on"])
             if values["shares"] > int(award_quantities(held)["unvested_remaining_shares"]):
                 raise ValidationError("Recorded vesting exceeds the promised award quantity.")
-            source_evidence, raw = optional_evidence_bytes(
-                evidence,
-                RegisterEvidenceKind.SUPPORTING,
-                company,
-                current_actor,
-                "Name the vesting evidence you uploaded for this company.",
+            source_evidence, raw = _supporting_evidence(
+                evidence, company, current_actor, "Name the vesting evidence you uploaded for this company."
             )
             vesting = RegisterAwardVesting(
                 uuid=operation_id,
@@ -342,12 +338,8 @@ def _record_award_adjustment(*, actor, operation_id, appointment, award, vesting
                     raise ValidationError(
                         "Reverse only this vesting's uncorrected amount without removing issued or ended rights."
                     )
-            source_evidence, raw = optional_evidence_bytes(
-                evidence,
-                RegisterEvidenceKind.SUPPORTING,
-                company,
-                current_actor,
-                "Name the evidence you uploaded for this company fact.",
+            source_evidence, raw = _supporting_evidence(
+                evidence, company, current_actor, "Name the evidence you uploaded for this company fact."
             )
             fact = model(
                 uuid=operation_id,
