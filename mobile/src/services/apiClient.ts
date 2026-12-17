@@ -3,8 +3,8 @@ import {
   API_CONFIG,
   AUTH_ENDPOINTS,
   refreshToken as requestTokenRefresh,
-  createUserFriendlyError,
-  hasServiceErrorDetail,
+  serverFailure,
+  transportFailure,
 } from '@ledova/shared';
 import { captureRefreshSession, clearTokens, getAccessToken, getRefreshToken, storeTokens } from './tokenStorage';
 import { getApiBaseUrl, validateApiDestination } from '../config/networkPolicy';
@@ -111,22 +111,8 @@ interface ReplayableRequestConfig extends InternalAxiosRequestConfig {
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
-    if (!error.response) {
-      if (error.code === AxiosError.ECONNABORTED) {
-        return Promise.reject(
-          createUserFriendlyError('Request timed out. Please check your connection and try again.', error),
-        );
-      }
-
-      if (error.code === AxiosError.ERR_NETWORK) {
-        return Promise.reject(
-          createUserFriendlyError(
-            'Unable to connect to our servers. Please check your internet connection and try again.',
-            error,
-          ),
-        );
-      }
-    }
+    const failure = transportFailure(error);
+    if (failure) return Promise.reject(failure);
 
     const config = error.config as ReplayableRequestConfig | undefined;
     config?.ledovaSubmissionGuard?.('response');
@@ -138,17 +124,7 @@ apiClient.interceptors.response.use(
       }
     }
 
-    if (error.response?.status && error.response.status >= 500) {
-      if (error.response.status === 503 && hasServiceErrorDetail(error)) {
-        return Promise.reject(error);
-      }
-
-      return Promise.reject(
-        createUserFriendlyError('Our servers are temporarily unavailable. Please try again in a few moments.', error),
-      );
-    }
-
-    return Promise.reject(error);
+    return Promise.reject(serverFailure(error) ?? error);
   },
 );
 

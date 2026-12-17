@@ -11,7 +11,7 @@ export function createUserFriendlyError(message: string, originalError?: unknown
   return error;
 }
 
-export function hasServiceErrorDetail(error: unknown): boolean {
+function hasServiceErrorDetail(error: unknown): boolean {
   if (!error || typeof error !== 'object' || !('response' in error)) return false;
   const data = (error as { response?: { data?: unknown } }).response?.data;
   if (!data || typeof data !== 'object') return false;
@@ -224,4 +224,32 @@ export function readSignInError(error: unknown): SignInErrorReading {
   if (failureStatus(error) === 429) return { generalError: throttleMessage(retryAfterOf(response)) };
 
   return readApiError(error, { fallback: UNRECOGNISED });
+}
+
+type TransportFailure = { response?: { status?: number } | null; code?: string; message?: string };
+
+const TIMED_OUT = 'Request timed out. Please check your connection and try again.';
+const UNREACHABLE = 'Unable to connect to our servers. Please check your internet connection and try again.';
+const UNAVAILABLE = 'Our servers are temporarily unavailable. Please try again in a few moments.';
+
+export function transportFailure(error: unknown, detailedNetwork = false): UserFriendlyError | null {
+  const failure = error as TransportFailure;
+  if (!failure.response) {
+    const message = failure.message ?? '';
+    if (failure.code === 'ECONNABORTED' || (detailedNetwork && message.includes('timeout')))
+      return createUserFriendlyError(TIMED_OUT, error);
+    if (
+      failure.code === 'ERR_NETWORK' ||
+      (detailedNetwork && ['Network Error', 'ECONNREFUSED', 'ENOTFOUND'].some((detail) => message.includes(detail)))
+    )
+      return createUserFriendlyError(UNREACHABLE, error);
+  }
+  return null;
+}
+
+export function serverFailure(error: unknown): UserFriendlyError | null {
+  const status = (error as TransportFailure).response?.status;
+  if (!status || status < 500) return null;
+  if (status === 503 && hasServiceErrorDetail(error)) return null;
+  return createUserFriendlyError(UNAVAILABLE, error);
 }

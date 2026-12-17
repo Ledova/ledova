@@ -20,9 +20,10 @@ export { PASSWORD_PROBLEMS, changePasswordProblems, newPasswordProblem, formatVe
 export { readEveryPage } from './pagination';
 export {
   createUserFriendlyError,
-  hasServiceErrorDetail,
   failureStatus,
   describeFailure,
+  serverFailure,
+  transportFailure,
   readApiError,
   apiErrorSentence,
   failureSentence,
