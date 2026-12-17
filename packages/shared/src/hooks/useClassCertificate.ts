@@ -35,7 +35,7 @@ export function useClassCertificate({
   const [busy, setBusy] = useState<'preview' | 'download' | null>(null);
   const [error, setError] = useState('');
   const [downloaded, setDownloaded] = useState(false);
-  const { mounted, pending, transport } = useAbortableRequest();
+  const { mounted, pending, begin, finish } = useAbortableRequest();
   const blocked = !!busy || !sourceReady || !register.initialized;
   const assertCurrent = (controller: AbortController) => {
     guard();
@@ -44,9 +44,7 @@ export function useClassCertificate({
   };
   const preview = async () => {
     if (pending.current || blocked) return;
-    pending.current = true;
-    const controller = new AbortController();
-    transport.current = controller;
+    const controller = begin();
     setBusy('preview');
     setTarget(null);
     setDownloaded(false);
@@ -90,16 +88,12 @@ export function useClassCertificate({
     } catch {
       if (mounted.current) setError('The certificate preview could not be confirmed. Try again.');
     } finally {
-      pending.current = false;
-      if (transport.current === controller) transport.current = null;
-      if (mounted.current) setBusy(null);
+      finish(controller, () => setBusy(null));
     }
   };
   const download = async () => {
     if (!target || pending.current || blocked) return;
-    pending.current = true;
-    const controller = new AbortController();
-    transport.current = controller;
+    const controller = begin();
     setBusy('download');
     setError('');
     try {
@@ -127,9 +121,7 @@ export function useClassCertificate({
         setError('The certificate could not be downloaded. Refresh the preview and try again.');
       }
     } finally {
-      pending.current = false;
-      if (transport.current === controller) transport.current = null;
-      if (mounted.current) setBusy(null);
+      finish(controller, () => setBusy(null));
     }
   };
   return {

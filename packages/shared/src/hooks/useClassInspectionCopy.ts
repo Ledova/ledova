@@ -34,7 +34,7 @@ export function useClassInspectionCopy({
   const [busy, setBusy] = useState<'preview' | 'download' | null>(null);
   const [error, setError] = useState('');
   const [downloaded, setDownloaded] = useState(false);
-  const { mounted, pending, transport } = useAbortableRequest();
+  const { mounted, pending, begin, finish } = useAbortableRequest();
   const missing = (value: string) => !value.trim() || value.trim().length > 255;
   const problems: Problems<keyof Draft> = {
     instruction: missing(draft.instruction) && 'Give the written instruction reference.',
@@ -51,9 +51,7 @@ export function useClassInspectionCopy({
   };
   const preview = async () => {
     if (pending.current || blocked || hasProblems(problems)) return;
-    pending.current = true;
-    const controller = new AbortController();
-    transport.current = controller;
+    const controller = begin();
     setBusy('preview');
     setTarget(null);
     setDownloaded(false);
@@ -88,16 +86,12 @@ export function useClassInspectionCopy({
     } catch {
       if (mounted.current) setError('The inspection preview could not be confirmed. Try again.');
     } finally {
-      pending.current = false;
-      if (transport.current === controller) transport.current = null;
-      if (mounted.current) setBusy(null);
+      finish(controller, () => setBusy(null));
     }
   };
   const download = async () => {
     if (!target || pending.current || blocked) return;
-    pending.current = true;
-    const controller = new AbortController();
-    transport.current = controller;
+    const controller = begin();
     setBusy('download');
     setError('');
     try {
@@ -125,9 +119,7 @@ export function useClassInspectionCopy({
         setError('The inspection copy could not be downloaded. Refresh the preview and try again.');
       }
     } finally {
-      pending.current = false;
-      if (transport.current === controller) transport.current = null;
-      if (mounted.current) setBusy(null);
+      finish(controller, () => setBusy(null));
     }
   };
   return { today, draft, setDraft, target, setTarget, busy, error, downloaded, problems, blocked, preview, download };

@@ -11,5 +11,16 @@ export function useAbortableRequest() {
       transport.current?.abort();
     };
   }, []);
-  return { mounted, pending, transport };
+  const begin = () => {
+    pending.current = true;
+    const controller = new AbortController();
+    transport.current = controller;
+    return controller;
+  };
+  const finish = (controller: AbortController, update: () => void) => {
+    pending.current = false;
+    if (transport.current === controller) transport.current = null;
+    if (mounted.current) update();
+  };
+  return { mounted, pending, begin, finish };
 }
