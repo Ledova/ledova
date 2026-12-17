@@ -11,9 +11,9 @@ import {
 } from '@ledova/shared';
 import { Action, FormActions } from '../../components/Ledger';
 import { Checkbox, Field, FileField } from '../../components/Field';
-import { useThemedStyles } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
+import { useFormStyles } from './TeamForms';
 
 export function AuthorityRequestForm({
   company,
@@ -29,11 +29,7 @@ export function AuthorityRequestForm({
   onCancel: () => void;
 }) {
   const styles = useCompanyStyles();
-  const look = useThemedStyles((theme) => ({
-    form: { gap: theme.spacing.md },
-    group: { gap: theme.spacing.sm },
-    legend: { fontFamily: theme.fontFamily.medium, fontSize: 14, lineHeight: 20, color: theme.colors.text.primary },
-  }));
+  const look = useFormStyles();
   const {
     file,
     setFile,
