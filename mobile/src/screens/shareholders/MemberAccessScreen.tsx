@@ -22,8 +22,8 @@ import { Field } from '../../components/Field';
 import { useAppTheme } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
-import { useCompanyPageScope } from '../../hooks/useCompanyPageScope';
-import { CompanyAccessNotice, RegisterLoadState, RegisterUnavailable } from '../../components/RegisterAccess';
+import { RegisterLoadState, RegisterUnavailable } from '../../components/RegisterAccess';
+import { CompanyScopedPage } from '../../components/CompanyScopedPage';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { PersonSelect } from '../../components/PersonSelect';
@@ -33,24 +33,13 @@ const TITLE = 'Member access';
 const LEDE = 'Invite people to their records and manage their access.';
 
 export function MemberAccessScreen({ route }: { route: RouteProp<SignedInStackParamList, 'MemberAccess'> }) {
-  const { owner, currentOwner, scope, choosing, directory } = useCompanyPageScope();
-  if (owner && scope.scope) {
-    const inviteMember = route.params?.company === scope.scope ? route.params.inviteMember : undefined;
-    return (
-      <CompanyMemberAccess
-        key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${scope.scope}/${inviteMember ?? ''}`}
-        owner={owner}
-        currentOwner={currentOwner}
-        company={scope.scope}
-        available={scope.available}
-        inviteMember={inviteMember}
-      />
-    );
-  }
   return (
-    <Page testID="member-access-scroll" title={TITLE} lede={LEDE}>
-      <CompanyAccessNotice accountReady={!!owner} directory={directory} choosing={choosing} />
-    </Page>
+    <CompanyScopedPage testID="member-access-scroll" title={TITLE} lede={LEDE}>
+      {({ key, ...scope }) => {
+        const inviteMember = route.params?.company === scope.company ? route.params.inviteMember : undefined;
+        return <CompanyMemberAccess key={`${key}/${inviteMember ?? ''}`} {...scope} inviteMember={inviteMember} />;
+      }}
+    </CompanyScopedPage>
   );
 }
 

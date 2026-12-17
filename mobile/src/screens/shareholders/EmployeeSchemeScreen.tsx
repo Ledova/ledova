@@ -31,8 +31,8 @@ import { Page } from '../../components/Page';
 import { SelectField } from '../../components/SelectField';
 import { useAppTheme } from '../../contexts';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
-import { useCompanyPageScope } from '../../hooks/useCompanyPageScope';
-import { CompanyAccessNotice, RegisterLoadState, RegisterUnavailable } from '../../components/RegisterAccess';
+import { RegisterLoadState, RegisterUnavailable } from '../../components/RegisterAccess';
+import { CompanyScopedPage } from '../../components/CompanyScopedPage';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { AwardForm } from './AwardForms';
@@ -42,21 +42,10 @@ const TITLE = DESTINATIONS.companyRegister.views.awards;
 const LEDE = REGISTER_INTRO.awards;
 
 export function EmployeeSchemeScreen() {
-  const { owner, currentOwner, scope, choosing, directory } = useCompanyPageScope();
-  if (owner && scope.scope)
-    return (
-      <CompanyScheme
-        key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${scope.scope}`}
-        owner={owner}
-        currentOwner={currentOwner}
-        company={scope.scope}
-        available={scope.available}
-      />
-    );
   return (
-    <Page testID="employee-scheme-scroll" title={TITLE} lede={LEDE}>
-      <CompanyAccessNotice accountReady={!!owner} directory={directory} choosing={choosing} />
-    </Page>
+    <CompanyScopedPage testID="employee-scheme-scroll" title={TITLE} lede={LEDE}>
+      {({ key, ...scope }) => <CompanyScheme key={key} {...scope} />}
+    </CompanyScopedPage>
   );
 }
 

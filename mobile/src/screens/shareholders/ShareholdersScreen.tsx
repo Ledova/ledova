@@ -41,8 +41,8 @@ import { SelectField } from '../../components/SelectField';
 import { useAppTheme } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
-import { useCompanyPageScope } from '../../hooks/useCompanyPageScope';
-import { CompanyAccessNotice, RegisterLoadState, RegisterUnavailable } from '../../components/RegisterAccess';
+import { RegisterLoadState, RegisterUnavailable } from '../../components/RegisterAccess';
+import { CompanyScopedPage } from '../../components/CompanyScopedPage';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { AddShareholder } from './AddShareholder';
@@ -59,21 +59,10 @@ const NOUN = ['person', 'people'] as const;
 const counted = (count: number) => `${formatShareCount(String(count))} ${count === 1 ? NOUN[0] : NOUN[1]}`;
 
 export function ShareholdersScreen() {
-  const { owner, currentOwner, scope, choosing, directory } = useCompanyPageScope();
-  if (owner && scope.scope)
-    return (
-      <CompanyShareholders
-        key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${scope.scope}`}
-        owner={owner}
-        currentOwner={currentOwner}
-        company={scope.scope}
-        available={scope.available}
-      />
-    );
   return (
-    <Page testID="shareholders-scroll" title={TITLE} lede={LEDE}>
-      <CompanyAccessNotice accountReady={!!owner} directory={directory} choosing={choosing} />
-    </Page>
+    <CompanyScopedPage testID="shareholders-scroll" title={TITLE} lede={LEDE}>
+      {({ key, ...scope }) => <CompanyShareholders key={key} {...scope} />}
+    </CompanyScopedPage>
   );
 }
 

@@ -14,9 +14,9 @@ import { FilterPopover } from '../../components/FilterPopover';
 import { Action, Actions, LinkRow, LoadError, Loading, Rows, Section } from '../../components/Ledger';
 import { Page } from '../../components/Page';
 import { Pager } from '../../components/Pager';
-import { CompanyAccessNotice, RegisterAccess } from '../../components/RegisterAccess';
+import { RegisterAccess } from '../../components/RegisterAccess';
+import { CompanyScopedPage } from '../../components/CompanyScopedPage';
 import { SelectField } from '../../components/SelectField';
-import { useCompanyPageScope } from '../../hooks/useCompanyPageScope';
 import { ownerGuard } from '../../hooks/useOwnerGuard';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
@@ -26,27 +26,16 @@ const TITLE = DESTINATIONS.companyRegister.views.activity;
 const LEDE = REGISTER_INTRO.activity;
 
 export function ActivityScreen({ route }: { route: RouteProp<SignedInStackParamList, 'Activity'> }) {
-  const { owner, currentOwner, scope, choosing, directory } = useCompanyPageScope();
-  if (owner && scope.scope)
-    return (
-      <CompanyActivity
-        key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${scope.scope}`}
-        owner={owner}
-        currentOwner={currentOwner}
-        company={scope.scope}
-        available={scope.available}
-        pending={route.params?.company === scope.scope && !!route.params.attention}
-      />
-    );
   return (
-    <Page title={TITLE} lede={LEDE}>
-      <CompanyAccessNotice
-        accountReady={!!owner}
-        directory={directory}
-        choosing={choosing}
-        loadingMessage="Loading activity…"
-      />
-    </Page>
+    <CompanyScopedPage title={TITLE} lede={LEDE} loadingMessage="Loading activity…">
+      {({ key, ...scope }) => (
+        <CompanyActivity
+          key={key}
+          {...scope}
+          pending={route.params?.company === scope.company && !!route.params.attention}
+        />
+      )}
+    </CompanyScopedPage>
   );
 }
 

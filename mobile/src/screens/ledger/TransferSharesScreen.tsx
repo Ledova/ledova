@@ -23,10 +23,8 @@ import {
   type TokenHoldersResponse,
 } from '@ledova/shared';
 import { Action, Actions, LoadError, Loading, useCardStyles } from '../../components/Ledger';
-import { Page } from '../../components/Page';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
-import { useCompanyPageScope } from '../../hooks/useCompanyPageScope';
-import { CompanyAccessNotice } from '../../components/RegisterAccess';
+import { CompanyScopedPage } from '../../components/CompanyScopedPage';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { GroupedRecords } from './GroupedRecords';
@@ -42,22 +40,16 @@ const LEDE = REGISTER_INTRO.transfer;
 type Landing = SignedInStackParamList['TransferShares'];
 
 export function TransferSharesScreen({ route }: { route: RouteProp<SignedInStackParamList, 'TransferShares'> }) {
-  const { owner, currentOwner, scope, choosing, directory } = useCompanyPageScope();
-  if (owner && scope.scope)
-    return (
-      <CompanyTransfers
-        key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${scope.scope}`}
-        owner={owner}
-        currentOwner={currentOwner}
-        company={scope.scope}
-        available={scope.available}
-        landing={route.params?.company === scope.scope ? route.params : undefined}
-      />
-    );
   return (
-    <Page testID="transfer-shares-scroll" title={TITLE} lede={LEDE}>
-      <CompanyAccessNotice accountReady={!!owner} directory={directory} choosing={choosing} />
-    </Page>
+    <CompanyScopedPage testID="transfer-shares-scroll" title={TITLE} lede={LEDE}>
+      {({ key, ...scope }) => (
+        <CompanyTransfers
+          key={key}
+          {...scope}
+          landing={route.params?.company === scope.company ? route.params : undefined}
+        />
+      )}
+    </CompanyScopedPage>
   );
 }
 

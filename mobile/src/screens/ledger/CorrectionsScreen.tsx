@@ -28,11 +28,9 @@ import {
 } from '@ledova/shared';
 import { Action, Actions, LoadError, LoadMore, Loading, Outcome, useCardStyles } from '../../components/Ledger';
 import { CustomModal } from '../../components/modal';
-import { Page } from '../../components/Page';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
-import { useCompanyPageScope } from '../../hooks/useCompanyPageScope';
-import { CompanyAccessNotice } from '../../components/RegisterAccess';
+import { CompanyScopedPage } from '../../components/CompanyScopedPage';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { ClassEntries } from './ClassEntries';
@@ -49,22 +47,16 @@ const LEDE = REGISTER_INTRO.corrections;
 type Landing = SignedInStackParamList['Corrections'];
 
 export function CorrectionsScreen({ route }: { route: RouteProp<SignedInStackParamList, 'Corrections'> }) {
-  const { owner, currentOwner, scope, choosing, directory } = useCompanyPageScope();
-  if (owner && scope.scope)
-    return (
-      <CompanyCorrections
-        key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${scope.scope}`}
-        owner={owner}
-        currentOwner={currentOwner}
-        company={scope.scope}
-        available={scope.available}
-        landing={route.params?.company === scope.scope ? route.params : undefined}
-      />
-    );
   return (
-    <Page testID="corrections-scroll" title={TITLE} lede={LEDE}>
-      <CompanyAccessNotice accountReady={!!owner} directory={directory} choosing={choosing} />
-    </Page>
+    <CompanyScopedPage testID="corrections-scroll" title={TITLE} lede={LEDE}>
+      {({ key, ...scope }) => (
+        <CompanyCorrections
+          key={key}
+          {...scope}
+          landing={route.params?.company === scope.company ? route.params : undefined}
+        />
+      )}
+    </CompanyScopedPage>
   );
 }
 
