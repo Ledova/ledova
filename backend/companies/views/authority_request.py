@@ -19,6 +19,7 @@ from companies.services.authority_requests import (
     submit_authority_request,
     withdraw_authority_request,
 )
+from shared.api.validation import validated
 from shared.views import AuthenticatedGenericViewSet, stream_stored_file
 from shared.views.uploads import UploadProtectedView
 
@@ -60,14 +61,12 @@ class CompanyAuthorityRequestViewSet(
 
     def _change(self, request, action):
         proposal = self.get_object()
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(self.get_serializer(data=request.data))
         return self._response(action(requester=request.user, request_id=proposal.pk, **serializer.validated_data))
 
     @extend_schema(responses={201: CompanyAuthorityRequestSerializer, 200: CompanyAuthorityRequestSerializer})
     def create(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(self.get_serializer(data=request.data))
         data = serializer.validated_data
         proposal, created = submit_authority_request(
             requester=request.user,

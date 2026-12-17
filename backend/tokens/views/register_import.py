@@ -3,6 +3,7 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound
 from rest_framework.response import Response
 
+from shared.api.validation import validated
 from shared.views import stream_stored_file
 from tokens.models import RegisterImport
 from tokens.serializers.register_import import (
@@ -59,14 +60,12 @@ class RegisterImportViewSet(RegisterProposalViewSet):
     @extend_schema(request=RegisterImportDecisionRequestSerializer, responses=RegisterImportDecisionPreviewSerializer)
     @action(detail=True, methods=["post"], url_path="decision-preview")
     def decision_preview(self, request, uuid=None, format=None):
-        serializer = RegisterImportDecisionRequestSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(RegisterImportDecisionRequestSerializer(data=request.data))
         _, preview = preview_import_decision(actor=request.user, import_id=uuid, **serializer.validated_data)
         return Response(RegisterImportDecisionPreviewSerializer(preview).data)
 
     @extend_schema(request=RegisterImportDecideSerializer, responses=RegisterImportSerializer)
     @action(detail=True, methods=["post"])
     def decide(self, request, uuid=None, format=None):
-        serializer = RegisterImportDecideSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(RegisterImportDecideSerializer(data=request.data))
         return self._respond(decide_import(actor=request.user, import_id=uuid, **serializer.validated_data))

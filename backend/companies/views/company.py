@@ -18,6 +18,7 @@ from companies.serializers.pack import (
     CompanyPacksSerializer,
 )
 from companies.services.company_deletion import delete_company
+from shared.api.validation import validated
 from shared.db import set_principal
 from shared.views import AuthenticatedModelViewSet
 from tokens.exceptions import RegisterIntegrityError
@@ -63,8 +64,7 @@ class CompanyViewSet(AuthenticatedModelViewSet):
         )
     )
     def create(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(self.get_serializer(data=request.data))
         company = serializer.save()
 
         response_serializer = CompanyDetailSerializer(company, context=self.get_serializer_context())
@@ -79,8 +79,7 @@ class CompanyViewSet(AuthenticatedModelViewSet):
     @extend_schema(request=CompanyUpdateSerializer, responses=CompanyDetailSerializer)
     def partial_update(self, request, *args, **kwargs):
         company = self.get_object()
-        serializer = self.get_serializer(company, data=request.data, partial=True)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(self.get_serializer(company, data=request.data, partial=True))
         company = serializer.save()
         return Response(CompanyDetailSerializer(company, context=self.get_serializer_context()).data)
 
@@ -93,8 +92,7 @@ class CompanyViewSet(AuthenticatedModelViewSet):
     @action(detail=True, methods=["post"])
     def pack(self, request, uuid=None, format=None):
         company = self.get_object()
-        serializer = CompanyPackRequestSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(CompanyPackRequestSerializer(data=request.data))
         try:
             archive, filename = prepare_company_pack(
                 actor=request.user, company_id=company.pk, **serializer.validated_data

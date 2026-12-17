@@ -2,6 +2,7 @@ from drf_spectacular.utils import OpenApiTypes, extend_schema
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from shared.api.validation import validated
 from shared.views import stream_rechecked_file
 from tokens.models import RegisterAllotment
 from tokens.serializers.register_allotment import (
@@ -74,14 +75,12 @@ class RegisterAllotmentViewSet(RegisterProposalViewSet):
     )
     @action(detail=True, methods=["post"], url_path="decision-preview")
     def decision_preview(self, request, uuid=None, format=None):
-        serializer = RegisterAllotmentDecisionRequestSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(RegisterAllotmentDecisionRequestSerializer(data=request.data))
         _, result = preview_allotment_decision(actor=request.user, allotment_id=uuid, **serializer.validated_data)
         return Response(RegisterAllotmentDecisionPreviewSerializer(result).data)
 
     @extend_schema(request=RegisterAllotmentDecideSerializer, responses=RegisterAllotmentSerializer)
     @action(detail=True, methods=["post"])
     def decide(self, request, uuid=None, format=None):
-        serializer = RegisterAllotmentDecideSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(RegisterAllotmentDecideSerializer(data=request.data))
         return self._respond(decide_allotment(actor=request.user, allotment_id=uuid, **serializer.validated_data))

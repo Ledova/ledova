@@ -52,6 +52,7 @@ from authentication.throttles import (
     PasswordResetIPThrottle,
     PasswordResetProofThrottle,
 )
+from shared.api.validation import validated
 from shared.views.principal import SetsThePrincipalOnTheConnection
 from users.services import lifecycle
 
@@ -169,8 +170,7 @@ class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
     )
     @action(detail=False, methods=["post"], url_path="signup")
     def signup(self, request, format=None):
-        serializer = UserSignupSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(UserSignupSerializer(data=request.data))
 
         email = serializer.validated_data["email"]
         password = serializer.validated_data["password"]
@@ -188,8 +188,7 @@ class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
     )
     @action(detail=False, methods=["post"], url_path="password-reset/request", authentication_classes=[])
     def password_reset_request(self, request, format=None):
-        serializer = PasswordResetRequestSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(PasswordResetRequestSerializer(data=request.data))
         queue_password_reset(serializer.validated_data["email"])
         return Response({"message": REQUEST_MESSAGE}, headers={"Cache-Control": "no-store"})
 
@@ -199,8 +198,7 @@ class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
     )
     @action(detail=False, methods=["post"], url_path="password-reset/confirm", authentication_classes=[])
     def password_reset_confirm(self, request, format=None):
-        serializer = PasswordResetConfirmSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(PasswordResetConfirmSerializer(data=request.data))
         reset_password(**serializer.validated_data)
         response = Response({"message": RESET_MESSAGE}, headers={"Cache-Control": "no-store"})
         return self.clear_token_cookies(response)
@@ -211,8 +209,7 @@ class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
     )
     @action(detail=False, methods=["post"], url_path="restart-signup")
     def restart_signup(self, request, format=None):
-        serializer = SignupRestartSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(SignupRestartSerializer(data=request.data))
         user = lifecycle.restart_signup(
             request.user, serializer.validated_data["email"], serializer.validated_data["current_password"]
         )
@@ -227,8 +224,7 @@ class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
     )
     @action(detail=False, methods=["post"], url_path="signin")
     def signin(self, request, format=None):
-        serializer = UserSigninSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(UserSigninSerializer(data=request.data))
 
         email = serializer.validated_data["email"]
         password = serializer.validated_data["password"]
@@ -315,8 +311,7 @@ class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
     )
     @action(detail=False, methods=["post"], url_path="email-verification")
     def email_verification(self, request, format=None):
-        serializer = EmailVerificationSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(EmailVerificationSerializer(data=request.data))
 
         token = serializer.validated_data["token"]
         email = serializer.validated_data["email"]
@@ -335,8 +330,7 @@ class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
     )
     @action(detail=False, methods=["post"], url_path="resend-verification")
     def resend_verification(self, request, format=None):
-        serializer = ResendVerificationSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(ResendVerificationSerializer(data=request.data))
 
         email = serializer.validated_data.get("email")
         if email:
@@ -378,8 +372,7 @@ class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
     )
     @action(detail=False, methods=["post"], url_path="change-password")
     def change_password(self, request, format=None):
-        serializer = ChangePasswordSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(ChangePasswordSerializer(data=request.data))
 
         SessionService.change_password(
             user_id=request.user.pk,
