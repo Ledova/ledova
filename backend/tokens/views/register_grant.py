@@ -45,9 +45,7 @@ class RegisterGrantViewSet(RegisterProposalViewSet):
         "A delete of one still awaiting a decision runs the bounded delete command under current preparation authority."
     )
 
-    @extend_schema(
-        request=RegisterGrantCreateSerializer, responses={201: RegisterGrantSerializer, 200: RegisterGrantSerializer}
-    )
+    @RegisterProposalViewSet.create_schema(RegisterGrantCreateSerializer, RegisterGrantSerializer)
     def create(self, request):
         return self._create(request, RegisterGrantCreateSerializer, prepare_grant)
 

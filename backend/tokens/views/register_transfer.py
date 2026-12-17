@@ -49,10 +49,7 @@ class RegisterTransferViewSet(RegisterProposalViewSet):
         "A delete of one still awaiting a decision runs the bounded delete command under current preparation authority."
     )
 
-    @extend_schema(
-        request=RegisterTransferCreateSerializer,
-        responses={201: RegisterTransferSerializer, 200: RegisterTransferSerializer},
-    )
+    @RegisterProposalViewSet.create_schema(RegisterTransferCreateSerializer, RegisterTransferSerializer)
     def create(self, request):
         return self._create(request, RegisterTransferCreateSerializer, prepare_transfer)
 
