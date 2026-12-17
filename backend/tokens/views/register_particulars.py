@@ -1,9 +1,4 @@
-from drf_spectacular.utils import (
-    OpenApiParameter,
-    OpenApiTypes,
-    extend_schema,
-    extend_schema_view,
-)
+from drf_spectacular.utils import extend_schema
 
 from tokens.models import RegisterParticularsChange
 from tokens.serializers.register_particulars import (
@@ -11,18 +6,10 @@ from tokens.serializers.register_particulars import (
     RegisterParticularsChangeSerializer,
 )
 from tokens.services.register_particulars import edit_particulars
-from tokens.views.register_proposal import RegisterProposalViewSet
+from tokens.views.register_proposal import RegisterProposalViewSet, proposal_list_schema
 
 
-@extend_schema_view(
-    list=extend_schema(
-        parameters=[
-            OpenApiParameter("company", OpenApiTypes.UUID),
-            OpenApiParameter("member", OpenApiTypes.UUID),
-            OpenApiParameter("status", str, enum=["submitted", "applied", "rejected"]),
-        ]
-    )
-)
+@proposal_list_schema("company", "member")
 class RegisterParticularsChangeViewSet(RegisterProposalViewSet):
     queryset = RegisterParticularsChange.objects.none()
     serializer_class = RegisterParticularsChangeSerializer

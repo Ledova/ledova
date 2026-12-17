@@ -1,5 +1,10 @@
 from django.db.models import BooleanField, DateTimeField, F, Func
-from drf_spectacular.utils import OpenApiTypes, extend_schema
+from drf_spectacular.utils import (
+    OpenApiParameter,
+    OpenApiTypes,
+    extend_schema,
+    extend_schema_view,
+)
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound
@@ -7,6 +12,12 @@ from rest_framework.response import Response
 
 from shared.views import AuthenticatedReadOnlyViewSet, stream_stored_file
 from tokens.services.pending_deletion import delete_proposal
+
+
+def proposal_list_schema(*fields):
+    parameters = [OpenApiParameter(field, OpenApiTypes.UUID) for field in fields]
+    parameters.append(OpenApiParameter("status", str, enum=["submitted", "applied", "rejected"]))
+    return extend_schema_view(list=extend_schema(parameters=parameters))
 
 
 def with_decisions(queryset, approved_function):
