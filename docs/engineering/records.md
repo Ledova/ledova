@@ -359,13 +359,6 @@ conflict. At commit, `tokens_check_register_particulars_edit` requires those par
 editor's authority, or the member's association, to be current. Changes prepared before the one-step
 edit keep their supporting copies, decisions and stages; `tokens_guard_register_particulars_decision`
 refuses every new or changed decision, so one never applied stays `submitted`.
-`tokens/0007_register_follows_profile` adds `member_association`, lets `preparing_appointment` be
-empty and adds the one-source constraint. It replays by name the five functions this changes: the
-three guards `0004` also replays, `tokens_validate_mirror_import` and `users_guard_provider_identity`.
-It then brings each existing current association's register up to the member's profile once, with
-the same rules as a profile save, except that an address longer than 1,000 characters keeps the
-register's: one member change dated that day per register that differs, under the member's own
-principal and the `member_particulars_profile` operation, and nothing where the values already match.
 
 ### Grants and transfers API
 
@@ -414,8 +407,7 @@ hashes do not establish a known company event date. Older pending proposals rema
 rejectable but report `company_event_date_required` before approval or application; reject and
 prepare again with the missing fact. `company_event_date_in_future` refuses a future date. Existing
 NULL keys are omitted from the earlier digest recipe, including nested applied award grants; stored
-decisions are never rewritten. JSON access lets early canonical SQL compile before the nullable
-model fields are added; later migrations install the same canonical functions after those fields.
+decisions are never rewritten. JSON access lets the canonical SQL handle null keys.
 Company and member history and the pack retain the nullable company date beside ledger dates and
 actual recording timestamps. Opening and compensating-correction dates retain their existing
 conventions, and the register hash format is unchanged.
@@ -560,13 +552,10 @@ and no application-role grants. Invitations and revocations are append-only, exc
 administrator can delete an invitation that was never accepted, through an `invitation` receipt. Their guards require current company administration and
 one exact recorded member and recipient for an invitation; the exact invited recipient, current
 source and an owned account for acceptance; and exact current company revocation to end an
-association. Constraint triggers recheck identity and authority at commit.
-`tokens/0003_remove_member_particulars_requests` drops the members' particulars requests, their
-guards and the change's `member_request` link from existing databases
-([decision](../decisions.md#member-invitations-and-account-association)), and
-`tokens/0005_remove_member_certificate_requests` drops the members' certificate requests,
-withdrawals and fulfilments with their guards, deleting each fulfilment's stored PDF and keeping its
-`certificate` export record ([decision](../decisions.md#register-outputs)).
+association. Constraint triggers recheck identity and authority at commit. The current schema has no
+member change-request or certificate-request records
+([decision](../decisions.md#member-invitations-and-account-association),
+[register outputs](../decisions.md#register-outputs)).
 
 ### Operator transaction boundary
 

@@ -38,15 +38,6 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.users_participant_current(account_id uuid, issuer_id uuid)
- RETURNS boolean
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-    RAISE EXCEPTION 'Wallets and the chain were removed' USING ERRCODE = '23514';
-END;
-$function$;
-
 CREATE TRIGGER users_keep_first_activation BEFORE UPDATE OF activation_date ON customer_accounts_account FOR EACH ROW EXECUTE FUNCTION users_keep_first_activation();
 
 CREATE TRIGGER users_profile_save BEFORE INSERT OR UPDATE ON users_userprofile FOR EACH ROW EXECUTE FUNCTION users_guard_provider_identity();

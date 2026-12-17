@@ -131,15 +131,6 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.tokens_guard_company_issue()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-    RAISE EXCEPTION 'Wallets and the chain were removed' USING ERRCODE = '23514';
-END;
-$function$;
-
 CREATE OR REPLACE FUNCTION public.tokens_guard_grant_member()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -716,15 +707,6 @@ BEGIN
     NEW.created_at := at_time;
     NEW.updated_at := at_time;
     RETURN NEW;
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.tokens_guard_register_instruction()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-    RAISE EXCEPTION 'Wallets and the chain were removed' USING ERRCODE = '23514';
 END;
 $function$;
 
@@ -1350,15 +1332,6 @@ AS $function$
             WHERE proposal.uuid = import_uuid) END)::text, 'UTF8')), 'hex');
 $function$;
 
-CREATE OR REPLACE FUNCTION public.tokens_register_issue_ready(proposal tokens_registerinstruction)
- RETURNS boolean
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-    RAISE EXCEPTION 'Wallets and the chain were removed' USING ERRCODE = '23514';
-END;
-$function$;
-
 CREATE OR REPLACE FUNCTION public.tokens_register_member_left_on(member_uuid uuid)
  RETURNS date
  LANGUAGE sql
@@ -1489,105 +1462,6 @@ AS $function$
                 AND held.as_at = (clock_timestamp() AT TIME ZONE 'UTC')::date)
         ELSE tokens_register_particulars_snapshot(proposal.to_member) IS NOT DISTINCT FROM proposal.to_particulars END
         AND (NOT proposal.new_particulars OR NOT EXISTS (SELECT 1 FROM tokens_registerposition position WHERE position.member_id = proposal.to_member AND position.shares > 0));
-$function$;
-
-CREATE OR REPLACE FUNCTION public.tokens_trading_command()
- RETURNS jsonb
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-    RAISE EXCEPTION 'Trading was removed' USING ERRCODE = '23514';
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.tokens_trading_binding(command jsonb)
- RETURNS boolean
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-    RAISE EXCEPTION 'Trading was removed' USING ERRCODE = '23514';
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.tokens_trading_current(command jsonb, checked_at timestamp with time zone)
- RETURNS void
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-    RAISE EXCEPTION 'Trading was removed' USING ERRCODE = '23514';
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.tokens_lock_trading_admission(command jsonb)
- RETURNS void
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-    RAISE EXCEPTION 'Trading was removed' USING ERRCODE = '23514';
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.tokens_guard_trading_action()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-    RAISE EXCEPTION 'Trading was removed' USING ERRCODE = '23514';
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.tokens_guard_trading_log()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-    RAISE EXCEPTION 'Trading was removed' USING ERRCODE = '23514';
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.tokens_guard_trading_order()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-    RAISE EXCEPTION 'Trading was removed' USING ERRCODE = '23514';
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.tokens_guard_trading_submission()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-    RAISE EXCEPTION 'Trading was removed' USING ERRCODE = '23514';
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.tokens_guard_trading_swap()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-    RAISE EXCEPTION 'Trading was removed' USING ERRCODE = '23514';
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.tokens_check_trading_birth()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-    RAISE EXCEPTION 'Trading was removed' USING ERRCODE = '23514';
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.tokens_check_trading_modification()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-    RAISE EXCEPTION 'Trading was removed' USING ERRCODE = '23514';
-END;
 $function$;
 
 CREATE TRIGGER tokens_register_correction_identity BEFORE INSERT OR DELETE OR UPDATE ON tokens_registercorrection FOR EACH ROW EXECUTE FUNCTION tokens_guard_register_correction();

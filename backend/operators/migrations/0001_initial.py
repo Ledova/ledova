@@ -1,4 +1,3 @@
-import django.db.models.deletion
 from django.db import migrations, models
 
 
@@ -6,9 +5,7 @@ class Migration(migrations.Migration):
 
     initial = True
 
-    dependencies = [
-        ("assets", "0001_initial"),
-    ]
+    dependencies = []
 
     operations = [
         migrations.CreateModel(
@@ -20,33 +17,8 @@ class Migration(migrations.Migration):
                 ("abn", models.CharField(blank=True, max_length=14)),
                 ("contact_email", models.EmailField(blank=True, max_length=254)),
                 ("website", models.URLField(blank=True)),
-                (
-                    "receiving_wallet_chain",
-                    models.CharField(
-                        choices=[("ethereum", "Ethereum"), ("base", "Base")], default="base", max_length=20
-                    ),
-                ),
-                ("investor_kyc_required", models.BooleanField(default=True)),
-                ("issuer_kyc_required", models.BooleanField(default=False)),
                 ("created_at", models.DateTimeField(auto_now_add=True)),
                 ("updated_at", models.DateTimeField(auto_now=True)),
-                (
-                    "issued_stablecoin",
-                    models.ForeignKey(
-                        blank=True,
-                        limit_choices_to={"asset_type": "stablecoin"},
-                        null=True,
-                        on_delete=django.db.models.deletion.SET_NULL,
-                        related_name="+",
-                        to="assets.asset",
-                    ),
-                ),
-                (
-                    "supported_settlement_assets",
-                    models.ManyToManyField(
-                        blank=True, limit_choices_to={"asset_type": "stablecoin"}, related_name="+", to="assets.asset"
-                    ),
-                ),
             ],
             options={
                 "verbose_name": "Operator",

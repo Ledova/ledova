@@ -32,11 +32,6 @@ modules re-exported by `settings/__init__.py`.
 | `integrations`   | SendGrid email and Expo push clients                                                                                                                                                                                              |
 | `shared`         | Base model, health-check middleware, PostgreSQL connection and principal helpers, the policy catalogue and database setup, private storage and upload validation, the task enqueue helper, seeds and the backend test suite       |
 
-[`MIGRATION_ONLY_APPS`](../../backend/ledova_backend/settings/base.py) groups the empty app
-packages Django needs to resolve [applied migrations](#migrations). These apps use the default
-Django configuration and have no current models. Preserve the historical labels and the inert
-guard definitions that earlier migrations install and later migrations drop.
-
 ## Backend layers
 
 Most apps are laid out as `models/ querysets/ serializers/ services/ views/ tasks/ admin/`, taking
@@ -140,117 +135,23 @@ None is recorded.
   ([policy catalogue](security.md#policy-catalogue)).
 - A change to the guard SQL needs a forward migration that replaces each changed function from the
   current source, substituting the role placeholders as the installer does, and drops removed
-  triggers and functions, so an existing database ends as a fresh one does;
-  `tokens/0004_one_step_particulars_edit` is the example. A function an earlier migration replays
-  from current source keeps its name and must still work against that migration's schema:
-  `tokens/0007_register_follows_profile` changes three guards `0004` replays, and their new bodies
-  still install on `0004`'s schema because they read the added column only when they run.
+  triggers and functions, so an existing database ends as a fresh one does. A function an earlier
+  migration imports from current source keeps its name and must still work against that migration's
+  schema.
 - A data step in a migration that also changes a guarded table settles its deferred checks
   (`SET CONSTRAINTS ALL IMMEDIATE`) before Django runs the migration's deferred index and foreign-key
-  SQL, which PostgreSQL refuses while trigger events are pending; `tokens/0007` does this after its
-  backfill.
+  SQL, which PostgreSQL refuses while trigger events are pending.
 - A migration that removes a model with stored files deletes them through the storage API once its
-  transaction commits, as `tokens/0005_remove_member_certificate_requests` does. A callable an
-  applied migration imports stays importable after its model goes, such as the path function in
-  `tokens/models/member_certificate.py` that `tokens/0001_initial` names.
+  transaction commits. A callable an applied migration imports stays importable after its model
+  goes.
 - A migration that removes retained records the owner has not decided about refuses while any exist,
-  and changes nothing: `shareholders/0002_remove_publications` stops with a message naming the
-  publications, roll rows, events and read records it found, and otherwise drops their tables,
-  guard triggers, functions and policies. It counts with `row_security` off, so a migrating role
-  the policies would still filter stops with PostgreSQL's row-level security error instead of
-  counting no rows. No model references a publication's stored files any more, so the
+  and changes nothing, naming what it found ([decision](../decisions.md#all-blockchain-code-removed)).
+  When it counts rows, it does so with `row_security` off, so a migrating role the policies would
+  filter stops with PostgreSQL's row-level security error instead of counting no rows. No model
+  references a publication's stored files any more, so the
   [orphan sweep](../operations/jobs-and-storage.md#previewing-the-upload-sweep) never deletes files
   under `companies/<uuid>/publications/`, and a database the migration refused keeps them while
-  later code runs. `shareholders/0003_remove_publication_jobs` then deletes the queued jobs that
-  have not started for the removed tasks (the publications purge, the resolution close and the
-  member notification), so the new worker never picks up a job it cannot run.
-- An app whose models are gone stays installed while an applied migration depends on it:
-  `shared/0002_database_guards` depends on `shareholders/0001_initial`, so `shareholders` keeps its
-  migrations and the two path functions that migration names, in `shareholders/models/event.py`
-  and `shareholders/models/publication.py`.
-- Removing investor eligibility ([#1491](https://github.com/Ledova/ledova/issues/1491)) kept the
-  minimal source the applied migrations still import. The `documents` app stays installed with only
-  its migrations, because `shared/0002_database_guards` depends on `documents/0001_initial`, and
-  `documents/0002_remove_documents` deletes its tables and files. `documents/models/document.py`
-  keeps only `document_upload_path`, which `documents/0001_initial` names, and
-  `users/models/investor_classification.py` keeps only `investor_evidence_path`, which
-  `users/0001_initial` names. `users/database_shared_name_guards.py` keeps an `install` that does
-  nothing, because `users/0002_eligibility_participant_name` runs it and the functions it replayed
-  are gone. The same migrations delete the queued jobs that have not started for the removed tasks
-  (`extract_document` and the two evidence purges) and for whitelist refreshes that name an
-  eligibility decision, and drop the empty `decision_id` argument from the other queued refreshes,
-  so a worker never picks up a job it cannot run. `documents/0002_remove_documents`,
-  `tokens/0006_remove_trading_eligibility` and `whitelist/0002_remove_wallet_eligibility` depend on
-  `shareholders/0002_remove_publications`, so a database whose publications removal refuses stops
-  before any eligibility record or file is deleted.
-- Removing the ABR company check ([#1491](https://github.com/Ledova/ledova/issues/1491)) kept no
-  source for old migrations: none imports the registry-check model, its services or the ABR client.
-  `companies/0003_remove_registry_checks` copies each applied activation into the new
-  `CompanyActivation` table before it drops the registry-check table with its records, triggers and
-  functions and the company and appointment registry columns, then replays the changed company
-  guards from current source. The lookup ran inside the request, so there were no queued jobs to
-  delete. `companies/activation_guards.py` installs the receipt guards: `shared/0002_database_guards`
-  runs it too but skips it while the table does not exist yet, so on a fresh database, as on an
-  existing one, `companies/0003` installs them.
-- Removing company documents ([#1491](https://github.com/Ledova/ledova/issues/1491)) kept the
-  minimal source the applied migrations still import: `companies/models/document.py` keeps only
-  `company_document_path`, which `companies/0001_initial` names.
-  `companies/0004_remove_company_documents` deletes each document's file through the storage API
-  once its transaction commits, then the documents with their table, triggers, functions, content
-  type and permissions; admin log entries keep their staff user, time and object id, with the content
-  type cleared. It reads them with `row_security` off, so a migrating role the policies
-  would still filter stops with PostgreSQL's row-level security error instead of leaving files
-  behind. It replays `tokens_guard_register_instruction` and `tokens_guard_company_issue` from
-  current source, because retained register instructions now take the company's own evidence, and
-  reinstalls the policy catalogue, whose register instructions are no longer written by the app
-  role. No task served company documents, so it deletes no queued job. It depends on
-  `shareholders/0002_remove_publications`, so a database whose publications removal refuses stops
-  before any document or file is deleted.
-- Removing activation ([#1567](https://github.com/Ledova/ledova/issues/1567)) kept the receipts.
-  `companies/0007_activate_at_signup` replays the company and receipt guards from current source,
-  drops the receipt-effect trigger and the activation-source function, and makes each company still
-  in Draft or an older onboarding state that already has an initial appointment Active from that
-  admission time. Its reverse changes no data.
-- Removing the retired company review ([#1567](https://github.com/Ledova/ledova/issues/1567)):
-  `companies/0009_remove_retired_review` replays the company guard from current source, returns any
-  company still in a review state to Draft, advancing its revision, and drops the review's fourteen
-  columns. Reversing it adds the columns back empty and restores no data.
-- Removing trading and payments ([#1792](https://github.com/Ledova/ledova/issues/1792))
-  follows the same rule. `tokens/0017_remove_trading` refuses, changing nothing, while any order,
-  order submission, action or change, swap, swap approval, mint request, yield token, NAV update,
-  swap transaction or swap or NAV operation exists, naming what it found: the owner decides what
-  happens to them first ([decision](../decisions.md#all-blockchain-code-removed)). Otherwise it
-  replays `tokens_guard_register_instruction`, `tokens_guard_registered_class` and
-  `tokens_class_deletion_reason` from current source, drops the trading triggers, functions and
-  policies by name, without `CASCADE`, then the ten models, their content types and the queued jobs
-  that have not started for the removed tasks. Signing challenges are not counted: they are kept for
-  a day by default and then purged, and a spent one belongs to an order submission, action or
-  change, which is counted. `users/0003_remove_investor_eligibility` replays
-  eleven trading functions from current source, so `tokens/database_guards.sql` keeps them under
-  their names as inert bodies that raise `Trading was removed`, and `0017`, which depends on it,
-  drops them. `feature_flags/0002_remove_feature_flags` drops the flag table; the app stays
-  installed with only its migrations because `shared/0002_database_guards` depends on
-  `feature_flags/0001_initial`. `operators/0003_remove_settlement` drops the operator's settlement
-  fields, and `assets/0002_remove_nav_and_par_prices` leaves only the market price source. These
-  three depend on `0017`, so a database whose removal refuses stops before any of them runs.
-- Removing wallets and the chain ([#1792](https://github.com/Ledova/ledova/issues/1792)) follows the
-  same rule. `tokens/0018_retire_chain_guards` refuses, changing nothing, while any wallet,
-  whitelist, signing, chain transaction, compliance alert, deployment, chain issue, capital
-  increase, pause, register opening, wallet link, reconciliation or former-holder record exists, or
-  a share class with chain details or a status other than Draft, naming what it found. Otherwise it
-  drops the removed tables' policies, reinstalls the catalogue and the deletion, mirror and class
-  lifecycle guards, replays the guards that named removed records from current source, and drops the
-  removed triggers and functions by name. `tokens/0019_remove_chain`,
-  `companies/0019_remove_operator_wallet`, `users/0008_remove_transaction_alerts` and the removals
-  in `wallets`, `whitelist`, `blockchain`, `compliance`, `portfolios` and `assets` then drop the
-  models and columns, their content types and the queued jobs that have not started for the removed
-  tasks. Each depends on `0018`, directly or through another, so a database whose removal refuses
-  stops before any of them runs. Those six apps stay installed with only their migrations, because
-  `shared/0002_database_guards` depends on their initial migrations. Earlier migrations replay
-  thirteen removed functions by name: three from `tokens/database_guards.sql`, nine from
-  `whitelist/database_guards.sql` and `users_participant_current` from `users/database_guards.sql`.
-  Those files keep them under their names as inert bodies that raise
-  `Wallets and the chain were removed`, and `0018` drops them.
+  later code runs.
 - Where anyone else is working, claim the migration number in a comment on the plan issue before
   pushing it. Where two migrations fork off one parent, the second to land re-points one
   dependency line in its rebase.
@@ -258,16 +159,17 @@ None is recorded.
 The history starts from fresh initial migrations generated from current models
 ([decision](../decisions.md#minimum-tests-and-fresh-migrations)). They install the schema, the
 PostgreSQL roles and grants, RLS policies, functions and triggers, and the history, share-total and
-issuance safeguards. `shared/0002_database_guards` runs `shared/database_setup.py`, which installs
+issuance safeguards. `shared/0001_database_guards` runs `shared/database_setup.py`, which installs
 the catalogue and each app's guards, then the later guard families in the order they were added,
-and keeps the share columns of awards, allotments and contributions as unbounded `numeric`. The
-baseline was regenerated when offerings were removed
-([#1421](https://github.com/Ledova/ledova/issues/1421)), and a schema comparison with the previous
-history found only the removed tables, columns, functions and policy terms. No old-chain rewind,
-equivalence, adoption or per-migration upgrade test is required
-([backend verification](testing.md#backend-verification)). A database on an older initial graph,
-including one migrated before #1421, needs a [fresh rebuild](../decisions.md#minimum-tests-and-fresh-migrations);
-there is no adoption path.
+and keeps the share columns of awards, allotments and contributions as unbounded `numeric`.
+`authentication/0002_terms_guards` installs the signup-terms guards. The baseline was regenerated when offerings were removed
+([#1421](https://github.com/Ledova/ledova/issues/1421)), then reset again on 17 December 2026 to
+drop the migration-only apps, retirement migrations and inert guard bodies
+([#1980](https://github.com/Ledova/ledova/issues/1980)). No old-chain rewind, equivalence, adoption
+or per-migration upgrade test is required
+([backend verification](testing.md#backend-verification)). A database on an older migration graph
+needs a [fresh rebuild](../decisions.md#minimum-tests-and-fresh-migrations); there is no adoption
+path.
 
 The mirror guards keep the exact company, name and address of a selected award-only recipient in
 first copied holdings through commit. Earlier same-company ledger entries establish existing
@@ -404,8 +306,6 @@ the rows the receipt lists in one transaction. A person's
 recorded particulars that came from the class stay, detached from that source, so the person keeps
 their name and address. After commit, Ledova attempts to remove files referenced only by deleted
 rows. The receipt's trigger admits only a current preparer or administrator of that company. The
-[hard-delete migration](../../backend/tokens/migrations/0015_hard_delete_classes.py) removed the
-earlier deletion marker and the classes it had hidden. The
 [business rules](../business/issuing-shares.md#share-classes) define the edit and deletion limits.
 [Staff admin](../../backend/tokens/admin/share_token.py) keeps existing class metadata read-only and
 disables deletion; its Add form stays unchanged.

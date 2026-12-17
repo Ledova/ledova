@@ -177,7 +177,7 @@ receiving blanket grants. The `AWAITING_R0` and `AWAITING_RLS` sets are empty.
   evaluation.
 - Accounts and profiles are readable only by their owner.
 
-`policies.py` is read at migration time: `shared/0002_database_guards` installs its roles, grants,
+`policies.py` is read at migration time: `shared/0001_database_guards` installs its roles, grants,
 policies and helpers on a fresh database
 ([migrations](backend.md#migrations)), and every existing database keeps what it was given. A
 schema or catalogue change that alters the live policies therefore needs a migration that re-runs
@@ -294,14 +294,13 @@ are gone. The nightly orphan sweep
 (`sweep_private_uploads`) removes files that interrupted writes left without rows. It reads which files
 rows reference on the operator connection, whatever the process's default, and walks only
 `companies/`, `documents/` and `users/` and requires 24 hours without a change to protect the
-interval between file write and row commit. No current model stores files under `documents/` or
-`users/`; the sweep there removes any file of the removed investor evidence and payslips that its
-migration's deletion missed, as it does under `companies/<uuid>/documents/` for the removed company
-documents. It never deletes a file under `companies/<uuid>/publications/`
+interval between file write and row commit. No current model stores files under `documents/`,
+`users/` or `companies/<uuid>/documents/`; the sweep there removes orphaned files left by earlier
+versions. It never deletes a file under `companies/<uuid>/publications/`
 (`RETAINED_STORAGE_PATHS` in [storage.py](../../backend/shared/storage.py)), where shareholder
 publications kept their documents and payment evidence: no model references them since publications
-were [removed](https://github.com/Ledova/ledova/blob/e277ce0881fc5bb5359d37f0e4257f9ef1bbb3c7/docs/decisions.md#shareholder-publications-removed), and a database whose removal
-migration refused still holds their rows. New private fields must be swept or explicitly
+were [removed](https://github.com/Ledova/ledova/blob/e277ce0881fc5bb5359d37f0e4257f9ef1bbb3c7/docs/decisions.md#shareholder-publications-removed), and a database on the earlier
+migration graph may still hold their rows. New private fields must be swept or explicitly
 classified as retained, with a reason.
 
 ### Account closure and export
