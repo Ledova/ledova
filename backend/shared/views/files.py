@@ -19,3 +19,13 @@ def stream_stored_file(field, mime_type="", filename=""):
     )
     response["Cache-Control"] = "private, no-store"
     return response
+
+
+def stream_rechecked_file(view, field, mime_type="", filename=""):
+    response = stream_stored_file(field, mime_type, filename)
+    try:
+        view.get_object()
+    except BaseException:
+        response.close()
+        raise
+    return response

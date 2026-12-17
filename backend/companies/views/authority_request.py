@@ -44,16 +44,25 @@ class CompanyAuthorityRequestViewSet(
     def narrow(self, queryset):
         return queryset.filter(requester=self.request.user).select_related("withdrawal", "appointment__revocation")
 
+    serializer_classes = {
+        "create": CompanyAuthorityRequestUploadSerializer,
+        "withdraw": CompanyAuthorityRequestWithdrawalSerializer,
+        "admit": CompanyAuthorityRequestAdmissionSerializer,
+        "revoke": CompanyAuthorityRequestWithdrawalSerializer,
+    }
+
     def get_serializer_class(self):
-        if self.action == "create":
-            return CompanyAuthorityRequestUploadSerializer
-        if self.action == "withdraw":
-            return CompanyAuthorityRequestWithdrawalSerializer
-        if self.action == "admit":
-            return CompanyAuthorityRequestAdmissionSerializer
-        if self.action == "revoke":
-            return CompanyAuthorityRequestWithdrawalSerializer
-        return self.serializer_class
+        return self.serializer_classes.get(self.action, self.serializer_class)
+
+    def _response(self, proposal, status_code=status.HTTP_200_OK):
+        response = CompanyAuthorityRequestSerializer(proposal, context=self.get_serializer_context())
+        return Response(response.data, status=status_code)
+
+    def _change(self, request, action):
+        proposal = self.get_object()
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return self._response(action(requester=request.user, request_id=proposal.pk, **serializer.validated_data))
 
     @extend_schema(responses={201: CompanyAuthorityRequestSerializer, 200: CompanyAuthorityRequestSerializer})
     def create(self, request, *args, **kwargs):
@@ -65,8 +74,7 @@ class CompanyAuthorityRequestViewSet(
             company_id=data["company"],
             **{key: value for key, value in data.items() if key != "company"}
         )
-        response = CompanyAuthorityRequestSerializer(proposal, context=self.get_serializer_context())
-        return Response(response.data, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
+        return self._response(proposal, status.HTTP_201_CREATED if created else status.HTTP_200_OK)
 
     @extend_schema(responses={(200, "*/*"): OpenApiTypes.BINARY})
     @action(detail=True, methods=["get"])
@@ -79,33 +87,18 @@ class CompanyAuthorityRequestViewSet(
     )
     @action(detail=True, methods=["post"])
     def withdraw(self, request, uuid=None, format=None):
-        proposal = self.get_object()
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        withdrawn = withdraw_authority_request(requester=request.user, request_id=proposal.pk)
-        response = CompanyAuthorityRequestSerializer(withdrawn, context=self.get_serializer_context())
-        return Response(response.data)
+        return self._change(request, withdraw_authority_request)
 
     @extend_schema(
         request=CompanyAuthorityRequestAdmissionSerializer, responses={200: CompanyAuthorityRequestSerializer}
     )
     @action(detail=True, methods=["post"])
     def admit(self, request, uuid=None, format=None):
-        proposal = self.get_object()
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        admitted = admit_authority_request(requester=request.user, request_id=proposal.pk, **serializer.validated_data)
-        response = CompanyAuthorityRequestSerializer(admitted, context=self.get_serializer_context())
-        return Response(response.data)
+        return self._change(request, admit_authority_request)
 
     @extend_schema(
         request=CompanyAuthorityRequestWithdrawalSerializer, responses={200: CompanyAuthorityRequestSerializer}
     )
     @action(detail=True, methods=["post"])
     def revoke(self, request, uuid=None, format=None):
-        proposal = self.get_object()
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        revoked = revoke_authority_request(requester=request.user, request_id=proposal.pk)
-        response = CompanyAuthorityRequestSerializer(revoked, context=self.get_serializer_context())
-        return Response(response.data)
+        return self._change(request, revoke_authority_request)

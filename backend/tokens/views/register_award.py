@@ -7,7 +7,7 @@ from drf_spectacular.utils import (
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from shared.views import AuthenticatedReadOnlyViewSet, stream_stored_file
+from shared.views import AuthenticatedReadOnlyViewSet, stream_rechecked_file
 from tokens.models import (
     RegisterAward,
     RegisterAwardEnd,
@@ -30,6 +30,14 @@ from tokens.services.register_awards import (
     record_award_vesting,
     record_award_vesting_reversal,
 )
+
+
+def _create(view, request, serializer_class, create):
+    serializer = serializer_class(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    record, created = create(actor=request.user, **serializer.validated_data)
+    current = view.get_queryset().get(pk=record.pk)
+    return Response(view.get_serializer_class()(current).data, status=201 if created else 200)
 
 
 @extend_schema_view(
@@ -67,23 +75,13 @@ class RegisterAwardViewSet(AuthenticatedReadOnlyViewSet):
         request=RegisterAwardCreateSerializer, responses={201: RegisterAwardSerializer, 200: RegisterAwardSerializer}
     )
     def create(self, request):
-        serializer = RegisterAwardCreateSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        award, created = record_award(actor=request.user, **serializer.validated_data)
-        current = self.get_queryset().get(pk=award.pk)
-        return Response(RegisterAwardSerializer(current).data, status=201 if created else 200)
+        return _create(self, request, RegisterAwardCreateSerializer, record_award)
 
     @extend_schema(responses={(200, "*/*"): OpenApiTypes.BINARY})
     @action(detail=True, methods=["get"])
     def file(self, request, uuid=None, format=None):
         award = self.get_object()
-        response = stream_stored_file(award.file, award.agreement_snapshot["mime_type"])
-        try:
-            self.get_object()
-        except BaseException:
-            response.close()
-            raise
-        return response
+        return stream_rechecked_file(self, award.file, award.agreement_snapshot["mime_type"])
 
 
 @extend_schema_view(
@@ -121,23 +119,13 @@ class RegisterAwardVestingViewSet(AuthenticatedReadOnlyViewSet):
         responses={201: RegisterAwardVestingSerializer, 200: RegisterAwardVestingSerializer},
     )
     def create(self, request):
-        serializer = RegisterAwardVestingCreateSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        vesting, created = record_award_vesting(actor=request.user, **serializer.validated_data)
-        current = self.get_queryset().get(pk=vesting.pk)
-        return Response(RegisterAwardVestingSerializer(current).data, status=201 if created else 200)
+        return _create(self, request, RegisterAwardVestingCreateSerializer, record_award_vesting)
 
     @extend_schema(responses={(200, "*/*"): OpenApiTypes.BINARY})
     @action(detail=True, methods=["get"])
     def file(self, request, uuid=None, format=None):
         vesting = self.get_object()
-        response = stream_stored_file(vesting.file, vesting.evidence_snapshot["mime_type"])
-        try:
-            self.get_object()
-        except BaseException:
-            response.close()
-            raise
-        return response
+        return stream_rechecked_file(self, vesting.file, vesting.evidence_snapshot["mime_type"])
 
 
 @extend_schema_view(
@@ -159,11 +147,7 @@ class RegisterAwardEndViewSet(RegisterAwardVestingViewSet):
         responses={201: RegisterAwardEndSerializer, 200: RegisterAwardEndSerializer},
     )
     def create(self, request):
-        serializer = RegisterAwardEndCreateSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        fact, created = record_award_end(actor=request.user, **serializer.validated_data)
-        current = self.get_queryset().get(pk=fact.pk)
-        return Response(RegisterAwardEndSerializer(current).data, status=201 if created else 200)
+        return _create(self, request, RegisterAwardEndCreateSerializer, record_award_end)
 
 
 @extend_schema_view(
@@ -185,8 +169,4 @@ class RegisterAwardVestingReversalViewSet(RegisterAwardVestingViewSet):
         responses={201: RegisterAwardVestingReversalSerializer, 200: RegisterAwardVestingReversalSerializer},
     )
     def create(self, request):
-        serializer = RegisterAwardVestingReversalCreateSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        fact, created = record_award_vesting_reversal(actor=request.user, **serializer.validated_data)
-        current = self.get_queryset().get(pk=fact.pk)
-        return Response(RegisterAwardVestingReversalSerializer(current).data, status=201 if created else 200)
+        return _create(self, request, RegisterAwardVestingReversalCreateSerializer, record_award_vesting_reversal)

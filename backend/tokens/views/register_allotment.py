@@ -7,7 +7,7 @@ from drf_spectacular.utils import (
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from shared.views import stream_stored_file
+from shared.views import stream_rechecked_file
 from tokens.models import RegisterAllotment
 from tokens.serializers.register_allotment import (
     RegisterAllotmentCreateSerializer,
@@ -66,13 +66,7 @@ class RegisterAllotmentViewSet(RegisterProposalViewSet):
         return self._create(request, RegisterAllotmentCreateSerializer, prepare_allotment)
 
     def _private_file(self, allotment, source):
-        response = stream_stored_file(source.file, source.evidence_snapshot["mime_type"])
-        try:
-            self.get_object()
-        except BaseException:
-            response.close()
-            raise
-        return response
+        return stream_rechecked_file(self, source.file, source.evidence_snapshot["mime_type"])
 
     @extend_schema(responses={(200, "*/*"): OpenApiTypes.BINARY})
     @action(detail=True, methods=["get"])
