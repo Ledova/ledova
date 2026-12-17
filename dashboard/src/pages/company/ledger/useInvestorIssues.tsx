@@ -1,27 +1,13 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { generatePath } from 'react-router-dom';
 import { pageTitle } from '@utils/destinations';
 import {
   DESTINATIONS,
-  REGISTER_ALLOTMENT_COPY as COPY,
-  appointmentForRegisterStep,
-  hasCurrentRegisterReadAuthority,
+  useInvestorIssues as useInvestorIssueModel,
   type OrderSubmissionOwner,
-  type OwnCompanyAppointment,
   type RecordRow,
   type TokenHoldersResponse,
-  peopleFrom,
-  registerHoldersKey,
-  useOwnAppointments,
-  ownAppointmentsKey,
-  allPeopleKey,
-  usePeople,
-  registerSteps,
-  allotmentsKey,
-  useRegisterAllotments,
-  entriesKey,
 } from '@ledova/shared';
-import { useQueryClient } from '@tanstack/react-query';
 import { Actions, PageLink } from '@components/Page';
 import { LoadError, Loading } from '@components/Ledger';
 import { AllotmentForm } from './AllotmentForm';
@@ -60,226 +46,120 @@ export function useInvestorIssues({
   reviewTarget: HTMLElement | null;
   onReviewChange: (uuid: string, open: boolean) => void;
 }) {
-  const client = useQueryClient();
-  const [editing, setEditing] = useState<OwnCompanyAppointment | null>(null);
-  const [formHeld, setFormHeld] = useState(false);
-  const [prepared, setPrepared] = useState('');
-  const [decisionHolds, setDecisionHolds] = useState<Record<string, boolean>>({});
-  const live = useRef(true);
-  const writeReady = useRef(false);
-  const sourceAvailable = useRef(sourceReady);
-  const privateAvailable = useRef(false);
-  const appointments = useOwnAppointments(owner, guard);
-  const readable =
-    appointments.isSuccess && !appointments.isFetching && hasCurrentRegisterReadAuthority(appointments.data, company);
-  useLayoutEffect(() => {
-    sourceAvailable.current = sourceReady;
-  }, [sourceReady]);
-  useLayoutEffect(() => {
-    live.current = true;
-    return () => {
-      live.current = false;
-    };
-  }, []);
-  const authority = useMemo(
-    () => () => {
-      guard();
-      if (!live.current) throw new Error('This allotment section is no longer open.');
-      const state = client.getQueryState(ownAppointmentsKey(owner));
-      if (state?.status !== 'success' || state.fetchStatus !== 'idle')
-        throw new Error('Refresh the register and current company appointments.');
-      const current = client.getQueryData<OwnCompanyAppointment[]>(ownAppointmentsKey(owner)) ?? [];
-      if (!hasCurrentRegisterReadAuthority(current, company))
-        throw new Error('A current company register appointment is required.');
-    },
-    [guard, company, client, owner],
-  );
-  const check = useMemo(
-    () => () => {
-      authority();
-      if (!sourceAvailable.current) throw new Error('Refresh the register and current company appointments.');
-    },
-    [authority],
-  );
-  const token = register.token.uuid;
-  const allotments = useRegisterAllotments(owner, company, token, check, readable && sourceReady);
-  const financialGuard = () => {
-    check();
-    const current = client.getQueryState(allotmentsKey(owner, token));
-    if (!privateAvailable.current || current?.status !== 'success' || current.fetchStatus !== 'idle')
-      throw new Error('Refresh the external allotments before reading private sources.');
-  };
-  const appointment =
-    readable && appointments.isSuccess ? appointmentForRegisterStep(appointments.data, company, 'prepare') : undefined;
-  const supported = register.initialized;
-  const members = usePeople(owner, token, check, (open || !!editing) && !!appointment && supported && sourceReady);
-  const financialReady = allotments.isSuccess && allotments.fetchStatus === 'idle';
-  const privateReady = readable && financialReady && sourceReady && !appointments.isError;
-  const blocked =
-    !readable ||
-    !financialReady ||
-    !sourceReady ||
-    allotments.isFetching ||
-    allotments.isError ||
-    appointments.isFetching ||
-    appointments.isError ||
-    !supported;
-  useLayoutEffect(() => {
-    writeReady.current = !blocked && visible;
-    privateAvailable.current = privateReady && visible;
-  }, [blocked, privateReady, visible]);
-  const recordHeld = useCallback((uuid: string, held: boolean) => {
-    setDecisionHolds((current) => (current[uuid] === held ? current : { ...current, [uuid]: held }));
-  }, []);
-  const held = formHeld || Object.values(decisionHolds).some(Boolean);
-  if (open && !editing && appointment && supported && privateReady && !blocked && !held) setEditing(appointment);
-  if (draft === 'closed' && editing && !formHeld) setEditing(null);
-  useEffect(() => {
-    onHeldChange?.(token, held);
-    return () => onHeldChange?.(token, false);
-  }, [onHeldChange, token, held]);
-  const refresh = async (throwOnError = false) => {
-    guard();
-    await appointments.refetch({ throwOnError });
-    check();
-    await allotments.refetch({ throwOnError });
-    check();
-    await Promise.all([
-      client.invalidateQueries({ queryKey: registerHoldersKey(owner) }),
-      client.invalidateQueries({ queryKey: entriesKey(owner, token) }),
-      client.invalidateQueries({ queryKey: allPeopleKey(owner) }),
-    ]);
-  };
-  const setup = !supported && (
+  const model = useInvestorIssueModel({
+    owner,
+    company,
+    register,
+    guard,
+    sourceReady,
+    visible,
+    onHeldChange,
+    open,
+    draft,
+    onClosed,
+  });
+  const setup = !model.supported && (
     <>
       {sourceReady && <p className="text-sm text-text-muted">Set up this share register before issuing shares.</p>}
-      {appointment && privateReady && (
+      {model.appointment && model.privateReady && (
         <Actions>
           <PageLink
             primary
-            disabled={held}
-            to={generatePath(DESTINATIONS.companyRegisterImport.path, { uuid: token })}
+            disabled={model.held}
+            to={generatePath(DESTINATIONS.companyRegisterImport.path, { uuid: register.token.uuid })}
             label={pageTitle('companyRegisterImport')}
           />
         </Actions>
       )}
     </>
   );
-  const form = editing && (
+  const form = model.editing && (
     <div hidden={!open} className="flex flex-col gap-3">
-      {members.isPending ? (
+      {model.members.isPending ? (
         <Loading>Loading retained recipients…</Loading>
-      ) : members.isError ? (
-        <LoadError retry={() => members.refetch()} busy={members.isFetching}>
+      ) : model.members.isError ? (
+        <LoadError retry={() => model.members.refetch()} busy={model.members.isFetching}>
           The retained recipients could not be loaded.
         </LoadError>
       ) : null}
       <AllotmentForm
-        key={editing.uuid + '/' + member}
+        key={model.editing.uuid + '/' + member}
         company={company}
-        token={token}
+        token={register.token.uuid}
         classLabel={`${register.token.name} (${register.token.symbol})`}
-        people={peopleFrom(members.data)}
+        people={model.people}
         member={member}
         onMemberChange={onMemberChange}
-        appointment={editing}
-        guard={financialGuard}
-        newEffectGuard={() => {
-          if (
-            !writeReady.current ||
-            appointmentForRegisterStep(
-              client.getQueryData<OwnCompanyAppointment[]>(ownAppointmentsKey(owner)) ?? [],
-              company,
-              'prepare',
-            )?.uuid !== editing.uuid
-          )
-            throw new Error('Refresh the register and your preparation appointment.');
-        }}
-        blocked={!open || blocked || members.isFetching}
-        visible={visible && privateReady && members.isSuccess && !members.isFetching}
-        onHeldChange={setFormHeld}
-        onCancel={() => onClosed()}
-        onRecorded={async (uuid) => {
-          check();
-          await refresh(true);
-          authority();
-          setPrepared(uuid);
-          setEditing(null);
-          onClosed(true);
-        }}
+        appointment={model.editing}
+        guard={model.financialGuard}
+        newEffectGuard={model.formGuard}
+        blocked={!open || model.blocked || model.members.isFetching}
+        visible={model.formVisible}
+        onHeldChange={model.setFormHeld}
+        onCancel={model.cancel}
+        onRecorded={model.recorded}
       />
     </div>
   );
-  const loading =
-    !appointments.isError &&
-    (!appointments.isSuccess ||
-      appointments.isFetching ||
-      !sourceReady ||
-      (readable && (allotments.isPending || allotments.isFetching)));
-  const status = appointments.isError ? (
-    <LoadError retry={() => appointments.refetch()} busy={appointments.isFetching}>
+  const status = model.appointments.isError ? (
+    <LoadError retry={() => model.appointments.refetch()} busy={model.appointments.isFetching}>
       Your appointments could not be loaded.
     </LoadError>
-  ) : loading ? null : !readable ? (
+  ) : model.loading ? null : !model.readable ? (
     <p className="text-sm text-text-muted">A current company register appointment is required to read share issues.</p>
   ) : (
     <>
-      {!appointment && <p className="text-sm text-text-muted">{COPY.READ_ONLY_NOTE}</p>}
-      {allotments.isError && (
-        <LoadError retry={() => refresh().catch(() => {})} busy={allotments.isFetching || appointments.isFetching}>
+      {!model.appointment && <p className="text-sm text-text-muted">{model.readOnlyNote}</p>}
+      {model.allotments.isError && (
+        <LoadError
+          retry={() => model.refresh().catch(() => {})}
+          busy={model.allotments.isFetching || model.appointments.isFetching}
+        >
           External allotments could not be loaded.
         </LoadError>
       )}
     </>
   );
-  const listed = visible && privateReady && draft !== 'open';
-  const records: RecordRow<ReactNode>[] = (allotments.data ?? []).map((allotment) => ({
+  const records: RecordRow<ReactNode>[] = (model.allotments.data ?? []).map((allotment) => ({
     uuid: allotment.uuid,
     stage: allotment.stage,
     companyEventOn: allotment.companyEventOn,
     createdAt: allotment.createdAt,
-    shown: listed,
-    held: !!decisionHolds[allotment.uuid],
+    shown: model.listed,
+    held: !!model.decisionHolds[allotment.uuid],
     render: ({ collapsed, ruled }) => (
       <AllotmentRecord
         allotment={allotment}
-        steps={registerSteps(appointments.isSuccess ? appointments.data : [], company)}
-        guard={financialGuard}
-        visible={listed}
+        steps={model.steps}
+        guard={model.financialGuard}
+        visible={model.listed}
         collapsed={collapsed}
         ruled={ruled}
         focusKey={
-          focusRecord?.uuid === allotment.uuid ? focusRecord.key : prepared === allotment.uuid ? prepared : undefined
+          focusRecord?.uuid === allotment.uuid
+            ? focusRecord.key
+            : model.prepared === allotment.uuid
+              ? model.prepared
+              : undefined
         }
         reviewTarget={reviewTarget}
         onReviewChange={onReviewChange}
-        onHeldChange={recordHeld}
-        newEffectGuard={(kind) => {
-          check();
-          if (
-            !writeReady.current ||
-            !appointmentForRegisterStep(
-              client.getQueryData<OwnCompanyAppointment[]>(ownAppointmentsKey(owner)) ?? [],
-              company,
-              kind,
-            )
-          )
-            throw new Error('Refresh the register and your appointment before a new decision.');
-        }}
-        onSettled={() => refresh(true)}
+        onHeldChange={model.recordHeld}
+        newEffectGuard={model.decisionGuard}
+        onSettled={() => model.refresh(true)}
       />
     ),
   }));
   return {
     setup,
     form,
-    loading,
+    loading: model.loading,
     status,
     records,
-    empty: privateReady && allotments.data?.length === 0,
-    held,
-    prepare: !!appointment && supported,
-    formShown: !!editing && open && visible && privateReady && members.isSuccess && !members.isFetching,
-    refreshRecords: () => allotments.refetch({ cancelRefetch: false, throwOnError: true }),
+    empty: model.empty,
+    held: model.held,
+    prepare: model.prepare,
+    formShown: model.formShown,
+    refreshRecords: model.refreshRecords,
   };
 }

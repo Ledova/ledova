@@ -1,12 +1,6 @@
-import { Fragment, useState, type ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
-import {
-  RECORD_GROUP_CAP,
-  recordGroups,
-  type RecordGroupKey,
-  type RecordGrouping,
-  type RecordRow,
-} from '@ledova/shared';
+import { RECORD_GROUP_CAP, useGroupedRecords, type RecordGrouping, type RecordRow } from '@ledova/shared';
 import { MoreToggle } from '../../components/Ledger';
 import { useLedgerStyles } from './useLedgerStyles';
 
@@ -22,21 +16,7 @@ export function GroupedRecords({
   browsing: boolean;
 }) {
   const look = useLedgerStyles();
-  const [expanded, setExpanded] = useState<Partial<Record<RecordGroupKey, boolean>>>({});
-  const [revealed, setRevealed] = useState('');
-  const groups = recordGroups(
-    grouping,
-    rows.filter((row) => row.shown),
-  );
-  const asked = requested && revealed !== requested.key ? requested : undefined;
-  if (asked && groups.some((group) => group.entries.some((row) => row.uuid === asked.record))) setRevealed(asked.key);
-  const opening = groups.find(
-    (group) =>
-      group.more &&
-      !expanded[group.key] &&
-      group.entries.some((row, index) => index >= RECORD_GROUP_CAP && (row.held || row.uuid === asked?.record)),
-  );
-  if (opening) setExpanded((current) => ({ ...current, [opening.key]: true }));
+  const { groups, expanded, hidden, toggle } = useGroupedRecords(grouping, rows, requested);
   return (
     <View style={groups.length === 0 && look.hidden}>
       {[
@@ -63,19 +43,14 @@ export function GroupedRecords({
           ...(group.more
             ? [
                 <View key={`${group.key}/more`} style={[look.more, !browsing && look.hidden]}>
-                  <MoreToggle
-                    open={!!expanded[group.key]}
-                    onToggle={() => setExpanded((current) => ({ ...current, [group.key]: !current[group.key] }))}
-                  >
+                  <MoreToggle open={!!expanded[group.key]} onToggle={() => toggle(group.key)}>
                     {expanded[group.key] ? group.more.hide : group.more.show}
                   </MoreToggle>
                 </View>,
               ]
             : []),
         ]),
-        ...rows
-          .filter((row) => !row.shown)
-          .map((row) => <Fragment key={row.uuid}>{row.render({ collapsed: false, ruled: false })}</Fragment>),
+        ...hidden.map((row) => <Fragment key={row.uuid}>{row.render({ collapsed: false, ruled: false })}</Fragment>),
       ]}
     </View>
   );
