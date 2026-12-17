@@ -779,8 +779,6 @@ function OwnRegister({
                         guard={guard}
                         token={register.token.uuid}
                         company={scope.company.uuid}
-                        register={register}
-                        sourceReady={sourceReady}
                         visible={
                           view === 'register' &&
                           selectedTask === 'corrections' &&

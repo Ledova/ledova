@@ -7,13 +7,9 @@ import {
   entryName,
   formatDate,
   formatShortDate,
-  hasCurrentRegisterReadAuthority,
   moreLabel,
-  type OrderSubmissionOwner,
   type RegisterEntry,
-  type TokenHoldersResponse,
-  useOwnAppointments,
-  useRegisterEntries,
+  type useRegisterEntries,
 } from '@ledova/shared';
 import { LoadError, Loading, MoreToggle, Status } from '@components/Ledger';
 import { LoadMore } from '@components/List';
@@ -22,42 +18,21 @@ import { RegisterChanges } from '@components/RegisterChanges';
 const COPY = REGISTER_ENTRY_COPY;
 
 export function ClassEntries({
-  owner,
-  guard,
-  company,
-  register,
-  sourceReady = true,
-  visible = true,
+  history,
+  readable,
+  visible,
   renderAction,
 }: {
-  owner: OrderSubmissionOwner;
-  guard: () => void;
-  company: string;
-  register: TokenHoldersResponse;
-  sourceReady?: boolean;
-  visible?: boolean;
-  renderAction?: (entry: RegisterEntry, ready: boolean) => ReactNode;
+  history: ReturnType<typeof useRegisterEntries>;
+  readable: boolean;
+  visible: boolean;
+  renderAction: (entry: RegisterEntry) => ReactNode;
 }) {
-  const history = useRegisterEntries(owner, register.token.uuid, guard);
-  const appointments = useOwnAppointments(owner, guard);
-  const privateReady =
-    visible &&
-    sourceReady &&
-    !history.isPending &&
-    !history.hasError &&
-    !history.isFetching &&
-    appointments.isSuccess &&
-    appointments.fetchStatus === 'idle' &&
-    hasCurrentRegisterReadAuthority(appointments.data, company);
+  const privateReady = visible && readable && !history.isPending && !history.hasError && !history.isFetching;
   const actionReady = privateReady && !history.moreFailed;
   const entries = new Map(history.entries.map((entry) => [entry.uuid, entry]));
   return (
     <div hidden={!visible} className="flex flex-col gap-3">
-      {appointments.isError && (
-        <LoadError retry={() => appointments.refetch()} busy={appointments.isFetching}>
-          Your appointments could not be loaded.
-        </LoadError>
-      )}
       {history.isPending ? (
         <Loading>Loading register entries…</Loading>
       ) : history.hasError ? (
@@ -83,7 +58,7 @@ export function ClassEntries({
           const corrected = entry.corrects ? entries.get(entry.corrects) : undefined;
           const reversal = entry.correctedBy ? entries.get(entry.correctedBy) : undefined;
           const companyDated = ['ISSUE', 'TRANSFER'].includes(entry.kind.toUpperCase());
-          const action = renderAction?.(entry, actionReady);
+          const action = actionReady ? renderAction(entry) : null;
           return (
             <li
               key={entry.uuid}
@@ -141,7 +116,7 @@ export function ClassEntries({
         hasMore={history.hasMore}
         failed={history.moreFailed}
         loading={history.isLoadingMore}
-        disabled={!privateReady || history.isFetching}
+        disabled={!privateReady}
         onLoad={history.loadMore}
       />
     </div>
