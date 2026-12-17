@@ -28,22 +28,12 @@ export function SelectField<T extends string>({
   const form = useCompanyStyles();
   const frame = useControlFrame();
   const styles = useThemedStyles((theme) => ({
-    open: { borderColor: theme.colors.brand.mid },
-    disabled: { opacity: 0.5 },
-    value: { flex: 1 },
-    options: {
-      borderWidth: 1,
-      borderColor: theme.colors.border.default,
-      borderRadius: theme.borderRadius.md,
-      overflow: 'hidden' as const,
-    },
     option: {
       flexDirection: 'row' as const,
       alignItems: 'center' as const,
       gap: theme.spacing.sm,
       padding: theme.spacing.smd,
     },
-    chosen: { backgroundColor: theme.colors.surface.tertiary },
     filledOption: { paddingHorizontal: theme.spacing.md },
   }));
   const [open, setOpen] = useState(false);
@@ -70,17 +60,17 @@ export function SelectField<T extends string>({
           frame.frame,
           filled && frame.filled,
           filled && !!error && frame.invalid,
-          open && styles.open,
-          disabled && styles.disabled,
+          open && frame.open,
+          disabled && frame.disabled,
         ]}
       >
-        <Text numberOfLines={1} style={[frame.text, styles.value]}>
+        <Text numberOfLines={1} style={[frame.text, frame.value]}>
           {current}
         </Text>
         <CaretDownIcon size={theme.icon.sizes.sm} color={theme.colors.text.primary} />
       </Pressable>
       {open && !disabled && (
-        <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.options}>
+        <View accessibilityRole="radiogroup" accessibilityLabel={label} style={frame.options}>
           {options.map((option) => {
             const selected = option.value === value;
             return (
@@ -92,9 +82,9 @@ export function SelectField<T extends string>({
                   onChange(option.value);
                   setOpen(false);
                 }}
-                style={[styles.option, filled && styles.filledOption, selected && styles.chosen]}
+                style={[styles.option, filled && styles.filledOption, selected && frame.chosen]}
               >
-                <Text style={[frame.text, styles.value]}>{labelOf(option)}</Text>
+                <Text style={[frame.text, frame.value]}>{labelOf(option)}</Text>
                 {selected && <CheckIcon size={theme.icon.sizes.sm} color={theme.colors.brand.light} />}
               </Pressable>
             );
