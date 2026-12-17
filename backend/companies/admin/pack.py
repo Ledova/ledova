@@ -2,7 +2,6 @@ from django import forms
 from django.contrib import admin
 from django.core.exceptions import PermissionDenied
 from django.http import FileResponse
-from django.shortcuts import render
 from django.urls import reverse
 from django.utils.decorators import method_decorator
 from django.utils.html import format_html
@@ -10,7 +9,7 @@ from django.views.decorators.http import require_http_methods
 from rest_framework.exceptions import ValidationError
 
 from companies.models import CompanyPack
-from shared.utils.admin_actions import admin_action_path
+from shared.utils.admin_actions import admin_action_path, render_admin_form
 from shared.utils.admin_readonly import ReadOnlyAdmin
 from tokens.exceptions import RegisterIntegrityError
 from tokens.services.company_pack import produce_company_pack
@@ -59,15 +58,6 @@ class CompanyPackAdmin(ReadOnlyAdmin, admin.ModelAdmin):
                 refusal = str(error)
             else:
                 return FileResponse(archive, as_attachment=True, filename=filename, content_type="application/zip")
-        return render(
-            request,
-            "admin/companies/company_pack.html",
-            {
-                **self.admin_site.each_context(request),
-                "opts": self.model._meta,
-                "original": company,
-                "title": f"Company pack: {company.name}",
-                "form": form,
-                "refusal": refusal,
-            },
+        return render_admin_form(
+            self, request, "admin/companies/company_pack.html", company, f"Company pack: {company.name}", form, refusal
         )
