@@ -7,7 +7,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAuth, useSignupRestart, useSignupUser } from '@ledova/shared';
 import { useUserProfile } from '../../../hooks/useUserProfile';
 import { clearTokens } from '../../../services/tokenStorage';
-import { UserIcon, EnvelopeSimpleIcon, LockIcon, WarningCircleIcon } from 'phosphor-react-native';
+import { UserIcon, EnvelopeSimpleIcon, LockIcon } from 'phosphor-react-native';
 import { useAppTheme, useThemedStyles } from '../../../contexts';
 import { ScreenHeader } from '../../../components/header';
 import { AuthDivider } from '../../../components/auth/AuthDivider';
@@ -16,6 +16,7 @@ import { AuthFooter, AuthFooterText, AuthLink } from '../../../components/auth/A
 import { PasswordToggle } from '../../../components/Input';
 import { Field } from '../../../components/Field';
 import { useAuthFormStyles } from '../../../hooks/useAuthFormStyles';
+import { AuthError } from '../../../components/auth/AuthError';
 
 export function SignUpScreen() {
   const theme = useAppTheme();
@@ -126,16 +127,7 @@ export function SignUpScreen() {
       <View style={styles.formContainer}>
         {isAuthenticated ? (
           <>
-            {account.generalError && (
-              <View style={styles.errorContainer}>
-                <WarningCircleIcon
-                  size={theme.icon.sizes.md}
-                  color={theme.colors.status.error.icon}
-                  weight={theme.icon.weights.regular}
-                />
-                <Text style={styles.errorText}>{account.generalError}</Text>
-              </View>
-            )}
+            {account.generalError && <AuthError message={account.generalError} />}
             <View style={styles.fieldContainer}>
               <Field
                 filled
@@ -197,16 +189,7 @@ export function SignUpScreen() {
           </>
         ) : (
           <>
-            {generalError && (
-              <View style={styles.errorContainer}>
-                <WarningCircleIcon
-                  size={theme.icon.sizes.md}
-                  color={theme.colors.status.error.icon}
-                  weight={theme.icon.weights.regular}
-                />
-                <Text style={styles.errorText}>{generalError}</Text>
-              </View>
-            )}
+            {generalError && <AuthError message={generalError} />}
 
             <View style={styles.fieldContainer}>
               <Field

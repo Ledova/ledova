@@ -5,9 +5,10 @@ import { StackActions, useIsFocused, useNavigation, NavigationProp } from '@reac
 import type { RootStackParamList } from '../../../navigation/AppNavigator';
 import { useEmailConfirmation } from './useEmailConfirmation';
 import { formatVerificationToken, FIELD_LIMITS, useAuth } from '@ledova/shared';
-import { EnvelopeIcon, CheckCircleIcon, KeyIcon, LockIcon, WarningCircleIcon } from 'phosphor-react-native';
+import { EnvelopeIcon, CheckCircleIcon, KeyIcon, LockIcon } from 'phosphor-react-native';
 import { useAppTheme, useThemedStyles } from '../../../contexts';
 import { useAuthFormStyles } from '../../../hooks/useAuthFormStyles';
+import { AuthError } from '../../../components/auth/AuthError';
 import { ScreenHeader } from '../../../components/header';
 import { Field } from '../../../components/Field';
 import { AccountRecovery } from '../../../components/AccountRecovery';
@@ -17,7 +18,7 @@ import { AuthEmailAction, AuthFooter, AuthFooterText, AuthLink } from '../../../
 
 export function EmailConfirmationScreen() {
   const theme = useAppTheme();
-  const formStyles = useAuthFormStyles({ gap: true, errorMargin: false });
+  const formStyles = useAuthFormStyles({ gap: true, errorMargin: 'none' });
   const pageStyles = useThemedStyles((theme) => ({
     successContainer: {
       flexDirection: 'row',
@@ -93,16 +94,7 @@ export function EmailConfirmationScreen() {
           </View>
         )}
 
-        {generalError && (
-          <View style={styles.errorContainer}>
-            <WarningCircleIcon
-              size={theme.icon.sizes.md}
-              color={theme.colors.status.error.icon}
-              weight={theme.icon.weights.regular}
-            />
-            <Text style={styles.errorText}>{generalError}</Text>
-          </View>
-        )}
+        {generalError && <AuthError message={generalError} errorMargin="none" />}
 
         <Field
           filled

@@ -6,7 +6,8 @@ import { AuthFormLayout } from '../../components/auth/AuthFormLayout';
 import { useSignIn } from './useSignIn';
 import { useAppLock, useAppTheme, useThemedStyles } from '../../contexts';
 import { useAuthFormStyles } from '../../hooks/useAuthFormStyles';
-import { LockIcon, EnvelopeSimpleIcon, WarningCircleIcon, ScanSmileyIcon } from 'phosphor-react-native';
+import { AuthError } from '../../components/auth/AuthError';
+import { LockIcon, EnvelopeSimpleIcon, ScanSmileyIcon } from 'phosphor-react-native';
 import type { RootStackParamList } from '../../navigation/AppNavigator';
 import { ScreenHeader } from '../../components/header';
 import { PasswordToggle } from '../../components/Input';
@@ -18,7 +19,7 @@ import { AuthFooter, AuthFooterText, AuthLink } from '../../components/auth/Auth
 
 export function SignInScreen() {
   const theme = useAppTheme();
-  const formStyles = useAuthFormStyles({ gap: true, errorMargin: false });
+  const formStyles = useAuthFormStyles({ gap: true, errorMargin: 'none' });
   const pageStyles = useThemedStyles((theme) => ({
     buttonContent: {
       flexDirection: 'row',
@@ -135,16 +136,7 @@ export function SignInScreen() {
       />
 
       <View style={styles.formContainer}>
-        {generalError && (
-          <View style={styles.errorContainer}>
-            <WarningCircleIcon
-              size={theme.icon.sizes.md}
-              color={theme.colors.form.error}
-              weight={theme.icon.weights.regular}
-            />
-            <Text style={styles.errorText}>{generalError}</Text>
-          </View>
-        )}
+        {generalError && <AuthError message={generalError} errorColor errorMargin="none" />}
 
         <Field
           filled
