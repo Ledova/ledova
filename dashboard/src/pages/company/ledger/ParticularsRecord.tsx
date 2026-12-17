@@ -1,8 +1,8 @@
 import { RecordShell, RecordDownloadFailure, RecordStage } from '@pages/company/ledger/shared/RecordShell';
+import { stageStatus } from '@pages/company/ledger/shared/recordStatus';
 import { useRegisterTaskGuard } from './useRegisterTaskGuard';
 import {
   REGISTER_PARTICULARS_COPY,
-  STAGE_TONES,
   formatDateTime,
   type RegisterParticularsChange,
   formatDate,
@@ -64,11 +64,7 @@ export function ParticularsRecord({
         <RecordSummary
           name={member}
           facts={`${particularsChanged(change)} · ${formatShortDate(change.asAt)}`}
-          status={
-            change.stage === 'applied'
-              ? undefined
-              : { tone: STAGE_TONES[change.stage] ?? 'waiting', label: COPY.STAGES[change.stage] ?? change.stage }
-          }
+          status={change.stage === 'applied' ? undefined : stageStatus(change.stage, COPY.STAGES)}
         >
           <Rows>
             <RecordStage stage={change.stage}>{COPY.STAGES[change.stage] ?? change.stage}</RecordStage>

@@ -1,5 +1,5 @@
-import { useCallback } from 'react';
 import { RecordDocumentActions, RecordShell, RecordStage } from '@pages/company/ledger/shared/RecordShell';
+import { decisionStatus, useRecordReviewChange } from '@pages/company/ledger/shared/recordStatus';
 import {
   REGISTER_ALLOTMENT_COPY as COPY,
   REGISTER_ALLOTMENT_DECISIONS,
@@ -12,8 +12,6 @@ import {
   formatDate,
   formatShortDate,
   ISSUE_GROUPS,
-  recordGroup,
-  STAGE_TONES,
   type RegisterSteps,
   useAllotmentRecordDownload,
 } from '@ledova/shared';
@@ -90,10 +88,7 @@ export function AllotmentRecord({
         ? { ...request, completeIssue: true, applyAppointment: steps.apply?.uuid ?? request.appointment }
         : request,
   };
-  const reviewChanged = useCallback(
-    (open: boolean) => onReviewChange(allotment.uuid, open),
-    [allotment.uuid, onReviewChange],
-  );
+  const reviewChanged = useRecordReviewChange(allotment.uuid, onReviewChange);
   const documentsView = (
     <RecordDocumentActions documents={['authority', 'agreement', 'receipt']} context={context} download={download} />
   );
@@ -105,17 +100,7 @@ export function AllotmentRecord({
           figure={shareCount(allotment.shares)}
           facts={`Investor issue · ${formatShortDate(allotment.companyEventOn, 'Date not recorded')}`}
           amount={formatMoney(allotment.consideration, allotment.currency)}
-          status={
-            recordGroup(ISSUE_GROUPS, allotment.stage) === 'decide'
-              ? {
-                  tone: STAGE_TONES[allotment.stage] ?? 'waiting',
-                  label:
-                    allotment.stage === 'approved'
-                      ? 'Ready to complete'
-                      : (COPY.STAGES[allotment.stage] ?? allotment.stage),
-                }
-              : undefined
-          }
+          status={decisionStatus(allotment.stage, ISSUE_GROUPS, COPY.STAGES, 'Ready to complete')}
         >
           <p className="text-sm text-text-muted">
             {allotment.stage === 'applied'

@@ -1,18 +1,16 @@
-import { useCallback } from 'react';
 import { RecordDocumentActions, RecordShell, RecordStage } from '@pages/company/ledger/shared/RecordShell';
+import { decisionStatus, useRecordReviewChange } from '@pages/company/ledger/shared/recordStatus';
 import { useRegisterTaskGuard } from './useRegisterTaskGuard';
 import {
   REGISTER_TRANSFER_COPY as COPY,
   REGISTER_TRANSFER_DECISIONS,
   TRANSFER_GROUPS,
   formatDateTime,
-  recordGroup,
   type RegisterTransfer,
   type RegisterTransferDecisionRequest,
   shareCount,
   formatDate,
   formatShortDate,
-  STAGE_TONES,
   type RegisterSteps,
   useTransferRecordDownload,
 } from '@ledova/shared';
@@ -88,10 +86,7 @@ export function TransferRecord({
         ? { ...request, completeTransfer: true, applyAppointment: steps.apply?.uuid ?? request.appointment }
         : request,
   };
-  const reviewChanged = useCallback(
-    (open: boolean) => onReviewChange(transfer.uuid, open),
-    [transfer.uuid, onReviewChange],
-  );
+  const reviewChanged = useRecordReviewChange(transfer.uuid, onReviewChange);
   const documents = (
     <RecordDocumentActions documents={['authority', 'instrument'] as const} context={context} download={download} />
   );
@@ -107,17 +102,7 @@ export function TransferRecord({
           name={`${transfer.fromName || 'Name not recorded'} to ${transfer.name || 'Name not recorded'}`}
           figure={shareCount(transfer.shares)}
           facts={`Non-paid transfer · ${formatShortDate(transfer.companyEventOn, 'Date not recorded')}`}
-          status={
-            recordGroup(TRANSFER_GROUPS, transfer.stage) === 'decide'
-              ? {
-                  tone: STAGE_TONES[transfer.stage] ?? 'waiting',
-                  label:
-                    transfer.stage === 'approved'
-                      ? 'Ready to complete'
-                      : (COPY.STAGES[transfer.stage] ?? transfer.stage),
-                }
-              : undefined
-          }
+          status={decisionStatus(transfer.stage, TRANSFER_GROUPS, COPY.STAGES, 'Ready to complete')}
         >
           <Rows>
             <RecordStage stage={transfer.stage}>{COPY.STAGES[transfer.stage] ?? transfer.stage}</RecordStage>

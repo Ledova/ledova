@@ -1,5 +1,5 @@
-import { useCallback } from 'react';
 import { RecordDocumentActions, RecordShell, RecordStage } from '@pages/company/ledger/shared/RecordShell';
+import { decisionStatus, useRecordReviewChange } from '@pages/company/ledger/shared/recordStatus';
 import {
   REGISTER_GRANT_COPY as COPY,
   grantDecisions,
@@ -10,8 +10,6 @@ import {
   formatDate,
   formatShortDate,
   ISSUE_GROUPS,
-  recordGroup,
-  STAGE_TONES,
   type RegisterSteps,
   useGrantRecordDownload,
 } from '@ledova/shared';
@@ -84,7 +82,7 @@ export function GrantRecord({
   const documents: ('authority' | 'terms' | 'acceptance')[] = grant.acceptanceEvidence
     ? ['authority', 'terms', 'acceptance']
     : ['authority', 'terms'];
-  const reviewChanged = useCallback((open: boolean) => onReviewChange(grant.uuid, open), [grant.uuid, onReviewChange]);
+  const reviewChanged = useRecordReviewChange(grant.uuid, onReviewChange);
   const documentsView = <RecordDocumentActions documents={documents} context={context} download={download} />;
   return (
     <RecordShell hidden={!visible || collapsed} ruled={ruled} focusKey={focusKey}>
@@ -93,11 +91,7 @@ export function GrantRecord({
           name={grant.name}
           figure={shareCount(grant.shares)}
           facts={`${grant.award ? 'Employee award' : 'Non-paid issue'} · ${formatShortDate(grant.companyEventOn, 'Date not recorded')}`}
-          status={
-            recordGroup(ISSUE_GROUPS, grant.stage) === 'decide'
-              ? { tone: STAGE_TONES[grant.stage] ?? 'waiting', label: COPY.STAGES[grant.stage] ?? grant.stage }
-              : undefined
-          }
+          status={decisionStatus(grant.stage, ISSUE_GROUPS, COPY.STAGES)}
         >
           <p className="text-sm text-text-muted">
             {grant.stage === 'applied'
