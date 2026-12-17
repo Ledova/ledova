@@ -1,4 +1,4 @@
-from collections import defaultdict, deque
+from collections import defaultdict
 
 from django.apps import apps
 from django.db import connections
@@ -12,8 +12,8 @@ from companies.services.company_deletion import (
     current_appointment,
     discard,
     follow_ups,
+    related_rows,
     remove,
-    reverse_relations,
     stored_files,
 )
 from shared.db import current_alias
@@ -118,42 +118,25 @@ def update_class_details(*, actor, token, expected_updated_at, changes):
 def share_class_rows(token, alias=None):
     alias = alias or current_alias()
     allowed = {apps.get_model("tokens", name) for name in CLASS_RECORDS}
-    particulars = apps.get_model("tokens", "RegisterMemberParticulars")
     rows = {ShareToken: list(ShareToken._base_manager.using(alias).filter(pk=token.pk).select_for_update().values())}
     detached = defaultdict(set)
-    queue = deque([(ShareToken, [token.pk])])
-    while queue:
-        model, identifiers = queue.popleft()
-        for related in reverse_relations(model):
-            target = related.related_model
-            found = list(
-                target._base_manager.using(alias)
-                .filter(**{f"{related.field.attname}__in": identifiers})
-                .order_by("pk")
-                .select_for_update()
-                .values()
-            )
-            if not found:
-                continue
-            if target is particulars and not related.many_to_many:
-                for row in found:
-                    detached[row["uuid"]].add(related.field.column)
-                continue
-            if target not in allowed or related.many_to_many:
-                raise ValidationError(NOT_SUPPORTED)
-            key = target._meta.pk.attname
-            known = {row[key] for row in rows.get(target, [])}
-            new = [row for row in found if row[key] not in known]
-            if new:
-                rows.setdefault(target, []).extend(new)
-                queue.append((target, [row[key] for row in new]))
-    awards = [str(row["uuid"]) for row in rows.get(apps.get_model("tokens", "RegisterAward"), [])]
-    rows = follow_ups(
+    related_rows(
         rows,
-        lambda data: Q(**{f"{data}__token": str(token.pk)}) | Q(**{f"{data}__award__in": awards}),
-        alias,
+        allowed,
+        NOT_SUPPORTED,
+        detached=detached,
+        detached_target=apps.get_model("tokens", "RegisterMemberParticulars"),
+        alias=alias,
     )
-    return rows, detached
+    awards = [str(row["uuid"]) for row in rows.get(apps.get_model("tokens", "RegisterAward"), [])]
+    return (
+        follow_ups(
+            rows,
+            lambda data: Q(**{f"{data}__token": str(token.pk)}) | Q(**{f"{data}__award__in": awards}),
+            alias,
+        ),
+        detached,
+    )
 
 
 def delete_share_class(*, actor, token, expected_updated_at):

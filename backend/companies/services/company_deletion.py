@@ -99,7 +99,8 @@ def reverse_relations(model):
     ]
 
 
-def related_rows(rows, allowed, error, *, exclude=(), detached=None, detached_target=None):
+def related_rows(rows, allowed, error, *, exclude=(), detached=None, detached_target=None, alias=None):
+    alias = alias or current_alias()
     queue = deque(owner for owner in rows if owner not in exclude)
     while queue:
         owner = queue.popleft()
@@ -107,7 +108,8 @@ def related_rows(rows, allowed, error, *, exclude=(), detached=None, detached_ta
         for related in reverse_relations(owner):
             target = related.related_model
             found = list(
-                target._base_manager.filter(**{f"{related.field.attname}__in": selected})
+                target._base_manager.using(alias)
+                .filter(**{f"{related.field.attname}__in": selected})
                 .order_by("pk")
                 .select_for_update()
                 .values()
