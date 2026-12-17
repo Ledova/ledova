@@ -7,6 +7,7 @@ import { useEmailConfirmation } from './useEmailConfirmation';
 import { formatVerificationToken, FIELD_LIMITS, useAuth } from '@ledova/shared';
 import { EnvelopeIcon, CheckCircleIcon, KeyIcon, LockIcon, WarningCircleIcon } from 'phosphor-react-native';
 import { useAppTheme, useThemedStyles } from '../../../contexts';
+import { useAuthFormStyles } from '../../../hooks/useAuthFormStyles';
 import { ScreenHeader } from '../../../components/header';
 import { Field } from '../../../components/Field';
 import { AccountRecovery } from '../../../components/AccountRecovery';
@@ -16,15 +17,8 @@ import { AuthEmailAction, AuthFooter, AuthFooterText, AuthLink } from '../../../
 
 export function EmailConfirmationScreen() {
   const theme = useAppTheme();
-  const styles = useThemedStyles((theme) => ({
-    formContainer: {
-      gap: theme.spacing.lg,
-      backgroundColor: theme.colors.surface.raised,
-      borderRadius: theme.borderRadius.lg,
-      borderWidth: 1,
-      borderColor: theme.colors.border.default,
-      padding: theme.spacing.md,
-    },
+  const formStyles = useAuthFormStyles({ gap: true, errorMargin: false });
+  const pageStyles = useThemedStyles((theme) => ({
     successContainer: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -40,22 +34,8 @@ export function EmailConfirmationScreen() {
       marginLeft: theme.spacing.sm,
       flex: 1,
     },
-    errorContainer: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      backgroundColor: theme.colors.error.default + '1A',
-      borderWidth: 1,
-      borderColor: theme.colors.form.borderError,
-      borderRadius: theme.borderRadius.md,
-      padding: theme.spacing.md,
-    },
-    errorText: {
-      color: theme.colors.form.error,
-      fontSize: theme.fontSize.sm,
-      marginLeft: theme.spacing.sm,
-      flex: 1,
-    },
   }));
+  const styles = { ...formStyles, ...pageStyles };
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
 
   const {

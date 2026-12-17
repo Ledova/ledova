@@ -1,8 +1,9 @@
-import { useThemedStyles } from '../../contexts';
+import { useThemedStyles } from '../contexts';
 
-export function useSignupFormStyles() {
+export function useAuthFormStyles({ gap = false, errorMargin = true }: { gap?: boolean; errorMargin?: boolean } = {}) {
   return useThemedStyles((theme) => ({
     formContainer: {
+      ...(gap ? { gap: theme.spacing.lg } : {}),
       backgroundColor: theme.colors.surface.raised,
       borderRadius: theme.borderRadius.lg,
       borderWidth: 1,
@@ -17,7 +18,7 @@ export function useSignupFormStyles() {
       borderColor: theme.colors.form.borderError,
       borderRadius: theme.borderRadius.md,
       padding: theme.spacing.md,
-      marginBottom: theme.spacing.lg,
+      ...(errorMargin ? { marginBottom: theme.spacing.lg } : {}),
     },
     errorText: {
       color: theme.colors.form.error,
