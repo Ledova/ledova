@@ -3,6 +3,7 @@ import { AccountCheck } from './AccountCheck';
 import { CompanyContextNotice } from './CompanyContextNotice';
 import { LoadError, Loading } from './Ledger';
 import { useMemberRecordsState } from '../contexts';
+import type { useCompanyRegisters } from '../hooks/useCompanyRegisters';
 
 export function RegisterAccess({ owner }: { owner: OrderSubmissionOwner | null }) {
   const preferences = useUserPreferences();
@@ -13,6 +14,30 @@ export function RegisterAccess({ owner }: { owner: OrderSubmissionOwner | null }
       directory={directory}
       choosing={directory.isLoading || directory.isRefreshing || preferences.isFetching}
     />
+  );
+}
+
+export function RegisterUnavailable({
+  owner,
+  available,
+  source,
+}: {
+  owner: OrderSubmissionOwner;
+  available: boolean;
+  source: ReturnType<typeof useCompanyRegisters>;
+}) {
+  return !available ? (
+    <RegisterAccess owner={owner} />
+  ) : source.accountError ? (
+    <LoadError retry={source.retryAccount} busy={source.isRefreshing}>
+      Your account could not be loaded.
+    </LoadError>
+  ) : source.hasError || source.invalid ? (
+    <LoadError retry={source.retry} busy={source.isRefreshing}>
+      The register could not be loaded.
+    </LoadError>
+  ) : (
+    <Loading>Loading the register…</Loading>
   );
 }
 
