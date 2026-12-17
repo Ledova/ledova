@@ -1,6 +1,5 @@
 import { RecordDownloadFailure } from '@pages/company/ledger/shared/RecordShell';
-import { useId, useLayoutEffect, useRef, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useId, useLayoutEffect, useState } from 'react';
 import {
   DESTINATIONS,
   RECORD_GROUP_CAP,
@@ -17,13 +16,7 @@ import {
   formatDate,
   formatShortDate,
   STAGE_TONES,
-  awardVestingsKey,
-  awardEndsKey,
-  awardVestingReversalsKey,
-  useAwardRecordDownload,
-  useRegisterAwardVestings,
-  useRegisterAwardEnds,
-  useRegisterAwardVestingReversals,
+  useAwardRecord,
 } from '@ledova/shared';
 import {
   LinkRow,
@@ -66,12 +59,7 @@ export function AwardRecord({
   onHeldChange: (held: boolean) => void;
   onEditingChange: (editing: boolean) => void;
 }) {
-  const client = useQueryClient();
   const vestingsId = useId();
-  const available = useRef(visible && !blocked);
-  useLayoutEffect(() => {
-    available.current = visible && !blocked;
-  }, [visible, blocked]);
   const [adjusting, setAdjusting] = useState<{
     appointment: OwnCompanyAppointment;
     vesting?: string;
@@ -81,59 +69,29 @@ export function AwardRecord({
   const [allVestings, setAllVestings] = useState(false);
   const [formAppointment, setFormAppointment] = useState<OwnCompanyAppointment | null>(null);
   const [formHeld, setFormHeld] = useState(false);
-
-  const events = useRegisterAwardVestings(owner, award.company, award.uuid, guard);
-  const vestingName = (vesting: { shares: string; vestedOn: string }) =>
-    `${shareCount(vesting.shares)} dated ${formatDate(vesting.vestedOn)}`;
-  const originalVesting = (uuid: string) => {
-    const vesting = events.data?.find((event) => event.uuid === uuid);
-    return vesting ? vestingName(vesting) : 'an earlier vesting';
-  };
-
-  const ends = useRegisterAwardEnds(owner, award.company, award.uuid, guard);
-  const reversals = useRegisterAwardVestingReversals(owner, award.company, award.uuid, guard);
-  const recordGuard = () => {
-    guard();
-    if (
-      !available.current ||
-      [
-        awardVestingsKey(owner, award.uuid),
-        awardEndsKey(owner, award.uuid),
-        awardVestingReversalsKey(owner, award.uuid),
-      ].some((key) => {
-        const state = client.getQueryState(key);
-        return state?.status !== 'success' || state.fetchStatus !== 'idle';
-      })
-    )
-      throw new Error('Refresh this award and its current records before continuing.');
-  };
-  const download = useAwardRecordDownload(
-    owner,
-    award,
-    guard,
-    blocked,
-    visible,
-    events,
-    ends,
-    reversals,
-    BROWSER_FILES,
-  );
-  const settle = async () => {
-    guard();
-    await Promise.all([
-      events.refetch({ throwOnError: true }),
-      ends.refetch({ throwOnError: true }),
-      reversals.refetch({ throwOnError: true }),
-      onSettled(),
-    ]);
-    guard();
+  const resetForm = () => {
     setFormHeld(false);
     onHeldChange(false);
     setEditing(false);
     setFormAppointment(null);
     setAdjusting(null);
   };
-  const eventReady = [events, ends, reversals].every((query) => query.isSuccess && !query.isFetching);
+  const { events, ends, reversals, recordGuard, download, settle, eventReady } = useAwardRecord({
+    owner,
+    award,
+    guard,
+    blocked,
+    visible,
+    files: BROWSER_FILES,
+    onSettled,
+    onReset: resetForm,
+  });
+  const vestingName = (vesting: { shares: string; vestedOn: string }) =>
+    `${shareCount(vesting.shares)} dated ${formatDate(vesting.vestedOn)}`;
+  const originalVesting = (uuid: string) => {
+    const vesting = events.data?.find((event) => event.uuid === uuid);
+    return vesting ? vestingName(vesting) : 'an earlier vesting';
+  };
   const correcting = events.data?.find((event) => event.uuid === adjusting?.vesting);
   const reversibleShares = correcting
     ? (remainingRegisterAwardVesting(correcting, reversals.data ?? []) ?? undefined)
