@@ -11,8 +11,9 @@ export { hasProblems, useErrorSummary, useFocusClaim } from './useErrorSummary';
 export type { FieldCheck, Problems } from './useErrorSummary';
 export {
   REGISTER_IMPORT_DECISIONS,
+  allotmentDecisions,
   grantDecisions,
-  REGISTER_TRANSFER_DECISIONS,
+  transferDecisions,
   useRegisterDecision,
 } from './useRegisterDecision';
 export type { RegisterDecisionFamily } from './useRegisterDecision';
@@ -28,7 +29,6 @@ export { useSignupAccountType } from './useSignupAccountType';
 export { useSignupUserProfile } from './useSignupUserProfile';
 export { useSignupCompanyRegistration } from './useSignupCompanyRegistration';
 export { useSignupReview, USER_PROFILES_QUERY_KEY } from './useSignupReview';
-export { REGISTER_ALLOTMENT_DECISIONS } from './useRegisterDecision';
 export { ownMemberRecordsKey, useMemberRecords } from './useMemberRecords';
 export { useCompanyMemberAccess } from './useCompanyMemberAccess';
 export { OWN_APPOINTMENTS_QUERY_KEY, ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';

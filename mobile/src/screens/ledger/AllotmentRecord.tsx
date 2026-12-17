@@ -3,8 +3,8 @@ import { Text, View, type ViewInstance } from 'react-native';
 import {
   ISSUE_GROUPS,
   REGISTER_ALLOTMENT_COPY as COPY,
+  allotmentDecisions,
   allotmentStageSummary,
-  REGISTER_ALLOTMENT_DECISIONS,
   STAGE_TONES,
   formatDate,
   formatDateTime,
@@ -14,7 +14,6 @@ import {
   shareCount,
   useAllotmentRecordDownload,
   type RegisterAllotment,
-  type RegisterAllotmentDecisionRequest,
   type RegisterDecisionKind,
   type RegisterSteps,
 } from '@ledova/shared';
@@ -61,14 +60,7 @@ export function AllotmentRecord({
   const look = useLedgerStyles();
   const download = useAllotmentRecordDownload(allotment, guard, SHARE_SHEET_FILES, orderSubmissionSession);
   const context = `allotment for ${allotment.name} prepared ${formatDateTime(allotment.createdAt)}`;
-  const decisionSteps = { ...steps, apply: undefined };
-  const family = {
-    ...REGISTER_ALLOTMENT_DECISIONS,
-    request: (request: RegisterAllotmentDecisionRequest): RegisterAllotmentDecisionRequest =>
-      request.kind === 'approve'
-        ? { ...request, completeIssue: true, applyAppointment: steps.apply?.uuid ?? request.appointment }
-        : request,
-  };
+  const { family, steps: decisionSteps, guard: decisionGuard } = allotmentDecisions(steps, newEffectGuard);
   const reviewChanged = useCallback(
     (open: boolean) => onReviewChange(allotment.uuid, open),
     [allotment.uuid, onReviewChange],
@@ -143,13 +135,7 @@ export function AllotmentRecord({
         proposal={allotment}
         steps={decisionSteps}
         guard={guard}
-        newEffectGuard={(kind) => {
-          newEffectGuard(kind);
-          if (kind === 'approve') {
-            if (!steps.apply) throw new Error('Company authority to record share issues is required.');
-            newEffectGuard('apply');
-          }
-        }}
+        newEffectGuard={decisionGuard}
         noun="external allotment"
         context={context}
         onDecided={onSettled}
