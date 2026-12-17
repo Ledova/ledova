@@ -44,13 +44,7 @@ class RegisterImportViewSet(RegisterDecisionProposalViewSet):
     decide_proposal = staticmethod(decide_import)
     decision_id_field = "import_id"
     http_method_names = RegisterProposalViewSet.deletable_methods
-    operator_actions = RegisterProposalViewSet.operator_actions | {
-        "destroy",
-        "create",
-        "asic_file",
-        "decision_preview",
-        "decide",
-    }
+    operator_actions = RegisterDecisionProposalViewSet.operator_actions | {"asic_file"}
     operator_actions_because = (
         "Retained import reads require a current appointment holding "
         "administration or a register capability. The queryset binds every proposal and file to those companies. "
