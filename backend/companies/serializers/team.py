@@ -3,13 +3,13 @@ from rest_framework import serializers
 
 from companies.models import (
     CompanyAppointment,
-    CompanyCapability,
     CompanyTeamInvitation,
 )
 from companies.serializers.authority_request import (
     CompanyAppointmentSerializer,
     CompanyAuthorityRequestAdmissionSerializer,
 )
+from companies.serializers.capabilities import CapabilityListField
 from companies.serializers.strict import StrictObjectSerializer
 from companies.services.authority import DECLARATION_VERSION
 from companies.services.signup_terms import signup_terms_receipt
@@ -19,10 +19,8 @@ class CompanyTeamInvitationCreateSerializer(StrictObjectSerializer):
     company = serializers.UUIDField()
     inviter_appointment = serializers.UUIDField()
     idempotency_key = serializers.UUIDField()
-    capabilities = serializers.ListField(child=serializers.ChoiceField(choices=CompanyCapability.choices))
-    delegatable_capabilities = serializers.ListField(
-        child=serializers.ChoiceField(choices=CompanyCapability.choices), required=False, default=list
-    )
+    capabilities = CapabilityListField()
+    delegatable_capabilities = CapabilityListField(required=False, default=list)
     acceptance_deadline = serializers.DateTimeField(required=False, allow_null=True, default=None)
     appointment_expires_at = serializers.DateTimeField(required=False, allow_null=True, default=None)
 
@@ -45,12 +43,8 @@ class CompanyTeamInvitationSerializer(serializers.ModelSerializer):
     accepted_at = serializers.DateTimeField(
         source="appointment.created_at", read_only=True, allow_null=True, default=None
     )
-    capabilities = serializers.ListField(
-        child=serializers.ChoiceField(choices=CompanyCapability.choices), read_only=True
-    )
-    delegatable_capabilities = serializers.ListField(
-        child=serializers.ChoiceField(choices=CompanyCapability.choices), read_only=True
-    )
+    capabilities = CapabilityListField(read_only=True)
+    delegatable_capabilities = CapabilityListField(read_only=True)
 
     class Meta:
         model = CompanyTeamInvitation
