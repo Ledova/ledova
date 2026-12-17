@@ -2,7 +2,7 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.http import require_http_methods
 
 
-class ReadOnlyAdmin:
+class NoAddDeleteAdmin:
     actions = None
 
     def has_add_permission(self, request):
@@ -11,6 +11,8 @@ class ReadOnlyAdmin:
     def has_delete_permission(self, request, obj=None):
         return False
 
+
+class ReadOnlyAdmin(NoAddDeleteAdmin):
     @method_decorator(require_http_methods(["GET"]))
     def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
         return super().changeform_view(
@@ -26,14 +28,6 @@ class ReadOnlyAdmin:
         )
 
 
-class NoChangeAdmin:
-    actions = None
-
-    def has_add_permission(self, request):
-        return False
-
+class NoChangeAdmin(NoAddDeleteAdmin):
     def has_change_permission(self, request, obj=None):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
         return False

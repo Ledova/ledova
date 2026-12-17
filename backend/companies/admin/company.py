@@ -15,6 +15,7 @@ from companies.services.administration import company_administrative_access
 from companies.services.editing import EDITABLE_FIELDS, update_company
 from shared.utils.admin_actions import admin_action_re_path
 from shared.utils.admin_display import action_buttons
+from shared.utils.admin_readonly import NoAddDeleteAdmin
 from tokens.admin._helpers import status_badge
 
 STATUS_COLORS = {
@@ -125,7 +126,7 @@ class TransitionForm(forms.Form):
 
 
 @admin.register(Company)
-class CompanyAdmin(admin.ModelAdmin):
+class CompanyAdmin(NoAddDeleteAdmin, admin.ModelAdmin):
     list_display = [
         "name",
         "acn",
@@ -291,12 +292,6 @@ class CompanyAdmin(admin.ModelAdmin):
         if changes:
             update_company(obj, changes, actor=request.user)
         obj.refresh_from_db()
-
-    def has_add_permission(self, request):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
-        return False
 
     def owner_email(self, obj):
         return obj.email
