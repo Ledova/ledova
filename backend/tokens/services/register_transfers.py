@@ -11,7 +11,6 @@ from tokens.exceptions import RegisterChangeConflict, save_new
 from tokens.models import (
     RegisterAward,
     RegisterEntryKind,
-    RegisterEvidence,
     RegisterEvidenceKind,
     RegisterImport,
     RegisterMember,
@@ -43,7 +42,7 @@ from tokens.services.register_evidence import (
     discard,
     evidence_snapshot,
     matching_bytes,
-    own_evidence_bytes,
+    optional_evidence_bytes,
 )
 
 
@@ -299,9 +298,8 @@ def prepare_transfer(
                 ("", authority_evidence, RegisterEvidenceKind.AUTHORITY),
                 ("instrument_", instrument_evidence, RegisterEvidenceKind.SUPPORTING),
             ):
-                evidence = RegisterEvidence.objects.select_for_update().filter(pk=reference).first()
-                raw = own_evidence_bytes(
-                    evidence, kind, company, current_actor, "Name the document you uploaded for this company."
+                evidence, raw = optional_evidence_bytes(
+                    reference, kind, company, current_actor, "Name the document you uploaded for this company."
                 )
                 setattr(proposal, f"{prefix}evidence" if prefix else "authority_evidence", evidence)
                 setattr(proposal, f"{prefix}fingerprint" if prefix else "evidence_fingerprint", evidence.sha256)

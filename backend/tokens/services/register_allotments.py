@@ -15,7 +15,6 @@ from tokens.models import (
     RegisterAllotment,
     RegisterAllotmentDecision,
     RegisterContribution,
-    RegisterEvidence,
     RegisterEvidenceKind,
     RegisterMemberParticulars,
     RegisterPosition,
@@ -38,7 +37,7 @@ from tokens.services.register_evidence import (
     discard,
     evidence_snapshot,
     matching_bytes,
-    own_evidence_bytes,
+    optional_evidence_bytes,
 )
 from tokens.services.register_grants import _state
 
@@ -57,9 +56,8 @@ def _money(value):
 
 
 def _retain(subject, reference, kind, company, actor):
-    evidence = RegisterEvidence.objects.select_for_update().filter(pk=reference).first()
-    raw = own_evidence_bytes(
-        evidence, kind, company, actor, "Name the required evidence you uploaded for this company."
+    evidence, raw = optional_evidence_bytes(
+        reference, kind, company, actor, "Name the required evidence you uploaded for this company."
     )
     subject.evidence = evidence
     subject.evidence_fingerprint = evidence.sha256
@@ -197,9 +195,8 @@ def prepare_allotment(
             _retain(contribution, receipt_evidence, RegisterEvidenceKind.SUPPORTING, company, current_actor)
             contribution.save(force_insert=True)
             proposal.agreement, proposal.contribution = agreement, contribution
-            evidence = RegisterEvidence.objects.select_for_update().filter(pk=authority_evidence).first()
-            raw = own_evidence_bytes(
-                evidence,
+            evidence, raw = optional_evidence_bytes(
+                authority_evidence,
                 RegisterEvidenceKind.AUTHORITY,
                 company,
                 current_actor,
