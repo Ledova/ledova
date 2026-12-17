@@ -1,11 +1,9 @@
 import uuid
 
-from django.conf import settings
 from django.db import models
 
-from shared.models import BaseModel
 from shared.storage import private_storage
-from tokens.models.register_correction import RegisterCorrectionStatus
+from tokens.models.register_correction import RegisterProposal
 from tokens.models.register_decision import RegisterDecision
 from tokens.querysets import RegisterProposalQuerySet
 
@@ -14,7 +12,7 @@ def particulars_evidence_path(instance, filename):
     return f"companies/{instance.company_id}/register-particulars/{instance.pk}/{uuid.uuid4()}.bin"
 
 
-class RegisterParticularsChange(BaseModel):
+class RegisterParticularsChange(RegisterProposal):
     objects = RegisterProposalQuerySet.as_manager()
     company = models.ForeignKey(
         "companies.Company", on_delete=models.PROTECT, related_name="register_particulars_changes"
@@ -37,13 +35,6 @@ class RegisterParticularsChange(BaseModel):
     member_association = models.ForeignKey(
         "tokens.MemberAssociation", on_delete=models.PROTECT, related_name="+", null=True, editable=False
     )
-    submitted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
-    status = models.CharField(max_length=16, choices=RegisterCorrectionStatus.choices, default="submitted")
-    reviewed_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", null=True, editable=False
-    )
-    reviewed_at = models.DateTimeField(null=True, editable=False)
-    rejection_reason = models.CharField(max_length=1000, blank=True, editable=False)
 
     class Meta:
         ordering = ["-created_at", "-uuid"]

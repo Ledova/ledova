@@ -5,7 +5,7 @@ from django.db import models
 
 from shared.models import BaseModel
 from shared.storage import private_storage
-from tokens.models.register_correction import RegisterCorrectionStatus
+from tokens.models.register_correction import RegisterProposal
 from tokens.models.register_decision import RegisterDecision
 from tokens.querysets.register_allotment import RegisterAllotmentQuerySet
 
@@ -42,7 +42,7 @@ class RegisterContribution(RegisterCapitalSource):
     received_on = models.DateField()
 
 
-class RegisterAllotment(BaseModel):
+class RegisterAllotment(RegisterProposal):
     objects = RegisterAllotmentQuerySet.as_manager()
     company = models.ForeignKey("companies.Company", on_delete=models.PROTECT, related_name="register_allotments")
     token = models.ForeignKey("tokens.ShareToken", on_delete=models.PROTECT, related_name="register_allotments")
@@ -66,16 +66,9 @@ class RegisterAllotment(BaseModel):
     preparing_appointment = models.ForeignKey(
         "companies.CompanyAppointment", on_delete=models.PROTECT, related_name="+"
     )
-    submitted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
-    status = models.CharField(max_length=16, choices=RegisterCorrectionStatus.choices, default="submitted")
     register_entry = models.OneToOneField(
         "tokens.RegisterEntry", on_delete=models.PROTECT, related_name="allotment", null=True, editable=False
     )
-    reviewed_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", null=True, editable=False
-    )
-    reviewed_at = models.DateTimeField(null=True, editable=False)
-    rejection_reason = models.CharField(max_length=1000, blank=True, editable=False)
 
     class Meta:
         ordering = ["-created_at", "-uuid"]
