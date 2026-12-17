@@ -22,6 +22,8 @@ its body and key and read its receipt.
 Private files and their database references must remain consistent; hosted rebuild procedures are
 maintained in private
 [Ledova/infra](https://github.com/Ledova/infra/blob/main/docs/deployment.md#fresh-database-rebuilds).
+`python manage.py reconcile_private_media --check` reports stray local uploads
+([repairing stray uploads](jobs-and-storage.md#repairing-stray-uploads)).
 
 Notification senders only defer a job, so the in-app inbox stays empty until a worker drains the
 queue ([notifications](../engineering/backend.md#notifications)). A 200 from `GET /health/` proves
