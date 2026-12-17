@@ -5,7 +5,7 @@ from django.db import models
 from shared.models import BaseModel
 from shared.storage import private_storage
 from tokens.models.register_correction import RegisterProposalAuthority
-from tokens.models.register_decision import RegisterDecision
+from tokens.models.register_decision import RegisterDecision, decision_constraints
 
 
 def transfer_evidence_path(instance, filename):
@@ -61,16 +61,7 @@ class RegisterTransferDecision(RegisterDecision):
     )
 
     class Meta(RegisterDecision.Meta):
-        constraints = [
-            models.UniqueConstraint(
-                fields=["decided_by", "idempotency_key"], name="one_register_transfer_decision_per_key"
-            ),
-            models.UniqueConstraint(
-                fields=["register_transfer"],
-                condition=models.Q(kind__in=["apply", "reject"]),
-                name="one_register_transfer_outcome",
-            ),
-        ]
+        constraints = decision_constraints("register_transfer")
 
 
 class RegisterMemberCessation(BaseModel):

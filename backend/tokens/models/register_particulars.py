@@ -4,7 +4,7 @@ from django.db import models
 
 from shared.storage import private_storage
 from tokens.models.register_correction import RegisterProposal
-from tokens.models.register_decision import RegisterDecision
+from tokens.models.register_decision import RegisterDecision, decision_constraints
 
 
 def particulars_evidence_path(instance, filename):
@@ -46,13 +46,4 @@ class RegisterParticularsChangeDecision(RegisterDecision):
     )
 
     class Meta(RegisterDecision.Meta):
-        constraints = [
-            models.UniqueConstraint(
-                fields=["decided_by", "idempotency_key"], name="one_register_particulars_decision_per_key"
-            ),
-            models.UniqueConstraint(
-                fields=["register_particulars_change"],
-                condition=models.Q(kind__in=["apply", "reject"]),
-                name="one_register_particulars_outcome",
-            ),
-        ]
+        constraints = decision_constraints("register_particulars", "register_particulars_change")

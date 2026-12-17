@@ -5,7 +5,7 @@ from django.db import models
 
 from shared.models import BaseModel
 from shared.storage import private_storage
-from tokens.models.register_decision import RegisterDecision
+from tokens.models.register_decision import RegisterDecision, decision_constraints
 from tokens.querysets import RegisterProposalQuerySet
 
 
@@ -94,13 +94,4 @@ class RegisterCorrectionDecision(RegisterDecision):
     register_correction = models.ForeignKey(RegisterCorrection, on_delete=models.PROTECT, related_name="decisions")
 
     class Meta(RegisterDecision.Meta):
-        constraints = [
-            models.UniqueConstraint(
-                fields=["decided_by", "idempotency_key"], name="one_register_correction_decision_per_key"
-            ),
-            models.UniqueConstraint(
-                fields=["register_correction"],
-                condition=models.Q(kind__in=["apply", "reject"]),
-                name="one_register_correction_outcome",
-            ),
-        ]
+        constraints = decision_constraints("register_correction")
