@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { BellIcon, XIcon } from '@phosphor-icons/react';
@@ -16,21 +16,22 @@ import { LoadMore } from './List';
 import type { Notification, OwnMemberRecord } from '@ledova/shared';
 import { Failure, LoadError, Loading } from './Ledger';
 
-function useFollowNotice(close: () => void) {
+function useFollowNotice(open: boolean, close: () => void) {
   const navigate = useNavigate();
   const location = useLocation();
   const client = useQueryClient();
   const { owner, boundary } = useSubmissionOwner();
   const attempt = useRef(0);
   const [error, setError] = useState<string>();
-  useEffect(
+  useLayoutEffect(
     () => () => {
       attempt.current++;
     },
-    [location.key, owner],
+    [location.key, owner, open],
   );
 
   async function follow({ data }: Notification) {
+    if (!open) return;
     const id = ++attempt.current;
     setError(undefined);
     const { type, record, award, token } = (data ?? {}) as Record<string, unknown>;
@@ -138,6 +139,7 @@ function NotificationList({
   heading,
   onRead,
   onArchive,
+  open,
   close,
 }: {
   load: () => unknown;
@@ -148,9 +150,10 @@ function NotificationList({
   heading: RefObject<HTMLHeadingElement | null>;
   onRead: (uuid: string) => void;
   onArchive: (uuid: string) => void;
+  open: boolean;
   close: () => void;
 }) {
-  const { follow, error, cancel } = useFollowNotice(close);
+  const { follow, error, cancel } = useFollowNotice(open, close);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const dismissed = useRef<{ uuid: string; index: number } | null>(null);
 
@@ -274,7 +277,7 @@ export function NotificationBell({ align }: NotificationBellProps) {
         transition
         className="z-50 flex w-80 max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-lg border border-border bg-surface-raised shadow-lg transition [--anchor-gap:8px] data-[closed]:opacity-0 data-[enter]:duration-150 data-[leave]:duration-100"
       >
-        {({ close }) => (
+        {({ open, close }) => (
           <>
             <h2
               ref={heading}
@@ -298,6 +301,7 @@ export function NotificationBell({ align }: NotificationBellProps) {
                 heading={heading}
                 onRead={markAsRead}
                 onArchive={archive}
+                open={open}
                 close={close}
               />
             </div>
