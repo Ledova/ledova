@@ -32,6 +32,23 @@ from tokens.services.register_awards import (
 from tokens.views.creation import created_response
 
 
+class _AwardScopedViewSet(AuthenticatedReadOnlyViewSet):
+    abstract = True
+    filter_fields = {}
+    http_method_names = ["get", "post", "head", "options"]
+
+    def narrow(self, queryset):
+        return queryset.readable_by(self.request.user).select_related("preparing_appointment__appointee_profile")
+
+    def filter_queryset(self, queryset):
+        queryset = super().filter_queryset(queryset)
+        for name, field in self.filter_fields.items():
+            value = self.request.query_params.get(name)
+            if value:
+                queryset = queryset.filter(**{field: value})
+        return queryset
+
+
 @extend_schema_view(
     list=extend_schema(
         parameters=[
@@ -41,7 +58,8 @@ from tokens.views.creation import created_response
         ]
     )
 )
-class RegisterAwardViewSet(AuthenticatedReadOnlyViewSet):
+class RegisterAwardViewSet(_AwardScopedViewSet):
+    filter_fields = {"company": "company_id", "token": "token_id", "member": "member"}
     queryset = RegisterAward.objects.none()
     serializer_class = RegisterAwardSerializer
     scoped_model = RegisterAward
@@ -50,18 +68,6 @@ class RegisterAwardViewSet(AuthenticatedReadOnlyViewSet):
         "Private promised employee agreements are read only through current exact-company register appointments. "
         "The bounded durable producer checks current personal preparation authority and retains immutable evidence."
     )
-    http_method_names = ["get", "post", "head", "options"]
-
-    def narrow(self, queryset):
-        return queryset.readable_by(self.request.user).select_related("preparing_appointment__appointee_profile")
-
-    def filter_queryset(self, queryset):
-        queryset = super().filter_queryset(queryset)
-        for name, field in {"company": "company_id", "token": "token_id", "member": "member"}.items():
-            value = self.request.query_params.get(name)
-            if value:
-                queryset = queryset.filter(**{field: value})
-        return queryset
 
     @extend_schema(
         request=RegisterAwardCreateSerializer, responses={201: RegisterAwardSerializer, 200: RegisterAwardSerializer}
@@ -84,7 +90,8 @@ class RegisterAwardViewSet(AuthenticatedReadOnlyViewSet):
         ]
     )
 )
-class RegisterAwardVestingViewSet(AuthenticatedReadOnlyViewSet):
+class RegisterAwardVestingViewSet(_AwardScopedViewSet):
+    filter_fields = {"company": "company_id", "award": "award_id"}
     queryset = RegisterAwardVesting.objects.none()
     serializer_class = RegisterAwardVestingSerializer
     scoped_model = RegisterAwardVesting
@@ -93,18 +100,6 @@ class RegisterAwardVestingViewSet(AuthenticatedReadOnlyViewSet):
         "Private company-confirmed vesting facts and files require current exact-company register appointments. "
         "The durable preparation producer serializes against the award and retains attributable evidence."
     )
-    http_method_names = ["get", "post", "head", "options"]
-
-    def narrow(self, queryset):
-        return queryset.readable_by(self.request.user).select_related("preparing_appointment__appointee_profile")
-
-    def filter_queryset(self, queryset):
-        queryset = super().filter_queryset(queryset)
-        for name, field in {"company": "company_id", "award": "award_id"}.items():
-            value = self.request.query_params.get(name)
-            if value:
-                queryset = queryset.filter(**{field: value})
-        return queryset
 
     @extend_schema(
         request=RegisterAwardVestingCreateSerializer,

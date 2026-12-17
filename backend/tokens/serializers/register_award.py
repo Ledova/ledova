@@ -27,9 +27,12 @@ class RegisterAwardVestingCreateSerializer(serializers.Serializer):
     evidence = serializers.UUIDField()
 
 
-class RegisterAwardSerializer(serializers.ModelSerializer):
+class AwardFactSerializer(serializers.ModelSerializer):
     prepared_by_name = serializers.CharField(source="preparing_appointment.appointee_profile.full_name", read_only=True)
     provided_by = serializers.CharField(default="company", read_only=True)
+
+
+class RegisterAwardSerializer(AwardFactSerializer):
     vested_shares = serializers.CharField(read_only=True)
     issued_shares = serializers.CharField(read_only=True)
     available_shares = serializers.CharField(read_only=True)
@@ -86,10 +89,7 @@ class RegisterAwardSerializer(serializers.ModelSerializer):
         }
 
 
-class RegisterAwardVestingSerializer(serializers.ModelSerializer):
-    prepared_by_name = serializers.CharField(source="preparing_appointment.appointee_profile.full_name", read_only=True)
-    provided_by = serializers.CharField(default="company", read_only=True)
-
+class RegisterAwardVestingSerializer(AwardFactSerializer):
     class Meta:
         model = RegisterAwardVesting
         fields = [
@@ -131,10 +131,7 @@ class RegisterAwardVestingReversalCreateSerializer(serializers.Serializer):
     evidence = serializers.UUIDField()
 
 
-class RegisterAwardEndSerializer(serializers.ModelSerializer):
-    prepared_by_name = serializers.CharField(source="preparing_appointment.appointee_profile.full_name", read_only=True)
-    provided_by = serializers.CharField(default="company", read_only=True)
-
+class RegisterAwardEndSerializer(AwardFactSerializer):
     class Meta:
         model = RegisterAwardEnd
         fields = [
@@ -157,10 +154,7 @@ class RegisterAwardEndSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-class RegisterAwardVestingReversalSerializer(serializers.ModelSerializer):
-    prepared_by_name = serializers.CharField(source="preparing_appointment.appointee_profile.full_name", read_only=True)
-    provided_by = serializers.CharField(default="company", read_only=True)
-
+class RegisterAwardVestingReversalSerializer(AwardFactSerializer):
     class Meta:
         model = RegisterAwardVestingReversal
         fields = [
