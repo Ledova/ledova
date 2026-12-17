@@ -31,7 +31,6 @@ class RegisterImport(RegisterProposalAuthority):
         max_length=24, choices=[*RegisterCorrectionAuthority.choices, ("company_records", "Company records")]
     )
     source_document = models.UUIDField(null=True)
-    evidence_fingerprint = models.CharField(max_length=64)
     evidence_snapshot = models.JSONField(null=True)
     file = models.FileField(upload_to=import_evidence_path, storage=private_storage, max_length=255, blank=True)
     asic_document = models.UUIDField(null=True)
@@ -42,9 +41,6 @@ class RegisterImport(RegisterProposalAuthority):
         "tokens.RegisterEvidence", on_delete=models.PROTECT, related_name="+", null=True
     )
     asic_evidence = models.ForeignKey("tokens.RegisterEvidence", on_delete=models.PROTECT, related_name="+", null=True)
-    preparing_appointment = models.ForeignKey(
-        "companies.CompanyAppointment", on_delete=models.PROTECT, related_name="+", null=True
-    )
     asic_issued_total = models.DecimalField(max_digits=78, decimal_places=0, null=True, editable=False)
     asic_member_count = models.PositiveIntegerField(null=True, editable=False)
     register_sequence = models.PositiveBigIntegerField(null=True, editable=False)

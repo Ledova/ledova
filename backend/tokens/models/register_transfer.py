@@ -32,8 +32,6 @@ class RegisterTransfer(RegisterProposalAuthority):
     terms = models.CharField(max_length=1000)
     authority = models.CharField(max_length=24, default="director_resolution")
     authority_evidence = models.ForeignKey("tokens.RegisterEvidence", on_delete=models.PROTECT, related_name="+")
-    evidence_fingerprint = models.CharField(max_length=64)
-    evidence_snapshot = models.JSONField()
     file = models.FileField(upload_to=transfer_evidence_path, storage=private_storage, max_length=255)
     instrument_evidence = models.ForeignKey("tokens.RegisterEvidence", on_delete=models.PROTECT, related_name="+")
     instrument_fingerprint = models.CharField(max_length=64)
