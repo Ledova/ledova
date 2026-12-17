@@ -1,13 +1,12 @@
 import uuid
 
-from django.conf import settings
 from django.db import models
 
 from shared.models import BaseModel
 from shared.storage import private_storage
 from tokens.models.register_correction import (
     RegisterCorrectionAuthority,
-    RegisterCorrectionStatus,
+    RegisterProposal,
 )
 from tokens.models.register_decision import RegisterDecision
 from tokens.querysets import RegisterProposalQuerySet
@@ -17,7 +16,7 @@ def import_evidence_path(instance, filename):
     return f"companies/{instance.company_id}/register-imports/{instance.pk}/{uuid.uuid4()}.bin"
 
 
-class RegisterImport(BaseModel):
+class RegisterImport(RegisterProposal):
     objects = RegisterProposalQuerySet.as_manager()
     company = models.ForeignKey("companies.Company", on_delete=models.PROTECT, related_name="register_imports")
     token = models.ForeignKey("tokens.ShareToken", on_delete=models.PROTECT, related_name="register_imports")
@@ -50,16 +49,9 @@ class RegisterImport(BaseModel):
     preparing_appointment = models.ForeignKey(
         "companies.CompanyAppointment", on_delete=models.PROTECT, related_name="+", null=True
     )
-    submitted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
-    status = models.CharField(max_length=16, choices=RegisterCorrectionStatus.choices, default="submitted")
     asic_issued_total = models.DecimalField(max_digits=78, decimal_places=0, null=True, editable=False)
     asic_member_count = models.PositiveIntegerField(null=True, editable=False)
     register_sequence = models.PositiveBigIntegerField(null=True, editable=False)
-    reviewed_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", null=True, editable=False
-    )
-    reviewed_at = models.DateTimeField(null=True, editable=False)
-    rejection_reason = models.CharField(max_length=1000, blank=True, editable=False)
 
     class Meta:
         ordering = ["-created_at", "-uuid"]
