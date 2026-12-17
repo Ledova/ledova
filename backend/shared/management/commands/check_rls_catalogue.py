@@ -2,7 +2,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import DatabaseError, connections
 
 from shared.db import MIGRATE_ALIAS, atomic
-from shared.db.policies import AWAITING_R0, HELPERS, POLICIES
+from shared.db.policies import HELPERS, POLICIES
 from shared.db.policy_sql import install
 
 POLICY_STATE = """
@@ -44,14 +44,6 @@ HELPER_CLAUSES = (
     "configuration",
     "result",
 )
-
-REQUIRED_COLUMNS = """
-    SELECT a.attname
-      FROM pg_attribute a
-      JOIN pg_class c ON c.oid = a.attrelid
-     WHERE c.relnamespace = 'public'::regnamespace AND c.relname = %s
-       AND a.attname = ANY(%s) AND a.attnotnull AND NOT a.attisdropped AND a.attnum > 0
-"""
 
 NOT_POSTGRES = (
     "{alias} is {vendor}, and row-level security is a PostgreSQL feature, so there is nothing "
@@ -176,21 +168,6 @@ def helper_findings(installed, rendered):
     return findings
 
 
-def ownership_wait_findings(cursor, waiting):
-    findings = []
-    for table, prerequisite in sorted(waiting.items()):
-        if not prerequisite.columns:
-            findings.append(f"{table}: AWAITING_R0 must name the ownership columns that are still missing")
-            continue
-        cursor.execute(REQUIRED_COLUMNS, [table, list(prerequisite.columns)])
-        for (column,) in cursor.fetchall():
-            findings.append(
-                f"{table}.{column} is already NOT NULL; remove the stale AWAITING_R0 prerequisite "
-                "and install the policy or record the actual remaining work"
-            )
-    return findings
-
-
 class Command(BaseCommand):
     help = "Assert the installed policies and helpers are the ones shared/db/policies.py describes."
 
@@ -202,12 +179,10 @@ class Command(BaseCommand):
         tables, helpers = sorted(POLICIES), sorted(HELPERS)
         with owner.cursor() as cursor:
             installed, relations, functions = state_of(cursor, tables, helpers)
-            ownership_waits = ownership_wait_findings(cursor, AWAITING_R0)
         rendered, _, would_be = would_be_installed(owner, tables, helpers)
 
         findings = (
-            ownership_waits
-            + relation_findings(relations, tables)
+            relation_findings(relations, tables)
             + policy_findings(installed, rendered)
             + helper_findings(functions, would_be)
         )

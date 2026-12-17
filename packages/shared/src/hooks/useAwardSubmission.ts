@@ -1,0 +1,194 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { AxiosRequestConfig } from 'axios';
+import { REGISTER_AWARD_UNMET_COPY } from '../constants/business/register-awards';
+import { uploadRegisterEvidence } from '../services/register-commands';
+import type { RegisterEvidence, RegisterEvidenceFile } from '../types';
+import { apiErrorSentence, createUserFriendlyError, failureStatus, refusalSentence } from '../utils/errors';
+import { isRegisterEvidenceReceipt } from '../utils/register-commands';
+import { useApiClient } from './useApiClient';
+import { hasProblems, type Problems } from './useErrorSummary';
+import type { OrderSubmissionSession } from './useSubmissionOwner';
+
+type SubmissionCommand = { confirmed: boolean; uncertain: boolean };
+
+type SubmissionHelpers = {
+  check: () => void;
+  beforeWrite: () => void;
+  config: (current?: () => void) => AxiosRequestConfig;
+  upload: (
+    file: RegisterEvidenceFile,
+    company: string,
+    appointment: string,
+    current?: () => void,
+  ) => Promise<RegisterEvidence>;
+};
+
+export function useAwardSubmission<Command extends SubmissionCommand>({
+  guard,
+  blocked,
+  visible = true,
+  session,
+  newKey,
+  file,
+  problems,
+  onHeldChange,
+  onRecorded,
+  messages,
+  ensureAuthority,
+  clearUploadOnConflict = true,
+  create,
+  lookup,
+  record,
+}: {
+  guard: () => void;
+  blocked: boolean;
+  visible?: boolean;
+  session?: OrderSubmissionSession;
+  newKey: () => string;
+  file: RegisterEvidenceFile | null;
+  problems: Problems<string>;
+  onHeldChange?: (held: boolean) => void;
+  onRecorded: () => Promise<unknown>;
+  messages: {
+    unavailable: string;
+    closed?: string;
+    upload: string;
+    refused: string;
+    failed: string;
+  };
+  ensureAuthority?: () => void;
+  clearUploadOnConflict?: boolean;
+  create: (helpers: SubmissionHelpers, file: RegisterEvidenceFile) => Promise<Command>;
+  lookup: (command: Command, helpers: SubmissionHelpers) => Promise<boolean>;
+  record: (command: Command, helpers: SubmissionHelpers) => Promise<void>;
+}) {
+  const apiClient = useApiClient();
+  const [busy, setBusy] = useState(false);
+  const [held, setHeld] = useState(false);
+  const [error, setError] = useState('');
+  const live = useRef(true);
+  const unavailable = useRef(blocked || !visible);
+  useLayoutEffect(() => {
+    unavailable.current = blocked || !visible;
+  }, [blocked, visible]);
+  const pending = useRef(false);
+  const upload = useRef<{ file: RegisterEvidenceFile; key: string; receipt: RegisterEvidence | null } | null>(null);
+  const operation = useRef<Command | null>(null);
+  useEffect(() => {
+    live.current = true;
+    return () => {
+      live.current = false;
+    };
+  }, []);
+  const check = () => {
+    guard();
+    if (unavailable.current) throw createUserFriendlyError(messages.unavailable);
+    if (!live.current) throw createUserFriendlyError(messages.closed ?? messages.unavailable);
+  };
+  const beforeWrite = () => {
+    check();
+    ensureAuthority?.();
+  };
+  const config = (current: () => void = check): AxiosRequestConfig => ({
+    ...session?.requestConfig(),
+    ledovaSubmissionGuard: current,
+  });
+  const uploadEvidence = async (
+    target: RegisterEvidenceFile,
+    company: string,
+    appointment: string,
+    current: () => void = check,
+  ) => {
+    if (upload.current?.file !== target) upload.current = { file: target, key: newKey(), receipt: null };
+    const request = {
+      companyId: company,
+      appointment,
+      kind: 'supporting' as const,
+      idempotencyKey: upload.current.key,
+    };
+    if (!upload.current.receipt) {
+      const { data } = await uploadRegisterEvidence(apiClient, { ...request, file: target }, config(current));
+      current();
+      if (!isRegisterEvidenceReceipt(data, request, target.size)) {
+        upload.current = null;
+        throw createUserFriendlyError(messages.upload);
+      }
+      upload.current.receipt = data;
+    }
+    return upload.current.receipt;
+  };
+  const helpers: SubmissionHelpers = { check, beforeWrite, config, upload: uploadEvidence };
+  const submit = async () => {
+    if (pending.current || busy || blocked || (!operation.current && (hasProblems(problems) || !file))) return;
+    pending.current = true;
+    setBusy(true);
+    onHeldChange?.(true);
+    setError('');
+    try {
+      check();
+      let command = operation.current;
+      if (!command) {
+        if (!file) return;
+        command = await create(helpers, file);
+        operation.current = command;
+        setHeld(true);
+        onHeldChange?.(true);
+      }
+      let absent = false;
+      if (command.uncertain && !command.confirmed) {
+        command.confirmed = await lookup(command, helpers);
+        absent = !command.confirmed;
+      }
+      if (!command.confirmed) {
+        try {
+          await record(command, helpers);
+          command.confirmed = true;
+        } catch (cause) {
+          const status = failureStatus(cause);
+          if (!absent || !status || status < 400 || status >= 500) throw cause;
+          command.confirmed = await lookup(command, helpers);
+          if (!command.confirmed) {
+            operation.current = null;
+            setHeld(false);
+            setError(messages.refused);
+            return;
+          }
+        }
+      }
+      await onRecorded();
+      operation.current = null;
+      if (live.current) {
+        setHeld(false);
+        onHeldChange?.(false);
+      }
+    } catch (cause) {
+      const status = failureStatus(cause);
+      if (operation.current && !operation.current.confirmed) {
+        if (!status || status >= 500) operation.current.uncertain = true;
+        else if (!operation.current.uncertain) {
+          operation.current = null;
+          if (live.current) {
+            setHeld(false);
+            onHeldChange?.(false);
+          }
+        }
+      }
+      if (clearUploadOnConflict && status === 409 && !operation.current) upload.current = null;
+      try {
+        check();
+      } catch {
+        return;
+      }
+      setError(
+        refusalSentence(cause, REGISTER_AWARD_UNMET_COPY) ?? apiErrorSentence(cause, messages.failed, messages.failed),
+      );
+    } finally {
+      pending.current = false;
+      if (live.current) {
+        setBusy(false);
+        onHeldChange?.(!!operation.current);
+      }
+    }
+  };
+  return { busy, held, error, submit };
+}
