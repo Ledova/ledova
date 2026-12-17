@@ -1,6 +1,24 @@
+from datetime import date
+
 from rest_framework import serializers
 
 from tokens.models import RegisterDecisionKind
+
+DECIDED_HEAD_FIELDS = (
+    "preparing_appointment",
+    "prepared_by_name",
+    "provided_by",
+    "submitted_by",
+    "status",
+    "stage",
+)
+DECIDED_TAIL_FIELDS = (
+    "reviewed_by",
+    "reviewed_at",
+    "rejection_reason",
+    "decisions",
+    "created_at",
+)
 
 
 class RegisterDecisionRequestSerializer(serializers.Serializer):
@@ -76,3 +94,6 @@ class RegisterDecidedSerializer(serializers.ModelSerializer):
         if obj.preparing_appointment is None:
             return None
         return obj.preparing_appointment.appointee_profile.full_name or ""
+
+    def get_effective_on(self, obj) -> date | None:
+        return obj.register_entry.effective_on if obj.register_entry_id else None

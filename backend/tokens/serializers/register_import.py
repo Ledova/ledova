@@ -8,6 +8,8 @@ from tokens.models import (
     RegisterMemberDocument,
 )
 from tokens.serializers.register_decision import (
+    DECIDED_HEAD_FIELDS,
+    DECIDED_TAIL_FIELDS,
     RegisterDecidedSerializer,
     RegisterDecideSerializer,
     RegisterDecisionRequestSerializer,
@@ -158,19 +160,10 @@ class RegisterImportSerializer(RegisterDecidedSerializer):
             "asic_snapshot",
             "register_evidence",
             "asic_evidence",
-            "preparing_appointment",
-            "prepared_by_name",
-            "provided_by",
-            "submitted_by",
-            "status",
-            "stage",
+            *DECIDED_HEAD_FIELDS,
             "asic_issued_total",
             "asic_member_count",
             "register_sequence",
-            "reviewed_by",
-            "reviewed_at",
-            "rejection_reason",
-            "decisions",
-            "created_at",
+            *DECIDED_TAIL_FIELDS,
         ]
         read_only_fields = fields

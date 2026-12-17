@@ -1,10 +1,10 @@
-from datetime import date
-
 from rest_framework import serializers
 
 from tokens.constants import REGISTER_IMPORT_ADDRESS_LENGTH
 from tokens.models import RegisterGrant, RegisterGrantDecision
 from tokens.serializers.register_decision import (
+    DECIDED_HEAD_FIELDS,
+    DECIDED_TAIL_FIELDS,
     RegisterDecidedSerializer,
     RegisterDecideSerializer,
     RegisterIssueDecisionRequestSerializer,
@@ -111,20 +111,8 @@ class RegisterGrantSerializer(RegisterDecidedSerializer):
             "acceptance_evidence",
             "acceptance_fingerprint",
             "acceptance_snapshot",
-            "preparing_appointment",
-            "prepared_by_name",
-            "provided_by",
-            "submitted_by",
-            "status",
-            "stage",
+            *DECIDED_HEAD_FIELDS,
             "register_entry",
-            "reviewed_by",
-            "reviewed_at",
-            "rejection_reason",
-            "decisions",
-            "created_at",
+            *DECIDED_TAIL_FIELDS,
         ]
         read_only_fields = fields
-
-    def get_effective_on(self, obj) -> date | None:
-        return obj.register_entry.effective_on if obj.register_entry_id else None
