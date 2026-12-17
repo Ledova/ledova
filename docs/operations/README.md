@@ -31,7 +31,7 @@ descriptions of current behaviour.
 | --- | --- |
 | [Essential journey, 11 October 2026](evidence/essential-register-2026-10-11.md) | The fresh-schema company and member observation and its substitutions |
 | [Demonstration journey, September 2026](evidence/demonstration-journey-2026-09.md) | The original synthetic chain journey |
-| [Approval controls](approval-controls.md) | The company-scoped approval controls, removed on 8 December 2026, and their Base Sepolia run |
+| [Approval controls, September 2026](evidence/approval-controls-2026-09.md) | The company-scoped approval controls, removed on 8 December 2026, and their Base Sepolia run |
 | [Base Sepolia observations, 25 September 2026](evidence/base-sepolia-2026-09-25/README.md) | Checksummed public-chain snapshots behind the approval-control evidence |
 
 Next: [configuration](configuration.md) or [application recovery](recovery.md).
