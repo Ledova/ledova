@@ -99,7 +99,7 @@ export function useCompanyPack({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [downloaded, setDownloaded] = useState(false);
-  const { mounted, pending, transport } = useAbortableRequest();
+  const { mounted, pending, begin, finish } = useAbortableRequest();
   const missing = (value: string) => !value.trim() || value.trim().length > 255;
   const problems: Problems<'instruction' | 'recipient'> = {
     instruction: missing(instruction) && 'Give the pack instruction reference.',
@@ -107,9 +107,7 @@ export function useCompanyPack({
   };
   const download = async () => {
     if (pending.current || !sourceReady || hasProblems(problems)) return;
-    pending.current = true;
-    const controller = new AbortController();
-    transport.current = controller;
+    const controller = begin();
     const check = () => {
       guard();
       if (!mounted.current || !sourceReady || controller.signal.aborted)
@@ -142,9 +140,7 @@ export function useCompanyPack({
       const message = await failureMessage(cause);
       if (mounted.current) setError(message);
     } finally {
-      pending.current = false;
-      if (transport.current === controller) transport.current = null;
-      if (mounted.current) setBusy(false);
+      finish(controller, () => setBusy(false));
     }
   };
   return { instruction, setInstruction, recipient, setRecipient, busy, error, downloaded, problems, download };
