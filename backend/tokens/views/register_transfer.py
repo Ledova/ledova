@@ -1,9 +1,4 @@
-from drf_spectacular.utils import (
-    OpenApiParameter,
-    OpenApiTypes,
-    extend_schema,
-    extend_schema_view,
-)
+from drf_spectacular.utils import OpenApiTypes, extend_schema
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
@@ -22,20 +17,10 @@ from tokens.services.register_transfers import (
     prepare_transfer,
     preview_transfer_decision,
 )
-from tokens.views.register_proposal import RegisterProposalViewSet
+from tokens.views.register_proposal import RegisterProposalViewSet, proposal_list_schema
 
 
-@extend_schema_view(
-    list=extend_schema(
-        parameters=[
-            OpenApiParameter("company", OpenApiTypes.UUID),
-            OpenApiParameter("token", OpenApiTypes.UUID),
-            OpenApiParameter("from_member", OpenApiTypes.UUID),
-            OpenApiParameter("to_member", OpenApiTypes.UUID),
-            OpenApiParameter("status", str, enum=["submitted", "applied", "rejected"]),
-        ]
-    )
-)
+@proposal_list_schema("company", "token", "from_member", "to_member")
 class RegisterTransferViewSet(RegisterProposalViewSet):
     queryset = RegisterTransfer.objects.none()
     serializer_class = RegisterTransferSerializer

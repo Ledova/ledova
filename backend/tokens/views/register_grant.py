@@ -1,9 +1,4 @@
-from drf_spectacular.utils import (
-    OpenApiParameter,
-    OpenApiTypes,
-    extend_schema,
-    extend_schema_view,
-)
+from drf_spectacular.utils import OpenApiTypes, extend_schema
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound
 from rest_framework.response import Response
@@ -23,19 +18,10 @@ from tokens.services.register_grants import (
     prepare_grant,
     preview_grant_decision,
 )
-from tokens.views.register_proposal import RegisterProposalViewSet
+from tokens.views.register_proposal import RegisterProposalViewSet, proposal_list_schema
 
 
-@extend_schema_view(
-    list=extend_schema(
-        parameters=[
-            OpenApiParameter("company", OpenApiTypes.UUID),
-            OpenApiParameter("token", OpenApiTypes.UUID),
-            OpenApiParameter("member", OpenApiTypes.UUID),
-            OpenApiParameter("status", str, enum=["submitted", "applied", "rejected"]),
-        ]
-    )
-)
+@proposal_list_schema("company", "token", "member")
 class RegisterGrantViewSet(RegisterProposalViewSet):
     queryset = RegisterGrant.objects.none()
     serializer_class = RegisterGrantSerializer
