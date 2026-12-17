@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from shared.db.roles import quoted_roles
+from shared.db.install import install_database_sql
 from tokens.database_mirror_guards import _function
 
 FUNCTIONS = {
@@ -34,16 +34,13 @@ PERSON_RECORDS = """
 
 
 def install(apps, schema_editor):
-    if schema_editor.connection.vendor != "postgresql":
+    statements = []
+    for filename, names in FUNCTIONS.items():
+        source = Path(__file__).with_name(filename).read_text()
+        statements.extend(_function(source, name) for name in names)
+    if not install_database_sql("\n".join(statements), schema_editor):
         return
     with schema_editor.connection.cursor() as cursor:
-        operator, migrate = quoted_roles(cursor, ("operator", "migrate"))
-        for filename, names in FUNCTIONS.items():
-            source = Path(__file__).with_name(filename).read_text()
-            for name in names:
-                cursor.execute(
-                    _function(source, name).replace("__OPERATOR__", operator).replace("__MIGRATE__", migrate)
-                )
         cursor.execute("DROP TRIGGER IF EXISTS tokens_award_member ON tokens_registermember")
         cursor.execute(
             "CREATE TRIGGER tokens_award_member BEFORE INSERT ON tokens_registermember "

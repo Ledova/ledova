@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from shared.db.install import install_database_sql
 from shared.db.roles import quoted_roles
 
 SQL = Path(__file__).with_suffix(".sql").read_text()
@@ -23,20 +24,10 @@ RESTRICTED_TABLES = (
 
 
 def install(apps, schema_editor):
-    if schema_editor.connection.vendor != "postgresql":
+    source = "\n".join((SQL, AWARD_SQL, ALLOTMENT_SQL, MEMBER_SQL))
+    if not install_database_sql(source, schema_editor):
         return
     with schema_editor.connection.cursor() as cursor:
-        operator, migrate, app = quoted_roles(cursor, ("operator", "migrate", "app"))
-        cursor.execute(SQL.replace("__OPERATOR__", operator).replace("__MIGRATE__", migrate).replace("__APP__", app))
-        cursor.execute(
-            AWARD_SQL.replace("__OPERATOR__", operator).replace("__MIGRATE__", migrate).replace("__APP__", app)
-        )
-        cursor.execute(
-            ALLOTMENT_SQL.replace("__OPERATOR__", operator).replace("__MIGRATE__", migrate).replace("__APP__", app)
-        )
-        cursor.execute(
-            MEMBER_SQL.replace("__OPERATOR__", operator).replace("__MIGRATE__", migrate).replace("__APP__", app)
-        )
         for table in (
             *MEMBER_TABLES,
             "tokens_registeraward",
