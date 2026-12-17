@@ -1,14 +1,11 @@
 import logging
 from smtplib import SMTPException
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import urlencode
 
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ImproperlyConfigured
-from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.mail import BadHeaderError
-from django.core.validators import URLValidator
 from django.template.loader import render_to_string
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
@@ -20,6 +17,7 @@ from authentication.services.tokens import TokenService
 from integrations.sendgrid_email import sendgrid_client
 from shared.db import atomic, use_operator
 from shared.tasks.queue import defer
+from shared.urls import dashboard_origin
 
 User = get_user_model()
 logger = logging.getLogger(__name__)
@@ -51,23 +49,7 @@ def queue_password_reset(email):
 
 
 def _reset_url(user):
-    origin = settings.DASHBOARD_BASE_URL.rstrip("/")
-    try:
-        URLValidator()(origin)
-        parsed = urlsplit(origin)
-    except (ValueError, DjangoValidationError):
-        raise ImproperlyConfigured("Password reset email is unavailable.") from None
-    local = settings.DEBUG and parsed.scheme == "http" and parsed.hostname in {"localhost", "127.0.0.1", "::1"}
-    if (
-        (parsed.scheme != "https" and not local)
-        or not parsed.netloc
-        or parsed.username is not None
-        or parsed.password is not None
-        or parsed.path
-        or parsed.query
-        or parsed.fragment
-    ):
-        raise ImproperlyConfigured("Password reset email is unavailable.")
+    origin = dashboard_origin(ImproperlyConfigured("Password reset email is unavailable."))
     proof = urlencode(
         {"uid": urlsafe_base64_encode(force_bytes(user.pk)), "token": default_token_generator.make_token(user)}
     )
