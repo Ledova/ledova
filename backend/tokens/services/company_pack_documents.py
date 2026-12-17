@@ -26,6 +26,16 @@ def _path(folder, uuid, mime_type):
     return f"{folder}/{uuid}{EXTENSIONS.get(mime_type, '')}"
 
 
+def _stored(file, snapshot, of):
+    size = snapshot["file_size"]
+    return {"file": file, "size": size, "recorded": {"size": size, "sha256": snapshot["sha256"]}, "of": of}
+
+
+def _stored_unknown_size(file, snapshot, of):
+    recorded = {"size": snapshot.get("file_size"), "sha256": snapshot.get("sha256")}
+    return {"file": file, "size": None, "recorded": recorded, "of": of}
+
+
 def evidence_path(record):
     if not record.file:
         return None
@@ -61,12 +71,7 @@ def member_documents(company):
                 "path": path,
             }
         )
-        stored[path] = {
-            "file": evidence.file,
-            "size": document.snapshot["file_size"],
-            "recorded": {"size": document.snapshot["file_size"], "sha256": document.snapshot["sha256"]},
-            "of": f"shareholder evidence {evidence.pk}",
-        }
+        stored[path] = _stored(evidence.file, document.snapshot, f"shareholder evidence {evidence.pk}")
     for opening in RegisterImport.objects.filter(company=company).order_by("created_at", "uuid"):
         for member in opening.members:
             for document in member.get("documents", []):
@@ -86,40 +91,23 @@ def member_documents(company):
                         "path": path,
                     }
                 )
-                stored[path] = {
-                    "file": evidence.file,
-                    "size": snapshot["file_size"],
-                    "recorded": {"size": snapshot["file_size"], "sha256": snapshot["sha256"]},
-                    "of": f"shareholder evidence {evidence.pk}",
-                }
+                stored[path] = _stored(evidence.file, snapshot, f"shareholder evidence {evidence.pk}")
     return {"links": listed, "openings": openings}, stored
 
 
 def evidence(records) -> dict:
     copies = {
-        evidence_path(record): {
-            "file": record.file,
-            "size": None,
-            "recorded": {
-                "size": record.evidence_snapshot.get("file_size"),
-                "sha256": record.evidence_snapshot.get("sha256"),
-            },
-            "of": f"the evidence of {record._meta.verbose_name} {record.pk}",
-        }
+        evidence_path(record): _stored_unknown_size(
+            record.file, record.evidence_snapshot, f"the evidence of {record._meta.verbose_name} {record.pk}"
+        )
         for record in records
         if record.file
     }
     for record in records:
         if getattr(record, "asic_file", None):
-            copies[asic_evidence_path(record)] = {
-                "file": record.asic_file,
-                "size": None,
-                "recorded": {
-                    "size": record.asic_snapshot.get("file_size"),
-                    "sha256": record.asic_snapshot.get("sha256"),
-                },
-                "of": f"the ASIC extract of {record._meta.verbose_name} {record.pk}",
-            }
+            copies[asic_evidence_path(record)] = _stored_unknown_size(
+                record.asic_file, record.asic_snapshot, f"the ASIC extract of {record._meta.verbose_name} {record.pk}"
+            )
     return copies
 
 
@@ -138,12 +126,7 @@ def class_documents(company):
                     "path": path,
                 }
             )
-            stored[path] = {
-                "file": evidence.file,
-                "size": snapshot["file_size"],
-                "recorded": {"size": snapshot["file_size"], "sha256": snapshot["sha256"]},
-                "of": f"class document {evidence.pk}",
-            }
+            stored[path] = _stored(evidence.file, snapshot, f"class document {evidence.pk}")
     return listed, stored
 
 
@@ -234,10 +217,9 @@ def retained_sources(records):
                 continue
             file_field = "instrument_file" if field == "instrument_snapshot" else RETAINED_SOURCES[field]
             path = retained_evidence_path(record, field)
-            copies[path] = {
-                "file": getattr(record, file_field),
-                "size": None,
-                "recorded": {"size": snapshot.get("file_size"), "sha256": snapshot.get("sha256")},
-                "of": f"the retained {field.removesuffix('_snapshot')} of {record._meta.verbose_name} {record.pk}",
-            }
+            copies[path] = _stored_unknown_size(
+                getattr(record, file_field),
+                snapshot,
+                f"the retained {field.removesuffix('_snapshot')} of {record._meta.verbose_name} {record.pk}",
+            )
     return copies
