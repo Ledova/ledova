@@ -6,9 +6,7 @@ import {
   DESTINATIONS,
   REGISTER_TRANSFER_COPY as COPY,
   TRANSFER_GROUPS,
-  type OrderSubmissionOwner,
   type RecordRow,
-  type TokenHoldersResponse,
   registerHoldersKey,
   ownAppointmentsKey,
   allPeopleKey,
@@ -23,7 +21,7 @@ import { Actions, PageLink } from '@components/Page';
 
 import { GroupedRecords } from './GroupedRecords';
 import { TransferRecord } from './TransferRecord';
-import type { Landed } from '@pages/company/ledger/shared/registerPlace';
+import type { RegisterSectionProps } from './ClassImports';
 
 export function ClassTransfers({
   landed,
@@ -33,15 +31,7 @@ export function ClassTransfers({
   company,
   visible = true,
   onHeldChange,
-}: {
-  landed?: Landed;
-  owner: OrderSubmissionOwner;
-  guard: () => void;
-  register: TokenHoldersResponse;
-  company: string;
-  visible?: boolean;
-  onHeldChange?: (token: string, uuid: string, held: boolean) => void;
-}) {
+}: RegisterSectionProps) {
   const [reviewing, setReviewing] = useState<string | null>(null);
   const [reviewTarget, setReviewTarget] = useState<HTMLDivElement | null>(null);
   const reviewChanged = useCallback((uuid: string, open: boolean) => {
