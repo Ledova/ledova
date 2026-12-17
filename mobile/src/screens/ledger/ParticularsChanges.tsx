@@ -21,8 +21,17 @@ import {
   type RegisterParticularsChange,
   type TokenHoldersResponse,
 } from '@ledova/shared';
-import { Action, Actions, Fact, QueryLoadError, Loading, Rows, Section, Status } from '../../components/Ledger';
-import { useCompanyStyles } from '../../hooks/useCompanyStyles';
+import {
+  Action,
+  Actions,
+  Fact,
+  QueryLoadError,
+  Loading,
+  Rows,
+  Section,
+  Status,
+  ErrorText,
+} from '../../components/Ledger';
 import { SHARE_SHEET_FILES } from '../../services/documentCopies';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { GroupedRecords } from './GroupedRecords';
@@ -69,7 +78,6 @@ function ParticularsRecord({
   focusKey?: string;
   onFocus: (record: ViewInstance) => void;
 }) {
-  const styles = useCompanyStyles();
   const download = useParticularsRecordDownload(change, guard, SHARE_SHEET_FILES, orderSubmissionSession);
   const edit = !change.supportingEvidence;
   const downloadLabel = download.isPending ? 'Downloading…' : COPY.DOWNLOAD;
@@ -128,9 +136,9 @@ function ParticularsRecord({
             </Actions>
           )}
           {download.isError && (
-            <Text accessibilityRole="alert" style={styles.error}>
+            <ErrorText>
               {apiErrorSentence(download.error, REGISTER_COPY.DOWNLOAD_FAILED, REGISTER_COPY.DOWNLOAD_FAILED)}
-            </Text>
+            </ErrorText>
           )}
         </RecordSummary>
       )}

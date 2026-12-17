@@ -18,6 +18,7 @@ import {
 import { Checkbox, Field } from '../../components/Field';
 import {
   Action,
+  ErrorText,
   Actions,
   Fact,
   FormActions,
@@ -221,9 +222,7 @@ function DeleteCompany({
     >
       <Text style={styles.text}>This deletes the company and all its records for everyone. This can’t be undone.</Text>
       {removal.isError && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {failureSentence(removal.error, 'The company was not deleted. Try again.')}
-        </Text>
+        <ErrorText>{failureSentence(removal.error, 'The company was not deleted. Try again.')}</ErrorText>
       )}
     </CustomModal>
   );
@@ -257,9 +256,7 @@ function EditCompanyForm(props: EditCompanyFormProps) {
         </Text>
       )}
       {reading && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {reading.generalError ?? 'The company changes were not saved. Check the fields below.'}
-        </Text>
+        <ErrorText>{reading.generalError ?? 'The company changes were not saved. Check the fields below.'}</ErrorText>
       )}
       {COMPANY_EDIT_FIELDS.map(([key, label, maxLength]) => (
         <Field

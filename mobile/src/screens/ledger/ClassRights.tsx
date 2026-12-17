@@ -23,6 +23,7 @@ import {
 } from '@ledova/shared';
 import {
   Action,
+  ErrorText,
   Actions,
   Fact,
   FormActions,
@@ -36,7 +37,6 @@ import {
 } from '../../components/Ledger';
 import { Checkbox, Field, FileField } from '../../components/Field';
 import { SelectField } from '../../components/SelectField';
-import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { useLedgerStyles } from './useLedgerStyles';
 
 type Rights = ReturnType<typeof useClassRights>;
@@ -208,7 +208,6 @@ export function RightsEditor({
   saveDisabled?: boolean;
 }) {
   const look = useLedgerStyles();
-  const styles = useCompanyStyles();
   const editor = rights.editor!;
   const saveLabel = rights.busy ? 'Saving…' : rights.pending ? 'Retry original save' : 'Save';
   const checks = useErrorSummary<string>({
@@ -299,15 +298,11 @@ export function RightsEditor({
         </Actions>
       </View>
       {rights.stale && !rights.pending && (
-        <Text accessibilityRole="alert" style={styles.error}>
+        <ErrorText>
           The class rights or your administrator access changed. Close this form and reopen the current details.
-        </Text>
+        </ErrorText>
       )}
-      {!!rights.error && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {rights.error}
-        </Text>
-      )}
+      {!!rights.error && <ErrorText>{rights.error}</ErrorText>}
       <FormActions>
         <Action
           label="Cancel"
@@ -363,7 +358,6 @@ export function ClassRights({
   blocked?: boolean;
 }) {
   const look = useLedgerStyles();
-  const styles = useCompanyStyles();
   if (!rights.tokenReady) return null;
   const { query } = rights;
   const content = (
@@ -385,11 +379,7 @@ export function ClassRights({
             <Text style={look.muted}>No rights recorded.</Text>
           )}
           {!!rights.outcome && <Outcome>{rights.outcome}</Outcome>}
-          {!rights.editor && !!rights.error && (
-            <Text accessibilityRole="alert" style={styles.error}>
-              {rights.error}
-            </Text>
-          )}
+          {!rights.editor && !!rights.error && <ErrorText>{rights.error}</ErrorText>}
           {!rights.editor && rights.count > 1 && (
             <ShowMore show={`Show previous versions (${rights.count - 1})`} hide="Hide previous versions">
               <Rows>

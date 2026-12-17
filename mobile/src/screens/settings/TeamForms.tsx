@@ -14,7 +14,7 @@ import {
   type CompanyCapability,
   type OwnCompanyAppointment,
 } from '@ledova/shared';
-import { Action, FormActions, Outcome } from '../../components/Ledger';
+import { Action, FormActions, Outcome, ErrorText } from '../../components/Ledger';
 import { Checkbox, Field } from '../../components/Field';
 import { useThemedStyles } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
@@ -89,11 +89,7 @@ export function AcceptInvitationForm({ disabled, guard, onRecorded, onBusy, onCa
         />
         {!!declarationError && <Text style={styles.error}>{declarationError}</Text>}
       </View>
-      {!!error && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {error}
-        </Text>
-      )}
+      <ErrorText>{error}</ErrorText>
       {!!receipt && <Outcome>{receipt}</Outcome>}
       <FormActions>
         <Action label={receipt ? 'Done' : 'Cancel'} disabled={busy} onPress={onCancel} />
@@ -242,11 +238,7 @@ export function TeamInvitationForm({
       <Text style={styles.muted}>
         The default acceptance deadline is seven days. A chosen deadline must be within 30 days.
       </Text>
-      {!!error && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {error}
-        </Text>
-      )}
+      <ErrorText>{error}</ErrorText>
       <FormActions>
         <Action label="Cancel" disabled={busy} onPress={onCancel} />
         <Action

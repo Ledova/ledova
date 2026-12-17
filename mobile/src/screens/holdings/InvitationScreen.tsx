@@ -17,7 +17,7 @@ import {
   previewMemberInvitation,
   type UserFriendlyError,
 } from '@ledova/shared';
-import { Action, Actions, Fact, FormActions, LoadError, Rows, Section } from '../../components/Ledger';
+import { Action, Actions, Fact, FormActions, LoadError, Rows, Section, ErrorText } from '../../components/Ledger';
 import { MemberNotice } from '../../components/MemberRecords';
 import { Page } from '../../components/Page';
 import { Field } from '../../components/Field';
@@ -74,11 +74,11 @@ export function InvitationScreen() {
           <Text style={styles.muted}>Check your signed-in account before accepting an invitation.</Text>
         ) : valid && preview.isError ? (
           <View style={look.actions}>
-            <Text accessibilityRole="alert" style={styles.error}>
+            <ErrorText>
               {failureStatus((preview.error as UserFriendlyError).originalError ?? preview.error) === 404
                 ? 'No invitation matches this code. Check it against the email.'
                 : failureSentence(preview.error, 'Your invitation could not be checked. Check the code and try again.')}
-            </Text>
+            </ErrorText>
             <Actions>
               <Action label="Try again" disabled={preview.isFetching} onPress={() => void preview.refetch()} />
             </Actions>

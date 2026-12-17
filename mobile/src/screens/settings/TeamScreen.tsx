@@ -20,7 +20,16 @@ import {
 import { AccountCheck } from '../../components/AccountCheck';
 import { CustomModal } from '../../components/modal';
 import { CompanyContextNotice } from '../../components/CompanyContextNotice';
-import { Action, Actions, FormActions, QueryLoadError, Loading, Rows, Section } from '../../components/Ledger';
+import {
+  Action,
+  Actions,
+  FormActions,
+  QueryLoadError,
+  Loading,
+  Rows,
+  Section,
+  ErrorText,
+} from '../../components/Ledger';
 import { Page } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
 import { SelectField } from '../../components/SelectField';
@@ -375,11 +384,7 @@ function OwnTeam({
           </Section>
         </View>
       </View>
-      {!!error && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {error}
-        </Text>
-      )}
+      <ErrorText>{error}</ErrorText>
       <RevokeAppointmentModal team={teamState} available={available} />
       <CustomModal
         visible={available && !!withdrawn}

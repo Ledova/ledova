@@ -29,6 +29,7 @@ import {
 import { AwardStatus } from '../../components/AwardStatus';
 import {
   Action,
+  ErrorText,
   Actions,
   Fact,
   FormActions,
@@ -43,7 +44,6 @@ import {
   Status,
 } from '../../components/Ledger';
 import { useThemedStyles } from '../../contexts';
-import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { SHARE_SHEET_FILES } from '../../services/documentCopies';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
@@ -75,7 +75,6 @@ export function AwardRecord({
 }) {
   const client = useQueryClient();
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
-  const styles = useCompanyStyles();
   const look = useShareholderStyles();
   const own = useThemedStyles((theme) => ({ facts: { gap: theme.spacing.xs }, first: { paddingTop: 0 } }));
   const available = useRef(visible && !blocked);
@@ -151,11 +150,7 @@ export function AwardRecord({
   useLayoutEffect(() => {
     onEditingChange(formOpen);
   }, [onEditingChange, formOpen]);
-  const downloadFailure = (
-    <Text accessibilityRole="alert" style={styles.error}>
-      The retained document could not be downloaded. Refresh and try again.
-    </Text>
-  );
+  const downloadFailure = <ErrorText>The retained document could not be downloaded. Refresh and try again.</ErrorText>;
   const busy = (kind?: 'vesting' | 'end' | 'reversal', uuid?: string) =>
     download.isPending && download.variables?.kind === kind && download.variables?.uuid === uuid;
   const vestings = events.data ?? [];

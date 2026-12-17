@@ -17,6 +17,7 @@ import {
 } from '@ledova/shared';
 import {
   Action,
+  ErrorText,
   Actions,
   FormActions,
   LoadError,
@@ -217,11 +218,7 @@ function MemberAccess({
           Member access could not be loaded.
         </LoadError>
       )}
-      {!!error && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {error}
-        </Text>
-      )}
+      <ErrorText>{error}</ErrorText>
       {!!access.notice && <Outcome>{access.notice}</Outcome>}
       {access.retry && (
         <Actions>
@@ -410,11 +407,7 @@ function MemberAccess({
           {awards.isError ? (
             <QueryLoadError query={awards}>The company recipients could not be loaded.</QueryLoadError>
           ) : (
-            !!recipientsError && (
-              <Text accessibilityRole="alert" style={styles.error}>
-                {recipientsError}
-              </Text>
-            )
+            !!recipientsError && <ErrorText>{recipientsError}</ErrorText>
           )}
           {recipientsReady && candidates.length === 0 && (
             <Text style={look.muted}>Record a member or employee award before inviting its recipient.</Text>

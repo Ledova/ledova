@@ -19,6 +19,7 @@ import {
 } from '@ledova/shared';
 import {
   Action,
+  ErrorText,
   Fact,
   FormActions,
   QueryLoadError,
@@ -111,14 +112,12 @@ function OwnAuthorityRequest({
           onRevoke={() => lifecycle.mutateAsync({ request, action: 'revoke' })}
         />
         {opening.isError && (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {failureSentence(opening.error, 'Your evidence could not be downloaded.')}
-          </Text>
+          <ErrorText>{failureSentence(opening.error, 'Your evidence could not be downloaded.')}</ErrorText>
         )}
         {lifecycle.isError && (
-          <Text accessibilityRole="alert" style={styles.error}>
+          <ErrorText>
             {failureSentence(lifecycle.error, 'Your request outcome could not be confirmed. Refresh or retry.')}
-          </Text>
+          </ErrorText>
         )}
       </>
     );

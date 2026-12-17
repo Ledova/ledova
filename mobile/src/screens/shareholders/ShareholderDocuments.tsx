@@ -9,7 +9,16 @@ import {
   type RegisterMemberDocument,
   type RegisterMemberDocumentCategory,
 } from '@ledova/shared';
-import { Action, Actions, FormActions, QueryLoadError, Loading, Rows, Section } from '../../components/Ledger';
+import {
+  Action,
+  Actions,
+  FormActions,
+  QueryLoadError,
+  Loading,
+  Rows,
+  Section,
+  ErrorText,
+} from '../../components/Ledger';
 import { FileField } from '../../components/Field';
 import { CustomModal } from '../../components/modal';
 import { SearchSelect } from '../../components/SearchSelect';
@@ -53,11 +62,7 @@ function OwnShareholderDocuments({ onHeldChange, ...props }: Props) {
     onHeldChange(!!editor || documents.busy || documents.held);
     return () => onHeldChange(false);
   }, [editor, documents.busy, documents.held, onHeldChange]);
-  const failure = documents.error ? (
-    <Text accessibilityRole="alert" style={styles.error}>
-      {documents.error}
-    </Text>
-  ) : null;
+  const failure = documents.error ? <ErrorText>{documents.error}</ErrorText> : null;
   const locked = documents.busy || documents.held || !documents.ready;
   usePreventRemove(documents.busy || documents.held, () => {});
   const addButton = documents.appointment && (

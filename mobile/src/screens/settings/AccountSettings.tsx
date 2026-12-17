@@ -8,7 +8,7 @@ import {
   formatDateTime,
   formatShortDate,
 } from '@ledova/shared';
-import { Action, Outcome, Rows, Section, SwitchRow } from '../../components/Ledger';
+import { Action, Outcome, Rows, Section, SwitchRow, ErrorText } from '../../components/Ledger';
 import { CustomModal } from '../../components/modal';
 import { useAppLock, useThemedStyles } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
@@ -182,11 +182,7 @@ export function AccountSettings() {
         {!lock.biometricsAvailable && (
           <Text style={styles.muted}>Biometric security is not available on this device.</Text>
         )}
-        {securityError && (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {securityError}
-          </Text>
-        )}
+        {securityError && <ErrorText>{securityError}</ErrorText>}
         {changed && <Outcome>Your password was changed.</Outcome>}
       </Section>
       {userProfile && (
@@ -240,11 +236,7 @@ export function AccountSettings() {
           />
         }
       >
-        {error && (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {error}
-          </Text>
-        )}
+        {error && <ErrorText>{error}</ErrorText>}
         {(
           [
             ['Current password', currentPassword, setCurrentPassword, 'current-password'],
@@ -347,11 +339,7 @@ export function AccountData() {
           Save or share your account summary as a private JSON file. It does not include every record companies hold
           about you. The share sheet opens when the export is ready.
         </Text>
-        {error && (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {error}
-          </Text>
-        )}
+        {error && <ErrorText>{error}</ErrorText>}
       </CustomModal>
       <CustomModal
         visible={modal === 'delete'}
@@ -381,11 +369,7 @@ export function AccountData() {
           autoComplete="current-password"
           maxLength={255}
         />
-        {error && (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {error}
-          </Text>
-        )}
+        {error && <ErrorText>{error}</ErrorText>}
       </CustomModal>
     </>
   );
