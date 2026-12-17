@@ -45,14 +45,7 @@ class RegisterGrantViewSet(RegisterDecisionProposalViewSet):
     decision_id_field = "grant_id"
     related = ("register_entry",)
     http_method_names = RegisterProposalViewSet.deletable_methods
-    operator_actions = RegisterProposalViewSet.operator_actions | {
-        "destroy",
-        "create",
-        "terms_file",
-        "acceptance_file",
-        "decision_preview",
-        "decide",
-    }
+    operator_actions = RegisterDecisionProposalViewSet.operator_actions | {"terms_file", "acceptance_file"}
     operator_actions_because = (
         "Retained non-paid grants and private files are read only through this request's exact-company register "
         "queryset. Bounded preparation and decisions check current company appointments under the company lock; "

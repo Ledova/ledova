@@ -44,14 +44,7 @@ class RegisterAllotmentViewSet(RegisterDecisionProposalViewSet):
     decision_id_field = "allotment_id"
     related = ("agreement", "contribution", "register_entry")
     http_method_names = RegisterProposalViewSet.deletable_methods
-    operator_actions = RegisterProposalViewSet.operator_actions | {
-        "destroy",
-        "create",
-        "agreement_file",
-        "receipt_file",
-        "decision_preview",
-        "decide",
-    }
+    operator_actions = RegisterDecisionProposalViewSet.operator_actions | {"agreement_file", "receipt_file"}
     operator_actions_because = (
         "Private external agreements, company receipt attestations and allotted capital are read only through "
         "current personal appointments for this exact company. Preparation and exact decisions lock the company; "

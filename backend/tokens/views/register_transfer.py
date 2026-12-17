@@ -50,13 +50,7 @@ class RegisterTransferViewSet(RegisterDecisionProposalViewSet):
     decision_id_field = "transfer_id"
     related = ("register_entry",)
     http_method_names = RegisterProposalViewSet.deletable_methods
-    operator_actions = RegisterProposalViewSet.operator_actions | {
-        "destroy",
-        "create",
-        "instrument_file",
-        "decision_preview",
-        "decide",
-    }
+    operator_actions = RegisterDecisionProposalViewSet.operator_actions | {"instrument_file"}
     operator_actions_because = (
         "Retained direct transfers and private files are read only through the exact-company register queryset. "
         "Bounded preparation and decisions check current company appointments under the company lock; "

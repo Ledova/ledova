@@ -90,6 +90,12 @@ class RegisterProposalViewSet(AuthenticatedReadOnlyViewSet):
 
 class RegisterDecisionProposalViewSet(RegisterProposalViewSet):
     abstract = True
+    operator_actions = RegisterProposalViewSet.operator_actions | {
+        "destroy",
+        "create",
+        "decision_preview",
+        "decide",
+    }
     decision_request_serializer = None
     decision_preview_serializer = None
     decision_decide_serializer = None
