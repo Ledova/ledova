@@ -166,7 +166,7 @@ acceptance and revocation, including admission making the company Active; those 
 
 [policies.py](../../backend/shared/db/policies.py) classifies every table and records exceptional read
 and write scopes. Grants derive from that catalogue; unclassified tables are denied rather than
-receiving blanket grants. The `AWAITING_R0` and `AWAITING_RLS` sets are empty.
+receiving blanket grants.
 
 - Policies are per command. UPDATE `USING` is the read scope, so readable rows can be locked;
   `WITH CHECK`, INSERT and DELETE use the write scope.
@@ -189,8 +189,7 @@ properties), after migration rather than on the scoped serving connection; `chec
 checks live connection privileges, grants and principal state. Both run in
 [backend verification](testing.md#backend-verification). Neither check runs a read under the
 policies. Apart from company administration, which the company setup journey exercises only on its
-successful path, no automated test covers the reads the catalogue records as wider than ownership
-(`READS_WIDER_THAN_OWNERSHIP`).
+successful path, no automated test covers the reads described above as wider than ownership.
 
 ### Requests and jobs
 
