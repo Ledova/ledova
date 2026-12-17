@@ -3,6 +3,7 @@ from rest_framework import mixins
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from shared.api.validation import validated
 from shared.db import atomic
 from shared.views.base import AuthenticatedGenericViewSet
 from tokens.services.register_particulars import lock_profile_save
@@ -54,8 +55,7 @@ class UserProfileViewSet(mixins.ListModelMixin, mixins.UpdateModelMixin, Authent
     @extend_schema(request=DeleteAccountRequestSerializer, responses=DeletedAccountResponseSerializer)
     @action(detail=False, methods=["post"], url_path="delete-account")
     def delete_account(self, request, format=None):
-        serializer = DeleteAccountRequestSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(DeleteAccountRequestSerializer(data=request.data))
         lifecycle.delete_account(
             request.user,
             current_password=serializer.validated_data["current_password"],

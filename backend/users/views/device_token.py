@@ -3,6 +3,7 @@ from rest_framework import serializers, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from shared.api.validation import validated
 from shared.views.base import AuthenticatedGenericViewSet
 from users.serializers import (
     DeviceTokenSerializer,
@@ -25,8 +26,7 @@ class DeviceTokenViewSet(AuthenticatedGenericViewSet):
     )
     @action(detail=False, methods=["post"], url_path="register")
     def register_token(self, request, format=None):
-        serializer = RegisterDeviceTokenSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(RegisterDeviceTokenSerializer(data=request.data))
 
         device_token, created = register_device_token(
             request.user,
@@ -49,8 +49,7 @@ class DeviceTokenViewSet(AuthenticatedGenericViewSet):
     )
     @action(detail=False, methods=["post"], url_path="unregister")
     def unregister_token(self, request, format=None):
-        serializer = UnregisterDeviceTokenSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(UnregisterDeviceTokenSerializer(data=request.data))
 
         if unregister_device_token(serializer.validated_data["push_token"]):
             return Response(status=status.HTTP_204_NO_CONTENT)

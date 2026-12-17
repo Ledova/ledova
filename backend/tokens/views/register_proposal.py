@@ -10,6 +10,7 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound
 from rest_framework.response import Response
 
+from shared.api.validation import validated
 from shared.views import AuthenticatedReadOnlyViewSet, stream_stored_file
 from tokens.services.pending_deletion import delete_proposal
 
@@ -70,8 +71,7 @@ class RegisterProposalViewSet(AuthenticatedReadOnlyViewSet):
         return Response(self.get_serializer_class()(current.get(pk=proposal.pk)).data, status=status)
 
     def _create(self, request, serializer_class, prepare):
-        serializer = serializer_class(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(serializer_class(data=request.data))
         proposal, created = prepare(actor=request.user, **serializer.validated_data)
         return self._respond(proposal, status=201 if created else 200)
 

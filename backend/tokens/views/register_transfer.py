@@ -2,6 +2,7 @@ from drf_spectacular.utils import OpenApiTypes, extend_schema
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from shared.api.validation import validated
 from shared.views import stream_stored_file
 from tokens.models import RegisterTransfer
 from tokens.serializers.register_transfer import (
@@ -64,14 +65,12 @@ class RegisterTransferViewSet(RegisterProposalViewSet):
     )
     @action(detail=True, methods=["post"], url_path="decision-preview")
     def decision_preview(self, request, uuid=None, format=None):
-        serializer = RegisterTransferDecisionRequestSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(RegisterTransferDecisionRequestSerializer(data=request.data))
         _, data = preview_transfer_decision(actor=request.user, transfer_id=uuid, **serializer.validated_data)
         return Response(RegisterTransferDecisionPreviewSerializer(data).data)
 
     @extend_schema(request=RegisterTransferDecideSerializer, responses=RegisterTransferSerializer)
     @action(detail=True, methods=["post"])
     def decide(self, request, uuid=None, format=None):
-        serializer = RegisterTransferDecideSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(RegisterTransferDecideSerializer(data=request.data))
         return self._respond(decide_transfer(actor=request.user, transfer_id=uuid, **serializer.validated_data))

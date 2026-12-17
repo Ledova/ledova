@@ -3,6 +3,7 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound
 from rest_framework.response import Response
 
+from shared.api.validation import validated
 from shared.views import stream_rechecked_file, stream_stored_file
 from tokens.models import RegisterGrant
 from tokens.serializers.register_grant import (
@@ -77,14 +78,12 @@ class RegisterGrantViewSet(RegisterProposalViewSet):
     @extend_schema(request=RegisterGrantDecisionRequestSerializer, responses=RegisterGrantDecisionPreviewSerializer)
     @action(detail=True, methods=["post"], url_path="decision-preview")
     def decision_preview(self, request, uuid=None, format=None):
-        serializer = RegisterGrantDecisionRequestSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(RegisterGrantDecisionRequestSerializer(data=request.data))
         _, preview = preview_grant_decision(actor=request.user, grant_id=uuid, **serializer.validated_data)
         return Response(RegisterGrantDecisionPreviewSerializer(preview).data)
 
     @extend_schema(request=RegisterGrantDecideSerializer, responses=RegisterGrantSerializer)
     @action(detail=True, methods=["post"])
     def decide(self, request, uuid=None, format=None):
-        serializer = RegisterGrantDecideSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(RegisterGrantDecideSerializer(data=request.data))
         return self._respond(decide_grant(actor=request.user, grant_id=uuid, **serializer.validated_data))

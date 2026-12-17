@@ -3,6 +3,7 @@ from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from shared.api.validation import validated
 from shared.views.base import AuthenticatedListViewSet
 from users.filters import NotificationFilter
 from users.models.notification import Notification
@@ -28,8 +29,7 @@ class NotificationViewSet(AuthenticatedListViewSet):
 
     def partial_update(self, request, **kwargs):
         notification = self.get_object()
-        serializer = self.get_serializer(notification, data=request.data, partial=True)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(self.get_serializer(notification, data=request.data, partial=True))
 
         if serializer.validated_data.get("is_read") and not notification.is_read:
             notification.mark_as_read()

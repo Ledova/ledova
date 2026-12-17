@@ -13,6 +13,7 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
+from shared.api.validation import validated
 from shared.views import AuthenticatedGenericViewSet, stream_stored_file
 from tokens.filters import ShareTokenFilter
 from tokens.models import ShareToken
@@ -183,8 +184,7 @@ class ShareTokenViewSet(
 
     @extend_schema(responses=ShareTokenDetailSerializer)
     def create(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(self.get_serializer(data=request.data))
         token = class_lifecycle_access(serializer.save(), request.user)
         return Response(
             ShareTokenDetailSerializer(token, context=self.get_serializer_context()).data,
@@ -199,8 +199,7 @@ class ShareTokenViewSet(
     @extend_schema(request=ShareTokenEditSerializer, responses=ShareTokenDetailSerializer)
     def partial_update(self, request, *args, **kwargs):
         token = self.get_object()
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(self.get_serializer(data=request.data))
         changes = dict(serializer.validated_data)
         expected_updated_at = changes.pop("expected_updated_at")
         token = update_class_details(
@@ -214,8 +213,7 @@ class ShareTokenViewSet(
     )
     def destroy(self, request, *args, **kwargs):
         token = self.get_object()
-        serializer = self.get_serializer(data=request.query_params)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(self.get_serializer(data=request.query_params))
         delete_share_class(actor=request.user, token=token, **serializer.validated_data)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -234,8 +232,7 @@ class ShareTokenViewSet(
     )
     @action(detail=False, methods=["get"], pagination_class=None)
     def ownership(self, request, format=None):
-        query = CompanyOwnershipQuerySerializer(data=request.query_params)
-        query.is_valid(raise_exception=True)
+        query = validated(CompanyOwnershipQuerySerializer(data=request.query_params))
         result = company_ownership(actor=request.user, company_id=query.validated_data["company"])
         return Response(CompanyOwnershipSummarySerializer(result).data)
 
@@ -251,8 +248,7 @@ class ShareTokenViewSet(
     )
     @action(detail=True, methods=["get"], url_path="ownership-holders")
     def ownership_holders(self, request, uuid=None, format=None):
-        query = ClassOwnershipQuerySerializer(data=request.query_params)
-        query.is_valid(raise_exception=True)
+        query = validated(ClassOwnershipQuerySerializer(data=request.query_params))
         result = class_ownership_holders(
             actor=request.user,
             token_id=self.get_object().pk,
@@ -285,8 +281,7 @@ class ShareTokenViewSet(
     def class_rights(self, request, uuid=None, format=None):
         token = self.get_object()
         if request.method == "GET":
-            query = ClassRightsQuerySerializer(data=request.query_params)
-            query.is_valid(raise_exception=True)
+            query = validated(ClassRightsQuerySerializer(data=request.query_params))
             with class_rights_read(actor=request.user, token=token) as (revisions, administration):
                 current = revisions.first()
                 if key := query.validated_data.get("idempotency_key"):
@@ -298,8 +293,7 @@ class ShareTokenViewSet(
                     administration_appointment=str(administration.pk) if administration else None,
                 )
                 return response
-        serializer = ClassRightsWriteSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(ClassRightsWriteSerializer(data=request.data))
         revision, created = record_class_rights(actor=request.user, token=token, **serializer.validated_data)
         return Response(ClassRightsRevisionSerializer(revision).data, status=201 if created else 200)
 
@@ -313,8 +307,7 @@ class ShareTokenViewSet(
     @action(detail=True, methods=["get"], url_path="class-rights-file")
     def class_rights_file(self, request, uuid=None, format=None):
         token = self.get_object()
-        query = ClassRightsFileQuerySerializer(data=request.query_params)
-        query.is_valid(raise_exception=True)
+        query = validated(ClassRightsFileQuerySerializer(data=request.query_params))
         with class_rights_file(actor=request.user, token=token, **query.validated_data) as (retained, snapshot):
             return stream_stored_file(retained.file, snapshot["mime_type"], filename=snapshot["name"])
 
@@ -378,8 +371,7 @@ class ShareTokenViewSet(
     )
     @action(detail=True, methods=["get"], url_path="register/entries")
     def register_entries(self, request, uuid=None, format=None):
-        filters = RegisterCertificateEntriesQuerySerializer(data=request.query_params)
-        filters.is_valid(raise_exception=True)
+        filters = validated(RegisterCertificateEntriesQuerySerializer(data=request.query_params))
         try:
             wanted = [UUID(value) for value in request.query_params.getlist("entry")]
         except ValueError:
@@ -418,8 +410,7 @@ class ShareTokenViewSet(
         if request.method == "GET":
             preview = preview_company_inspection_copy(actor=request.user, token=token)
             return Response(RegisterInspectionPreviewSerializer(preview).data)
-        serializer = RegisterInspectionRequestSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(RegisterInspectionRequestSerializer(data=request.data))
         content = prepare_company_inspection_copy(actor=request.user, token=token, **serializer.validated_data)
         response = HttpResponse(content, content_type="text/csv")
         response["Content-Disposition"] = f'attachment; filename="register-{token.symbol}-inspection-copy.csv"'
@@ -446,12 +437,10 @@ class ShareTokenViewSet(
     def register_certificate(self, request, uuid=None, format=None):
         token = self.get_object()
         if request.method == "GET":
-            serializer = RegisterCertificateSelectionSerializer(data=request.query_params)
-            serializer.is_valid(raise_exception=True)
+            serializer = validated(RegisterCertificateSelectionSerializer(data=request.query_params))
             preview = preview_company_certificate(actor=request.user, token=token, **serializer.validated_data)
             return Response(RegisterCertificatePreviewSerializer(preview).data)
-        serializer = RegisterCertificateRequestSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(RegisterCertificateRequestSerializer(data=request.data))
         content = prepare_company_certificate(actor=request.user, token=token, **serializer.validated_data)
         sequence = serializer.validated_data["sequence"]
         response = HttpResponse(content, content_type="application/pdf")

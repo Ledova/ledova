@@ -7,6 +7,7 @@ from drf_spectacular.utils import (
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from shared.api.validation import validated
 from shared.views import AuthenticatedReadOnlyViewSet, stream_rechecked_file
 from tokens.models import (
     RegisterAward,
@@ -33,8 +34,7 @@ from tokens.services.register_awards import (
 
 
 def _create(view, request, serializer_class, create):
-    serializer = serializer_class(data=request.data)
-    serializer.is_valid(raise_exception=True)
+    serializer = validated(serializer_class(data=request.data))
     record, created = create(actor=request.user, **serializer.validated_data)
     current = view.get_queryset().get(pk=record.pk)
     return Response(view.get_serializer_class()(current).data, status=201 if created else 200)

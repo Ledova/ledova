@@ -7,6 +7,7 @@ from drf_spectacular.utils import (
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from shared.api.validation import validated
 from shared.views import AuthenticatedReadOnlyViewSet
 from tokens.models import MemberAssociation, MemberInvitation
 from tokens.serializers import member_access as schema
@@ -44,8 +45,7 @@ class MemberAccessViewSet(AuthenticatedReadOnlyViewSet):
         return queryset
 
     def body(self, serializer_class):
-        serializer = serializer_class(data=self.request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(serializer_class(data=self.request.data))
         return serializer.validated_data
 
 

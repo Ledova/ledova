@@ -26,6 +26,7 @@ from companies.services.team import (
     issue_team_invitation,
     revoke_company_appointment,
 )
+from shared.api.validation import validated
 from shared.views import AuthenticatedGenericViewSet
 
 
@@ -58,8 +59,7 @@ class CompanyTeamInvitationViewSet(mixins.ListModelMixin, AuthenticatedGenericVi
 
     @extend_schema(responses={201: CompanyTeamInvitationIssuedSerializer, 200: CompanyTeamInvitationIssuedSerializer})
     def create(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(self.get_serializer(data=request.data))
         data = serializer.validated_data
         invitation, code, created = issue_team_invitation(
             requester=request.user,
@@ -81,8 +81,7 @@ class CompanyTeamInvitationViewSet(mixins.ListModelMixin, AuthenticatedGenericVi
     @extend_schema(request=CompanyTeamInvitationAcceptSerializer, responses={200: OwnCompanyAppointmentSerializer})
     @action(detail=False, methods=["post"])
     def accept(self, request, format=None):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(self.get_serializer(data=request.data))
         appointment = accept_team_invitation(requester=request.user, **serializer.validated_data)
         return Response(OwnCompanyAppointmentSerializer(appointment, context=self.get_serializer_context()).data)
 
@@ -126,16 +125,14 @@ class CompanyAppointmentViewSet(mixins.ListModelMixin, AuthenticatedGenericViewS
     )
     @action(detail=False, methods=["get"], pagination_class=None)
     def team(self, request, format=None):
-        query = CompanyTeamQuerySerializer(data=request.query_params)
-        query.is_valid(raise_exception=True)
+        query = validated(CompanyTeamQuerySerializer(data=request.query_params))
         appointments = company_team(requester=request.user, company_id=query.validated_data["company"])
         return Response(self.get_serializer(appointments, many=True).data)
 
     @extend_schema(request=CompanyAppointmentRevokeSerializer, responses={200: OwnCompanyAppointmentSerializer})
     @action(detail=True, methods=["post"])
     def revoke(self, request, uuid=None, format=None):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        validated(self.get_serializer(data=request.data))
         appointment = revoke_company_appointment(requester=request.user, appointment_id=uuid)
         return Response(OwnCompanyAppointmentSerializer(appointment, context=self.get_serializer_context()).data)
 
@@ -145,7 +142,6 @@ class CompanyAppointmentViewSet(mixins.ListModelMixin, AuthenticatedGenericViewS
     )
     @action(detail=True, methods=["post"], url_path="signup-terms")
     def signup_terms(self, request, uuid=None, format=None):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        serializer = validated(self.get_serializer(data=request.data))
         appointment = accept_signup_terms(requester=request.user, appointment_id=uuid, **serializer.validated_data)
         return Response(OwnCompanyAppointmentSerializer(appointment, context=self.get_serializer_context()).data)
