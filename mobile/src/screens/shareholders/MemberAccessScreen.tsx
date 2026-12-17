@@ -28,9 +28,8 @@ import {
   Section,
 } from '../../components/Ledger';
 import { CustomModal } from '../../components/modal';
-import { Page } from '../../components/Page';
+import { Page, useRefreshControl } from '../../components/Page';
 import { Field } from '../../components/Field';
-import { useAppTheme } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
 import { RegisterLoadState, RegisterUnavailable } from '../../components/RegisterAccess';
@@ -63,12 +62,12 @@ function CompanyMemberAccess({
 }: CompanyPageProps & {
   inviteMember?: string;
 }) {
-  const theme = useAppTheme();
   const scroll = useRef<ScrollViewInstance>(null);
   const source = useCompanyRegisters(owner, currentOwner, company, 'member access', available);
-  const [refreshing, setRefreshing] = useState(false);
   const [open, setOpen] = useState(false);
   const toTop = useCallback(() => scroll.current?.scrollTo({ y: 0, animated: false }), []);
+  const refreshControl = useRefreshControl(!available || open, () => source.retry());
+
   return (
     <Page
       ref={scroll}
@@ -78,18 +77,7 @@ function CompanyMemberAccess({
       links={!open && <WorkspaceLinks current="MemberAccess" />}
       available={available && source.sourceReady}
       unavailable={<RegisterUnavailable owner={owner} available={available} source={source} />}
-      refreshControl={
-        <RefreshControl
-          testID="member-access-refresh"
-          refreshing={refreshing}
-          tintColor={theme.colors.interactive.active}
-          onRefresh={() => {
-            if (!available || refreshing || open) return;
-            setRefreshing(true);
-            void source.retry().finally(() => setRefreshing(false));
-          }}
-        />
-      }
+      refreshControl={<RefreshControl testID="member-access-refresh" {...refreshControl} />}
     >
       <RegisterLoadState source={source} loading={!source.registers} invalid={false} />
       {!!source.registers && (
@@ -101,7 +89,7 @@ function CompanyMemberAccess({
           sourceReady={source.sourceReady}
           available={available && source.sourceReady}
           inviteMember={inviteMember}
-          refreshing={refreshing}
+          refreshing={refreshControl.refreshing}
           onOpenChange={setOpen}
           toTop={toTop}
         />

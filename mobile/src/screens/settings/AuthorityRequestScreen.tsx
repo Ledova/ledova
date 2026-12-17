@@ -31,10 +31,10 @@ import {
 } from '../../components/Ledger';
 import { AccountCheck } from '../../components/AccountCheck';
 import { CustomModal } from '../../components/modal';
-import { Page } from '../../components/Page';
+import { Page, useRefreshControl } from '../../components/Page';
 import { Checkbox } from '../../components/Field';
 import { PUBLIC_LINKS } from '../../config/publicLinks';
-import { useAppTheme, useThemedStyles } from '../../contexts';
+import { useThemedStyles } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { shareDocumentCopy, shareFile } from '../../services/documentCopies';
@@ -81,7 +81,6 @@ function OwnAuthorityRequest({
   currentOwner: () => OrderSubmissionOwner | null;
   uuid: string;
 }) {
-  const theme = useAppTheme();
   const styles = useCompanyStyles();
   const { history, lifecycle, opening } = useAuthorityRequests({
     owner,
@@ -91,7 +90,6 @@ function OwnAuthorityRequest({
     save: shareEvidence,
   });
   usePreventRemove(lifecycle.isPending, () => {});
-  const [refreshing, setRefreshing] = useState(false);
   const request = history.data?.find((item) => item.uuid === uuid);
   let content: ReactNode;
   if (history.isError)
@@ -122,22 +120,14 @@ function OwnAuthorityRequest({
       </>
     );
   const shown = request && !history.isError ? request : undefined;
+  const refreshControl = useRefreshControl(lifecycle.isPending, () => history.refetch());
+
   return (
     <Page
       testID="authority-request-scroll"
       title={shown ? shown.companyIdentityRaw.name : TITLE}
       lede={shown ? `Authority request · ACN ${shown.companyIdentityRaw.acn}` : undefined}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          tintColor={theme.colors.interactive.active}
-          onRefresh={() => {
-            if (refreshing || lifecycle.isPending) return;
-            setRefreshing(true);
-            void history.refetch().finally(() => setRefreshing(false));
-          }}
-        />
-      }
+      refreshControl={<RefreshControl {...refreshControl} />}
     >
       {content}
     </Page>

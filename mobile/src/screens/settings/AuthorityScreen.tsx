@@ -25,8 +25,8 @@ import {
 } from '../../components/Ledger';
 import { AccountCheck } from '../../components/AccountCheck';
 import { CompanyContextNotice } from '../../components/CompanyContextNotice';
-import { Page } from '../../components/Page';
-import { useAppTheme, useMemberRecordsState, useThemedStyles } from '../../contexts';
+import { Page, useRefreshControl } from '../../components/Page';
+import { useMemberRecordsState, useThemedStyles } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
@@ -58,7 +58,6 @@ function OwnAuthorityRequests({
   owner: OrderSubmissionOwner;
   currentOwner: () => OrderSubmissionOwner | null;
 }) {
-  const theme = useAppTheme();
   const styles = useCompanyStyles();
   const look = useThemedStyles((theme) => ({
     hidden: { display: 'none' as const },
@@ -73,7 +72,6 @@ function OwnAuthorityRequests({
     session: orderSubmissionSession,
   });
   const [preparing, setPreparing] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
   const scroll = useRef<ScrollViewInstance>(null);
   useEffect(() => {
     if (preparing) scroll.current?.scrollTo({ y: 0, animated: false });
@@ -83,23 +81,15 @@ function OwnAuthorityRequests({
     setPreparing(false);
   };
   const requests = history.data ?? [];
+  const refreshControl = useRefreshControl(preparing, () => Promise.all([history.refetch(), companies.refetch()]));
+
   return (
     <Page
       ref={scroll}
       testID="authority-scroll"
       title={TITLE}
       lede="Manage your own company appointment and its authorisation declaration."
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          tintColor={theme.colors.interactive.active}
-          onRefresh={() => {
-            if (refreshing || preparing) return;
-            setRefreshing(true);
-            void Promise.all([history.refetch(), companies.refetch()]).finally(() => setRefreshing(false));
-          }}
-        />
-      }
+      refreshControl={<RefreshControl {...refreshControl} />}
     >
       {!!recorded && <Outcome>{`Request recorded. ${recorded.verificationMessage}`}</Outcome>}
       <View style={preparing && look.hidden}>

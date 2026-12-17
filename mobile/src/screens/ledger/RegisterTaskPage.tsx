@@ -1,11 +1,10 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { RefreshControl, Text } from 'react-native';
 import type { OrderSubmissionOwner, TokenHoldersResponse } from '@ledova/shared';
 import { FilterPopover } from '../../components/FilterPopover';
-import { Page } from '../../components/Page';
+import { Page, useRefreshControl } from '../../components/Page';
 import { RegisterLoadState, RegisterUnavailable } from '../../components/RegisterAccess';
 import { SelectField } from '../../components/SelectField';
-import { useAppTheme } from '../../contexts';
 import type { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
 import type { useRecordFocus } from '../../hooks/useRecordFocus';
 import { useLedgerStyles } from './useLedgerStyles';
@@ -41,11 +40,11 @@ export function RegisterTaskPage({
   onRefresh: () => Promise<unknown>;
   children: (register: TokenHoldersResponse | undefined, registers: TokenHoldersResponse[]) => ReactNode;
 }) {
-  const theme = useAppTheme();
   const look = useLedgerStyles();
-  const [refreshing, setRefreshing] = useState(false);
   const registers = source.registers ?? [];
   const register = registers.find(({ token }) => token.uuid === chosen) ?? registers[0];
+  const refreshControl = useRefreshControl(!available || busy, () => onRefresh());
+
   return (
     <Page
       ref={page}
@@ -77,18 +76,7 @@ export function RegisterTaskPage({
           </FilterPopover>
         ) : undefined
       }
-      refreshControl={
-        <RefreshControl
-          testID={refreshTestID}
-          refreshing={refreshing}
-          tintColor={theme.colors.interactive.active}
-          onRefresh={() => {
-            if (!available || refreshing || busy) return;
-            setRefreshing(true);
-            void onRefresh().finally(() => setRefreshing(false));
-          }}
-        />
-      }
+      refreshControl={<RefreshControl testID={refreshTestID} {...refreshControl} />}
     >
       <RegisterLoadState source={source} loading={!source.sourceReady && !register} />
       {source.sourceReady && register && (

@@ -1,9 +1,9 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { RefreshControl, Text } from 'react-native';
 import type { useMemberRecords } from '@ledova/shared';
-import { useAppTheme } from '../contexts';
 import { useCompanyStyles } from '../hooks/useCompanyStyles';
 import { Action, Actions, ErrorText } from './Ledger';
+import { useRefreshControl } from './Page';
 
 type Read = ReturnType<typeof useMemberRecords>;
 
@@ -51,18 +51,7 @@ export function RecordGate({
 }
 
 export function useMemberRefresh(read: Read, testID?: string, refresh: () => Promise<unknown> = read.refresh) {
-  const theme = useAppTheme();
-  const [refreshing, setRefreshing] = useState(false);
-  return (
-    <RefreshControl
-      testID={testID}
-      refreshing={refreshing}
-      tintColor={theme.colors.interactive.active}
-      onRefresh={() => {
-        if (read.busy || refreshing) return;
-        setRefreshing(true);
-        void refresh().finally(() => setRefreshing(false));
-      }}
-    />
-  );
+  const refreshControl = useRefreshControl(read.busy, () => refresh());
+
+  return <RefreshControl testID={testID} {...refreshControl} />;
 }

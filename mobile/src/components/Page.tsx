@@ -4,13 +4,14 @@ import {
   useContext,
   useLayoutEffect,
   useRef,
+  useState,
   type ReactNode,
   type Ref,
   type RefObject,
 } from 'react';
 import { ScrollView, Text, View, type ScrollViewProps, type ScrollViewInstance, type ViewInstance } from 'react-native';
 import { useNavigation, type NavigationProp, type NavigationState, type ParamListBase } from '@react-navigation/native';
-import { useThemedStyles } from '../contexts';
+import { useAppTheme, useThemedStyles } from '../contexts';
 import { InSignedInFrame, type FrameOptions } from './InSignedInFrame';
 
 export const PageScroll = createContext<(node: ViewInstance | null, keyboardTop?: number) => void>(() => {});
@@ -27,6 +28,20 @@ type PageProps = Pick<ScrollViewProps, 'testID' | 'onScroll' | 'refreshControl' 
   unavailable?: ReactNode;
   children?: ReactNode;
 };
+
+export function useRefreshControl(blocked: boolean, refresh: () => Promise<unknown>) {
+  const theme = useAppTheme();
+  const [refreshing, setRefreshing] = useState(false);
+  return {
+    refreshing,
+    tintColor: theme.colors.interactive.active,
+    onRefresh: () => {
+      if (blocked || refreshing) return;
+      setRefreshing(true);
+      void refresh().finally(() => setRefreshing(false));
+    },
+  };
+}
 
 export function Page({
   ref,

@@ -22,7 +22,7 @@ import {
   Section,
   ShowMore,
 } from '../../components/Ledger';
-import { Page } from '../../components/Page';
+import { Page, useRefreshControl } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
 import { CompanyScopedPage } from '../../components/CompanyScopedPage';
 import { useOwnerGuard } from '../../hooks/useOwnerGuard';
@@ -59,7 +59,6 @@ function OwnCompanyPack({
   const styles = useCompanyStyles();
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
   const guard = useOwnerGuard(owner, currentOwner, 'Your signed-in account changed. Reopen the register.');
   const { appointments, appointment, check } = useCompanyPackAuthority({
     owner,
@@ -74,6 +73,13 @@ function OwnCompanyPack({
     accessibilityElementsHidden: !formReady,
     importantForAccessibility: formReady ? ('auto' as const) : ('no-hide-descendants' as const),
   };
+  const refreshControl = useRefreshControl(!sourceReady || open, () =>
+    Promise.all([
+      appointments.refetch(),
+      client.refetchQueries({ queryKey: companyPacksKey(owner, company), exact: true }),
+    ]),
+  );
+
   return (
     <Page
       testID="company-pack-scroll"
@@ -82,20 +88,7 @@ function OwnCompanyPack({
       links={!open && <WorkspaceLinks current="CompanyPack" />}
       available={sourceReady}
       unavailable={<RegisterAccess owner={owner} />}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          tintColor={theme.colors.interactive.active}
-          onRefresh={() => {
-            if (!sourceReady || refreshing || open) return;
-            setRefreshing(true);
-            void Promise.all([
-              appointments.refetch(),
-              client.refetchQueries({ queryKey: companyPacksKey(owner, company), exact: true }),
-            ]).finally(() => setRefreshing(false));
-          }}
-        />
-      }
+      refreshControl={<RefreshControl {...refreshControl} />}
     >
       <Section title="Prepared packs">
         {appointments.isError ? (

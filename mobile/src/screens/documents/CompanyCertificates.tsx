@@ -20,10 +20,9 @@ import {
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { FilterPopover } from '../../components/FilterPopover';
 import { Action, FormActions, LinkRow, LoadError, LoadMore, Loading, Rows, Section } from '../../components/Ledger';
-import { Page } from '../../components/Page';
+import { Page, useRefreshControl } from '../../components/Page';
 import { Field } from '../../components/Field';
 import { SelectField } from '../../components/SelectField';
-import { useAppTheme } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { DocumentClass } from './DocumentClass';
@@ -56,15 +55,15 @@ export function CompanyCertificates({
   chosen: string | null;
   onChoose: (token: string) => void;
 }) {
-  const theme = useAppTheme();
   const navigation = useNavigation<NavigationProp<SignedInStackParamList>>();
   const styles = useCompanyStyles();
   const [filters, setFilters] = useState(UNFILTERED);
   const [editing, setEditing] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
   const source = useCompanyCertificates(owner, currentOwner, company, chosen, filters, orderSubmissionSession);
   const selected = source.options.find((item) => item.uuid === source.token);
   const retry = () => source.retry().catch(() => undefined);
+  const refreshControl = useRefreshControl(editing, () => retry());
+
   return (
     <Page
       testID="certificates-scroll"
@@ -74,18 +73,7 @@ export function CompanyCertificates({
           <CertificateFilters key={selected.uuid} applied={filters} disabled={editing} onApply={setFilters} />
         ) : undefined
       }
-      refreshControl={
-        <RefreshControl
-          testID="certificates-refresh"
-          refreshing={refreshing}
-          tintColor={theme.colors.interactive.active}
-          onRefresh={() => {
-            if (refreshing || editing) return;
-            setRefreshing(true);
-            void retry().finally(() => setRefreshing(false));
-          }}
-        />
-      }
+      refreshControl={<RefreshControl testID="certificates-refresh" {...refreshControl} />}
     >
       <Section title="Certificate records">
         <DocumentClass classes={source.options} selected={selected?.uuid} disabled={editing} onChoose={onChoose} />
