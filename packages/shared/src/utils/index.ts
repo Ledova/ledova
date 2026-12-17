@@ -123,6 +123,7 @@ export { classFacts, ownershipSummary } from './register-ownership';
 export { wholeShares } from './share-quantities';
 export {
   memberAwards,
+  memberClassPosition,
   memberLabel,
   ownershipColorIndex,
   ownershipMetrics,

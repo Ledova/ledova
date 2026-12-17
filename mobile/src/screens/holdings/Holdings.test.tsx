@@ -1523,7 +1523,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
   expect(screen.getByLabelText('Your shares: 10')).toBeTruthy();
   expect(screen.getByLabelText('Current shareholders: 3')).toBeTruthy();
   expect(screen.getByText('ORD · 100.00% of all shares')).toBeTruthy();
-  expect(screen.getByText('You: 10')).toBeTruthy();
+  expect(screen.getByText(/You hold 10\s+25\.00% of class/)).toBeTruthy();
   await view.rerender(<InvitationScreen />);
   await fireEvent.changeText(screen.getByLabelText('Link or code from the email'), OTHER_CODE);
   const acceptOther = await screen.findByRole('button', { name: 'Accept (invitation)' });
@@ -1541,7 +1541,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
   expect(acceptances[1][1]).toEqual(acceptances[2][1]);
   await fireEvent.press(
     await screen.findByRole('button', {
-      name: 'Explore Ordinary (ORD), 40 issued shares, 100.00% of company issued shares, You: 10',
+      name: 'Explore Ordinary (ORD), 40 issued shares, 100.00% of company issued shares, You hold 10, 25.00% of class',
     }),
   );
   expect(screen.getByLabelText('Your share of this class: 25.00%')).toBeTruthy();

@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { CaretRightIcon } from '@phosphor-icons/react';
 import {
-  formatShareCount,
+  memberClassPosition,
   rankOwnershipClasses,
   searchRows,
   shareCount,
@@ -127,9 +127,9 @@ export function OwnershipClasses({
                   >
                     {row.issuedSupply === null ? 'Not recorded' : shareCount(row.issuedSupply)}
                     <span className="sr-only"> {personalOnly ? 'held by you' : 'issued'}</span>
-                    {!personalOnly && hasMember && row.ownShares !== null && BigInt(row.ownShares) > 0n && (
-                      <span className="mt-0.5 block text-xs font-normal text-text-muted">
-                        You: {formatShareCount(row.ownShares)}
+                    {hasMember && (
+                      <span className="mt-0.5 block whitespace-pre-line text-xs font-normal text-text-muted empty:hidden">
+                        {memberClassPosition(row, personalOnly)?.join('\n')}
                       </span>
                     )}
                   </span>

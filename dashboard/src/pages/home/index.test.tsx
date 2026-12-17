@@ -312,6 +312,7 @@ it('invites and associates a member, recovers one exact request and refuses cach
   const shareClasses = screen.getByRole('list', { name: 'Share classes' });
   expect(within(shareClasses).getByRole('button', { name: 'Explore Ordinary (ORD)' })).toBeTruthy();
   expect(within(shareClasses).getByText('10 shares')).toBeTruthy();
+  expect(within(shareClasses).queryByText(/of class/)).toBeNull();
   expect(screen.queryByText(MEMBER_RECORD.name)).toBeNull();
   expect(screen.queryByText(MEMBER_RECORD.residentialAddress)).toBeNull();
   expect(screen.queryByRole('button', { name: 'Read own entries for Ordinary' })).toBeNull();
@@ -360,6 +361,8 @@ it('invites and associates a member, recovers one exact request and refuses cach
   expect(screen.queryByRole('button', { name: 'Your shares' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Back to overview' })).toBeNull();
   const preference = screen.getByRole('button', { name: 'Explore Preference (PRF)' });
+  expect(within(shareClasses).getByText('You hold 10 1.00% of class')).toBeTruthy();
+  expect(within(preference).queryByText(/You hold/)).toBeNull();
   fireEvent.click(preference);
   await screen.findByRole('heading', { name: 'Preference' });
   const classDetails = screen.getByRole('heading', { name: 'Preference' }).closest('section')!;
@@ -482,11 +485,11 @@ it('invites and associates a member, recovers one exact request and refuses cach
   expect(screen.queryByRole('list', { name: 'Your companies' })).toBeNull();
   await switchCompany('Company 2', 'company 2');
   expect((await screen.findByRole('region', { name: 'Company ownership summary' })).textContent).toContain('2,000');
-  expect(screen.getByRole('list', { name: 'Share classes' }).textContent).toContain('You: 20');
+  expect(screen.getByRole('list', { name: 'Share classes' }).textContent).toContain('You hold 20');
   expect(screen.queryByText('1,500')).toBeNull();
   await switchCompany('Company 3', 'company 3');
   expect((await screen.findByRole('region', { name: 'Company ownership summary' })).textContent).toContain('3,000');
-  expect(screen.getByRole('list', { name: 'Share classes' }).textContent).toContain('You: 30');
+  expect(screen.getByRole('list', { name: 'Share classes' }).textContent).toContain('You hold 30');
   expect(screen.queryByText('2,000')).toBeNull();
   await switchCompany(MEMBER_RECORD.company.name);
   expect((await screen.findByRole('region', { name: 'Company ownership summary' })).textContent).toContain('1,500');

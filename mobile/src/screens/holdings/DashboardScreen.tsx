@@ -7,6 +7,7 @@ import {
   formatDate,
   formatShareCount,
   memberAwards,
+  memberClassPosition,
   memberLabel,
   ownershipLabel,
   ownMemberRecordsKey,
@@ -705,10 +706,7 @@ function OwnershipClasses({ view, onChoose }: { view: Ownership; onChoose: (toke
           {rankOwnershipClasses(classes).map((row) => {
             const percentage = shown && row.issuedSupply !== null ? sharePercentage(row.issuedSupply, total) : null;
             const proportion = personalOnly && percentage ? `${percentage} ${PERSONAL_OWNERSHIP.basis}` : percentage;
-            const held =
-              !personalOnly && row.ownShares !== null && BigInt(row.ownShares) > 0n
-                ? `You: ${formatShareCount(row.ownShares)}`
-                : null;
+            const held = memberClassPosition(row, personalOnly);
             return (
               <ShareClassRow
                 key={row.uuid}
@@ -722,7 +720,7 @@ function OwnershipClasses({ view, onChoose }: { view: Ownership; onChoose: (toke
                 ]
                   .filter(Boolean)
                   .join(' · ')}
-                holding={held}
+                holding={held?.join('\n')}
                 color={theme.colors.chart[ownershipColorIndex(classes, row.uuid)]}
                 accessibilityLabel={[
                   `Explore ${row.name} (${row.symbol})`,
@@ -730,7 +728,7 @@ function OwnershipClasses({ view, onChoose }: { view: Ownership; onChoose: (toke
                     ? 'Not recorded'
                     : `${formatShareCount(row.issuedSupply)} ${personalOnly ? 'held by you' : 'issued shares'}`,
                   proportion && `${proportion} ${personalOnly ? 'in this company' : 'of company issued shares'}`,
-                  held,
+                  held?.join(', '),
                 ]
                   .filter(Boolean)
                   .join(', ')}

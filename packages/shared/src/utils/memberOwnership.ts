@@ -1,7 +1,7 @@
 import type { CompanyOwnershipSummary } from '../types/domain/company-token';
 import type { OwnMemberRecord } from '../types/domain/member-access';
 import { formatDate } from './date';
-import { formatShareCount, shareCount } from './formatting';
+import { formatShareCount, shareCount, sharePercentage } from './formatting';
 import { validMemberHoldings } from './share-quantities';
 
 export type OwnershipClass = Pick<
@@ -10,6 +10,14 @@ export type OwnershipClass = Pick<
 > & {
   ownShares: string | null;
 };
+
+export function memberClassPosition({ ownShares, issuedSupply }: OwnershipClass, personalOnly: boolean) {
+  if (personalOnly || ownShares === null || BigInt(ownShares) === 0n) return null;
+  const held = `You hold ${formatShareCount(ownShares)}`;
+  return issuedSupply === null || issuedSupply === '0'
+    ? [held]
+    : [held, `${sharePercentage(ownShares, issuedSupply)} of class`];
+}
 
 export function memberLabel({ awards }: OwnMemberRecord) {
   return awards.length ? `Member · ${awards.length} employee award${awards.length === 1 ? '' : 's'}` : 'Member';
