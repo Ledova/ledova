@@ -22,9 +22,7 @@ from tokens.services.register_allotments import (
     prepare_allotment,
     preview_allotment_decision,
 )
-from tokens.views.register_proposal import RegisterProposalViewSet, with_decisions
-
-FILTERS = {"company": "company_id", "token": "token_id", "member": "member", "status": "status"}
+from tokens.views.register_proposal import RegisterProposalViewSet
 
 
 @extend_schema_view(
@@ -41,6 +39,9 @@ class RegisterAllotmentViewSet(RegisterProposalViewSet):
     queryset = RegisterAllotment.objects.none()
     serializer_class = RegisterAllotmentSerializer
     scoped_model = RegisterAllotment
+    filters = {"company": "company_id", "token": "token_id", "member": "member", "status": "status"}
+    approved_function = ALLOTMENTS.approved_function
+    related = ("agreement", "contribution")
     http_method_names = RegisterProposalViewSet.deletable_methods
     operator_actions = RegisterProposalViewSet.operator_actions | {
         "destroy",
@@ -57,27 +58,12 @@ class RegisterAllotmentViewSet(RegisterProposalViewSet):
         "A delete of one still awaiting a decision runs the bounded delete command under current preparation authority."
     )
 
-    def filter_queryset(self, queryset):
-        queryset = super().filter_queryset(queryset)
-        for name, field in FILTERS.items():
-            value = self.request.query_params.get(name)
-            if value:
-                queryset = queryset.filter(**{field: value})
-        return with_decisions(queryset.select_related("agreement", "contribution"), ALLOTMENTS.approved_function)
-
-    def _respond(self, allotment, status=200):
-        current = with_decisions(self.get_queryset(), ALLOTMENTS.approved_function).get(pk=allotment.pk)
-        return Response(RegisterAllotmentSerializer(current).data, status=status)
-
     @extend_schema(
         request=RegisterAllotmentCreateSerializer,
         responses={201: RegisterAllotmentSerializer, 200: RegisterAllotmentSerializer},
     )
     def create(self, request):
-        serializer = RegisterAllotmentCreateSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        allotment, created = prepare_allotment(actor=request.user, **serializer.validated_data)
-        return self._respond(allotment, 201 if created else 200)
+        return self._create(request, RegisterAllotmentCreateSerializer, prepare_allotment)
 
     def _private_file(self, allotment, source):
         response = stream_stored_file(source.file, source.evidence_snapshot["mime_type"])

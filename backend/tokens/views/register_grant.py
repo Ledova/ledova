@@ -23,9 +23,7 @@ from tokens.services.register_grants import (
     prepare_grant,
     preview_grant_decision,
 )
-from tokens.views.register_proposal import RegisterProposalViewSet, with_decisions
-
-FILTERS = {"company": "company_id", "token": "token_id", "member": "member", "status": "status"}
+from tokens.views.register_proposal import RegisterProposalViewSet
 
 
 @extend_schema_view(
@@ -42,6 +40,8 @@ class RegisterGrantViewSet(RegisterProposalViewSet):
     queryset = RegisterGrant.objects.none()
     serializer_class = RegisterGrantSerializer
     scoped_model = RegisterGrant
+    filters = {"company": "company_id", "token": "token_id", "member": "member", "status": "status"}
+    approved_function = GRANTS.approved_function
     http_method_names = RegisterProposalViewSet.deletable_methods
     operator_actions = RegisterProposalViewSet.operator_actions | {
         "destroy",
@@ -58,26 +58,11 @@ class RegisterGrantViewSet(RegisterProposalViewSet):
         "A delete of one still awaiting a decision runs the bounded delete command under current preparation authority."
     )
 
-    def filter_queryset(self, queryset):
-        queryset = super().filter_queryset(queryset)
-        for name, field in FILTERS.items():
-            value = self.request.query_params.get(name)
-            if value:
-                queryset = queryset.filter(**{field: value})
-        return with_decisions(queryset, GRANTS.approved_function)
-
-    def _respond(self, grant, status=200):
-        current = with_decisions(self.get_queryset(), GRANTS.approved_function).get(pk=grant.pk)
-        return Response(RegisterGrantSerializer(current).data, status=status)
-
     @extend_schema(
         request=RegisterGrantCreateSerializer, responses={201: RegisterGrantSerializer, 200: RegisterGrantSerializer}
     )
     def create(self, request):
-        serializer = RegisterGrantCreateSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        grant, created = prepare_grant(actor=request.user, **serializer.validated_data)
-        return self._respond(grant, 201 if created else 200)
+        return self._create(request, RegisterGrantCreateSerializer, prepare_grant)
 
     def _private_file(self, grant, stored, mime_type):
         response = stream_stored_file(stored, mime_type)
