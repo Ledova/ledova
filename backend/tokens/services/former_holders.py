@@ -22,6 +22,13 @@ logger = logging.getLogger(__name__)
 MINIMUM_RETENTION_DAYS = 2557
 
 
+def _purge(queryset, description):
+    removed, _ = queryset.delete()
+    if removed:
+        logger.info(f"Removed {removed} {description}")
+    return removed
+
+
 def retention_cutoff(now=None):
     days = settings.FORMER_MEMBER_RETENTION_DAYS
     if days < MINIMUM_RETENTION_DAYS:
@@ -31,10 +38,10 @@ def retention_cutoff(now=None):
 
 def purge_imported_former_members(now=None) -> int:
     cutoff = retention_cutoff(now)
-    removed, _ = ImportedFormerMember.objects.filter(ceased_on__lt=cutoff).delete()
-    if removed:
-        logger.info(f"Removed {removed} imported former-member records that passed the seven-year clock")
-    return removed
+    return _purge(
+        ImportedFormerMember.objects.filter(ceased_on__lt=cutoff),
+        "imported former-member records that passed the seven-year clock",
+    )
 
 
 def purge_member_particulars(now=None) -> int:
@@ -51,10 +58,10 @@ def purge_member_particulars(now=None) -> int:
         .filter(left_on__lt=cutoff)
         .values_list("pk", flat=True)
     )
-    removed, _ = RegisterMemberParticulars.objects.filter(pk__in=expired).delete()
-    if removed:
-        logger.info(f"Removed {removed} member particulars that passed the seven-year clock after the last holding")
-    return removed
+    return _purge(
+        RegisterMemberParticulars.objects.filter(pk__in=expired),
+        "member particulars that passed the seven-year clock after the last holding",
+    )
 
 
 def _positions_with_exit():
@@ -80,15 +87,12 @@ def purge_member_cessations(now=None) -> int:
     expired = RegisterMemberCessation.objects.filter(ceased_on__lt=retention_cutoff(now)).exclude(
         member_id__in=RegisterPosition.objects.filter(shares__gt=0).values("member_id")
     )
-    removed, _ = expired.delete()
-    if removed:
-        logger.info(f"Removed {removed} ledger cessation records that passed the seven-year clock")
-    return removed
+    return _purge(expired, "ledger cessation records that passed the seven-year clock")
 
 
 def purge_register_exports(now=None) -> int:
     cutoff = retention_cutoff(now)
-    removed, _ = RegisterExport.objects.filter(created_at__date__lt=cutoff).delete()
-    if removed:
-        logger.info(f"Removed {removed} register export records that passed the seven-year clock")
-    return removed
+    return _purge(
+        RegisterExport.objects.filter(created_at__date__lt=cutoff),
+        "register export records that passed the seven-year clock",
+    )
