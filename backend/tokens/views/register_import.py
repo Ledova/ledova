@@ -23,9 +23,7 @@ from tokens.services.register_imports import (
     prepare_import,
     preview_import_decision,
 )
-from tokens.views.register_proposal import RegisterProposalViewSet, with_decisions
-
-FILTERS = {"company": "company_id", "token": "token_id", "status": "status"}
+from tokens.views.register_proposal import RegisterProposalViewSet
 
 
 @extend_schema_view(
@@ -41,6 +39,8 @@ class RegisterImportViewSet(RegisterProposalViewSet):
     queryset = RegisterImport.objects.none()
     serializer_class = RegisterImportSerializer
     scoped_model = RegisterImport
+    filters = {"company": "company_id", "token": "token_id", "status": "status"}
+    approved_function = IMPORTS.approved_function
     http_method_names = RegisterProposalViewSet.deletable_methods
     operator_actions = RegisterProposalViewSet.operator_actions | {
         "destroy",
@@ -57,27 +57,12 @@ class RegisterImportViewSet(RegisterProposalViewSet):
         "A delete of one still awaiting a decision runs the bounded delete command under current preparation authority."
     )
 
-    def filter_queryset(self, queryset):
-        queryset = super().filter_queryset(queryset)
-        for name, field in FILTERS.items():
-            value = self.request.query_params.get(name)
-            if value:
-                queryset = queryset.filter(**{field: value})
-        return with_decisions(queryset, IMPORTS.approved_function)
-
-    def _respond(self, proposal, status=200):
-        current = with_decisions(self.get_queryset(), IMPORTS.approved_function).get(pk=proposal.pk)
-        return Response(RegisterImportSerializer(current).data, status=status)
-
     @extend_schema(
         request=RegisterImportCreateSerializer,
         responses={201: RegisterImportSerializer, 200: RegisterImportSerializer},
     )
     def create(self, request):
-        serializer = RegisterImportCreateSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        proposal, created = prepare_import(actor=request.user, **serializer.validated_data)
-        return self._respond(proposal, 201 if created else 200)
+        return self._create(request, RegisterImportCreateSerializer, prepare_import)
 
     @extend_schema(responses={(200, "*/*"): OpenApiTypes.BINARY})
     @action(detail=True, methods=["get"], url_path="asic-file")

@@ -22,15 +22,7 @@ from tokens.services.register_transfers import (
     prepare_transfer,
     preview_transfer_decision,
 )
-from tokens.views.register_proposal import RegisterProposalViewSet, with_decisions
-
-FILTERS = {
-    "company": "company_id",
-    "token": "token_id",
-    "from_member": "from_member",
-    "to_member": "to_member",
-    "status": "status",
-}
+from tokens.views.register_proposal import RegisterProposalViewSet
 
 
 @extend_schema_view(
@@ -48,6 +40,15 @@ class RegisterTransferViewSet(RegisterProposalViewSet):
     queryset = RegisterTransfer.objects.none()
     serializer_class = RegisterTransferSerializer
     scoped_model = RegisterTransfer
+    filters = {
+        "company": "company_id",
+        "token": "token_id",
+        "from_member": "from_member",
+        "to_member": "to_member",
+        "status": "status",
+    }
+    approved_function = TRANSFERS.approved_function
+    related = ("register_entry",)
     http_method_names = RegisterProposalViewSet.deletable_methods
     operator_actions = RegisterProposalViewSet.operator_actions | {
         "destroy",
@@ -63,31 +64,12 @@ class RegisterTransferViewSet(RegisterProposalViewSet):
         "A delete of one still awaiting a decision runs the bounded delete command under current preparation authority."
     )
 
-    def filter_queryset(self, queryset):
-        queryset = super().filter_queryset(queryset)
-        for name, field in FILTERS.items():
-            value = self.request.query_params.get(name)
-            if value:
-                queryset = queryset.filter(**{field: value})
-        return with_decisions(queryset.select_related("register_entry"), TRANSFERS.approved_function)
-
-    def _respond(self, transfer, status=200):
-        current = (
-            with_decisions(self.get_queryset(), TRANSFERS.approved_function)
-            .select_related("register_entry")
-            .get(pk=transfer.pk)
-        )
-        return Response(RegisterTransferSerializer(current).data, status=status)
-
     @extend_schema(
         request=RegisterTransferCreateSerializer,
         responses={201: RegisterTransferSerializer, 200: RegisterTransferSerializer},
     )
     def create(self, request):
-        serializer = RegisterTransferCreateSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        transfer, created = prepare_transfer(actor=request.user, **serializer.validated_data)
-        return self._respond(transfer, 201 if created else 200)
+        return self._create(request, RegisterTransferCreateSerializer, prepare_transfer)
 
     @extend_schema(responses={(200, "*/*"): OpenApiTypes.BINARY})
     @action(detail=True, methods=["get"], url_path="instrument-file")
