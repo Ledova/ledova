@@ -2,14 +2,13 @@ import { useRef, useState } from 'react';
 import {
   REGISTER_ENTRY_COPY,
   appointmentForRegisterStep,
-  hasCurrentRegisterReadAuthority,
   type RegisterEntry,
   type OrderSubmissionOwner,
-  useOwnAppointments,
   entryLabel,
   entryWithPeople,
   useRegisterEntries,
   useRegisterEntryDeletion,
+  useRegisterSectionReadiness,
 } from '@ledova/shared';
 import { Failure, LoadError, Outcome } from '@components/Ledger';
 import { Modal } from '@components/Modal';
@@ -30,16 +29,13 @@ export function ClassChanges({
   company: string;
   visible: boolean;
 }) {
-  const appointments = useOwnAppointments(owner, guard);
+  const { appointments, readable: appointmentReadable } = useRegisterSectionReadiness(owner, guard, company);
   const history = useRegisterEntries(owner, token, guard);
   const removal = useRegisterEntryDeletion({ owner, token, guard });
   const [deleting, setDeleting] = useState<RegisterEntry | null>(null);
   const changes = useRef<HTMLDivElement>(null);
-  const readable =
-    appointments.isSuccess &&
-    appointments.fetchStatus === 'idle' &&
-    hasCurrentRegisterReadAuthority(appointments.data, company);
-  const canPrepare = readable && !!appointmentForRegisterStep(appointments.data, company, 'prepare');
+  const readable = appointmentReadable();
+  const canPrepare = readable && !!appointmentForRegisterStep(appointments.data ?? [], company, 'prepare');
   return (
     <>
       <div ref={changes} tabIndex={-1} className="flex flex-col gap-3 focus:outline-none">
