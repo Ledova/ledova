@@ -15,11 +15,11 @@ import { AuthSubmit } from '../../../components/auth/AuthSubmit';
 import { AuthFooter, AuthFooterText, AuthLink } from '../../../components/auth/AuthFooter';
 import { PasswordToggle } from '../../../components/Input';
 import { Field } from '../../../components/Field';
-import { useSignupFormStyles } from '../useSignupFormStyles';
+import { useAuthFormStyles } from '../../../hooks/useAuthFormStyles';
 
 export function SignUpScreen() {
   const theme = useAppTheme();
-  const formStyles = useSignupFormStyles();
+  const formStyles = useAuthFormStyles();
   const pageStyles = useThemedStyles((theme) => ({
     passwordRequirements: {
       backgroundColor: theme.colors.surface.tertiary,

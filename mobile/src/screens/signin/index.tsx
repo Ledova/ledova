@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { AuthFormLayout } from '../../components/auth/AuthFormLayout';
 import { useSignIn } from './useSignIn';
 import { useAppLock, useAppTheme, useThemedStyles } from '../../contexts';
+import { useAuthFormStyles } from '../../hooks/useAuthFormStyles';
 import { LockIcon, EnvelopeSimpleIcon, WarningCircleIcon, ScanSmileyIcon } from 'phosphor-react-native';
 import type { RootStackParamList } from '../../navigation/AppNavigator';
 import { ScreenHeader } from '../../components/header';
@@ -17,30 +18,8 @@ import { AuthFooter, AuthFooterText, AuthLink } from '../../components/auth/Auth
 
 export function SignInScreen() {
   const theme = useAppTheme();
-  const styles = useThemedStyles((theme) => ({
-    formContainer: {
-      gap: theme.spacing.lg,
-      backgroundColor: theme.colors.surface.raised,
-      borderRadius: theme.borderRadius.lg,
-      borderWidth: 1,
-      borderColor: theme.colors.border.default,
-      padding: theme.spacing.md,
-    },
-    errorContainer: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      backgroundColor: theme.colors.error.default + '1A',
-      borderWidth: 1,
-      borderColor: theme.colors.form.borderError,
-      borderRadius: theme.borderRadius.md,
-      padding: theme.spacing.md,
-    },
-    errorText: {
-      color: theme.colors.form.error,
-      fontSize: theme.fontSize.sm,
-      marginLeft: theme.spacing.sm,
-      flex: 1,
-    },
+  const formStyles = useAuthFormStyles({ gap: true, errorMargin: false });
+  const pageStyles = useThemedStyles((theme) => ({
     buttonContent: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -53,6 +32,7 @@ export function SignInScreen() {
       fontFamily: theme.fontFamily.semibold,
     },
   }));
+  const styles = { ...formStyles, ...pageStyles };
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const queryClient = useQueryClient();
   const {

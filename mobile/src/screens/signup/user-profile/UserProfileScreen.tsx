@@ -12,11 +12,11 @@ import type { RootStackParamList } from '../../../navigation/AppNavigator';
 import { UserIcon, WarningCircleIcon } from 'phosphor-react-native';
 import { FIELD_LIMITS, useRole, useSignupUserProfile } from '@ledova/shared';
 import { useAppTheme, useThemedStyles } from '../../../contexts';
-import { useSignupFormStyles } from '../useSignupFormStyles';
+import { useAuthFormStyles } from '../../../hooks/useAuthFormStyles';
 
 export function UserProfileScreen() {
   const theme = useAppTheme();
-  const formStyles = useSignupFormStyles();
+  const formStyles = useAuthFormStyles();
   const { isCompany, isLoading: roleLoading } = useRole();
   const pageStyles = useThemedStyles((theme) => ({
     container: {
