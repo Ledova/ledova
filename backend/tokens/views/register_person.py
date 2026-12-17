@@ -11,6 +11,7 @@ from tokens.serializers.register_person import (
     RegisterPersonRegistrationSerializer,
 )
 from tokens.services.register_people import add_person, company_people, delete_person
+from tokens.views.creation import created_response
 
 
 class RegisterPersonViewSet(AuthenticatedGenericViewSet):
@@ -42,10 +43,9 @@ class RegisterPersonViewSet(AuthenticatedGenericViewSet):
         responses={200: RegisterPersonRegistrationSerializer, 201: RegisterPersonRegistrationSerializer},
     )
     def create(self, request):
-        serializer = RegisterPersonCreateSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        person, created = add_person(actor=request.user, **serializer.validated_data)
-        return Response(RegisterPersonRegistrationSerializer(person).data, status=201 if created else 200)
+        return created_response(
+            request, RegisterPersonCreateSerializer, add_person, RegisterPersonRegistrationSerializer
+        )
 
     @extend_schema(
         parameters=[

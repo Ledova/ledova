@@ -18,6 +18,7 @@ from tokens.services.register_member_documents import (
     add_member_document,
     delete_member_document,
 )
+from tokens.views.creation import created_response
 
 
 @extend_schema_view(
@@ -60,10 +61,9 @@ class RegisterMemberDocumentViewSet(AuthenticatedReadOnlyViewSet):
         responses={200: RegisterMemberDocumentSerializer, 201: RegisterMemberDocumentSerializer},
     )
     def create(self, request):
-        serializer = RegisterMemberDocumentCreateSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        document, created = add_member_document(actor=request.user, **serializer.validated_data)
-        return Response(RegisterMemberDocumentSerializer(document).data, status=201 if created else 200)
+        return created_response(
+            request, RegisterMemberDocumentCreateSerializer, add_member_document, RegisterMemberDocumentSerializer
+        )
 
     def destroy(self, request, uuid=None):
         delete_member_document(actor=request.user, document=self.get_object())

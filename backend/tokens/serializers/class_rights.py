@@ -1,7 +1,7 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
-from companies.serializers.team import StrictTeamSerializer
+from companies.serializers.strict import StrictObjectSerializer
 from tokens.class_rights_attributes import (
     RIGHTS_DECIMAL,
     RIGHTS_TYPES,
@@ -21,13 +21,13 @@ class ClassRightsDecimalField(serializers.RegexField):
         return super().to_internal_value(data)
 
 
-class ClassRightsVotingSerializer(StrictTeamSerializer):
+class ClassRightsVotingSerializer(StrictObjectSerializer):
     type = serializers.ChoiceField(choices=RIGHTS_TYPES["voting"])
     votes_per_share = ClassRightsDecimalField(required=False)
     conditions = serializers.CharField(max_length=2000, allow_blank=True, required=False)
 
 
-class ClassRightsDividendsSerializer(StrictTeamSerializer):
+class ClassRightsDividendsSerializer(StrictObjectSerializer):
     type = serializers.ChoiceField(choices=RIGHTS_TYPES["dividends"])
     rate = ClassRightsDecimalField(required=False)
     amount = ClassRightsDecimalField(required=False)
@@ -37,7 +37,7 @@ class ClassRightsDividendsSerializer(StrictTeamSerializer):
     conditions = serializers.CharField(max_length=2000, allow_blank=True, required=False)
 
 
-class ClassRightsCapitalSerializer(StrictTeamSerializer):
+class ClassRightsCapitalSerializer(StrictObjectSerializer):
     type = serializers.ChoiceField(choices=RIGHTS_TYPES["capital"])
     multiple = ClassRightsDecimalField(required=False)
     amount = ClassRightsDecimalField(required=False)
@@ -51,27 +51,27 @@ class ClassRightsCapitalSerializer(StrictTeamSerializer):
     conditions = serializers.CharField(max_length=2000, allow_blank=True, required=False)
 
 
-class ClassRightsTransfersSerializer(StrictTeamSerializer):
+class ClassRightsTransfersSerializer(StrictObjectSerializer):
     type = serializers.ChoiceField(choices=RIGHTS_TYPES["transfers"])
     board_consent = serializers.BooleanField(required=False)
     pre_emption = serializers.BooleanField(required=False)
     conditions = serializers.CharField(max_length=2000, allow_blank=True, required=False)
 
 
-class ClassRightsConversionSerializer(StrictTeamSerializer):
+class ClassRightsConversionSerializer(StrictObjectSerializer):
     type = serializers.ChoiceField(choices=RIGHTS_TYPES["conversion"])
     target_class = serializers.CharField(max_length=255, allow_blank=True, required=False)
     ratio = ClassRightsDecimalField(required=False)
     conditions = serializers.CharField(max_length=2000, allow_blank=True, required=False)
 
 
-class ClassRightsRedemptionSerializer(StrictTeamSerializer):
+class ClassRightsRedemptionSerializer(StrictObjectSerializer):
     type = serializers.ChoiceField(choices=RIGHTS_TYPES["redemption"])
     trigger = serializers.ChoiceField(choices=["company", "holder", "event", "custom"], required=False)
     conditions = serializers.CharField(max_length=2000, allow_blank=True, required=False)
 
 
-class ClassRightsAttributesSerializer(StrictTeamSerializer):
+class ClassRightsAttributesSerializer(StrictObjectSerializer):
     voting = ClassRightsVotingSerializer(required=False)
     dividends = ClassRightsDividendsSerializer(required=False)
     capital = ClassRightsCapitalSerializer(required=False)
@@ -87,7 +87,7 @@ class ClassRightsAttributesSerializer(StrictTeamSerializer):
         return attrs
 
 
-class ClassRightsWriteSerializer(StrictTeamSerializer):
+class ClassRightsWriteSerializer(StrictObjectSerializer):
     appointment = serializers.UUIDField()
     idempotency_key = serializers.UUIDField()
     previous_revision = serializers.IntegerField(min_value=0, max_value=2147483646)
@@ -107,13 +107,13 @@ class ClassRightsWriteSerializer(StrictTeamSerializer):
         return value
 
 
-class ClassRightsQuerySerializer(StrictTeamSerializer):
+class ClassRightsQuerySerializer(StrictObjectSerializer):
     page = serializers.IntegerField(min_value=1, required=False)
     page_size = serializers.IntegerField(min_value=1, max_value=100, required=False)
     idempotency_key = serializers.UUIDField(required=False)
 
 
-class ClassRightsFileQuerySerializer(StrictTeamSerializer):
+class ClassRightsFileQuerySerializer(StrictObjectSerializer):
     revision = serializers.UUIDField()
     evidence = serializers.UUIDField()
 

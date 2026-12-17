@@ -1,5 +1,3 @@
-from collections.abc import Mapping
-
 from django.urls import reverse
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
@@ -10,6 +8,7 @@ from companies.models import (
     CompanyCapability,
     CompanyType,
 )
+from companies.serializers.strict import StrictObjectSerializer
 from companies.services.administration import LAST_ADMINISTRATOR, last_administrator
 from companies.services.authority import (
     SIGNUP_DECLARATION_VERSION,
@@ -26,7 +25,8 @@ WITHDRAWN_MESSAGE = (
 )
 
 
-class CompanyAuthorityRequestUploadSerializer(serializers.Serializer):
+class CompanyAuthorityRequestUploadSerializer(StrictObjectSerializer):
+    object_error = "Submit the declaration as an object."
     company = serializers.UUIDField()
     idempotency_key = serializers.UUIDField()
     file = serializers.FileField(required=False)
@@ -37,14 +37,6 @@ class CompanyAuthorityRequestUploadSerializer(serializers.Serializer):
         child=serializers.ChoiceField(choices=CompanyCapability.choices), required=False, default=list
     )
     requested_expires_at = serializers.DateTimeField(required=False, allow_null=True, default=None)
-
-    def to_internal_value(self, data):
-        if not isinstance(data, Mapping):
-            raise serializers.ValidationError({"non_field_errors": ["Submit the declaration as an object."]})
-        unexpected = set(data) - set(self.fields)
-        if unexpected:
-            raise serializers.ValidationError({key: "This field cannot be submitted." for key in sorted(unexpected)})
-        return super().to_internal_value(data)
 
 
 class AuthorityCompanyIdentitySnapshotSerializer(serializers.Serializer):
@@ -63,19 +55,16 @@ class CompanyAuthorityRequestWithdrawalSerializer(serializers.Serializer):
         return super().to_internal_value(data)
 
 
-class CompanyAuthorityRequestAdmissionSerializer(serializers.Serializer):
+class CompanyAuthorityRequestAdmissionSerializer(StrictObjectSerializer):
+    object_error = "Submit the declaration as an object."
     declaration_version = serializers.ChoiceField(choices=[SIGNUP_DECLARATION_VERSION])
     accept_declaration = serializers.BooleanField()
 
     def to_internal_value(self, data):
-        if not isinstance(data, Mapping):
-            raise serializers.ValidationError({"non_field_errors": ["Submit the declaration as an object."]})
-        unexpected = set(data) - set(self.fields)
-        if unexpected:
-            raise serializers.ValidationError({key: "This field cannot be submitted." for key in sorted(unexpected)})
+        data = self.strict_data(data)
         if data.get("accept_declaration") is not True:
             raise serializers.ValidationError({"accept_declaration": "Accept the company authorisation declaration."})
-        return super().to_internal_value(data)
+        return serializers.Serializer.to_internal_value(self, data)
 
 
 class CompanyAppointmentSerializer(serializers.ModelSerializer):

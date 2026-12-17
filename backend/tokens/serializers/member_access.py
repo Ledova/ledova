@@ -2,7 +2,7 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from authentication.serializers.fields import NormalizedEmailField
-from companies.serializers.team import StrictTeamSerializer
+from companies.serializers.strict import StrictObjectSerializer
 from tokens.models import (
     MemberAssociation,
     MemberInvitation,
@@ -14,7 +14,7 @@ from tokens.serializers.ownership import (
 from tokens.services.member_access import _query
 
 
-class MemberInvitationCreateSerializer(StrictTeamSerializer):
+class MemberInvitationCreateSerializer(StrictObjectSerializer):
     operation_id = serializers.UUIDField()
     company = serializers.UUIDField()
     appointment = serializers.UUIDField()
@@ -23,13 +23,13 @@ class MemberInvitationCreateSerializer(StrictTeamSerializer):
     acceptance_deadline = serializers.DateTimeField(required=False, allow_null=True, default=None)
 
 
-class MemberInvitationAcceptSerializer(StrictTeamSerializer):
+class MemberInvitationAcceptSerializer(StrictObjectSerializer):
     code = serializers.RegexField(r"^[A-Za-z0-9_-]{43}$", trim_whitespace=False, write_only=True)
     user_account = serializers.UUIDField()
     confirmation = serializers.BooleanField()
 
 
-class MemberInvitationPreviewRequestSerializer(StrictTeamSerializer):
+class MemberInvitationPreviewRequestSerializer(StrictObjectSerializer):
     code = serializers.RegexField(r"^[A-Za-z0-9_-]{43}$", trim_whitespace=False, write_only=True)
 
 
@@ -109,7 +109,7 @@ class MemberAssociationSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-class MemberAssociationRevokeSerializer(StrictTeamSerializer):
+class MemberAssociationRevokeSerializer(StrictObjectSerializer):
     appointment = serializers.UUIDField()
     idempotency_key = serializers.UUIDField()
     reason = serializers.CharField(max_length=1000)
