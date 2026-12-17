@@ -1,14 +1,9 @@
 import type { ReactNode } from 'react';
-import {
-  appointmentForRegisterStep,
-  useNonPaidIssues as useNonPaidIssueModel,
-  type OrderSubmissionOwner,
-  type RecordRow,
-  type TokenHoldersResponse,
-} from '@ledova/shared';
+import { appointmentForRegisterStep, useNonPaidIssues as useNonPaidIssueModel, type RecordRow } from '@ledova/shared';
 import { GrantForm } from './GrantForm';
 import { GrantRecord } from './GrantRecord';
 import { LoadError, Loading } from '@components/Ledger';
+import type { IssueSectionProps } from './useInvestorIssues';
 
 export function useNonPaidIssues({
   owner,
@@ -27,24 +22,7 @@ export function useNonPaidIssues({
   onClosed,
   reviewTarget,
   onReviewChange,
-}: {
-  owner: OrderSubmissionOwner;
-  guard: () => void;
-  register: TokenHoldersResponse;
-  company: string;
-  sourceReady?: boolean;
-  visible?: boolean;
-  onHeldChange?: (token: string, held: boolean) => void;
-  member: string;
-  onMemberChange: (member: string) => void;
-  award?: string;
-  focusRecord?: { key: string; uuid: string };
-  open: boolean;
-  draft: 'open' | 'paused' | 'closed';
-  onClosed: (recorded?: boolean) => void;
-  reviewTarget: HTMLElement | null;
-  onReviewChange: (uuid: string, open: boolean) => void;
-}) {
+}: IssueSectionProps & { award?: string }) {
   const model = useNonPaidIssueModel({
     owner,
     guard,
