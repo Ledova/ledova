@@ -5,7 +5,6 @@ from django.db import models
 from shared.storage import private_storage
 from tokens.models.register_correction import RegisterProposal
 from tokens.models.register_decision import RegisterDecision
-from tokens.querysets import RegisterProposalQuerySet
 
 
 def particulars_evidence_path(instance, filename):
@@ -13,7 +12,6 @@ def particulars_evidence_path(instance, filename):
 
 
 class RegisterParticularsChange(RegisterProposal):
-    objects = RegisterProposalQuerySet.as_manager()
     company = models.ForeignKey(
         "companies.Company", on_delete=models.PROTECT, related_name="register_particulars_changes"
     )

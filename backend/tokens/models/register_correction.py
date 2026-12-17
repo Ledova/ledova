@@ -21,6 +21,7 @@ class RegisterCorrectionStatus(models.TextChoices):
 
 
 class RegisterProposal(BaseModel):
+    objects = RegisterProposalQuerySet.as_manager()
     submitted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     status = models.CharField(max_length=16, choices=RegisterCorrectionStatus.choices, default="submitted")
     reviewed_by = models.ForeignKey(
@@ -33,12 +34,20 @@ class RegisterProposal(BaseModel):
         abstract = True
 
 
+class RegisterProposalAuthority(RegisterProposal):
+    approving_director = models.CharField(max_length=255)
+    authority_reference = models.CharField(max_length=255)
+    reason = models.CharField(max_length=1000)
+
+    class Meta:
+        abstract = True
+
+
 def correction_evidence_path(instance, filename):
     return f"companies/{instance.company_id}/register-corrections/{instance.pk}/{uuid.uuid4()}.bin"
 
 
-class RegisterCorrection(RegisterProposal):
-    objects = RegisterProposalQuerySet.as_manager()
+class RegisterCorrection(RegisterProposalAuthority):
     company = models.ForeignKey("companies.Company", on_delete=models.PROTECT, related_name="register_corrections")
     register = models.ForeignKey("tokens.ShareRegister", on_delete=models.PROTECT, related_name="corrections")
     corrects = models.ForeignKey("tokens.RegisterEntry", on_delete=models.PROTECT, related_name="proposals")
@@ -48,8 +57,6 @@ class RegisterCorrection(RegisterProposal):
     changes = models.JSONField()
     authority = models.CharField(max_length=24, choices=RegisterCorrectionAuthority.choices)
     approving_director = models.CharField(max_length=255, blank=True)
-    authority_reference = models.CharField(max_length=255)
-    reason = models.CharField(max_length=1000)
     source_document = models.UUIDField(null=True)
     authority_evidence = models.ForeignKey(
         "tokens.RegisterEvidence", on_delete=models.PROTECT, related_name="+", null=True

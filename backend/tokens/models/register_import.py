@@ -6,22 +6,21 @@ from shared.models import BaseModel
 from shared.storage import private_storage
 from tokens.models.register_correction import (
     RegisterCorrectionAuthority,
-    RegisterProposal,
+    RegisterProposalAuthority,
 )
 from tokens.models.register_decision import RegisterDecision
-from tokens.querysets import RegisterProposalQuerySet
 
 
 def import_evidence_path(instance, filename):
     return f"companies/{instance.company_id}/register-imports/{instance.pk}/{uuid.uuid4()}.bin"
 
 
-class RegisterImport(RegisterProposal):
-    objects = RegisterProposalQuerySet.as_manager()
+class RegisterImport(RegisterProposalAuthority):
     company = models.ForeignKey("companies.Company", on_delete=models.PROTECT, related_name="register_imports")
     token = models.ForeignKey("tokens.ShareToken", on_delete=models.PROTECT, related_name="register_imports")
     as_at = models.DateField()
     source_reference = models.CharField(max_length=255, blank=True, default="")
+    approving_director = models.CharField(max_length=255, blank=True)
     source_confirmed = models.BooleanField(default=False)
     correction_of = models.ForeignKey("self", on_delete=models.PROTECT, related_name="corrections", null=True)
     base_sequence = models.PositiveBigIntegerField(null=True, editable=False)
@@ -31,9 +30,6 @@ class RegisterImport(RegisterProposal):
     authority = models.CharField(
         max_length=24, choices=[*RegisterCorrectionAuthority.choices, ("company_records", "Company records")]
     )
-    approving_director = models.CharField(max_length=255, blank=True)
-    authority_reference = models.CharField(max_length=255)
-    reason = models.CharField(max_length=1000)
     source_document = models.UUIDField(null=True)
     evidence_fingerprint = models.CharField(max_length=64)
     evidence_snapshot = models.JSONField(null=True)

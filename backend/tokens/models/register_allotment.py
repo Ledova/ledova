@@ -5,7 +5,7 @@ from django.db import models
 
 from shared.models import BaseModel
 from shared.storage import private_storage
-from tokens.models.register_correction import RegisterProposal
+from tokens.models.register_correction import RegisterProposalAuthority
 from tokens.models.register_decision import RegisterDecision
 from tokens.querysets.register_allotment import RegisterAllotmentQuerySet
 
@@ -42,7 +42,7 @@ class RegisterContribution(RegisterCapitalSource):
     received_on = models.DateField()
 
 
-class RegisterAllotment(RegisterProposal):
+class RegisterAllotment(RegisterProposalAuthority):
     objects = RegisterAllotmentQuerySet.as_manager()
     company = models.ForeignKey("companies.Company", on_delete=models.PROTECT, related_name="register_allotments")
     token = models.ForeignKey("tokens.ShareToken", on_delete=models.PROTECT, related_name="register_allotments")
@@ -56,9 +56,6 @@ class RegisterAllotment(RegisterProposal):
     company_event_on = models.DateField(null=True)
     consideration = models.DecimalField(max_digits=20, decimal_places=2)
     currency = models.CharField(max_length=3, default="AUD")
-    approving_director = models.CharField(max_length=255)
-    authority_reference = models.CharField(max_length=255)
-    reason = models.CharField(max_length=1000)
     authority_evidence = models.ForeignKey("tokens.RegisterEvidence", on_delete=models.PROTECT, related_name="+")
     evidence_fingerprint = models.CharField(max_length=64)
     evidence_snapshot = models.JSONField()
