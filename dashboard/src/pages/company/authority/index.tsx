@@ -12,10 +12,10 @@ import {
   formatShortDate,
   useAuthorityRequests,
   useSubmissionOwner,
-  type OrderSubmissionOwner,
 } from '@ledova/shared';
 import { AuthorityRequestForm } from './AuthorityRequestForm';
 import { AccountCheck } from '@components/AccountCheck';
+import type { OwnerProps } from '@components/OwnerProps';
 
 export default function CompanyAuthorityPage() {
   const { owner, boundary } = useSubmissionOwner();
@@ -34,13 +34,7 @@ export default function CompanyAuthorityPage() {
   );
 }
 
-function OwnAuthorityRequests({
-  owner,
-  currentOwner,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-}) {
+function OwnAuthorityRequests({ owner, currentOwner }: OwnerProps) {
   const context = useCompanyContext();
   const location = useLocation();
   const { guard, recorded, setRecorded, companies, history, company } = useAuthorityRequests({

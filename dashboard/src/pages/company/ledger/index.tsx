@@ -13,7 +13,6 @@ import {
   useSubmissionOwner,
   useUserPreferences,
   USER_PREFERENCES_QUERY_KEY,
-  type OrderSubmissionOwner,
   type TokenHoldersResponse,
   useOwnAppointments,
   useRegisterClasses,
@@ -42,6 +41,7 @@ import { RegisterParticulars } from './RegisterParticulars';
 import { RegisterSetup } from './RegisterSetup';
 import { ShareClasses } from './ShareClasses';
 import { useCompanyRegister } from '@pages/company/shared/useCompanyRegister';
+import type { OwnerProps } from '@components/OwnerProps';
 import { ownerGuard } from '@pages/company/shared/ownerGuard';
 import { useLedgerNavigation } from '@components/LedgerNavigation';
 import { AccountCheck } from '@components/AccountCheck';
@@ -128,13 +128,7 @@ export default function CompanyRegisterPage() {
   );
 }
 
-function OwnRegister({
-  owner,
-  currentOwner,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-}) {
+function OwnRegister({ owner, currentOwner }: OwnerProps) {
   const { setState: setLedgerNavigation } = useLedgerNavigation();
   const companyContext = useCompanyContext();
   const [memberHeld, setMemberHeld] = useState(false);

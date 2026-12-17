@@ -13,7 +13,6 @@ import { useLocation } from 'react-router-dom';
 import {
   formatDate,
   useSubmissionOwner,
-  type OrderSubmissionOwner,
   type OwnCompanyAppointment,
   formatDateTime,
   issuedInvitationDates,
@@ -26,6 +25,7 @@ import { AppointmentRecord } from '@components/AppointmentRecord';
 import { RevokeAppointmentDialog } from '@components/RevokeAppointmentDialog';
 import { TeamInvitationForm } from './TeamInvitationForm';
 import { AccountCheck } from '@components/AccountCheck';
+import type { OwnerProps } from '@components/OwnerProps';
 
 export default function CompanyTeamPage() {
   const { owner, boundary, preferences } = useSubmissionOwner();
@@ -38,13 +38,7 @@ export default function CompanyTeamPage() {
   return <OwnTeam key={`${owner.userUuid}/${owner.ownerAccountUuid}`} owner={owner} currentOwner={boundary.get} />;
 }
 
-function OwnTeam({
-  owner,
-  currentOwner,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-}) {
+function OwnTeam({ owner, currentOwner }: OwnerProps) {
   const settings = useSettingsNavigation();
   const context = useCompanyContext();
   const location = useLocation();
