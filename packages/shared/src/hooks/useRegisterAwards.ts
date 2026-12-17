@@ -1,5 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
-import { READ_TIMING } from '../constants/api';
 import {
   getRegisterAward,
   getRegisterAwardEnds,
@@ -7,15 +5,17 @@ import {
   getRegisterAwardVestings,
   getRegisterAwards,
 } from '../services/register-awards';
-import { readGuardedPages } from '../utils/pagination';
+import { useQuery } from '@tanstack/react-query';
+import { useGuardedPagesQuery } from './useGuardedPagesQuery';
+import { READ_TIMING } from '../constants/api';
+import { useApiClient } from './useApiClient';
+import { registerKey } from './useCompanyOwnership';
+import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
 import {
   hasValidRegisterAwardEnd,
   hasValidRegisterAwardTotals,
   hasValidRegisterAwardVestingReversal,
 } from '../utils/register-awards';
-import { useApiClient } from './useApiClient';
-import { registerKey } from './useCompanyOwnership';
-import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
 
 export function awardsKey(owner: OrderSubmissionOwner, token: string) {
   return [...registerKey(owner), 'awards', token];
@@ -45,18 +45,15 @@ export function useRegisterAwards(
   enabled = true,
   session?: OrderSubmissionSession,
 ) {
-  const apiClient = useApiClient();
   const token = tokens.length === 1 ? tokens[0] : undefined;
   const queryKey = token ? awardsKey(owner, token) : [...companyAwardsKey(owner, company), tokens];
-  const query = useQuery({
+  const query = useGuardedPagesQuery({
     queryKey,
     enabled: enabled && tokens.length > 0,
-    queryFn: async () => {
-      const rows = await readGuardedPages(
-        guard,
-        (page, config) => getRegisterAwards(apiClient, { company, token, page }, config),
-        session,
-      );
+    guard,
+    session,
+    read: (apiClient, page, config) => getRegisterAwards(apiClient, { company, token, page }, config),
+    transform: (rows) => {
       if (
         rows.some((row) => row.company !== company || !tokens.includes(row.token) || !hasValidRegisterAwardTotals(row))
       )
@@ -65,7 +62,6 @@ export function useRegisterAwards(
         (left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt),
       );
     },
-    ...READ_TIMING,
   });
   return { ...query, queryKey };
 }
@@ -105,22 +101,18 @@ export function useRegisterAwardVestings(
   guard: () => void,
   session?: OrderSubmissionSession,
 ) {
-  const apiClient = useApiClient();
-  return useQuery({
+  return useGuardedPagesQuery({
     queryKey: awardVestingsKey(owner, award),
-    queryFn: async () => {
-      const rows = await readGuardedPages(
-        guard,
-        (page, config) => getRegisterAwardVestings(apiClient, { company, award, page }, config),
-        session,
-      );
+    guard,
+    session,
+    read: (apiClient, page, config) => getRegisterAwardVestings(apiClient, { company, award, page }, config),
+    transform: (rows) => {
       if (rows.some((row) => row.company !== company || row.award !== award || !/^[1-9]\d*$/.test(row.shares)))
         throw new Error('The vesting events do not belong to this award.');
       return [...new Map(rows.map((row) => [row.uuid, row])).values()].sort(
         (left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt),
       );
     },
-    ...READ_TIMING,
   });
 }
 
@@ -131,22 +123,18 @@ export function useRegisterAwardEnds(
   guard: () => void,
   session?: OrderSubmissionSession,
 ) {
-  const apiClient = useApiClient();
-  return useQuery({
+  return useGuardedPagesQuery({
     queryKey: awardEndsKey(owner, award),
-    queryFn: async () => {
-      const rows = await readGuardedPages(
-        guard,
-        (page, config) => getRegisterAwardEnds(apiClient, { company, award, page }, config),
-        session,
-      );
+    guard,
+    session,
+    read: (apiClient, page, config) => getRegisterAwardEnds(apiClient, { company, award, page }, config),
+    transform: (rows) => {
       if (rows.some((row) => row.company !== company || row.award !== award || !hasValidRegisterAwardEnd(row)))
         throw new Error('The entitlement changes do not belong to this award.');
       return [...new Map(rows.map((row) => [row.uuid, row])).values()].sort(
         (left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt),
       );
     },
-    ...READ_TIMING,
   });
 }
 
@@ -157,15 +145,12 @@ export function useRegisterAwardVestingReversals(
   guard: () => void,
   session?: OrderSubmissionSession,
 ) {
-  const apiClient = useApiClient();
-  return useQuery({
+  return useGuardedPagesQuery({
     queryKey: awardVestingReversalsKey(owner, award),
-    queryFn: async () => {
-      const rows = await readGuardedPages(
-        guard,
-        (page, config) => getRegisterAwardVestingReversals(apiClient, { company, award, page }, config),
-        session,
-      );
+    guard,
+    session,
+    read: (apiClient, page, config) => getRegisterAwardVestingReversals(apiClient, { company, award, page }, config),
+    transform: (rows) => {
       if (
         rows.some((row) => row.company !== company || row.award !== award || !hasValidRegisterAwardVestingReversal(row))
       )
@@ -174,6 +159,5 @@ export function useRegisterAwardVestingReversals(
         (left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt),
       );
     },
-    ...READ_TIMING,
   });
 }

@@ -1,8 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
-import { READ_TIMING } from '../constants/api';
 import { getRegisterParticularsChanges } from '../services/register-particulars';
-import { firstOfEach, readGuardedPages } from '../utils/pagination';
-import { useApiClient } from './useApiClient';
+import { firstOfEach } from '../utils/pagination';
+import { useGuardedPagesQuery } from './useGuardedPagesQuery';
 import { particularsKey } from './useParticularsEdit';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
 
@@ -13,22 +11,18 @@ export function useRegisterParticulars(
   enabled = true,
   session?: OrderSubmissionSession,
 ) {
-  const apiClient = useApiClient();
-  return useQuery({
+  return useGuardedPagesQuery({
     queryKey: particularsKey(owner, company),
     enabled,
-    queryFn: async () => {
-      const changes = await readGuardedPages(
-        guard,
-        (page, config) => getRegisterParticularsChanges(apiClient, { company, page }, config),
-        session,
-      );
+    guard,
+    session,
+    read: (apiClient, page, config) => getRegisterParticularsChanges(apiClient, { company, page }, config),
+    transform: (changes) => {
       if (changes.some((change) => change.company !== company))
         throw new Error('The particulars changes did not identify this company.');
       return firstOfEach(changes, ({ uuid }) => uuid).sort(
         (left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt),
       );
     },
-    ...READ_TIMING,
   });
 }
