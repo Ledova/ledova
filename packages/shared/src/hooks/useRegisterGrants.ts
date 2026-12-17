@@ -1,9 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { READ_TIMING } from '../constants/api';
 import { getRegisterGrants } from '../services/register-grants';
-import { readGuardedPages } from '../utils/pagination';
-import { useApiClient } from './useApiClient';
+import { useGuardedPagesQuery } from './useGuardedPagesQuery';
 import { registerKey } from './useCompanyOwnership';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
 
@@ -37,20 +34,16 @@ export function useRegisterGrants(
   enabled = true,
   session?: OrderSubmissionSession,
 ) {
-  const apiClient = useApiClient();
-  return useQuery({
+  return useGuardedPagesQuery({
     queryKey: grantsKey(owner, token),
     enabled,
-    queryFn: async () => {
-      const grants = await readGuardedPages(
-        guard,
-        (page, config) => getRegisterGrants(apiClient, { token, page }, config),
-        session,
-      );
+    guard,
+    session,
+    read: (apiClient, page, config) => getRegisterGrants(apiClient, { token, page }, config),
+    transform: (grants) => {
       if (grants.some((grant) => grant.token !== token || grant.company !== company))
         throw new Error('The grants do not belong to this share class.');
       return grants.sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt));
     },
-    ...READ_TIMING,
   });
 }

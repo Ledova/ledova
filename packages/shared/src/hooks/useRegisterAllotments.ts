@@ -1,9 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
-import { READ_TIMING } from '../constants/api';
-import { getRegisterAllotments } from '../services/register-allotments';
-import { readGuardedPages } from '../utils/pagination';
-import { useApiClient } from './useApiClient';
+import { useGuardedPagesQuery } from './useGuardedPagesQuery';
 import { registerKey } from './useCompanyOwnership';
+import { getRegisterAllotments } from '../services/register-allotments';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
 
 export function allotmentsKey(owner: OrderSubmissionOwner, token: string) {
@@ -18,22 +15,18 @@ export function useRegisterAllotments(
   enabled = true,
   session?: OrderSubmissionSession,
 ) {
-  const apiClient = useApiClient();
-  return useQuery({
+  return useGuardedPagesQuery({
     queryKey: allotmentsKey(owner, token),
     enabled,
-    queryFn: async () => {
-      const rows = await readGuardedPages(
-        guard,
-        (page, config) => getRegisterAllotments(apiClient, { company, token, page }, config),
-        session,
-      );
+    guard,
+    session,
+    read: (apiClient, page, config) => getRegisterAllotments(apiClient, { company, token, page }, config),
+    transform: (rows) => {
       if (rows.some((row) => row.company !== company || row.token !== token))
         throw new Error('The allotments do not belong to this class.');
       return [...new Map(rows.map((row) => [row.uuid, row])).values()].sort(
         (left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt),
       );
     },
-    ...READ_TIMING,
   });
 }

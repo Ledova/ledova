@@ -1,8 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
-import { READ_TIMING } from '../constants/api';
 import { getRegisterImports } from '../services/register-imports';
-import { readGuardedPages } from '../utils/pagination';
-import { useApiClient } from './useApiClient';
+import { useGuardedPagesQuery } from './useGuardedPagesQuery';
 import { registerKey } from './useCompanyOwnership';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
 
@@ -17,20 +14,16 @@ export function useRegisterImports(
   enabled = true,
   session?: OrderSubmissionSession,
 ) {
-  const apiClient = useApiClient();
-  return useQuery({
+  return useGuardedPagesQuery({
     queryKey: importsKey(owner, token),
     enabled,
-    queryFn: async () => {
-      const imports = await readGuardedPages(
-        guard,
-        (page, config) => getRegisterImports(apiClient, { token, page }, config),
-        session,
-      );
+    guard,
+    session,
+    read: (apiClient, page, config) => getRegisterImports(apiClient, { token, page }, config),
+    transform: (imports) => {
       if (imports.some((proposal) => proposal.token !== token))
         throw new Error('The imports did not identify this share class.');
       return [...imports].sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt));
     },
-    ...READ_TIMING,
   });
 }
