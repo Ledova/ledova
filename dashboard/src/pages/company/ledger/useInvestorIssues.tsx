@@ -13,6 +13,24 @@ import { LoadError, Loading } from '@components/Ledger';
 import { AllotmentForm } from './AllotmentForm';
 import { AllotmentRecord } from './AllotmentRecord';
 
+export type IssueSectionProps = {
+  owner: OrderSubmissionOwner;
+  company: string;
+  register: TokenHoldersResponse;
+  guard: () => void;
+  sourceReady?: boolean;
+  visible?: boolean;
+  onHeldChange?: (token: string, held: boolean) => void;
+  member: string;
+  onMemberChange: (member: string) => void;
+  focusRecord?: { key: string; uuid: string };
+  open: boolean;
+  draft: 'open' | 'paused' | 'closed';
+  onClosed: (recorded?: boolean) => void;
+  reviewTarget: HTMLElement | null;
+  onReviewChange: (uuid: string, open: boolean) => void;
+};
+
 export function useInvestorIssues({
   owner,
   company,
@@ -29,23 +47,7 @@ export function useInvestorIssues({
   onClosed,
   reviewTarget,
   onReviewChange,
-}: {
-  owner: OrderSubmissionOwner;
-  company: string;
-  register: TokenHoldersResponse;
-  guard: () => void;
-  sourceReady?: boolean;
-  visible?: boolean;
-  onHeldChange?: (token: string, held: boolean) => void;
-  member: string;
-  onMemberChange: (member: string) => void;
-  focusRecord?: { key: string; uuid: string };
-  open: boolean;
-  draft: 'open' | 'paused' | 'closed';
-  onClosed: (recorded?: boolean) => void;
-  reviewTarget: HTMLElement | null;
-  onReviewChange: (uuid: string, open: boolean) => void;
-}) {
+}: IssueSectionProps) {
   const model = useInvestorIssueModel({
     owner,
     company,
