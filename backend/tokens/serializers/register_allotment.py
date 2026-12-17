@@ -11,6 +11,7 @@ from tokens.serializers.register_decision import (
     DECIDED_TAIL_FIELDS,
     RegisterDecidedSerializer,
     RegisterDecideSerializer,
+    RegisterIssueDecisionPreviewSerializer,
     RegisterIssueDecisionRequestSerializer,
     RegisterIssueDecisionSerializer,
     RegisterMemberProposalCreateSerializer,
@@ -91,32 +92,18 @@ class RegisterAllotmentHolderSerializer(serializers.Serializer):
     shares = serializers.CharField()
 
 
-class RegisterAllotmentDecisionPreviewSerializer(serializers.Serializer):
+class RegisterAllotmentDecisionPreviewSerializer(RegisterIssueDecisionPreviewSerializer):
     complete_issue = serializers.BooleanField(default=False)
-    apply_appointment = serializers.UUIDField(allow_null=True, default=None)
     class_name = serializers.CharField()
     class_code = serializers.CharField()
     current_holders = RegisterAllotmentHolderSerializer(many=True)
-    preview_digest = serializers.CharField()
-    unmet_requirements = serializers.ListField(child=serializers.CharField())
-    can_decide = serializers.BooleanField()
     member = serializers.UUIDField()
-    new_member = serializers.BooleanField()
-    name = serializers.CharField()
-    residential_address = serializers.CharField()
-    shares = serializers.CharField()
     consideration = serializers.CharField()
     currency = serializers.CharField()
     agreement = RegisterAgreementSerializer()
     contribution = RegisterContributionSerializer()
-    approving_director = serializers.CharField()
     authority_reference = serializers.CharField()
     reason = serializers.CharField()
-    company_event_on = serializers.DateField(allow_null=True)
-    effective_on = serializers.DateField(allow_null=True)
-    register_sequence = serializers.IntegerField()
-    issued_supply = serializers.CharField()
-    after_issued_supply = serializers.CharField()
     current_shares = serializers.CharField()
     after_shares = serializers.CharField()
 
