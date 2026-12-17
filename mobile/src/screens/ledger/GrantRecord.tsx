@@ -4,6 +4,7 @@ import {
   ISSUE_GROUPS,
   REGISTER_GRANT_COPY as COPY,
   grantDecisions,
+  grantStageSummary,
   STAGE_TONES,
   formatDate,
   formatDateTime,
@@ -88,15 +89,7 @@ export function GrantRecord({
                 : undefined
             }
           >
-            <Text style={look.muted}>
-              {grant.stage === 'applied'
-                ? 'These shares are issued ownership. An employee award and its vesting records remain separate.'
-                : grant.stage === 'approved'
-                  ? 'Next: record the approved issue. Approval has not changed ownership.'
-                  : grant.stage === 'rejected'
-                    ? 'This rejected instruction issued no shares.'
-                    : 'Ready for approval. No shares issued.'}
-            </Text>
+            <Text style={look.muted}>{grantStageSummary(grant)}</Text>
             <Rows>
               <Fact label="Stage">
                 <Status tone={STAGE_TONES[grant.stage] ?? 'waiting'}>{stage}</Status>

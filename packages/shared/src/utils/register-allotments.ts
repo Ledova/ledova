@@ -7,6 +7,7 @@ import type {
 import { isIssueDecisionReceipt } from './register-commands';
 import { registerImportMoney } from './register-imports';
 import { boundedShares } from './share-quantities';
+import { formatDate } from './date';
 
 export function allotmentAud(value: string) {
   const amount = registerImportMoney(value);
@@ -188,4 +189,13 @@ export function isRegisterAllotmentDecisionReceipt(
     ((!request.completeIssue && request.kind !== 'apply') ||
       (!!allotment.registerEntry && allotment.effectiveOn === preview?.effectiveOn))
   );
+}
+
+export function allotmentStageSummary({ stage, companyEventOn }: Pick<RegisterAllotment, 'stage' | 'companyEventOn'>) {
+  if (stage === 'applied')
+    return `${companyEventOn ? `Shares issued on ${formatDate(companyEventOn)}` : 'Shares issued; company issue date not recorded'}. The company remains responsible for any required ASIC notification and certificate execution and delivery. Generated certificates remain unsigned.`;
+  if (stage === 'approved') return 'Approval is on file; the share issue has not been recorded.';
+  if (stage === 'rejected')
+    return 'No shares were issued by this rejected allotment. The agreement and company receipt remain recorded.';
+  return 'Ready for approval. No shares issued.';
 }
