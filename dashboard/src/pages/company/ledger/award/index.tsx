@@ -7,6 +7,7 @@ import {
   USER_PREFERENCES_QUERY_KEY,
   appointmentForRegisterStep,
   hasCurrentRegisterReadAuthority,
+  useMountedLayoutRef,
   useSubmissionOwner,
   useUserPreferences,
   type OrderSubmissionOwner,
@@ -77,13 +78,7 @@ function OwnAward({
   useLayoutEffect(() => {
     latestAppointments.current = appointments.isSuccess ? appointments.data : [];
   }, [appointments.isSuccess, appointments.data]);
-  const live = useRef(true);
-  useLayoutEffect(() => {
-    live.current = true;
-    return () => {
-      live.current = false;
-    };
-  }, []);
+  const live = useMountedLayoutRef();
   const check = useMemo(
     () => () => {
       guard();

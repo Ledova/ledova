@@ -107,6 +107,7 @@ export { useInvestorIssues } from './useInvestorIssues';
 export { useNonPaidIssues } from './useNonPaidIssues';
 export { useHeldRecords } from './useHeldRecords';
 export { useMountedRef } from './useMountedRef';
+export { useMountedLayoutRef } from './useMountedLayoutRef';
 export { useAllotmentForm } from './useAllotmentForm';
 export type { AllotmentDocumentKind } from './useAllotmentForm';
 export { useGrantPreparation } from './useGrantPreparation';

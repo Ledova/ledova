@@ -17,6 +17,7 @@ import {
   ownAppointmentsKey,
   peopleFrom,
   registerKey,
+  useMountedLayoutRef,
   useOwnAppointments,
   usePeople,
   useRegisterAwards,
@@ -178,19 +179,13 @@ function ClassAwards({
   const [formAppointment, setFormAppointment] = useState<OwnCompanyAppointment | null>(null);
   const editing = !!formAppointment;
   const [formHeld, setFormHeld] = useState(false);
-  const live = useRef(true);
+  const live = useMountedLayoutRef();
   const latestAppointments = useRef<OwnCompanyAppointment[]>([]);
   const appointments = useOwnAppointments(owner, accountGuard, { session: orderSubmissionSession });
   const readable = hasCurrentRegisterReadAuthority(appointments.isSuccess ? appointments.data : [], company);
   useLayoutEffect(() => {
     latestAppointments.current = appointments.isSuccess ? appointments.data : [];
   }, [appointments.isSuccess, appointments.data]);
-  useLayoutEffect(() => {
-    live.current = true;
-    return () => {
-      live.current = false;
-    };
-  }, []);
   const check = useMemo(
     () => () => {
       guard();

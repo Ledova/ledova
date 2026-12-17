@@ -9,6 +9,7 @@ import { registerHoldersKey } from './useCompanyOwnership';
 import { ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
 import { allPeopleKey, usePeople } from './usePeople';
 import { entriesKey } from './useShareholder';
+import { useMountedLayoutRef } from './useMountedLayoutRef';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
 
 export function useInvestorIssues({
@@ -43,7 +44,7 @@ export function useInvestorIssues({
   const [formHeld, setFormHeld] = useState(false);
   const [prepared, setPrepared] = useState('');
   const [decisionHolds, setDecisionHolds] = useState<Record<string, boolean>>({});
-  const live = useRef(true);
+  const live = useMountedLayoutRef();
   const writeReady = useRef(false);
   const sourceAvailable = useRef(sourceReady);
   const privateAvailable = useRef(false);
@@ -53,12 +54,6 @@ export function useInvestorIssues({
   useLayoutEffect(() => {
     sourceAvailable.current = sourceReady;
   }, [sourceReady]);
-  useLayoutEffect(() => {
-    live.current = true;
-    return () => {
-      live.current = false;
-    };
-  }, []);
   const authority = useMemo(
     () => () => {
       guard();
