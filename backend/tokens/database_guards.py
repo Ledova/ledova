@@ -28,15 +28,7 @@ def install(apps, schema_editor):
     if not install_database_sql(source, schema_editor):
         return
     with schema_editor.connection.cursor() as cursor:
-        for table in (
-            *MEMBER_TABLES,
-            "tokens_registeraward",
-            "tokens_registerawardvesting",
-            "tokens_registeragreement",
-            "tokens_registercontribution",
-            "tokens_registerallotment",
-            "tokens_registerallotmentdecision",
-        ):
+        for table in RESTRICTED_TABLES:
             cursor.execute(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY")
             cursor.execute(f"ALTER TABLE {table} FORCE ROW LEVEL SECURITY")
         app_role, operator_role = quoted_roles(cursor, (), ("app", "operator"))
