@@ -12,13 +12,19 @@ def install_database_file(path, schema_editor, table=None, require_table=False):
             cursor.execute(f"SELECT to_regclass('public.{table}') IS NOT NULL")
             if not cursor.fetchone()[0]:
                 return False
-        if table:
-            operator, migrate, operator_role, app_role = quoted_roles(
-                cursor, ("operator", "migrate"), ("operator", "app")
-            )
-        else:
-            operator, migrate = quoted_roles(cursor, ("operator", "migrate"))
-        cursor.execute(source.replace("__OPERATOR__", operator).replace("__MIGRATE__", migrate))
+        operator, migrate, app, operator_role, app_role = quoted_roles(
+            cursor, ("operator", "migrate", "app"), ("operator", "app")
+        )
+        for token, value in {
+            "__OPERATOR__": operator,
+            "__MIGRATE__": migrate,
+            "__APP__": app,
+            "@OPERATOR_ROLE@": operator,
+            "@MIGRATE_ROLE@": migrate,
+            "@APP_ROLE@": app,
+        }.items():
+            source = source.replace(token, value)
+        cursor.execute(source)
         if table:
             cursor.execute(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY")
             cursor.execute(f"ALTER TABLE {table} FORCE ROW LEVEL SECURITY")
