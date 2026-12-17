@@ -5,20 +5,12 @@ import type {
   RegisterAllotmentDecideRequest,
 } from '../types';
 import { isIssueDecisionReceipt } from './register-commands';
+import { registerImportMoney } from './register-imports';
+import { boundedShares } from './share-quantities';
 
 export function allotmentAud(value: string) {
-  const match = /^(0|[1-9]\d{0,17})(?:\.(\d{1,2}))?$/.exec(value.trim());
-  if (!match) return null;
-  const whole = match[1]!;
-  const decimals = (match[2] ?? '').padEnd(2, '0');
-  if (BigInt(whole) * 100n + BigInt(decimals) === 0n) return null;
-  return `${whole}.${decimals}`;
-}
-
-function ownershipShares(value: string) {
-  if (typeof value !== 'string' || !/^(0|[1-9]\d{0,77})$/.test(value)) return null;
-  const shares = BigInt(value);
-  return shares < 2n ** 256n ? shares : null;
+  const amount = registerImportMoney(value);
+  return amount === null || amount === '0.00' ? null : amount;
 }
 
 function ownershipDecimal(value: bigint, places: number) {
@@ -53,11 +45,11 @@ export function allotmentOwnershipImpact(preview: RegisterAllotmentDecisionPrevi
   )
     return null;
   const amount = allotmentAud(preview.consideration);
-  const shares = ownershipShares(preview.shares);
-  const issued = ownershipShares(preview.issuedSupply);
-  const afterIssued = ownershipShares(preview.afterIssuedSupply);
-  const current = ownershipShares(preview.currentShares);
-  const after = ownershipShares(preview.afterShares);
+  const shares = boundedShares(preview.shares);
+  const issued = boundedShares(preview.issuedSupply);
+  const afterIssued = boundedShares(preview.afterIssuedSupply);
+  const current = boundedShares(preview.currentShares);
+  const after = boundedShares(preview.afterShares);
   if (
     amount === null ||
     shares === null ||
@@ -85,7 +77,7 @@ export function allotmentOwnershipImpact(preview: RegisterAllotmentDecisionPrevi
       seen.has(holder.member.toLowerCase())
     )
       return null;
-    const held = ownershipShares(holder.shares);
+    const held = boundedShares(holder.shares);
     if (held === null || held === 0n) return null;
     seen.add(holder.member.toLowerCase());
     total += held;

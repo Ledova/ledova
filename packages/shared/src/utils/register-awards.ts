@@ -9,15 +9,10 @@ import type {
   RegisterAwardVestingReversalPreparation,
   OwnMemberRecord,
 } from '../types';
-import { formatShortDate } from './date';
+import { formatShortDate, isCalendarDate } from './date';
 import { REGISTER_AWARD_COPY as COPY } from '../constants/business/register-awards';
 import { formatShareCount, shareCount } from './formatting';
-
-function awardQuantity(value: string) {
-  if (typeof value !== 'string' || !/^(0|[1-9]\d{0,77})$/.test(value)) return null;
-  const quantity = BigInt(value);
-  return quantity < 2n ** 256n ? quantity : null;
-}
+import { boundedShares } from './share-quantities';
 
 export function awardSummary(award: Pick<RegisterAward, 'shares' | 'vestedShares' | 'issuedShares' | 'termsOn'>) {
   return {
@@ -64,14 +59,14 @@ export function awardStatus(award: RegisterAwardTotals) {
 }
 
 export function hasValidRegisterAwardTotals(award: RegisterAwardTotals) {
-  const promised = awardQuantity(award.shares);
-  const vested = awardQuantity(award.vestedShares);
-  const issued = awardQuantity(award.issuedShares);
-  const available = awardQuantity(award.availableShares);
-  const endedUnvested = awardQuantity(award.endedUnvestedShares);
-  const endedVested = awardQuantity(award.endedVestedShares);
-  const unvestedRemaining = awardQuantity(award.unvestedRemainingShares);
-  const remainingUnissued = awardQuantity(award.remainingUnissuedShares);
+  const promised = boundedShares(award.shares);
+  const vested = boundedShares(award.vestedShares);
+  const issued = boundedShares(award.issuedShares);
+  const available = boundedShares(award.availableShares);
+  const endedUnvested = boundedShares(award.endedUnvestedShares);
+  const endedVested = boundedShares(award.endedVestedShares);
+  const unvestedRemaining = boundedShares(award.unvestedRemainingShares);
+  const remainingUnissued = boundedShares(award.remainingUnissuedShares);
   return (
     promised !== null &&
     vested !== null &&
@@ -120,7 +115,7 @@ export function isRecordedRegisterAwardVesting(
   request: RegisterAwardVestingPreparation,
   company: string,
 ) {
-  const shares = awardQuantity(vesting.shares);
+  const shares = boundedShares(vesting.shares);
   return (
     vesting.uuid === request.operationId &&
     vesting.company === company &&
@@ -209,14 +204,10 @@ function hasValidAwardFact(
 }
 
 function hasValidSafeAwardFact(fact: Pick<RegisterAwardEnd, 'uuid' | 'companyEventOn' | 'reason' | 'createdAt'>) {
-  if (!fact || typeof fact.companyEventOn !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(fact.companyEventOn))
-    return false;
-  const eventTime = Date.parse(`${fact.companyEventOn}T00:00:00Z`);
+  if (!fact || typeof fact.companyEventOn !== 'string' || !isCalendarDate(fact.companyEventOn)) return false;
   return (
     typeof fact.uuid === 'string' &&
     !!fact.uuid.trim() &&
-    Number.isFinite(eventTime) &&
-    new Date(eventTime).toISOString().slice(0, 10) === fact.companyEventOn &&
     typeof fact.reason === 'string' &&
     !!fact.reason.trim() &&
     fact.reason.length <= 1000 &&
@@ -243,18 +234,11 @@ export function hasValidOwnMemberAward(award: OwnMemberRecord['awards'][number])
       !fact.uuid.trim() ||
       vestings.has(fact.uuid) ||
       typeof fact.vestedOn !== 'string' ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(fact.vestedOn)
+      !isCalendarDate(fact.vestedOn)
     )
       return false;
-    const shares = awardQuantity(fact.shares);
-    const time = Date.parse(`${fact.vestedOn}T00:00:00Z`);
-    if (
-      shares === null ||
-      shares === 0n ||
-      !Number.isFinite(time) ||
-      new Date(time).toISOString().slice(0, 10) !== fact.vestedOn
-    )
-      return false;
+    const shares = boundedShares(fact.shares);
+    if (shares === null || shares === 0n) return false;
     vestings.set(fact.uuid, shares);
     vested += shares;
   }
@@ -263,8 +247,8 @@ export function hasValidOwnMemberAward(award: OwnMemberRecord['awards'][number])
   let endedVested = 0n;
   for (const fact of award.ends) {
     if (!hasValidSafeAwardFact(fact) || seenEnds.has(fact.uuid)) return false;
-    const unvested = awardQuantity(fact.unvestedShares);
-    const shares = awardQuantity(fact.vestedShares);
+    const unvested = boundedShares(fact.unvestedShares);
+    const shares = boundedShares(fact.vestedShares);
     if (unvested === null || shares === null || unvested + shares === 0n) return false;
     seenEnds.add(fact.uuid);
     endedUnvested += unvested;
@@ -280,7 +264,7 @@ export function hasValidOwnMemberAward(award: OwnMemberRecord['awards'][number])
       !vestings.has(fact.vesting)
     )
       return false;
-    const shares = awardQuantity(fact.reversedShares);
+    const shares = boundedShares(fact.reversedShares);
     if (shares === null || shares === 0n) return false;
     const total = (reversed.get(fact.vesting) ?? 0n) + shares;
     if (total > vestings.get(fact.vesting)!) return false;
@@ -297,14 +281,14 @@ export function hasValidOwnMemberAward(award: OwnMemberRecord['awards'][number])
 
 export function hasValidRegisterAwardEnd(end: RegisterAwardEnd) {
   if (!hasValidAwardFact(end)) return false;
-  const unvested = awardQuantity(end.unvestedShares);
-  const vested = awardQuantity(end.vestedShares);
+  const unvested = boundedShares(end.unvestedShares);
+  const vested = boundedShares(end.vestedShares);
   return unvested !== null && vested !== null && unvested + vested > 0n && unvested + vested < 2n ** 256n;
 }
 
 export function hasValidRegisterAwardVestingReversal(reversal: RegisterAwardVestingReversal) {
   if (!hasValidAwardFact(reversal)) return false;
-  const shares = awardQuantity(reversal.reversedShares);
+  const shares = boundedShares(reversal.reversedShares);
   return typeof reversal.vesting === 'string' && !!reversal.vesting.trim() && shares !== null && shares > 0n;
 }
 
@@ -312,7 +296,7 @@ export function remainingRegisterAwardVesting(
   vesting: Pick<RegisterAwardVesting, 'uuid' | 'shares'>,
   reversals: readonly Pick<RegisterAwardVestingReversal, 'uuid' | 'vesting' | 'reversedShares'>[],
 ) {
-  const shares = awardQuantity(vesting.shares);
+  const shares = boundedShares(vesting.shares);
   if (
     shares === null ||
     shares === 0n ||
@@ -333,7 +317,7 @@ export function remainingRegisterAwardVesting(
       seen.has(reversal.uuid)
     )
       return null;
-    const quantity = awardQuantity(reversal.reversedShares);
+    const quantity = boundedShares(reversal.reversedShares);
     if (quantity === null || quantity === 0n) return null;
     seen.add(reversal.uuid);
     if (reversal.vesting === vesting.uuid) reversed += quantity;
