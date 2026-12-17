@@ -24,7 +24,7 @@ import {
 } from '@ledova/shared';
 import { Action, Actions, LoadError, QueryLoadError, Loading, useCardStyles } from '../../components/Ledger';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
-import { CompanyScopedPage } from '../../components/CompanyScopedPage';
+import { CompanyScopedPage, type CompanyPageProps } from '../../components/CompanyScopedPage';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { GroupedRecords } from './GroupedRecords';
@@ -59,11 +59,7 @@ function CompanyTransfers({
   available,
   company,
   landing,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-  available: boolean;
-  company: string;
+}: CompanyPageProps & {
   landing: Landing;
 }) {
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();

@@ -10,14 +10,13 @@ import {
   useErrorSummary,
   useParticularsEdit,
   useParticularsMember,
-  type OrderSubmissionOwner,
 } from '@ledova/shared';
 import { Action, Fact, FormActions, LoadError, Loading, Rows, Section, ErrorText } from '../../components/Ledger';
 import { Page } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
 import { Field } from '../../components/Field';
 import { useOwnerGuard } from '../../hooks/useOwnerGuard';
-import { useRetainedCompanyScope } from '../../hooks/useRetainedCompanyScope';
+import { useRetainedCompanyScope, type RetainedCompanyScopeProps } from '../../hooks/useRetainedCompanyScope';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { useShareholderStyles } from './useShareholderStyles';
@@ -54,12 +53,7 @@ function OwnParticulars({
   available,
   company,
   member,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-  accountOwner: () => OrderSubmissionOwner | null;
-  available: boolean;
-  company: string;
+}: RetainedCompanyScopeProps & {
   member: string;
 }) {
   const look = useShareholderStyles();

@@ -32,7 +32,7 @@ import { SelectField } from '../../components/SelectField';
 import { useAppTheme } from '../../contexts';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
 import { RegisterLoadState, RegisterUnavailable } from '../../components/RegisterAccess';
-import { CompanyScopedPage } from '../../components/CompanyScopedPage';
+import { CompanyScopedPage, type CompanyPageProps } from '../../components/CompanyScopedPage';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { AwardForm } from './AwardForms';
@@ -49,17 +49,7 @@ export function EmployeeSchemeScreen() {
   );
 }
 
-function CompanyScheme({
-  owner,
-  currentOwner,
-  available,
-  company,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-  available: boolean;
-  company: string;
-}) {
+function CompanyScheme({ owner, currentOwner, available, company }: CompanyPageProps) {
   const theme = useAppTheme();
   const source = useCompanyRegisters(owner, currentOwner, company, TITLE, available);
   const [chosen, setChosen] = useState('');

@@ -21,7 +21,6 @@ import {
   useCompanyMemberAccess,
   useShareholder,
   useUserPreferences,
-  type OrderSubmissionOwner,
 } from '@ledova/shared';
 import {
   Action,
@@ -43,7 +42,7 @@ import { useAppTheme } from '../../contexts';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { useOwnerGuard } from '../../hooks/useOwnerGuard';
-import { useRetainedCompanyScope } from '../../hooks/useRetainedCompanyScope';
+import { useRetainedCompanyScope, type RetainedCompanyScopeProps } from '../../hooks/useRetainedCompanyScope';
 import { useShareholderStyles } from './useShareholderStyles';
 
 const PRIVATE_NOTE =
@@ -88,12 +87,7 @@ function OwnShareholder({
   company,
   member,
   outcome,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-  accountOwner: () => OrderSubmissionOwner | null;
-  available: boolean;
-  company: string;
+}: RetainedCompanyScopeProps & {
   member: string;
   outcome?: string;
 }) {

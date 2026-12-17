@@ -17,7 +17,6 @@ import {
   useRegisterClasses,
   useRegisters,
   useTransferPreparation,
-  type OrderSubmissionOwner,
   REGISTER_TRANSFER_STEPS as STEPS,
   transferHolding,
   type TransferDocumentKind,
@@ -29,7 +28,7 @@ import { PersonSelect } from '../../components/PersonSelect';
 import { RegisterAccess } from '../../components/RegisterAccess';
 import { Field, FileField } from '../../components/Field';
 import { useOwnerGuard } from '../../hooks/useOwnerGuard';
-import { useRetainedCompanyScope } from '../../hooks/useRetainedCompanyScope';
+import { useRetainedCompanyScope, type RetainedCompanyScopeProps } from '../../hooks/useRetainedCompanyScope';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { FormNote, FormSteps, useStepFields } from './IssueForms';
@@ -89,12 +88,7 @@ function OwnTransfer({
   token,
   fromMember,
   toMember,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-  accountOwner: () => OrderSubmissionOwner | null;
-  available: boolean;
-  company: string;
+}: RetainedCompanyScopeProps & {
   token: string;
   fromMember: string;
   toMember: string;
