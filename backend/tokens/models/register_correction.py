@@ -29,6 +29,11 @@ class RegisterProposal(BaseModel):
     )
     reviewed_at = models.DateTimeField(null=True, editable=False)
     rejection_reason = models.CharField(max_length=1000, blank=True, editable=False)
+    preparing_appointment = models.ForeignKey(
+        "companies.CompanyAppointment", on_delete=models.PROTECT, related_name="+", null=True
+    )
+    evidence_fingerprint = models.CharField(max_length=64)
+    evidence_snapshot = models.JSONField()
 
     class Meta:
         abstract = True
@@ -61,11 +66,6 @@ class RegisterCorrection(RegisterProposalAuthority):
     authority_evidence = models.ForeignKey(
         "tokens.RegisterEvidence", on_delete=models.PROTECT, related_name="+", null=True
     )
-    preparing_appointment = models.ForeignKey(
-        "companies.CompanyAppointment", on_delete=models.PROTECT, related_name="+", null=True
-    )
-    evidence_fingerprint = models.CharField(max_length=64)
-    evidence_snapshot = models.JSONField()
     file = models.FileField(upload_to=correction_evidence_path, storage=private_storage, max_length=255)
     applied_entry = models.OneToOneField(
         "tokens.RegisterEntry", on_delete=models.PROTECT, related_name="approved_correction", null=True, editable=False

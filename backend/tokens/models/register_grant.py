@@ -27,8 +27,6 @@ class RegisterGrant(RegisterProposalAuthority):
     terms = models.CharField(max_length=1000)
     acceptance_required = models.BooleanField()
     authority_evidence = models.ForeignKey("tokens.RegisterEvidence", on_delete=models.PROTECT, related_name="+")
-    evidence_fingerprint = models.CharField(max_length=64)
-    evidence_snapshot = models.JSONField()
     file = models.FileField(upload_to=grant_evidence_path, storage=private_storage, max_length=255)
     terms_evidence = models.ForeignKey("tokens.RegisterEvidence", on_delete=models.PROTECT, related_name="+")
     terms_fingerprint = models.CharField(max_length=64)

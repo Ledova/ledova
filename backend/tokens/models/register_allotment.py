@@ -57,8 +57,6 @@ class RegisterAllotment(RegisterProposalAuthority):
     consideration = models.DecimalField(max_digits=20, decimal_places=2)
     currency = models.CharField(max_length=3, default="AUD")
     authority_evidence = models.ForeignKey("tokens.RegisterEvidence", on_delete=models.PROTECT, related_name="+")
-    evidence_fingerprint = models.CharField(max_length=64)
-    evidence_snapshot = models.JSONField()
     file = models.FileField(upload_to=allotment_evidence_path, storage=private_storage, max_length=255)
     preparing_appointment = models.ForeignKey(
         "companies.CompanyAppointment", on_delete=models.PROTECT, related_name="+"
