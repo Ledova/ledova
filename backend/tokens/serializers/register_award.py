@@ -10,6 +10,15 @@ from tokens.models import (
 from tokens.serializers.register_decision import RegisterMemberProposalCreateSerializer
 from tokens.services.register_awards import award_quantities
 
+EVIDENCE_FIELDS = ("evidence", "evidence_fingerprint", "evidence_snapshot")
+FACT_TAIL_FIELDS = (
+    "preparing_appointment",
+    "prepared_by_name",
+    "submitted_by",
+    "created_at",
+    "provided_by",
+)
+
 
 class RegisterAwardCreateSerializer(RegisterMemberProposalCreateSerializer):
     terms_on = serializers.DateField()
@@ -60,11 +69,7 @@ class RegisterAwardSerializer(AwardFactSerializer):
             "agreement_evidence",
             "agreement_fingerprint",
             "agreement_snapshot",
-            "preparing_appointment",
-            "prepared_by_name",
-            "submitted_by",
-            "created_at",
-            "provided_by",
+            *FACT_TAIL_FIELDS,
             "vested_shares",
             "issued_shares",
             "available_shares",
@@ -98,14 +103,8 @@ class RegisterAwardVestingSerializer(AwardFactSerializer):
             "award",
             "shares",
             "vested_on",
-            "evidence",
-            "evidence_fingerprint",
-            "evidence_snapshot",
-            "preparing_appointment",
-            "prepared_by_name",
-            "submitted_by",
-            "created_at",
-            "provided_by",
+            *EVIDENCE_FIELDS,
+            *FACT_TAIL_FIELDS,
         ]
         read_only_fields = fields
 
@@ -142,14 +141,8 @@ class RegisterAwardEndSerializer(AwardFactSerializer):
             "vested_shares",
             "company_event_on",
             "reason",
-            "evidence",
-            "evidence_fingerprint",
-            "evidence_snapshot",
-            "preparing_appointment",
-            "prepared_by_name",
-            "submitted_by",
-            "created_at",
-            "provided_by",
+            *EVIDENCE_FIELDS,
+            *FACT_TAIL_FIELDS,
         ]
         read_only_fields = fields
 
@@ -165,13 +158,7 @@ class RegisterAwardVestingReversalSerializer(AwardFactSerializer):
             "reversed_shares",
             "company_event_on",
             "reason",
-            "evidence",
-            "evidence_fingerprint",
-            "evidence_snapshot",
-            "preparing_appointment",
-            "prepared_by_name",
-            "submitted_by",
-            "created_at",
-            "provided_by",
+            *EVIDENCE_FIELDS,
+            *FACT_TAIL_FIELDS,
         ]
         read_only_fields = fields
