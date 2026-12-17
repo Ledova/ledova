@@ -88,7 +88,7 @@ export { grantsKey, useRegisterGrants } from './useRegisterGrants';
 export { useAwardForm } from './useAwardForm';
 export { useAwardVestingForm } from './useAwardVestingForm';
 export { useAwardAdjustmentForm } from './useAwardAdjustmentForm';
-export { useAwardRecordDownload } from './useAwardRecordDownload';
+export { useAwardRecord } from './useAwardRecordDownload';
 export { useShareClass, shareClassKey } from './useShareClass';
 export { useClassDetails } from './useClassDetails';
 export { classRightsKey, useClassRights } from './useClassRights';

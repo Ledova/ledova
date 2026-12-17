@@ -286,8 +286,8 @@ users can leave during signup. See [navigation](frontend-ux.md#navigation).
 Browser downloads use `dashboard/src/utils/saveFile.ts`: it takes a blob, or the downloaded bytes
 with their type, clicks one temporary link, removes that link and revokes the object URL after 60
 seconds. Each caller keeps its own filename, MIME type and authority checks. The shared output hooks
-and an award's document downloads (`useAwardRecordDownload`) deliver their file through a
-`FileDelivery` each client supplies (`downloadedFile` in
+and the award record hook (`useAwardRecord`, which owns its event queries and document download)
+deliver their file through a `FileDelivery` each client supplies (`downloadedFile` in
 `packages/shared/src/utils/downloads.ts` reads the response): the web's `BROWSER_FILES` saves it, and
 the app's `SHARE_SHEET_FILES` asks for the bytes and shares them
 ([document view copies](mobile.md#document-view-copies)).

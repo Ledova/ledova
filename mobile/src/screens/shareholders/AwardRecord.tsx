@@ -1,26 +1,19 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useQueryClient } from '@tanstack/react-query';
 import {
   RECORD_GROUP_CAP,
   REGISTER_AWARD_COPY as COPY,
   REGISTER_GRANT_COPY as GRANT_COPY,
   STAGE_TONES,
-  awardEndsKey,
-  awardVestingReversalsKey,
-  awardVestingsKey,
   formatDate,
   formatDateTime,
   formatShortDate,
   moreLabel,
   remainingRegisterAwardVesting,
   shareCount,
-  useAwardRecordDownload,
-  useRegisterAwardEnds,
-  useRegisterAwardVestingReversals,
-  useRegisterAwardVestings,
+  useAwardRecord,
   type OrderSubmissionOwner,
   type OwnCompanyAppointment,
   type RegisterAward,
@@ -73,14 +66,9 @@ export function AwardRecord({
   onHeldChange: (held: boolean) => void;
   onEditingChange: (editing: boolean) => void;
 }) {
-  const client = useQueryClient();
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
   const look = useShareholderStyles();
   const own = useThemedStyles((theme) => ({ facts: { gap: theme.spacing.xs }, first: { paddingTop: 0 } }));
-  const available = useRef(visible && !blocked);
-  useLayoutEffect(() => {
-    available.current = visible && !blocked;
-  }, [visible, blocked]);
   const [adjusting, setAdjusting] = useState<{
     appointment: OwnCompanyAppointment;
     vesting?: string;
@@ -90,67 +78,39 @@ export function AwardRecord({
   const [allVestings, setAllVestings] = useState(false);
   const [formAppointment, setFormAppointment] = useState<OwnCompanyAppointment | null>(null);
   const [formHeld, setFormHeld] = useState(false);
-  const events = useRegisterAwardVestings(owner, award.company, award.uuid, guard, orderSubmissionSession);
-  const vestingName = (vesting: { shares: string; vestedOn: string }) =>
-    `${shareCount(vesting.shares)} dated ${formatDate(vesting.vestedOn)}`;
-  const originalVesting = (uuid: string) => {
-    const vesting = events.data?.find((event) => event.uuid === uuid);
-    return vesting ? vestingName(vesting) : 'an earlier vesting';
-  };
-  const ends = useRegisterAwardEnds(owner, award.company, award.uuid, guard, orderSubmissionSession);
-  const reversals = useRegisterAwardVestingReversals(owner, award.company, award.uuid, guard, orderSubmissionSession);
-  const recordGuard = () => {
-    guard();
-    if (
-      !available.current ||
-      [
-        awardVestingsKey(owner, award.uuid),
-        awardEndsKey(owner, award.uuid),
-        awardVestingReversalsKey(owner, award.uuid),
-      ].some((key) => {
-        const state = client.getQueryState(key);
-        return state?.status !== 'success' || state.fetchStatus !== 'idle';
-      })
-    )
-      throw new Error('Refresh this award and its current records before continuing.');
-  };
-  const download = useAwardRecordDownload(
-    owner,
-    award,
-    guard,
-    blocked,
-    visible,
-    events,
-    ends,
-    reversals,
-    SHARE_SHEET_FILES,
-    orderSubmissionSession,
-  );
-  const settle = async () => {
-    guard();
-    await Promise.all([
-      events.refetch({ throwOnError: true }),
-      ends.refetch({ throwOnError: true }),
-      reversals.refetch({ throwOnError: true }),
-      onSettled(),
-    ]);
-    guard();
+  const resetForm = () => {
     setFormHeld(false);
     onHeldChange(false);
     setEditing(false);
     setFormAppointment(null);
     setAdjusting(null);
   };
-  const eventReady = [events, ends, reversals].every((query) => query.isSuccess && !query.isFetching);
+  const { events, ends, reversals, recordGuard, download, settle, eventReady } = useAwardRecord({
+    owner,
+    award,
+    guard,
+    blocked,
+    visible,
+    files: SHARE_SHEET_FILES,
+    session: orderSubmissionSession,
+    onSettled,
+    onReset: resetForm,
+  });
+  const vestingName = (vesting: { shares: string; vestedOn: string }) =>
+    `${shareCount(vesting.shares)} dated ${formatDate(vesting.vestedOn)}`;
+  const originalVesting = (uuid: string) => {
+    const vesting = events.data?.find((event) => event.uuid === uuid);
+    return vesting ? vestingName(vesting) : 'an earlier vesting';
+  };
   const correcting = events.data?.find((event) => event.uuid === adjusting?.vesting);
   const reversibleShares = correcting
     ? (remainingRegisterAwardVesting(correcting, reversals.data ?? []) ?? undefined)
     : undefined;
   const formOpen = editing || !!adjusting;
+  const downloadFailure = <ErrorText>The retained document could not be downloaded. Refresh and try again.</ErrorText>;
   useLayoutEffect(() => {
     onEditingChange(formOpen);
   }, [onEditingChange, formOpen]);
-  const downloadFailure = <ErrorText>The retained document could not be downloaded. Refresh and try again.</ErrorText>;
   const busy = (kind?: 'vesting' | 'end' | 'reversal', uuid?: string) =>
     download.isPending && download.variables?.kind === kind && download.variables?.uuid === uuid;
   const vestings = events.data ?? [];
