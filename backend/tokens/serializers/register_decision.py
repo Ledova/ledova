@@ -2,6 +2,7 @@ from datetime import date
 
 from rest_framework import serializers
 
+from tokens.constants import REGISTER_IMPORT_ADDRESS_LENGTH
 from tokens.models import RegisterDecisionKind
 
 DECIDED_HEAD_FIELDS = (
@@ -19,6 +20,19 @@ DECIDED_TAIL_FIELDS = (
     "decisions",
     "created_at",
 )
+
+
+class RegisterMemberProposalCreateSerializer(serializers.Serializer):
+    operation_id = serializers.UUIDField()
+    appointment = serializers.UUIDField()
+    token_id = serializers.UUIDField()
+    member = serializers.UUIDField()
+    new_member = serializers.BooleanField()
+    name = serializers.CharField(max_length=255, allow_blank=True, required=False, default="")
+    residential_address = serializers.CharField(
+        max_length=REGISTER_IMPORT_ADDRESS_LENGTH, allow_blank=True, required=False, default=""
+    )
+    shares = serializers.RegexField(regex=r"^[1-9][0-9]{0,77}$")
 
 
 class RegisterDecisionRequestSerializer(serializers.Serializer):
