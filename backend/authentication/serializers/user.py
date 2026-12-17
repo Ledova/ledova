@@ -16,16 +16,20 @@ def _identity(instance):
     }
 
 
-class EmailVerificationSerializer(serializers.Serializer):
-    token = serializers.CharField(required=True)
-    email = NormalizedEmailField(required=True)
-    password = serializers.CharField(
+def _password_field():
+    return serializers.CharField(
         max_length=255,
         write_only=True,
         trim_whitespace=False,
         validators=[PASSWORD_PRESENT],
         style={"input_type": "password"},
     )
+
+
+class EmailVerificationSerializer(serializers.Serializer):
+    token = serializers.CharField(required=True)
+    email = NormalizedEmailField(required=True)
+    password = _password_field()
 
     def to_representation(self, instance):
         return _identity(instance)
@@ -33,22 +37,8 @@ class EmailVerificationSerializer(serializers.Serializer):
 
 class UserSignupSerializer(serializers.Serializer):
     email = NormalizedEmailField(required=True)
-    password = serializers.CharField(
-        max_length=255,
-        write_only=True,
-        required=True,
-        trim_whitespace=False,
-        validators=[PASSWORD_PRESENT],
-        style={"input_type": "password"},
-    )
-    password_confirm = serializers.CharField(
-        max_length=255,
-        write_only=True,
-        required=True,
-        trim_whitespace=False,
-        validators=[PASSWORD_PRESENT],
-        style={"input_type": "password"},
-    )
+    password = _password_field()
+    password_confirm = _password_field()
 
     def to_representation(self, instance):
         return _identity(instance)
@@ -56,14 +46,7 @@ class UserSignupSerializer(serializers.Serializer):
 
 class UserSigninSerializer(serializers.Serializer):
     email = NormalizedEmailField(required=True)
-    password = serializers.CharField(
-        max_length=255,
-        write_only=True,
-        required=True,
-        trim_whitespace=False,
-        validators=[PASSWORD_PRESENT],
-        style={"input_type": "password"},
-    )
+    password = _password_field()
 
     def to_representation(self, instance):
         return _identity(instance)
@@ -80,55 +63,21 @@ class PasswordResetRequestSerializer(serializers.Serializer):
 class PasswordResetConfirmSerializer(serializers.Serializer):
     uid = serializers.CharField(max_length=64, write_only=True)
     token = serializers.CharField(max_length=100, write_only=True)
-    new_password = serializers.CharField(
-        max_length=255,
-        write_only=True,
-        trim_whitespace=False,
-        validators=[PASSWORD_PRESENT],
-        style={"input_type": "password"},
-    )
+    new_password = _password_field()
 
 
 class SignupRestartSerializer(serializers.Serializer):
     email = NormalizedEmailField(required=True)
-    current_password = serializers.CharField(
-        max_length=255,
-        write_only=True,
-        required=True,
-        trim_whitespace=False,
-        validators=[PASSWORD_PRESENT],
-        style={"input_type": "password"},
-    )
+    current_password = _password_field()
 
     def to_representation(self, instance):
         return _identity(instance)
 
 
 class ChangePasswordSerializer(serializers.Serializer):
-    current_password = serializers.CharField(
-        max_length=255,
-        write_only=True,
-        required=True,
-        trim_whitespace=False,
-        validators=[PASSWORD_PRESENT],
-        style={"input_type": "password"},
-    )
-    new_password = serializers.CharField(
-        max_length=255,
-        write_only=True,
-        required=True,
-        trim_whitespace=False,
-        validators=[PASSWORD_PRESENT],
-        style={"input_type": "password"},
-    )
-    new_password_confirm = serializers.CharField(
-        max_length=255,
-        write_only=True,
-        required=True,
-        trim_whitespace=False,
-        validators=[PASSWORD_PRESENT],
-        style={"input_type": "password"},
-    )
+    current_password = _password_field()
+    new_password = _password_field()
+    new_password_confirm = _password_field()
 
     def validate(self, attrs):
         if attrs["new_password"] != attrs["new_password_confirm"]:
