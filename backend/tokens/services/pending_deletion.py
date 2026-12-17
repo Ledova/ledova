@@ -1,5 +1,3 @@
-from collections import deque
-
 from django.apps import apps
 from django.db.models import Q
 from rest_framework.exceptions import NotFound, ValidationError
@@ -10,8 +8,8 @@ from companies.services.company_deletion import (
     current_appointment,
     discard,
     follow_ups,
+    related_rows,
     remove,
-    reverse_relations,
     stored_files,
 )
 from tokens.models import MemberAssociation, MemberInvitation
@@ -46,25 +44,7 @@ def proposal_rows(proposal):
             target = model._meta.get_field(field).related_model
             if identifier:
                 rows[target] = list(target._base_manager.filter(pk=identifier).select_for_update().values())
-    queue = deque(rows)
-    while queue:
-        owner = queue.popleft()
-        selected = [row["uuid"] for row in rows[owner]]
-        for related in reverse_relations(owner):
-            found = list(
-                related.related_model._base_manager.filter(**{f"{related.field.attname}__in": selected})
-                .order_by("pk")
-                .select_for_update()
-                .values()
-            )
-            known = {row["uuid"] for row in rows.get(related.related_model, [])}
-            extra = [row for row in found if row["uuid"] not in known]
-            if not extra:
-                continue
-            if related.many_to_many or related.related_model is not decision:
-                raise ValidationError(NOT_SUPPORTED)
-            rows.setdefault(decision, []).extend(extra)
-            queue.append(decision)
+    related_rows(rows, {decision}, NOT_SUPPORTED)
     return follow_ups(rows, _unnotified)
 
 
