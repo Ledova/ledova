@@ -70,7 +70,6 @@ PRIVATE_NAMES = frozenset({"email", "password", "push_token"})
 
 BODY_NAMES = frozenset(
     {
-        "applicant_data",
         "body",
         "content",
         "data",
@@ -82,30 +81,11 @@ BODY_NAMES = frozenset(
         "response",
         "response_data",
         "result",
-        "status_data",
-        "webhook_data",
     }
 )
 BODY_ATTRIBUTES = frozenset({"body", "content", "data", "details", "text"})
 
 BODY_KEYS = frozenset({"body", "content", "data", "details", "payload", "raw", "response", "result"})
-SUB_BODY_KEYS = frozenset(
-    {
-        "applicant",
-        "applicantData",
-        "applicant_data",
-        "addresses",
-        "fixedInfo",
-        "fixed_info",
-        "idDocs",
-        "id_docs",
-        "info",
-        "review",
-        "reviewResult",
-        "review_result",
-    }
-)
-DOCUMENT_KEYS = BODY_KEYS | SUB_BODY_KEYS
 STRINGIFIERS = frozenset({"dumps", "format", "pformat", "pprint", "repr", "str"})
 
 IDENT_CHARS = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_$")
@@ -371,12 +351,12 @@ def body_reference(node: ast.expr, depth: int = 0) -> str | None:
     if isinstance(node, ast.Name) and node.id in BODY_NAMES:
         return node.id
     if isinstance(node, ast.Attribute):
-        if node.attr in BODY_ATTRIBUTES or (node.attr in SUB_BODY_KEYS and body_reference(node.value, depth + 1)):
+        if node.attr in BODY_ATTRIBUTES:
             return f".{node.attr}"
         return None
     if isinstance(node, ast.Subscript):
         key = node.slice.value if isinstance(node.slice, ast.Constant) else None
-        if key in DOCUMENT_KEYS:
+        if key in BODY_KEYS:
             return f"[{key!r}]"
         receiver = body_reference(node.value, depth + 1)
         return f"{receiver}[...]" if receiver and key is None else None
@@ -387,7 +367,7 @@ def body_reference(node: ast.expr, depth: int = 0) -> str | None:
             return ".json()"
         if node.func.attr == "get" and node.args:
             first = node.args[0]
-            if isinstance(first, ast.Constant) and first.value in DOCUMENT_KEYS:
+            if isinstance(first, ast.Constant) and first.value in BODY_KEYS:
                 return f".get({first.value!r})"
         if node.func.attr in STRINGIFIERS and node.args:
             return body_reference(node.args[0], depth + 1)
