@@ -22,7 +22,6 @@ import {
   useRegisterClasses,
   useRegisterGrants,
   useRegisters,
-  useSubmissionOwner,
   useUserPreferences,
   type OrderSubmissionOwner,
   type OwnCompanyAppointment,
@@ -30,10 +29,10 @@ import {
 import { Action, Actions, LoadError, Loading } from '../../components/Ledger';
 import { Page } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
-import { useAppTheme, useMemberRecordsState } from '../../contexts';
+import { useAppTheme } from '../../contexts';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
-import { useRetainedScope } from '../../hooks/useRetainedScope';
+import { useRetainedCompanyScope } from '../../hooks/useRetainedCompanyScope';
 import { AwardRecord } from './AwardRecord';
 import { useShareholderStyles } from './useShareholderStyles';
 
@@ -41,27 +40,14 @@ const TITLE = DESTINATIONS.companyRegisterAward.title;
 
 export function EmployeeAwardScreen({ route }: { route: RouteProp<SignedInStackParamList, 'EmployeeAward'> }) {
   const { company, token, award } = route.params;
-  const { owner, boundary, preferences } = useSubmissionOwner(orderSubmissionSession);
-  const { directory, companies } = useMemberRecordsState();
-  const readable = companies.some((row) => row.uuid === company && row.canReadRegister);
-  const scope = useRetainedScope(
-    owner,
-    boundary.get,
-    `${company}/${token}/${award}`,
-    !preferences.isError &&
-      !preferences.isFetching &&
-      readable &&
-      !directory.hasError &&
-      !directory.isLoading &&
-      !directory.isRefreshing,
-  );
+  const { owner, scope, accountOwner } = useRetainedCompanyScope(company, `${company}/${token}/${award}`);
   if (owner && scope.scope !== undefined)
     return (
       <OwnAward
         key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${company}/${token}/${award}`}
         owner={owner}
         currentOwner={scope.currentOwner}
-        accountOwner={boundary.get}
+        accountOwner={accountOwner}
         available={scope.available}
         company={company}
         token={token}

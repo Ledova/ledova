@@ -18,14 +18,13 @@ import {
   registerSteps,
   type OrderSubmissionOwner,
   useShareClass,
-  useSubmissionOwner,
   useUserPreferences,
 } from '@ledova/shared';
 import { Actions, Fact, LoadError, Loading, Rows, Section, Status } from '../../components/Ledger';
 import { Page } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
-import { useAppTheme, useMemberRecordsState } from '../../contexts';
-import { useRetainedScope } from '../../hooks/useRetainedScope';
+import { useAppTheme } from '../../contexts';
+import { useRetainedCompanyScope } from '../../hooks/useRetainedCompanyScope';
 import type { ClassOrigin, SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { SHARE_SHEET_FILES } from '../../services/documentCopies';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
@@ -51,20 +50,7 @@ export function ShareClassScreen({
     from,
     'openingMember' in route.params ? route.params.openingMember : undefined,
   );
-  const { owner, boundary, preferences } = useSubmissionOwner(orderSubmissionSession);
-  const { directory, companies } = useMemberRecordsState();
-  const readable = companies.some((row) => row.uuid === company && row.canReadRegister);
-  const scope = useRetainedScope(
-    owner,
-    boundary.get,
-    `${company}/${token ?? 'new'}`,
-    !preferences.isError &&
-      !preferences.isFetching &&
-      readable &&
-      !directory.hasError &&
-      !directory.isLoading &&
-      !directory.isRefreshing,
-  );
+  const { owner, scope, accountOwner } = useRetainedCompanyScope(company, `${company}/${token ?? 'new'}`);
   if (owner && scope.scope !== undefined)
     return token ? (
       <OwnShareClass
@@ -81,7 +67,7 @@ export function ShareClassScreen({
         key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${company}`}
         owner={owner}
         currentOwner={scope.currentOwner}
-        accountOwner={boundary.get}
+        accountOwner={accountOwner}
         available={scope.available}
         company={company}
         {...flow}

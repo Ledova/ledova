@@ -20,7 +20,6 @@ import {
   signedShares,
   useCompanyMemberAccess,
   useShareholder,
-  useSubmissionOwner,
   useUserPreferences,
   type OrderSubmissionOwner,
 } from '@ledova/shared';
@@ -29,11 +28,11 @@ import { Page } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
 import { AddShareholder } from './AddShareholder';
 import { ShareholderDocuments } from './ShareholderDocuments';
-import { useAppTheme, useMemberRecordsState } from '../../contexts';
+import { useAppTheme } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
-import { useRetainedScope } from '../../hooks/useRetainedScope';
+import { useRetainedCompanyScope } from '../../hooks/useRetainedCompanyScope';
 import { useShareholderStyles } from './useShareholderStyles';
 
 const PRIVATE_NOTE =
@@ -49,27 +48,14 @@ interface Read {
 
 export function ShareholderScreen({ route }: { route: RouteProp<SignedInStackParamList, 'Shareholder'> }) {
   const { company, member, outcome } = route.params;
-  const { owner, boundary, preferences } = useSubmissionOwner(orderSubmissionSession);
-  const { directory, companies } = useMemberRecordsState();
-  const readable = companies.some((row) => row.uuid === company && row.canReadRegister);
-  const scope = useRetainedScope(
-    owner,
-    boundary.get,
-    `${company}/${member}`,
-    !preferences.isError &&
-      !preferences.isFetching &&
-      readable &&
-      !directory.hasError &&
-      !directory.isLoading &&
-      !directory.isRefreshing,
-  );
+  const { owner, scope, accountOwner } = useRetainedCompanyScope(company, `${company}/${member}`);
   if (owner && scope.scope !== undefined)
     return (
       <OwnShareholder
         key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${company}/${member}`}
         owner={owner}
         currentOwner={scope.currentOwner}
-        accountOwner={boundary.get}
+        accountOwner={accountOwner}
         available={scope.available}
         company={company}
         member={member}
