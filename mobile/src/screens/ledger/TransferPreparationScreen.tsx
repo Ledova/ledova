@@ -18,7 +18,6 @@ import {
   useRegisters,
   useSubmissionOwner,
   useTransferPreparation,
-  useUserPreferences,
   type OrderSubmissionOwner,
   REGISTER_TRANSFER_STEPS as STEPS,
   transferHolding,
@@ -57,8 +56,7 @@ export function TransferPreparationScreen({
   route: RouteProp<SignedInStackParamList, 'TransferPreparation'>;
 }) {
   const { company, token, fromMember, toMember } = route.params;
-  const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
-  const preferences = useUserPreferences();
+  const { owner, boundary, preferences } = useSubmissionOwner(orderSubmissionSession);
   const { directory, companies } = useMemberRecordsState();
   const readable = companies.some((row) => row.uuid === company && row.canReadRegister);
   const scope = useRetainedScope(

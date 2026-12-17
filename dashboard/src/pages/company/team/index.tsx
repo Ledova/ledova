@@ -13,7 +13,6 @@ import { useLocation } from 'react-router-dom';
 import {
   formatDate,
   useSubmissionOwner,
-  useUserPreferences,
   type OrderSubmissionOwner,
   type OwnCompanyAppointment,
   formatDateTime,
@@ -29,8 +28,7 @@ import { TeamInvitationForm } from './TeamInvitationForm';
 import { AccountCheck } from '@components/AccountCheck';
 
 export default function CompanyTeamPage() {
-  const { owner, boundary } = useSubmissionOwner();
-  const preferences = useUserPreferences();
+  const { owner, boundary, preferences } = useSubmissionOwner();
   if (!owner || preferences.isError)
     return (
       <Page>

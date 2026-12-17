@@ -1,7 +1,7 @@
 import { useParams, useSearchParams } from 'react-router-dom';
 import { AccountCheck } from '@components/AccountCheck';
 import { Page } from '@components/Page';
-import { useRegisterPreparationOwner } from '@pages/company/ledger/shared/useRegisterPreparationOwner';
+import { useSubmissionOwner } from '@ledova/shared';
 import { registerPlace } from '@pages/company/ledger/shared/registerPlace';
 import { NewClassSetup } from './NewClassSetup';
 import { ShareClass } from './ShareClass';
@@ -13,7 +13,7 @@ export default function ShareClassPage() {
 
 function CreateClass() {
   const [search] = useSearchParams();
-  const { owner, boundary, preferences } = useRegisterPreparationOwner();
+  const { owner, boundary, preferences } = useSubmissionOwner();
   return (
     <Page back={registerPlace({ company: search.get('company') ?? undefined })}>
       {owner && !preferences.isError ? (

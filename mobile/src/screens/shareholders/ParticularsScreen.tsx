@@ -11,7 +11,6 @@ import {
   useParticularsEdit,
   useParticularsMember,
   useSubmissionOwner,
-  useUserPreferences,
   type OrderSubmissionOwner,
 } from '@ledova/shared';
 import { Action, Fact, FormActions, LoadError, Loading, Rows, Section } from '../../components/Ledger';
@@ -30,8 +29,7 @@ const LEDE = "The change is recorded at once and kept in the register's history.
 
 export function ParticularsScreen({ route }: { route: RouteProp<SignedInStackParamList, 'ShareholderParticulars'> }) {
   const { company, member } = route.params;
-  const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
-  const preferences = useUserPreferences();
+  const { owner, boundary, preferences } = useSubmissionOwner(orderSubmissionSession);
   const { directory, companies } = useMemberRecordsState();
   const readable = companies.some((row) => row.uuid === company && row.canReadRegister);
   const scope = useRetainedScope(

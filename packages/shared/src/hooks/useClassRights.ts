@@ -14,7 +14,7 @@ import { useClassRightsWriter } from './useClassRightsWriter';
 import { registerClassesKey } from './useCompanyOwnership';
 import { shareClassKey } from './useShareClass';
 import { useSubmissionOwner, type OrderSubmissionOwner, type OrderSubmissionSession } from './useSubmissionOwner';
-import { USER_PREFERENCES_QUERY_KEY, useUserPreferences } from './useUserPreferences';
+import { USER_PREFERENCES_QUERY_KEY } from './useUserPreferences';
 
 export function classRightsKey(owner: OrderSubmissionOwner | null, token: string) {
   return ['class-rights', owner?.userUuid, owner?.ownerAccountUuid, token];
@@ -49,9 +49,8 @@ export function useClassRights(
   actionsBlocked = false,
 ) {
   const apiClient = useApiClient();
-  const { owner, boundary } = useSubmissionOwner(session);
+  const { owner, boundary, preferences } = useSubmissionOwner(session);
   const queryClient = useQueryClient();
-  const preferences = useUserPreferences();
   const mounted = useRef(true);
   const [downloading, setDownloading] = useState<string | null>(null);
   useEffect(() => {

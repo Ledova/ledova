@@ -41,8 +41,7 @@ const TITLE = DESTINATIONS.companyRegisterAward.title;
 
 export function EmployeeAwardScreen({ route }: { route: RouteProp<SignedInStackParamList, 'EmployeeAward'> }) {
   const { company, token, award } = route.params;
-  const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
-  const preferences = useUserPreferences();
+  const { owner, boundary, preferences } = useSubmissionOwner(orderSubmissionSession);
   const { directory, companies } = useMemberRecordsState();
   const readable = companies.some((row) => row.uuid === company && row.canReadRegister);
   const scope = useRetainedScope(

@@ -8,7 +8,7 @@ import { createUserFriendlyError } from '../utils/errors';
 import { AUTH_QUERY_KEY } from './useAuth';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
 import { useSubmissionOwner } from './useSubmissionOwner';
-import { USER_PREFERENCES_QUERY_KEY, useUserPreferences } from './useUserPreferences';
+import { USER_PREFERENCES_QUERY_KEY } from './useUserPreferences';
 import { useApiClient } from './useApiClient';
 
 const COMPANIES_QUERY_KEY = ['companies'] as const;
@@ -45,8 +45,7 @@ export function useCompanySelection({
 }) {
   const apiClient = useApiClient();
   const client = useQueryClient();
-  const { owner, boundary } = useSubmissionOwner(session);
-  const preferences = useUserPreferences();
+  const { owner, boundary, preferences } = useSubmissionOwner(session);
   const id = useId();
   const mounted = useRef(true);
   useEffect(() => {

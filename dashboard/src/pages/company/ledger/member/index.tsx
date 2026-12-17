@@ -1,32 +1,22 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { generatePath, useParams, useSearchParams } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
 import {
   DESTINATIONS,
   HOLDER_TYPE_LABELS,
   REGISTER_COPY,
   REGISTER_ENTRY_COPY,
   REGISTER_PARTICULARS_COPY,
-  USER_PREFERENCES_QUERY_KEY,
-  appointmentForParticularsEdit,
-  appointmentForRegisterStep,
   formatDate,
   formatDateTime,
   awardSummary,
   formatShortDate,
-  hasCurrentRegisterReadAuthority,
   holdingFacts,
   useCompanyMemberAccess,
   useSubmissionOwner,
   useUserPreferences,
   type OrderSubmissionOwner,
-  type OwnCompanyAppointment,
   shareCount,
   signedShares,
-  registerClassesKey,
-  registersKey,
-  ownAppointmentsKey,
-  useOwnAppointments,
   useShareholder,
 } from '@ledova/shared';
 import { LinkRow, Section, LoadError, Loading, Failure } from '@components/Ledger';
@@ -85,51 +75,10 @@ function OwnShareholder({
   const guard = useMemo(() => ownerGuard(owner, currentOwner), [owner, currentOwner]);
   const data = useShareholder(owner, guard, company, member);
   const preferenceRead = useUserPreferences();
-  const client = useQueryClient();
-  const preferences = client.getQueryState(USER_PREFERENCES_QUERY_KEY);
-  const appointments = useOwnAppointments(owner, guard, { enabled: !!data.company });
-  const sourceReady =
-    preferences?.status === 'success' &&
-    preferences.fetchStatus === 'idle' &&
-    data.classes.isSuccess &&
-    data.classes.fetchStatus === 'idle' &&
-    data.registers.isSuccess &&
-    data.registers.fetchStatus === 'idle' &&
-    !!data.company;
+  const { appointments, sourceReady, authorised, settled, guardEdit } = data;
   const access = useCompanyMemberAccess(company, () => crypto.randomUUID(), undefined, sourceReady);
   const [changing, setChanging] = useState(false);
   const [navigationError, setNavigationError] = useState(false);
-  const prepare =
-    appointments.isSuccess &&
-    !appointments.isFetching &&
-    !!appointmentForRegisterStep(appointments.data, company, 'prepare');
-  const edit =
-    appointments.isSuccess && !appointments.isFetching && !!appointmentForParticularsEdit(appointments.data, company);
-  const guardEdit = () => {
-    guard();
-    for (const key of [
-      USER_PREFERENCES_QUERY_KEY,
-      registerClassesKey(owner),
-      registersKey(owner, data.tokens),
-      ownAppointmentsKey(owner),
-    ]) {
-      const current = client.getQueryState(key);
-      if (current?.status !== 'success' || current.fetchStatus !== 'idle')
-        throw new Error('Refresh the register and your current appointment.');
-    }
-    if (
-      !appointmentForParticularsEdit(
-        client.getQueryData<OwnCompanyAppointment[]>(ownAppointmentsKey(owner)) ?? [],
-        company,
-      )
-    )
-      throw new Error('A current company appointment that can change particulars is required.');
-  };
-  const authorised =
-    appointments.isSuccess &&
-    appointments.fetchStatus === 'idle' &&
-    hasCurrentRegisterReadAuthority(appointments.data, company);
-  const settled = (query: Read) => authorised && query.isSuccess && query.fetchStatus === 'idle';
   const privately = (query: Read, noun: string, render: () => ReactNode) =>
     appointments.isError ? (
       <LoadError retry={() => appointments.refetch()} busy={appointments.isFetching}>
@@ -176,10 +125,7 @@ function OwnShareholder({
   else if (!sourceReady) content = <Loading>Loading the register…</Loading>;
   else {
     const registers = data.registers.data ?? [];
-    const { holdings, former } = data;
-    const recorded = settled(data.particulars)
-      ? data.particulars.data?.members.find((row) => row.member === member)
-      : undefined;
+    const { holdings, former, recorded, canChange, canEdit } = data;
     title = holdings.length
       ? holdings[0].holder.name || HOLDER_TYPE_LABELS[holdings[0].holder.holderType]
       : recorded?.name || former[0]?.row.name || REGISTER_PARTICULARS_COPY.UNNAMED_MEMBER;
@@ -198,7 +144,6 @@ function OwnShareholder({
           ? absent
           : privately(data.particulars, 'Their particulars', () => absent);
     } else {
-      const canChange = prepare && !!recorded?.particularsRetained;
       const label = holdings.length ? 'Change holdings' : 'Add shares';
       content =
         canChange && changing ? (
@@ -312,25 +257,22 @@ function OwnShareholder({
                   <p className="text-text-muted">{REGISTER_PARTICULARS_COPY.FOLLOWS_PROFILE}</p>
                 )}
               </div>
-              {settled(data.particulars) &&
-                !recorded?.followsProfile &&
-                edit &&
-                (holdings.length > 0 || recorded?.onRegister === false) && (
-                  <PageLink
-                    to={generatePath(DESTINATIONS.companyRegisterParticulars.path, { member })}
-                    label="Edit"
-                    context="particulars"
-                    onClick={(event) => {
-                      try {
-                        guardEdit();
-                        setNavigationError(false);
-                      } catch {
-                        event.preventDefault();
-                        setNavigationError(true);
-                      }
-                    }}
-                  />
-                )}
+              {canEdit && (
+                <PageLink
+                  to={generatePath(DESTINATIONS.companyRegisterParticulars.path, { member })}
+                  label="Edit"
+                  context="particulars"
+                  onClick={(event) => {
+                    try {
+                      guardEdit();
+                      setNavigationError(false);
+                    } catch {
+                      event.preventDefault();
+                      setNavigationError(true);
+                    }
+                  }}
+                />
+              )}
             </div>
             {navigationError && (
               <Failure>Refresh the register and your current appointment before changing particulars.</Failure>

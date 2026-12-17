@@ -12,7 +12,7 @@ import { ownMemberRecordsKey } from './useMemberRecords';
 import { OWN_APPOINTMENTS_QUERY_KEY, ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
 import { useSubmissionOwner } from './useSubmissionOwner';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
-import { USER_PREFERENCES_QUERY_KEY, useUserPreferences } from './useUserPreferences';
+import { USER_PREFERENCES_QUERY_KEY } from './useUserPreferences';
 
 export interface OwnershipCompany {
   uuid: string;
@@ -51,8 +51,7 @@ function confirmedMemberRows(rows: OwnMemberRecord[]) {
 
 export function useOwnershipCompanies(session?: OrderSubmissionSession) {
   const apiClient = useApiClient();
-  const { owner, boundary } = useSubmissionOwner(session);
-  const preferences = useUserPreferences();
+  const { owner, boundary, preferences } = useSubmissionOwner(session);
   const client = useQueryClient();
   const known = !!owner && !!preferences.preferences && !preferences.isError;
   const ready = known && !preferences.isFetching;

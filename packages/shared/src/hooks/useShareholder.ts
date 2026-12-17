@@ -1,16 +1,24 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { AxiosInstance } from 'axios';
 import { READ_TIMING } from '../constants/api';
 import { getRegisterAwards } from '../services/register-awards';
 import { getRegisterEntries } from '../services/register-entries';
+import type { OwnCompanyAppointment } from '../types';
 import { firstOfEach, readEveryPage } from '../utils/pagination';
 import { hasValidRegisterAwardTotals } from '../utils/register-awards';
+import {
+  appointmentForParticularsEdit,
+  appointmentForRegisterStep,
+  hasCurrentRegisterReadAuthority,
+} from '../utils/register-commands';
 import { useApiClient } from './useApiClient';
-import { registerKey } from './useCompanyOwnership';
+import { registerClassesKey, registerKey } from './useCompanyOwnership';
+import { ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
 import { usePeople } from './usePeople';
 import { useRegisterClasses } from './useRegisterClasses';
-import { useRegisters } from './useRegisters';
+import { registersKey, useRegisters } from './useRegisters';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
+import { USER_PREFERENCES_QUERY_KEY } from './useUserPreferences';
 
 function registerEntriesKey(owner: OrderSubmissionOwner) {
   return [...registerKey(owner), 'entries'];
@@ -65,6 +73,7 @@ export function useShareholder(
   { available = true, accountGuard = guard }: { available?: boolean; accountGuard?: () => void } = {},
 ) {
   const apiClient = useApiClient();
+  const client = useQueryClient();
   const classes = useRegisterClasses(owner, accountGuard, session, available);
   const listed = (classes.data ?? []).filter((item) => item.companyUuid === company);
   const tokens = listed.map(({ uuid }) => uuid);
@@ -101,7 +110,61 @@ export function useShareholder(
   const holdings = current.flatMap((register) =>
     register.holders.filter((holder) => holder.member === member).map((holder) => ({ register, holder })),
   );
+  const preferences = client.getQueryState(USER_PREFERENCES_QUERY_KEY);
+  const appointments = useOwnAppointments(owner, accountGuard, { enabled: !!named, session });
+  const sourceReady =
+    available &&
+    preferences?.status === 'success' &&
+    preferences.fetchStatus === 'idle' &&
+    classes.isSuccess &&
+    classes.fetchStatus === 'idle' &&
+    registers.isSuccess &&
+    registers.fetchStatus === 'idle' &&
+    !!named;
+  const prepare =
+    appointments.isSuccess &&
+    !appointments.isFetching &&
+    !!appointmentForRegisterStep(appointments.data, company, 'prepare');
+  const edit =
+    appointments.isSuccess && !appointments.isFetching && !!appointmentForParticularsEdit(appointments.data, company);
+  const guardEdit = () => {
+    guard();
+    for (const key of [
+      USER_PREFERENCES_QUERY_KEY,
+      registerClassesKey(owner),
+      registersKey(owner, tokens),
+      ownAppointmentsKey(owner),
+    ]) {
+      const current = client.getQueryState(key);
+      if (current?.status !== 'success' || current.fetchStatus !== 'idle')
+        throw new Error('Refresh the register and your current appointment.');
+    }
+    if (
+      !appointmentForParticularsEdit(
+        client.getQueryData<OwnCompanyAppointment[]>(ownAppointmentsKey(owner)) ?? [],
+        company,
+      )
+    )
+      throw new Error('A current company appointment that can change particulars is required.');
+  };
+  const authorised =
+    appointments.isSuccess &&
+    appointments.fetchStatus === 'idle' &&
+    hasCurrentRegisterReadAuthority(appointments.data, company);
+  const settled = (query: { isSuccess: boolean; fetchStatus: string }) =>
+    authorised && query.isSuccess && query.fetchStatus === 'idle';
+  const particularsReady = sourceReady && settled(particulars);
+  const recorded = particularsReady ? particulars.data?.members.find((row) => row.member === member) : undefined;
   return {
+    sourceReady,
+    appointments,
+    authorised,
+    settled,
+    recorded,
+    canChange: prepare && !!recorded?.particularsRetained,
+    canEdit:
+      particularsReady && !recorded?.followsProfile && edit && (holdings.length > 0 || recorded?.onRegister === false),
+    guardEdit,
     classes,
     company: named ? { uuid: company, name: named.companyName } : undefined,
     tokens,

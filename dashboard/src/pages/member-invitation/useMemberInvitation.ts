@@ -10,7 +10,6 @@ import {
   previewMemberInvitation,
   useAuth,
   useSubmissionOwner,
-  useUserPreferences,
   useUserProfile,
 } from '@ledova/shared';
 import apiClient from '@services/apiClient';
@@ -18,7 +17,6 @@ import { captureMemberInvitation, clearMemberInvitation, rememberMemberInvitatio
 
 export function useMemberInvitation(typed = '') {
   const auth = useAuth();
-  const preferences = useUserPreferences();
   const profile = useUserProfile();
   const profileSource =
     profile.userProfile?.isSignupCompleted && !profile.profile.isFetching && !profile.profile.isError
@@ -28,7 +26,7 @@ export function useMemberInvitation(typed = '') {
   useEffect(() => {
     currentProfileSource.current = profileSource;
   }, [profileSource]);
-  const { owner, boundary } = useSubmissionOwner();
+  const { owner, boundary, preferences } = useSubmissionOwner();
   const client = useQueryClient();
   const [link] = useState(() => ({ code: captureMemberInvitation(), id: crypto.randomUUID() }));
   const entered = useMemo(() => ({ code: isInvitationCode(typed) ? typed : '', id: crypto.randomUUID() }), [typed]);
