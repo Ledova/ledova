@@ -9,6 +9,7 @@ from tokens.serializers.register_decision import (
     RegisterDecideSerializer,
     RegisterDecisionRequestSerializer,
     RegisterDecisionSerializer,
+    RegisterIssueDecisionPreviewSerializer,
 )
 
 
@@ -52,9 +53,8 @@ class RegisterTransferDecideSerializer(RegisterTransferDecisionRequestSerializer
     pass
 
 
-class RegisterTransferDecisionPreviewSerializer(serializers.Serializer):
+class RegisterTransferDecisionPreviewSerializer(RegisterIssueDecisionPreviewSerializer):
     complete_transfer = serializers.BooleanField(default=False)
-    apply_appointment = serializers.UUIDField(allow_null=True, default=None)
     company = serializers.UUIDField()
     token = serializers.UUIDField()
     authority_reference = serializers.CharField()
@@ -63,28 +63,15 @@ class RegisterTransferDecisionPreviewSerializer(serializers.Serializer):
     evidence_fingerprint = serializers.CharField()
     instrument_evidence = serializers.UUIDField()
     instrument_fingerprint = serializers.CharField()
-    preview_digest = serializers.CharField()
-    unmet_requirements = serializers.ListField(child=serializers.CharField())
-    can_decide = serializers.BooleanField()
     from_member = serializers.UUIDField()
     to_member = serializers.UUIDField()
-    new_member = serializers.BooleanField()
     new_particulars = serializers.BooleanField()
     from_name = serializers.CharField()
     from_residential_address = serializers.CharField()
-    name = serializers.CharField()
-    residential_address = serializers.CharField()
-    shares = serializers.CharField()
     signed_on = serializers.DateField()
     lodged_on = serializers.DateField()
-    company_event_on = serializers.DateField(allow_null=True)
-    effective_on = serializers.DateField(allow_null=True)
     terms = serializers.CharField()
     authority = serializers.CharField()
-    approving_director = serializers.CharField()
-    register_sequence = serializers.IntegerField()
-    issued_supply = serializers.CharField()
-    after_issued_supply = serializers.CharField()
     from_current_shares = serializers.CharField()
     from_after_shares = serializers.CharField()
     to_current_shares = serializers.CharField()

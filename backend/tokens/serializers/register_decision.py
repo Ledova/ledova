@@ -35,6 +35,23 @@ class RegisterMemberProposalCreateSerializer(serializers.Serializer):
     shares = serializers.RegexField(regex=r"^[1-9][0-9]{0,77}$")
 
 
+class RegisterIssueDecisionPreviewSerializer(serializers.Serializer):
+    apply_appointment = serializers.UUIDField(allow_null=True, default=None)
+    preview_digest = serializers.CharField()
+    unmet_requirements = serializers.ListField(child=serializers.CharField())
+    can_decide = serializers.BooleanField()
+    new_member = serializers.BooleanField()
+    name = serializers.CharField()
+    residential_address = serializers.CharField()
+    shares = serializers.CharField()
+    company_event_on = serializers.DateField(allow_null=True)
+    effective_on = serializers.DateField(allow_null=True)
+    approving_director = serializers.CharField()
+    register_sequence = serializers.IntegerField()
+    issued_supply = serializers.CharField()
+    after_issued_supply = serializers.CharField()
+
+
 class RegisterDecisionRequestSerializer(serializers.Serializer):
     appointment = serializers.UUIDField()
     kind = serializers.ChoiceField(choices=RegisterDecisionKind.choices)

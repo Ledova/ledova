@@ -7,6 +7,7 @@ from tokens.serializers.register_decision import (
     DECIDED_TAIL_FIELDS,
     RegisterDecidedSerializer,
     RegisterDecideSerializer,
+    RegisterIssueDecisionPreviewSerializer,
     RegisterIssueDecisionRequestSerializer,
     RegisterIssueDecisionSerializer,
 )
@@ -44,31 +45,17 @@ class RegisterGrantDecideSerializer(RegisterGrantDecisionRequestSerializer, Regi
     pass
 
 
-class RegisterGrantDecisionPreviewSerializer(serializers.Serializer):
+class RegisterGrantDecisionPreviewSerializer(RegisterIssueDecisionPreviewSerializer):
     complete_issue = serializers.BooleanField(default=False)
-    apply_appointment = serializers.UUIDField(allow_null=True, default=None)
     award = serializers.UUIDField(required=False)
     award_promised_shares = serializers.CharField(required=False)
     award_vested_shares = serializers.CharField(required=False)
     award_issued_shares = serializers.CharField(required=False)
     award_available_shares = serializers.CharField(required=False)
-    preview_digest = serializers.CharField()
-    unmet_requirements = serializers.ListField(child=serializers.CharField())
-    can_decide = serializers.BooleanField()
     member = serializers.UUIDField()
-    new_member = serializers.BooleanField()
-    name = serializers.CharField()
-    residential_address = serializers.CharField()
-    shares = serializers.CharField()
-    company_event_on = serializers.DateField(allow_null=True)
-    effective_on = serializers.DateField(allow_null=True)
     terms_on = serializers.DateField()
-    approving_director = serializers.CharField()
     terms = serializers.CharField()
     acceptance_required = serializers.BooleanField()
-    register_sequence = serializers.IntegerField()
-    issued_supply = serializers.CharField()
-    after_issued_supply = serializers.CharField()
     current_shares = serializers.CharField()
     after_shares = serializers.CharField()
 
