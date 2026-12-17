@@ -4,7 +4,7 @@ import type { OrderSubmissionOwner, TokenHoldersResponse } from '@ledova/shared'
 import { FilterPopover } from '../../components/FilterPopover';
 import { LoadError, Loading } from '../../components/Ledger';
 import { Page } from '../../components/Page';
-import { RegisterAccess } from '../../components/RegisterAccess';
+import { RegisterUnavailable } from '../../components/RegisterAccess';
 import { SelectField } from '../../components/SelectField';
 import { useAppTheme } from '../../contexts';
 import type { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
@@ -55,21 +55,7 @@ export function RegisterTaskPage({
       title={title}
       lede={lede}
       available={available && source.sourceReady}
-      unavailable={
-        !available ? (
-          <RegisterAccess owner={owner} />
-        ) : source.accountError ? (
-          <LoadError retry={source.retryAccount} busy={source.isRefreshing}>
-            Your account could not be loaded.
-          </LoadError>
-        ) : source.hasError || source.invalid ? (
-          <LoadError retry={source.retry} busy={source.isRefreshing}>
-            The register could not be loaded.
-          </LoadError>
-        ) : (
-          <Loading>Loading the register…</Loading>
-        )
-      }
+      unavailable={<RegisterUnavailable owner={owner} available={available} source={source} />}
       titleAction={
         available && source.sourceReady && registers.length > 1 && register ? (
           <FilterPopover>

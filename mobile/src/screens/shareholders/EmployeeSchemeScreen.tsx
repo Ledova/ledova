@@ -32,7 +32,7 @@ import { SelectField } from '../../components/SelectField';
 import { useAppTheme } from '../../contexts';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
 import { useCompanyPageScope } from '../../hooks/useCompanyPageScope';
-import { CompanyAccessNotice, RegisterAccess } from '../../components/RegisterAccess';
+import { CompanyAccessNotice, RegisterUnavailable } from '../../components/RegisterAccess';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { AwardForm } from './AwardForms';
@@ -89,21 +89,7 @@ function CompanyScheme({
       title={TITLE}
       lede={LEDE}
       available={available && source.sourceReady}
-      unavailable={
-        !available ? (
-          <RegisterAccess owner={owner} />
-        ) : source.accountError ? (
-          <LoadError retry={source.retryAccount} busy={source.isRefreshing}>
-            Your account could not be loaded.
-          </LoadError>
-        ) : source.hasError || source.invalid ? (
-          <LoadError retry={source.retry} busy={source.isRefreshing}>
-            The register could not be loaded.
-          </LoadError>
-        ) : (
-          <Loading>Loading the register…</Loading>
-        )
-      }
+      unavailable={<RegisterUnavailable owner={owner} available={available} source={source} />}
       titleAction={
         available && source.sourceReady && registers.length > 1 ? (
           <FilterPopover active={!!register}>

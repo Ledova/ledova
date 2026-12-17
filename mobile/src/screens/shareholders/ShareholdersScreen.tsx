@@ -43,7 +43,7 @@ import { useAppTheme } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
 import { useCompanyPageScope } from '../../hooks/useCompanyPageScope';
-import { CompanyAccessNotice, RegisterAccess } from '../../components/RegisterAccess';
+import { CompanyAccessNotice, RegisterUnavailable } from '../../components/RegisterAccess';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { AddShareholder } from './AddShareholder';
@@ -154,21 +154,7 @@ function CompanyShareholders({
       title={TITLE}
       lede={adding === null ? LEDE : undefined}
       available={available && source.sourceReady}
-      unavailable={
-        !available ? (
-          <RegisterAccess owner={owner} />
-        ) : source.accountError ? (
-          <LoadError retry={source.retryAccount} busy={source.isRefreshing}>
-            Your account could not be loaded.
-          </LoadError>
-        ) : source.hasError || source.invalid ? (
-          <LoadError retry={source.retry} busy={source.isRefreshing}>
-            The register could not be loaded.
-          </LoadError>
-        ) : (
-          <Loading>Loading the register…</Loading>
-        )
-      }
+      unavailable={<RegisterUnavailable owner={owner} available={available} source={source} />}
       titleAction={
         adding === null && available && source.ownershipReady && (shareholders.length > 0 || people.length > 0) ? (
           <FilterPopover active={filtered || !!search}>
