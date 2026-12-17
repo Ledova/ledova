@@ -6,12 +6,10 @@ import {
   REGISTER_GRANT_STEPS as STEPS,
   REGISTER_GRANT_UNMET_COPY,
 } from '../constants/business/register-grants';
-import { uploadRegisterEvidence } from '../services/register-commands';
 import { getRegisterGrants, prepareRegisterGrant } from '../services/register-grants';
 import type {
   OwnCompanyAppointment,
   RegisterAward,
-  RegisterEvidence,
   RegisterDocumentFile,
   RegisterGrantPreparation,
   RegisterTransferMember,
@@ -20,16 +18,14 @@ import { isCalendarDate, utcToday } from '../utils/date';
 import { apiErrorSentence, createUserFriendlyError, failureStatus, refusalSentence } from '../utils/errors';
 import { readGuardedPages } from '../utils/pagination';
 import { NEW_PERSON_PROBLEMS, personRequest, type Person } from '../utils/people';
-import { isRegisterEvidenceReceipt } from '../utils/register-commands';
 import { isPreparedRegisterGrant } from '../utils/register-grants';
 import { useApiClient } from './useApiClient';
 import { hasProblems, useErrorSummary, type Problems } from './useErrorSummary';
+import { useRegisterEvidenceUploads } from './useRegisterEvidenceUploads';
 import { grantsKey } from './useRegisterGrants';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
 
 export type GrantDocumentKind = 'authority' | 'terms' | 'acceptance';
-
-type Uploaded = { file: RegisterDocumentFile; appointment: string; key: string; receipt: RegisterEvidence | null };
 
 const FAILED = 'The grant preparation response could not be confirmed. Retry with the same details.';
 
@@ -97,7 +93,6 @@ export function useGrantPreparation({
     unavailable.current = blocked || !visible;
   }, [blocked, visible]);
   const pending = useRef(false);
-  const uploads = useRef<Partial<Record<GrantDocumentKind, Uploaded>>>({});
   const operation = useRef<{
     request: RegisterGrantPreparation;
     agreementFingerprint?: string;
@@ -111,6 +106,7 @@ export function useGrantPreparation({
     if (!mounted.current) throw createUserFriendlyError('This grant form is closed. Reopen it before continuing.');
   };
   const config = () => ({ ...session?.requestConfig(), ledovaSubmissionGuard: check });
+  const upload = useRegisterEvidenceUploads<GrantDocumentKind>(company, appointment.uuid, newKey, config, check);
   const documentKinds: GrantDocumentKind[] = [
     'authority',
     ...(!award ? ['terms' as const] : []),
@@ -156,32 +152,6 @@ export function useGrantPreparation({
     termsDocument: documentKinds.includes('terms') && !files.terms && 'Choose the terms document.',
     acceptanceDocument: documentKinds.includes('acceptance') && !files.acceptance && 'Choose the acceptance document.',
   };
-  const upload = async (kind: GrantDocumentKind) => {
-    const file = files[kind]!;
-    const previous = uploads.current[kind];
-    const same = previous?.file === file && previous.appointment === appointment.uuid;
-    if (same && previous.receipt) return previous.receipt;
-    const key = same ? previous.key : newKey();
-    uploads.current[kind] = { file, appointment: appointment.uuid, key, receipt: null };
-    const request = {
-      companyId: company,
-      appointment: appointment.uuid,
-      kind: kind === 'authority' ? ('authority' as const) : ('supporting' as const),
-      idempotencyKey: key,
-    };
-    check();
-    const { data } = await uploadRegisterEvidence(apiClient, { ...request, file }, config()).catch((failure) => {
-      if (failureStatus(failure) === 409) delete uploads.current[kind];
-      throw failure;
-    });
-    check();
-    if (!isRegisterEvidenceReceipt(data, request, file.size)) {
-      delete uploads.current[kind];
-      throw createUserFriendlyError('The uploaded document could not be confirmed. Upload it again.');
-    }
-    uploads.current[kind] = { file, appointment: appointment.uuid, key, receipt: data };
-    return data;
-  };
   const lookup = async (request: RegisterGrantPreparation, agreementFingerprint?: string) => {
     const rows = await readGuardedPages(
       check,
@@ -215,9 +185,9 @@ export function useGrantPreparation({
             !/^[0-9a-f]{64}$/.test(agreement.fingerprint))
         )
           throw createUserFriendlyError('The retained award agreement could not be confirmed. Refresh the award.');
-        const authority = await upload('authority');
-        const termsEvidence = agreement ? agreement.evidence : (await upload('terms')).uuid;
-        const acceptance = acceptanceRequired ? await upload('acceptance') : null;
+        const authority = await upload('authority', files.authority!);
+        const termsEvidence = agreement ? agreement.evidence : (await upload('terms', files.terms!)).uuid;
+        const acceptance = acceptanceRequired ? await upload('acceptance', files.acceptance!) : null;
         const request: RegisterGrantPreparation = {
           operationId: newKey(),
           appointment: appointment.uuid,

@@ -2,22 +2,16 @@ import { useRef, useState } from 'react';
 import { useMountedRef } from './useMountedRef';
 import { useQueryClient } from '@tanstack/react-query';
 import { REGISTER_TRANSFER_COPY as COPY, REGISTER_TRANSFER_UNMET_COPY } from '../constants/business/register-transfers';
-import { uploadRegisterEvidence } from '../services/register-commands';
 import { prepareRegisterTransfer } from '../services/register-transfers';
-import type {
-  OwnCompanyAppointment,
-  RegisterDocumentFile,
-  RegisterEvidence,
-  RegisterTransferPreparation,
-} from '../types';
+import type { OwnCompanyAppointment, RegisterDocumentFile, RegisterTransferPreparation } from '../types';
 import { isCalendarDate, utcToday } from '../utils/date';
 import { apiErrorSentence, createUserFriendlyError, failureStatus, refusalSentence } from '../utils/errors';
 import { shareCount } from '../utils/formatting';
 import type { Person } from '../utils/people';
-import { isRegisterEvidenceReceipt } from '../utils/register-commands';
 import { isPreparedRegisterTransfer } from '../utils/register-transfers';
 import { useApiClient } from './useApiClient';
 import { hasProblems, type Problems } from './useErrorSummary';
+import { useRegisterEvidenceUploads } from './useRegisterEvidenceUploads';
 import { transfersKey } from './useRegisterTransfers';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
 
@@ -37,8 +31,6 @@ type Draft = {
 };
 
 export type TransferDocumentKind = 'authority' | 'instrument';
-
-type Uploaded = { file: RegisterDocumentFile; appointment: string; key: string; receipt: RegisterEvidence | null };
 
 const FAILED = 'The preparation could not be confirmed. Retry with the same details.';
 
@@ -100,7 +92,6 @@ export function useTransferPreparation({
   const [error, setError] = useState('');
   const mounted = useMountedRef();
   const pending = useRef(false);
-  const uploads = useRef<Partial<Record<TransferDocumentKind, Uploaded>>>({});
   const [operation, setOperation] = useState<{ request: RegisterTransferPreparation; newParticulars: boolean } | null>(
     null,
   );
@@ -109,6 +100,7 @@ export function useTransferPreparation({
     if (!mounted.current) throw createUserFriendlyError('This transfer form is closed. Reopen it before continuing.');
   };
   const config = () => ({ ...session?.requestConfig(), ledovaSubmissionGuard: check });
+  const upload = useRegisterEvidenceUploads<TransferDocumentKind>(company, appointment.uuid, newKey, config, check);
   const held = busy || !!operation;
   const changeFile = (kind: TransferDocumentKind, file: RegisterDocumentFile | null) => {
     if (blocked || held || pending.current) return;
@@ -159,32 +151,6 @@ export function useTransferPreparation({
     authorityDocument: !files.authority && 'Choose the director authority.',
     instrumentDocument: !files.instrument && 'Choose the signed transfer instrument.',
   };
-  const upload = async (kind: TransferDocumentKind) => {
-    const file = files[kind]!;
-    const previous = uploads.current[kind];
-    const same = previous?.file === file && previous.appointment === appointment.uuid;
-    if (same && previous.receipt) return previous.receipt;
-    const key = same ? previous.key : newKey();
-    uploads.current[kind] = { file, appointment: appointment.uuid, key, receipt: null };
-    const request = {
-      companyId: company,
-      appointment: appointment.uuid,
-      kind: kind === 'authority' ? ('authority' as const) : ('supporting' as const),
-      idempotencyKey: key,
-    };
-    check();
-    const { data } = await uploadRegisterEvidence(apiClient, { ...request, file }, config()).catch((failure) => {
-      if (failureStatus(failure) === 409) delete uploads.current[kind];
-      throw failure;
-    });
-    check();
-    if (!isRegisterEvidenceReceipt(data, request, file.size)) {
-      delete uploads.current[kind];
-      throw createUserFriendlyError('The uploaded document could not be confirmed. Upload it again.');
-    }
-    uploads.current[kind] = { file, appointment: appointment.uuid, key, receipt: data };
-    return data;
-  };
   const submit = async () => {
     if (pending.current || busy || blocked || (!operation && hasProblems(problems))) return;
     pending.current = true;
@@ -194,8 +160,8 @@ export function useTransferPreparation({
       check();
       let retained = operation;
       if (!retained) {
-        const authority = await upload('authority');
-        const instrument = await upload('instrument');
+        const authority = await upload('authority', files.authority!);
+        const instrument = await upload('instrument', files.instrument!);
         const request: RegisterTransferPreparation = {
           operationId: newKey(),
           appointment: appointment.uuid,
