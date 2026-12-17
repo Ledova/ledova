@@ -1,6 +1,5 @@
-import { Link } from 'react-router-dom';
+import { TermsFooter } from '../components/TermsFooter';
 import { TermsPage } from '../components/TermsPage';
-import { INLINE_LINK } from '../styles';
 
 const TERMS = [
   [
@@ -47,33 +46,14 @@ export function TermsOfService() {
       lead="Version 2026-11-22"
       terms={TERMS}
       footer={
-        <>
-          Read our{' '}
-          <Link to="/privacy-policy" className={INLINE_LINK}>
-            Privacy policy
-          </Link>{' '}
-          and the earlier Terms,{' '}
-          <Link to="/terms-of-service/2026-11-21" className={INLINE_LINK}>
-            version 2026-11-21
-          </Link>
-          ,{' '}
-          <Link to="/terms-of-service/2026-11-15" className={INLINE_LINK}>
-            version 2026-11-15
-          </Link>
-          ,{' '}
-          <Link to="/terms-of-service/2026-11-09" className={INLINE_LINK}>
-            version 2026-11-09
-          </Link>{' '}
-          and the{' '}
-          <Link to="/terms-of-service/2026-10-14" className={INLINE_LINK}>
-            experimental version 2026-10-14
-          </Link>
-          . The{' '}
-          <a href="https://github.com/Ledova/ledova/blob/main/LICENSE" className={INLINE_LINK}>
-            software licence
-          </a>{' '}
-          governs source-code use separately; these terms grant no additional rights to operate or distribute the code.
-        </>
+        <TermsFooter
+          earlier={[
+            ['/terms-of-service/2026-11-21', 'version 2026-11-21'],
+            ['/terms-of-service/2026-11-15', 'version 2026-11-15'],
+            ['/terms-of-service/2026-11-09', 'version 2026-11-09'],
+            ['/terms-of-service/2026-10-14', 'experimental version 2026-10-14'],
+          ]}
+        />
       }
     />
   );
