@@ -112,10 +112,10 @@ it('updates ownership and member workflows after invalidation without idle refre
     awards: [],
   };
   let otherRecord = otherRecordWithShares;
+  const key = ownMemberRecordsKey({ userUuid: 'profile-one', ownerAccountUuid: 'account-one' });
   const refreshRead = async () => {
     const previous = api.get.mock.calls.filter(([url]) => url === URLS.MEMBER_RECORDS).length;
     await act(async () => {
-      const key = ownMemberRecordsKey({ userUuid: 'profile-one', ownerAccountUuid: 'account-one' });
       await client.invalidateQueries({ queryKey: key, exact: true });
       await client.invalidateQueries({ queryKey: key, predicate: (query) => query.queryKey.length === key.length + 1 });
       await client.invalidateQueries({ queryKey: key, predicate: (query) => query.queryKey.length > key.length + 1 });
@@ -417,9 +417,21 @@ it('updates ownership and member workflows after invalidation without idle refre
     fireEvent.click(screen.getByRole('button', { name: 'Notifications' }));
     fireEvent.click(await screen.findByRole('button', { name: new RegExp('^' + name) }));
   };
+  let finishEarlierRead!: () => void;
+  api.get.mockReturnValueOnce(
+    new Promise((resolve) => {
+      finishEarlierRead = () => resolve({ data: { results: [record], count: 1, next: null } });
+    }),
+  );
+  const earlierRead = client.refetchQueries({ queryKey: key, exact: true });
   includeOther = true;
   await follow('Shares issued');
   await screen.findByText('+25 ORD shares');
+  await act(async () => {
+    finishEarlierRead();
+    await earlierRead;
+  });
+  expect(screen.getByText('+25 ORD shares')).toBeTruthy();
   await follow('Shares vested');
   await screen.findByRole('button', { name: 'Hide award details' });
   const ordinary = screen.getByRole('button', { name: 'Explore Ordinary (ORD)' });

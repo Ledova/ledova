@@ -40,7 +40,9 @@ function useFollowNotice(close: () => void) {
     }
     if (!owner || (type !== 'award' && type !== 'holding')) return;
     const queryKey = ownMemberRecordsKey(owner);
-    await client.refetchQueries({ queryKey, exact: true }, { cancelRefetch: false });
+    const associations = { queryKey, exact: true };
+    await client.cancelQueries(associations);
+    await client.refetchQueries(associations);
     if (id !== attempt.current || owner !== boundary.get()) return;
     const list = client.getQueryState<OwnMemberRecord[]>(queryKey);
     if (list?.status !== 'success' || list.fetchStatus !== 'idle') {
@@ -59,9 +61,10 @@ function useFollowNotice(close: () => void) {
     const query = new URLSearchParams({ company: member.company.uuid });
     if (type === 'holding') query.set('class', target.uuid);
     const pathname = type === 'award' ? DESTINATIONS.home.path : DESTINATIONS.certificates.path;
-    if (location.pathname === pathname) {
-      void client.invalidateQueries({ queryKey: [...queryKey, member.uuid] }, { cancelRefetch: false });
-    }
+    const detail = { queryKey: [...queryKey, member.uuid] };
+    await client.cancelQueries(detail);
+    void client.invalidateQueries({ ...detail, exact: true });
+    if (id !== attempt.current || owner !== boundary.get()) return;
     close();
     void navigate(
       { pathname, search: query.toString() },
