@@ -2,15 +2,11 @@ import { Field, TextArea, TextInput, FileField } from '@components/Field';
 import { FormActions, PageAction } from '@components/Page';
 import { ErrorSummary } from '@components/ErrorSummary';
 import { useErrorSummary } from '@hooks/useErrorSummary';
-import {
-  FIELD_LIMITS,
-  REGISTER_AWARD_COPY as COPY,
-  useAwardForm,
-  type OwnCompanyAppointment,
-  type Person,
-} from '@ledova/shared';
+import { FIELD_LIMITS, REGISTER_AWARD_COPY as COPY, useAwardForm } from '@ledova/shared';
 import { PersonFields, PersonSelect } from '@pages/company/ledger/shared/PersonPicker';
 import { Failure } from '@components/Ledger';
+
+type AwardFormProps = Omit<Parameters<typeof useAwardForm>[0], 'newKey' | 'session'> & { onCancel: () => void };
 
 export function AwardForm({
   company,
@@ -24,19 +20,7 @@ export function AwardForm({
   onHeldChange,
   visible = true,
   canPrepare = true,
-}: {
-  company: string;
-  token: string;
-  people: Person[];
-  appointment: OwnCompanyAppointment;
-  guard: () => void;
-  blocked: boolean;
-  onRecorded: () => Promise<unknown>;
-  onCancel: () => void;
-  onHeldChange?: (held: boolean) => void;
-  visible?: boolean;
-  canPrepare?: boolean;
-}) {
+}: AwardFormProps) {
   const {
     member,
     setMember,

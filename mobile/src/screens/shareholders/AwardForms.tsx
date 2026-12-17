@@ -8,9 +8,6 @@ import {
   useAwardForm,
   useAwardVestingForm,
   useErrorSummary,
-  type OwnCompanyAppointment,
-  type Person,
-  type RegisterAward,
 } from '@ledova/shared';
 import { Action, FormActions } from '../../components/Ledger';
 import { Field, FileField } from '../../components/Field';
@@ -19,6 +16,11 @@ import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { PersonSelect } from '../../components/PersonSelect';
 import { useShareholderStyles } from './useShareholderStyles';
+
+type AwardFormProps = Omit<Parameters<typeof useAwardForm>[0], 'newKey' | 'session'> & { onCancel: () => void };
+type AwardVestingFormProps = Omit<Parameters<typeof useAwardVestingForm>[0], 'newKey' | 'session'> & {
+  onCancel: () => void;
+};
 
 function useFormStyles() {
   return useThemedStyles((theme) => {
@@ -56,19 +58,7 @@ export function AwardForm({
   onHeldChange,
   visible = true,
   canPrepare = true,
-}: {
-  company: string;
-  token: string;
-  people: Person[];
-  appointment: OwnCompanyAppointment;
-  guard: () => void;
-  blocked: boolean;
-  onRecorded: () => Promise<unknown>;
-  onCancel: () => void;
-  onHeldChange?: (held: boolean) => void;
-  visible?: boolean;
-  canPrepare?: boolean;
-}) {
+}: AwardFormProps) {
   const look = useShareholderStyles();
   const form = useFormStyles();
   const award = useAwardForm({
@@ -219,17 +209,7 @@ export function AwardVestingForm({
   onHeldChange,
   visible = true,
   canPrepare = true,
-}: {
-  award: RegisterAward;
-  appointment: OwnCompanyAppointment;
-  guard: () => void;
-  blocked: boolean;
-  onRecorded: () => Promise<unknown>;
-  onCancel: () => void;
-  onHeldChange?: (held: boolean) => void;
-  visible?: boolean;
-  canPrepare?: boolean;
-}) {
+}: AwardVestingFormProps) {
   const look = useShareholderStyles();
   const form = useFormStyles();
   const vesting = useAwardVestingForm({
