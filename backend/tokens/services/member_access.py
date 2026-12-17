@@ -3,7 +3,6 @@ import json
 import re
 import secrets
 from datetime import timedelta
-from decimal import Decimal
 from smtplib import SMTPException
 
 from django.core.mail import BadHeaderError
@@ -400,28 +399,24 @@ def _own_record(association):
 
 
 def own_entries(association, token):
-    entries = []
-    queryset = RegisterEntry.objects.filter(register__company=association.company, register__token_id=token).order_by(
-        "sequence"
+    member = str(association.member)
+    entries = RegisterEntry.objects.filter(
+        register__company_id=association.company_id, register__token_id=token, changes__contains=[{"member": member}]
+    ).order_by("sequence")
+    rows = list(
+        with_company_event_dates(entries).values(
+            "uuid",
+            "sequence",
+            "kind",
+            "effective_on",
+            "company_event_on",
+            "created_at",
+            "corrects",
+            "changes",
+            corrected_by=F("correction__pk"),
+        )
     )
-    for entry in with_company_event_dates(queryset).select_related("correction"):
-        delta = sum(
-            (Decimal(change["shares"]) for change in entry.changes if change["member"] == str(association.member)),
-            Decimal(0),
-        )
-        if not any(change["member"] == str(association.member) for change in entry.changes):
-            continue
-        entries.append(
-            {
-                "uuid": entry.pk,
-                "sequence": entry.sequence,
-                "kind": entry.kind,
-                "effective_on": entry.effective_on,
-                "company_event_on": entry.company_event_on,
-                "delta": delta,
-                "created_at": entry.created_at,
-                "corrects": entry.corrects_id,
-                "corrected_by": getattr(getattr(entry, "correction", None), "pk", None),
-            }
-        )
-    return {"entries": entries}
+    for row in rows:
+        changes = row.pop("changes")
+        row["delta"] = sum(int(change["shares"]) for change in changes if change["member"] == member)
+    return {"entries": rows}

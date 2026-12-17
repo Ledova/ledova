@@ -384,9 +384,15 @@ class MemberAccessTest(CoreFixtures, APITransactionTestCase):
         self.assertIsNone(unopened["ownShares"])
         self.client.force_authenticate(self.owner)
         copied = import_payload(self.owner, self.appointment, token, member_id=copied_award["member"])
-        copied["members"][0].update(
-            name=copied_profile.full_name, residential_address=copied_award["residential_address"]
+        opening_shares = str(10**28 + 1)
+        copied["asic_issued_total"] = opening_shares
+        holder = copied["members"][0]
+        holder.update(
+            name=copied_profile.full_name,
+            residential_address=copied_award["residential_address"],
+            shares=opening_shares,
         )
+        holder["allotments"][0].update(shares=opening_shares, share_reference=f"1-{opening_shares}")
         endpoint = "/api/v1/tokens/register-imports/"
         prepared = self.client.post(endpoint, copied, format="json")
         self.assertEqual(prepared.status_code, 201, prepared.content)
@@ -397,16 +403,16 @@ class MemberAccessTest(CoreFixtures, APITransactionTestCase):
         )
         members = self.client.get(f"/api/v1/tokens/{token.pk}/register/members/").json()["members"]
         self.assertIn(
-            (copied_award["member"], "100", True),
+            (copied_award["member"], opening_shares, True),
             [(row["member"], row["currentShares"], row["onRegister"]) for row in members],
         )
         self.client.force_authenticate(copied_user)
         own = self.client.get(copied_endpoint).json()
         self.assertEqual((own["member"], own["name"]), (copied_award["member"], copied_profile.full_name))
-        self.assertEqual((own["classes"][0]["shares"], own["classes"][0]["enteredOn"]), ("100", "2020-01-01"))
+        self.assertEqual((own["classes"][0]["shares"], own["classes"][0]["enteredOn"]), (opening_shares, "2020-01-01"))
         self.assertEqual(own["awards"][0]["issuedShares"], "0")
         entries = self.client.get(f"{copied_endpoint}entries/?token={token.pk}").json()["entries"]
-        self.assertEqual([(row["kind"], row["delta"]) for row in entries], [("opening", "100")])
+        self.assertEqual([(row["kind"], row["delta"]) for row in entries], [("opening", opening_shares)])
         with use_operator():
             self.assertEqual(
                 MemberAssociation.objects.get(pk=copied_association).member,
