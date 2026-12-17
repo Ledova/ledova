@@ -88,15 +88,6 @@ POLICIES = {
     "tokens_importedformermember": ("token_id IN (SELECT token_id FROM tokens_shareregister)", "false"),
 }
 
-READS_WIDER_THAN_OWNERSHIP = {
-    "Current personal company administration": (
-        "companies/querysets/company.py administrable_by; companies/services/administration.py company_contact",
-        "The principal-bound definer returns only company UUIDs for current personal admin appointments or genuine "
-        "unrooted owner drafts. It sees retained initial and legacy roots regardless of their RLS visibility. Basic "
-        "responses expose only the existing contact name and email, without admitting raw profiles or accounts.",
-    ),
-}
-
 FRAMEWORK = (
     "authentication_customuser",
     "django_session",
