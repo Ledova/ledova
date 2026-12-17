@@ -11,7 +11,7 @@ import { useApiClient } from './useApiClient';
 import { AUTH_QUERY_KEY, useAuth, AUTH_QUERY_ROOT } from './useAuth';
 import type { OrderSubmissionSession } from './useSubmissionOwner';
 import { useSubmissionOwner } from './useSubmissionOwner';
-import { USER_PREFERENCES_QUERY_KEY, useUserPreferences } from './useUserPreferences';
+import { USER_PREFERENCES_QUERY_KEY } from './useUserPreferences';
 
 interface CompanyFormData {
   name: string;
@@ -67,9 +67,8 @@ const initialState = (owner: FormOwner): FormState => ({
 export function useSignupCompanyRegistration(session?: OrderSubmissionSession) {
   const apiClient = useApiClient();
   const queryClient = useQueryClient();
-  const { owner: accountOwner, boundary } = useSubmissionOwner(session);
+  const { owner: accountOwner, boundary, preferences } = useSubmissionOwner(session);
   const auth = useAuth();
-  const preferences = useUserPreferences();
   const guard = useCallback(() => {
     if (
       !accountOwner ||

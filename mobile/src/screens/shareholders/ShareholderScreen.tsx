@@ -10,28 +10,19 @@ import {
   REGISTER_COPY,
   REGISTER_ENTRY_COPY,
   REGISTER_PARTICULARS_COPY,
-  USER_PREFERENCES_QUERY_KEY,
-  appointmentForParticularsEdit,
-  appointmentForRegisterStep,
   formatDate,
   formatDateTime,
   awardSummary,
   formatShortDate,
-  hasCurrentRegisterReadAuthority,
   holdingFacts,
   memberDocumentsKey,
-  ownAppointmentsKey,
-  registerClassesKey,
-  registersKey,
   shareCount,
   signedShares,
   useCompanyMemberAccess,
-  useOwnAppointments,
   useShareholder,
   useSubmissionOwner,
   useUserPreferences,
   type OrderSubmissionOwner,
-  type OwnCompanyAppointment,
 } from '@ledova/shared';
 import { Action, Actions, LinkRow, LoadError, Loading, Outcome, Rows, Section } from '../../components/Ledger';
 import { Page } from '../../components/Page';
@@ -58,8 +49,7 @@ interface Read {
 
 export function ShareholderScreen({ route }: { route: RouteProp<SignedInStackParamList, 'Shareholder'> }) {
   const { company, member, outcome } = route.params;
-  const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
-  const preferences = useUserPreferences();
+  const { owner, boundary, preferences } = useSubmissionOwner(orderSubmissionSession);
   const { directory, companies } = useMemberRecordsState();
   const readable = companies.some((row) => row.uuid === company && row.canReadRegister);
   const scope = useRetainedScope(
@@ -133,52 +123,8 @@ function OwnShareholder({
   );
   const data = useShareholder(owner, guard, company, member, orderSubmissionSession, { available, accountGuard });
   const preferenceRead = useUserPreferences();
-  const preferences = client.getQueryState(USER_PREFERENCES_QUERY_KEY);
-  const appointments = useOwnAppointments(owner, accountGuard, {
-    enabled: !!data.company,
-    session: orderSubmissionSession,
-  });
-  const sourceReady =
-    available &&
-    preferences?.status === 'success' &&
-    preferences.fetchStatus === 'idle' &&
-    data.classes.isSuccess &&
-    data.classes.fetchStatus === 'idle' &&
-    data.registers.isSuccess &&
-    data.registers.fetchStatus === 'idle' &&
-    !!data.company;
+  const { appointments, sourceReady, authorised, settled, guardEdit } = data;
   const access = useCompanyMemberAccess(company, randomUUID, orderSubmissionSession, sourceReady);
-  const prepare =
-    appointments.isSuccess &&
-    !appointments.isFetching &&
-    !!appointmentForRegisterStep(appointments.data, company, 'prepare');
-  const edit =
-    appointments.isSuccess && !appointments.isFetching && !!appointmentForParticularsEdit(appointments.data, company);
-  const guardEdit = () => {
-    guard();
-    for (const key of [
-      USER_PREFERENCES_QUERY_KEY,
-      registerClassesKey(owner),
-      registersKey(owner, data.tokens),
-      ownAppointmentsKey(owner),
-    ]) {
-      const current = client.getQueryState(key);
-      if (current?.status !== 'success' || current.fetchStatus !== 'idle')
-        throw new Error('Refresh the register and your current appointment.');
-    }
-    if (
-      !appointmentForParticularsEdit(
-        client.getQueryData<OwnCompanyAppointment[]>(ownAppointmentsKey(owner)) ?? [],
-        company,
-      )
-    )
-      throw new Error('A current company appointment that can change particulars is required.');
-  };
-  const authorised =
-    appointments.isSuccess &&
-    appointments.fetchStatus === 'idle' &&
-    hasCurrentRegisterReadAuthority(appointments.data, company);
-  const settled = (query: Read) => authorised && query.isSuccess && query.fetchStatus === 'idle';
   const privately = (query: Read, noun: string, render: () => ReactNode) =>
     appointments.isError ? (
       <LoadError retry={() => appointments.refetch()} busy={appointments.isFetching}>
@@ -224,10 +170,7 @@ function OwnShareholder({
   else if (!sourceReady) content = <Loading>Loading the register…</Loading>;
   else {
     const registers = data.registers.data ?? [];
-    const { holdings, former } = data;
-    const recorded = settled(data.particulars)
-      ? data.particulars.data?.members.find((row) => row.member === member)
-      : undefined;
+    const { holdings, former, recorded, canChange, canEdit } = data;
     const first = holdings[0];
     title = first
       ? first.holder.name || HOLDER_TYPE_LABELS[first.holder.holderType]
@@ -245,7 +188,6 @@ function OwnShareholder({
           ? absent
           : privately(data.particulars, 'Their particulars', () => absent);
     } else {
-      const canChange = prepare && !!recorded?.particularsRetained;
       const label = holdings.length ? 'Change holdings' : 'Add shares';
       content =
         canChange && changing ? (
@@ -358,24 +300,21 @@ function OwnShareholder({
                   <Text style={look.muted}>{REGISTER_PARTICULARS_COPY.FOLLOWS_PROFILE}</Text>
                 )}
               </View>
-              {settled(data.particulars) &&
-                !recorded?.followsProfile &&
-                edit &&
-                (holdings.length > 0 || recorded?.onRegister === false) && (
-                  <Action
-                    label="Edit"
-                    accessibilityLabel="Edit (particulars)"
-                    onPress={() => {
-                      try {
-                        guardEdit();
-                        setNavigationError(false);
-                        navigation.navigate('ShareholderParticulars', { company, member });
-                      } catch {
-                        setNavigationError(true);
-                      }
-                    }}
-                  />
-                )}
+              {canEdit && (
+                <Action
+                  label="Edit"
+                  accessibilityLabel="Edit (particulars)"
+                  onPress={() => {
+                    try {
+                      guardEdit();
+                      setNavigationError(false);
+                      navigation.navigate('ShareholderParticulars', { company, member });
+                    } catch {
+                      setNavigationError(true);
+                    }
+                  }}
+                />
+              )}
             </View>
             {navigationError && (
               <Text accessibilityRole="alert" style={styles.error}>

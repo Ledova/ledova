@@ -9,7 +9,6 @@ import {
   useCompanyCertificates,
   useSubmissionOwner,
   useAuth,
-  useUserPreferences,
   type CertificateFilterValues,
   type CertificateStatus,
   type OrderSubmissionOwner,
@@ -27,9 +26,8 @@ import { CertificateFilters } from './CertificateFilters';
 export default function CertificatesPage() {
   const context = useCompanyContext();
   const { read } = useMemberWorkspace();
-  const { owner, boundary } = useSubmissionOwner();
+  const { owner, boundary, preferences } = useSubmissionOwner();
   const authentication = useAuth();
-  const preferences = useUserPreferences();
   const { search, state } = useLocation();
   const query = new URLSearchParams(search);
   const back =

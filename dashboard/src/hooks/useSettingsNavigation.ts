@@ -7,7 +7,6 @@ import {
   getCompanies,
   readEveryPage,
   useSubmissionOwner,
-  useUserPreferences,
   CACHE_TIMING,
   ownAppointmentsKey,
   useOwnAppointments,
@@ -16,8 +15,7 @@ import {
 import apiClient from '@services/apiClient';
 
 export function useSettingsNavigation() {
-  const { owner, boundary } = useSubmissionOwner();
-  const preferences = useUserPreferences();
+  const { owner, boundary, preferences } = useSubmissionOwner();
   const companyAudience = !!preferences.userAccount && canOpen(preferences.userAccount.role, 'company');
   const guard = () => {
     if (!owner || boundary.get() !== owner) throw new Error('Your signed-in account changed.');

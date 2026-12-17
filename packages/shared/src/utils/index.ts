@@ -50,7 +50,6 @@ export {
   scopeLabels,
 } from './appointments';
 export {
-  appointmentForParticularsEdit,
   appointmentForRegisterStep,
   hasCurrentRegisterReadAuthority,
   isRegisterDecisionReceipt,
@@ -169,7 +168,7 @@ export {
   rightsWithoutConditions,
   preferenceMeasure,
   rightsAttributeProblems,
-  rightsGroupValues,
+  rightsGroupEditor,
   structuredRightsRows,
   visibleRightsFields,
 } from './class-rights';

@@ -2,7 +2,7 @@ import {
   FIELD_LIMITS,
   RIGHTS_GROUPS,
   preferenceMeasure,
-  rightsGroupValues,
+  rightsGroupEditor,
   visibleRightsFields,
   type ClassRightsAttributes,
 } from '@ledova/shared';
@@ -24,9 +24,7 @@ export function StructuredRightsFields({
   return (
     <div className="grid items-start gap-6 sm:grid-cols-2">
       {RIGHTS_GROUPS.map((group) => {
-        const values = rightsGroupValues(attributes, group.key);
-        const change = (key: string, value: unknown) =>
-          onChange({ ...attributes, [group.key]: { ...values, [key]: value } });
+        const { values, change, setType, setMeasure, select } = rightsGroupEditor(attributes, group.key, onChange);
         return (
           <fieldset key={group.key} disabled={disabled} className="min-w-0 space-y-3">
             <legend className="sr-only">{group.label} rights</legend>
@@ -35,12 +33,7 @@ export function StructuredRightsFields({
               options={group.options}
               value={String(values.type ?? 'not_recorded')}
               disabled={disabled}
-              onChange={(type) => {
-                const next = { ...attributes };
-                if (type === 'not_recorded') delete next[group.key];
-                else next[group.key] = { type } as never;
-                onChange(next);
-              }}
+              onChange={setType}
             />
             {group.measure && values.type === 'preferential' && (
               <SelectField
@@ -48,12 +41,7 @@ export function StructuredRightsFields({
                 options={group.measure.options}
                 value={preferenceMeasure(group, values)}
                 disabled={disabled}
-                onChange={(measure) => {
-                  const next = { ...values };
-                  for (const key of ['rate', 'multiple', 'amount', 'basis', 'currency']) delete next[key];
-                  if (measure !== 'not_recorded') next[measure] = '';
-                  onChange({ ...attributes, [group.key]: next });
-                }}
+                onChange={setMeasure}
               />
             )}
             {visibleRightsFields(group, values).map((definition) => {
@@ -78,12 +66,7 @@ export function StructuredRightsFields({
                     options={definition.options!}
                     value={String(value ?? 'not_recorded')}
                     disabled={disabled}
-                    onChange={(selected) => {
-                      const next = { ...values, [definition.key]: selected };
-                      if (selected === 'not_recorded') delete next[definition.key];
-                      if (definition.key === 'participation' && selected !== 'capped') delete next.cap;
-                      onChange({ ...attributes, [group.key]: next });
-                    }}
+                    onChange={(selected) => select(definition.key, selected)}
                   />
                 );
               return (

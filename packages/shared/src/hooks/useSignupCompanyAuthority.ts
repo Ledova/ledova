@@ -20,7 +20,7 @@ import { readEveryPage } from '../utils/pagination';
 import { useApiClient } from './useApiClient';
 import type { OrderSubmissionSession } from './useSubmissionOwner';
 import { useSubmissionOwner } from './useSubmissionOwner';
-import { USER_PREFERENCES_QUERY_KEY, useUserPreferences } from './useUserPreferences';
+import { USER_PREFERENCES_QUERY_KEY } from './useUserPreferences';
 
 function signupScopes(capabilities: CompanyCapability[], delegatable: CompanyCapability[], expiresAt?: string | null) {
   return (
@@ -68,8 +68,7 @@ export function useSignupCompanyAuthority(
 ) {
   const apiClient = useApiClient();
   const client = useQueryClient();
-  const { owner, boundary } = useSubmissionOwner(session);
-  const preferences = useUserPreferences();
+  const { owner, boundary, preferences } = useSubmissionOwner(session);
   const key = useRef<string | null>(null);
   const current = useRef({ company, profile });
   current.current = { company, profile };

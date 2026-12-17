@@ -1,7 +1,6 @@
 import { useRecordCompany } from '@pages/company/ledger/shared/useRecordCompany';
 import { PreparationNotice } from '@pages/company/ledger/shared/PreparationShell';
 import { AccountCheck } from '@components/AccountCheck';
-import { useRegisterPreparationOwner } from '@pages/company/ledger/shared/useRegisterPreparationOwner';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
@@ -14,6 +13,7 @@ import {
   useRegisterClasses,
   usePeople,
   useRegisters,
+  useSubmissionOwner,
 } from '@ledova/shared';
 import { Section, LoadError, Loading } from '@components/Ledger';
 import { Page } from '@components/Page';
@@ -25,7 +25,7 @@ import { registerPlace } from '@pages/company/ledger/shared/registerPlace';
 
 export default function CompanyRegisterTransferPage() {
   const { uuid = '' } = useParams();
-  const { owner, boundary, preferences } = useRegisterPreparationOwner();
+  const { owner, boundary, preferences } = useSubmissionOwner();
   return (
     <PageTitle.Provider value="Transfer shares">
       {owner && !preferences.isError ? (

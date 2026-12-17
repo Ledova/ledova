@@ -1,6 +1,5 @@
 import { useRecordCompany } from '@pages/company/ledger/shared/useRecordCompany';
 import { PreparationNotice, PreparationShell } from '@pages/company/ledger/shared/PreparationShell';
-import { useRegisterPreparationOwner } from '@pages/company/ledger/shared/useRegisterPreparationOwner';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 
@@ -9,6 +8,7 @@ import {
   REGISTER_PARTICULARS_COPY,
   type OrderSubmissionOwner,
   useParticularsMember,
+  useSubmissionOwner,
 } from '@ledova/shared';
 import { Row, Rows, Section, LoadError, Loading } from '@components/Ledger';
 import { Page } from '@components/Page';
@@ -22,7 +22,7 @@ const LEDE = "The change is recorded at once and kept in the register's history.
 
 export default function CompanyRegisterParticularsPage() {
   const { member = '' } = useParams();
-  const { owner, boundary, preferences } = useRegisterPreparationOwner();
+  const { owner, boundary, preferences } = useSubmissionOwner();
   if (owner && !preferences.isError)
     return (
       <OwnParticulars

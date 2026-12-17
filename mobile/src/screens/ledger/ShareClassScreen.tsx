@@ -51,8 +51,7 @@ export function ShareClassScreen({
     from,
     'openingMember' in route.params ? route.params.openingMember : undefined,
   );
-  const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
-  const preferences = useUserPreferences();
+  const { owner, boundary, preferences } = useSubmissionOwner(orderSubmissionSession);
   const { directory, companies } = useMemberRecordsState();
   const readable = companies.some((row) => row.uuid === company && row.canReadRegister);
   const scope = useRetainedScope(

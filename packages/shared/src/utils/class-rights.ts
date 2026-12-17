@@ -178,8 +178,39 @@ export const RIGHTS_GROUPS: readonly RightsGroup[] = [
   },
 ];
 
-export function rightsGroupValues(attributes: ClassRightsAttributes, key: keyof ClassRightsAttributes) {
+function rightsGroupValues(attributes: ClassRightsAttributes, key: keyof ClassRightsAttributes) {
   return (attributes[key] ?? {}) as Record<string, unknown>;
+}
+
+export function rightsGroupEditor(
+  attributes: ClassRightsAttributes,
+  group: keyof ClassRightsAttributes,
+  onChange: (attributes: ClassRightsAttributes) => void,
+) {
+  const values = rightsGroupValues(attributes, group);
+  const update = (next: Record<string, unknown>) => onChange({ ...attributes, [group]: next });
+  return {
+    values,
+    change: (key: string, value: string | boolean | undefined) => update({ ...values, [key]: value }),
+    setType(type: string) {
+      if (type !== UNKNOWN.value) return update({ type });
+      const next = { ...attributes };
+      delete next[group];
+      onChange(next);
+    },
+    setMeasure(measure: string) {
+      const next = { ...values };
+      for (const key of ['rate', 'multiple', 'amount', 'basis', 'currency']) delete next[key];
+      if (measure !== UNKNOWN.value) next[measure] = '';
+      update(next);
+    },
+    select(key: string, value: string) {
+      const next = { ...values, [key]: value };
+      if (value === UNKNOWN.value) delete next[key];
+      if (key === 'participation' && value !== 'capped') delete next.cap;
+      update(next);
+    },
+  };
 }
 
 export function preferenceMeasure(group: RightsGroup, values: Record<string, unknown>) {

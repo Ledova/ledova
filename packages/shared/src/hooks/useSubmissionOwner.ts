@@ -24,7 +24,7 @@ export interface OrderSubmissionSession {
 
 export function useSubmissionOwner(session?: OrderSubmissionSession) {
   const queryClient = useQueryClient();
-  useUserPreferences();
+  const preferences = useUserPreferences();
   const boundary = useMemo(() => {
     let key: string | null = null;
     let value: OrderSubmissionOwner | null = null;
@@ -65,5 +65,5 @@ export function useSubmissionOwner(session?: OrderSubmissionSession) {
     };
   }, [queryClient, session]);
   const owner = useSyncExternalStore(boundary.subscribe, boundary.get, boundary.get);
-  return { owner, boundary };
+  return { owner, boundary, preferences };
 }

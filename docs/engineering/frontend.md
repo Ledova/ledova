@@ -129,7 +129,8 @@ The [principles](README.md#principles) apply; in particular, do not add:
   (`packages/shared/src/hooks/useOwnershipCompanies.ts`). Older hooks may expose different names.
 - **Account boundary.** Work bound to the signed-in account takes its owner from
   `useSubmissionOwner`, and the page renders it in an inner component keyed by the owner, so pending
-  work never crosses accounts. Its query keys carry the owner and every request passes
+  work never crosses accounts. Reuse the hook's `preferences` result when the same component
+  needs account state. Query keys carry the owner and every request passes
   `ledovaSubmissionGuard`, which `apiClient` checks, so a late reply cannot reach another account
   (the owner key in `dashboard/src/pages/home/OwnershipBrowser.tsx`, the guard in
   `packages/shared/src/hooks/useRegisterGrants.ts`). Mobile adds the session epoch
@@ -422,9 +423,9 @@ and its siblings) and each one-step edit against its receipt (`isRegisterParticu
 - **People.** `useCompanyPeople` reads the directory even before a first class. `usePeople`
   handles existing classes. Validate with `isRegisterImportMembers` and send stored member IDs
   through `personRequest`, including award recipients without shares. `useShareholder` requires
-  current classes and holders. Confirm settled appointments and `hasCurrentRegisterReadAuthority`
-  for particulars, history and awards. `useParticularsEdit` sends the original name and address
-  as `expected`. Check `appointmentForParticularsEdit` and suppress editing for `followsProfile`.
+  current classes and holders. It checks settled appointments and `hasCurrentRegisterReadAuthority`
+  for particulars, history and awards, hides editing for `followsProfile` and rechecks the current
+  appointment in `guardEdit`. `useParticularsEdit` sends the original name and address as `expected`.
 - **Attachments.** Setup and the person's page reuse `DocumentAttachments.tsx`. Upload member
   evidence before preparation and keep company source copies at opening scope. `useMemberDocuments`
   lists across classes. Validate company, member and class on responses, bind uploads to the chosen
@@ -544,7 +545,7 @@ open Profile.
   explicit import or correction context. Ordinary selection never starts a replacement opening.
   `ClassAwards` lists all classes unless filtered and locks the chosen class during preparation
   and recovery. `ledger/award/` owns vesting and entitlement changes and publishes held work.
-  Reuse `RecordShell`, `DecisionTrail`, `PreparationShell` and `useRegisterPreparationOwner`
+  Reuse `RecordShell`, `DecisionTrail`, `PreparationShell` and `useSubmissionOwner`
   where applicable. Keep specialised task guards with their pages.
 - **Outputs.** `useCompanyCertificates` and `useClassCertificate` use `useClassRegister`
   for register readers. Member-only history uses just the selected association. Never load the

@@ -100,8 +100,7 @@ function OwnInvitationTask({
 }
 
 function CompanyTeam({ autoAccept }: { autoAccept: boolean }) {
-  const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
-  const preferences = useUserPreferences();
+  const { owner, boundary, preferences } = useSubmissionOwner(orderSubmissionSession);
   const { directory, company: selected, companySelection } = useMemberRecordsState();
   const scope = useRetainedScope(
     owner,
