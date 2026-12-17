@@ -16,10 +16,10 @@ class TermsAcceptanceSerializer(serializers.Serializer):
 class UserProfileSerializer(serializers.ModelSerializer):
     uuid = serializers.CharField(read_only=True)
     email = serializers.EmailField(source="user.email", read_only=True)
-    is_active = serializers.SerializerMethodField()
-    is_staff = serializers.SerializerMethodField()
-    date_joined = serializers.SerializerMethodField()
-    last_login = serializers.SerializerMethodField()
+    is_active = serializers.BooleanField(source="user.is_active", read_only=True)
+    is_staff = serializers.BooleanField(source="user.is_staff", read_only=True)
+    date_joined = serializers.DateTimeField(source="user.date_joined", read_only=True)
+    last_login = serializers.DateTimeField(source="user.last_login", read_only=True, allow_null=True)
     terms_version = serializers.ChoiceField(choices=[TERMS_VERSION], write_only=True, required=False)
     terms_acceptance = serializers.SerializerMethodField()
 
@@ -40,22 +40,6 @@ class UserProfileSerializer(serializers.ModelSerializer):
             "is_signup_completed",
         )
         read_only_fields = ("uuid",)
-
-    @extend_schema_field(serializers.BooleanField())
-    def get_is_active(self, obj):
-        return obj.user.is_active if obj.user else None
-
-    @extend_schema_field(serializers.BooleanField())
-    def get_is_staff(self, obj):
-        return obj.user.is_staff if obj.user else None
-
-    @extend_schema_field(serializers.DateTimeField())
-    def get_date_joined(self, obj):
-        return obj.user.date_joined if obj.user else None
-
-    @extend_schema_field(serializers.DateTimeField(allow_null=True))
-    def get_last_login(self, obj):
-        return obj.user.last_login if obj.user else None
 
     @extend_schema_field(TermsAcceptanceSerializer(allow_null=True))
     def get_terms_acceptance(self, obj):
