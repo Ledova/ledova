@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { READ_TIMING } from '../constants/api';
 import { getRegisterImports } from '../services/register-imports';
-import { readEveryPage } from '../utils/pagination';
+import { readGuardedPages } from '../utils/pagination';
 import { useApiClient } from './useApiClient';
 import { registerKey } from './useCompanyOwnership';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
@@ -22,16 +22,11 @@ export function useRegisterImports(
     queryKey: importsKey(owner, token),
     enabled,
     queryFn: async () => {
-      const imports = await readEveryPage(async (page) => {
-        guard();
-        const result = await getRegisterImports(
-          apiClient,
-          { token, page },
-          { ...session?.requestConfig(), ledovaSubmissionGuard: guard },
-        );
-        guard();
-        return result;
-      });
+      const imports = await readGuardedPages(
+        guard,
+        (page, config) => getRegisterImports(apiClient, { token, page }, config),
+        session,
+      );
       if (imports.some((proposal) => proposal.token !== token))
         throw new Error('The imports did not identify this share class.');
       return [...imports].sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt));

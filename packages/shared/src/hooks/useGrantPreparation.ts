@@ -17,7 +17,7 @@ import type {
 } from '../types';
 import { isCalendarDate, utcToday } from '../utils/date';
 import { apiErrorSentence, createUserFriendlyError, failureStatus, refusalSentence } from '../utils/errors';
-import { readEveryPage } from '../utils/pagination';
+import { readGuardedPages } from '../utils/pagination';
 import { NEW_PERSON_PROBLEMS, personRequest, type Person } from '../utils/people';
 import { isRegisterEvidenceReceipt } from '../utils/register-commands';
 import { isPreparedRegisterGrant } from '../utils/register-grants';
@@ -188,12 +188,11 @@ export function useGrantPreparation({
     return data;
   };
   const lookup = async (request: RegisterGrantPreparation, agreementFingerprint?: string) => {
-    const rows = await readEveryPage(async (page) => {
-      check();
-      const response = await getRegisterGrants(apiClient, { token, page }, config());
-      check();
-      return response;
-    });
+    const rows = await readGuardedPages(
+      check,
+      (page, config) => getRegisterGrants(apiClient, { token, page }, config),
+      session,
+    );
     if (rows.some((row) => row.company !== company || row.token !== token))
       throw createUserFriendlyError('The grants did not identify this company and share class.');
     const original = rows.find((row) => row.uuid === request.operationId);

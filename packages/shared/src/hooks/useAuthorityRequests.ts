@@ -9,7 +9,7 @@ import {
   withdrawCompanyAuthorityRequest,
 } from '../services/company-authority';
 import type { CompanyAuthorityRequest } from '../types';
-import { readEveryPage } from '../utils/pagination';
+import { readGuardedPages } from '../utils/pagination';
 import { useApiClient } from './useApiClient';
 import { ownCompaniesKey } from './useCompanySelection';
 import { ownAppointmentsKey } from './useOwnAppointments';
@@ -52,29 +52,16 @@ export function useAuthorityRequests({
   const companies = useQuery({
     queryKey: [...ownCompaniesKey(owner), 'authority'],
     enabled: readCompanies,
-    queryFn: () =>
-      readEveryPage(async (page) => {
-        guard();
-        const result = await getCompanies(apiClient, page, {
-          ...session?.requestConfig(),
-          ledovaSubmissionGuard: guard,
-        });
-        guard();
-        return result;
-      }),
+    queryFn: () => readGuardedPages(guard, (page, config) => getCompanies(apiClient, page, config), session),
   });
   const history = useQuery({
     queryKey: historyKey,
     queryFn: () =>
-      readEveryPage(async (page) => {
-        guard();
-        const result = await getCompanyAuthorityRequests(apiClient, undefined, page, {
-          ...session?.requestConfig(),
-          ledovaSubmissionGuard: guard,
-        });
-        guard();
-        return result;
-      }),
+      readGuardedPages(
+        guard,
+        (page, config) => getCompanyAuthorityRequests(apiClient, undefined, page, config),
+        session,
+      ),
   });
   const drafts = companies.isError ? [] : (companies.data ?? []).filter((company) => company.status === 'draft');
   const selected = chosen ?? (drafts.length === 1 ? drafts[0]!.uuid : '');

@@ -7,7 +7,7 @@ import {
   getRegisterAwardVestings,
   getRegisterAwards,
 } from '../services/register-awards';
-import { readEveryPage } from '../utils/pagination';
+import { readGuardedPages } from '../utils/pagination';
 import {
   hasValidRegisterAwardEnd,
   hasValidRegisterAwardTotals,
@@ -52,16 +52,11 @@ export function useRegisterAwards(
     queryKey,
     enabled: enabled && tokens.length > 0,
     queryFn: async () => {
-      const rows = await readEveryPage(async (page) => {
-        guard();
-        const response = await getRegisterAwards(
-          apiClient,
-          { company, token, page },
-          { ...session?.requestConfig(), ledovaSubmissionGuard: guard },
-        );
-        guard();
-        return response;
-      });
+      const rows = await readGuardedPages(
+        guard,
+        (page, config) => getRegisterAwards(apiClient, { company, token, page }, config),
+        session,
+      );
       if (
         rows.some((row) => row.company !== company || !tokens.includes(row.token) || !hasValidRegisterAwardTotals(row))
       )
@@ -114,16 +109,11 @@ export function useRegisterAwardVestings(
   return useQuery({
     queryKey: awardVestingsKey(owner, award),
     queryFn: async () => {
-      const rows = await readEveryPage(async (page) => {
-        guard();
-        const response = await getRegisterAwardVestings(
-          apiClient,
-          { company, award, page },
-          { ...session?.requestConfig(), ledovaSubmissionGuard: guard },
-        );
-        guard();
-        return response;
-      });
+      const rows = await readGuardedPages(
+        guard,
+        (page, config) => getRegisterAwardVestings(apiClient, { company, award, page }, config),
+        session,
+      );
       if (rows.some((row) => row.company !== company || row.award !== award || !/^[1-9]\d*$/.test(row.shares)))
         throw new Error('The vesting events do not belong to this award.');
       return [...new Map(rows.map((row) => [row.uuid, row])).values()].sort(
@@ -145,16 +135,11 @@ export function useRegisterAwardEnds(
   return useQuery({
     queryKey: awardEndsKey(owner, award),
     queryFn: async () => {
-      const rows = await readEveryPage(async (page) => {
-        guard();
-        const response = await getRegisterAwardEnds(
-          apiClient,
-          { company, award, page },
-          { ...session?.requestConfig(), ledovaSubmissionGuard: guard },
-        );
-        guard();
-        return response;
-      });
+      const rows = await readGuardedPages(
+        guard,
+        (page, config) => getRegisterAwardEnds(apiClient, { company, award, page }, config),
+        session,
+      );
       if (rows.some((row) => row.company !== company || row.award !== award || !hasValidRegisterAwardEnd(row)))
         throw new Error('The entitlement changes do not belong to this award.');
       return [...new Map(rows.map((row) => [row.uuid, row])).values()].sort(
@@ -176,16 +161,11 @@ export function useRegisterAwardVestingReversals(
   return useQuery({
     queryKey: awardVestingReversalsKey(owner, award),
     queryFn: async () => {
-      const rows = await readEveryPage(async (page) => {
-        guard();
-        const response = await getRegisterAwardVestingReversals(
-          apiClient,
-          { company, award, page },
-          { ...session?.requestConfig(), ledovaSubmissionGuard: guard },
-        );
-        guard();
-        return response;
-      });
+      const rows = await readGuardedPages(
+        guard,
+        (page, config) => getRegisterAwardVestingReversals(apiClient, { company, award, page }, config),
+        session,
+      );
       if (
         rows.some((row) => row.company !== company || row.award !== award || !hasValidRegisterAwardVestingReversal(row))
       )

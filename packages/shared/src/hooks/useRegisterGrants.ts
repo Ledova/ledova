@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { READ_TIMING } from '../constants/api';
 import { getRegisterGrants } from '../services/register-grants';
-import { readEveryPage } from '../utils/pagination';
+import { readGuardedPages } from '../utils/pagination';
 import { useApiClient } from './useApiClient';
 import { registerKey } from './useCompanyOwnership';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
@@ -42,16 +42,11 @@ export function useRegisterGrants(
     queryKey: grantsKey(owner, token),
     enabled,
     queryFn: async () => {
-      const grants = await readEveryPage(async (page) => {
-        guard();
-        const result = await getRegisterGrants(
-          apiClient,
-          { token, page },
-          { ...session?.requestConfig(), ledovaSubmissionGuard: guard },
-        );
-        guard();
-        return result;
-      });
+      const grants = await readGuardedPages(
+        guard,
+        (page, config) => getRegisterGrants(apiClient, { token, page }, config),
+        session,
+      );
       if (grants.some((grant) => grant.token !== token || grant.company !== company))
         throw new Error('The grants do not belong to this share class.');
       return grants.sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt));

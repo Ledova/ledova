@@ -9,7 +9,7 @@ import {
 } from '../services/member-access';
 import type { OwnMemberRecord } from '../types';
 import { failureStatus, failureSentence } from '../utils/errors';
-import { readEveryPage } from '../utils/pagination';
+import { readGuardedPages } from '../utils/pagination';
 import { useSubmissionOwner } from './useSubmissionOwner';
 import { USER_PREFERENCES_QUERY_KEY } from './useUserPreferences';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
@@ -77,13 +77,7 @@ export function useMemberRecords(
     ...refreshOptions,
     queryKey: key,
     enabled: enabled && readList && !!owner,
-    queryFn: () =>
-      readEveryPage(async (page) => {
-        guard();
-        const response = await getOwnMemberRecords(api, page, config());
-        guard();
-        return response;
-      }),
+    queryFn: () => readGuardedPages(guard, (page, config) => getOwnMemberRecords(api, page, config), session),
   });
   const guardList = () => {
     guard();

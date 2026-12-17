@@ -9,7 +9,7 @@ import {
 import type { CompanyTeamAppointment, OwnCompanyAppointment } from '../types';
 import { appointmentReceipt, currentAppointment, sameScope } from '../utils/appointments';
 import { failureSentence } from '../utils/errors';
-import { readEveryPage } from '../utils/pagination';
+import { readGuardedPages } from '../utils/pagination';
 import { useApiClient } from './useApiClient';
 import { ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
@@ -91,15 +91,7 @@ export function useCompanyTeam({
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
     queryFn: () =>
-      readEveryPage(async (page) => {
-        guard();
-        const result = await getCompanyTeamInvitations(apiClient, page, {
-          ...session?.requestConfig(),
-          ledovaSubmissionGuard: guard,
-        });
-        guard();
-        return result;
-      }),
+      readGuardedPages(guard, (page, config) => getCompanyTeamInvitations(apiClient, page, config), session),
   });
   const appointments = own.isError ? [] : (own.data ?? []);
   const companies = [...new Map(appointments.map((item) => [item.company, item.companyName])).entries()];

@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { COMPANY_AUTHORITY_CAPABILITIES, canOpen } from '../constants';
 import { getCompanies, getCompany } from '../services/companies';
 import type { Company, CompanyListItem } from '../types';
-import { readEveryPage } from '../utils/pagination';
+import { readGuardedPages } from '../utils/pagination';
 import { createUserFriendlyError } from '../utils/errors';
 import { AUTH_QUERY_KEY } from './useAuth';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
@@ -76,16 +76,12 @@ export function useCompanySelection({
     queryKey: companiesKey,
     enabled,
     queryFn: async ({ signal }) => {
-      const rows = await readEveryPage(async (page) => {
-        ownerGuard();
-        const result = await getCompanies(apiClient, page, {
-          ...session?.requestConfig(),
-          signal,
-          ledovaSubmissionGuard: ownerGuard,
-        });
-        ownerGuard();
-        return result;
-      });
+      const rows = await readGuardedPages(
+        ownerGuard,
+        (page, config) => getCompanies(apiClient, page, config),
+        session,
+        { signal },
+      );
       const seen = new Set<string>();
       for (const item of rows) {
         if (!item.uuid || seen.has(item.uuid))
