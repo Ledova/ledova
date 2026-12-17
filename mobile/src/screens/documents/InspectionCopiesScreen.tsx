@@ -10,7 +10,6 @@ import {
   useClassInspectionCopy,
   useClassRegister,
   useErrorSummary,
-  useSubmissionOwner,
   type OrderSubmissionOwner,
   type TokenHoldersResponse,
 } from '@ledova/shared';
@@ -40,14 +39,13 @@ const TITLE = 'Inspection copies';
 const LEDE = 'Prepare a copy of the register for someone who requests one.';
 
 export function InspectionCopiesScreen() {
-  const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
-  const { scope, choosing, directory } = useCompanyPageScope(owner, boundary.get);
+  const { owner, currentOwner, scope, choosing, directory } = useCompanyPageScope();
   if (owner && scope.scope)
     return (
       <CompanyInspectionCopies
         key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${scope.scope}`}
         owner={owner}
-        currentOwner={boundary.get}
+        currentOwner={currentOwner}
         company={scope.scope}
         available={scope.available}
       />

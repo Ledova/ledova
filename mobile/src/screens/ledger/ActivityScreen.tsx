@@ -7,7 +7,6 @@ import {
   pageOf,
   useRegisterActivity,
   useRegisterClasses,
-  useSubmissionOwner,
   type OrderSubmissionOwner,
   type RegisterActivity,
 } from '@ledova/shared';
@@ -27,14 +26,13 @@ const TITLE = DESTINATIONS.companyRegister.views.activity;
 const LEDE = REGISTER_INTRO.activity;
 
 export function ActivityScreen({ route }: { route: RouteProp<SignedInStackParamList, 'Activity'> }) {
-  const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
-  const { scope, choosing, directory } = useCompanyPageScope(owner, boundary.get);
+  const { owner, currentOwner, scope, choosing, directory } = useCompanyPageScope();
   if (owner && scope.scope)
     return (
       <CompanyActivity
         key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${scope.scope}`}
         owner={owner}
-        currentOwner={boundary.get}
+        currentOwner={currentOwner}
         company={scope.scope}
         available={scope.available}
         pending={route.params?.company === scope.scope && !!route.params.attention}

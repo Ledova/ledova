@@ -13,7 +13,6 @@ import {
   shareholderList,
   useErrorSummary,
   usePersonRegistration,
-  useSubmissionOwner,
   type OrderSubmissionOwner,
   type Person,
   type RegisterEntryKind,
@@ -60,14 +59,13 @@ const NOUN = ['person', 'people'] as const;
 const counted = (count: number) => `${formatShareCount(String(count))} ${count === 1 ? NOUN[0] : NOUN[1]}`;
 
 export function ShareholdersScreen() {
-  const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
-  const { scope, choosing, directory } = useCompanyPageScope(owner, boundary.get);
+  const { owner, currentOwner, scope, choosing, directory } = useCompanyPageScope();
   if (owner && scope.scope)
     return (
       <CompanyShareholders
         key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${scope.scope}`}
         owner={owner}
-        currentOwner={boundary.get}
+        currentOwner={currentOwner}
         company={scope.scope}
         available={scope.available}
       />

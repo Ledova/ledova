@@ -9,7 +9,6 @@ import {
   useCompanyPack,
   useCompanyPackAuthority,
   useErrorSummary,
-  useSubmissionOwner,
   type OrderSubmissionOwner,
 } from '@ledova/shared';
 import { Action, Actions, FormActions, LoadError, Loading, Outcome, Section, ShowMore } from '../../components/Ledger';
@@ -28,14 +27,13 @@ const TITLE = 'Company pack';
 const LEDE = 'Prepare a package of the company’s records.';
 
 export function CompanyPackScreen() {
-  const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
-  const { scope, choosing, directory } = useCompanyPageScope(owner, boundary.get);
+  const { owner, currentOwner, scope, choosing, directory } = useCompanyPageScope();
   if (owner && scope.scope)
     return (
       <OwnCompanyPack
         key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${scope.scope}`}
         owner={owner}
-        currentOwner={boundary.get}
+        currentOwner={currentOwner}
         company={scope.scope}
         sourceReady={scope.available}
       />

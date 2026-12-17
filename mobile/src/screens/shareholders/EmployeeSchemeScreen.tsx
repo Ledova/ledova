@@ -21,7 +21,6 @@ import {
   useOwnAppointments,
   usePeople,
   useRegisterAwards,
-  useSubmissionOwner,
   type OrderSubmissionOwner,
   type OwnCompanyAppointment,
   type TokenHoldersResponse,
@@ -43,14 +42,13 @@ const TITLE = DESTINATIONS.companyRegister.views.awards;
 const LEDE = REGISTER_INTRO.awards;
 
 export function EmployeeSchemeScreen() {
-  const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
-  const { scope, choosing, directory } = useCompanyPageScope(owner, boundary.get);
+  const { owner, currentOwner, scope, choosing, directory } = useCompanyPageScope();
   if (owner && scope.scope)
     return (
       <CompanyScheme
         key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${scope.scope}`}
         owner={owner}
-        currentOwner={boundary.get}
+        currentOwner={currentOwner}
         company={scope.scope}
         available={scope.available}
       />

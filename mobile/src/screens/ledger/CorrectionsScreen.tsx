@@ -21,7 +21,6 @@ import {
   useRegisterEntries,
   useRegisterEntryDeletion,
   useRegisterImports,
-  useSubmissionOwner,
   type OrderSubmissionOwner,
   type OwnCompanyAppointment,
   type RegisterEntry,
@@ -50,14 +49,13 @@ const LEDE = REGISTER_INTRO.corrections;
 type Landing = SignedInStackParamList['Corrections'];
 
 export function CorrectionsScreen({ route }: { route: RouteProp<SignedInStackParamList, 'Corrections'> }) {
-  const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
-  const { scope, choosing, directory } = useCompanyPageScope(owner, boundary.get);
+  const { owner, currentOwner, scope, choosing, directory } = useCompanyPageScope();
   if (owner && scope.scope)
     return (
       <CompanyCorrections
         key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${scope.scope}`}
         owner={owner}
-        currentOwner={boundary.get}
+        currentOwner={currentOwner}
         company={scope.scope}
         available={scope.available}
         landing={route.params?.company === scope.scope ? route.params : undefined}
