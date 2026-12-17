@@ -183,7 +183,6 @@ function OwnMemberDocuments(props: Parameters<typeof MemberDocuments>[0]) {
           if (!documents.busy) setDeleting(null);
         }}
         title="Delete this document?"
-        showFooter
         confirmLabel="Delete"
         destructive
         busy={documents.busy}

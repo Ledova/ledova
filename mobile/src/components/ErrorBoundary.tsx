@@ -4,7 +4,6 @@ import { useThemedStyles } from '../contexts';
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
-  fallback?: React.ReactNode;
 }
 
 interface ErrorBoundaryState {
@@ -29,8 +28,6 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
 
   render() {
     if (this.state.hasError) {
-      if (this.props.fallback) return this.props.fallback;
-
       return <ErrorFallback message={this.state.error?.message} onRetry={this.handleRetry} />;
     }
 

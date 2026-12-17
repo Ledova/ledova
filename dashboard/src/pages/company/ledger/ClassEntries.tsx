@@ -17,7 +17,7 @@ import {
 } from '@ledova/shared';
 import { LoadError, Loading, MoreToggle, Status } from '@components/Ledger';
 import { LoadMore } from '@components/List';
-import { RegisterChanges } from '@pages/company/ledger/shared/RegisterChanges';
+import { RegisterChanges } from '@components/RegisterChanges';
 
 const COPY = REGISTER_ENTRY_COPY;
 

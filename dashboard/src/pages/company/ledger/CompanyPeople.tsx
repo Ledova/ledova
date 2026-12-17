@@ -185,7 +185,6 @@ export function CompanyPeople({
           if (!person.busy) setDeleting(null);
         }}
         title="Delete this person?"
-        showFooter
         confirmLabel="Delete"
         destructive
         busy={person.busy}

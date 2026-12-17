@@ -6,14 +6,12 @@ import Newsreader from '../../assets/fonts/Newsreader_500Medium.ttf';
 import InstrumentSans from '../../assets/fonts/InstrumentSans_400Regular.ttf';
 import InstrumentSansMedium from '../../assets/fonts/InstrumentSans_500Medium.ttf';
 import InstrumentSansSemibold from '../../assets/fonts/InstrumentSans_600SemiBold.ttf';
-import InstrumentSansBold from '../../assets/fonts/InstrumentSans_700Bold.ttf';
 
 const FONTS = {
   Newsreader_500Medium: Newsreader,
   InstrumentSans_400Regular: InstrumentSans,
   InstrumentSans_500Medium: InstrumentSansMedium,
   InstrumentSans_600SemiBold: InstrumentSansSemibold,
-  InstrumentSans_700Bold: InstrumentSansBold,
 };
 
 export function AppFonts({ children }: { children: ReactNode }) {
