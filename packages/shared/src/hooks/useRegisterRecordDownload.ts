@@ -1,24 +1,9 @@
-import { useMutation } from '@tanstack/react-query';
 import { downloadRegisterImportFile } from '../services/register-imports';
 import { downloadRegisterParticularsChangeFile } from '../services/register-particulars';
 import type { RegisterImport, RegisterParticularsChange } from '../types';
-import { downloadedFile, retainedName, type FileDelivery } from '../utils/downloads';
-import { useApiClient } from './useApiClient';
+import type { FileDelivery } from '../utils/downloads';
+import { useRecordFileDownload } from './useRecordFileDownload';
 import type { OrderSubmissionSession } from './useSubmissionOwner';
-
-function fileConfig(check: () => void, files: FileDelivery, session?: OrderSubmissionSession) {
-  return {
-    ...session?.requestConfig(),
-    ...(files.responseType ? { responseType: files.responseType } : {}),
-    ledovaSubmissionGuard: check,
-  };
-}
-
-function readable(response: { data?: unknown; headers?: unknown }) {
-  const file = downloadedFile(response);
-  if (!file) throw new Error('The retained document could not be read.');
-  return file;
-}
 
 export function useImportRecordDownload(
   proposal: RegisterImport,
@@ -26,26 +11,13 @@ export function useImportRecordDownload(
   files: FileDelivery,
   session?: OrderSubmissionSession,
 ) {
-  const apiClient = useApiClient();
-  return useMutation({
-    mutationFn: async (copy: 'register' | 'asic') => {
-      check();
-      const response = await downloadRegisterImportFile(
-        apiClient,
-        proposal.uuid,
-        copy,
-        fileConfig(check, files, session),
-      );
-      check();
-      const file = readable(response);
-      await files.save(
-        file.data,
-        copy === 'asic'
-          ? retainedName(proposal.asicSnapshot, `asic-extract-${proposal.uuid}`)
-          : retainedName(proposal.evidenceSnapshot, `register-import-${proposal.uuid}`),
-        file.type,
-      );
-    },
+  return useRecordFileDownload<'register' | 'asic'>({
+    guard: check,
+    files,
+    session,
+    download: (apiClient, copy, config) => downloadRegisterImportFile(apiClient, proposal.uuid, copy, config),
+    snapshot: (copy) => (copy === 'asic' ? proposal.asicSnapshot : proposal.evidenceSnapshot),
+    fallback: (copy) => `${copy === 'asic' ? 'asic-extract' : 'register-import'}-${proposal.uuid}`,
   });
 }
 
@@ -55,22 +27,12 @@ export function useParticularsRecordDownload(
   files: FileDelivery,
   session?: OrderSubmissionSession,
 ) {
-  const apiClient = useApiClient();
-  return useMutation({
-    mutationFn: async () => {
-      check();
-      const response = await downloadRegisterParticularsChangeFile(
-        apiClient,
-        change.uuid,
-        fileConfig(check, files, session),
-      );
-      check();
-      const file = readable(response);
-      await files.save(
-        file.data,
-        retainedName(change.evidenceSnapshot, `particulars-change-${change.uuid}`),
-        file.type,
-      );
-    },
+  return useRecordFileDownload<void>({
+    guard: check,
+    files,
+    session,
+    download: (apiClient, _copy, config) => downloadRegisterParticularsChangeFile(apiClient, change.uuid, config),
+    snapshot: () => change.evidenceSnapshot,
+    fallback: () => `particulars-change-${change.uuid}`,
   });
 }

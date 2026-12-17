@@ -1,8 +1,7 @@
-import { useMutation } from '@tanstack/react-query';
 import { downloadRegisterGrantFile } from '../services/register-grants';
 import type { RegisterGrant } from '../types';
-import { downloadedFile, retainedName, type FileDelivery } from '../utils/downloads';
-import { useApiClient } from './useApiClient';
+import type { FileDelivery } from '../utils/downloads';
+import { useRecordFileDownload } from './useRecordFileDownload';
 import type { OrderSubmissionSession } from './useSubmissionOwner';
 
 export function useGrantRecordDownload(
@@ -11,25 +10,13 @@ export function useGrantRecordDownload(
   files: FileDelivery,
   session?: OrderSubmissionSession,
 ) {
-  const apiClient = useApiClient();
-  return useMutation({
-    mutationFn: async (kind: 'authority' | 'terms' | 'acceptance') => {
-      guard();
-      const response = await downloadRegisterGrantFile(apiClient, grant.uuid, kind, {
-        ...session?.requestConfig(),
-        ...(files.responseType ? { responseType: files.responseType } : {}),
-        ledovaSubmissionGuard: guard,
-      });
-      guard();
-      const file = downloadedFile(response);
-      if (!file) throw new Error('The retained document could not be read.');
-      const snapshot =
-        kind === 'authority'
-          ? grant.evidenceSnapshot
-          : kind === 'terms'
-            ? grant.termsSnapshot
-            : grant.acceptanceSnapshot;
-      await files.save(file.data, retainedName(snapshot, `${kind}-${grant.uuid}`), file.type);
-    },
+  return useRecordFileDownload<'authority' | 'terms' | 'acceptance'>({
+    guard,
+    files,
+    session,
+    download: (apiClient, kind, config) => downloadRegisterGrantFile(apiClient, grant.uuid, kind, config),
+    snapshot: (kind) =>
+      kind === 'authority' ? grant.evidenceSnapshot : kind === 'terms' ? grant.termsSnapshot : grant.acceptanceSnapshot,
+    fallback: (kind) => `${kind}-${grant.uuid}`,
   });
 }
