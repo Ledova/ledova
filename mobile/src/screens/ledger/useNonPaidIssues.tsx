@@ -1,16 +1,11 @@
 import type { ReactNode } from 'react';
-import { Text, View, type ViewInstance } from 'react-native';
-import {
-  appointmentForRegisterStep,
-  useNonPaidIssues as useNonPaidIssueModel,
-  type OrderSubmissionOwner,
-  type RecordRow,
-  type TokenHoldersResponse,
-} from '@ledova/shared';
+import { Text, View } from 'react-native';
+import { appointmentForRegisterStep, useNonPaidIssues as useNonPaidIssueModel, type RecordRow } from '@ledova/shared';
 import { LoadError, Loading } from '../../components/Ledger';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { GrantRecord } from './GrantRecord';
 import { GrantForm } from './IssueForms';
+import type { IssueSectionProps } from './useInvestorIssues';
 import { useLedgerStyles } from './useLedgerStyles';
 
 export function useNonPaidIssues({
@@ -31,25 +26,7 @@ export function useNonPaidIssues({
   reviewing,
   onReviewChange,
   onFocusRecord,
-}: {
-  owner: OrderSubmissionOwner;
-  guard: () => void;
-  accountGuard: () => void;
-  register: TokenHoldersResponse;
-  company: string;
-  sourceReady: boolean;
-  member: string;
-  onMemberChange: (member: string) => void;
-  onEdit: () => void;
-  award?: string;
-  focusRecord?: { key: string; uuid: string };
-  open: boolean;
-  draft: 'open' | 'paused' | 'closed';
-  onClosed: (recorded?: boolean) => void;
-  reviewing: string | null;
-  onReviewChange: (uuid: string, open: boolean) => void;
-  onFocusRecord: (record: ViewInstance) => void;
-}) {
+}: IssueSectionProps & { award?: string }) {
   const look = useLedgerStyles();
   const model = useNonPaidIssueModel({
     owner,
