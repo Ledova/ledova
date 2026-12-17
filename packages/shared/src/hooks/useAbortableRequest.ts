@@ -1,16 +1,17 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useCallback, useLayoutEffect, useRef } from 'react';
 
 export function useAbortableRequest() {
   const mounted = useRef(true);
   const pending = useRef(false);
   const transport = useRef<AbortController | null>(null);
+  const abort = useCallback(() => transport.current?.abort(), []);
   useLayoutEffect(() => {
     mounted.current = true;
     return () => {
       mounted.current = false;
-      transport.current?.abort();
+      abort();
     };
-  }, []);
+  }, [abort]);
   const begin = () => {
     pending.current = true;
     const controller = new AbortController();
@@ -22,5 +23,5 @@ export function useAbortableRequest() {
     if (transport.current === controller) transport.current = null;
     if (mounted.current) update();
   };
-  return { mounted, pending, begin, finish };
+  return { mounted, pending, begin, finish, abort };
 }

@@ -131,7 +131,7 @@ export function useCompanyPack({
       });
       check();
       const file = downloadedFile(response);
-      if (!file || (file.type.split(';')[0] ?? '').trim().toLowerCase() !== 'application/zip' || file.size === 0)
+      if (!file || (file.type.split(';')[0] ?? '').trim().toLowerCase() !== 'application/zip')
         throw new Error('The company pack response is not a ZIP archive.');
       await files.save(file.data, `company-pack-${company}.zip`, file.type);
       setDownloaded(true);
