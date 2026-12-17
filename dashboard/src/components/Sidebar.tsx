@@ -71,6 +71,17 @@ function itemPath(item: NavItem) {
   return `${path}${item.view ? `#${item.view}` : ''}`;
 }
 
+function classParamsAt(pathname: string, destination: DestinationKey | undefined) {
+  if (
+    destination &&
+    (destination === 'companyClass' ||
+      destination === 'companyRegisterImport' ||
+      destination === 'companyRegisterAward' ||
+      LEDGER_TASK_PARENTS[destination])
+  )
+    return matchPath(DESTINATIONS[destination].path, pathname)?.params;
+}
+
 function ledgerContext(
   location: Location,
   state: LedgerNavigationState | null,
@@ -78,15 +89,7 @@ function ledgerContext(
 ) {
   const path = DESTINATIONS.companyRegister.path;
   const destination = destinationAt(location.pathname);
-  const classPath =
-    destination &&
-    (destination === 'companyClass' ||
-      destination === 'companyRegisterImport' ||
-      destination === 'companyRegisterAward' ||
-      LEDGER_TASK_PARENTS[destination])
-      ? DESTINATIONS[destination].path
-      : undefined;
-  const classParams = classPath ? matchPath(classPath, location.pathname)?.params : undefined;
+  const classParams = classParamsAt(location.pathname, destination);
   const company =
     (location.pathname === path ? state?.company : classParams?.company) ??
     (typeof location.state?.registerCompany === 'string'
@@ -236,15 +239,7 @@ function LedgerGroup({ active, onNavigate }: { active: boolean; onNavigate?: () 
   const selectedTask = hashTask === 'activity' || !!task;
   const blocked = location.pathname === path && (!state || state.blocked);
   const blocks = (task?: string) => blocked && !(task && state?.task === task && !routedTask);
-  const classPath =
-    destination &&
-    (destination === 'companyClass' ||
-      destination === 'companyRegisterImport' ||
-      destination === 'companyRegisterAward' ||
-      LEDGER_TASK_PARENTS[destination])
-      ? DESTINATIONS[destination].path
-      : undefined;
-  const classParams = classPath ? matchPath(classPath, location.pathname)?.params : undefined;
+  const classParams = classParamsAt(location.pathname, destination);
   const context =
     location.pathname === path
       ? { registerCompany: state?.company ?? companyContext?.companyUuid, registerToken: state?.token }
