@@ -11,8 +11,8 @@ interface DownloadedFile {
 
 export function downloadedFile(response: { data?: unknown; headers?: unknown }): DownloadedFile | null {
   const { data } = response;
-  if (data instanceof Blob) return { data, type: data.type, size: data.size };
-  if (!(data instanceof ArrayBuffer)) return null;
+  if (data instanceof Blob) return data.size > 0 ? { data, type: data.type, size: data.size } : null;
+  if (!(data instanceof ArrayBuffer) || !data.byteLength) return null;
   const type = (response.headers as Record<string, unknown> | undefined)?.['content-type'];
   return { data, type: typeof type === 'string' ? type : '', size: data.byteLength };
 }

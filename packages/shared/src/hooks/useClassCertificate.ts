@@ -106,7 +106,7 @@ export function useClassCertificate({
       });
       assertCurrent(controller);
       const file = downloadedFile(response);
-      if (!file || !/^application\/pdf(?:;|$)/.test(file.type) || file.size < 1)
+      if (!file || !/^application\/pdf(?:;|$)/.test(file.type))
         throw new Error('The certificate could not be confirmed.');
       await files.save(
         file.data,

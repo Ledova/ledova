@@ -67,8 +67,9 @@ export function useClassRegister(
   const authorityChecked = appointments.isSuccess && appointments.fetchStatus === 'idle';
   const authorised = authorityChecked && hasCurrentRegisterReadAuthority(appointments.data, company);
   const sourceReady = available && classes.isSuccess && classes.fetchStatus === 'idle' && authorised;
+  const registerQueryKey = [...registerHoldersKey(owner), purpose, token];
   const register = useQuery({
-    queryKey: [...registerHoldersKey(owner), purpose, token],
+    queryKey: registerQueryKey,
     enabled: sourceReady && options.some((item) => item.uuid === token),
     queryFn: async () => {
       guard();
@@ -87,6 +88,7 @@ export function useClassRegister(
     token,
     guard,
     register,
+    registerQueryKey,
     sourceReady,
     unauthorised: available && authorityChecked && !authorised,
     ready:
