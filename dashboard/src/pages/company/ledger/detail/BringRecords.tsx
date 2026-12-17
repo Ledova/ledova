@@ -4,6 +4,7 @@ import {
   blankMember,
   formatShareCount,
   memberAddedOn,
+  memberStarted,
   shareCount,
   type MemberDraft,
   type PreparationDraft,
@@ -58,29 +59,10 @@ export function BringRecords({
     onEditorChange(editorOpen);
     return () => onEditorChange(false);
   }, [editorOpen, onEditorChange]);
-  const started = (row: MemberDraft) =>
-    !!(
-      row.name ||
-      row.residentialAddress ||
-      row.enteredOn ||
-      row.shares ||
-      row.identityChoice ||
-      row.documents.some((document) => document.file || document.evidence) ||
-      row.allotments.some(
-        (allotment) =>
-          allotment.allottedOn ||
-          allotment.shares ||
-          allotment.amountPaid ||
-          allotment.amountUnpaid ||
-          allotment.shareReference ||
-          allotment.certificateReference ||
-          allotment.beneficiallyHeld !== null,
-      )
-    );
-  const count = editorOpen ? 0 : draft.members.filter(started).length;
+  const count = editorOpen ? 0 : draft.members.filter(memberStarted).length;
   const add = () => {
     if (busy || editorOpen) return;
-    const blank = draft.members.find((row) => !started(row));
+    const blank = draft.members.find((row) => !memberStarted(row));
     const row = {
       ...(blank ?? blankMember()),
       ...(companyMembers.length === 0 ? { identityChoice: 'new' as const } : {}),
@@ -106,7 +88,7 @@ export function BringRecords({
         {count > 0 && (
           <ul aria-label="Draft shareholders" className="divide-y divide-border-subtle">
             {draft.members.map((row, index) =>
-              started(row) ? (
+              memberStarted(row) ? (
                 <MemberRow
                   key={row.member}
                   name={row.name || 'Shareholder details incomplete'}

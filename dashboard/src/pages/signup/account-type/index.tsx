@@ -2,32 +2,11 @@ import { AuthLayout, AuthHeader, AuthDivider, AuthAlert, AuthBack } from '@compo
 import { SIGNUP_PATH, SIGNUP_PATHS } from '@utils/paths';
 import { useNavigate } from 'react-router-dom';
 import { UserIcon, BuildingsIcon } from '@phosphor-icons/react';
-import { useSignupAccountType } from '@ledova/shared';
+import { SIGNUP_ACCOUNT_TYPES, useSignupAccountType } from '@ledova/shared';
 import { ICON_LG } from '@components/iconSizes';
 
-type AccountRole = 'investor' | 'company';
-
-interface AccountTypeOption {
-  role: AccountRole;
-  title: string;
-  description: string;
-  icon: typeof UserIcon;
-}
-
-const ACCOUNT_TYPES: AccountTypeOption[] = [
-  {
-    role: 'investor',
-    title: 'Individual investor',
-    description: 'Invest in private-company shares and track your holdings.',
-    icon: UserIcon,
-  },
-  {
-    role: 'company',
-    title: 'Company representative',
-    description: 'Register your company and manage its share register.',
-    icon: BuildingsIcon,
-  },
-];
+type AccountRole = (typeof SIGNUP_ACCOUNT_TYPES)[number]['role'];
+const ACCOUNT_ICONS = { investor: UserIcon, company: BuildingsIcon } as const;
 
 export default function SignupAccountType() {
   const navigate = useNavigate();
@@ -52,8 +31,8 @@ export default function SignupAccountType() {
       )}
 
       <div className="space-y-3">
-        {ACCOUNT_TYPES.map((option) => {
-          const Icon = option.icon;
+        {SIGNUP_ACCOUNT_TYPES.map((option) => {
+          const Icon = ACCOUNT_ICONS[option.role];
           return (
             <button
               key={option.role}

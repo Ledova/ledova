@@ -8,12 +8,14 @@ import {
   openingSharesError,
   REGISTER_MEMBER_DOCUMENT_CATEGORIES,
   UPLOAD_RULE,
+  allotmentMoney,
   allotmentProblems,
   blankAllotment,
   blankMember,
   formatDate,
   formatShareCount,
   memberAddedOn,
+  memberStarted,
   peopleFrom,
   registerImportMoney,
   shareCount,
@@ -53,27 +55,6 @@ export function Problems({ problems }: { problems: string[] }) {
         </Text>
       ))}
     </View>
-  );
-}
-
-function started(row: MemberDraft) {
-  return !!(
-    row.name ||
-    row.residentialAddress ||
-    row.enteredOn ||
-    row.shares ||
-    row.identityChoice ||
-    row.documents.some((document) => document.file || document.evidence) ||
-    row.allotments.some(
-      (allotment) =>
-        allotment.allottedOn ||
-        allotment.shares ||
-        allotment.amountPaid ||
-        allotment.amountUnpaid ||
-        allotment.shareReference ||
-        allotment.certificateReference ||
-        allotment.beneficiallyHeld !== null,
-    )
   );
 }
 
@@ -134,7 +115,7 @@ export function ImportShareholders({
     onEditorChange(editorOpen);
     return () => onEditorChange(false);
   }, [editorOpen, onEditorChange]);
-  const count = editorOpen ? 0 : draft.members.filter(started).length;
+  const count = editorOpen ? 0 : draft.members.filter(memberStarted).length;
   const edit = (member: string, original: MemberDraft | null) => {
     forget();
     setSession((current) => current + 1);
@@ -142,7 +123,7 @@ export function ImportShareholders({
   };
   const add = () => {
     if (locked || editorOpen) return;
-    const blank = draft.members.find((row) => !started(row));
+    const blank = draft.members.find((row) => !memberStarted(row));
     const row = {
       ...(blank ?? blankMember(randomUUID)),
       ...(companyMembers.length === 0 ? { identityChoice: 'new' as const } : {}),
@@ -167,7 +148,7 @@ export function ImportShareholders({
           <View accessibilityLabel="Draft shareholders">
             <Rows>
               {draft.members.map((row, index) =>
-                started(row) ? (
+                memberStarted(row) ? (
                   <View key={row.member} style={look.row}>
                     <MemberRow
                       name={row.name || 'Shareholder details incomplete'}
@@ -527,10 +508,6 @@ function AllotmentFields({
   });
   const { selected, check } = editor;
   const active = allotments.some((row) => row.id === selected) ? selected : allotments[0]?.id;
-  const money = (value: string) => {
-    const amount = registerImportMoney(value.trim() || '0');
-    return amount === null ? '—' : formatShareCount(amount);
-  };
   if (editor.validationAttempt !== validationAttempt) {
     const invalid = allotments.find((row) => allotmentProblems(row, asAt).length > 0);
     setEditor({
@@ -582,7 +559,7 @@ function AllotmentFields({
                       : `${formatShareCount(allotment.shares.trim())} ${shares === 1n ? 'share' : 'shares'}`}
                   </Text>
                   <Text style={look.small}>
-                    Paid {money(allotment.amountPaid)} · Unpaid {money(allotment.amountUnpaid)}
+                    Paid {allotmentMoney(allotment.amountPaid)} · Unpaid {allotmentMoney(allotment.amountUnpaid)}
                   </Text>
                   {problems.length > 0 && <Text style={styles.error}>Needs details</Text>}
                 </View>

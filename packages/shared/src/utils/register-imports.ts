@@ -55,6 +55,11 @@ export function registerImportMoney(value: string) {
   return match ? `${match[1]}.${(match[2] ?? '').padEnd(2, '0')}` : null;
 }
 
+export function allotmentMoney(value: string) {
+  const amount = registerImportMoney(value.trim() || '0');
+  return amount === null ? '—' : formatShareCount(amount);
+}
+
 function positiveShares(value: string) {
   return /^[1-9]\d{0,77}$/.test(value) && BigInt(value) < 2n ** 256n;
 }

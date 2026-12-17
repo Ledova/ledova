@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import {
   FIELD_LIMITS,
+  allotmentMoney,
   allotmentProblems,
   blankAllotment,
   formatDate,
@@ -35,10 +36,6 @@ export function AllotmentFields({
   const focus = useRef(false);
   const dates = useRef(new Map<string, HTMLInputElement>());
   const active = allotments.some((row) => row.id === selected) ? selected : allotments[0]?.id;
-  const money = (value: string) => {
-    const amount = registerImportMoney(value.trim() || '0');
-    return amount === null ? '—' : formatShareCount(amount);
-  };
   if (editor.validationAttempt !== validationAttempt) {
     const invalid = allotments.find((row) => allotmentProblems(row, asAt).length > 0);
     setEditor({
@@ -99,7 +96,7 @@ export function AllotmentFields({
                           : `${formatShareCount(allotment.shares.trim())} ${wholeShares(allotment.shares.trim()) === 1n ? 'share' : 'shares'}`}
                       </p>
                       <p className="mt-1 text-xs text-text-muted">
-                        Paid {money(allotment.amountPaid)} · Unpaid {money(allotment.amountUnpaid)}
+                        Paid {allotmentMoney(allotment.amountPaid)} · Unpaid {allotmentMoney(allotment.amountUnpaid)}
                       </p>
                       {problems.length > 0 && <p className="mt-1 text-xs text-error-light">Needs details</p>}
                     </div>

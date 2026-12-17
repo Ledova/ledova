@@ -50,6 +50,40 @@ function awardHistory(award: OwnMemberRecord['awards'][number]) {
   ].sort((a, b) => a.date.localeCompare(b.date));
 }
 
+export function ownershipClassFacts(view: { personalOnly: boolean }, chosen: OwnershipClass, hasRecord: boolean) {
+  return [
+    { label: 'Share class', value: chosen.symbol },
+    ...(!view.personalOnly
+      ? [
+          {
+            label: 'Issued shares',
+            value: chosen.issuedSupply === null ? 'Not recorded' : formatShareCount(chosen.issuedSupply),
+          },
+        ]
+      : []),
+    ...(hasRecord
+      ? [
+          {
+            label: 'Your shares',
+            value: chosen.ownShares === null ? 'Not recorded' : formatShareCount(chosen.ownShares),
+          },
+        ]
+      : []),
+    ...(hasRecord &&
+    !view.personalOnly &&
+    chosen.issuedSupply !== null &&
+    chosen.issuedSupply !== '0' &&
+    chosen.ownShares !== null
+      ? [
+          {
+            label: 'Your share of this class',
+            value: sharePercentage(chosen.ownShares, chosen.issuedSupply),
+          },
+        ]
+      : []),
+  ];
+}
+
 export function memberAwards(record: OwnMemberRecord, classes: OwnershipClass[] | undefined, token: string | null) {
   const multiple = record.awards.length > 1;
   return record.awards.flatMap((award, index) => {

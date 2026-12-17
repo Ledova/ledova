@@ -53,6 +53,27 @@ export type PreparationDraft = {
 
 const randomKey = () => crypto.randomUUID();
 
+export function memberStarted(row: MemberDraft) {
+  return !!(
+    row.name ||
+    row.residentialAddress ||
+    row.enteredOn ||
+    row.shares ||
+    row.identityChoice ||
+    row.documents.some((document) => document.file || document.evidence) ||
+    row.allotments.some(
+      (allotment) =>
+        allotment.allottedOn ||
+        allotment.shares ||
+        allotment.amountPaid ||
+        allotment.amountUnpaid ||
+        allotment.shareReference ||
+        allotment.certificateReference ||
+        allotment.beneficiallyHeld !== null,
+    )
+  );
+}
+
 function positiveShares(value: string) {
   const shares = wholeShares(value.trim());
   return shares !== null && shares > 0n && shares < 2n ** 256n ? shares.toString() : null;
