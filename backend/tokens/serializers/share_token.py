@@ -9,6 +9,21 @@ from tokens.services.creation import create_share_token
 
 SHARES_ARE_WHOLE = "A share is a whole unit, so a share class records no decimal places."
 
+SHARED_FIELDS = (
+    "company",
+    "company_uuid",
+    "company_name",
+    "name",
+    "symbol",
+    "token_type",
+    "token_type_display",
+    "decimals",
+    "is_transferable",
+    "is_divisible",
+    "created_at",
+    "updated_at",
+)
+
 
 class ShareTokenListSerializer(serializers.ModelSerializer):
 
@@ -22,18 +37,7 @@ class ShareTokenListSerializer(serializers.ModelSerializer):
         model = ShareToken
         fields = [
             "uuid",
-            "company",
-            "company_uuid",
-            "company_name",
-            "name",
-            "symbol",
-            "token_type",
-            "token_type_display",
-            "decimals",
-            "is_transferable",
-            "is_divisible",
-            "created_at",
-            "updated_at",
+            *SHARED_FIELDS,
             "can_delete",
             "deletion_blocked_reason",
         ]
@@ -67,18 +71,7 @@ class ShareTokenDetailSerializer(serializers.ModelSerializer):
             "edit_blocked_reason",
             "can_delete",
             "deletion_blocked_reason",
-            "company",
-            "company_uuid",
-            "company_name",
-            "name",
-            "symbol",
-            "token_type",
-            "token_type_display",
-            "decimals",
-            "is_transferable",
-            "is_divisible",
-            "created_at",
-            "updated_at",
+            *SHARED_FIELDS,
         ]
         read_only_fields = fields
 
