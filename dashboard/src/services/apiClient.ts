@@ -50,7 +50,7 @@ const sessionSettled = () => {
 apiClient.interceptors.request.use((config) => {
   if (config.method !== 'get' && !SESSION_CALLS.includes(config.url ?? '') && !sessionSettled())
     throw createUserFriendlyError('Your session is being checked. Try again in a moment.');
-  config.ledovaSubmissionGuard?.();
+  config.ledovaSubmissionGuard?.('request');
   return config;
 });
 
@@ -59,7 +59,7 @@ apiClient.interceptors.response.use(
   (error: AxiosError) => {
     if (axios.isCancel(error)) return Promise.reject(error);
     const config = error.config as RetriableRequestConfig | undefined;
-    config?.ledovaSubmissionGuard?.();
+    config?.ledovaSubmissionGuard?.('response');
     if (config && !config.csrfRetried && isCsrfFailure(error)) {
       config.csrfRetried = true;
       return apiClient
