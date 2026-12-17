@@ -1,10 +1,5 @@
 import { Text, View } from 'react-native';
-import {
-  classRightsTerms,
-  rightsDetailsRecorded,
-  rightsWithoutConditions,
-  type useNewClassRights,
-} from '@ledova/shared';
+import { classRightsOpeningDraft, rightsDetailsRecorded, type useNewClassRights } from '@ledova/shared';
 import { Action, Outcome } from '../../components/Ledger';
 import { RightsEditor, RightsSummary } from './ClassRights';
 import { useLedgerStyles } from './useLedgerStyles';
@@ -29,18 +24,7 @@ export function NewClassRightsAction({
       onPress={() => {
         if (blocked) return;
         try {
-          rights.open({
-            appointment: administrator,
-            previousRevision: revision?.revision ?? 0,
-            attributes: rightsWithoutConditions(revision?.attributes ?? {}),
-            summary: classRightsTerms(revision?.attributes ?? {}, revision?.summary ?? ''),
-            effectiveDate: revision?.effectiveDate ?? '',
-            documents: (revision?.documents ?? []).map((snapshot) => ({
-              id: snapshot.evidence,
-              file: null,
-              snapshot,
-            })),
-          });
+          rights.open(classRightsOpeningDraft(revision, administrator));
         } catch {
           return;
         }
