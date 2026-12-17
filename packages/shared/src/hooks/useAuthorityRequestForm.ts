@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useMountedRef } from './useMountedRef';
 import { useMutation } from '@tanstack/react-query';
 import { submitCompanyAuthorityRequest } from '../services/company-authority';
 import type { CompanyAuthorityRequest, CompanyCapability, CompanyListItem, UploadFile } from '../types';
@@ -31,13 +32,7 @@ export function useAuthorityRequestForm({
   const [expiry, setExpiry] = useState('');
   const key = useRef<string | null>(null);
   const submitting = useRef(false);
-  const active = useRef(true);
-  useEffect(() => {
-    active.current = true;
-    return () => {
-      active.current = false;
-    };
-  }, []);
+  const active = useMountedRef();
   const check = () => {
     guard();
     if (!active.current) throw new Error('The selected company changed. Reopen the request to continue.');

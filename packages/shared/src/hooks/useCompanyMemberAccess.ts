@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useMountedRef } from './useMountedRef';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getOwnCompanyAppointments } from '../services/company-authority';
 import {
@@ -40,7 +41,7 @@ export function useCompanyMemberAccess(
   const api = useApiClient();
   const client = useQueryClient();
   const { owner, boundary } = useSubmissionOwner(session);
-  const live = useRef(true);
+  const live = useMountedRef();
   const source = useRef(sourceReady);
   source.current = sourceReady;
   const pending = useRef(false);
@@ -52,12 +53,6 @@ export function useCompanyMemberAccess(
   const scope = ['company-member-access', owner?.userUuid, owner?.ownerAccountUuid, session?.getEpoch() ?? 0, company];
   const appointmentKey = [...scope, 'appointments'];
   const adminKey = [...scope, 'admin'];
-  useEffect(() => {
-    live.current = true;
-    return () => {
-      live.current = false;
-    };
-  }, []);
   useEffect(() => {
     setRetry(null);
     setNotice('');

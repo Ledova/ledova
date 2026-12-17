@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useMountedRef } from './useMountedRef';
 import { useQueryClient } from '@tanstack/react-query';
 import { deleteRegisterEntry } from '../services/register-entries';
 import type { RegisterEntry } from '../types';
@@ -21,17 +22,11 @@ export function useRegisterEntryDeletion({
 }) {
   const apiClient = useApiClient();
   const client = useQueryClient();
-  const live = useRef(true);
+  const live = useMountedRef();
   const running = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [outcome, setOutcome] = useState('');
-  useEffect(() => {
-    live.current = true;
-    return () => {
-      live.current = false;
-    };
-  }, []);
   const remove = async (entry: RegisterEntry) => {
     if (running.current) return;
     running.current = true;

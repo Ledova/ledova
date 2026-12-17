@@ -1,5 +1,6 @@
 import { isAxiosError } from 'axios';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useMountedRef } from './useMountedRef';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   acceptMemberInvitation,
@@ -39,18 +40,12 @@ export function useMemberRecords(
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState<Command | null>(null);
   const pending = useRef(false);
-  const live = useRef(true);
+  const live = useMountedRef();
   const current = useRef({ selected, token, owner });
   current.current = { selected, token, owner };
   const key = ownMemberRecordsKey(owner, session?.getEpoch() ?? 0);
   const detailKey = [...key, selected];
   const entriesKey = [...detailKey, 'entries', token];
-  useEffect(() => {
-    live.current = true;
-    return () => {
-      live.current = false;
-    };
-  }, []);
   const [selectionOwner, setSelectionOwner] = useState(owner);
   if (selectionOwner !== owner) {
     setSelectionOwner(owner);
