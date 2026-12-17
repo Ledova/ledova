@@ -5,12 +5,8 @@ import secrets
 from datetime import timedelta
 from decimal import Decimal
 from smtplib import SMTPException
-from urllib.parse import urlsplit
 
-from django.conf import settings
-from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.mail import BadHeaderError
-from django.core.validators import URLValidator
 from django.db import IntegrityError, connections
 from django.db.models import BooleanField, F, Func, Value
 from django.shortcuts import get_object_or_404
@@ -27,6 +23,7 @@ from companies.services.administration import company_operation
 from companies.services.authority_requests import _require_requester
 from integrations.sendgrid_email import sendgrid_client
 from shared.db import current_alias
+from shared.urls import dashboard_origin
 from tokens.exceptions import InvitationEmailUnavailable, RegisterChangeConflict
 from tokens.models import (
     MemberAssociation,
@@ -146,25 +143,11 @@ def _email_invitation_code(operation_id):
 
 
 def _invitation_url(code):
-    origin = settings.DASHBOARD_BASE_URL.strip().rstrip("/")
-    try:
-        URLValidator(schemes=["https", "http"])(origin)
-        parsed = urlsplit(origin)
-    except (ValueError, DjangoValidationError):
-        raise InvitationEmailUnavailable("The configured dashboard URL is invalid.") from None
-    local = settings.DEBUG and parsed.scheme == "http" and parsed.hostname in {"localhost", "127.0.0.1", "::1"}
-    if (
-        (parsed.scheme != "https" and not local)
-        or not parsed.netloc
-        or parsed.username is not None
-        or parsed.password is not None
-        or parsed.path
-        or parsed.query
-        or parsed.fragment
-    ):
-        raise InvitationEmailUnavailable(
-            "Invitation email is unavailable. Ask the operator to configure the dashboard URL."
-        )
+    origin = dashboard_origin(
+        InvitationEmailUnavailable("The configured dashboard URL is invalid."),
+        InvitationEmailUnavailable("Invitation email is unavailable. Ask the operator to configure the dashboard URL."),
+        strip=True,
+    )
     return f"{origin}/member-invitation#{code}"
 
 
