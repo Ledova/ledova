@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { REGISTER_GRANT_COPY as COPY } from '../constants/business/register-grants';
 import type { OwnCompanyAppointment, TokenHoldersResponse } from '../types';
@@ -6,6 +6,7 @@ import { peopleFrom } from '../utils/people';
 import { appointmentForRegisterStep, hasCurrentRegisterReadAuthority, registerSteps } from '../utils/register-commands';
 import { awardsKey, companyAwardsKey, useRegisterAward } from './useRegisterAwards';
 import { grantsKey, usePreparedGrant, useRegisterGrants } from './useRegisterGrants';
+import { useHeldRecords } from './useHeldRecords';
 import { allPeopleKey, usePeople } from './usePeople';
 import { ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
 import { registerHoldersKey } from './useCompanyOwnership';
@@ -79,16 +80,7 @@ export function useNonPaidIssues({
     if (state?.status !== 'success' || state.fetchStatus !== 'idle')
       throw new Error('Refresh the non-paid issues before continuing.');
   };
-  const [heldRecords, setHeldRecords] = useState<ReadonlySet<string>>(() => new Set());
-  const recordHeld = useCallback((uuid: string, held: boolean) => {
-    setHeldRecords((current) => {
-      if (current.has(uuid) === held) return current;
-      const next = new Set(current);
-      if (held) next.add(uuid);
-      else next.delete(uuid);
-      return next;
-    });
-  }, []);
+  const { heldRecords, recordHeld } = useHeldRecords();
   const [formAppointment, setFormAppointment] = useState<OwnCompanyAppointment | null>(null);
   const [formHeld, setFormHeld] = useState(false);
   const { prepared, record, review } = usePreparedGrant(grants.isFetching);

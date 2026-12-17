@@ -17,6 +17,7 @@ import {
   ownAppointmentsKey,
   registerHoldersKey,
   registerSteps,
+  useHeldRecords,
   useRegisterEntries,
   useRegisterEntryDeletion,
   useRegisterImports,
@@ -217,17 +218,7 @@ function ClassChanges({
   const openingChanged = useCallback((uuid: string, open: boolean) => {
     setOpeningReview((current) => (open ? uuid : current === uuid ? null : current));
   }, []);
-  const [heldRecords, setHeldRecords] = useState<ReadonlySet<string>>(() => new Set());
-  const recordHeld = useCallback((uuid: string, held: boolean) => {
-    setHeldRecords((current) => {
-      if (current.has(uuid) === held) return current;
-      const next = new Set(current);
-      if (held) next.add(uuid);
-      else next.delete(uuid);
-      return next;
-    });
-  }, []);
-  const held = heldRecords.size > 0;
+  const { recordHeld, held } = useHeldRecords();
   const open = !!openingReview;
   useEffect(() => {
     onBusyChange(open || held);
