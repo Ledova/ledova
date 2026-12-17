@@ -1,6 +1,5 @@
 from rest_framework import serializers
 
-from tokens.constants import REGISTER_IMPORT_ADDRESS_LENGTH
 from tokens.models import RegisterGrant, RegisterGrantDecision
 from tokens.serializers.register_decision import (
     DECIDED_HEAD_FIELDS,
@@ -10,21 +9,12 @@ from tokens.serializers.register_decision import (
     RegisterIssueDecisionPreviewSerializer,
     RegisterIssueDecisionRequestSerializer,
     RegisterIssueDecisionSerializer,
+    RegisterMemberProposalCreateSerializer,
 )
 
 
-class RegisterGrantCreateSerializer(serializers.Serializer):
-    operation_id = serializers.UUIDField()
-    appointment = serializers.UUIDField()
-    token_id = serializers.UUIDField()
+class RegisterGrantCreateSerializer(RegisterMemberProposalCreateSerializer):
     award = serializers.UUIDField(allow_null=True, required=False, default=None)
-    member = serializers.UUIDField()
-    new_member = serializers.BooleanField()
-    name = serializers.CharField(max_length=255, allow_blank=True, required=False, default="")
-    residential_address = serializers.CharField(
-        max_length=REGISTER_IMPORT_ADDRESS_LENGTH, allow_blank=True, required=False, default=""
-    )
-    shares = serializers.RegexField(regex=r"^[1-9][0-9]{0,77}$")
     company_event_on = serializers.DateField()
     terms_on = serializers.DateField()
     approving_director = serializers.CharField(max_length=255)
