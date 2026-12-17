@@ -91,7 +91,14 @@ export function useAwardSubmission<Command extends SubmissionCommand>({
   };
   const config = (current: () => void = check): AxiosRequestConfig => ({
     ...session?.requestConfig(),
-    ledovaSubmissionGuard: current,
+    ledovaSubmissionGuard: (phase) => {
+      try {
+        current();
+      } catch (cause) {
+        if (phase === 'request' && !operation.current?.uncertain) operation.current = null;
+        throw cause;
+      }
+    },
   });
   const uploadEvidence = async (
     target: RegisterEvidenceFile,
@@ -122,7 +129,7 @@ export function useAwardSubmission<Command extends SubmissionCommand>({
     if (pending.current || busy || blocked || (!operation.current && (hasProblems(problems) || !file))) return;
     pending.current = true;
     setBusy(true);
-    onHeldChange?.(true);
+    if (!operation.current) onHeldChange?.(true);
     setError('');
     try {
       check();
@@ -130,9 +137,9 @@ export function useAwardSubmission<Command extends SubmissionCommand>({
       if (!command) {
         if (!file) return;
         command = await create(helpers, file);
+        beforeWrite();
         operation.current = command;
         setHeld(true);
-        onHeldChange?.(true);
       }
       let absent = false;
       if (command.uncertain && !command.confirmed) {
@@ -149,7 +156,6 @@ export function useAwardSubmission<Command extends SubmissionCommand>({
           command.confirmed = await lookup(command, helpers);
           if (!command.confirmed) {
             operation.current = null;
-            setHeld(false);
             setError(messages.refused);
             return;
           }
@@ -157,21 +163,11 @@ export function useAwardSubmission<Command extends SubmissionCommand>({
       }
       await onRecorded();
       operation.current = null;
-      if (live.current) {
-        setHeld(false);
-        onHeldChange?.(false);
-      }
     } catch (cause) {
       const status = failureStatus(cause);
       if (operation.current && !operation.current.confirmed) {
         if (!status || status >= 500) operation.current.uncertain = true;
-        else if (!operation.current.uncertain) {
-          operation.current = null;
-          if (live.current) {
-            setHeld(false);
-            onHeldChange?.(false);
-          }
-        }
+        else if (!operation.current.uncertain) operation.current = null;
       }
       if (clearUploadOnConflict && status === 409 && !operation.current) upload.current = null;
       try {
@@ -186,7 +182,10 @@ export function useAwardSubmission<Command extends SubmissionCommand>({
       pending.current = false;
       if (live.current) {
         setBusy(false);
-        onHeldChange?.(!!operation.current);
+        if (!operation.current) {
+          setHeld(false);
+          onHeldChange?.(false);
+        }
       }
     }
   };

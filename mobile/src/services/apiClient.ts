@@ -34,10 +34,10 @@ apiClient.interceptors.request.use(async (config) => {
   config.baseURL = config.baseURL ?? getApiBaseUrl();
   validateApiDestination(apiClient.getUri(config));
   if (config.auth) throw new Error('The mobile API uses the stored bearer session.');
-  config.ledovaSubmissionGuard?.();
+  config.ledovaSubmissionGuard?.('request');
   if (config.ledovaSessionEpoch !== undefined) assertSessionEpoch(config.ledovaSessionEpoch);
   const accessToken = await getAccessToken();
-  config.ledovaSubmissionGuard?.();
+  config.ledovaSubmissionGuard?.('request');
   if (config.ledovaSessionEpoch !== undefined) {
     assertSessionEpoch(config.ledovaSessionEpoch);
     if (!accessToken) throw new Error('Please sign in again before continuing.');
@@ -129,7 +129,7 @@ apiClient.interceptors.response.use(
     }
 
     const config = error.config as ReplayableRequestConfig | undefined;
-    config?.ledovaSubmissionGuard?.();
+    config?.ledovaSubmissionGuard?.('response');
     if (config?.ledovaSessionEpoch !== undefined) assertSessionEpoch(config.ledovaSessionEpoch);
     if (error.response?.status === 401 && config && !config._retry && !REFRESH_EXEMPT_URLS.has(config.url ?? '')) {
       config._retry = true;

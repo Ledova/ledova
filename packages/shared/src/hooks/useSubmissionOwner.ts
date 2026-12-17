@@ -7,7 +7,7 @@ import { USER_PREFERENCES_QUERY_KEY, useUserPreferences } from './useUserPrefere
 
 declare module 'axios' {
   interface AxiosRequestConfig {
-    ledovaSubmissionGuard?: () => void;
+    ledovaSubmissionGuard?: (phase?: 'request' | 'response') => void;
   }
 }
 
