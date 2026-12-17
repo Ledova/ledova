@@ -2,6 +2,7 @@ import { Children, Fragment, isValidElement, useState, type ReactElement, type R
 import { Pressable, Switch, Text, View } from 'react-native';
 import { CaretRightIcon } from 'phosphor-react-native';
 import { useAppTheme, useThemedStyles } from '../contexts';
+import { useCompanyStyles } from '../hooks/useCompanyStyles';
 
 const CARET_SIZE = 16;
 
@@ -418,6 +419,16 @@ export function QueryLoadError({
     <LoadError retry={() => query.refetch()} busy={query.isFetching}>
       {children}
     </LoadError>
+  );
+}
+
+export function ErrorText({ children }: { children?: ReactNode }) {
+  const styles = useCompanyStyles();
+  if (!children) return null;
+  return (
+    <Text accessibilityRole="alert" style={styles.error}>
+      {children}
+    </Text>
   );
 }
 

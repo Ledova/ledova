@@ -13,6 +13,7 @@ import {
 } from '@ledova/shared';
 import {
   Action,
+  ErrorText,
   Actions,
   FormActions,
   QueryLoadError,
@@ -194,11 +195,7 @@ function PackForm({
         error={checks.field('recipient').error}
         onChange={setRecipient}
       />
-      {!!error && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {error}
-        </Text>
-      )}
+      <ErrorText>{error}</ErrorText>
       {downloaded && <Outcome>The company pack was downloaded.</Outcome>}
       <FormActions>
         <Action

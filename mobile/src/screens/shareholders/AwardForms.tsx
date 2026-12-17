@@ -9,7 +9,7 @@ import {
   useAwardVestingForm,
   useErrorSummary,
 } from '@ledova/shared';
-import { Action, FormActions } from '../../components/Ledger';
+import { Action, FormActions, ErrorText } from '../../components/Ledger';
 import { Field, FileField } from '../../components/Field';
 import { useThemedStyles } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
@@ -36,11 +36,7 @@ function FormFailure({ error, held }: { error: string; held: boolean }) {
   const styles = useCompanyStyles();
   return (
     <>
-      {!!error && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {error}
-        </Text>
-      )}
+      <ErrorText>{error}</ErrorText>
       {held && <Text style={styles.muted}>{COPY.RECOVERY_NOTE}</Text>}
     </>
   );

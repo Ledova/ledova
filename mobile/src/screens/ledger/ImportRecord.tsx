@@ -22,8 +22,7 @@ import {
   type RegisterImportMemberRow,
   type RegisterSteps,
 } from '@ledova/shared';
-import { Action, Actions, Fact, Rows, ShowMore, Status } from '../../components/Ledger';
-import { useCompanyStyles } from '../../hooks/useCompanyStyles';
+import { Action, Actions, Fact, Rows, ShowMore, Status, ErrorText } from '../../components/Ledger';
 import { SHARE_SHEET_FILES } from '../../services/documentCopies';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { RecordShell, RecordSummary, decisionTrail } from './IssueRecord';
@@ -208,7 +207,6 @@ export function ImportRecord({
   onRefused: () => Promise<unknown>;
 }) {
   const look = useLedgerStyles();
-  const styles = useCompanyStyles();
   const download = useImportRecordDownload(proposal, guard, SHARE_SHEET_FILES, orderSubmissionSession);
   const totals = registerImportTotals(proposal.members);
   const stated = importFigures(proposal.asicIssuedTotal, proposal.asicMemberCount);
@@ -291,9 +289,9 @@ export function ImportRecord({
               </Actions>
             )}
             {download.isError && (
-              <Text accessibilityRole="alert" style={styles.error}>
+              <ErrorText>
                 {apiErrorSentence(download.error, REGISTER_COPY.DOWNLOAD_FAILED, REGISTER_COPY.DOWNLOAD_FAILED)}
-              </Text>
+              </ErrorText>
             )}
           </RecordSummary>
         </View>

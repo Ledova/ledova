@@ -14,7 +14,7 @@ import {
   type RegisterDecisionKind,
   type RegisterSteps,
 } from '@ledova/shared';
-import { Action, Actions, FormActions, Loading, useCardStyles } from '../../components/Ledger';
+import { Action, Actions, FormActions, Loading, useCardStyles, ErrorText } from '../../components/Ledger';
 import { Field } from '../../components/Field';
 import { CustomModal } from '../../components/modal';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
@@ -210,16 +210,8 @@ export function RegisterDecisions<Shown extends Proposal, Previewed extends Prev
             </Actions>
           </>
         )}
-        {!!decision.error && (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {decision.error}
-          </Text>
-        )}
-        {preview && !current && !decision.recovery && (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {REGISTER_COPY.STEP_CHANGED}
-          </Text>
-        )}
+        {!!decision.error && <ErrorText>{decision.error}</ErrorText>}
+        {preview && !current && !decision.recovery && <ErrorText>{REGISTER_COPY.STEP_CHANGED}</ErrorText>}
         {decision.busy && !preview && <Loading>Loading the preview…</Loading>}
         {preview && (
           <>
@@ -303,11 +295,7 @@ export function RegisterDecisions<Shown extends Proposal, Previewed extends Prev
                 onPress={() => void decisions[kind].recover()}
               />
             </Actions>
-            {active !== kind && !!decisions[kind].error && (
-              <Text accessibilityRole="alert" style={styles.error}>
-                {decisions[kind].error}
-              </Text>
-            )}
+            {active !== kind && !!decisions[kind].error && <ErrorText>{decisions[kind].error}</ErrorText>}
           </View>
         );
       })}
@@ -329,9 +317,7 @@ export function RegisterDecisions<Shown extends Proposal, Previewed extends Prev
         >
           <Text style={styles.text}>This deletes the {noun} and its decisions for everyone. This can’t be undone.</Text>
           {removal.isError && (
-            <Text accessibilityRole="alert" style={styles.error}>
-              {failureSentence(removal.error, `The ${noun} was not deleted. Try again.`)}
-            </Text>
+            <ErrorText>{failureSentence(removal.error, `The ${noun} was not deleted. Try again.`)}</ErrorText>
           )}
         </CustomModal>
       )}
