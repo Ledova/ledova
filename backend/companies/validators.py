@@ -42,20 +42,21 @@ def abn_is_valid(abn: str) -> bool:
     return sum(digit * weight for digit, weight in zip(weighted, ABN_WEIGHTS)) % ABN_MODULUS == 0
 
 
+def _checked_identifier(value, length, is_valid, error, malformed, failed):
+    digits = digits_of(value)
+    if len(digits) != length or not digits.isdigit():
+        raise error(malformed)
+    if not is_valid(digits):
+        raise error(failed)
+    return digits
+
+
 def validate_acn(value) -> None:
-    acn = digits_of(value)
-    if len(acn) != ACN_LENGTH or not acn.isdigit():
-        raise ValidationError(ACN_MALFORMED)
-    if not acn_is_valid(acn):
-        raise ValidationError(ACN_CHECK_FAILED)
+    _checked_identifier(value, ACN_LENGTH, acn_is_valid, ValidationError, ACN_MALFORMED, ACN_CHECK_FAILED)
 
 
 def validate_abn(value) -> None:
-    abn = digits_of(value)
-    if len(abn) != ABN_LENGTH or not abn.isdigit():
-        raise ValidationError(ABN_MALFORMED)
-    if not abn_is_valid(abn):
-        raise ValidationError(ABN_CHECK_FAILED)
+    _checked_identifier(value, ABN_LENGTH, abn_is_valid, ValidationError, ABN_MALFORMED, ABN_CHECK_FAILED)
 
 
 def abn_carries_acn(abn: str, acn: str) -> bool:
@@ -63,12 +64,7 @@ def abn_carries_acn(abn: str, acn: str) -> bool:
 
 
 def checked_acn(value):
-    acn = digits_of(value)
-    if len(acn) != ACN_LENGTH or not acn.isdigit():
-        raise DRFValidationError(ACN_MALFORMED)
-    if not acn_is_valid(acn):
-        raise DRFValidationError(ACN_CHECK_FAILED)
-    return acn
+    return _checked_identifier(value, ACN_LENGTH, acn_is_valid, DRFValidationError, ACN_MALFORMED, ACN_CHECK_FAILED)
 
 
 def an_acn_no_registered_company_holds(value, other_than=None):
@@ -99,12 +95,7 @@ def registered_acn_conflicts():
 def checked_abn(value):
     if not value:
         return value
-    abn = digits_of(value)
-    if len(abn) != ABN_LENGTH or not abn.isdigit():
-        raise DRFValidationError(ABN_MALFORMED)
-    if not abn_is_valid(abn):
-        raise DRFValidationError(ABN_CHECK_FAILED)
-    return abn
+    return _checked_identifier(value, ABN_LENGTH, abn_is_valid, DRFValidationError, ABN_MALFORMED, ABN_CHECK_FAILED)
 
 
 def with_matching_identifiers(serializer, data):
