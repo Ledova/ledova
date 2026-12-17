@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useMountedRef } from './useMountedRef';
 import { useQueryClient } from '@tanstack/react-query';
 import { FIELD_LIMITS } from '../constants/business/field-limits';
 import { deleteCompanyPerson, registerCompanyPerson } from '../services/register-people';
@@ -43,7 +44,7 @@ export function usePersonRegistration({
   const [held, setHeld] = useState(false);
   const [error, setError] = useState('');
   const [outcome, setOutcome] = useState('');
-  const live = useRef(true);
+  const live = useMountedRef();
   const ready = useRef(sourceReady);
   const pending = useRef<{ request: RegisterPersonRegistrationRequest; uncertain: boolean; confirmed: boolean } | null>(
     null,
@@ -54,13 +55,7 @@ export function usePersonRegistration({
     ready.current = sourceReady;
     callback.current = onHeldChange;
   }, [sourceReady, onHeldChange]);
-  useEffect(() => {
-    live.current = true;
-    return () => {
-      live.current = false;
-      callback.current(false);
-    };
-  }, []);
+  useEffect(() => () => callback.current(false), []);
   const check = () => {
     guard();
     if (!live.current) throw createUserFriendlyError('This person form is closed. Reopen Shareholders.');
