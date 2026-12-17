@@ -24,7 +24,7 @@ class NotificationViewSet(AuthenticatedListViewSet):
     scoped_model = Notification
 
     def narrow(self, queryset):
-        return queryset.not_archived().with_optimized_data()
+        return queryset.not_archived()
 
     def partial_update(self, request, **kwargs):
         notification = self.get_object()

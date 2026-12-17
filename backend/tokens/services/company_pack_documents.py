@@ -205,7 +205,6 @@ RETAINED_SOURCES = {
     "agreement_snapshot": "file",
     "terms_snapshot": "terms_file",
     "acceptance_snapshot": "acceptance_file",
-    "asic_snapshot": "asic_file",
 }
 
 
