@@ -37,15 +37,6 @@ export function SearchSelect({
   const form = useCompanyStyles();
   const frame = useControlFrame();
   const styles = useThemedStyles((theme) => ({
-    open: { borderColor: theme.colors.brand.mid },
-    disabled: { opacity: 0.5 },
-    value: { flex: 1 },
-    options: {
-      borderWidth: 1,
-      borderColor: theme.colors.border.default,
-      borderRadius: theme.borderRadius.md,
-      overflow: 'hidden' as const,
-    },
     search: { margin: theme.spacing.sm },
     option: {
       flexDirection: 'row' as const,
@@ -54,7 +45,6 @@ export function SearchSelect({
       paddingHorizontal: 12,
       paddingVertical: theme.spacing.sm,
     },
-    chosen: { backgroundColor: theme.colors.surface.tertiary },
     tick: { marginTop: 2 },
     other: { opacity: 0 },
     text: { flex: 1, minWidth: 0 },
@@ -92,15 +82,15 @@ export function SearchSelect({
         accessibilityHint={error ?? undefined}
         disabled={disabled}
         onPress={() => (open ? close() : setOpen(true))}
-        style={[frame.frame, open && styles.open, disabled && styles.disabled]}
+        style={[frame.frame, open && frame.open, disabled && frame.disabled]}
       >
-        <Text numberOfLines={1} style={[frame.text, styles.value, !chosen && frame.placeholder]}>
+        <Text numberOfLines={1} style={[frame.text, frame.value, !chosen && frame.placeholder]}>
           {chosen?.label ?? placeholder}
         </Text>
         <CaretDownIcon size={theme.icon.sizes.sm} color={theme.colors.text.primary} />
       </Pressable>
       {open && !disabled && (
-        <View style={styles.options}>
+        <View style={frame.options}>
           <Input
             accessibilityLabel={`Search ${label.toLowerCase()}`}
             placeholder={placeholder}
@@ -125,7 +115,7 @@ export function SearchSelect({
                     if (!selected) onChange(choice.value);
                     close();
                   }}
-                  style={[styles.option, selected && styles.chosen, unavailable && styles.disabled]}
+                  style={[styles.option, selected && frame.chosen, unavailable && frame.disabled]}
                 >
                   <View style={[styles.tick, !selected && styles.other]}>
                     <CheckIcon size={16} color={theme.colors.text.primary} />
