@@ -543,8 +543,10 @@ The unchanged `POST member-invitations/` answers 201 with a one-time `code` (43 
 characters), and a retry 200 without it.
 Invitations and associations are listed to current personal `admin` appointees; `member-records/`
 returns only the caller's own associations, with a `ceasedOn` only within retention, and their entry
-deltas. The register's member rows carry `follows_profile`, true while the member has a current
-association, without naming the account. Accepting brings the register up to the person's profile
+deltas. Member history selects entries by company, class and linked member. It returns the
+member's exact whole-share change and omits the underlying list of changes. The register's
+member rows carry `follows_profile`, true while the member has a current association, without
+naming the account. Accepting brings the register up to the person's profile
 ([particulars changes API](#particulars-changes-api)).
 
 Fresh migrations install the association and the invitation and revocation records with RLS forced
