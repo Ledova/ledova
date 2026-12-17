@@ -34,11 +34,10 @@ import {
   Rows,
   Section,
 } from '../../components/Ledger';
-import { Page } from '../../components/Page';
+import { Page, useRefreshControl } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
 import { AddShareholder } from './AddShareholder';
 import { ShareholderDocuments } from './ShareholderDocuments';
-import { useAppTheme } from '../../contexts';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { useOwnerGuard } from '../../hooks/useOwnerGuard';
@@ -91,11 +90,9 @@ function OwnShareholder({
   member: string;
   outcome?: string;
 }) {
-  const theme = useAppTheme();
   const look = useShareholderStyles();
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
   const client = useQueryClient();
-  const [refreshing, setRefreshing] = useState(false);
   const [documentsHeld, setDocumentsHeld] = useState(false);
   const [changing, setChanging] = useState(false);
   const [navigationError, setNavigationError] = useState(false);
@@ -346,6 +343,22 @@ function OwnShareholder({
       );
     }
   }
+  const refreshControl = useRefreshControl(!available || documentsHeld, () =>
+    Promise.all([
+      data.classes.refetch(),
+      ...(data.tokens.length
+        ? [
+            data.registers.refetch(),
+            data.particulars.refetch(),
+            data.entries.refetch(),
+            data.awards.refetch(),
+            appointments.refetch(),
+          ]
+        : []),
+      ...(access.canAdminister ? [access.refresh()] : []),
+    ]).then(() => client.invalidateQueries({ queryKey: memberDocumentsKey(owner, company) })),
+  );
+
   return (
     <Page
       testID="shareholder-scroll"
@@ -353,32 +366,7 @@ function OwnShareholder({
       available={available}
       unavailable={<RegisterAccess owner={owner} />}
       held={documentsHeld}
-      refreshControl={
-        <RefreshControl
-          testID="shareholder-refresh"
-          refreshing={refreshing}
-          tintColor={theme.colors.interactive.active}
-          onRefresh={() => {
-            if (!available || refreshing || documentsHeld) return;
-            setRefreshing(true);
-            void Promise.all([
-              data.classes.refetch(),
-              ...(data.tokens.length
-                ? [
-                    data.registers.refetch(),
-                    data.particulars.refetch(),
-                    data.entries.refetch(),
-                    data.awards.refetch(),
-                    appointments.refetch(),
-                  ]
-                : []),
-              ...(access.canAdminister ? [access.refresh()] : []),
-            ])
-              .then(() => client.invalidateQueries({ queryKey: memberDocumentsKey(owner, company) }))
-              .finally(() => setRefreshing(false));
-          }}
-        />
-      }
+      refreshControl={<RefreshControl testID="shareholder-refresh" {...refreshControl} />}
     >
       {content}
       {data.company && (

@@ -25,7 +25,7 @@ import {
   Rows,
   Section,
 } from '../../components/Ledger';
-import { Page } from '../../components/Page';
+import { Page, useRefreshControl } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
 import { CompanyScopedPage, type CompanyPageProps } from '../../components/CompanyScopedPage';
 import { Field } from '../../components/Field';
@@ -53,7 +53,6 @@ function CompanyInspectionCopies({ owner, currentOwner, company, available }: Co
   const [chosen, setChosen] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [formBusy, setFormBusy] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
   const source = useClassRegister(
     owner,
     currentOwner,
@@ -68,6 +67,8 @@ function CompanyInspectionCopies({ owner, currentOwner, company, available }: Co
   if (source.ready && source.register.data !== retained) setRetained(source.register.data);
   const register = source.ready ? source.register.data : retained?.token.uuid === source.token ? retained : undefined;
   const retry = () => source.retry().catch(() => undefined);
+  const refreshControl = useRefreshControl(!available || open, () => retry());
+
   return (
     <Page
       testID="inspection-copies-scroll"
@@ -76,17 +77,7 @@ function CompanyInspectionCopies({ owner, currentOwner, company, available }: Co
       links={!open && <WorkspaceLinks current="InspectionCopies" />}
       available={available}
       unavailable={<RegisterAccess owner={owner} />}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          tintColor={theme.colors.interactive.active}
-          onRefresh={() => {
-            if (!available || refreshing || open) return;
-            setRefreshing(true);
-            void retry().finally(() => setRefreshing(false));
-          }}
-        />
-      }
+      refreshControl={<RefreshControl {...refreshControl} />}
     >
       <DocumentClass classes={source.options} selected={source.token} disabled={open} onChoose={setChosen} />
       {source.hasError ? (

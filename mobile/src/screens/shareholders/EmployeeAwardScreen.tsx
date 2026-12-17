@@ -27,9 +27,8 @@ import {
   type OwnCompanyAppointment,
 } from '@ledova/shared';
 import { Action, Actions, QueryLoadError, Loading } from '../../components/Ledger';
-import { Page } from '../../components/Page';
+import { Page, useRefreshControl } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
-import { useAppTheme } from '../../contexts';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { useOwnerGuard } from '../../hooks/useOwnerGuard';
@@ -74,11 +73,9 @@ function OwnAward({
   token: string;
   uuid: string;
 }) {
-  const theme = useAppTheme();
   const look = useShareholderStyles();
   const client = useQueryClient();
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
-  const [refreshing, setRefreshing] = useState(false);
   const guard = useOwnerGuard(owner, currentOwner, 'Your signed-in account changed. Reopen the register.');
   const accountGuard = useOwnerGuard(owner, accountOwner, 'Your signed-in account changed. Reopen the register.');
   const preferences = useUserPreferences();
@@ -179,6 +176,23 @@ function OwnAward({
   else content = null;
 
   const shown = visible ? award.data : undefined;
+  const refreshControl = useRefreshControl(!available || held || editing, () =>
+    Promise.all([
+      classes.refetch(),
+      appointments.refetch(),
+      ...(readable
+        ? [
+            registers.refetch(),
+            award.refetch(),
+            grants.refetch(),
+            ...[awardVestingsKey, awardEndsKey, awardVestingReversalsKey].map((key) =>
+              client.refetchQueries({ queryKey: key(owner, uuid), exact: true }),
+            ),
+          ]
+        : []),
+    ]),
+  );
+
   return (
     <Page
       testID="employee-award-scroll"
@@ -186,31 +200,7 @@ function OwnAward({
       available={available}
       unavailable={preferences.isError ? content : <RegisterAccess owner={owner} />}
       lede={shown && register ? `Employee award · ${register.token.name} · ${register.token.symbol}` : undefined}
-      refreshControl={
-        <RefreshControl
-          testID="employee-award-refresh"
-          refreshing={refreshing}
-          tintColor={theme.colors.interactive.active}
-          onRefresh={() => {
-            if (!available || refreshing || held || editing) return;
-            setRefreshing(true);
-            void Promise.all([
-              classes.refetch(),
-              appointments.refetch(),
-              ...(readable
-                ? [
-                    registers.refetch(),
-                    award.refetch(),
-                    grants.refetch(),
-                    ...[awardVestingsKey, awardEndsKey, awardVestingReversalsKey].map((key) =>
-                      client.refetchQueries({ queryKey: key(owner, uuid), exact: true }),
-                    ),
-                  ]
-                : []),
-            ]).finally(() => setRefreshing(false));
-          }}
-        />
-      }
+      refreshControl={<RefreshControl testID="employee-award-refresh" {...refreshControl} />}
     >
       {content}
       {visible && !appointment && <Text style={look.muted}>{COPY.READ_ONLY_NOTE}</Text>}

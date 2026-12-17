@@ -9,9 +9,9 @@ import {
   useSubmissionOwner,
   type OrderSubmissionOwner,
 } from '@ledova/shared';
-import { Page } from '../../components/Page';
+import { Page, useRefreshControl } from '../../components/Page';
 import { CompanyAccessNotice, RegisterLoadState } from '../../components/RegisterAccess';
-import { useAppTheme, useMemberRecordsState } from '../../contexts';
+import { useMemberRecordsState } from '../../contexts';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
@@ -51,10 +51,8 @@ function CompanyLedger({
   company: string;
   outcome?: string;
 }) {
-  const theme = useAppTheme();
   const source = useCompanyRegisters(owner, currentOwner, company, TITLE);
   const appointments = useOwnAppointments(owner, source.guard, { session: orderSubmissionSession });
-  const [refreshing, setRefreshing] = useState(false);
   const [held, setHeld] = useState(false);
   usePreventRemove(held, () => {});
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList, 'Ledger'>>();
@@ -67,23 +65,14 @@ function CompanyLedger({
     appointments.isSuccess &&
     !appointments.isFetching &&
     !!appointmentForRegisterStep(appointments.data, company, 'prepare');
+  const refreshControl = useRefreshControl(held, () => Promise.all([source.retry(), appointments.refetch()]));
+
   return (
     <Page
       testID="ledger-scroll"
       title={TITLE}
       held={held}
-      refreshControl={
-        <RefreshControl
-          testID="ledger-refresh"
-          refreshing={refreshing}
-          tintColor={theme.colors.interactive.active}
-          onRefresh={() => {
-            if (refreshing || held) return;
-            setRefreshing(true);
-            void Promise.all([source.retry(), appointments.refetch()]).finally(() => setRefreshing(false));
-          }}
-        />
-      }
+      refreshControl={<RefreshControl testID="ledger-refresh" {...refreshControl} />}
     >
       <RegisterLoadState source={source} loading={!source.ownershipReady} />
       <ShareClasses

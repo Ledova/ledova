@@ -21,9 +21,8 @@ import {
   useUserPreferences,
 } from '@ledova/shared';
 import { Actions, Fact, QueryLoadError, Loading, Rows, Section, Status } from '../../components/Ledger';
-import { Page } from '../../components/Page';
+import { Page, useRefreshControl } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
-import { useAppTheme } from '../../contexts';
 import { useRetainedCompanyScope } from '../../hooks/useRetainedCompanyScope';
 import type { ClassOrigin, SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { SHARE_SHEET_FILES } from '../../services/documentCopies';
@@ -161,12 +160,10 @@ function ClassPage({
   available: boolean;
   flow: ReturnType<typeof useClassFlow>;
 }) {
-  const theme = useAppTheme();
   const look = useLedgerStyles();
   const client = useQueryClient();
   const preferences = useUserPreferences();
   const preferencesRead = client.getQueryState(USER_PREFERENCES_QUERY_KEY);
-  const [refreshing, setRefreshing] = useState(false);
   const { holdReads } = data;
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
   const appointments = useOwnAppointments(owner, data.guard, {
@@ -262,6 +259,8 @@ function ClassPage({
     await client.invalidateQueries({ queryKey: ownAppointmentsKey(owner), exact: true });
     await client.invalidateQueries({ queryKey: classRightsKey(owner, token) });
   };
+  const refreshControl = useRefreshControl(!available || data.readingPaused, () => refresh());
+
   return (
     <Page
       testID="share-class-scroll"
@@ -269,18 +268,7 @@ function ClassPage({
       available={available}
       held={details.busy || details.pending || rightsHeld}
       unavailable={<RegisterAccess owner={owner} />}
-      refreshControl={
-        <RefreshControl
-          testID="share-class-refresh"
-          refreshing={refreshing}
-          tintColor={theme.colors.interactive.active}
-          onRefresh={() => {
-            if (!available || refreshing || data.readingPaused) return;
-            setRefreshing(true);
-            void refresh().finally(() => setRefreshing(false));
-          }}
-        />
-      }
+      refreshControl={<RefreshControl testID="share-class-refresh" {...refreshControl} />}
     >
       {setup === false && listed && classDetailsVisible && (
         <View style={sourceError && look.hidden}>

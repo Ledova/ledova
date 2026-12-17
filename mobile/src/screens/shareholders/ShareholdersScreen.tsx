@@ -34,11 +34,10 @@ import {
   Section,
   ShowMore,
 } from '../../components/Ledger';
-import { Page } from '../../components/Page';
+import { Page, useRefreshControl } from '../../components/Page';
 import { Pager } from '../../components/Pager';
 import { Field } from '../../components/Field';
 import { SelectField } from '../../components/SelectField';
-import { useAppTheme } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
 import { RegisterLoadState, RegisterUnavailable } from '../../components/RegisterAccess';
@@ -67,7 +66,6 @@ export function ShareholdersScreen() {
 }
 
 function CompanyShareholders({ owner, currentOwner, available, company }: CompanyPageProps) {
-  const theme = useAppTheme();
   const form = useCompanyStyles();
   const look = useShareholderStyles();
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
@@ -76,7 +74,6 @@ function CompanyShareholders({ owner, currentOwner, available, company }: Compan
   const [adding, setAdding] = useState<{ member?: string; selected?: string } | null>(null);
   const [deleting, setDeleting] = useState<Person | null>(null);
   usePreventRemove(held, () => {});
-  const [refreshing, setRefreshing] = useState(false);
   const [typed, setTyped] = useState('');
   const [search, setSearch] = useState('');
   const [classFilter, setClassFilter] = useState('');
@@ -123,6 +120,10 @@ function CompanyShareholders({ owner, currentOwner, available, company }: Compan
     search || filtered
       ? `${count === 0 ? `No ${NOUN[1]}` : counted(count)} ${count === 1 ? 'matches' : 'match'}${search ? ' your search' : ''}.`
       : '';
+  const refreshControl = useRefreshControl(!available || held, () =>
+    Promise.all([source.retry(), person.appointments.refetch(), ...(person.readable ? [person.query.refetch()] : [])]),
+  );
+
   return (
     <Page
       ref={scroll}
@@ -179,22 +180,7 @@ function CompanyShareholders({ owner, currentOwner, available, company }: Compan
         ) : undefined
       }
       refreshControl={
-        adding === null ? (
-          <RefreshControl
-            testID="shareholders-refresh"
-            refreshing={refreshing}
-            tintColor={theme.colors.interactive.active}
-            onRefresh={() => {
-              if (!available || refreshing || held) return;
-              setRefreshing(true);
-              void Promise.all([
-                source.retry(),
-                person.appointments.refetch(),
-                ...(person.readable ? [person.query.refetch()] : []),
-              ]).finally(() => setRefreshing(false));
-            }}
-          />
-        ) : undefined
+        adding === null ? <RefreshControl testID="shareholders-refresh" {...refreshControl} /> : undefined
       }
     >
       {source.ownershipReady && (

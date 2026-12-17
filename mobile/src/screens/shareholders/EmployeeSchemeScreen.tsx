@@ -27,9 +27,8 @@ import {
 } from '@ledova/shared';
 import { FilterPopover } from '../../components/FilterPopover';
 import { Action, Actions, LinkRow, LoadError, QueryLoadError, Loading, Rows, Section } from '../../components/Ledger';
-import { Page } from '../../components/Page';
+import { Page, useRefreshControl } from '../../components/Page';
 import { SelectField } from '../../components/SelectField';
-import { useAppTheme } from '../../contexts';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
 import { RegisterLoadState, RegisterUnavailable } from '../../components/RegisterAccess';
 import { CompanyScopedPage, type CompanyPageProps } from '../../components/CompanyScopedPage';
@@ -50,17 +49,19 @@ export function EmployeeSchemeScreen() {
 }
 
 function CompanyScheme({ owner, currentOwner, available, company }: CompanyPageProps) {
-  const theme = useAppTheme();
   const source = useCompanyRegisters(owner, currentOwner, company, TITLE, available);
   const [chosen, setChosen] = useState('');
   const [editing, setEditing] = useState(false);
   const [held, setHeld] = useState(false);
   usePreventRemove(held, () => {});
-  const [refreshing, setRefreshing] = useState(false);
   const refreshAwards = useRef<() => Promise<unknown>>(async () => undefined);
   const registers = source.registers ?? [];
   const register = registers.find(({ token }) => token.uuid === chosen);
   const look = useShareholderStyles();
+  const refreshControl = useRefreshControl(!available || editing || held, () =>
+    Promise.all([source.retry(), refreshAwards.current()]),
+  );
+
   return (
     <Page
       testID="employee-scheme-scroll"
@@ -93,18 +94,7 @@ function CompanyScheme({ owner, currentOwner, available, company }: CompanyPageP
           </FilterPopover>
         ) : undefined
       }
-      refreshControl={
-        <RefreshControl
-          testID="employee-scheme-refresh"
-          refreshing={refreshing}
-          tintColor={theme.colors.interactive.active}
-          onRefresh={() => {
-            if (!available || refreshing || editing || held) return;
-            setRefreshing(true);
-            void Promise.all([source.retry(), refreshAwards.current()]).finally(() => setRefreshing(false));
-          }}
-        />
-      }
+      refreshControl={<RefreshControl testID="employee-scheme-refresh" {...refreshControl} />}
     >
       <RegisterLoadState source={source} loading={!source.sourceReady && !registers.length} invalid={false} />
       {source.sourceReady && !registers.length && <Text style={look.muted}>No share classes yet.</Text>}

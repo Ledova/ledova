@@ -30,10 +30,10 @@ import {
   Section,
   ErrorText,
 } from '../../components/Ledger';
-import { Page } from '../../components/Page';
+import { Page, useRefreshControl } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
 import { SelectField } from '../../components/SelectField';
-import { useAppTheme, useMemberRecordsState } from '../../contexts';
+import { useMemberRecordsState } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
@@ -153,7 +153,6 @@ function OwnTeam({
   companyUuid: string;
   autoAccept: boolean;
 }) {
-  const theme = useAppTheme();
   const styles = useCompanyStyles();
   const look = useTeamStyles();
   const navigation = useNavigation<NavigationProp<SignedInStackParamList, 'Team'>>();
@@ -161,7 +160,6 @@ function OwnTeam({
   const scroll = useRef<ScrollViewInstance>(null);
   const [task, setTask] = useState<'invite' | null>(null);
   const [draftSource, setDraftSource] = useState<OwnCompanyAppointment | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
   const teamState = useCompanyTeam({
     owner,
     currentOwner,
@@ -230,6 +228,10 @@ function OwnTeam({
   ) : own.isPending || own.isFetching ? (
     <Loading>Loading your appointments…</Loading>
   ) : null;
+  const refreshControl = useRefreshControl(Boolean(task || disabled || confirmation), () =>
+    Promise.all([own.refetch(), invitations.refetch(), ...(canAdmin ? [team.refetch()] : [])]),
+  );
+
   return (
     <Page
       ref={scroll}
@@ -239,20 +241,7 @@ function OwnTeam({
       links={!task && <WorkspaceLinks current="Team" />}
       available={available}
       unavailable={<RegisterAccess owner={owner} />}
-      refreshControl={
-        <RefreshControl
-          testID="team-refresh"
-          refreshing={refreshing}
-          tintColor={theme.colors.interactive.active}
-          onRefresh={() => {
-            if (refreshing || task || disabled || confirmation) return;
-            setRefreshing(true);
-            void Promise.all([own.refetch(), invitations.refetch(), ...(canAdmin ? [team.refetch()] : [])]).finally(
-              () => setRefreshing(false),
-            );
-          }}
-        />
-      }
+      refreshControl={<RefreshControl testID="team-refresh" {...refreshControl} />}
     >
       <View style={[look.stack, !!task && look.hidden]}>
         {own.isError && <QueryLoadError query={own}>Your appointments could not be loaded.</QueryLoadError>}
