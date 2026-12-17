@@ -4,9 +4,14 @@ from shared.db.roles import quoted_roles
 
 
 def install_database_file(path, schema_editor, table=None, require_table=False):
+    return install_database_sql(
+        Path(path).with_suffix(".sql").read_text(), schema_editor, table=table, require_table=require_table
+    )
+
+
+def install_database_sql(source, schema_editor, table=None, require_table=False):
     if schema_editor.connection.vendor != "postgresql":
         return False
-    source = Path(path).with_suffix(".sql").read_text()
     with schema_editor.connection.cursor() as cursor:
         if require_table:
             cursor.execute(f"SELECT to_regclass('public.{table}') IS NOT NULL")
