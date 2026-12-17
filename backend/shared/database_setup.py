@@ -30,7 +30,6 @@ from tokens import (
 )
 from tokens.database_guards import install as install_tokens
 from users.database_guards import install as install_participants
-from whitelist.database_guards import install as install_whitelist
 
 UNBOUNDED_NUMERIC_COLUMNS = (
     ("tokens_registeraward", "shares"),
@@ -122,7 +121,6 @@ def install(apps, schema_editor):
                 install_companies,
                 install_participants,
                 install_tokens,
-                install_whitelist,
                 *FAMILY_GUARDS,
             ):
                 installer(apps, schema_editor)
