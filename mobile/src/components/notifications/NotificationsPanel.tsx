@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useEffect } from 'react';
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NavigationProp, NavigatorScreenParams } from '@react-navigation/native';
@@ -165,8 +165,7 @@ export function NotificationsPanel({ anchor, onClose }: { anchor: Anchor | null;
     notifications,
     isLoadingNotifications,
     notificationsFailed,
-    fetchNotifications,
-    refreshUnreadCount,
+    load,
     markAsRead,
     archive,
     markAllAsRead,
@@ -177,10 +176,6 @@ export function NotificationsPanel({ anchor, onClose }: { anchor: Anchor | null;
     loadMoreNotifications,
   } = useNotifications();
   const open = !!anchor;
-  const load = useCallback(() => {
-    void refreshUnreadCount();
-    return fetchNotifications();
-  }, [fetchNotifications, refreshUnreadCount]);
 
   useEffect(() => {
     if (open) {
