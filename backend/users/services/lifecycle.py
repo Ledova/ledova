@@ -71,22 +71,15 @@ def _erase_account(user):
 
         try:
             profile = UserProfile.objects.select_for_update(no_key=True).get(user=user)
-            for field, value in SIGNUP_ANSWERS.items():
-                setattr(profile, field, value)
             profile.full_name = "Deleted User"
-            profile.save(update_fields=[*SIGNUP_ANSWERS, "updated_at"])
+            profile.residential_address = None
+            profile.save(update_fields=["full_name", "residential_address", "updated_at"])
             FinancialProfile.objects.filter(user_profile=profile).delete()
             UserPreferences.objects.filter(user_profile=profile).delete()
         except UserProfile.DoesNotExist:
             pass
 
         logger.info("Account successfully deleted")
-
-
-SIGNUP_ANSWERS = {
-    "full_name": None,
-    "residential_address": None,
-}
 
 
 def restart_signup(user, email, current_password):
@@ -124,9 +117,9 @@ def restart_signup(user, email, current_password):
                 user.save(update_fields=["email", "is_email_verified", *verification])
         except IntegrityError:
             raise serializers.ValidationError({"email": ["Email already registered"]}) from None
-        for field, value in SIGNUP_ANSWERS.items():
-            setattr(profile, field, value)
-        profile.save(update_fields=[*SIGNUP_ANSWERS, "updated_at"])
+        profile.full_name = None
+        profile.residential_address = None
+        profile.save(update_fields=["full_name", "residential_address", "updated_at"])
         if account is not None and account.role != AccountRole.INVESTOR:
             account.role = AccountRole.INVESTOR
             account.save(update_fields=["role", "updated_at"])
