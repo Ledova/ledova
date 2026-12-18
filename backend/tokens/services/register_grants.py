@@ -3,11 +3,10 @@ from datetime import date
 from uuid import UUID
 
 from django.core.files.base import ContentFile
-from django.db import connections
 from django.utils import timezone
 from rest_framework.exceptions import NotFound, ValidationError
 
-from shared.db import current_alias
+from shared.db import scalar
 from tokens.constants import REGISTER_IMPORT_ADDRESS_LENGTH
 from tokens.exceptions import RegisterChangeConflict, save_new
 from tokens.models import (
@@ -257,9 +256,8 @@ def _award_requirements(proposal):
         return ["award_binding_required"]
     unmet = []
     quantities = award_quantities(award, excluding_grant=proposal.pk)
-    with connections[current_alias()].cursor() as cursor:
-        cursor.execute("SELECT tokens_employee_award_vested_on(%s, %s)", [award.pk, proposal.company_event_on])
-        vested = int(cursor.fetchone()[0]) if proposal.company_event_on else 0
+    vested_on = scalar("SELECT tokens_employee_award_vested_on(%s, %s)", [award.pk, proposal.company_event_on])
+    vested = int(vested_on) if proposal.company_event_on else 0
     if proposal.company_event_on and proposal.company_event_on < award_latest_on(award):
         unmet.append("award_chronology_changed")
     issued = int(quantities["issued_shares"])

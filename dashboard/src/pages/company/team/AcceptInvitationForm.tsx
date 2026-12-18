@@ -10,21 +10,10 @@ import {
   INVITATION_CODE_PROBLEM,
   isInvitationCode,
   useAcceptInvitationForm,
+  type TeamFormProps,
 } from '@ledova/shared';
 
-export function AcceptInvitationForm({
-  disabled,
-  guard,
-  onRecorded,
-  onBusy,
-  onCancel,
-}: {
-  disabled: boolean;
-  guard: () => void;
-  onRecorded: () => void;
-  onBusy: (value: boolean) => void;
-  onCancel: () => void;
-}) {
+export function AcceptInvitationForm({ disabled, guard, onRecorded, onBusy, onCancel }: TeamFormProps) {
   const { code, setCode, accepted, setAccepted, busy, error, setError, receipt, setReceipt, send } =
     useAcceptInvitationForm({
       disabled,

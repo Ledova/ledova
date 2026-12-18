@@ -7,8 +7,7 @@ import { FormActions, PageAction } from '@components/Page';
 import { Outcome, Failure } from '@components/Ledger';
 import {
   COMPANY_AUTHORITY_CAPABILITIES,
-  type CompanyCapability,
-  type OwnCompanyAppointment,
+  type TeamInvitationFormProps,
   addCalendarDays,
   utcToday,
   useTeamInvitationForm,
@@ -22,15 +21,7 @@ export function TeamInvitationForm({
   onRecorded,
   onBusy,
   onCancel,
-}: {
-  source: OwnCompanyAppointment;
-  available: CompanyCapability[];
-  disabled: boolean;
-  guard: () => void;
-  onRecorded: () => void;
-  onBusy: (value: boolean) => void;
-  onCancel: () => void;
-}) {
+}: TeamInvitationFormProps) {
   const dates = useIncompleteDates<'deadline' | 'expiry'>();
   const {
     personal,

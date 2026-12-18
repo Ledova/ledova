@@ -1,5 +1,5 @@
 import { formatDate, shareCount, type GrantReviewProps } from '@ledova/shared';
-import { ShowMore, Row, Rows, Section, Fact } from '@components/Ledger';
+import { LedgerDateRow, ShowMore, Row, Rows, Section, Fact } from '@components/Ledger';
 
 export function GrantReview({
   preview,
@@ -75,9 +75,7 @@ export function GrantReview({
             <Row label="Residential address">{preview.residentialAddress}</Row>
             <Row label="Member record">{preview.newMember ? 'New member' : 'Existing member'}</Row>
             {preview.award && <Row label="Source">Employee award</Row>}
-            {preview.effectiveOn && preview.effectiveOn !== preview.companyEventOn && (
-              <Row label="Ledger date">{formatDate(preview.effectiveOn)}</Row>
-            )}
+            <LedgerDateRow record={preview} />
           </Rows>
           {documents}
         </ShowMore>

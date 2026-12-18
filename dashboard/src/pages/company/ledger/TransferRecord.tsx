@@ -13,7 +13,7 @@ import {
   type RegisterSteps,
   useTransferRecordDownload,
 } from '@ledova/shared';
-import { Row, Rows } from '@components/Ledger';
+import { LedgerDateRow, Row, Rows } from '@components/Ledger';
 import { DecisionTrail } from './DecisionTrail';
 import { RegisterDecisions } from '@pages/company/shared/RegisterDecisions';
 import { BROWSER_FILES } from '@utils/saveFile';
@@ -37,12 +37,7 @@ function TransferRows({ transfer }: { transfer: RegisterTransfer }) {
       <Row label={COPY.SIGNED_ON}>{formatDate(transfer.signedOn)}</Row>
       <Row label={COPY.LODGED_ON}>{formatDate(transfer.lodgedOn)}</Row>
       <Row label={COPY.COMPANY_EVENT_ON}>{formatDate(transfer.companyEventOn, 'Not recorded')}</Row>
-      {'registerEntry' in transfer &&
-        transfer.registerEntry &&
-        transfer.effectiveOn &&
-        transfer.effectiveOn !== transfer.companyEventOn && (
-          <Row label="Ledger date">{formatDate(transfer.effectiveOn)}</Row>
-        )}
+      <LedgerDateRow record={transfer} applied />
       <Row label={COPY.TERMS}>{transfer.terms}</Row>
       <Row label={COPY.DIRECTOR}>{transfer.approvingDirector}</Row>
     </Rows>
