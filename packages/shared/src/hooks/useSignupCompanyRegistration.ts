@@ -2,11 +2,11 @@ import { USER_PROFILES_QUERY_KEY, SIGNUP_COMPANY_QUERY_KEY, signupCompanyDetailK
 import { useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { SIGNUP_LOAD_FAILED, SIGNUP_NETWORK_ERROR } from '../constants/business/signup';
+import { SIGNUP_LOAD_FAILED } from '../constants/business/signup';
 import { getCompanies, getCompany, registerCompany, updateCompany } from '../services/companies';
 import { getUserProfiles } from '../services/users';
 import type { CompanyFormData, CompanyRegistration, CompanyType, FormErrors } from '../types';
-import { apiErrorSentence, readApiError } from '../utils/errors';
+import { apiErrorSentence, readSignupError } from '../utils/errors';
 import { guardedCall } from '../utils/guarded';
 import { useApiClient } from './useApiClient';
 import { AUTH_QUERY_KEY, useAuth, AUTH_QUERY_ROOT } from './useAuth';
@@ -319,11 +319,7 @@ export function useSignupCompanyRegistration(session?: OrderSubmissionSession) {
       } catch (err: unknown) {
         if (!isCurrentSubmission(attempt)) return;
 
-        const reading = readApiError(err, {
-          fallback: COULD_NOT_SAVE,
-          displayedFields: COMPANY_REGISTRATION_FIELDS,
-          unanswered: SIGNUP_NETWORK_ERROR,
-        });
+        const reading = readSignupError(err, COULD_NOT_SAVE, COMPANY_REGISTRATION_FIELDS);
         setGeneralError(reading.generalError ?? '');
         setErrors(reading.fieldErrors ?? {});
         await queryClient.invalidateQueries({ queryKey: SIGNUP_COMPANY_QUERY_KEY });
