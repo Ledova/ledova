@@ -56,17 +56,10 @@ def stored_names(model, field_name):
     )
 
 
-def _delete_stored_file(storage, name):
-    def delete():
-        storage.delete(name)
-
-    on_commit(delete)
-
-
 def delete_file_when_the_row_is_gone(field_name):
     def receiver(sender, instance, **kwargs):
         stored = getattr(instance, field_name, None)
         if stored and stored.name:
-            _delete_stored_file(stored.storage, stored.name)
+            on_commit(lambda storage=stored.storage, name=stored.name: storage.delete(name))
 
     return receiver

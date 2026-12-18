@@ -62,16 +62,7 @@ def _plain(item):
 
 
 def _json(value) -> bytes:
-    return (
-        json.dumps(
-            value,
-            indent=2,
-            sort_keys=True,
-            ensure_ascii=False,
-            default=_plain,
-        )
-        + "\n"
-    ).encode()
+    return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False, default=_plain) + "\n").encode()
 
 
 def _digest(content) -> str:
