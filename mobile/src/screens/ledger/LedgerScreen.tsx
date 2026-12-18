@@ -2,17 +2,12 @@ import { useCallback, useState } from 'react';
 import { RefreshControl } from 'react-native';
 import { useNavigation, usePreventRemove, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import {
-  DESTINATIONS,
-  appointmentForRegisterStep,
-  useOwnAppointments,
-  useSubmissionOwner,
-  type OrderSubmissionOwner,
-} from '@ledova/shared';
+import { DESTINATIONS, appointmentForRegisterStep, useOwnAppointments, useSubmissionOwner } from '@ledova/shared';
 import { Page, useRefreshControl } from '../../components/Page';
 import { CompanyAccessNotice, RegisterLoadState } from '../../components/RegisterAccess';
 import { useMemberRecordsState } from '../../contexts';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
+import type { OwnerProps } from '../../hooks/useOwnerGuard';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { ShareClasses } from './ShareClasses';
@@ -40,17 +35,7 @@ export function LedgerScreen({ route }: { route: RouteProp<SignedInStackParamLis
   );
 }
 
-function CompanyLedger({
-  owner,
-  currentOwner,
-  company,
-  outcome,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-  company: string;
-  outcome?: string;
-}) {
+function CompanyLedger({ owner, currentOwner, company, outcome }: OwnerProps & { company: string; outcome?: string }) {
   const source = useCompanyRegisters(owner, currentOwner, company, TITLE);
   const appointments = useOwnAppointments(owner, source.guard, { session: orderSubmissionSession });
   const [held, setHeld] = useState(false);
