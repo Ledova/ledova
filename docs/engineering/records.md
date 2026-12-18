@@ -23,8 +23,11 @@ Contents:
 ### Code, tables and guards
 
 The register services in `backend/tokens/services/` are
-[register.py](../../backend/tokens/services/register.py) (stored reads, CSV and outputs),
-[register_events.py](../../backend/tokens/services/register_events.py) (appending and verifying
+[register.py](../../backend/tokens/services/register.py) (stored reads and CSV),
+[register_inspection_copies.py](../../backend/tokens/services/register_inspection_copies.py) and
+[register_certificates.py](../../backend/tokens/services/register_certificates.py) (inspection copies and
+certificates), [register_outputs.py](../../backend/tokens/services/register_outputs.py) (notice figures and
+statutory output tracking), [register_events.py](../../backend/tokens/services/register_events.py) (appending and verifying
 entries, and the issue step investor allotments and non-paid grants share),
 [former_holders.py](../../backend/tokens/services/former_holders.py) (the former-member purges),
 [register_decisions.py](../../backend/tokens/services/register_decisions.py) (decisions shared by

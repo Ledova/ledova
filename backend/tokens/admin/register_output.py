@@ -16,7 +16,7 @@ from shared.utils.admin_actions import (
 from shared.utils.admin_readonly import ReadOnlyAdmin
 from tokens.exceptions import RegisterNotInitialized
 from tokens.models import RegisterExportKind, RegisterOutput
-from tokens.services.register import (
+from tokens.services.register_outputs import (
     outputs_due,
     prepare_notice_figures,
 )

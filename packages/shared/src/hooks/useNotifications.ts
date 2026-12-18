@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { CACHE_TIMING } from '../constants/api';
 import {
@@ -12,6 +13,10 @@ import { useApiClient } from './useApiClient';
 import { useLaterPages } from './useLaterPages';
 
 const NOTIFICATIONS_LIST_KEY = ['notifications', 'list'];
+
+function useRefreshMutation<Input>(mutationFn: (input: Input) => Promise<unknown>, refresh: () => void) {
+  return useMutation({ mutationFn, onSuccess: refresh });
+}
 
 export function useNotifications({ refetchInterval = 60 * 1000 }: { refetchInterval?: number | false } = {}) {
   const apiClient = useApiClient();
@@ -43,20 +48,13 @@ export function useNotifications({ refetchInterval = 60 * 1000 }: { refetchInter
     notificationsQuery.refetch();
   };
 
-  const markReadMutation = useMutation({
-    mutationFn: (uuid: string) => markNotificationRead(apiClient, uuid),
-    onSuccess: refresh,
-  });
-
-  const archiveMutation = useMutation({
-    mutationFn: (uuid: string) => archiveNotification(apiClient, uuid),
-    onSuccess: refresh,
-  });
-
-  const markAllReadMutation = useMutation({
-    mutationFn: () => markAllNotificationsRead(apiClient),
-    onSuccess: refresh,
-  });
+  const markReadMutation = useRefreshMutation((uuid: string) => markNotificationRead(apiClient, uuid), refresh);
+  const archiveMutation = useRefreshMutation((uuid: string) => archiveNotification(apiClient, uuid), refresh);
+  const markAllReadMutation = useRefreshMutation(() => markAllNotificationsRead(apiClient), refresh);
+  const load = useCallback(() => {
+    void unreadCountQuery.refetch();
+    return notificationsQuery.refetch();
+  }, [unreadCountQuery.refetch, notificationsQuery.refetch]);
 
   return {
     unreadCount: unreadCountQuery.data?.data?.unreadCount ?? 0,
@@ -67,8 +65,7 @@ export function useNotifications({ refetchInterval = 60 * 1000 }: { refetchInter
     ],
     isLoadingNotifications: notificationsQuery.isLoading || notificationsQuery.isFetching,
     notificationsFailed: pages.hasError,
-    fetchNotifications: notificationsQuery.refetch,
-    refreshUnreadCount: unreadCountQuery.refetch,
+    load,
     hasMoreNotifications: notificationsQuery.hasNextPage,
     isLoadingMoreNotifications: notificationsQuery.isFetchingNextPage,
     moreNotificationsFailed: pages.moreFailed,

@@ -1,125 +1,41 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Pressable, Text, useWindowDimensions, View, type ViewInstance } from 'react-native';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Text, View, type ViewInstance } from 'react-native';
 import { useIsFocused, useNavigation, type NavigationProp, type RouteProp } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
 import { BuildingsIcon } from 'phosphor-react-native';
 import {
-  formatDate,
-  formatShareCount,
-  memberAwards,
-  memberClassPosition,
   memberLabel,
-  ownershipLabel,
-  ownMemberRecordsKey,
-  ownershipClassFacts,
   ownershipColorIndex,
-  ownershipMetrics,
+  ownershipLabel,
   ownershipView,
-  type OwnershipView as Ownership,
-  PERSONAL_OWNERSHIP,
-  rankOwnershipClasses,
+  ownMemberRecordsKey,
   REGISTER_IMPORT_COPY,
-  sharePercentage,
   useCompanyOwnership,
   useRegisterActivity,
   useSubmissionOwner,
-  type ClassOwnershipHolders,
-  type OwnershipClass,
   type OwnershipCompany,
   type OwnMemberRecord,
   type useMemberRecords,
 } from '@ledova/shared';
-import { AwardStatus } from '../../components/AwardStatus';
 import { FilterPopover } from '../../components/FilterPopover';
-import { Action, Actions, Fact, LinkRow, LoadError, Rows, Section, ShowMore } from '../../components/Ledger';
+import { Action, Actions, LinkRow, LoadError, Rows, Section } from '../../components/Ledger';
 import { MemberNotice, useMemberRefresh } from '../../components/MemberRecords';
 import { Page } from '../../components/Page';
 import { Pager } from '../../components/Pager';
-import { ShareClassRow } from '../../components/ShareClassRow';
-import { memberOf, useAppTheme, useMemberRecordsState, useThemedStyles } from '../../contexts';
+import { memberOf, useAppTheme, useMemberRecordsState } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { useOwnerGuard, type OwnerProps } from '../../hooks/useOwnerGuard';
 import { useRecordFocus } from '../../hooks/useRecordFocus';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { CompanyPicker } from './CompanyPicker';
+import { ClassDetails, Metrics, OwnershipClasses, OwnershipHolders, OwnRecords, Trail } from './DashboardOwnership';
+import { MemberAwards, type AwardFocus } from './MemberAwards';
+import { useDashboardStyles } from './useDashboardStyles';
 
 type Read = ReturnType<typeof useMemberRecords>;
 type CompanyRead = ReturnType<typeof useCompanyOwnership>;
 type Place = { company: string; token: string; page: number };
-type AwardFocus = { uuid: string; show: (item: ViewInstance) => void };
-
-function useDashboardStyles() {
-  return useThemedStyles((theme) => ({
-    cards: { gap: 20 },
-    trail: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, alignItems: 'center' as const, gap: 12 },
-    trailLink: {
-      minHeight: 44,
-      paddingVertical: 12,
-      lineHeight: 20,
-      fontFamily: theme.fontFamily.regular,
-      fontSize: 14,
-      color: theme.colors.text.muted,
-    },
-    trailHere: { fontFamily: theme.fontFamily.medium, fontSize: 14, color: theme.colors.text.primary },
-    metrics: {
-      flexDirection: 'row' as const,
-      flexWrap: 'wrap' as const,
-      rowGap: theme.spacing.md,
-    },
-    classList: { borderTopWidth: 1, borderTopColor: theme.colors.border.subtle },
-    metric: { width: '50%' as const, gap: 4 },
-    third: { width: '36%' as const },
-    last: { width: '28%' as const },
-    divider: { paddingLeft: 12, borderLeftWidth: 1, borderLeftColor: theme.colors.border.subtle },
-    inline: {
-      width: '100%' as const,
-      flexDirection: 'row' as const,
-      flexWrap: 'wrap' as const,
-      alignItems: 'baseline' as const,
-      justifyContent: 'space-between' as const,
-      columnGap: 12,
-    },
-    metricLabel: { fontFamily: theme.fontFamily.regular, fontSize: 13, lineHeight: 18, color: theme.colors.text.muted },
-    metricValue: {
-      fontFamily: theme.fontFamily.medium,
-      fontSize: 24,
-      fontVariant: ['tabular-nums' as const],
-      color: theme.colors.text.primary,
-    },
-    inlineValue: { fontSize: 17 },
-    classSelected: { backgroundColor: theme.colors.surface.tertiary },
-    small: { fontFamily: theme.fontFamily.regular, fontSize: 13, lineHeight: 18, color: theme.colors.text.muted },
-    holdersArea: { minHeight: 192 },
-    loading: {
-      paddingVertical: 12,
-      fontFamily: theme.fontFamily.regular,
-      fontSize: 14,
-      lineHeight: 20,
-      color: theme.colors.text.muted,
-    },
-    holder: {
-      gap: theme.spacing.sm,
-      minHeight: 44,
-      paddingHorizontal: 12,
-      paddingVertical: theme.spacing.sm,
-      borderRadius: theme.borderRadius.md,
-    },
-    holderName: { fontFamily: theme.fontFamily.medium, fontSize: 14, lineHeight: 20, color: theme.colors.text.primary },
-    holderFigures: { flexDirection: 'row' as const, justifyContent: 'space-between' as const, gap: 12 },
-    holderFigure: {
-      flexShrink: 1,
-      fontFamily: theme.fontFamily.regular,
-      fontSize: 14,
-      lineHeight: 20,
-      color: theme.colors.text.primary,
-    },
-    bar: { height: 12, borderRadius: theme.borderRadius.sm, overflow: 'hidden' as const },
-    fill: { height: '100%' as const },
-    award: { gap: theme.spacing.smd, paddingVertical: theme.spacing.smd },
-    awardTitle: { fontFamily: theme.fontFamily.medium, fontSize: 14, color: theme.colors.text.primary },
-  }));
-}
 
 export function DashboardScreen({ route }: { route: RouteProp<SignedInStackParamList, 'Dashboard'> }) {
   const styles = useCompanyStyles();
@@ -367,25 +283,6 @@ function Dashboard({
   );
 }
 
-function Trail({ symbol, onBack }: { symbol: string | undefined; onBack: () => void }) {
-  const look = useDashboardStyles();
-  return (
-    <View accessibilityRole="toolbar" accessibilityLabel="Ownership trail" style={look.trail}>
-      <Pressable accessibilityRole="button" onPress={onBack}>
-        <Text style={look.trailLink}>Back to overview</Text>
-      </Pressable>
-      {!!symbol && (
-        <>
-          <Text accessibilityElementsHidden importantForAccessibility="no" style={look.trailLink}>
-            /
-          </Text>
-          <Text style={look.trailHere}>{symbol}</Text>
-        </>
-      )}
-    </View>
-  );
-}
-
 function CompanyRegister({
   company,
   record,
@@ -562,54 +459,6 @@ function GettingStarted({ hasClasses }: { hasClasses: boolean }) {
   );
 }
 
-function OwnershipHolders({
-  holders,
-  name,
-  symbol,
-  color,
-}: {
-  holders: ClassOwnershipHolders;
-  name: string;
-  symbol: string;
-  color: string;
-}) {
-  const look = useDashboardStyles();
-  const [selected, setSelected] = useState<string | null>(null);
-  return (
-    <View accessibilityLabel={`${name} shareholders`}>
-      <Rows>
-        {holders.results.map((holder) => {
-          const holderName = holder.name || 'Unnamed shareholder';
-          const shares = formatShareCount(holder.balance);
-          const percentage = sharePercentage(holder.balance, holders.issuedSupply);
-          const active = selected === holder.member;
-          const width =
-            holders.issuedSupply === '0' ? 0 : (Number(holder.balance) / Number(holders.issuedSupply)) * 100;
-          return (
-            <Pressable
-              key={holder.member}
-              accessibilityRole="button"
-              accessibilityLabel={`Highlight ${holderName}’s holding, ${shares} shares, ${percentage} of ${symbol}`}
-              accessibilityState={{ selected: active }}
-              onPress={() => setSelected(active ? null : holder.member)}
-              style={[look.holder, active && look.classSelected]}
-            >
-              <Text style={look.holderName}>{holderName}</Text>
-              <View style={look.holderFigures}>
-                <Text style={look.holderFigure}>{shares} shares</Text>
-                <Text style={look.holderFigure}>{percentage}</Text>
-              </View>
-              <View style={look.bar}>
-                <View style={[look.fill, { width: `${width}%`, backgroundColor: color, opacity: active ? 1 : 0.8 }]} />
-              </View>
-            </Pressable>
-          );
-        })}
-      </Rows>
-    </View>
-  );
-}
-
 function CompanyOwnership({
   company,
   chosen,
@@ -649,194 +498,5 @@ function CompanyOwnership({
       )}
       <MemberAwards record={company} classes={view?.classes} token={chosen} focus={awardFocus} />
     </>
-  );
-}
-
-function Metrics({ view, member }: { view: Ownership; member: boolean }) {
-  const look = useDashboardStyles();
-  const styles = useCompanyStyles();
-  const { figures, notice, longValue } = ownershipMetrics(view, member);
-  const { width, fontScale } = useWindowDimensions();
-  const columns = figures.length === 3 ? 3 : 2;
-  const inline = longValue || width / fontScale < (columns === 3 ? 370 : 320);
-  return (
-    <View accessibilityLabel="Company ownership summary" style={look.metrics}>
-      {figures.map(([label, value, shortLabel], index) => (
-        <View
-          key={label}
-          accessible
-          accessibilityLabel={`${label}: ${value}`}
-          style={[
-            look.metric,
-            columns === 3 && (index === 2 ? look.last : look.third),
-            !inline && index % columns !== 0 && look.divider,
-            inline && look.inline,
-          ]}
-        >
-          <Text style={look.metricLabel}>{shortLabel ?? label}</Text>
-          <Text style={[look.metricValue, inline && look.inlineValue]}>{value}</Text>
-        </View>
-      ))}
-      {notice && <Text style={styles.muted}>{notice}</Text>}
-    </View>
-  );
-}
-
-function OwnershipClasses({ view, onChoose }: { view: Ownership; onChoose: (token: string) => void }) {
-  const styles = useCompanyStyles();
-  const look = useDashboardStyles();
-  const theme = useAppTheme();
-  const { classes, total, complete, personalOnly } = view;
-  if (!classes.length)
-    return <Text style={styles.muted}>{personalOnly ? PERSONAL_OWNERSHIP.empty : 'No share classes yet.'}</Text>;
-  const shown = complete && total !== null && total !== '0';
-  return (
-    <>
-      <View style={look.classList}>
-        <Rows>
-          {rankOwnershipClasses(classes).map((row) => {
-            const percentage = shown && row.issuedSupply !== null ? sharePercentage(row.issuedSupply, total) : null;
-            const proportion = personalOnly && percentage ? `${percentage} ${PERSONAL_OWNERSHIP.basis}` : percentage;
-            const held = memberClassPosition(row, personalOnly);
-            return (
-              <ShareClassRow
-                key={row.uuid}
-                name={row.name}
-                shares={row.issuedSupply}
-                detail={[
-                  row.symbol,
-                  !personalOnly && percentage && row.ownShares !== null
-                    ? `${percentage} ${PERSONAL_OWNERSHIP.companyBasis}`
-                    : proportion,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-                holding={held?.join('\n')}
-                color={theme.colors.chart[ownershipColorIndex(classes, row.uuid)]}
-                accessibilityLabel={[
-                  `Explore ${row.name} (${row.symbol})`,
-                  row.issuedSupply === null
-                    ? 'Not recorded'
-                    : `${formatShareCount(row.issuedSupply)} ${personalOnly ? 'held by you' : 'issued shares'}`,
-                  proportion && `${proportion} ${personalOnly ? 'in this company' : 'of company issued shares'}`,
-                  held?.join(', '),
-                ]
-                  .filter(Boolean)
-                  .join(', ')}
-                onPress={() => onChoose(row.uuid)}
-              />
-            );
-          })}
-        </Rows>
-      </View>
-      {personalOnly ? (
-        <Text style={look.small}>{PERSONAL_OWNERSHIP.note}</Text>
-      ) : shown ? (
-        <Text style={look.small}>Percentages reflect issued shares, not voting power or value.</Text>
-      ) : null}
-    </>
-  );
-}
-
-function ClassDetails({
-  view,
-  record,
-  chosen,
-  children,
-}: {
-  view: Ownership;
-  record: OwnMemberRecord | undefined;
-  chosen: OwnershipClass | undefined;
-  children: ReactNode;
-}) {
-  const styles = useCompanyStyles();
-  if (!chosen)
-    return (
-      <Section title="Class unavailable">
-        <Text style={styles.muted}>This share class is no longer available in the company overview.</Text>
-      </Section>
-    );
-  return (
-    <Section title={chosen.name}>
-      <Rows>
-        {ownershipClassFacts(view, chosen, !!record).map(({ label, value }) => (
-          <Fact key={label} inline label={label}>
-            {value}
-          </Fact>
-        ))}
-      </Rows>
-      {children}
-    </Section>
-  );
-}
-
-function OwnRecords({ record, chosen }: { record: OwnMemberRecord; chosen: OwnershipClass }) {
-  const styles = useCompanyStyles();
-  const navigation = useNavigation<NavigationProp<SignedInStackParamList>>();
-  return (
-    <>
-      <Text style={styles.muted}>{PERSONAL_OWNERSHIP.privacy}</Text>
-      {record.classes.some(({ uuid }) => uuid === chosen.uuid) && (
-        <Rows>
-          <LinkRow
-            label="Certificates"
-            onPress={() =>
-              navigation.navigate('Certificates', { record: record.uuid, token: chosen.uuid, fromDashboard: true })
-            }
-          />
-        </Rows>
-      )}
-    </>
-  );
-}
-
-function MemberAwards({
-  record,
-  classes,
-  token,
-  focus,
-}: {
-  record: OwnMemberRecord;
-  classes: OwnershipClass[] | undefined;
-  token: string | null;
-  focus?: AwardFocus;
-}) {
-  const look = useDashboardStyles();
-  const styles = useCompanyStyles();
-  const awards = memberAwards(record, classes, token);
-  const focused = useRef<ViewInstance>(null);
-  useEffect(() => {
-    if (focus && focused.current) focus.show(focused.current);
-  }, [focus]);
-  if (!awards.length) return null;
-  return (
-    <Section title="Your employee awards">
-      <Rows>
-        {awards.map(({ award, title, show, hide, history }) => (
-          <View key={award.uuid} ref={focus?.uuid === award.uuid ? focused : undefined} style={look.award}>
-            <Text accessibilityRole="header" style={look.awardTitle}>
-              {title}
-            </Text>
-            <AwardStatus award={award} holdingNote />
-            <ShowMore show={show} hide={hide} defaultOpen={focus?.uuid === award.uuid}>
-              {history.map(({ key, date, text }) => (
-                <Text key={key} style={styles.muted}>
-                  <Text style={look.awardTitle}>{formatDate(date)}</Text> · {text}
-                </Text>
-              ))}
-              <View>
-                <Text style={look.awardTitle}>Terms</Text>
-                <Text style={styles.muted}>{award.terms}</Text>
-              </View>
-              <View>
-                <Text style={look.awardTitle}>Vesting schedule</Text>
-                <Text style={styles.muted}>{award.schedule}</Text>
-              </View>
-              <Text style={styles.muted}>Dates do not vest an award automatically.</Text>
-            </ShowMore>
-          </View>
-        ))}
-      </Rows>
-    </Section>
   );
 }
