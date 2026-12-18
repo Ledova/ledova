@@ -37,6 +37,12 @@ def _create_signup_user(email, password):
         raise serializers.ValidationError({"email": ["Email already registered"]}) from None
 
 
+def _locked_active_user(candidate, email, *, no_key=False):
+    if candidate is None:
+        return None
+    return User.objects.select_for_update(no_key=no_key).filter(pk=candidate.pk, email=email, is_active=True).first()
+
+
 def _start_session(user):
     user.last_login = timezone.now()
     user.save(update_fields=["last_login"])
@@ -56,11 +62,7 @@ class SessionService:
             candidate = User.objects.resolve_email(destination).user
         except EmailError:
             raise serializers.ValidationError({"error": ["Invalid email or password."]}) from None
-        locked = (
-            User.objects.select_for_update().filter(pk=candidate.pk, email=destination, is_active=True).first()
-            if candidate is not None
-            else None
-        )
+        locked = _locked_active_user(candidate, destination)
         user = authenticate(username=destination, password=password)
         if user is None or locked is None or user.pk != locked.pk:
             raise serializers.ValidationError({"error": ["Invalid email or password."]})
@@ -79,11 +81,7 @@ class SessionService:
         session = None
         with atomic():
             candidate = find_unique_user(email)
-            user = (
-                User.objects.select_for_update().filter(pk=candidate.pk, email=email, is_active=True).first()
-                if candidate is not None
-                else None
-            )
+            user = _locked_active_user(candidate, email)
             if user is not None and user.check_password(password) and EmailCodeService.verify(user, token):
                 set_principal(user.pk)
                 session = _start_session(user)
@@ -119,11 +117,7 @@ class SessionService:
         existing_user = lookup.user
         if existing_user:
             set_principal(existing_user.pk)
-            existing_user = (
-                User.objects.select_for_update(no_key=True)
-                .filter(pk=existing_user.pk, email=email, is_active=True)
-                .first()
-            )
+            existing_user = _locked_active_user(existing_user, email, no_key=True)
             if existing_user is None or not existing_user.check_password(password):
                 raise serializers.ValidationError({"email": ["Email already registered"]})
         if existing_user and hasattr(existing_user, "userprofile") and existing_user.userprofile.is_signup_completed:
