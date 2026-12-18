@@ -12,6 +12,7 @@ import {
 import { randomUUID } from 'expo-crypto';
 import {
   FIELD_LIMITS,
+  type FormStepsProps,
   REGISTER_ALLOTMENT_COPY as COPY,
   REGISTER_ALLOTMENT_LABELS as LABELS,
   REGISTER_ALLOTMENT_LIMITS as LIMITS,
@@ -80,19 +81,7 @@ export function useStepFields<K extends string>(checks: ReturnType<typeof useErr
   };
 }
 
-export function FormSteps({
-  label,
-  steps,
-  current,
-  onSelect,
-  reachable,
-}: {
-  label: string;
-  steps: readonly { id: string; label: string }[];
-  current: string;
-  onSelect?: (id: string) => void;
-  reachable?: (id: string) => boolean;
-}) {
+export function FormSteps({ label, steps, current, onSelect, reachable }: FormStepsProps) {
   const reveal = useContext(PageScroll);
   const previous = useRef(current);
   const selected = useRef<string | null>(null);
