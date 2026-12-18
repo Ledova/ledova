@@ -253,31 +253,20 @@ def decide_issue(
     complete_issue=False,
     apply_appointment=None,
 ):
+    arguments = {
+        "actor": actor,
+        "proposal_id": proposal_id,
+        "appointment": appointment,
+        "kind": kind,
+        "idempotency_key": idempotency_key,
+        "preview_digest": preview_digest,
+        "confirmation": confirmation,
+        "reason": reason,
+    }
     try:
         if complete_issue:
-            return _complete_issue(
-                family,
-                actor=actor,
-                proposal_id=proposal_id,
-                appointment=appointment,
-                apply_appointment=apply_appointment or appointment,
-                kind=kind,
-                idempotency_key=idempotency_key,
-                preview_digest=preview_digest,
-                confirmation=confirmation,
-                reason=reason,
-            )
-        return decide(
-            family,
-            actor=actor,
-            proposal_id=proposal_id,
-            appointment=appointment,
-            kind=kind,
-            idempotency_key=idempotency_key,
-            preview_digest=preview_digest,
-            confirmation=confirmation,
-            reason=reason,
-        )
+            return _complete_issue(family, apply_appointment=apply_appointment or appointment, **arguments)
+        return decide(family, **arguments)
     except IntegrityError:
         raise RegisterChangeConflict() from None
 
