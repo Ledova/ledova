@@ -13,6 +13,14 @@ from tokens.models import ShareRegister, ShareToken
 APPOINTMENT_NOT_FOUND = "Company appointment not found or no longer effective."
 
 
+def _company_id(actor, queryset, value, detail):
+    with use_operator(), _requester_principal(actor.pk):
+        company_id = queryset.filter(pk=value).values_list("company_id", flat=True).first()
+    if company_id is None:
+        raise NotFound(detail)
+    return company_id
+
+
 def require_register_company(actor, company_id, capabilities=REGISTER_READERS):
     if actor is None or not actor.is_authenticated:
         raise PermissionDenied("An authenticated company actor is required.")
@@ -26,16 +34,7 @@ def require_register_company(actor, company_id, capabilities=REGISTER_READERS):
 
 
 def readable_token_company_id(actor, token_id):
-    with use_operator(), _requester_principal(actor.pk):
-        company_id = (
-            ShareToken.objects.register_readable_by(actor)
-            .filter(pk=token_id)
-            .values_list("company_id", flat=True)
-            .first()
-        )
-    if company_id is None:
-        raise NotFound("Share class not found.")
-    return company_id
+    return _company_id(actor, ShareToken.objects.register_readable_by(actor), token_id, "Share class not found.")
 
 
 @contextmanager
@@ -72,10 +71,7 @@ def register_output_access(actor, token, operation):
 
 @contextmanager
 def preparing_register(actor, token_id, appointment, operation, lock=True):
-    with use_operator(), _requester_principal(actor.pk):
-        company_id = ShareToken.objects.filter(pk=token_id).values_list("company_id", flat=True).first()
-    if company_id is None:
-        raise NotFound("Share class not found.")
+    company_id = _company_id(actor, ShareToken.objects.filter(pk=token_id), token_id, "Share class not found.")
     with register_command(actor, company_id, operation) as (company, current_actor, profile):
         source = register_appointment(company, current_actor, profile, appointment, CompanyCapability.PREPARE)
         token = ShareToken.objects.select_for_update().filter(pk=token_id, company=company).first()
