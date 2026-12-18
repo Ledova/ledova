@@ -7,6 +7,7 @@ import type {
   ClassRightsAttributes,
   Company,
   CompanyAuthorityRequest,
+  CompanyCapability,
   CompanyListItem,
   CompanyTeamAppointment,
   OwnCompanyAppointment,
@@ -149,4 +150,17 @@ export type DeleteCompanyProps = {
   company: Company;
   data: ReturnType<typeof useCompanySelection>;
   onClose: () => void;
+};
+
+export type TeamFormProps = {
+  disabled: boolean;
+  guard: () => void;
+  onRecorded: () => void;
+  onBusy: (value: boolean) => void;
+  onCancel: () => void;
+};
+
+export type TeamInvitationFormProps = TeamFormProps & {
+  source: OwnCompanyAppointment;
+  available: CompanyCapability[];
 };
