@@ -9,10 +9,11 @@ import {
   revokeCompanyAppointment,
 } from '../services/company-authority';
 import type { CompanyTeamAppointment, OwnCompanyAppointment } from '../types';
-import { appointmentReceipt, currentAppointment, sameScope } from '../utils/appointments';
+import { appointmentReceipt, sameScope } from '../utils/appointments';
 import { failureSentence } from '../utils/errors';
 import { guardedCall } from '../utils/guarded';
 import { readGuardedPages } from '../utils/pagination';
+import { currentAppointment } from '../utils/register-commands';
 import { useApiClient } from './useApiClient';
 import { ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';

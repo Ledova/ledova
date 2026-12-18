@@ -17,6 +17,7 @@ import {
 } from '../constants/business/company-authority';
 import type { CompanyAuthorityRequest, Company, CompanyCapability, OwnCompanyAppointment, UserProfile } from '../types';
 import { failureSentence } from '../utils/errors';
+import { currentAppointment } from '../utils/register-commands';
 import { readEveryPage } from '../utils/pagination';
 import { useApiClient } from './useApiClient';
 import type { OrderSubmissionSession } from './useSubmissionOwner';
@@ -35,11 +36,7 @@ function signupScopes(capabilities: CompanyCapability[], delegatable: CompanyCap
 
 function currentAdministrator(appointment: OwnCompanyAppointment, company: string) {
   return (
-    appointment.company === company &&
-    appointment.status === 'active' &&
-    appointment.isEffective &&
-    appointment.capabilities.includes('admin') &&
-    (!appointment.expiresAt || Date.parse(appointment.expiresAt) > Date.now())
+    appointment.company === company && currentAppointment(appointment) && appointment.capabilities.includes('admin')
   );
 }
 
