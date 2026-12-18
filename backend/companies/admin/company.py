@@ -12,7 +12,6 @@ from companies.constants import (
 )
 from companies.models import (
     Company,
-    CompanyActivation,
     CompanyStatus,
 )
 from companies.services import transition_company
@@ -330,7 +329,6 @@ class CompanyAdmin(NoAddDeleteAdmin, admin.ModelAdmin):
                 "form": form,
                 "transition": spec,
                 "intro": spec["intro"].format(name=company.name, acn=company.acn),
-                "activation": CompanyActivation.objects.filter(company=company).select_related("activated_by").first(),
             }
             return render(request, "admin/companies/company/transition_form.html", context)
         kwargs = {}

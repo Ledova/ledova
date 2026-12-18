@@ -24,7 +24,6 @@ from shared.services.orphaned_files import _walk
 from shared.storage import private_file_fields, private_storage
 
 COMPANY_MODELS = (
-    "CompanyActivation",
     "CompanySignupTermsAcceptance",
     "CompanyAppointment",
     "CompanyAuthorityRequest",
