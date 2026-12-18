@@ -25,30 +25,20 @@ def send_push_notification(
         logger.error("[NOTIFICATION_TASK] Refused a push with no recipient")
         return dict(NO_RECIPIENT)
     with acting_for(user_id):
-        return _send_push_notification(user_id, title, body, data, notification_type)
+        try:
+            user = CustomUser.objects.get(pk=user_id)
+        except CustomUser.DoesNotExist:
+            logger.error(f"[NOTIFICATION_TASK] User not found: {user_id}")
+            return {"status": "error", "error": "User not found"}
 
+        service = NotificationService()
+        result = service.notify_user(
+            user=user,
+            title=title,
+            body=body,
+            data=data,
+            notification_type=notification_type,
+        )
 
-def _send_push_notification(
-    user_id: str,
-    title: str,
-    body: str,
-    data: Optional[Dict[str, Any]],
-    notification_type: str,
-) -> Dict[str, Any]:
-    try:
-        user = CustomUser.objects.get(pk=user_id)
-    except CustomUser.DoesNotExist:
-        logger.error(f"[NOTIFICATION_TASK] User not found: {user_id}")
-        return {"status": "error", "error": "User not found"}
-
-    service = NotificationService()
-    result = service.notify_user(
-        user=user,
-        title=title,
-        body=body,
-        data=data,
-        notification_type=notification_type,
-    )
-
-    logger.info(f"[NOTIFICATION_TASK] Sent notification to user {user_id}: {result['status']}")
-    return result
+        logger.info(f"[NOTIFICATION_TASK] Sent notification to user {user_id}: {result['status']}")
+        return result
