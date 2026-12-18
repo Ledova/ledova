@@ -10,7 +10,7 @@ from django.utils import timezone
 from rest_framework.exceptions import NotFound, ValidationError
 
 from companies.models import CompanyCapability
-from shared.db import current_alias, use_operator
+from shared.db import current_alias, scalar, use_operator
 from tokens.constants import REGISTER_IMPORT_ADDRESS_LENGTH
 from tokens.exceptions import RegisterChangeConflict, save_new
 from tokens.models import (
@@ -101,9 +101,7 @@ def award_quantities(award, excluding_grant=None):
 
 
 def award_latest_on(award):
-    with connections[current_alias()].cursor() as cursor:
-        cursor.execute("SELECT tokens_employee_award_latest_on(%s)", [award.pk])
-        return cursor.fetchone()[0]
+    return scalar("SELECT tokens_employee_award_latest_on(%s)", [award.pk])
 
 
 def _require_fact_date(award, value):

@@ -5,11 +5,10 @@ from decimal import Decimal
 from uuid import UUID
 
 from django.core.files.base import ContentFile
-from django.db import connections
 from django.utils import timezone
 from rest_framework.exceptions import NotFound, ValidationError
 
-from shared.db import current_alias
+from shared.db import scalar
 from tokens.constants import MAX_UINT256, REGISTER_IMPORT_ADDRESS_LENGTH
 from tokens.exceptions import RegisterChangeConflict, save_new
 from tokens.models import (
@@ -295,12 +294,10 @@ def correction_allowed(proposal):
 
 
 def _award_identities_valid(company_id, operation_id, members):
-    with connections[current_alias()].cursor() as cursor:
-        cursor.execute(
-            "SELECT tokens_mirror_award_identities_valid(%s, %s, %s::jsonb)",
-            [company_id, operation_id, json.dumps(members)],
-        )
-        return cursor.fetchone()[0]
+    return scalar(
+        "SELECT tokens_mirror_award_identities_valid(%s, %s, %s::jsonb)",
+        [company_id, operation_id, json.dumps(members)],
+    )
 
 
 def _member_choices_valid(company_id, members):

@@ -1,4 +1,3 @@
-from django.db import connections
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -27,7 +26,7 @@ from companies.services.authority_requests import (
     _snapshots,
 )
 from companies.validators import registered_acn_conflicts
-from shared.db import atomic, current_alias, use_app, use_operator
+from shared.db import atomic, scalar, use_app, use_operator
 
 DECLARATION_VERSION = "2026-10-04"
 DECLARATION_TEXT = (
@@ -90,9 +89,7 @@ def _existing_admission(company, proposal):
 
 
 def _database_now():
-    with connections[current_alias()].cursor() as cursor:
-        cursor.execute("SELECT clock_timestamp()")
-        return cursor.fetchone()[0]
+    return scalar("SELECT clock_timestamp()")
 
 
 def _retained_request(request_id):

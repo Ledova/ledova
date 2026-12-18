@@ -2,14 +2,14 @@ from dataclasses import dataclass
 from typing import Callable
 from uuid import UUID, uuid5
 
-from django.db import IntegrityError, connections
+from django.db import IntegrityError
 from django.utils import timezone
 from rest_framework.exceptions import NotFound, ValidationError
 
 from companies.models import CompanyCapability
 from companies.services.administration import company_operation
 from companies.services.authority_requests import _requester_principal
-from shared.db import atomic, current_alias, use_operator
+from shared.db import atomic, scalar, use_operator
 from tokens.exceptions import RegisterChangeConflict
 from tokens.models import RegisterDecisionKind
 from tokens.services.register_authority import (
@@ -54,21 +54,15 @@ class DecisionFamily:
         return self.subject.replace(" ", "_")
 
 
-def _scalar(sql, params):
-    with connections[current_alias()].cursor() as cursor:
-        cursor.execute(sql, params)
-        return cursor.fetchone()[0]
-
-
 def _digest(family, proposal, kind, actor, appointment, reason):
-    return _scalar(
+    return scalar(
         f"SELECT {family.digest_function}(%s, %s, %s, %s, %s)",
         [proposal.pk, kind, actor.pk, appointment.pk, reason],
     )
 
 
 def _approved(family, proposal):
-    return _scalar(f"SELECT {family.approved_function}(%s, clock_timestamp())", [proposal.pk])
+    return scalar(f"SELECT {family.approved_function}(%s, clock_timestamp())", [proposal.pk])
 
 
 def _check_kind(kind, reason):
@@ -196,7 +190,7 @@ def decide(family, *, actor, proposal_id, appointment, kind, idempotency_key, pr
 
 
 def _completion_digest(family, proposal, actor, approval, application):
-    return _scalar(
+    return scalar(
         f"SELECT tokens_{family.operation}_completion_digest(%s, %s, %s, %s)",
         [proposal.pk, actor.pk, approval.pk, application.pk],
     )
