@@ -47,6 +47,15 @@ def private_file_fields():
                 yield model, field.name
 
 
+def stored_names(model, field_name):
+    return (
+        model.objects.exclude(**{field_name: ""})
+        .exclude(**{f"{field_name}__isnull": True})
+        .values_list(field_name, flat=True)
+        .iterator()
+    )
+
+
 def _delete_stored_file(storage, name):
     def delete():
         storage.delete(name)
