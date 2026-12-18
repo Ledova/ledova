@@ -250,18 +250,6 @@ def remove(
     return receipt
 
 
-def remove_rows(company_id, actor_id, appointment_id, scope, rows, expires_at, **options):
-    return remove(
-        company_id=company_id,
-        actor_id=actor_id,
-        appointment_id=appointment_id,
-        scope=scope,
-        rows=rows,
-        expires_at=expires_at,
-        **options,
-    )
-
-
 def discard(files):
     for name in files:
         try:
@@ -284,6 +272,13 @@ def delete_company(*, actor, company_id):
         appointment, expires_at = current_appointment(current_actor, company.pk, [CompanyCapability.ADMIN])
         rows = _company_rows(company)
         files = stored_files(rows, prefix=f"companies/{company.pk}/")
-        receipt = remove_rows(company.pk, current_actor.pk, appointment, DeletionScope.COMPANY, rows, expires_at)
+        receipt = remove(
+            company_id=company.pk,
+            actor_id=current_actor.pk,
+            appointment_id=appointment,
+            scope=DeletionScope.COMPANY,
+            rows=rows,
+            expires_at=expires_at,
+        )
     discard(files)
     return receipt
