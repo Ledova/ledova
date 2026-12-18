@@ -14,10 +14,10 @@ import type {
   RegisterEvidenceFile,
 } from '../types';
 import { utcToday } from '../utils/date';
-import { createUserFriendlyError, failureStatus } from '../utils/errors';
+import { createUserFriendlyError } from '../utils/errors';
 import { isRecordedRegisterAwardEnd, isRecordedRegisterAwardVestingReversal } from '../utils/register-awards';
 import { useApiClient } from './useApiClient';
-import { useAwardSubmission, type AwardFormOptions } from './useAwardSubmission';
+import { lookupRecorded, useAwardSubmission, type AwardFormOptions } from './useAwardSubmission';
 import type { Problems } from './useErrorSummary';
 
 type Command = (
@@ -145,32 +145,25 @@ export function useAwardAdjustmentForm({
         evidenceFingerprint: receipt.sha256,
       };
     },
-    lookup: async (command, { check, config }) => {
-      try {
-        check();
-        const valid =
-          command.kind === 'end'
-            ? isRecordedRegisterAwardEnd(
-                (await getRegisterAwardEnd(apiClient, command.request.operationId, config(check))).data,
-                command.request,
-                award.company,
-                command.evidenceFingerprint,
-              )
-            : isRecordedRegisterAwardVestingReversal(
-                (await getRegisterAwardVestingReversal(apiClient, command.request.operationId, config(check))).data,
+    lookup: (command, { check, config }) => {
+      const find = <T>(read: () => Promise<{ data: T }>, valid: (data: T) => boolean) =>
+        lookupRecorded(read, check, valid, COPY.ADJUSTMENT_FAILED, true);
+      return command.kind === 'end'
+        ? find(
+            () => getRegisterAwardEnd(apiClient, command.request.operationId, config(check)),
+            (data) => isRecordedRegisterAwardEnd(data, command.request, award.company, command.evidenceFingerprint),
+          )
+        : find(
+            () => getRegisterAwardVestingReversal(apiClient, command.request.operationId, config(check)),
+            (data) =>
+              isRecordedRegisterAwardVestingReversal(
+                data,
                 command.request,
                 award.company,
                 award.uuid,
                 command.evidenceFingerprint,
-              );
-        check();
-        if (!valid) throw createUserFriendlyError(COPY.ADJUSTMENT_FAILED);
-        return true;
-      } catch (cause) {
-        check();
-        if (failureStatus(cause) !== 404) throw cause;
-        return false;
-      }
+              ),
+          );
     },
     record: async (command, { check, beforeWrite, config }) => {
       const current = command.uncertain ? check : beforeWrite;
