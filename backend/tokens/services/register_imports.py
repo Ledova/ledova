@@ -211,18 +211,6 @@ def _members_of(company, rows):
         raise ValidationError("Mapped members must belong to this company.")
 
 
-def _check_uninitialized(token):
-    register, _ = ShareRegister.objects.get_or_create(token=token, defaults={"company_id": token.company_id})
-    if RegisterEntry.objects.filter(register=register).exists():
-        raise ValidationError("This share class already has a stored register.")
-    return register
-
-
-def _check_unapplied(token):
-    if RegisterImport.objects.filter(token=token, status="applied").exists():
-        raise ValidationError("This share class already has an applied import, and a class takes only one.")
-
-
 def _check_former(former, opening):
     cutoff = retention_cutoff()
     for row in former:
@@ -418,7 +406,8 @@ def prepare_import(
                     raise ValidationError("A correction cannot precede the mirror snapshot it corrects.")
                 _members_of(company, current)
             else:
-                _check_unapplied(token)
+                if RegisterImport.objects.filter(token=token, status="applied").exists():
+                    raise ValidationError("This share class already has an applied import, and a class takes only one.")
                 if opening is None:
                     _members_of(company, current)
                 else:
@@ -493,7 +482,9 @@ def _review_rows(proposal, comparison):
 
 
 def _open(proposal, token, actor):
-    register = _check_uninitialized(token)
+    register, _ = ShareRegister.objects.get_or_create(token=token, defaults={"company_id": token.company_id})
+    if RegisterEntry.objects.filter(register=register).exists():
+        raise ValidationError("This share class already has a stored register.")
     for row in proposal.members:
         create_member(company_id=token.company_id, member_id=row["member"])
     record_entry(
