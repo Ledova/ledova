@@ -8,6 +8,7 @@ from tokens.serializers.register_decision import (
     RegisterDecidedSerializer,
     RegisterDecisionSerializer,
 )
+from tokens.serializers.register_person import MEMBER_PARTICULARS_FIELDS
 
 
 class RegisterParticularsExpectedSerializer(serializers.Serializer):
@@ -56,11 +57,7 @@ class RegisterParticularsChangeSerializer(RegisterDecidedSerializer):
     class Meta:
         model = RegisterParticularsChange
         fields = [
-            "uuid",
-            "company",
-            "member",
-            "name",
-            "residential_address",
+            *MEMBER_PARTICULARS_FIELDS,
             "as_at",
             "reason",
             "previous_particulars",
