@@ -20,6 +20,8 @@ DECIDED_TAIL_FIELDS = (
     "decisions",
     "created_at",
 )
+AUTHORITY_FIELDS = ("authority_reference", "reason", "authority_evidence", "evidence_fingerprint", "evidence_snapshot")
+PROPOSAL_MEMBER_FIELDS = ("member", "new_member", "name", "residential_address", "shares")
 
 
 class RegisterMemberProposalCreateSerializer(serializers.Serializer):
