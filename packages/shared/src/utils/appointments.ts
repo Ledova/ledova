@@ -7,15 +7,7 @@ import {
 import { APPOINTMENT_SOURCE_LABELS, APPOINTMENT_STATUS_LABELS } from '../constants/business/labels';
 import type { CompanyCapability, CompanyTeamAppointment, OwnCompanyAppointment } from '../types';
 import { formatDateTime, formatShortDate } from './date';
-import { appointmentForRegisterStep } from './register-commands';
-
-export function currentAppointment(appointment: OwnCompanyAppointment | CompanyTeamAppointment) {
-  return (
-    appointment.status === 'active' &&
-    appointment.isEffective &&
-    (!appointment.expiresAt || Date.parse(appointment.expiresAt) > Date.now())
-  );
-}
+import { appointmentForRegisterStep, currentAppointment } from './register-commands';
 
 export function hasCurrentAdminAppointment(appointments: OwnCompanyAppointment[]) {
   return appointments.some(
