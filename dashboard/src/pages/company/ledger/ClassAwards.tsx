@@ -54,7 +54,7 @@ export function ClassAwards({
   const prepareAction = useRef<HTMLButtonElement>(null);
   const entered = useRef(false);
   const heldCallback = useLatestRef(onHeldChange);
-  const editingCallback = useRef(onEditingChange);
+  const editingCallback = useLatestRef(onEditingChange);
   const appointments = useOwnAppointments(owner, guard);
   const {
     check,
@@ -81,7 +81,6 @@ export function ClassAwards({
     !appointments.isError;
   const entryRead = useLatestRef({ active, sourceReady, formHeld, editing }, [active, sourceReady, formHeld, editing]);
   useLayoutEffect(() => {
-    editingCallback.current = onEditingChange;
     onEditingChange?.(token, editing);
   }, [onEditingChange, token, editing]);
   useLayoutEffect(() => () => editingCallback.current?.(token, false), [token]);

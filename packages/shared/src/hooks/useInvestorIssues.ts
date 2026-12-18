@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useHeldChange } from './useHeldChange';
 import { useLatestRef } from './useLatestRef';
 import { useQueryClient } from '@tanstack/react-query';
 import { REGISTER_ALLOTMENT_COPY as COPY } from '../constants/business/register-allotments';
@@ -111,10 +112,7 @@ export function useInvestorIssues({
   const held = formHeld || Object.values(decisionHolds).some(Boolean);
   if (open && !editing && appointment && supported && privateReady && !blocked && !held) setEditing(appointment);
   if (draft === 'closed' && editing && !formHeld) setEditing(null);
-  useEffect(() => {
-    onHeldChange?.(token, held);
-    return () => onHeldChange?.(token, false);
-  }, [onHeldChange, token, held]);
+  useHeldChange(held, (value) => onHeldChange?.(token, value), [onHeldChange, token, held]);
   const refresh = async (throwOnError = false) => {
     guard();
     await appointments.refetch({ throwOnError });
