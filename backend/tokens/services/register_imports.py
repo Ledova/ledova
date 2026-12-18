@@ -660,21 +660,9 @@ IMPORTS = DecisionFamily(
 )
 
 
-def preview_import_decision(*, actor, import_id, appointment, kind, reason=""):
-    return preview(
-        IMPORTS, _details, actor=actor, proposal_id=import_id, appointment=appointment, kind=kind, reason=reason
-    )
+def preview_import_decision(*, import_id, reason="", **arguments):
+    return preview(IMPORTS, _details, proposal_id=import_id, reason=reason, **arguments)
 
 
-def decide_import(*, actor, import_id, appointment, kind, idempotency_key, preview_digest, confirmation, reason=""):
-    return decide(
-        IMPORTS,
-        actor=actor,
-        proposal_id=import_id,
-        appointment=appointment,
-        kind=kind,
-        idempotency_key=idempotency_key,
-        preview_digest=preview_digest,
-        confirmation=confirmation,
-        reason=reason,
-    )
+def decide_import(*, import_id, reason="", **arguments):
+    return decide(IMPORTS, proposal_id=import_id, reason=reason, **arguments)
