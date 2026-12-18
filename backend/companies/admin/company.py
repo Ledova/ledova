@@ -5,7 +5,11 @@ from django.shortcuts import render
 from django.urls import reverse
 from rest_framework.exceptions import APIException
 
-from companies.constants import COMPANY_ADDRESS_FIELDS
+from companies.constants import (
+    COMPANY_ADDRESS_FIELDS,
+    COMPANY_IDENTITY_FIELDS,
+    OFFICEHOLDER_FIELDS,
+)
 from companies.models import (
     Company,
     CompanyActivation,
@@ -142,11 +146,7 @@ class CompanyAdmin(NoAddDeleteAdmin, admin.ModelAdmin):
     search_fields = ["name", "trading_name", "acn", "abn", "owner__email"]
     readonly_fields = [
         "status",
-        "declarant_name",
-        "board_resolution_reference",
-        "officeholder_attested_by",
-        "officeholder_attested_at",
-        "officeholder_attestation",
+        *OFFICEHOLDER_FIELDS,
         "warning_reason",
         "suspension_reason",
         "delisting_reason",
@@ -168,11 +168,7 @@ class CompanyAdmin(NoAddDeleteAdmin, admin.ModelAdmin):
                 "fields": [
                     "uuid",
                     "owner",
-                    "name",
-                    "trading_name",
-                    "company_type",
-                    "acn",
-                    "abn",
+                    *COMPANY_IDENTITY_FIELDS,
                 ]
             },
         ),
@@ -190,11 +186,7 @@ class CompanyAdmin(NoAddDeleteAdmin, admin.ModelAdmin):
             "Officeholder declaration",
             {
                 "fields": [
-                    "declarant_name",
-                    "board_resolution_reference",
-                    "officeholder_attested_by",
-                    "officeholder_attested_at",
-                    "officeholder_attestation",
+                    *OFFICEHOLDER_FIELDS,
                 ]
             },
         ),
