@@ -7,8 +7,6 @@ from rest_framework.exceptions import NotFound, ValidationError
 
 from companies.models import Company, CompanyAppointment, CompanyCapability
 from companies.services.administration import company_operation
-from companies.services.authority_requests import _requester_principal
-from shared.db import use_operator
 from tokens.constants import REGISTER_IMPORT_ADDRESS_LENGTH
 from tokens.exceptions import RegisterChangeConflict, save_new
 from tokens.models import (
@@ -23,6 +21,7 @@ from tokens.services.former_holders import member_left_on, retention_cutoff
 from tokens.services.member_events import current_associations
 from tokens.services.register_authority import (
     APPOINTMENT_NOT_FOUND,
+    _company_id,
     holds,
     register_appointment,
     register_command,
@@ -61,15 +60,12 @@ def _text(value, label, optional=False):
 
 def _company_of(actor, member_id):
     appointments = CompanyAppointment.objects.current_of(actor, at=timezone.now())
-    with use_operator(), _requester_principal(actor.pk):
-        company_id = (
-            RegisterMember.objects.filter(pk=member_id, company_id__in=appointments.values("company_id"))
-            .values_list("company_id", flat=True)
-            .first()
-        )
-    if company_id is None:
-        raise NotFound(MEMBER_NOT_FOUND)
-    return company_id
+    return _company_id(
+        actor,
+        RegisterMember.objects.filter(company_id__in=appointments.values("company_id")),
+        member_id,
+        MEMBER_NOT_FOUND,
+    )
 
 
 def _beyond_retention(member_id):
