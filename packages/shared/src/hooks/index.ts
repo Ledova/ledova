@@ -112,6 +112,7 @@ export { useLatestRef } from './useLatestRef';
 export { useMountedRef } from './useMountedRef';
 export { useMountedLayoutRef } from './useMountedLayoutRef';
 export { useAllotmentForm } from './useAllotmentForm';
+export { useAllotmentEditor } from './useAllotmentEditor';
 export type { AllotmentDocumentKind, AllotmentFormOptions } from './useAllotmentForm';
 export { useGrantPreparation } from './useGrantPreparation';
 export type { GrantDocumentKind, GrantPreparationOptions } from './useGrantPreparation';
