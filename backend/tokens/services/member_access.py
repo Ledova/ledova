@@ -17,9 +17,10 @@ from rest_framework.exceptions import NotFound, ValidationError
 
 from authentication.email import normalize_email
 from companies.constants import TEAM_INVITATION_DEFAULT_DAYS, TEAM_INVITATION_MAX_DAYS
-from companies.models import CompanyAppointment, CompanyCapability
+from companies.models import CompanyCapability
 from companies.services.administration import company_operation
 from companies.services.authority_requests import _require_requester
+from companies.services.team import administered_companies
 from integrations.sendgrid_email import sendgrid_client
 from shared.db import current_alias, scalar
 from shared.urls import dashboard_origin
@@ -68,12 +69,7 @@ def _identity(company, member):
 def company_administered(queryset, actor):
     if not actor.is_authenticated:
         return queryset.none()
-    administered = (
-        CompanyAppointment.objects.current_of(actor, at=timezone.now())
-        .holding_any([CompanyCapability.ADMIN])
-        .values("company_id")
-    )
-    return queryset.filter(company_id__in=administered)
+    return queryset.filter(company_id__in=administered_companies(actor))
 
 
 def own_associations(queryset, actor):
