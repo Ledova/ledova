@@ -7,6 +7,7 @@ import { getCompanies, getCompany, registerCompany, updateCompany } from '../ser
 import { getUserProfiles } from '../services/users';
 import type { CompanyRegistration, CompanyType } from '../types';
 import { apiErrorSentence, readApiError } from '../utils/errors';
+import { guardedCall } from '../utils/guarded';
 import { useApiClient } from './useApiClient';
 import { AUTH_QUERY_KEY, useAuth, AUTH_QUERY_ROOT } from './useAuth';
 import type { OrderSubmissionSession } from './useSubmissionOwner';
@@ -80,9 +81,9 @@ export function useSignupCompanyRegistration(session?: OrderSubmissionSession) {
   const profilesQuery = useQuery({
     queryKey: [...USER_PROFILES_QUERY_KEY, accountOwner?.userUuid, accountOwner?.ownerAccountUuid],
     queryFn: async () => {
-      guard();
-      const response = await getUserProfiles(apiClient, { ...session?.requestConfig(), ledovaSubmissionGuard: guard });
-      guard();
+      const response = await guardedCall(guard, () =>
+        getUserProfiles(apiClient, { ...session?.requestConfig(), ledovaSubmissionGuard: guard }),
+      );
       if (response.data.results.length !== 1 || response.data.results[0]?.uuid !== accountOwner?.userUuid)
         throw new Error('Your own profile could not be confirmed. Reload company setup.');
       return response;
@@ -91,15 +92,10 @@ export function useSignupCompanyRegistration(session?: OrderSubmissionSession) {
   });
   const companiesQuery = useQuery({
     queryKey: [...SIGNUP_COMPANY_QUERY_KEY, accountOwner?.userUuid, accountOwner?.ownerAccountUuid],
-    queryFn: async () => {
-      guard();
-      const response = await getCompanies(apiClient, undefined, {
-        ...session?.requestConfig(),
-        ledovaSubmissionGuard: guard,
-      });
-      guard();
-      return response;
-    },
+    queryFn: async () =>
+      guardedCall(guard, () =>
+        getCompanies(apiClient, undefined, { ...session?.requestConfig(), ledovaSubmissionGuard: guard }),
+      ),
     enabled: !!accountOwner,
     staleTime: 0,
   });
@@ -107,15 +103,10 @@ export function useSignupCompanyRegistration(session?: OrderSubmissionSession) {
   const selectedUuid = companiesQuery.data ? (existingCompany?.uuid ?? null) : undefined;
   const detailQuery = useQuery({
     queryKey: [...signupCompanyDetailKey(selectedUuid), accountOwner?.userUuid, accountOwner?.ownerAccountUuid],
-    queryFn: async () => {
-      guard();
-      const response = await getCompany(apiClient, selectedUuid!, {
-        ...session?.requestConfig(),
-        ledovaSubmissionGuard: guard,
-      });
-      guard();
-      return response;
-    },
+    queryFn: async () =>
+      guardedCall(guard, () =>
+        getCompany(apiClient, selectedUuid!, { ...session?.requestConfig(), ledovaSubmissionGuard: guard }),
+      ),
     enabled: !!accountOwner && Boolean(selectedUuid),
     staleTime: 0,
   });
@@ -208,15 +199,10 @@ export function useSignupCompanyRegistration(session?: OrderSubmissionSession) {
     userProfile?.uuid === accountOwner.userUuid;
 
   const registerMutation = useMutation({
-    mutationFn: async (data: CompanyRegistration) => {
-      guard();
-      const response = await registerCompany(apiClient, data, {
-        ...session?.requestConfig(),
-        ledovaSubmissionGuard: guard,
-      });
-      guard();
-      return response;
-    },
+    mutationFn: (data: CompanyRegistration) =>
+      guardedCall(guard, () =>
+        registerCompany(apiClient, data, { ...session?.requestConfig(), ledovaSubmissionGuard: guard }),
+      ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: AUTH_QUERY_ROOT });
       queryClient.invalidateQueries({ queryKey: USER_PREFERENCES_QUERY_KEY });
@@ -224,15 +210,10 @@ export function useSignupCompanyRegistration(session?: OrderSubmissionSession) {
     },
   });
   const updateMutation = useMutation({
-    mutationFn: async (data: { uuid: string; update: Partial<CompanyRegistration> }) => {
-      guard();
-      const response = await updateCompany(apiClient, data.uuid, data.update, {
-        ...session?.requestConfig(),
-        ledovaSubmissionGuard: guard,
-      });
-      guard();
-      return response;
-    },
+    mutationFn: (data: { uuid: string; update: Partial<CompanyRegistration> }) =>
+      guardedCall(guard, () =>
+        updateCompany(apiClient, data.uuid, data.update, { ...session?.requestConfig(), ledovaSubmissionGuard: guard }),
+      ),
     onSuccess: (_response, data) => {
       queryClient.invalidateQueries({ queryKey: SIGNUP_COMPANY_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: signupCompanyDetailKey(data.uuid) });

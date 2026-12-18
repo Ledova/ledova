@@ -4,6 +4,7 @@ import { READ_TIMING } from '../constants/api';
 import { getRegisterAwards } from '../services/register-awards';
 import { getRegisterEntries } from '../services/register-entries';
 import type { OwnCompanyAppointment } from '../types';
+import { guardedCall } from '../utils/guarded';
 import { firstOfEach, readEveryPage } from '../utils/pagination';
 import { hasValidRegisterAwardTotals } from '../utils/register-awards';
 import {
@@ -37,17 +38,16 @@ async function readMemberEntries(
 ) {
   const classes = await Promise.all(
     tokens.map(async (token) => {
-      const rows = await readEveryPage(async (page) => {
-        guard();
-        const result = await getRegisterEntries(
-          apiClient,
-          token,
-          { member, page },
-          { ...session?.requestConfig(), ledovaSubmissionGuard: guard },
-        );
-        guard();
-        return result;
-      });
+      const rows = await readEveryPage((page) =>
+        guardedCall(guard, () =>
+          getRegisterEntries(
+            apiClient,
+            token,
+            { member, page },
+            { ...session?.requestConfig(), ledovaSubmissionGuard: guard },
+          ),
+        ),
+      );
       if (rows.some((row) => !row.changes.some((change) => change.member === member)))
         throw new Error('The register answered with entries for another member.');
       if (rows.some((row) => row.changes.some((change) => !/^-?\d+$/.test(String(change.shares)))))
@@ -89,16 +89,15 @@ export function useShareholder(
     queryKey: [...registerKey(owner), 'member-awards', company, member],
     enabled: available && tokens.length > 0,
     queryFn: async () => {
-      const rows = await readEveryPage(async (page) => {
-        guard();
-        const response = await getRegisterAwards(
-          apiClient,
-          { company, member, page },
-          { ...session?.requestConfig(), ledovaSubmissionGuard: guard },
-        );
-        guard();
-        return response;
-      });
+      const rows = await readEveryPage((page) =>
+        guardedCall(guard, () =>
+          getRegisterAwards(
+            apiClient,
+            { company, member, page },
+            { ...session?.requestConfig(), ledovaSubmissionGuard: guard },
+          ),
+        ),
+      );
       if (rows.some((row) => row.company !== company || row.member !== member || !hasValidRegisterAwardTotals(row)))
         throw new Error('The awards do not belong to this shareholder or have inconsistent quantities.');
       return rows;

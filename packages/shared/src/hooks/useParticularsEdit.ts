@@ -5,6 +5,7 @@ import { REGISTER_PARTICULARS_COPY as COPY } from '../constants/business/registe
 import { editRegisterParticulars } from '../services/register-particulars';
 import type { OwnCompanyAppointment } from '../types';
 import { apiErrorSentence, createUserFriendlyError, failureStatus } from '../utils/errors';
+import { guardedCall } from '../utils/guarded';
 import { isRegisterParticularsEditReceipt } from '../utils/register-particulars';
 import { useApiClient } from './useApiClient';
 import { registerHoldersKey, registerKey } from './useCompanyOwnership';
@@ -106,12 +107,9 @@ export function useParticularsEdit({
       const edit = { operationId: operation.current.key, ...request };
       let changed = '';
       try {
-        check();
-        const { data } = await editRegisterParticulars(apiClient, edit, {
-          ...session?.requestConfig(),
-          ledovaSubmissionGuard: check,
-        });
-        check();
+        const { data } = await guardedCall(check, () =>
+          editRegisterParticulars(apiClient, edit, { ...session?.requestConfig(), ledovaSubmissionGuard: check }),
+        );
         if (!isRegisterParticularsEditReceipt(data, edit)) throw createUserFriendlyError(COPY.RECEIPT_FAILED);
         changed = data.uuid;
       } catch (failure) {

@@ -4,6 +4,7 @@ import { PAGE_SIZE, READ_TIMING } from '../constants/api';
 import { getClassOwnershipHolders, getCompanyOwnership, getRegisterClasses } from '../services/company-tokens';
 import type { ClassOwnershipHolders, CompanyOwnershipSummary } from '../types';
 import { failureStatus } from '../utils/errors';
+import { guardedCall } from '../utils/guarded';
 import { readEveryPage } from '../utils/pagination';
 import { useApiClient } from './useApiClient';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
@@ -92,9 +93,9 @@ export function useCompanyOwnership(
     enabled: enabled && !!companyUuid,
     queryFn: () =>
       readEveryPage(async (page) => {
-        guard();
-        const response = await getRegisterClasses(apiClient, { page, company_uuid: companyUuid }, config());
-        guard();
+        const response = await guardedCall(guard, () =>
+          getRegisterClasses(apiClient, { page, company_uuid: companyUuid }, config()),
+        );
         if (response.data.results.some((row) => row.companyUuid !== companyUuid))
           throw new Error('The share classes belong to another company.');
         return response;
@@ -110,9 +111,7 @@ export function useCompanyOwnership(
     queryKey: [...registerHoldersKey(owner), 'ownership', company?.uuid, ...expected],
     enabled: !!company && classes.isSuccess && !classes.isFetching,
     queryFn: async () => {
-      guard();
-      const { data } = await getCompanyOwnership(apiClient, company!.uuid, config());
-      guard();
+      const { data } = await guardedCall(guard, () => getCompanyOwnership(apiClient, company!.uuid, config()));
       return checkOverview(data, company!.uuid, expected);
     },
     ...READ_TIMING,
@@ -131,14 +130,14 @@ export function useCompanyOwnership(
     ],
     enabled: ready && !held && !!selected?.initialized && selected.issuedSupply !== null && selected.sequence !== null,
     queryFn: async () => {
-      guard();
-      const { data } = await getClassOwnershipHolders(
-        apiClient,
-        selected!.uuid,
-        { sequence: selected!.sequence!, page: place.page, page_size: PAGE_SIZE },
-        config(),
+      const { data } = await guardedCall(guard, () =>
+        getClassOwnershipHolders(
+          apiClient,
+          selected!.uuid,
+          { sequence: selected!.sequence!, page: place.page, page_size: PAGE_SIZE },
+          config(),
+        ),
       );
-      guard();
       return checkHolders(data, selected!, place.page);
     },
     placeholderData: (previous, query) => {

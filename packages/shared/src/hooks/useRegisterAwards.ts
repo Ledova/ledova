@@ -18,6 +18,7 @@ import {
   hasValidRegisterAwardTotals,
   hasValidRegisterAwardVestingReversal,
 } from '../utils/register-awards';
+import { guardedCall } from '../utils/guarded';
 import { registerRows } from '../utils/register-rows';
 
 export function awardsKey(owner: OrderSubmissionOwner, token: string) {
@@ -115,12 +116,9 @@ export function useRegisterAward(
     queryKey: [...awardsKey(owner, token), uuid],
     enabled: enabled && !!uuid && !!company,
     queryFn: async () => {
-      guard();
-      const { data } = await getRegisterAward(apiClient, uuid, {
-        ...session?.requestConfig(),
-        ledovaSubmissionGuard: guard,
-      });
-      guard();
+      const { data } = await guardedCall(guard, () =>
+        getRegisterAward(apiClient, uuid, { ...session?.requestConfig(), ledovaSubmissionGuard: guard }),
+      );
       if (data.uuid !== uuid || data.company !== company || data.token !== token || !hasValidRegisterAwardTotals(data))
         throw new Error('The award does not match this company and share class.');
       return data;

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { READ_TIMING } from '../constants/api';
 import { getCompanyPacks } from '../services/companies';
 import { getRegisterInspectionCopies } from '../services/company-tokens';
+import { guardedCall } from '../utils/guarded';
 import { useApiClient } from './useApiClient';
 import { registerKey } from './useCompanyOwnership';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
@@ -62,13 +63,13 @@ function useInspectionCopies(
     enabled,
     ...READ_TIMING,
     queryFn: async ({ signal }) => {
-      guard();
-      const { data } = await getRegisterInspectionCopies(apiClient, token, {
-        ...session?.requestConfig(),
-        signal,
-        ledovaSubmissionGuard: guard,
-      });
-      guard();
+      const { data } = await guardedCall(guard, () =>
+        getRegisterInspectionCopies(apiClient, token, {
+          ...session?.requestConfig(),
+          signal,
+          ledovaSubmissionGuard: guard,
+        }),
+      );
       return data.copies;
     },
   });
@@ -87,13 +88,9 @@ function useCompanyPacks(
     enabled,
     ...READ_TIMING,
     queryFn: async ({ signal }) => {
-      guard();
-      const { data } = await getCompanyPacks(apiClient, company, {
-        ...session?.requestConfig(),
-        signal,
-        ledovaSubmissionGuard: guard,
-      });
-      guard();
+      const { data } = await guardedCall(guard, () =>
+        getCompanyPacks(apiClient, company, { ...session?.requestConfig(), signal, ledovaSubmissionGuard: guard }),
+      );
       return data.packs;
     },
   });

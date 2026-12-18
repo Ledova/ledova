@@ -18,6 +18,7 @@ import { registerImportTotals } from '../utils/register-imports';
 import { particularsChanged } from '../utils/register-particulars';
 import { useApiClient } from './useApiClient';
 import { registerKey } from './useCompanyOwnership';
+import { guardedCall } from '../utils/guarded';
 import { confirmedRegisterRead, ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
 import { particularsKey } from './useParticularsEdit';
 import { allotmentsKey } from './useRegisterAllotments';
@@ -165,9 +166,7 @@ export function useRegisterActivity(
         classBound = true,
       ) =>
         readEveryPage(async (page) => {
-          check();
-          const response = await fetch(page);
-          check();
+          const response = await guardedCall(check, () => fetch(page));
           if (
             response.data.results.some(
               (row) => row.company !== company || (classBound && (!('token' in row) || !tokens.has(row.token))),

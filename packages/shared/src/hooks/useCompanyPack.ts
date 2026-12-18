@@ -6,6 +6,7 @@ import { createCompanyPack } from '../services/companies';
 import type { CompanyPackRequest, OwnCompanyAppointment } from '../types';
 import { downloadedFile, downloadedText, type FileDelivery } from '../utils/downloads';
 import { apiErrorSentence } from '../utils/errors';
+import { guardedCall } from '../utils/guarded';
 import { appointmentForRegisterStep } from '../utils/register-commands';
 import { useApiClient } from './useApiClient';
 import { hasProblems, type Problems } from './useErrorSummary';
@@ -120,14 +121,14 @@ export function useCompanyPack({
     setError('');
     setDownloaded(false);
     try {
-      check();
-      const response = await createCompanyPack(apiClient, company, request, {
-        ...session?.requestConfig(),
-        responseType: files.responseType ?? 'blob',
-        signal: controller.signal,
-        ledovaSubmissionGuard: check,
-      });
-      check();
+      const response = await guardedCall(check, async () =>
+        createCompanyPack(apiClient, company, request, {
+          ...session?.requestConfig(),
+          responseType: files.responseType ?? 'blob',
+          signal: controller.signal,
+          ledovaSubmissionGuard: check,
+        }),
+      );
       const file = downloadedFile(response);
       if (!file || (file.type.split(';')[0] ?? '').trim().toLowerCase() !== 'application/zip')
         throw new Error('The company pack response is not a ZIP archive.');

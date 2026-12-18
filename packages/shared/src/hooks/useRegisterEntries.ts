@@ -2,18 +2,12 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import type { AxiosInstance } from 'axios';
 import { READ_TIMING } from '../constants/api';
 import { getRegisterEntries } from '../services/register-entries';
+import { guardedCall } from '../utils/guarded';
 import { assertNextPageAdvances, firstOfEach, getNextPageParam } from '../utils/pagination';
 import { useApiClient } from './useApiClient';
 import { useLaterPages } from './useLaterPages';
 import { entriesKey } from './useShareholder';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
-
-async function guarded<Result>(guard: () => void, read: () => Promise<Result>) {
-  guard();
-  const result = await read();
-  guard();
-  return result;
-}
 
 function readEntries(
   apiClient: AxiosInstance,
@@ -22,7 +16,7 @@ function readEntries(
   guard: () => void,
   session?: OrderSubmissionSession,
 ) {
-  return guarded(guard, () =>
+  return guardedCall(guard, () =>
     getRegisterEntries(apiClient, token, { page }, { ...session?.requestConfig(), ledovaSubmissionGuard: guard }),
   );
 }

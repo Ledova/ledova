@@ -6,6 +6,7 @@ import { prepareRegisterTransfer } from '../services/register-transfers';
 import type { OwnCompanyAppointment, RegisterDocumentFile, RegisterTransferPreparation } from '../types';
 import { isCalendarDate, utcToday } from '../utils/date';
 import { apiErrorSentence, createUserFriendlyError, failureStatus, refusalSentence } from '../utils/errors';
+import { guardedCall } from '../utils/guarded';
 import { shareCount } from '../utils/formatting';
 import type { Person } from '../utils/people';
 import { isPreparedRegisterTransfer } from '../utils/register-transfers';
@@ -185,9 +186,7 @@ export function useTransferPreparation({
         setOperation(retained);
       }
       const { request: preparation, newParticulars } = retained;
-      check();
-      const { data } = await prepareRegisterTransfer(apiClient, preparation, config());
-      check();
+      const { data } = await guardedCall(check, () => prepareRegisterTransfer(apiClient, preparation, config()));
       if (!isPreparedRegisterTransfer(data, preparation, newParticulars))
         throw createUserFriendlyError(COPY.PREPARATION_RECEIPT_FAILED);
       setOperation(null);

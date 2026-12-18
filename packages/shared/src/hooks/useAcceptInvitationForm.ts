@@ -4,6 +4,7 @@ import { isInvitationCode } from '../constants/business/field-limits';
 import { acceptCompanyTeamInvitation } from '../services/company-authority';
 import { appointmentReceipt } from '../utils/appointments';
 import { failureSentence } from '../utils/errors';
+import { guardedCall } from '../utils/guarded';
 import { useApiClient } from './useApiClient';
 import type { OrderSubmissionSession } from './useSubmissionOwner';
 
@@ -41,12 +42,9 @@ export function useAcceptInvitationForm({
     setError('');
     setReceipt('');
     try {
-      check();
-      const { data } = await acceptCompanyTeamInvitation(apiClient, code, {
-        ...session?.requestConfig(),
-        ledovaSubmissionGuard: check,
-      });
-      check();
+      const { data } = await guardedCall(check, () =>
+        acceptCompanyTeamInvitation(apiClient, code, { ...session?.requestConfig(), ledovaSubmissionGuard: check }),
+      );
       if (!appointmentReceipt(data) || data.source !== 'invitation')
         throw new Error('The appointment outcome could not be confirmed. Retry the same code.');
       setCode('');

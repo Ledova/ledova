@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { AxiosInstance } from 'axios';
 import { READ_TIMING } from '../constants/api';
 import { getCompanyTokenHolders } from '../services/company-tokens';
+import { guardedCall } from '../utils/guarded';
 import { useApiClient } from './useApiClient';
 import { registerHoldersKey } from './useCompanyOwnership';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
@@ -16,12 +17,9 @@ export async function readRegister(
   guard: () => void,
   session?: OrderSubmissionSession,
 ) {
-  guard();
-  const { data: register } = await getCompanyTokenHolders(apiClient, uuid, {
-    ...session?.requestConfig(),
-    ledovaSubmissionGuard: guard,
-  });
-  guard();
+  const { data: register } = await guardedCall(guard, () =>
+    getCompanyTokenHolders(apiClient, uuid, { ...session?.requestConfig(), ledovaSubmissionGuard: guard }),
+  );
   const quantities = [
     ...register.holders.map(({ balance }) => balance),
     ...(register.formerMembers ?? []).map(({ sharesAtCessation }) => sharesAtCessation),
