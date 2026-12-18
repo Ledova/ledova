@@ -2,7 +2,6 @@ from dataclasses import dataclass
 from typing import Callable
 from uuid import UUID, uuid5
 
-from django.db import IntegrityError
 from django.utils import timezone
 from rest_framework.exceptions import NotFound, ValidationError
 
@@ -10,7 +9,7 @@ from companies.models import CompanyCapability
 from companies.services.administration import company_operation
 from companies.services.authority_requests import _requester_principal
 from shared.db import atomic, scalar, use_operator
-from tokens.exceptions import RegisterChangeConflict
+from tokens.exceptions import RegisterChangeConflict, conflict_on_integrity
 from tokens.models import RegisterDecisionKind
 from tokens.services.register_authority import (
     holds,
@@ -168,7 +167,7 @@ def decide(family, *, actor, proposal_id, appointment, kind, idempotency_key, pr
         unmet = _requirements(family, proposal, kind, source, reason)
         if unmet:
             raise ValidationError({"unmet_requirements": unmet})
-        try:
+        with conflict_on_integrity():
             decision = family.decision_model.objects.create(
                 **{family.field: proposal},
                 kind=kind,
@@ -179,8 +178,6 @@ def decide(family, *, actor, proposal_id, appointment, kind, idempotency_key, pr
                 reason=reason,
                 decided_at=timezone.now(),
             )
-        except IntegrityError:
-            raise RegisterChangeConflict() from None
         decision.refresh_from_db(fields=["decided_at"])
         if kind == RegisterDecisionKind.APPLY:
             family.apply(proposal, current_actor, decision)
@@ -263,12 +260,10 @@ def decide_issue(
         "confirmation": confirmation,
         "reason": reason,
     }
-    try:
+    with conflict_on_integrity():
         if complete_issue:
             return _complete_issue(family, apply_appointment=apply_appointment or appointment, **arguments)
         return decide(family, **arguments)
-    except IntegrityError:
-        raise RegisterChangeConflict() from None
 
 
 def _complete_issue(
