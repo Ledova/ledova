@@ -1,11 +1,11 @@
 import { useThemedStyles } from '../../contexts';
+import { ledgerBaseStyles } from '../../hooks/useCompanyStyles';
 
 export function useLedgerStyles() {
   return useThemedStyles((theme) => {
-    const text = { fontFamily: theme.fontFamily.regular, fontSize: 14, lineHeight: 20 };
     const ruled = { paddingTop: theme.spacing.md, borderTopWidth: 1, borderTopColor: theme.colors.border.subtle };
     return {
-      stack: { gap: theme.spacing.md },
+      ...ledgerBaseStyles(theme),
       fields: { gap: theme.spacing.md },
       group: { ...ruled, gap: theme.spacing.smd },
       summary: { gap: theme.spacing.smd },
@@ -20,18 +20,12 @@ export function useLedgerStyles() {
         justifyContent: 'space-between' as const,
         gap: 12,
       },
-      fill: { flex: 1, minWidth: 0 },
-      text: { ...text, color: theme.colors.text.primary },
-      muted: { ...text, color: theme.colors.text.muted },
-      title: { ...text, fontFamily: theme.fontFamily.medium, color: theme.colors.text.primary },
-      small: { fontFamily: theme.fontFamily.regular, fontSize: 12, lineHeight: 16, color: theme.colors.text.muted },
       smallError: {
         fontFamily: theme.fontFamily.regular,
         fontSize: 12,
         lineHeight: 16,
         color: theme.colors.status.error.text,
       },
-      hidden: { display: 'none' as const },
       ruled,
       form: { ...ruled, gap: theme.spacing.lg },
       record: { gap: theme.spacing.smd, paddingVertical: theme.spacing.md },

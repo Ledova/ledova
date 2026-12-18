@@ -22,7 +22,7 @@ function buildTheme(mode: ThemeName) {
 
 const APP_THEMES = { paper: buildTheme('paper'), dark: buildTheme('dark') };
 
-type ThemeObject = ReturnType<typeof buildTheme>;
+export type ThemeObject = ReturnType<typeof buildTheme>;
 
 const STORED_THEME_TIMEOUT_MS = 2000;
 
