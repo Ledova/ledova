@@ -2,10 +2,9 @@ import { USER_PROFILES_QUERY_KEY } from './useSignupReview';
 import { useState, useEffect, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { SIGNUP_NETWORK_ERROR } from '../constants/business/signup';
 import { getUserProfiles, updateUserProfile } from '../services/users';
 import type { FormErrors, UserProfileFormData } from '../types';
-import { describeFailure, readApiError } from '../utils/errors';
+import { describeFailure, readSignupError } from '../utils/errors';
 import { isValidFullName } from '../utils/validation';
 import { useApiClient } from './useApiClient';
 
@@ -89,11 +88,7 @@ export function useSignupUserProfile() {
       onSuccess();
     } catch (error: unknown) {
       console.error(`User profile update failed: ${describeFailure(error)}`);
-      const reading = readApiError(error, {
-        fallback: 'Failed to save profile. Please try again.',
-        displayedFields: PROFILE_FIELDS,
-        unanswered: SIGNUP_NETWORK_ERROR,
-      });
+      const reading = readSignupError(error, 'Failed to save profile. Please try again.', PROFILE_FIELDS);
       setGeneralError(reading.generalError ?? '');
       setErrors(reading.fieldErrors ?? {});
     } finally {

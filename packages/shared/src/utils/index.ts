@@ -26,6 +26,7 @@ export {
   serverFailure,
   transportFailure,
   readApiError,
+  readSignupError,
   apiErrorSentence,
   failureSentence,
   refusalSentences,

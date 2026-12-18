@@ -1,3 +1,4 @@
+import { SIGNUP_NETWORK_ERROR } from '../constants/business/signup';
 import type { UserFriendlyError } from '../types';
 
 export function failureStatus(failure: unknown) {
@@ -143,6 +144,10 @@ export function readApiError(error: unknown, options: ReadApiErrorOptions): ApiE
   return reading;
 }
 
+export function readSignupError(error: unknown, fallback: string, displayedFields?: readonly string[]) {
+  return readApiError(error, { fallback, displayedFields, unanswered: SIGNUP_NETWORK_ERROR });
+}
+
 export function apiErrorSentence(error: unknown, fallback: string, unanswered?: string): string {
   const reading = readApiError(error, { fallback, unanswered });
   const everythingItSaid: string[] = [];
@@ -181,10 +186,7 @@ export function refusalSentence(
   return Array.isArray(codes) && codes.length > 0 ? refusalSentences(codes, copy, otherwise).join(' ') : null;
 }
 
-interface SignInErrorReading {
-  generalError?: string;
-  fieldErrors?: Record<string, string[]>;
-}
+type SignInErrorReading = ApiErrorReading;
 
 const THROTTLED_WITHOUT_A_WINDOW = 'Too many sign-in attempts. Please wait before trying again.';
 const UNRECOGNISED = 'Unable to sign in at the moment. Please try again later.';

@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { SIGNUP_NETWORK_ERROR } from '../constants/business/signup';
 import { restartSignup } from '../services/auth';
 import type { FormErrors, SignupRestartRequest } from '../types';
-import { describeFailure, readApiError } from '../utils/errors';
+import { describeFailure, readSignupError } from '../utils/errors';
 import { useApiClient } from './useApiClient';
 import { holdSignupPassword } from './useEmailVerification';
 
@@ -52,11 +51,11 @@ export function useSignupRestart(verifiedEmail: string, rememberEmail: (email: s
       holdSignupPassword(address, currentPassword);
     } catch (error: unknown) {
       console.error(`Signup restart failed: ${describeFailure(error)}`);
-      const reading = readApiError(error, {
-        fallback: 'We could not change your email. Please try again.',
-        displayedFields: SIGNUP_RESTART_FIELDS,
-        unanswered: SIGNUP_NETWORK_ERROR,
-      });
+      const reading = readSignupError(
+        error,
+        'We could not change your email. Please try again.',
+        SIGNUP_RESTART_FIELDS,
+      );
       setGeneralError(reading.generalError ?? '');
       setErrors(reading.fieldErrors ?? {});
       setIsSubmitting(false);
