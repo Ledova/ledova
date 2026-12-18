@@ -54,11 +54,7 @@ class RegisterProposalViewSet(AuthenticatedReadOnlyViewSet):
         return queryset.register_readable_by(self.request.user)
 
     def filter_queryset(self, queryset):
-        queryset = super().filter_queryset(queryset)
-        for name, field in self.filters.items():
-            value = self.request.query_params.get(name)
-            if value:
-                queryset = queryset.filter(**{field: value})
+        queryset = self.filter_by_query(super().filter_queryset(queryset), self.filters)
         queryset = with_decisions(queryset, self.approved_function)
         if self.related:
             queryset = queryset.select_related(*self.related)
