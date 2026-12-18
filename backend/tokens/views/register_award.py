@@ -110,19 +110,19 @@ class RegisterAwardVestingViewSet(_AwardScopedViewSet):
         return stream_rechecked_file(self, vesting.file, vesting.evidence_snapshot["mime_type"])
 
 
-@extend_schema_view(
-    list=extend_schema(
-        parameters=[OpenApiParameter("company", OpenApiTypes.UUID), OpenApiParameter("award", OpenApiTypes.UUID)]
-    )
-)
-class RegisterAwardEndViewSet(RegisterAwardVestingViewSet):
-    queryset = RegisterAwardEnd.objects.none()
-    serializer_class = RegisterAwardEndSerializer
-    scoped_model = RegisterAwardEnd
+class _AwardAdjustmentViewSet(RegisterAwardVestingViewSet):
+    abstract = True
     operator_actions_because = (
         "Append-only entitlement facts and private evidence require current exact-company register appointments. "
         "The bounded preparation producer locks the award and rechecks quantities, dates and commit-time authority."
     )
+
+
+class RegisterAwardEndViewSet(_AwardAdjustmentViewSet):
+    queryset = RegisterAwardEnd.objects.none()
+    serializer_class = RegisterAwardEndSerializer
+    scoped_model = RegisterAwardEnd
+    operator_actions_because = _AwardAdjustmentViewSet.operator_actions_because
 
     @extend_schema(
         request=RegisterAwardEndCreateSerializer,
@@ -132,19 +132,11 @@ class RegisterAwardEndViewSet(RegisterAwardVestingViewSet):
         return created_response(request, RegisterAwardEndCreateSerializer, record_award_end, view=self)
 
 
-@extend_schema_view(
-    list=extend_schema(
-        parameters=[OpenApiParameter("company", OpenApiTypes.UUID), OpenApiParameter("award", OpenApiTypes.UUID)]
-    )
-)
-class RegisterAwardVestingReversalViewSet(RegisterAwardVestingViewSet):
+class RegisterAwardVestingReversalViewSet(_AwardAdjustmentViewSet):
     queryset = RegisterAwardVestingReversal.objects.none()
     serializer_class = RegisterAwardVestingReversalSerializer
     scoped_model = RegisterAwardVestingReversal
-    operator_actions_because = (
-        "Append-only entitlement facts and private evidence require current exact-company register appointments. "
-        "The bounded preparation producer locks the award and rechecks quantities, dates and commit-time authority."
-    )
+    operator_actions_because = _AwardAdjustmentViewSet.operator_actions_because
 
     @extend_schema(
         request=RegisterAwardVestingReversalCreateSerializer,
