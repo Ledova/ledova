@@ -54,18 +54,14 @@ def _erase_account(user):
         user.is_active = False
         user.is_email_verified = False
         user.set_unusable_password()
-        user.email_verification_token = None
-        user.email_verification_sent_at = None
-        user.email_verification_attempts = 0
+        verification = user.clear_email_verification()
         user.save(
             update_fields=[
                 "email",
                 "is_active",
                 "is_email_verified",
                 "password",
-                "email_verification_token",
-                "email_verification_sent_at",
-                "email_verification_attempts",
+                *verification,
             ]
         )
 
@@ -122,18 +118,10 @@ def restart_signup(user, email, current_password):
             raise serializers.ValidationError({"email": ["Email already registered"]})
         user.email = destination
         user.is_email_verified = False
-        user.email_verification_token = None
-        user.email_verification_attempts = 0
+        verification = user.clear_email_verification(sent_at=False)
         try:
             with atomic():
-                user.save(
-                    update_fields=[
-                        "email",
-                        "is_email_verified",
-                        "email_verification_token",
-                        "email_verification_attempts",
-                    ]
-                )
+                user.save(update_fields=["email", "is_email_verified", *verification])
         except IntegrityError:
             raise serializers.ValidationError({"email": ["Email already registered"]}) from None
         for field, value in SIGNUP_ANSWERS.items():
