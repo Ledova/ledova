@@ -17,6 +17,7 @@ import {
 } from '../constants/business/company-authority';
 import type { CompanyAuthorityRequest, Company, CompanyCapability, OwnCompanyAppointment, UserProfile } from '../types';
 import { failureSentence } from '../utils/errors';
+import { guardedCall } from '../utils/guarded';
 import { currentAppointment } from '../utils/register-commands';
 import { readEveryPage } from '../utils/pagination';
 import { useApiClient } from './useApiClient';
@@ -112,26 +113,21 @@ export function useSignupCompanyAuthority(
     guardCompany();
   }, [guardCompany]);
   const read = useCallback(async () => {
-    guard();
-    const [requests, appointments] = await Promise.all([
-      readEveryPage(async (page) => {
-        guard();
-        const response = await getCompanyAuthorityRequests(apiClient, company!.uuid, page, {
-          ledovaSubmissionGuard: guard,
-        });
-        guard();
-        if (response.data.results.some((request) => request.company !== company!.uuid))
-          throw new Error('Your authority records did not match this company. Reload company setup.');
-        return response;
-      }),
-      readEveryPage(async (page) => {
-        guard();
-        const response = await getOwnCompanyAppointments(apiClient, page, { ledovaSubmissionGuard: guard });
-        guard();
-        return response;
-      }),
-    ]);
-    guard();
+    const [requests, appointments] = await guardedCall(guard, () =>
+      Promise.all([
+        readEveryPage(async (page) => {
+          const response = await guardedCall(guard, () =>
+            getCompanyAuthorityRequests(apiClient, company!.uuid, page, { ledovaSubmissionGuard: guard }),
+          );
+          if (response.data.results.some((request) => request.company !== company!.uuid))
+            throw new Error('Your authority records did not match this company. Reload company setup.');
+          return response;
+        }),
+        readEveryPage((page) =>
+          guardedCall(guard, () => getOwnCompanyAppointments(apiClient, page, { ledovaSubmissionGuard: guard })),
+        ),
+      ]),
+    );
     const appointment = appointments.find((entry) => currentAdministrator(entry, company!.uuid));
     return { requests, appointments, appointment };
   }, [apiClient, company, guard]);

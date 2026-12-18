@@ -1,6 +1,7 @@
 import type { AxiosRequestConfig } from 'axios';
 import type { PaginatedResponse } from '../types';
 import type { OrderSubmissionSession } from '../hooks/useSubmissionOwner';
+import { guardedCall } from './guarded';
 
 export const getNextPageParam = <T>(lastPage: PaginatedResponse<T> | undefined): number | undefined => {
   if (!lastPage?.next) return undefined;
@@ -33,12 +34,9 @@ export async function readGuardedPages<T>(
   session?: OrderSubmissionSession,
   extra?: AxiosRequestConfig,
 ): Promise<T[]> {
-  return readEveryPage(async (page) => {
-    guard();
-    const response = await read(page, { ...session?.requestConfig(), ...extra, ledovaSubmissionGuard: guard });
-    guard();
-    return response;
-  });
+  return readEveryPage((page) =>
+    guardedCall(guard, () => read(page, { ...session?.requestConfig(), ...extra, ledovaSubmissionGuard: guard })),
+  );
 }
 
 export function firstOfEach<Row>(rows: Row[], uuidOf: (row: Row) => string) {
