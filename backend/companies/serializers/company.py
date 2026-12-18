@@ -1,7 +1,7 @@
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from companies.constants import COMPANY_ADDRESS_FIELDS
+from companies.constants import COMPANY_ADDRESS_FIELDS, COMPANY_IDENTITY_FIELDS
 from companies.models import Company, CompanyStatus
 from companies.serializers.capabilities import CapabilityListField
 from companies.services.administration import (
@@ -155,11 +155,7 @@ class CompanyRegistrationSerializer(CompanyIdentifierSerializer):
         model = Company
         extra_kwargs = {"acn": {"validators": []}}
         fields = [
-            "name",
-            "trading_name",
-            "company_type",
-            "acn",
-            "abn",
+            *COMPANY_IDENTITY_FIELDS,
             "primary_contact",
         ]
 
@@ -179,11 +175,7 @@ class CompanyUpdateSerializer(CompanyIdentifierSerializer):
         model = Company
         extra_kwargs = {"acn": {"validators": []}}
         fields = [
-            "name",
-            "trading_name",
-            "company_type",
-            "acn",
-            "abn",
+            *COMPANY_IDENTITY_FIELDS,
             "address_line_1",
             "address_line_2",
             "city",
