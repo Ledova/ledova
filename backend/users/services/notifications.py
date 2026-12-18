@@ -10,6 +10,10 @@ from users.models import DeviceToken, Notification
 logger = logging.getLogger(__name__)
 
 
+def _result(status, **extra):
+    return {"status": status, "sent": 0, "failed": 0, **extra}
+
+
 class NotificationService:
     def __init__(self):
         self.expo_client = ExpoPushClient()
@@ -25,7 +29,7 @@ class NotificationService:
 
         with atomic():
             if not user.__class__.objects.select_for_update(no_key=True).filter(pk=user.pk, is_active=True).exists():
-                return {"status": "skipped", "reason": "Account inactive", "sent": 0, "failed": 0}
+                return _result("skipped", reason="Account inactive")
 
             Notification.objects.create(
                 user=user,
@@ -36,29 +40,18 @@ class NotificationService:
             )
 
             if not settings.EXPO_PUSH_ENABLED:
-                return {"status": "push_disabled", "sent": 0, "failed": 0}
+                return _result("push_disabled")
 
             device_tokens = list(DeviceToken.objects.filter(user=user, is_active=True))
 
         if not device_tokens:
             logger.info(f"No active devices for user {user.pk}")
-            return {
-                "status": "no_devices",
-                "sent": 0,
-                "failed": 0,
-            }
+            return _result("no_devices")
 
-        messages = []
-        for token in device_tokens:
-            messages.append(
-                {
-                    "to": token.push_token,
-                    "title": title,
-                    "body": body,
-                    "data": data or {},
-                    "sound": "default",
-                }
-            )
+        messages = [
+            {"to": token.push_token, "title": title, "body": body, "data": data or {}, "sound": "default"}
+            for token in device_tokens
+        ]
 
         try:
             results = self.expo_client.send_batch(messages)
@@ -78,18 +71,8 @@ class NotificationService:
 
             logger.info(f"Sent to user {user.pk}: {sent} successful, {failed} failed")
 
-            return {
-                "status": "sent",
-                "sent": sent,
-                "failed": failed,
-                "results": results,
-            }
+            return _result("sent", sent=sent, failed=failed, results=results)
 
         except ExpoPushError as e:
             logger.error(f"Failed to send to user {user.pk}: {e}")
-            return {
-                "status": "error",
-                "error": str(e),
-                "sent": 0,
-                "failed": len(messages),
-            }
+            return _result("error", error=str(e), failed=len(messages))
