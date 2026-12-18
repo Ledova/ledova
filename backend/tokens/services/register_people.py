@@ -11,7 +11,7 @@ from companies.services.company_deletion import (
     discard,
     follow_ups,
     related_rows,
-    remove,
+    remove_rows,
     stored_files,
 )
 from tokens.exceptions import RegisterChangeConflict, conflict_on_integrity
@@ -123,13 +123,13 @@ def delete_person(*, actor, company_id, member_id):
         )
         records = [str(identifier) for identifier in linked]
         files = stored_files(rows)
-        remove(
-            company_id=company.pk,
-            actor_id=current.pk,
-            appointment_id=appointment,
-            scope=DeletionScope.PERSON,
-            rows=follow_ups(rows, lambda data: Q(**{f"{data}__record__in": records})),
-            expires_at=expires_at,
+        remove_rows(
+            company.pk,
+            current.pk,
+            appointment,
+            DeletionScope.PERSON,
+            follow_ups(rows, lambda data: Q(**{f"{data}__record__in": records})),
+            expires_at,
         )
     discard(files)
 
