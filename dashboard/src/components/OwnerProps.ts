@@ -1,3 +1,1 @@
-import type { OrderSubmissionOwner } from '@ledova/shared';
-
-export type OwnerProps = { owner: OrderSubmissionOwner; currentOwner: () => OrderSubmissionOwner | null };
+export type { OwnerProps } from '@ledova/shared';

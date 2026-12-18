@@ -165,6 +165,7 @@ export type TeamInvitationFormProps = TeamFormProps & {
   source: OwnCompanyAppointment;
   available: CompanyCapability[];
 };
+export type OwnerProps = { owner: OrderSubmissionOwner; currentOwner: () => OrderSubmissionOwner | null };
 
 export type RegisterIssueSectionOptions = {
   owner: OrderSubmissionOwner;
