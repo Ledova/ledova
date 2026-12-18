@@ -7,6 +7,8 @@ import {
   formatDateTime,
   formatRegisterChanges,
   useClassCertificate,
+  type ClassCertificateFormProps,
+  type ClassCertificateProps,
   type ClassCertificateSource,
 } from '@ledova/shared';
 import { Action, Actions, Fact, FormActions, Outcome, Rows, ErrorText } from '../../components/Ledger';
@@ -17,11 +19,7 @@ import { useDocumentStyles } from './useDocumentStyles';
 
 type Editing = { onEditingChange: (entry: string, open: boolean) => void };
 
-export function ClassCertificate({
-  sourceKey,
-  onEditingChange,
-  ...source
-}: ClassCertificateSource & Editing & { sourceKey: string }) {
+export function ClassCertificate({ sourceKey, onEditingChange, ...source }: ClassCertificateProps & Editing) {
   if (!canPrepareCertificate(source.entry)) return null;
   return (
     <CertificateRequest
@@ -52,13 +50,7 @@ function CertificateRequest({ onEditingChange, ...source }: ClassCertificateSour
   );
 }
 
-function CertificateForm({
-  register,
-  entry,
-  guard,
-  sourceReady,
-  close,
-}: ClassCertificateSource & { close: () => void }) {
+function CertificateForm({ register, entry, guard, sourceReady, close }: ClassCertificateFormProps) {
   const styles = useCompanyStyles();
   const look = useDocumentStyles();
   const { target, busy, error, downloaded, blocked, preview, download } = useClassCertificate({

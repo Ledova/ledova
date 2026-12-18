@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   type Company,
+  type DeleteCompanyProps,
   DESTINATIONS,
   failureSentence,
   formatCompanyAddress,
@@ -128,15 +129,7 @@ function CompanyDetails({ data }: { data: ReturnType<typeof useCompanySelection>
   );
 }
 
-function DeleteCompany({
-  company,
-  data,
-  onClose,
-}: {
-  company: Company;
-  data: ReturnType<typeof useCompanySelection>;
-  onClose: () => void;
-}) {
+function DeleteCompany({ company, data, onClose }: DeleteCompanyProps) {
   const navigate = useNavigate();
   const removal = useCompanyDeletion({
     company,
