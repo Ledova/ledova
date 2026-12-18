@@ -11,6 +11,7 @@ import type {
   CompanyPacks,
   PaginatedResponse,
 } from '../types';
+import { arrayBufferConfig, blobConfig } from './files';
 
 export const getCompanies = (apiClient: AxiosInstance, page?: number, config?: AxiosRequestConfig) =>
   page === undefined && config === undefined
@@ -45,8 +46,8 @@ export const createCompanyPack = (
   config: AxiosRequestConfig = {},
 ) =>
   config.responseType === 'arraybuffer'
-    ? apiClient.post<ArrayBuffer>(COMPANY_ENDPOINTS.PACK(companyUuid), data, { ...config, responseType: 'arraybuffer' })
-    : apiClient.post<Blob>(COMPANY_ENDPOINTS.PACK(companyUuid), data, { ...config, responseType: 'blob' });
+    ? apiClient.post<ArrayBuffer>(COMPANY_ENDPOINTS.PACK(companyUuid), data, arrayBufferConfig(config))
+    : apiClient.post<Blob>(COMPANY_ENDPOINTS.PACK(companyUuid), data, blobConfig(config));
 
 export const getCompanyPacks = (apiClient: AxiosInstance, companyUuid: string, config: AxiosRequestConfig = {}) =>
   apiClient.get<CompanyPacks>(COMPANY_ENDPOINTS.PACKS(companyUuid), config);

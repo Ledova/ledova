@@ -17,6 +17,7 @@ import type {
   RegisterInspectionRequest,
   PaginatedResponse,
 } from '../types';
+import { arrayBufferConfig, blobConfig } from './files';
 
 export const getCompanyToken = (apiClient: AxiosInstance, uuid: string, config?: AxiosRequestConfig) =>
   apiClient.get<CompanyShareToken>(COMPANY_TOKEN_ENDPOINTS.DETAIL(uuid), config);
@@ -78,14 +79,12 @@ export const createRegisterInspectionCopy = (
   config: AxiosRequestConfig = {},
 ) =>
   config.responseType === 'arraybuffer'
-    ? apiClient.post<ArrayBuffer>(COMPANY_TOKEN_ENDPOINTS.REGISTER_INSPECTION_COPY(uuid), data, {
-        ...config,
-        responseType: 'arraybuffer',
-      })
-    : apiClient.post<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_INSPECTION_COPY(uuid), data, {
-        ...config,
-        responseType: 'blob',
-      });
+    ? apiClient.post<ArrayBuffer>(
+        COMPANY_TOKEN_ENDPOINTS.REGISTER_INSPECTION_COPY(uuid),
+        data,
+        arrayBufferConfig(config),
+      )
+    : apiClient.post<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_INSPECTION_COPY(uuid), data, blobConfig(config));
 
 export const getRegisterCertificatePreview = (
   apiClient: AxiosInstance,
@@ -104,11 +103,5 @@ export const createRegisterCertificate = (
   config: AxiosRequestConfig = {},
 ) =>
   config.responseType === 'arraybuffer'
-    ? apiClient.post<ArrayBuffer>(COMPANY_TOKEN_ENDPOINTS.REGISTER_CERTIFICATE(uuid), data, {
-        ...config,
-        responseType: 'arraybuffer',
-      })
-    : apiClient.post<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_CERTIFICATE(uuid), data, {
-        ...config,
-        responseType: 'blob',
-      });
+    ? apiClient.post<ArrayBuffer>(COMPANY_TOKEN_ENDPOINTS.REGISTER_CERTIFICATE(uuid), data, arrayBufferConfig(config))
+    : apiClient.post<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_CERTIFICATE(uuid), data, blobConfig(config));
