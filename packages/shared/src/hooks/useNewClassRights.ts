@@ -2,11 +2,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { getClassRights } from '../services/class-rights';
 import { createUserFriendlyError } from '../utils/errors';
 import { appointmentForRegisterStep } from '../utils/register-commands';
-import type { OwnCompanyAppointment } from '../types';
 import { useApiClient } from './useApiClient';
 import { useClassRightsWriter } from './useClassRightsWriter';
 import type { ImportPreparationOptions } from './useImportPreparation';
-import { ownAppointmentsKey } from './useOwnAppointments';
+import { cachedAppointments } from './useOwnAppointments';
 import { registerClassesKey, registerHoldersKey } from './useCompanyOwnership';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
 
@@ -61,7 +60,7 @@ export function useNewClassRights({
     },
     checkTarget: (target, draft) => {
       check();
-      const rows = client.getQueryData<OwnCompanyAppointment[]>(ownAppointmentsKey(owner)) ?? [];
+      const rows = cachedAppointments(client, owner);
       return (
         target.company === company &&
         target.previousRevision === draft.previousRevision &&
