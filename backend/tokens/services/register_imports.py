@@ -46,6 +46,7 @@ from tokens.services.register_member_documents import (
     link_import_documents,
     retain_import_documents,
 )
+from tokens.services.register_particulars import _particulars_sources
 
 MEMBER_FIELDS = {"member", "name", "residential_address", "shares", "entered_on", "allotments"}
 ALLOTMENT_FIELDS = {
@@ -619,13 +620,7 @@ def _apply(proposal, actor, decision):
                 "name": row["name"],
                 "residential_address": row["residential_address"],
                 "as_at": proposal.as_at,
-                "source_import": proposal,
-                "source_change": None,
-                "source_grant": None,
-                "source_allotment": None,
-                "source_transfer": None,
-                "source_award": None,
-                "source_registration": None,
+                **_particulars_sources(source_import=proposal),
             },
         )
     ImportedFormerMember.objects.bulk_create(
