@@ -6,7 +6,13 @@ from django.db import OperationalError, connections
 from procrastinate.exceptions import ConnectorException
 
 from ledova_backend.procrastinate_app import app
-from shared.db import APP_ALIAS, MIGRATE_ALIAS, OPERATOR_ALIAS, PRINCIPAL_SETTING
+from shared.db import (
+    APP_ALIAS,
+    MIGRATE_ALIAS,
+    OPERATOR_ALIAS,
+    PRINCIPAL_SETTING,
+    scalar,
+)
 from shared.db.policy_sql import reachable_by_the_app_role
 
 BYPASSRLS = "SELECT rolbypassrls FROM pg_roles WHERE rolname = current_user"
@@ -49,12 +55,9 @@ def _is_a_refused_credential(error) -> bool:
 
 
 def _ask(alias, statement):
-    connection = connections[alias]
-    connection.close()
+    connections[alias].close()
     try:
-        with connection.cursor() as cursor:
-            cursor.execute(statement)
-            return cursor.fetchone()[0]
+        return scalar(statement, using=alias)
     except OperationalError as error:
         cause = _causal_line(error)
         user = settings.DATABASES[alias]["USER"]

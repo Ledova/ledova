@@ -5,6 +5,7 @@ from django.conf import settings
 from django.db import connections
 
 from .aliases import current_alias
+from .query import scalar
 
 PRINCIPAL_SETTING = "app.user_id"
 
@@ -17,11 +18,9 @@ def _postgres(alias):
 
 
 def set_principal(user_id: int, alias: str | None = None) -> None:
-    connection = _postgres(alias)
-    if connection is None:
+    if _postgres(alias) is None:
         return
-    with connection.cursor() as cursor:
-        cursor.execute("SELECT set_config(%s, %s, false)", [PRINCIPAL_SETTING, str(user_id)])
+    scalar("SELECT set_config(%s, %s, false)", [PRINCIPAL_SETTING, str(user_id)], using=alias)
 
 
 def reset_principal(alias: str | None = None) -> None:
@@ -33,12 +32,9 @@ def reset_principal(alias: str | None = None) -> None:
 
 
 def principal_of(alias: str | None = None):
-    connection = _postgres(alias)
-    if connection is None:
+    if _postgres(alias) is None:
         return None
-    with connection.cursor() as cursor:
-        cursor.execute("SELECT current_setting(%s, true)", [PRINCIPAL_SETTING])
-        return cursor.fetchone()[0]
+    return scalar("SELECT current_setting(%s, true)", [PRINCIPAL_SETTING], using=alias)
 
 
 def the_app_role_is_taken() -> bool:
