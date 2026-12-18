@@ -30,6 +30,7 @@ from tokens.services.register_decisions import (
 from tokens.services.register_events import (
     apply_issue,
     issue_figures,
+    issue_proposal_details,
     retained_particulars,
     text_validator,
 )
@@ -244,19 +245,13 @@ def _details(proposal):
             .values_list("member_id", "member__particulars__name", "shares")
         ],
         member=proposal.member,
-        new_member=proposal.new_member,
-        name=proposal.name,
-        residential_address=proposal.residential_address,
-        shares=str(proposal.shares),
         consideration=str(proposal.consideration),
         currency=proposal.currency,
         agreement=proposal.agreement,
         contribution=proposal.contribution,
-        approving_director=proposal.approving_director,
         authority_reference=proposal.authority_reference,
         reason=proposal.reason,
-        company_event_on=proposal.company_event_on,
-        effective_on=proposal.company_event_on,
+        **issue_proposal_details(proposal),
         **figures,
     )
 

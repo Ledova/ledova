@@ -33,6 +33,7 @@ from tokens.services.register_events import (
     apply_issue,
     company_event_requirements,
     issue_figures,
+    issue_proposal_details,
     retained_particulars,
     text_validator,
 )
@@ -292,16 +293,10 @@ def _details(proposal):
     _, _, figures = issue_figures(proposal)
     details = {
         "member": proposal.member,
-        "new_member": proposal.new_member,
-        "name": proposal.name,
-        "residential_address": proposal.residential_address,
-        "shares": str(proposal.shares),
-        "company_event_on": proposal.company_event_on,
-        "effective_on": proposal.company_event_on,
         "terms_on": proposal.terms_on,
-        "approving_director": proposal.approving_director,
         "terms": proposal.terms,
         "acceptance_required": proposal.acceptance_required,
+        **issue_proposal_details(proposal),
         **figures,
     }
     if proposal.award_id is not None:

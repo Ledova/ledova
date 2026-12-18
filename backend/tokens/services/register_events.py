@@ -121,6 +121,16 @@ def create_member(*, company_id, member_id):
     return member
 
 
+def issue_proposal_details(proposal):
+    fields = ("new_member", "name", "residential_address", "approving_director")
+    return {
+        **{key: getattr(proposal, key) for key in fields},
+        "shares": str(proposal.shares),
+        "company_event_on": proposal.company_event_on,
+        "effective_on": proposal.company_event_on,
+    }
+
+
 def issue_figures(proposal):
     token = ShareToken.objects.get(pk=proposal.token_id, company_id=proposal.company_id)
     register = ShareRegister.objects.filter(token=token, company_id=proposal.company_id).first()
