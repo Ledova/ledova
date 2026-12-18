@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import {
   allotmentOwnershipImpact,
   formatDate,
@@ -7,20 +6,12 @@ import {
   formatShareCount,
   REGISTER_ALLOTMENT_COPY as COPY,
   shareCount,
-  type RegisterAllotmentDecisionPreview,
+  type AllotmentReviewProps,
 } from '@ledova/shared';
 import { ShowMore, Row, Rows, Section, Fact } from '@components/Ledger';
 import { AllotmentOwnership } from './AllotmentOwnership';
 
-export function AllotmentReview({
-  preview,
-  documents,
-  showOwnership = true,
-}: {
-  preview: RegisterAllotmentDecisionPreview;
-  documents: ReactNode;
-  showOwnership?: boolean;
-}) {
+export function AllotmentReview({ preview, documents, showOwnership = true }: AllotmentReviewProps) {
   const impact = allotmentOwnershipImpact(preview);
   return (
     <>

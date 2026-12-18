@@ -1,7 +1,7 @@
 import type { ReactNode, Ref } from 'react';
 import { Pressable, Text, View, type PressableProps, type ViewInstance } from 'react-native';
 import { CheckIcon, MinusIcon } from 'phosphor-react-native';
-import type { UploadFile } from '@ledova/shared';
+import type { ChoicesProps, UploadFile } from '@ledova/shared';
 import { useAppTheme, useThemedStyles } from '../contexts';
 import { useCompanyStyles } from '../hooks/useCompanyStyles';
 import { Input, type InputProps } from './Input';
@@ -219,19 +219,7 @@ export function FileField({
   );
 }
 
-export function Choices<T extends string>({
-  legend,
-  options,
-  value,
-  onChange,
-  disabled = false,
-}: {
-  legend: string;
-  options: readonly (readonly [T, string])[];
-  value: T | '';
-  onChange: (value: T) => void;
-  disabled?: boolean;
-}) {
+export function Choices<T extends string>({ legend, options, value, onChange, disabled = false }: ChoicesProps<T>) {
   const styles = useCompanyStyles();
   const look = useThemedStyles((theme) => ({
     choice: {

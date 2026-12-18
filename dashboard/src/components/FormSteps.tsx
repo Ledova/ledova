@@ -1,18 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
+import type { FormStepsProps } from '@ledova/shared';
 
-export function FormSteps({
-  label,
-  steps,
-  current,
-  onSelect,
-  reachable,
-}: {
-  label: string;
-  steps: readonly { id: string; label: string }[];
-  current: string;
-  onSelect?: (id: string) => void;
-  reachable?: (id: string) => boolean;
-}) {
+export function FormSteps({ label, steps, current, onSelect, reachable }: FormStepsProps) {
   const previous = useRef(current);
   const selected = useRef<string | null>(null);
   const active = useRef<HTMLDivElement>(null);
