@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { ClassCertificateSource } from '../hooks/useClassCertificate';
 import type { FieldCheck } from '../hooks/useErrorSummary';
 import type { useCompanySelection } from '../hooks/useCompanySelection';
-import type { OrderSubmissionOwner } from '../hooks/useSubmissionOwner';
+import type { OrderSubmissionOwner, OrderSubmissionSession } from '../hooks/useSubmissionOwner';
 import type {
   ClassRightsAttributes,
   Company,
@@ -15,6 +15,7 @@ import type {
   RegisterAward,
   RegisterGrant,
   RegisterGrantDecisionPreview,
+  TokenHoldersResponse,
   UserProfile,
 } from './domain';
 
@@ -163,4 +164,19 @@ export type TeamFormProps = {
 export type TeamInvitationFormProps = TeamFormProps & {
   source: OwnCompanyAppointment;
   available: CompanyCapability[];
+};
+
+export type RegisterIssueSectionOptions = {
+  owner: OrderSubmissionOwner;
+  company: string;
+  register: TokenHoldersResponse;
+  guard: () => void;
+  accountGuard?: () => void;
+  sourceReady?: boolean;
+  visible?: boolean;
+  onHeldChange?: (token: string, held: boolean) => void;
+  open: boolean;
+  draft: 'open' | 'paused' | 'closed';
+  onClosed: (recorded?: boolean) => void;
+  session?: OrderSubmissionSession;
 };

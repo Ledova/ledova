@@ -3,7 +3,7 @@ import { useHeldChange } from './useHeldChange';
 import { useLatestRef } from './useLatestRef';
 import { useQueryClient } from '@tanstack/react-query';
 import { REGISTER_GRANT_COPY as COPY } from '../constants/business/register-grants';
-import type { OwnCompanyAppointment, TokenHoldersResponse } from '../types';
+import type { OwnCompanyAppointment, RegisterIssueSectionOptions } from '../types';
 import { peopleFrom } from '../utils/people';
 import { appointmentForRegisterStep, hasCurrentRegisterReadAuthority, registerSteps } from '../utils/register-commands';
 import { awardsKey, companyAwardsKey, useRegisterAward } from './useRegisterAwards';
@@ -13,7 +13,6 @@ import { allPeopleKey, usePeople } from './usePeople';
 import { confirmedRegisterRead, ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
 import { registerHoldersKey } from './useCompanyOwnership';
 import { entriesKey } from './useShareholder';
-import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
 
 export function useNonPaidIssues({
   owner,
@@ -29,21 +28,7 @@ export function useNonPaidIssues({
   draft,
   onClosed,
   session,
-}: {
-  owner: OrderSubmissionOwner;
-  guard: () => void;
-  accountGuard?: () => void;
-  register: TokenHoldersResponse;
-  company: string;
-  sourceReady?: boolean;
-  visible?: boolean;
-  onHeldChange?: (token: string, held: boolean) => void;
-  award?: string;
-  open: boolean;
-  draft: 'open' | 'paused' | 'closed';
-  onClosed: (recorded?: boolean) => void;
-  session?: OrderSubmissionSession;
-}) {
+}: RegisterIssueSectionOptions & { award?: string }) {
   const client = useQueryClient();
   const token = register.token.uuid;
   const source = useLatestRef(sourceReady);
