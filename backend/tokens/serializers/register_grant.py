@@ -56,7 +56,6 @@ class RegisterGrantDecisionSerializer(RegisterIssueDecisionSerializer):
 
 
 class RegisterGrantSerializer(RegisterDecidedSerializer):
-    effective_on = serializers.SerializerMethodField()
     decisions = RegisterGrantDecisionSerializer(many=True, read_only=True)
 
     class Meta:
