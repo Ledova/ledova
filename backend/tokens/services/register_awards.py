@@ -120,10 +120,6 @@ def _lock_award(award_id, company):
     return RegisterAward.objects.select_for_update().get(pk=initial.pk), token
 
 
-def _agreement_available(award):
-    matching_bytes(award.file, award.agreement_snapshot["file_size"], award.agreement_fingerprint)
-
-
 def record_award(
     *,
     actor,
@@ -258,7 +254,7 @@ def record_award_vesting(*, actor, operation_id, appointment, award, shares, ves
                 RegisterChangeConflict.ensure(prior, expected)
                 return prior, False
             _require_class(token)
-            _agreement_available(held)
+            matching_bytes(held.file, held.agreement_snapshot["file_size"], held.agreement_fingerprint)
             _require_fact_date(held, values["vested_on"])
             if values["shares"] > int(award_quantities(held)["unvested_remaining_shares"]):
                 raise ValidationError("Recorded vesting exceeds the promised award quantity.")
@@ -313,7 +309,7 @@ def _record_award_adjustment(*, actor, operation_id, appointment, award, vesting
                 RegisterChangeConflict.ensure(prior, expected)
                 return prior, False
             _require_class(token)
-            _agreement_available(held)
+            matching_bytes(held.file, held.agreement_snapshot["file_size"], held.agreement_fingerprint)
             _require_fact_date(held, values["company_event_on"])
             quantities = award_quantities(held)
             if model is RegisterAwardEnd:
