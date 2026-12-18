@@ -53,7 +53,7 @@ function CompanyActivity({
   const [chosen, setChosen] = useState('');
   const [attention, setAttention] = useState(pending);
   const [page, setPage] = useState(1);
-  const guard = ownerGuard(owner, currentOwner, 'Your signed-in account changed. Reopen Activity.');
+  const guard = ownerGuard(owner, currentOwner, 'Your signed-in account changed. Reopen Activity.', false);
   const read = useRegisterClasses(owner, guard, orderSubmissionSession, available && focused);
   const classes = (read.data ?? []).filter((item) => item.companyUuid === company);
   const activity = useRegisterActivity(

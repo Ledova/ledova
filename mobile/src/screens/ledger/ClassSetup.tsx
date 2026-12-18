@@ -17,6 +17,7 @@ import {
   importRegisterKey,
   importsKey,
   ownAppointmentsKey,
+  ownerGuard,
   peopleKey,
   registerClassesKey,
   registerSteps,
@@ -63,12 +64,6 @@ type Flow = {
   onOpen: (place: Opener) => void;
   onFinished: () => void;
 };
-
-function ownerGuard(owner: OrderSubmissionOwner, currentOwner: () => OrderSubmissionOwner | null) {
-  return () => {
-    if (currentOwner() !== owner) throw createUserFriendlyError('Your signed-in account changed. Reopen the register.');
-  };
-}
 
 function useLinkStyle() {
   return useThemedStyles((theme) => ({

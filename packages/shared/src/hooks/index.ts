@@ -4,6 +4,7 @@ export { USER_PREFERENCES_QUERY_KEY, useUserPreferences } from './useUserPrefere
 export { useAccountCheck } from './useAccountCheck';
 export { useRole } from './useRole';
 export { useSignInForm } from './useSignInForm';
+export { ownerGuard, useOwnerGuard } from './useOwnerGuard';
 export { useNotifications } from './useNotifications';
 export { useSubmissionOwner } from './useSubmissionOwner';
 export type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
