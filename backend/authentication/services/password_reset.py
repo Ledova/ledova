@@ -91,16 +91,6 @@ def reset_password(*, uid, token, new_password):
         validate_new_password(new_password, user=user, field="new_password")
         user.set_password(new_password)
         user.is_email_verified = True
-        user.email_verification_token = None
-        user.email_verification_sent_at = None
-        user.email_verification_attempts = 0
-        user.save(
-            update_fields=[
-                "password",
-                "is_email_verified",
-                "email_verification_token",
-                "email_verification_sent_at",
-                "email_verification_attempts",
-            ]
-        )
+        verification = user.clear_email_verification()
+        user.save(update_fields=["password", "is_email_verified", *verification])
         TokenService.revoke_all(user)
