@@ -16,38 +16,21 @@ import {
 import { Action, Actions, QueryLoadError, Loading, Rows, Section, ErrorText } from '../../components/Ledger';
 import { CustomModal } from '../../components/modal';
 import { useMemberRecordsState, useThemedStyles } from '../../contexts';
-import { useCompanyStyles } from '../../hooks/useCompanyStyles';
+import { ledgerBaseStyles, useCompanyStyles } from '../../hooks/useCompanyStyles';
 import type { OwnerProps } from '../../hooks/useOwnerGuard';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 
 export function useTeamStyles() {
-  return useThemedStyles((theme) => {
-    const text = { fontFamily: theme.fontFamily.regular, fontSize: 14, lineHeight: 20 };
-    return {
-      stack: { gap: theme.spacing.md },
-      hidden: { display: 'none' as const },
-      row: { gap: theme.spacing.sm, paddingVertical: theme.spacing.md },
-      line: { flexDirection: 'row' as const, alignItems: 'flex-start' as const, gap: theme.spacing.md },
-      fill: { flex: 1, minWidth: 0 },
-      title: { ...text, fontFamily: theme.fontFamily.medium, color: theme.colors.text.primary },
-      muted: { ...text, color: theme.colors.text.muted },
-      status: {
-        ...text,
-        flexShrink: 0,
-        maxWidth: '45%' as const,
-        textAlign: 'right' as const,
-        color: theme.colors.text.muted,
-      },
-      small: { fontFamily: theme.fontFamily.regular, fontSize: 12, lineHeight: 16, color: theme.colors.text.muted },
-      toggle: {
-        paddingVertical: 6,
-        fontFamily: theme.fontFamily.medium,
-        fontSize: 14,
-        color: theme.colors.brand.light,
-      },
-    };
-  });
+  return useThemedStyles((theme) => ({
+    ...ledgerBaseStyles(theme),
+    toggle: {
+      paddingVertical: 6,
+      fontFamily: theme.fontFamily.medium,
+      fontSize: 14,
+      color: theme.colors.brand.light,
+    },
+  }));
 }
 
 export function AppointmentRecord({
