@@ -1,5 +1,4 @@
-import type { ReactNode } from 'react';
-import { formatDate, shareCount, type RegisterGrant, type RegisterGrantDecisionPreview } from '@ledova/shared';
+import { formatDate, shareCount, type GrantReviewProps } from '@ledova/shared';
 import { ShowMore, Row, Rows, Section, Fact } from '@components/Ledger';
 
 export function GrantReview({
@@ -9,14 +8,7 @@ export function GrantReview({
   documents,
   showOwnership = true,
   approving = false,
-}: {
-  preview: RegisterGrantDecisionPreview;
-  proposal: Pick<RegisterGrant, 'authorityReference' | 'reason'>;
-  classLabel: string;
-  documents: ReactNode;
-  showOwnership?: boolean;
-  approving?: boolean;
-}) {
+}: GrantReviewProps) {
   return (
     <>
       <Section title={preview.name}>
