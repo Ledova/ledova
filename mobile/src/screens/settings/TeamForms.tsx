@@ -11,8 +11,8 @@ import {
   useAcceptInvitationForm,
   useErrorSummary,
   useTeamInvitationForm,
-  type CompanyCapability,
-  type OwnCompanyAppointment,
+  type TeamFormProps,
+  type TeamInvitationFormProps,
 } from '@ledova/shared';
 import { Action, FormActions, Outcome, ErrorText } from '../../components/Ledger';
 import { Checkbox, Field } from '../../components/Field';
@@ -35,14 +35,6 @@ export function useFormStyles() {
     code: { fontFamily: theme.fontFamily.mono, fontSize: 16, lineHeight: 22, color: theme.colors.text.primary },
   }));
 }
-
-type TeamFormProps = {
-  disabled: boolean;
-  guard: () => void;
-  onRecorded: () => void;
-  onBusy: (value: boolean) => void;
-  onCancel: () => void;
-};
 
 export function AcceptInvitationForm({ disabled, guard, onRecorded, onBusy, onCancel }: TeamFormProps) {
   const styles = useCompanyStyles();
@@ -115,7 +107,7 @@ export function TeamInvitationForm({
   onRecorded,
   onBusy,
   onCancel,
-}: TeamFormProps & { source: OwnCompanyAppointment; available: CompanyCapability[] }) {
+}: TeamInvitationFormProps) {
   const styles = useCompanyStyles();
   const look = useFormStyles();
   const {
