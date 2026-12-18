@@ -1,0 +1,73 @@
+import { useThemedStyles } from '../../contexts';
+
+export function useDashboardStyles() {
+  return useThemedStyles((theme) => ({
+    cards: { gap: 20 },
+    trail: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, alignItems: 'center' as const, gap: 12 },
+    trailLink: {
+      minHeight: 44,
+      paddingVertical: 12,
+      lineHeight: 20,
+      fontFamily: theme.fontFamily.regular,
+      fontSize: 14,
+      color: theme.colors.text.muted,
+    },
+    trailHere: { fontFamily: theme.fontFamily.medium, fontSize: 14, color: theme.colors.text.primary },
+    metrics: {
+      flexDirection: 'row' as const,
+      flexWrap: 'wrap' as const,
+      rowGap: theme.spacing.md,
+    },
+    classList: { borderTopWidth: 1, borderTopColor: theme.colors.border.subtle },
+    metric: { width: '50%' as const, gap: 4 },
+    third: { width: '36%' as const },
+    last: { width: '28%' as const },
+    divider: { paddingLeft: 12, borderLeftWidth: 1, borderLeftColor: theme.colors.border.subtle },
+    inline: {
+      width: '100%' as const,
+      flexDirection: 'row' as const,
+      flexWrap: 'wrap' as const,
+      alignItems: 'baseline' as const,
+      justifyContent: 'space-between' as const,
+      columnGap: 12,
+    },
+    metricLabel: { fontFamily: theme.fontFamily.regular, fontSize: 13, lineHeight: 18, color: theme.colors.text.muted },
+    metricValue: {
+      fontFamily: theme.fontFamily.medium,
+      fontSize: 24,
+      fontVariant: ['tabular-nums' as const],
+      color: theme.colors.text.primary,
+    },
+    inlineValue: { fontSize: 17 },
+    classSelected: { backgroundColor: theme.colors.surface.tertiary },
+    small: { fontFamily: theme.fontFamily.regular, fontSize: 13, lineHeight: 18, color: theme.colors.text.muted },
+    holdersArea: { minHeight: 192 },
+    loading: {
+      paddingVertical: 12,
+      fontFamily: theme.fontFamily.regular,
+      fontSize: 14,
+      lineHeight: 20,
+      color: theme.colors.text.muted,
+    },
+    holder: {
+      gap: theme.spacing.sm,
+      minHeight: 44,
+      paddingHorizontal: 12,
+      paddingVertical: theme.spacing.sm,
+      borderRadius: theme.borderRadius.md,
+    },
+    holderName: { fontFamily: theme.fontFamily.medium, fontSize: 14, lineHeight: 20, color: theme.colors.text.primary },
+    holderFigures: { flexDirection: 'row' as const, justifyContent: 'space-between' as const, gap: 12 },
+    holderFigure: {
+      flexShrink: 1,
+      fontFamily: theme.fontFamily.regular,
+      fontSize: 14,
+      lineHeight: 20,
+      color: theme.colors.text.primary,
+    },
+    bar: { height: 12, borderRadius: theme.borderRadius.sm, overflow: 'hidden' as const },
+    fill: { height: '100%' as const },
+    award: { gap: theme.spacing.smd, paddingVertical: theme.spacing.smd },
+    awardTitle: { fontFamily: theme.fontFamily.medium, fontSize: 14, color: theme.colors.text.primary },
+  }));
+}
