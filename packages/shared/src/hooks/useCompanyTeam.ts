@@ -100,18 +100,10 @@ export function useCompanyTeam({
     (item) => item.company === company && currentAppointment(item) && item.delegatableCapabilities.length > 0,
   );
   const source = sources.find((item) => item.uuid === sourceId);
-  const canAdmin =
-    !own.isError &&
-    !own.isFetching &&
-    appointments.some(
-      (item) => item.company === company && currentAppointment(item) && item.capabilities.includes('admin'),
-    );
-  const canDeleteInvitation = (target: string) =>
-    !own.isError &&
-    !own.isFetching &&
-    appointments.some(
-      (item) => item.company === target && currentAppointment(item) && item.capabilities.includes('admin'),
-    );
+  const administers = (rows: OwnCompanyAppointment[], target: string) =>
+    rows.some((item) => item.company === target && currentAppointment(item) && item.capabilities.includes('admin'));
+  const canAdmin = !own.isError && !own.isFetching && administers(appointments, company);
+  const canDeleteInvitation = (target: string) => !own.isError && !own.isFetching && administers(appointments, target);
   const teamKey = companyTeamKey(owner, company);
   const team = useQuery({
     queryKey: teamKey,
@@ -146,10 +138,7 @@ export function useCompanyTeam({
       (!('name' in target) ||
         (client.getQueryState(ownKey)?.status === 'success' &&
           client.getQueryState(ownKey)?.fetchStatus === 'idle' &&
-          authority.some(
-            (item) =>
-              item.company === target.company && currentAppointment(item) && item.capabilities.includes('admin'),
-          )))
+          administers(authority, target.company)))
     );
   };
   const confirm = (appointment: OwnCompanyAppointment | CompanyTeamAppointment, companyName: string) => {
@@ -245,9 +234,7 @@ export function useCompanyTeam({
     guard();
     const latest = client.getQueryData<OwnCompanyAppointment[]>(ownKey) ?? [];
     const current = latest.find((item) => item.uuid === source?.uuid && item.company === company);
-    const administrator = latest.some(
-      (item) => item.company === company && currentAppointment(item) && item.capabilities.includes('admin'),
-    );
+    const administrator = administers(latest, company);
     if (
       client.getQueryState(ownKey)?.status !== 'success' ||
       client.getQueryState(ownKey)?.fetchStatus !== 'idle' ||
