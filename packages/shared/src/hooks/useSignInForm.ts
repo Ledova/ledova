@@ -37,6 +37,19 @@ export function useSignInForm() {
     else setGeneralError(reading.generalError ?? null);
   };
 
+  const submit = async (action: () => Promise<void>) => {
+    setGeneralError(null);
+    if (!validateForm()) return;
+    setIsLoading(true);
+    try {
+      await action();
+    } catch (error: unknown) {
+      showFailure(error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return {
     form,
     errors,
@@ -49,5 +62,6 @@ export function useSignInForm() {
     togglePassword,
     validateForm,
     showFailure,
+    submit,
   };
 }

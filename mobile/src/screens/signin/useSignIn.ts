@@ -6,7 +6,7 @@ import { notificationsService } from '../../services/notificationsService';
 export const useSignIn = () => {
   const { refetch: refetchAuth } = useAuth();
 
-  const { validateForm, showFailure, setGeneralError, setIsLoading, ...state } = useSignInForm();
+  const { submit, setGeneralError, setIsLoading, ...state } = useSignInForm();
 
   const completeSignIn = async (onSuccess?: () => void) => {
     await refetchAuth();
@@ -18,36 +18,15 @@ export const useSignIn = () => {
     }
   };
 
-  const performLogin = async (email: string, password: string, onSuccess?: () => void): Promise<boolean> => {
-    try {
-      const response = await signin(apiClient, { email, password });
-
+  const handleSubmit = async (onSuccess?: () => void) => {
+    await submit(async () => {
+      const response = await signin(apiClient, { email: state.form.email, password: state.form.password });
       const token = response.data?.tokens?.[0];
       if (token?.accessToken && token?.refreshToken) {
         await storeTokens({ accessToken: token.accessToken, refreshToken: token.refreshToken });
       }
       await completeSignIn(onSuccess);
-      return true;
-    } catch (err: unknown) {
-      showFailure(err);
-      return false;
-    }
-  };
-
-  const handleSubmit = async (onSuccess?: () => void) => {
-    setGeneralError(null);
-
-    if (!validateForm()) {
-      return;
-    }
-
-    setIsLoading(true);
-
-    try {
-      await performLogin(state.form.email, state.form.password, onSuccess);
-    } finally {
-      setIsLoading(false);
-    }
+    });
   };
 
   const loginWithRefreshToken = async (refreshToken: string, onSuccess?: () => void): Promise<boolean> => {

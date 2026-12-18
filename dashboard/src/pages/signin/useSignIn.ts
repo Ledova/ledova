@@ -5,30 +5,14 @@ import apiClient from '@services/apiClient';
 
 export const useSignIn = () => {
   const queryClient = useQueryClient();
-  const { validateForm, showFailure, setGeneralError, setIsLoading, ...state } = useSignInForm();
+  const { submit, ...state } = useSignInForm();
 
   const handleSubmit = async (onSuccess?: () => void) => {
-    setGeneralError(null);
-
-    if (!validateForm()) {
-      return;
-    }
-
-    setIsLoading(true);
-
-    try {
+    await submit(async () => {
       await signin(apiClient, state.form);
-
       await resetSessionQueries(queryClient);
-
-      if (onSuccess) {
-        onSuccess();
-      }
-    } catch (err: unknown) {
-      showFailure(err);
-    } finally {
-      setIsLoading(false);
-    }
+      if (onSuccess) onSuccess();
+    });
   };
 
   return { ...state, handleSubmit };
