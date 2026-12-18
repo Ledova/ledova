@@ -7,9 +7,13 @@ from tokens.models import (
     RegisterAwardVestingReversal,
     RegisterMemberParticulars,
 )
-from tokens.serializers.register_decision import RegisterMemberProposalCreateSerializer
+from tokens.serializers.register_decision import (
+    PROPOSAL_MEMBER_FIELDS,
+    RegisterMemberProposalCreateSerializer,
+)
 from tokens.services.register_awards import award_quantities
 
+AWARD_EVENT_FIELDS = ("uuid", "company", "award")
 EVIDENCE_FIELDS = ("evidence", "evidence_fingerprint", "evidence_snapshot")
 FACT_TAIL_FIELDS = (
     "preparing_appointment",
@@ -58,11 +62,7 @@ class RegisterAwardSerializer(AwardFactSerializer):
             "uuid",
             "company",
             "token",
-            "member",
-            "new_member",
-            "name",
-            "residential_address",
-            "shares",
+            *PROPOSAL_MEMBER_FIELDS,
             "terms_on",
             "terms",
             "schedule",
@@ -98,9 +98,7 @@ class RegisterAwardVestingSerializer(AwardFactSerializer):
     class Meta:
         model = RegisterAwardVesting
         fields = [
-            "uuid",
-            "company",
-            "award",
+            *AWARD_EVENT_FIELDS,
             "shares",
             "vested_on",
             *EVIDENCE_FIELDS,
@@ -134,9 +132,7 @@ class RegisterAwardEndSerializer(AwardFactSerializer):
     class Meta:
         model = RegisterAwardEnd
         fields = [
-            "uuid",
-            "company",
-            "award",
+            *AWARD_EVENT_FIELDS,
             "unvested_shares",
             "vested_shares",
             "company_event_on",
@@ -151,9 +147,7 @@ class RegisterAwardVestingReversalSerializer(AwardFactSerializer):
     class Meta:
         model = RegisterAwardVestingReversal
         fields = [
-            "uuid",
-            "company",
-            "award",
+            *AWARD_EVENT_FIELDS,
             "vesting",
             "reversed_shares",
             "company_event_on",

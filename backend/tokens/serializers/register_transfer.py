@@ -3,6 +3,7 @@ from rest_framework import serializers
 from tokens.constants import REGISTER_IMPORT_ADDRESS_LENGTH
 from tokens.models import RegisterTransfer, RegisterTransferDecision
 from tokens.serializers.register_decision import (
+    AUTHORITY_FIELDS,
     DECIDED_HEAD_FIELDS,
     DECIDED_TAIL_FIELDS,
     RegisterCompletionDecisionRequestSerializer,
@@ -109,11 +110,7 @@ class RegisterTransferSerializer(RegisterDecidedSerializer):
             "terms",
             "authority",
             "approving_director",
-            "authority_reference",
-            "reason",
-            "authority_evidence",
-            "evidence_fingerprint",
-            "evidence_snapshot",
+            *AUTHORITY_FIELDS,
             "instrument_evidence",
             "instrument_fingerprint",
             "instrument_snapshot",
