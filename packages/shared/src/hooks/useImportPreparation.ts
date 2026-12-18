@@ -23,6 +23,7 @@ import type {
 } from '../types';
 import { formatShortDate, utcToday } from '../utils/date';
 import { apiErrorSentence, createUserFriendlyError, failureStatus, refusalSentence } from '../utils/errors';
+import { guardedCall } from '../utils/guarded';
 import { isRegisterEvidenceReceipt, type RegisterSteps } from '../utils/register-commands';
 import {
   figuresDiffer,
@@ -205,9 +206,7 @@ export function useImportPreparation({
     if (kind === 'reject') checkPreparation();
   };
   const finish = async () => {
-    check();
-    await client.invalidateQueries({ queryKey: registerKey(owner) });
-    check();
+    await guardedCall(check, () => client.invalidateQueries({ queryKey: registerKey(owner) }));
     onFinished();
   };
   const approve = useRegisterDecision(REGISTER_IMPORT_DECISIONS, proposal, {
