@@ -68,12 +68,11 @@ export function useSignupCompanyRegistration(session?: OrderSubmissionSession) {
     )
       throw new Error('Your signed-in account changed. Reload company setup before continuing.');
   }, [accountOwner, boundary, queryClient]);
+  const config = () => ({ ...session?.requestConfig(), ledovaSubmissionGuard: guard });
   const profilesQuery = useQuery({
     queryKey: [...USER_PROFILES_QUERY_KEY, accountOwner?.userUuid, accountOwner?.ownerAccountUuid],
     queryFn: async () => {
-      const response = await guardedCall(guard, () =>
-        getUserProfiles(apiClient, { ...session?.requestConfig(), ledovaSubmissionGuard: guard }),
-      );
+      const response = await guardedCall(guard, () => getUserProfiles(apiClient, config()));
       if (response.data.results.length !== 1 || response.data.results[0]?.uuid !== accountOwner?.userUuid)
         throw new Error('Your own profile could not be confirmed. Reload company setup.');
       return response;
@@ -82,10 +81,7 @@ export function useSignupCompanyRegistration(session?: OrderSubmissionSession) {
   });
   const companiesQuery = useQuery({
     queryKey: [...SIGNUP_COMPANY_QUERY_KEY, accountOwner?.userUuid, accountOwner?.ownerAccountUuid],
-    queryFn: async () =>
-      guardedCall(guard, () =>
-        getCompanies(apiClient, undefined, { ...session?.requestConfig(), ledovaSubmissionGuard: guard }),
-      ),
+    queryFn: async () => guardedCall(guard, () => getCompanies(apiClient, undefined, config())),
     enabled: !!accountOwner,
     staleTime: 0,
   });
@@ -93,10 +89,7 @@ export function useSignupCompanyRegistration(session?: OrderSubmissionSession) {
   const selectedUuid = companiesQuery.data ? (existingCompany?.uuid ?? null) : undefined;
   const detailQuery = useQuery({
     queryKey: [...signupCompanyDetailKey(selectedUuid), accountOwner?.userUuid, accountOwner?.ownerAccountUuid],
-    queryFn: async () =>
-      guardedCall(guard, () =>
-        getCompany(apiClient, selectedUuid!, { ...session?.requestConfig(), ledovaSubmissionGuard: guard }),
-      ),
+    queryFn: async () => guardedCall(guard, () => getCompany(apiClient, selectedUuid!, config())),
     enabled: !!accountOwner && Boolean(selectedUuid),
     staleTime: 0,
   });
@@ -189,10 +182,7 @@ export function useSignupCompanyRegistration(session?: OrderSubmissionSession) {
     userProfile?.uuid === accountOwner.userUuid;
 
   const registerMutation = useMutation({
-    mutationFn: (data: CompanyRegistration) =>
-      guardedCall(guard, () =>
-        registerCompany(apiClient, data, { ...session?.requestConfig(), ledovaSubmissionGuard: guard }),
-      ),
+    mutationFn: (data: CompanyRegistration) => guardedCall(guard, () => registerCompany(apiClient, data, config())),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: AUTH_QUERY_ROOT });
       queryClient.invalidateQueries({ queryKey: USER_PREFERENCES_QUERY_KEY });
@@ -201,9 +191,7 @@ export function useSignupCompanyRegistration(session?: OrderSubmissionSession) {
   });
   const updateMutation = useMutation({
     mutationFn: (data: { uuid: string; update: Partial<CompanyRegistration> }) =>
-      guardedCall(guard, () =>
-        updateCompany(apiClient, data.uuid, data.update, { ...session?.requestConfig(), ledovaSubmissionGuard: guard }),
-      ),
+      guardedCall(guard, () => updateCompany(apiClient, data.uuid, data.update, config())),
     onSuccess: (_response, data) => {
       queryClient.invalidateQueries({ queryKey: SIGNUP_COMPANY_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: signupCompanyDetailKey(data.uuid) });
@@ -288,28 +276,23 @@ export function useSignupCompanyRegistration(session?: OrderSubmissionSession) {
         let registeredUuid: string | undefined;
         const fullName = userProfile?.fullName || '';
         const nameParts = fullName.trim().split(/\s+/);
-        const firstName = nameParts[0] || '';
-        const lastName = nameParts.slice(1).join(' ') || '';
+        const details = {
+          name: form.name,
+          tradingName: form.tradingName || undefined,
+          companyType: form.companyType as CompanyType,
+          acn: form.acn.replace(/\s/g, ''),
+          abn: form.abn ? form.abn.replace(/\s/g, '') : undefined,
+        };
 
         if (existingCompany) {
-          await updateMutation.mutateAsync({
-            uuid: existingCompany.uuid,
-            update: {
-              name: form.name,
-              tradingName: form.tradingName || undefined,
-              companyType: form.companyType as CompanyType,
-              acn: form.acn.replace(/\s/g, ''),
-              abn: form.abn ? form.abn.replace(/\s/g, '') : undefined,
-            },
-          });
+          await updateMutation.mutateAsync({ uuid: existingCompany.uuid, update: details });
         } else {
           const data: CompanyRegistration = {
-            name: form.name,
-            tradingName: form.tradingName || undefined,
-            companyType: form.companyType as CompanyType,
-            acn: form.acn.replace(/\s/g, ''),
-            abn: form.abn ? form.abn.replace(/\s/g, '') : undefined,
-            primaryContact: { firstName, lastName },
+            ...details,
+            primaryContact: {
+              firstName: nameParts[0] || '',
+              lastName: nameParts.slice(1).join(' ') || '',
+            },
           };
           const response = await registerMutation.mutateAsync(data);
           registeredUuid = response.data.company.uuid;
