@@ -12,6 +12,7 @@ import {
   getRegisterMemberDocuments,
 } from '../services/register-member-documents';
 import type {
+  OwnCompanyAppointment,
   RegisterDocumentFile,
   RegisterEvidence,
   RegisterMemberDocument,
@@ -27,7 +28,7 @@ import {
 } from '../utils/register-commands';
 import { isRegisterMemberDocumentReceipt, type DocumentDraft } from '../utils/register-member-documents';
 import { useApiClient } from './useApiClient';
-import { ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
+import { confirmedRegisterRead, ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
 
 export type DocumentHolding = { member: string; token: string; label: string };
@@ -96,14 +97,8 @@ export function useMemberDocuments({
     guard();
     if (!mounted.current || !latest.current.sourceReady)
       throw createUserFriendlyError('Refresh the shareholder and share class before opening documents.');
-    const state = client.getQueryState(ownAppointmentsKey(owner));
-    const current = client.getQueryData<NonNullable<typeof appointments.data>>(ownAppointmentsKey(owner));
-    if (
-      state?.status !== 'success' ||
-      state.fetchStatus !== 'idle' ||
-      !current ||
-      !hasCurrentRegisterReadAuthority(current, company)
-    )
+    const state = client.getQueryState<OwnCompanyAppointment[]>(ownAppointmentsKey(owner));
+    if (!confirmedRegisterRead(state, company))
       throw createUserFriendlyError('Current company register access is required to open documents.');
   };
   const checkPreparation = (expected: string, holding: Pick<Editor, 'member' | 'token'>) => {

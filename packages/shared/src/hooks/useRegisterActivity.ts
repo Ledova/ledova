@@ -18,7 +18,7 @@ import { registerImportTotals } from '../utils/register-imports';
 import { particularsChanged } from '../utils/register-particulars';
 import { useApiClient } from './useApiClient';
 import { registerKey } from './useCompanyOwnership';
-import { ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
+import { confirmedRegisterRead, ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
 import { particularsKey } from './useParticularsEdit';
 import { allotmentsKey } from './useRegisterAllotments';
 import { grantsKey } from './useRegisterGrants';
@@ -154,13 +154,7 @@ export function useRegisterActivity(
         guard();
         const account = client.getQueryState(USER_PREFERENCES_QUERY_KEY);
         const state = client.getQueryState<OwnCompanyAppointment[]>(ownAppointmentsKey(owner));
-        if (
-          account?.status !== 'success' ||
-          account.fetchStatus !== 'idle' ||
-          state?.status !== 'success' ||
-          state.fetchStatus !== 'idle' ||
-          !hasCurrentRegisterReadAuthority(state.data ?? [], company)
-        )
+        if (account?.status !== 'success' || account.fetchStatus !== 'idle' || !confirmedRegisterRead(state, company))
           throw new Error('Your company register access could not be confirmed.');
       };
       const config = { ...session?.requestConfig(), signal, ledovaSubmissionGuard: check };

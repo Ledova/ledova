@@ -7,7 +7,7 @@ import {
   formatShortDate,
   awardSummary,
   formatShareCount,
-  hasCurrentRegisterReadAuthority,
+  confirmedRegisterRead,
   type OrderSubmissionOwner,
   type OwnCompanyAppointment,
   type TokenHoldersResponse,
@@ -108,12 +108,7 @@ export function ClassAwards({
     const current = client.getQueryState<OwnCompanyAppointment[]>(ownAppointmentsKey(owner));
     latestAppointmentsRef.current = current?.status === 'success' ? (current.data ?? []) : [];
     if (available && !available()) return;
-    if (
-      current?.status !== 'success' ||
-      current.fetchStatus !== 'idle' ||
-      !hasCurrentRegisterReadAuthority(current.data ?? [], company)
-    )
-      return;
+    if (!confirmedRegisterRead(current, company)) return;
     await awards.refetch({ cancelRefetch: false, throwOnError });
     check();
     if (available && !available()) return;

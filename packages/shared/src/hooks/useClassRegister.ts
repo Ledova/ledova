@@ -7,7 +7,7 @@ import type { CompanyShareTokenListItem, OwnCompanyAppointment } from '../types'
 import { hasCurrentRegisterReadAuthority } from '../utils/register-commands';
 import { useApiClient } from './useApiClient';
 import { registerClassesKey, registerHoldersKey } from './useCompanyOwnership';
-import { ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
+import { confirmedRegisterRead, ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
 import { useRegisterClasses } from './useRegisterClasses';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
 import { USER_PREFERENCES_QUERY_KEY } from './useUserPreferences';
@@ -51,9 +51,7 @@ export function useClassRegister(
       const authority = client.getQueryState<OwnCompanyAppointment[]>(ownAppointmentsKey(owner));
       const source = client.getQueryState<CompanyShareTokenListItem[]>(registerClassesKey(owner));
       if (
-        authority?.status !== 'success' ||
-        authority.fetchStatus !== 'idle' ||
-        !hasCurrentRegisterReadAuthority(authority.data ?? [], company) ||
+        !confirmedRegisterRead(authority, company) ||
         source?.status !== 'success' ||
         source.fetchStatus !== 'idle' ||
         !source.data?.some((item) => item.uuid === token && item.companyUuid === company)

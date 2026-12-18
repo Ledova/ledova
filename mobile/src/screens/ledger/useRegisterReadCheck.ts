@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
+  confirmedRegisterRead,
   hasCurrentRegisterReadAuthority,
   ownAppointmentsKey,
   useLatestRef,
@@ -25,12 +26,7 @@ export function useRegisterReadCheck(
     () => () => {
       guard();
       const state = client.getQueryState<OwnCompanyAppointment[]>(ownAppointmentsKey(owner));
-      if (
-        !source.current ||
-        state?.status !== 'success' ||
-        state.fetchStatus !== 'idle' ||
-        !hasCurrentRegisterReadAuthority(state.data ?? [], company)
-      )
+      if (!source.current || !confirmedRegisterRead(state, company))
         throw new Error('Refresh the register and your current company appointment.');
     },
     [client, owner, company, guard],
