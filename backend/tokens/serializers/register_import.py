@@ -18,6 +18,7 @@ from tokens.serializers.register_decision import (
 )
 
 DIGITS = r"^(0|[1-9][0-9]{0,77})$"
+ASIC_FIELDS = ("asic_document", "asic_fingerprint", "asic_snapshot")
 
 
 class RegisterEvidenceUploadSerializer(serializers.Serializer):
@@ -154,9 +155,7 @@ class RegisterImportSerializer(RegisterDecidedSerializer):
             "source_document",
             "evidence_fingerprint",
             "evidence_snapshot",
-            "asic_document",
-            "asic_fingerprint",
-            "asic_snapshot",
+            *ASIC_FIELDS,
             "register_evidence",
             "asic_evidence",
             *DECIDED_HEAD_FIELDS,

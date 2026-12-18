@@ -8,14 +8,15 @@ from tokens.models import (
     RegisterMemberParticulars,
 )
 from tokens.serializers.register_decision import (
+    EVIDENCE_FIELDS,
     PROPOSAL_MEMBER_FIELDS,
     RegisterMemberProposalCreateSerializer,
     RegisterOperationSerializer,
+    prefixed_evidence_fields,
 )
 from tokens.services.register_awards import award_quantities
 
 AWARD_EVENT_FIELDS = ("uuid", "company", "award")
-EVIDENCE_FIELDS = ("evidence", "evidence_fingerprint", "evidence_snapshot")
 FACT_TAIL_FIELDS = (
     "preparing_appointment",
     "prepared_by_name",
@@ -65,9 +66,7 @@ class RegisterAwardSerializer(AwardFactSerializer):
             "terms_on",
             "terms",
             "schedule",
-            "agreement_evidence",
-            "agreement_fingerprint",
-            "agreement_snapshot",
+            *prefixed_evidence_fields("agreement"),
             *FACT_TAIL_FIELDS,
             "vested_shares",
             "issued_shares",
