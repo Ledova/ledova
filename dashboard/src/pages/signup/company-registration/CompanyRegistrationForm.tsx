@@ -1,4 +1,5 @@
 import { COMPANY_TYPES, FIELD_LIMITS, COMPANY_DRAFT_ACN_NOTICE } from '@ledova/shared';
+import type { CompanyFormData, FormErrors } from '@ledova/shared';
 import {
   AuthCard,
   AuthInput,
@@ -14,16 +15,6 @@ import { BuildingsIcon, CaretDownIcon } from '@phosphor-icons/react';
 import { ICON_MD } from '@components/iconSizes';
 import { ErrorSummary } from '@components/ErrorSummary';
 import { useFieldErrorSummary } from '@hooks/useErrorSummary';
-
-interface CompanyFormData {
-  name: string;
-  tradingName: string;
-  companyType: string;
-  acn: string;
-  abn: string;
-}
-
-type FormErrors = Record<string, string[]>;
 
 interface CompanyRegistrationFormProps {
   form: CompanyFormData;

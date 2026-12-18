@@ -28,6 +28,14 @@ export interface ReviewData {
   userProfile: UserProfile | null;
 }
 
+export interface CompanyFormData {
+  name: string;
+  tradingName: string;
+  companyType: string;
+  acn: string;
+  abn: string;
+}
+
 export interface PasswordValidation {
   isValid: boolean;
   lengthValid: boolean;
