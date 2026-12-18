@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import {
   REGISTER_MEMBER_DOCUMENT_CATEGORIES,
   formatDate,
@@ -6,25 +6,14 @@ import {
   memberRecordFacts,
   registerImportTotals,
   shareCount,
+  type MemberRowProps,
   type RegisterImportMemberRow,
 } from '@ledova/shared';
 import { Modal } from '@components/Modal';
 import { PageAction } from '@components/Page';
 import { Row, Rows } from '@components/Ledger';
 
-export function MemberRow({
-  name,
-  shares,
-  address,
-  facts,
-  children,
-}: {
-  name: string;
-  shares: string;
-  address?: string;
-  facts: ReactNode;
-  children?: ReactNode;
-}) {
+export function MemberRow({ name, shares, address, facts, children }: MemberRowProps) {
   return (
     <li className="flex flex-col gap-1 py-3 text-sm">
       <p className="flex items-baseline justify-between gap-3 font-medium text-text-primary">

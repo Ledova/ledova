@@ -16,6 +16,10 @@ export function ownAppointmentsKey(owner: OrderSubmissionOwner) {
   return [...OWN_APPOINTMENTS_QUERY_KEY, owner.userUuid, owner.ownerAccountUuid];
 }
 
+export function cachedAppointments(client: QueryClient, owner: OrderSubmissionOwner) {
+  return client.getQueryData<OwnCompanyAppointment[]>(ownAppointmentsKey(owner)) ?? [];
+}
+
 export function readOwnAppointments(apiClient: AxiosInstance, guard: () => void, session?: OrderSubmissionSession) {
   return readGuardedPages(guard, (page, config) => getOwnCompanyAppointments(apiClient, page, config), session);
 }

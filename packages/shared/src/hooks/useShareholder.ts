@@ -3,7 +3,6 @@ import type { AxiosInstance } from 'axios';
 import { READ_TIMING } from '../constants/api';
 import { getRegisterAwards } from '../services/register-awards';
 import { getRegisterEntries } from '../services/register-entries';
-import type { OwnCompanyAppointment } from '../types';
 import { guardedCall } from '../utils/guarded';
 import { firstOfEach, readEveryPage } from '../utils/pagination';
 import { hasValidRegisterAwardTotals } from '../utils/register-awards';
@@ -14,7 +13,7 @@ import {
 } from '../utils/register-commands';
 import { useApiClient } from './useApiClient';
 import { registerClassesKey, registerKey } from './useCompanyOwnership';
-import { ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
+import { cachedAppointments, ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
 import { usePeople } from './usePeople';
 import { useRegisterClasses } from './useRegisterClasses';
 import { registersKey, useRegisters } from './useRegisters';
@@ -138,12 +137,7 @@ export function useShareholder(
       if (current?.status !== 'success' || current.fetchStatus !== 'idle')
         throw new Error('Refresh the register and your current appointment.');
     }
-    if (
-      !appointmentForParticularsEdit(
-        client.getQueryData<OwnCompanyAppointment[]>(ownAppointmentsKey(owner)) ?? [],
-        company,
-      )
-    )
+    if (!appointmentForParticularsEdit(cachedAppointments(client, owner), company))
       throw new Error('A current company appointment that can change particulars is required.');
   };
   const authorised =

@@ -1,6 +1,7 @@
 import { useContext, useId, useState, type ReactNode, type Ref } from 'react';
 import { Link } from 'react-router-dom';
 import { CaretRightIcon } from '@phosphor-icons/react';
+import type { ShowMoreProps } from '@ledova/shared';
 import { InSignedInFrame } from './InSignedInFrame';
 import { PageAction } from './Page';
 
@@ -136,17 +137,7 @@ export function MoreToggle({
   );
 }
 
-export function ShowMore({
-  show,
-  hide,
-  defaultOpen = false,
-  children,
-}: {
-  show: string;
-  hide: string;
-  defaultOpen?: boolean;
-  children: ReactNode;
-}) {
+export function ShowMore({ show, hide, defaultOpen = false, children }: ShowMoreProps) {
   const [open, setOpen] = useState(defaultOpen);
   const id = useId();
   return (
@@ -198,7 +189,7 @@ export function Row({ label, inline = false, children }: { label: string; inline
   );
 }
 
-export type Tone = 'waiting' | 'moving' | 'done' | 'closed';
+type Tone = 'waiting' | 'moving' | 'done' | 'closed';
 
 const MARKS: Record<Tone, string> = {
   waiting: 'border border-text-muted',

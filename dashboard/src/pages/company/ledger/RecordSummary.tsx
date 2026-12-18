@@ -1,23 +1,10 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useState } from 'react';
 import { CaretDownIcon, CaretUpIcon } from '@phosphor-icons/react';
+import type { RecordSummaryProps } from '@ledova/shared';
 import { ICON_SM } from '@components/iconSizes';
-import { Status, type Tone } from '@components/Ledger';
+import { Status } from '@components/Ledger';
 
-export function RecordSummary({
-  name,
-  figure,
-  facts,
-  amount,
-  status,
-  children,
-}: {
-  name: string;
-  figure?: string;
-  facts: string;
-  amount?: string;
-  status?: { tone: Tone; label: string };
-  children: ReactNode;
-}) {
+export function RecordSummary({ name, figure, facts, amount, status, children }: RecordSummaryProps) {
   const [open, setOpen] = useState(false);
   const details = useId();
   const described = useId();

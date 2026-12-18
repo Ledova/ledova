@@ -4,7 +4,7 @@ from datetime import date
 from uuid import UUID
 
 from django.core.files.base import ContentFile
-from django.db import IntegrityError, connections
+from django.db import connections
 from django.db.models import Sum
 from django.utils import timezone
 from rest_framework.exceptions import NotFound, ValidationError
@@ -12,7 +12,7 @@ from rest_framework.exceptions import NotFound, ValidationError
 from companies.models import CompanyCapability
 from shared.db import current_alias, scalar, use_operator
 from tokens.constants import REGISTER_IMPORT_ADDRESS_LENGTH
-from tokens.exceptions import RegisterChangeConflict, save_new
+from tokens.exceptions import RegisterChangeConflict, conflict_on_integrity, save_new
 from tokens.models import (
     RegisterAward,
     RegisterAwardEnd,
@@ -204,7 +204,7 @@ def record_award(
                 **values,
             )
             award.file.save("agreement.bin", ContentFile(raw), save=False)
-            try:
+            with conflict_on_integrity():
                 award.save(force_insert=True)
                 if new_member:
                     create_member(company_id=company.pk, member_id=member)
@@ -215,8 +215,6 @@ def record_award(
                         as_at=timezone.now().date(),
                         source_award=award,
                     )
-            except IntegrityError:
-                raise RegisterChangeConflict() from None
             return award, True
     except BaseException:
         if award is not None:

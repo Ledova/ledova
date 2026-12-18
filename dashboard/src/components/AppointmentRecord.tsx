@@ -1,8 +1,7 @@
 import { useId, useState } from 'react';
 import {
   formatDate,
-  type CompanyTeamAppointment,
-  type OwnCompanyAppointment,
+  type AppointmentRecordProps,
   appointmentDates,
   appointmentStatus,
   scopeFacts,
@@ -17,13 +16,7 @@ export function AppointmentRecord({
   disabled,
   onRevoke,
   teamRecord = false,
-}: {
-  appointment: OwnCompanyAppointment | CompanyTeamAppointment;
-  companyName: string;
-  disabled: boolean;
-  onRevoke: () => void;
-  teamRecord?: boolean;
-}) {
+}: AppointmentRecordProps) {
   const declarationId = useId();
   const reasonId = useId();
   const [declarationShown, setDeclarationShown] = useState(false);

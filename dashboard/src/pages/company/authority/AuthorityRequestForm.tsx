@@ -6,27 +6,14 @@ import { useIncompleteDates } from '@hooks/useIncompleteDates';
 import { FormActions, PageAction } from '@components/Page';
 import {
   COMPANY_AUTHORITY_CAPABILITIES,
-  type CompanyAuthorityRequest,
-  type CompanyListItem,
+  type AuthorityRequestFormProps,
   failureSentence,
   useAuthorityRequestForm,
   utcToday,
 } from '@ledova/shared';
 import { Failure } from '@components/Ledger';
 
-export function AuthorityRequestForm({
-  company,
-  disabled,
-  guard,
-  onSuccess,
-  onCancel,
-}: {
-  company: CompanyListItem;
-  disabled: boolean;
-  guard: () => void;
-  onSuccess: (request: CompanyAuthorityRequest) => void;
-  onCancel: () => void;
-}) {
+export function AuthorityRequestForm({ company, disabled, guard, onSuccess, onCancel }: AuthorityRequestFormProps) {
   const dates = useIncompleteDates<'expiry'>();
   const {
     file,

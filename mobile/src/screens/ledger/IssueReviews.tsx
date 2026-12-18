@@ -9,9 +9,9 @@ import {
   formatShareCount,
   shareCount,
   shortReference,
+  type AllotmentReviewProps,
+  type GrantReviewProps,
   type RegisterAllotmentDecisionPreview,
-  type RegisterGrant,
-  type RegisterGrantDecisionPreview,
 } from '@ledova/shared';
 import { Fact, Rows, Section, ShowMore } from '../../components/Ledger';
 import { useThemedStyles } from '../../contexts';
@@ -37,15 +37,7 @@ export function Details({ children }: { children: ReactNode }) {
   );
 }
 
-export function AllotmentReview({
-  preview,
-  documents,
-  showOwnership = true,
-}: {
-  preview: RegisterAllotmentDecisionPreview;
-  documents: ReactNode;
-  showOwnership?: boolean;
-}) {
+export function AllotmentReview({ preview, documents, showOwnership = true }: AllotmentReviewProps) {
   const look = useLedgerStyles();
   const impact = allotmentOwnershipImpact(preview);
   return (
@@ -176,14 +168,7 @@ export function GrantReview({
   documents,
   showOwnership = true,
   approving = false,
-}: {
-  preview: RegisterGrantDecisionPreview;
-  proposal: Pick<RegisterGrant, 'authorityReference' | 'reason'>;
-  classLabel: string;
-  documents: ReactNode;
-  showOwnership?: boolean;
-  approving?: boolean;
-}) {
+}: GrantReviewProps) {
   const look = useLedgerStyles();
   return (
     <>
