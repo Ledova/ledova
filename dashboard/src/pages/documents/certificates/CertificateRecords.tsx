@@ -6,25 +6,12 @@ import {
   certificateStatus,
   isCertificateEntry,
   shareChange,
+  type CertificateClass,
   type CertificateFilterValues,
-  type OrderSubmissionOwner,
-  type OwnMemberRecord,
-  type RegisterEntry,
-  type TokenHoldersResponse,
+  type CompanyCertificateSource,
 } from '@ledova/shared';
 import { LoadMore, TABLE_SCROLL_CLASS, TABLE_HEADER_CLASS } from '@components/List';
 import { ClassCertificate } from './ClassCertificate';
-
-export type CertificateClass = Pick<OwnMemberRecord['classes'][number], 'uuid' | 'name' | 'symbol'>;
-type CompanyCertificateSource = {
-  owner: OrderSubmissionOwner;
-  register: TokenHoldersResponse;
-  entries: RegisterEntry[];
-  guard: () => void;
-  sourceReady: boolean;
-  readReady: boolean;
-  more: { hasMore: boolean; failed: boolean; loading: boolean; onLoad: () => unknown };
-};
 
 const COMPANY_COLUMNS =
   'md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_10rem]';

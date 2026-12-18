@@ -11,11 +11,9 @@ import {
   isCertificateEntry,
   shareChange,
   useCompanyCertificates,
+  type CertificateClass,
   type CertificateFilterValues,
-  type CompanyShareTokenListItem,
-  type OrderSubmissionOwner,
-  type RegisterEntry,
-  type TokenHoldersResponse,
+  type CompanyCertificateSource,
 } from '@ledova/shared';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { FilterPopover } from '../../components/FilterPopover';
@@ -29,17 +27,6 @@ import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { DocumentClass } from './DocumentClass';
 import { ClassCertificate } from './ClassCertificate';
 import { useDocumentStyles } from './useDocumentStyles';
-
-type CertificateClass = Pick<CompanyShareTokenListItem, 'uuid' | 'name' | 'symbol'>;
-type Source = {
-  owner: OrderSubmissionOwner;
-  register: TokenHoldersResponse;
-  entries: RegisterEntry[];
-  guard: () => void;
-  sourceReady: boolean;
-  readReady: boolean;
-  more: { hasMore: boolean; failed: boolean; loading: boolean; onLoad: () => unknown };
-};
 
 const UNFILTERED: CertificateFilterValues = { search: '', status: 'all' };
 
@@ -131,7 +118,7 @@ function CertificateRecords({
 }: {
   selectedClass?: CertificateClass;
   onEditingChange: (open: boolean) => void;
-  source?: Source;
+  source?: CompanyCertificateSource;
   filters: CertificateFilterValues;
 }) {
   const look = useDocumentStyles();
