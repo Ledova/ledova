@@ -21,6 +21,7 @@ import {
   useCompanyMemberAccess,
   useShareholder,
   useUserPreferences,
+  type ReadQuery,
 } from '@ledova/shared';
 import {
   Action,
@@ -46,14 +47,6 @@ import { useShareholderStyles } from './useShareholderStyles';
 
 const PRIVATE_NOTE =
   'Particulars, history and awards show only to someone with a current company register appointment.';
-
-interface Read {
-  isError: boolean;
-  isSuccess: boolean;
-  isFetching: boolean;
-  fetchStatus: string;
-  refetch: () => unknown;
-}
 
 export function ShareholderScreen({ route }: { route: RouteProp<SignedInStackParamList, 'Shareholder'> }) {
   const { company, member, outcome } = route.params;
@@ -102,7 +95,7 @@ function OwnShareholder({
   const preferenceRead = useUserPreferences();
   const { appointments, sourceReady, authorised, settled, guardEdit } = data;
   const access = useCompanyMemberAccess(company, randomUUID, orderSubmissionSession, sourceReady);
-  const privately = (query: Read, noun: string, render: () => ReactNode) =>
+  const privately = (query: ReadQuery, noun: string, render: () => ReactNode) =>
     appointments.isError ? (
       <QueryLoadError query={appointments}>Your appointments could not be loaded.</QueryLoadError>
     ) : !appointments.isSuccess || appointments.fetchStatus !== 'idle' ? (
