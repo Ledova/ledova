@@ -3,9 +3,8 @@ import { Text, View, type ViewInstance } from 'react-native';
 import {
   DESTINATIONS,
   useInvestorIssues as useInvestorIssueModel,
-  type OrderSubmissionOwner,
   type RecordRow,
-  type TokenHoldersResponse,
+  type RegisterIssueSectionProps,
 } from '@ledova/shared';
 import { Action, Actions, LoadError, QueryLoadError, Loading } from '../../components/Ledger';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
@@ -13,22 +12,11 @@ import { AllotmentRecord } from './AllotmentRecord';
 import { AllotmentForm } from './IssueForms';
 import { useLedgerStyles } from './useLedgerStyles';
 
-export type IssueSectionProps = {
-  owner: OrderSubmissionOwner;
-  company: string;
-  register: TokenHoldersResponse;
-  guard: () => void;
+export type IssueSectionProps = RegisterIssueSectionProps & {
   accountGuard: () => void;
   sourceReady: boolean;
-  member: string;
-  onMemberChange: (member: string) => void;
   onEdit: () => void;
-  focusRecord?: { key: string; uuid: string };
-  open: boolean;
-  draft: 'open' | 'paused' | 'closed';
-  onClosed: (recorded?: boolean) => void;
   reviewing: string | null;
-  onReviewChange: (uuid: string, open: boolean) => void;
   onFocusRecord: (record: ViewInstance) => void;
 };
 

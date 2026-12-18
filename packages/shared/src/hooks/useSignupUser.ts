@@ -1,9 +1,8 @@
 import { useState, useMemo } from 'react';
 
-import { SIGNUP_NETWORK_ERROR } from '../constants/business/signup';
 import { signup } from '../services/auth';
 import type { FormErrors, SignupRequest } from '../types';
-import { describeFailure, readApiError } from '../utils/errors';
+import { describeFailure, readSignupError } from '../utils/errors';
 import { validatePassword } from '../utils/validation';
 import { useApiClient } from './useApiClient';
 import { holdSignupPassword } from './useEmailVerification';
@@ -74,11 +73,7 @@ export function useSignupUser(rememberEmail: (email: string) => Promise<void> | 
       onSuccess();
     } catch (error: unknown) {
       console.error(`Account creation failed: ${describeFailure(error)}`);
-      const reading = readApiError(error, {
-        fallback: 'Failed to create account. Please try again.',
-        displayedFields: SIGNUP_USER_FIELDS,
-        unanswered: SIGNUP_NETWORK_ERROR,
-      });
+      const reading = readSignupError(error, 'Failed to create account. Please try again.', SIGNUP_USER_FIELDS);
       setGeneralError(reading.generalError ?? '');
       setErrors(reading.fieldErrors ?? {});
     } finally {

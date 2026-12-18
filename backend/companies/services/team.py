@@ -46,7 +46,7 @@ def _current(actor, company_id):
     return CompanyAppointment.objects.current_for(actor, company_id, at=timezone.now())
 
 
-def _administered_companies(requester):
+def administered_companies(requester):
     current = CompanyAppointment.objects.current_of(requester, at=timezone.now())
     return current.holding_any([CompanyCapability.ADMIN]).values("company_id")
 
@@ -213,7 +213,7 @@ def company_team(*, requester, company_id):
 def revoke_company_appointment(*, requester, appointment_id):
     _require_requester(requester)
     with use_operator(), _requester_principal(requester.pk), atomic():
-        administered = _administered_companies(requester)
+        administered = administered_companies(requester)
         target = get_object_or_404(
             CompanyAppointment.objects.filter(Q(appointee=requester) | Q(company_id__in=administered)),
             pk=appointment_id,
@@ -236,7 +236,7 @@ RECORD_GONE = "This record no longer exists. Refresh first."
 def delete_team_invitation(*, requester, invitation_id):
     _require_requester(requester)
     with use_operator(), _requester_principal(requester.pk):
-        administered = _administered_companies(requester)
+        administered = administered_companies(requester)
         target = CompanyTeamInvitation.objects.filter(pk=invitation_id, company_id__in=administered).first()
         if target is None:
             raise NotFound(TEAM_INVITATION_NO_ADMINISTRATOR)

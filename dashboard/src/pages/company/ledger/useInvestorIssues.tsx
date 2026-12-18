@@ -4,31 +4,18 @@ import { pageTitle } from '@utils/destinations';
 import {
   DESTINATIONS,
   useInvestorIssues as useInvestorIssueModel,
-  type OrderSubmissionOwner,
   type RecordRow,
-  type TokenHoldersResponse,
+  type RegisterIssueSectionProps,
 } from '@ledova/shared';
 import { Actions, PageLink } from '@components/Page';
 import { LoadError, QueryLoadError, Loading } from '@components/Ledger';
 import { AllotmentForm } from './AllotmentForm';
 import { AllotmentRecord } from './AllotmentRecord';
 
-export type IssueSectionProps = {
-  owner: OrderSubmissionOwner;
-  company: string;
-  register: TokenHoldersResponse;
-  guard: () => void;
-  sourceReady?: boolean;
+export type IssueSectionProps = RegisterIssueSectionProps & {
   visible?: boolean;
   onHeldChange?: (token: string, held: boolean) => void;
-  member: string;
-  onMemberChange: (member: string) => void;
-  focusRecord?: { key: string; uuid: string };
-  open: boolean;
-  draft: 'open' | 'paused' | 'closed';
-  onClosed: (recorded?: boolean) => void;
   reviewTarget: HTMLElement | null;
-  onReviewChange: (uuid: string, open: boolean) => void;
 };
 
 export function useInvestorIssues({
