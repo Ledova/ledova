@@ -2,6 +2,8 @@ from rest_framework import serializers
 
 from users.models.notification import Notification
 
+NOTIFICATION_FIELDS = ("title", "body", "notification_type", "data")
+
 
 class UnreadCountResponseSerializer(serializers.Serializer):
     unread_count = serializers.IntegerField()
@@ -16,10 +18,7 @@ class NotificationSerializer(serializers.ModelSerializer):
         model = Notification
         fields = (
             "uuid",
-            "title",
-            "body",
-            "notification_type",
-            "data",
+            *NOTIFICATION_FIELDS,
             "is_read",
             "read_at",
             "is_archived",
@@ -28,10 +27,7 @@ class NotificationSerializer(serializers.ModelSerializer):
         )
         read_only_fields = (
             "uuid",
-            "title",
-            "body",
-            "notification_type",
-            "data",
+            *NOTIFICATION_FIELDS,
             "read_at",
             "created_at",
             "updated_at",

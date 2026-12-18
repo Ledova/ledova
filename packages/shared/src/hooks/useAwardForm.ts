@@ -3,11 +3,11 @@ import { REGISTER_AWARD_COPY as COPY } from '../constants/business/register-awar
 import { getRegisterAward, recordRegisterAward } from '../services/register-awards';
 import type { RegisterAwardPreparation, RegisterEvidenceFile } from '../types';
 import { utcToday } from '../utils/date';
-import { createUserFriendlyError, failureStatus } from '../utils/errors';
+import { createUserFriendlyError } from '../utils/errors';
 import { NEW_PERSON_PROBLEMS, personRequest, type Person } from '../utils/people';
 import { isRecordedRegisterAward } from '../utils/register-awards';
 import { useApiClient } from './useApiClient';
-import { useAwardSubmission, type AwardFormOptions } from './useAwardSubmission';
+import { lookupRecorded, useAwardSubmission, type AwardFormOptions } from './useAwardSubmission';
 import type { Problems } from './useErrorSummary';
 
 type Command = { request: RegisterAwardPreparation; confirmed: boolean; uncertain: boolean };
@@ -82,20 +82,13 @@ export function useAwardForm({
       };
       return { request: { operationId: newKey(), ...body }, confirmed: false, uncertain: false };
     },
-    lookup: async (command, { check, config }) => {
-      try {
-        check();
-        const { data } = await getRegisterAward(apiClient, command.request.operationId, config());
-        check();
-        if (!isRecordedRegisterAward(data, command.request, company))
-          throw createUserFriendlyError(COPY.RECORDING_FAILED);
-        return true;
-      } catch (cause) {
-        check();
-        if (failureStatus(cause) !== 404) throw cause;
-        return false;
-      }
-    },
+    lookup: (command, { check, config }) =>
+      lookupRecorded(
+        () => getRegisterAward(apiClient, command.request.operationId, config()),
+        check,
+        (data) => isRecordedRegisterAward(data, command.request, company),
+        COPY.RECORDING_FAILED,
+      ),
     record: async (command, { check, config }) => {
       check();
       const { data } = await recordRegisterAward(apiClient, command.request, config());

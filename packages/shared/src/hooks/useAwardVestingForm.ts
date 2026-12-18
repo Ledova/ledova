@@ -3,10 +3,10 @@ import { REGISTER_AWARD_COPY as COPY } from '../constants/business/register-awar
 import { getRegisterAwardVesting, recordRegisterAwardVesting } from '../services/register-awards';
 import type { RegisterAward, RegisterAwardVestingPreparation, RegisterEvidenceFile } from '../types';
 import { utcToday } from '../utils/date';
-import { createUserFriendlyError, failureStatus } from '../utils/errors';
+import { createUserFriendlyError } from '../utils/errors';
 import { isRecordedRegisterAwardVesting } from '../utils/register-awards';
 import { useApiClient } from './useApiClient';
-import { useAwardSubmission, type AwardFormOptions } from './useAwardSubmission';
+import { lookupRecorded, useAwardSubmission, type AwardFormOptions } from './useAwardSubmission';
 import type { Problems } from './useErrorSummary';
 
 type Command = { request: RegisterAwardVestingPreparation; confirmed: boolean; uncertain: boolean };
@@ -66,20 +66,13 @@ export function useAwardVestingForm({
       };
       return { request: { operationId: newKey(), ...body }, confirmed: false, uncertain: false };
     },
-    lookup: async (command, { check, config }) => {
-      try {
-        check();
-        const { data } = await getRegisterAwardVesting(apiClient, command.request.operationId, config());
-        check();
-        if (!isRecordedRegisterAwardVesting(data, command.request, award.company))
-          throw createUserFriendlyError(COPY.VESTING_FAILED);
-        return true;
-      } catch (cause) {
-        check();
-        if (failureStatus(cause) !== 404) throw cause;
-        return false;
-      }
-    },
+    lookup: (command, { check, config }) =>
+      lookupRecorded(
+        () => getRegisterAwardVesting(apiClient, command.request.operationId, config()),
+        check,
+        (data) => isRecordedRegisterAwardVesting(data, command.request, award.company),
+        COPY.VESTING_FAILED,
+      ),
     record: async (command, { check, config }) => {
       check();
       const { data } = await recordRegisterAwardVesting(apiClient, command.request, config());
