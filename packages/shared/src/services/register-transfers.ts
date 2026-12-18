@@ -12,6 +12,7 @@ import type {
   RegisterTransferQueryParams,
   RegisterTransferMembers,
 } from '../types';
+import { arrayBufferConfig, blobConfig } from './files';
 
 export const getRegisterTransferMembers = (apiClient: AxiosInstance, token: string, config: AxiosRequestConfig = {}) =>
   apiClient.get<RegisterTransferMembers>(COMPANY_TOKEN_ENDPOINTS.REGISTER_MEMBERS(token), config);
@@ -65,20 +66,14 @@ export const downloadRegisterTransferFile = (
   const bytes = config.responseType === 'arraybuffer';
   if (kind === 'authority')
     return bytes
-      ? apiClient.get<ArrayBuffer>(COMPANY_TOKEN_ENDPOINTS.REGISTER_TRANSFER_FILE(uuid), {
-          ...config,
-          responseType: 'arraybuffer',
-        })
-      : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_TRANSFER_FILE(uuid), { ...config, responseType: 'blob' });
+      ? apiClient.get<ArrayBuffer>(COMPANY_TOKEN_ENDPOINTS.REGISTER_TRANSFER_FILE(uuid), arrayBufferConfig(config))
+      : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_TRANSFER_FILE(uuid), blobConfig(config));
   return bytes
-    ? apiClient.get<ArrayBuffer>(COMPANY_TOKEN_ENDPOINTS.REGISTER_TRANSFER_INSTRUMENT_FILE(uuid), {
-        ...config,
-        responseType: 'arraybuffer',
-      })
-    : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_TRANSFER_INSTRUMENT_FILE(uuid), {
-        ...config,
-        responseType: 'blob',
-      });
+    ? apiClient.get<ArrayBuffer>(
+        COMPANY_TOKEN_ENDPOINTS.REGISTER_TRANSFER_INSTRUMENT_FILE(uuid),
+        arrayBufferConfig(config),
+      )
+    : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_TRANSFER_INSTRUMENT_FILE(uuid), blobConfig(config));
 };
 
 export const deleteRegisterTransfer = (apiClient: AxiosInstance, uuid: string, config: AxiosRequestConfig = {}) =>

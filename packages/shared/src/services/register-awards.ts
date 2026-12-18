@@ -15,6 +15,7 @@ import type {
   RegisterAwardVestingReversalPreparation,
   RegisterAwardVestingReversalQueryParams,
 } from '../types';
+import { arrayBufferConfig, blobConfig } from './files';
 
 export const getRegisterAwards = (
   apiClient: AxiosInstance,
@@ -52,11 +53,8 @@ export const getRegisterAwardVesting = (apiClient: AxiosInstance, uuid: string, 
 
 export const downloadRegisterAwardFile = (apiClient: AxiosInstance, uuid: string, config: AxiosRequestConfig = {}) =>
   config.responseType === 'arraybuffer'
-    ? apiClient.get<ArrayBuffer>(COMPANY_TOKEN_ENDPOINTS.REGISTER_AWARD_FILE(uuid), {
-        ...config,
-        responseType: 'arraybuffer',
-      })
-    : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_AWARD_FILE(uuid), { ...config, responseType: 'blob' });
+    ? apiClient.get<ArrayBuffer>(COMPANY_TOKEN_ENDPOINTS.REGISTER_AWARD_FILE(uuid), arrayBufferConfig(config))
+    : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_AWARD_FILE(uuid), blobConfig(config));
 
 export const downloadRegisterAwardVestingFile = (
   apiClient: AxiosInstance,
@@ -64,14 +62,8 @@ export const downloadRegisterAwardVestingFile = (
   config: AxiosRequestConfig = {},
 ) =>
   config.responseType === 'arraybuffer'
-    ? apiClient.get<ArrayBuffer>(COMPANY_TOKEN_ENDPOINTS.REGISTER_AWARD_VESTING_FILE(uuid), {
-        ...config,
-        responseType: 'arraybuffer',
-      })
-    : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_AWARD_VESTING_FILE(uuid), {
-        ...config,
-        responseType: 'blob',
-      });
+    ? apiClient.get<ArrayBuffer>(COMPANY_TOKEN_ENDPOINTS.REGISTER_AWARD_VESTING_FILE(uuid), arrayBufferConfig(config))
+    : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_AWARD_VESTING_FILE(uuid), blobConfig(config));
 
 export const getRegisterAwardEnds = (
   apiClient: AxiosInstance,
@@ -98,11 +90,8 @@ export const downloadRegisterAwardEndFile = (
   config: AxiosRequestConfig = {},
 ) =>
   config.responseType === 'arraybuffer'
-    ? apiClient.get<ArrayBuffer>(COMPANY_TOKEN_ENDPOINTS.REGISTER_AWARD_END_FILE(uuid), {
-        ...config,
-        responseType: 'arraybuffer',
-      })
-    : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_AWARD_END_FILE(uuid), { ...config, responseType: 'blob' });
+    ? apiClient.get<ArrayBuffer>(COMPANY_TOKEN_ENDPOINTS.REGISTER_AWARD_END_FILE(uuid), arrayBufferConfig(config))
+    : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_AWARD_END_FILE(uuid), blobConfig(config));
 
 export const getRegisterAwardVestingReversals = (
   apiClient: AxiosInstance,
@@ -133,11 +122,8 @@ export const downloadRegisterAwardVestingReversalFile = (
   config: AxiosRequestConfig = {},
 ) =>
   config.responseType === 'arraybuffer'
-    ? apiClient.get<ArrayBuffer>(COMPANY_TOKEN_ENDPOINTS.REGISTER_AWARD_VESTING_REVERSAL_FILE(uuid), {
-        ...config,
-        responseType: 'arraybuffer',
-      })
-    : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_AWARD_VESTING_REVERSAL_FILE(uuid), {
-        ...config,
-        responseType: 'blob',
-      });
+    ? apiClient.get<ArrayBuffer>(
+        COMPANY_TOKEN_ENDPOINTS.REGISTER_AWARD_VESTING_REVERSAL_FILE(uuid),
+        arrayBufferConfig(config),
+      )
+    : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_AWARD_VESTING_REVERSAL_FILE(uuid), blobConfig(config));
