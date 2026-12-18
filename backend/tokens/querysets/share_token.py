@@ -19,15 +19,16 @@ class ShareTokenQuerySet(QuerySet):
             return self.none()
         return self.filter(company__owner=user)
 
-    def register_readable_by(self, user):
+    def _company_scope(self, method, user):
         from companies.models import Company
 
-        return self.filter(company__in=Company.objects.register_readable_by(user))
+        return self.filter(company__in=getattr(Company.objects, method)(user))
+
+    def register_readable_by(self, user):
+        return self._company_scope("register_readable_by", user)
 
     def register_preparable_by(self, user):
-        from companies.models import Company
-
-        return self.filter(company__in=Company.objects.register_preparable_by(user))
+        return self._company_scope("register_preparable_by", user)
 
     def with_company(self):
         return self.select_related("company")
