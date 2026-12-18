@@ -2,6 +2,7 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
+from companies.constants import COMPANY_ADDRESS_FIELDS
 from companies.models import Company
 from companies.services.administration import (
     company_operation,
@@ -24,12 +25,7 @@ REVIEWED_FIELDS = IDENTIFIERS | DECLARATION_FIELDS | {"name"}
 EDITABLE_FIELDS = REVIEWED_FIELDS | {
     "trading_name",
     "phone",
-    "address_line_1",
-    "address_line_2",
-    "city",
-    "state",
-    "postcode",
-    "country",
+    *COMPANY_ADDRESS_FIELDS,
     "description",
     "industry",
     "founded_year",
