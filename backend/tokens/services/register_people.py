@@ -93,18 +93,10 @@ def delete_person(*, actor, company_id, member_id):
         member = RegisterMember.objects.select_for_update().filter(pk=member_id, company=company).first()
         if member is None:
             raise NotFound(RECORD_GONE)
-        invitations = list(
-            MemberInvitation.objects.select_for_update()
-            .filter(company=company, member=member.pk)
-            .order_by("pk")
-            .values()
-        )
-        associations = list(
-            MemberAssociation.objects.select_for_update()
-            .filter(company=company, member=member.pk)
-            .order_by("pk")
-            .values()
-        )
+        invitations, associations = [
+            list(model.objects.select_for_update().filter(company=company, member=member.pk).order_by("pk").values())
+            for model in (MemberInvitation, MemberAssociation)
+        ]
         if invitations or associations:
             appointment, expires_at = current_appointment(current, company.pk, [CompanyCapability.ADMIN])
             if appointment is None:
