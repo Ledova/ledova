@@ -121,6 +121,12 @@ class Company(BaseModel):
         self.lifecycle_revision += 1
         self.save(update_fields=[*update_fields, "lifecycle_revision"])
 
+    def _transition(self, status, **fields):
+        self.status = status
+        for field, value in fields.items():
+            setattr(self, field, value)
+        self._save_transition(update_fields=["status", *fields, "updated_at"])
+
     @property
     def has_officeholder_attestation(self):
         return bool(
@@ -141,38 +147,27 @@ class Company(BaseModel):
 
     def issue_warning(self, reason: str):
         self._require_status([CompanyStatus.ACTIVE], CompanyStatus.WARNING)
-        self.status = CompanyStatus.WARNING
-        self.warning_issued_at = timezone.now()
-        self.warning_reason = reason
-        self._save_transition(update_fields=["status", "warning_issued_at", "warning_reason", "updated_at"])
+        self._transition(CompanyStatus.WARNING, warning_issued_at=timezone.now(), warning_reason=reason)
 
     def resolve_warning(self):
         self._require_status([CompanyStatus.WARNING], CompanyStatus.ACTIVE)
         self._require_activation_basis()
-        self.status = CompanyStatus.ACTIVE
-        self._save_transition(update_fields=["status", "updated_at"])
+        self._transition(CompanyStatus.ACTIVE)
 
     def suspend(self, reason: str = ""):
         self._require_status([CompanyStatus.ACTIVE, CompanyStatus.WARNING], CompanyStatus.SUSPENDED)
-        self.status = CompanyStatus.SUSPENDED
-        self.suspended_at = timezone.now()
-        self.suspension_reason = reason
-        self._save_transition(update_fields=["status", "suspended_at", "suspension_reason", "updated_at"])
+        self._transition(CompanyStatus.SUSPENDED, suspended_at=timezone.now(), suspension_reason=reason)
 
     def reinstate(self):
         self._require_status([CompanyStatus.SUSPENDED], CompanyStatus.ACTIVE)
         self._require_activation_basis()
-        self.status = CompanyStatus.ACTIVE
-        self._save_transition(update_fields=["status", "updated_at"])
+        self._transition(CompanyStatus.ACTIVE)
 
     def delist(self, reason: str):
         self._require_status(
             [CompanyStatus.ACTIVE, CompanyStatus.WARNING, CompanyStatus.SUSPENDED], CompanyStatus.DELISTED
         )
-        self.status = CompanyStatus.DELISTED
-        self.delisted_at = timezone.now()
-        self.delisting_reason = reason
-        self._save_transition(update_fields=["status", "delisted_at", "delisting_reason", "updated_at"])
+        self._transition(CompanyStatus.DELISTED, delisted_at=timezone.now(), delisting_reason=reason)
 
     @property
     def display_name(self) -> str:
