@@ -12,12 +12,11 @@ from tokens.serializers.register_decision import (
     RegisterDecideSerializer,
     RegisterDecisionSerializer,
     RegisterIssueDecisionPreviewSerializer,
+    RegisterOperationSerializer,
 )
 
 
-class RegisterTransferCreateSerializer(serializers.Serializer):
-    operation_id = serializers.UUIDField()
-    appointment = serializers.UUIDField()
+class RegisterTransferCreateSerializer(RegisterOperationSerializer):
     token_id = serializers.UUIDField()
     from_member = serializers.UUIDField()
     to_member = serializers.UUIDField()
