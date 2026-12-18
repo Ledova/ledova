@@ -204,3 +204,11 @@ export type CompanyCertificateSource = {
   readReady: boolean;
   more: { hasMore: boolean; failed: boolean; loading: boolean; onLoad: () => unknown };
 };
+
+export type ReadQuery = {
+  isError: boolean;
+  isSuccess: boolean;
+  isFetching: boolean;
+  fetchStatus: string;
+  refetch: () => unknown;
+};

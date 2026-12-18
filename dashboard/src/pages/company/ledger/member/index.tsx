@@ -16,6 +16,7 @@ import {
   useUserPreferences,
   shareCount,
   signedShares,
+  type ReadQuery,
   useShareholder,
 } from '@ledova/shared';
 import { LinkRow, Section, LoadError, QueryLoadError, Loading, Failure } from '@components/Ledger';
@@ -30,14 +31,6 @@ import { AccountCheck } from '@components/AccountCheck';
 
 const PRIVATE_NOTE =
   'Particulars, history and awards show only to someone with a current company register appointment.';
-
-interface Read {
-  isError: boolean;
-  isSuccess: boolean;
-  isFetching: boolean;
-  fetchStatus: string;
-  refetch: () => unknown;
-}
 
 export default function CompanyShareholderPage() {
   const { member = '' } = useParams();
@@ -77,7 +70,7 @@ function OwnShareholder({
   const access = useCompanyMemberAccess(company, () => crypto.randomUUID(), undefined, sourceReady);
   const [changing, setChanging] = useState(false);
   const [navigationError, setNavigationError] = useState(false);
-  const privately = (query: Read, noun: string, render: () => ReactNode) =>
+  const privately = (query: ReadQuery, noun: string, render: () => ReactNode) =>
     appointments.isError ? (
       <QueryLoadError query={appointments}>Your appointments could not be loaded.</QueryLoadError>
     ) : !appointments.isSuccess || appointments.fetchStatus !== 'idle' ? (
