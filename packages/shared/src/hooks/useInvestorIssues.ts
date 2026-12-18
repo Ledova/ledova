@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLatestRef } from './useLatestRef';
 import { useQueryClient } from '@tanstack/react-query';
 import { REGISTER_ALLOTMENT_COPY as COPY } from '../constants/business/register-allotments';
 import type { OwnCompanyAppointment, RegisterDecisionKind, TokenHoldersResponse } from '../types';
@@ -46,14 +47,11 @@ export function useInvestorIssues({
   const [decisionHolds, setDecisionHolds] = useState<Record<string, boolean>>({});
   const live = useMountedLayoutRef();
   const writeReady = useRef(false);
-  const sourceAvailable = useRef(sourceReady);
+  const sourceAvailable = useLatestRef(sourceReady);
   const privateAvailable = useRef(false);
   const appointments = useOwnAppointments(owner, accountGuard ?? guard, session ? { session } : {});
   const readable =
     appointments.isSuccess && !appointments.isFetching && hasCurrentRegisterReadAuthority(appointments.data, company);
-  useLayoutEffect(() => {
-    sourceAvailable.current = sourceReady;
-  }, [sourceReady]);
   const authority = useMemo(
     () => () => {
       guard();

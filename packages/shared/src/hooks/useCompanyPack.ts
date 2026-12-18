@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { useLatestRef } from './useLatestRef';
 import { useAbortableRequest } from './useAbortableRequest';
 import { useQueryClient } from '@tanstack/react-query';
 import { createCompanyPack } from '../services/companies';
@@ -51,10 +52,7 @@ export function useCompanyPackAuthority({
   available?: boolean;
 }) {
   const client = useQueryClient();
-  const sourceAvailable = useRef(available);
-  useLayoutEffect(() => {
-    sourceAvailable.current = available;
-  }, [available]);
+  const sourceAvailable = useLatestRef(available);
   const appointments = useOwnAppointments(owner, guard, { session });
   const appointment =
     appointments.isSuccess && !appointments.isFetching ? administrator(appointments.data, company) : undefined;

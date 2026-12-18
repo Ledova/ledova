@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useLatestRef } from './useLatestRef';
 import { useMountedRef } from './useMountedRef';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { REGISTER_MEMBER_DOCUMENT_CATEGORIES } from '../constants/business/register';
@@ -90,10 +91,7 @@ export function useMemberDocuments({
     appointments.fetchStatus === 'idle' &&
     hasCurrentRegisterReadAuthority(appointments.data, company);
   const appointment = authorised ? appointmentForRegisterStep(appointments.data, company, 'prepare') : undefined;
-  const latest = useRef({ sourceReady, holdings });
-  useLayoutEffect(() => {
-    latest.current = { sourceReady, holdings };
-  }, [sourceReady, holdings]);
+  const latest = useLatestRef({ sourceReady, holdings }, [sourceReady, holdings]);
   const check = () => {
     guard();
     if (!mounted.current || !latest.current.sourceReady)

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLatestRef } from './useLatestRef';
 import { useMountedRef } from './useMountedRef';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -54,10 +55,7 @@ export function useCompanyTeam({
     )
       throw new Error('Your signed-in account changed. Reopen company team.');
   }, [client, currentOwner, owner]);
-  const sourceAvailable = useRef(available);
-  useLayoutEffect(() => {
-    sourceAvailable.current = available;
-  }, [available]);
+  const sourceAvailable = useLatestRef(available);
   const guard = useCallback(() => {
     accountGuard();
     if (!sourceAvailable.current) throw new Error('Your company access could not be confirmed.');

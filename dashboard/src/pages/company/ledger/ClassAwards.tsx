@@ -14,6 +14,7 @@ import {
   peopleFrom,
   ownAppointmentsKey,
   READ_TIMING,
+  useLatestRef,
   useLiveRegisterRead,
   useOwnAppointments,
   registerKey,
@@ -55,11 +56,8 @@ export function ClassAwards({
   const preparation = useRef<HTMLDivElement>(null);
   const prepareAction = useRef<HTMLButtonElement>(null);
   const entered = useRef(false);
-  const heldCallback = useRef(onHeldChange);
+  const heldCallback = useLatestRef(onHeldChange);
   const editingCallback = useRef(onEditingChange);
-  useLayoutEffect(() => {
-    heldCallback.current = onHeldChange;
-  }, [onHeldChange]);
   const appointments = useOwnAppointments(owner, guard);
   const {
     check,
@@ -84,10 +82,7 @@ export function ClassAwards({
     !awards.isError &&
     !appointments.isFetching &&
     !appointments.isError;
-  const entryRead = useRef({ active, sourceReady, formHeld, editing });
-  useLayoutEffect(() => {
-    entryRead.current = { active, sourceReady, formHeld, editing };
-  }, [active, sourceReady, formHeld, editing]);
+  const entryRead = useLatestRef({ active, sourceReady, formHeld, editing }, [active, sourceReady, formHeld, editing]);
   useLayoutEffect(() => {
     editingCallback.current = onEditingChange;
     onEditingChange?.(token, editing);

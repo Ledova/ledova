@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLatestRef } from './useLatestRef';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   downloadRegisterAwardEndFile,
@@ -36,10 +36,7 @@ function useAwardRecordDownload(
   session?: OrderSubmissionSession,
 ) {
   const client = useQueryClient();
-  const latestReady = useRef({ blocked, visible });
-  useLayoutEffect(() => {
-    latestReady.current = { blocked, visible };
-  }, [blocked, visible]);
+  const latestReady = useLatestRef({ blocked, visible }, [blocked, visible]);
   const check = () => {
     guard();
     const keys = [
@@ -105,10 +102,7 @@ export function useAwardRecord({
   onReset: () => void;
 }) {
   const client = useQueryClient();
-  const available = useRef(visible && !blocked);
-  useLayoutEffect(() => {
-    available.current = visible && !blocked;
-  }, [visible, blocked]);
+  const available = useLatestRef(visible && !blocked, [visible, blocked]);
   const events = useRegisterAwardVestings(owner, award.company, award.uuid, guard, session);
   const ends = useRegisterAwardEnds(owner, award.company, award.uuid, guard, session);
   const reversals = useRegisterAwardVestingReversals(owner, award.company, award.uuid, guard, session);

@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { useLatestRef } from './useLatestRef';
 import { useMountedRef } from './useMountedRef';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { READ_TIMING } from '../constants/api';
@@ -62,10 +63,7 @@ export function useClassRights(
     !!preferences.preferences &&
     preferencesRead?.status === 'success' &&
     preferences.fetchStatus === 'idle';
-  const source = useRef({ enabled, actionsBlocked });
-  useLayoutEffect(() => {
-    source.current = { enabled, actionsBlocked };
-  }, [enabled, actionsBlocked]);
+  const source = useLatestRef({ enabled, actionsBlocked }, [enabled, actionsBlocked]);
   const guard = () => {
     if (!mounted.current || !owner || boundary.get() !== owner)
       throw createUserFriendlyError('Your signed-in account changed. Reopen the share class.');
@@ -110,10 +108,7 @@ export function useClassRights(
   const ready = enabled && query.isSuccess && query.fetchStatus === 'idle' && coherent;
   const current = ready ? (first?.current ?? null) : null;
   const appointment = ready ? (first?.administrationAppointment ?? null) : null;
-  const read = useRef({ ready, current, appointment });
-  useLayoutEffect(() => {
-    read.current = { ready, current, appointment };
-  }, [ready, current, appointment]);
+  const read = useLatestRef({ ready, current, appointment }, [ready, current, appointment]);
   const writer = useClassRightsWriter({
     guard: () => {
       actionGuard();

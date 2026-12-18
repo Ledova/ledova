@@ -8,6 +8,7 @@ import {
   FIELD_LIMITS,
   REGISTER_PARTICULARS_COPY as COPY,
   useErrorSummary,
+  useLatestRef,
   useParticularsEdit,
   useParticularsMember,
 } from '@ledova/shared';
@@ -228,10 +229,7 @@ function ParticularsForm(props: Omit<Parameters<typeof useParticularsEdit>[0], '
     if (changed && !busy) onChanged(changed);
   }, [changed, busy, onChanged]);
   const checks = useErrorSummary(problems);
-  const blocked = useRef(props.blocked);
-  useLayoutEffect(() => {
-    blocked.current = props.blocked;
-  }, [props.blocked]);
+  const blocked = useLatestRef(props.blocked);
   return (
     <View style={look.form}>
       <Field

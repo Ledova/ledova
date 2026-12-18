@@ -1,8 +1,9 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   hasCurrentRegisterReadAuthority,
   ownAppointmentsKey,
+  useLatestRef,
   useOwnAppointments,
   type OrderSubmissionOwner,
   type OwnCompanyAppointment,
@@ -17,10 +18,7 @@ export function useRegisterReadCheck(
   sourceReady: boolean,
 ) {
   const client = useQueryClient();
-  const source = useRef(sourceReady);
-  useLayoutEffect(() => {
-    source.current = sourceReady;
-  }, [sourceReady]);
+  const source = useLatestRef(sourceReady);
   const appointments = useOwnAppointments(owner, accountGuard, { session: orderSubmissionSession });
   const readable = appointments.isSuccess && hasCurrentRegisterReadAuthority(appointments.data, company);
   const check = useMemo(

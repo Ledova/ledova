@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLatestRef } from './useLatestRef';
 import { useMountedRef } from './useMountedRef';
 import { useQueryClient } from '@tanstack/react-query';
 import { deleteCompanyToken, getCompanyToken } from '../services/company-tokens';
@@ -42,7 +43,7 @@ export function useClassDeletion({
 }) {
   const apiClient = useApiClient();
   const client = useQueryClient();
-  const current = useRef({ company, classes, guard, available });
+  const current = useLatestRef({ company, classes, guard, available }, [company, classes, guard, available]);
   const mounted = useMountedRef();
   const running = useRef(false);
   const attempt = useRef<Removal | null>(null);
@@ -50,9 +51,6 @@ export function useClassDeletion({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [outcome, setOutcome] = useState('');
-  useLayoutEffect(() => {
-    current.current = { company, classes, guard, available };
-  }, [company, classes, guard, available]);
   useEffect(() => {
     onHeldChange(removal !== null);
     return () => onHeldChange(false);

@@ -1,6 +1,6 @@
 import { Field, TextInput } from '@components/Field';
 import { Choices } from '@components/Choices';
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { generatePath, Link, useSearchParams } from 'react-router-dom';
 import {
@@ -26,6 +26,7 @@ import {
   useNewShareClass,
   useNewClassRights,
   useStartedClasses,
+  useLatestRef,
 } from '@ledova/shared';
 
 import { CompanyContextNotice } from '@components/CompanyContextNotice';
@@ -101,10 +102,7 @@ export function NewClassSetup({ owner, currentOwner }: OwnerProps) {
   )
     setRetained({ company, steps });
   const context = held ? retained : company && steps ? { company, steps } : null;
-  const current = useRef({ companyUuid, steps, ready });
-  useLayoutEffect(() => {
-    current.current = { companyUuid, steps, ready };
-  }, [companyUuid, steps, ready]);
+  const current = useLatestRef({ companyUuid, steps, ready }, [companyUuid, steps, ready]);
   const checkCurrent = () => {
     guard();
     for (const key of [
