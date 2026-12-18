@@ -1,18 +1,7 @@
 import { useId } from 'react';
+import type { ChoicesProps } from '@ledova/shared';
 
-export function Choices<T extends string>({
-  legend,
-  options,
-  value,
-  onChange,
-  disabled = false,
-}: {
-  legend: string;
-  options: readonly (readonly [T, string])[];
-  value: T | '';
-  onChange: (value: T) => void;
-  disabled?: boolean;
-}) {
+export function Choices<T extends string>({ legend, options, value, onChange, disabled = false }: ChoicesProps<T>) {
   const name = useId();
   return (
     <fieldset disabled={disabled} className="min-w-0 text-sm text-text-primary">
