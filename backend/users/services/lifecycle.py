@@ -18,7 +18,6 @@ from companies.models import CompanyAppointment, CompanyAuthorityRequest
 from shared.db import atomic, current_alias, use_operator
 from users.models import (
     DeviceToken,
-    FinancialProfile,
     Notification,
     UserAccount,
     UserPreferences,
@@ -74,7 +73,6 @@ def _erase_account(user):
             profile.full_name = "Deleted User"
             profile.residential_address = None
             profile.save(update_fields=["full_name", "residential_address", "updated_at"])
-            FinancialProfile.objects.filter(user_profile=profile).delete()
             UserPreferences.objects.filter(user_profile=profile).delete()
         except UserProfile.DoesNotExist:
             pass
@@ -123,7 +121,6 @@ def restart_signup(user, email, current_password):
         if account is not None and account.role != AccountRole.INVESTOR:
             account.role = AccountRole.INVESTOR
             account.save(update_fields=["role", "updated_at"])
-        FinancialProfile.objects.filter(user_profile=profile).delete()
         TokenService.revoke_all(user)
     logger.info("Signup restarted with a new email")
     return user
@@ -147,7 +144,6 @@ def export_account_data(user):
             "is_email_verified": user.is_email_verified,
         },
         "profile": None,
-        "financial_profile": None,
         "account": None,
         "terms_acceptances": terms_acceptances,
     }
@@ -164,17 +160,6 @@ def export_account_data(user):
 
     account = UserAccount.objects.filter(user_profile=profile).first()
 
-    data["financial_profile"] = (
-        FinancialProfile.objects.filter(user_profile=profile)
-        .values(
-            "occupation",
-            "source_of_funds",
-            "source_of_funds_other_text",
-            "intended_use",
-            "intended_use_other_text",
-        )
-        .first()
-    )
     data["account"] = (
         UserAccount.objects.filter(pk=account.pk)
         .values("uuid", "account_number", "account_type", "activation_date", "created_at")

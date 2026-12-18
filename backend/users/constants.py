@@ -1,20 +1,3 @@
-SOURCE_OF_FUNDS_CHOICES = [
-    ("employment_income", "Employment income"),
-    ("savings", "Savings"),
-    ("investment_income", "Investment income"),
-    ("sale_of_assets", "Sale of assets"),
-    ("inheritance", "Inheritance"),
-    ("gift", "Gift"),
-    ("other", "Other"),
-]
-
-INTENDED_USE_CHOICES = [
-    ("long_term_investment", "Long-term investment"),
-    ("trading_crypto", "Trading crypto currencies"),
-    ("savings", "Savings"),
-    ("other", "Other"),
-]
-
 USER_ACCOUNT_TYPE_INDIVIDUAL = "individual"
 
 USER_ACCOUNT_TYPE_CHOICES = [

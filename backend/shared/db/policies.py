@@ -52,10 +52,6 @@ POLICIES = {
     "users_userprofile": (f"user_id = {PRINCIPAL}", f"user_id = {PRINCIPAL}"),
     "users_device_token": (f"user_id = {PRINCIPAL}", f"user_id = {PRINCIPAL}"),
     "notifications": (f"user_id = {PRINCIPAL}", f"user_id = {PRINCIPAL}"),
-    "users_financialprofile": (
-        _owned_through_the_profile("users_financialprofile"),
-        _owned_through_the_profile("users_financialprofile"),
-    ),
     "users_userpreferences": (
         _owned_through_the_profile("users_userpreferences"),
         _owned_through_the_profile("users_userpreferences"),

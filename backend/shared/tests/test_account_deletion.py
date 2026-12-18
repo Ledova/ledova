@@ -35,7 +35,6 @@ from tokens.models import (
 )
 from users.models import (
     DeviceToken,
-    FinancialProfile,
     Notification,
     UserPreferences,
     UserProfile,
@@ -55,8 +54,6 @@ class AccountDeletionTest(CoreFixtures, APITransactionTestCase):
             subject.email_verification_sent_at = timezone.now()
             subject.email_verification_attempts = 2
             subject.save()
-            financial = FinancialProfile.objects.create(user_profile=profile, occupation="Synthetic engineer")
-            FinancialProfile.objects.create(user_profile=self.foreign_profile, occupation="Unrelated account")
             DeviceToken.objects.create(user=subject, push_token="ExponentPushToken[deletion]", device_type="ios")
             foreign_device = DeviceToken.objects.create(
                 user=self.foreign, push_token="ExponentPushToken[untouched]", device_type="ios"
@@ -146,27 +143,13 @@ class AccountDeletionTest(CoreFixtures, APITransactionTestCase):
             format="json",
         )
         self.assertEqual(foreign_terms.status_code, 200, foreign_terms.content)
-        with use_operator():
-            financial_before = list(FinancialProfile.objects.order_by("pk").values())
-        retained_financial = member_client.get("/api/financial-profiles/")
-        self.assertEqual(retained_financial.status_code, 200, retained_financial.content)
-        self.assertEqual([row["uuid"] for row in retained_financial.json()["results"]], [str(financial.pk)])
-        self.assertEqual(retained_financial.json()["results"][0]["occupation"], "Synthetic engineer")
-        refused_financial = member_client.post("/api/financial-profiles/", {"occupation": "New"}, format="json")
-        self.assertEqual(refused_financial.status_code, 405, refused_financial.content)
-        refused_financial = member_client.patch(
-            f"/api/financial-profiles/{financial.pk}/", {"occupation": "Changed"}, format="json"
-        )
-        self.assertEqual(refused_financial.status_code, 404, refused_financial.content)
-        with use_operator():
-            self.assertEqual(list(FinancialProfile.objects.order_by("pk").values()), financial_before)
         exported = member_client.get("/api/user-profiles/export-data.json")
         self.assertEqual((exported.status_code, exported["Cache-Control"]), (200, "private, no-store"))
         self.assertEqual(exported.json()["user"]["email"], subject.email)
         self.assertEqual(set(exported.json()["profile"]), {"fullName", "residentialAddress", "createdAt"})
         self.assertEqual(exported.json()["profile"]["fullName"], profile.full_name)
         self.assertEqual(exported.json()["profile"]["residentialAddress"], profile.residential_address)
-        self.assertEqual(exported.json()["financialProfile"]["occupation"], "Synthetic engineer")
+        self.assertNotIn("financialProfile", exported.json())
         self.assertEqual(len(exported.json()["termsAcceptances"]), 1)
         self.assertEqual(exported.json()["termsAcceptances"][0]["version"], TERMS_VERSION)
         self.assertEqual(exported.json()["termsAcceptances"][0]["statement"], TERMS_STATEMENT)
@@ -184,7 +167,6 @@ class AccountDeletionTest(CoreFixtures, APITransactionTestCase):
         )
         with use_operator():
             before = {model: list(model.objects.order_by("pk").values()) for model in retained_models}
-            foreign_financial = list(FinancialProfile.objects.filter(user_profile=self.foreign_profile).values())
             foreign_preferences = list(UserPreferences.objects.filter(user_profile=self.foreign_profile).values())
         files = {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
 
@@ -232,24 +214,14 @@ class AccountDeletionTest(CoreFixtures, APITransactionTestCase):
 
         stale = APIClient()
         stale.force_authenticate(subject)
-        for path, fields, expected_status in (
-            ("/api/financial-profiles/", {"occupation": "Recreated"}, 405),
-            (
-                "/api/device-tokens/register/",
-                {"push_token": "ExponentPushToken[recreated]", "device_type": "ios"},
-                404,
-            ),
-        ):
-            with self.subTest(path=path):
-                refused = stale.post(path, fields, format="json")
-                self.assertEqual(refused.status_code, expected_status, refused.content)
-        for path, fields in (
-            (f"/api/financial-profiles/{financial.pk}/", {"occupation": "Restored"}),
-            (f"/api/user-profiles/{profile.pk}/", {"full_name": "Restored"}),
-        ):
-            with self.subTest(path=path):
-                refused = stale.patch(path, fields, format="json")
-                self.assertEqual(refused.status_code, 404, refused.content)
+        refused = stale.post(
+            "/api/device-tokens/register/",
+            {"push_token": "ExponentPushToken[recreated]", "device_type": "ios"},
+            format="json",
+        )
+        self.assertEqual(refused.status_code, 404, refused.content)
+        refused = stale.patch(f"/api/user-profiles/{profile.pk}/", {"full_name": "Restored"}, format="json")
+        self.assertEqual(refused.status_code, 404, refused.content)
 
         with use_operator():
             with patch("authentication.services.email_codes.sendgrid_client.send_email") as delivery:
@@ -283,16 +255,11 @@ class AccountDeletionTest(CoreFixtures, APITransactionTestCase):
             self.assertTrue(TokenService.is_session_live(AccessToken(foreign_access)["rjti"]))
             self.assertEqual(profile.full_name, "Deleted User")
             self.assertIsNone(profile.residential_address)
-            self.assertFalse(FinancialProfile.objects.filter(user_profile=profile).exists())
             self.assertFalse(UserPreferences.objects.filter(user_profile=profile).exists())
             self.assertFalse(DeviceToken.objects.filter(user=subject).exists())
             self.assertFalse(Notification.objects.filter(user=subject).exists())
             self.assertTrue(DeviceToken.objects.filter(pk=foreign_device.pk).exists())
             self.assertTrue(Notification.objects.filter(pk=foreign_notice.pk).exists())
-            self.assertEqual(
-                list(FinancialProfile.objects.filter(user_profile=self.foreign_profile).values()),
-                foreign_financial,
-            )
             self.assertEqual(
                 list(UserPreferences.objects.filter(user_profile=self.foreign_profile).values()),
                 foreign_preferences,

@@ -13,7 +13,6 @@ PERMISSIONS = {
         "users.view_userprofile",
         "users.view_useraccount",
         "users.change_useraccount",
-        "users.view_financialprofile",
     ),
     "operations": (
         "companies.view_company",

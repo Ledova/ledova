@@ -1,5 +1,4 @@
 from users.views.device_token import DeviceTokenViewSet
-from users.views.financial_profile import FinancialProfileViewSet
 from users.views.notification import NotificationViewSet
 from users.views.user_account import UserAccountViewSet
 from users.views.user_preferences import UserPreferencesViewSet
@@ -7,7 +6,6 @@ from users.views.user_profile import UserProfileViewSet
 
 __all__ = [
     "DeviceTokenViewSet",
-    "FinancialProfileViewSet",
     "NotificationViewSet",
     "UserAccountViewSet",
     "UserPreferencesViewSet",
