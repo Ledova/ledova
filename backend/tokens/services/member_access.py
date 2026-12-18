@@ -6,7 +6,7 @@ from datetime import timedelta
 from smtplib import SMTPException
 
 from django.core.mail import BadHeaderError
-from django.db import IntegrityError, connections
+from django.db import connections
 from django.db.models import BooleanField, F, Func, Value
 from django.shortcuts import get_object_or_404
 from django.template.loader import render_to_string
@@ -23,7 +23,11 @@ from companies.services.authority_requests import _require_requester
 from integrations.sendgrid_email import sendgrid_client
 from shared.db import current_alias, scalar
 from shared.urls import dashboard_origin
-from tokens.exceptions import InvitationEmailUnavailable, RegisterChangeConflict
+from tokens.exceptions import (
+    InvitationEmailUnavailable,
+    RegisterChangeConflict,
+    conflict_on_integrity,
+)
 from tokens.models import (
     MemberAssociation,
     MemberAssociationRevocation,
@@ -116,7 +120,7 @@ def issue_invitation(
         if not now < deadline <= now + timedelta(days=TEAM_INVITATION_MAX_DAYS):
             raise ValidationError({"acceptance_deadline": "Choose a future deadline within 30 days."})
         code = _code or secrets.token_urlsafe(32)
-        try:
+        with conflict_on_integrity():
             invitation = MemberInvitation.objects.create(
                 uuid=operation_id,
                 source_snapshot=snapshot,
@@ -124,8 +128,6 @@ def issue_invitation(
                 code_sha256=hashlib.sha256(code.encode()).hexdigest(),
                 **values,
             )
-        except IntegrityError:
-            raise RegisterChangeConflict() from None
         return invitation, code, True
 
 
@@ -249,7 +251,7 @@ def accept_invitation(*, actor, code, user_account, confirmation):
         if not _query("tokens_member_invitation_current", invitation.pk):
             raise ValidationError("The company invitation or its recorded member identity is no longer current.")
         scalar("SELECT set_config('app.member_invitation_code', %s, true)", [code])
-        try:
+        with conflict_on_integrity():
             association = MemberAssociation.objects.create(
                 invitation=invitation,
                 company=company,
@@ -260,8 +262,6 @@ def accept_invitation(*, actor, code, user_account, confirmation):
             )
             with connections[current_alias()].cursor() as cursor:
                 cursor.execute("SET CONSTRAINTS tokens_member_association_commit IMMEDIATE")
-        except IntegrityError:
-            raise RegisterChangeConflict() from None
         apply_profile(current, profile, association)
         return association
 
@@ -289,12 +289,10 @@ def revoke_association(*, actor, association_id, appointment, idempotency_key, r
             return subject
         if not subject.current:
             raise RegisterChangeConflict()
-        try:
+        with conflict_on_integrity():
             MemberAssociationRevocation.objects.create(idempotency_key=idempotency_key, **values)
             subject.current = False
             subject.save(update_fields=["current", "updated_at"])
-        except IntegrityError:
-            raise RegisterChangeConflict() from None
         return subject
 
 

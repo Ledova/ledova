@@ -1,7 +1,6 @@
 from uuid import UUID
 
 from django.apps import apps
-from django.db import IntegrityError
 from django.db.models import Q
 from django.utils import timezone
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
@@ -15,7 +14,7 @@ from companies.services.company_deletion import (
     remove,
     stored_files,
 )
-from tokens.exceptions import RegisterChangeConflict
+from tokens.exceptions import RegisterChangeConflict, conflict_on_integrity
 from tokens.models import (
     MemberAssociation,
     MemberAssociationRevocation,
@@ -153,7 +152,7 @@ def add_person(*, actor, operation_id, company, appointment, member, name, resid
             return prior, False
         if RegisterMember.objects.filter(pk=member).exists():
             raise RegisterChangeConflict()
-        try:
+        with conflict_on_integrity():
             registration = RegisterPersonRegistration.objects.create(uuid=operation_id, **expected)
             RegisterMember.objects.create(uuid=member, company=company)
             RegisterMemberParticulars.objects.create(
@@ -163,6 +162,4 @@ def add_person(*, actor, operation_id, company, appointment, member, name, resid
                 as_at=timezone.now().date(),
                 source_registration=registration,
             )
-        except IntegrityError:
-            raise RegisterChangeConflict() from None
         return registration, True
