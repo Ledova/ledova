@@ -106,6 +106,7 @@ export {
 } from './record-groups';
 export { classFacts, ownershipSummary } from './register-ownership';
 export { wholeShares } from './share-quantities';
+export { decisionTrailRows } from './decision-trail';
 export {
   memberAwards,
   memberClassPosition,

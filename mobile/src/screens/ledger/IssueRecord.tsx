@@ -4,8 +4,8 @@ import { CaretDownIcon, CaretUpIcon } from 'phosphor-react-native';
 import type { UseMutationResult } from '@tanstack/react-query';
 import {
   REGISTER_COPY,
+  decisionTrailRows,
   apiErrorSentence,
-  formatDateTime,
   type RecordSummaryProps,
   type RegisterDecisionKind,
   type RegisterProposal,
@@ -85,29 +85,11 @@ export function decisionTrail(
   proposal: RegisterProposal,
   labels: Record<RegisterDecisionKind, string>,
 ): ReactElement[] {
-  return [
-    ...[...proposal.decisions]
-      .sort((left, right) => Date.parse(left.decidedAt) - Date.parse(right.decidedAt))
-      .map((item) => (
-        <Fact key={item.uuid} label={labels[item.kind]}>
-          {`${item.decidedByName || 'Not provided'} · ${formatDateTime(item.decidedAt)}${item.reason ? ` · ${item.reason}` : ''}`}
-        </Fact>
-      )),
-    ...(proposal.decisions.length === 0 && proposal.reviewedAt
-      ? [
-          <Fact key="decided" label="Decided on">
-            {formatDateTime(proposal.reviewedAt)}
-          </Fact>,
-        ]
-      : []),
-    ...(proposal.status === 'rejected' && proposal.rejectionReason
-      ? [
-          <Fact key="rejection" label="Rejection reason">
-            {proposal.rejectionReason}
-          </Fact>,
-        ]
-      : []),
-  ];
+  return decisionTrailRows(proposal, labels).map((row) => (
+    <Fact key={row.key} label={row.label}>
+      {row.text}
+    </Fact>
+  ));
 }
 
 export function DocumentActions<Kind extends string>({
