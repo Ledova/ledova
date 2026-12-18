@@ -1,10 +1,7 @@
 import { useMemo } from 'react';
-import type { OrderSubmissionOwner } from '@ledova/shared';
+import type { OrderSubmissionOwner, OwnerProps } from '@ledova/shared';
 
-export type OwnerProps = {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-};
+export type { OwnerProps };
 
 export function ownerGuard(
   owner: OrderSubmissionOwner,
