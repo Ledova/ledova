@@ -9,7 +9,7 @@ from companies.services.company_deletion import (
     discard,
     follow_ups,
     related_rows,
-    remove_rows,
+    remove,
     stored_files,
 )
 from tokens.models import MemberAssociation, MemberInvitation
@@ -69,7 +69,14 @@ def delete_proposal(*, actor, proposal):
             raise ValidationError(NOT_PENDING)
         rows = proposal_rows(proposal)
         files = stored_files(rows)
-        remove_rows(company.pk, current.pk, appointment, DeletionScope.PROPOSAL, rows, expires_at)
+        remove(
+            company_id=company.pk,
+            actor_id=current.pk,
+            appointment_id=appointment,
+            scope=DeletionScope.PROPOSAL,
+            rows=rows,
+            expires_at=expires_at,
+        )
     discard(files)
 
 
@@ -86,6 +93,11 @@ def delete_member_invitation(*, actor, invitation):
         if MemberAssociation.objects.filter(invitation_id=invitation.pk).exists():
             raise ValidationError(ACCEPTED)
         rows = {MemberInvitation: list(MemberInvitation.objects.filter(pk=invitation.pk).values())}
-        remove_rows(
-            company.pk, current.pk, appointment, DeletionScope.INVITATION, follow_ups(rows, _unnotified), expires_at
+        remove(
+            company_id=company.pk,
+            actor_id=current.pk,
+            appointment_id=appointment,
+            scope=DeletionScope.INVITATION,
+            rows=follow_ups(rows, _unnotified),
+            expires_at=expires_at,
         )

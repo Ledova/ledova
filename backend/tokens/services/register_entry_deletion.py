@@ -12,7 +12,7 @@ from companies.services.company_deletion import (
     discard,
     follow_ups,
     related_rows,
-    remove_rows,
+    remove,
     reverse_relations,
     stored_files,
 )
@@ -203,14 +203,14 @@ def delete_register_entry(*, actor, token, entry_id):
             raise ValidationError(_first(blocking))
         rows, detached = entry_rows(entry, source)
         files = stored_files(rows)
-        remove_rows(
-            company.pk,
-            current.pk,
-            appointment,
-            DeletionScope.ENTRY,
-            follow_ups(rows, _unnotified),
-            expires_at,
+        remove(
+            company_id=company.pk,
+            actor_id=current.pk,
+            appointment_id=appointment,
+            scope=DeletionScope.ENTRY,
+            rows=follow_ups(rows, _unnotified),
             detached=detached,
             rechain=register.pk,
+            expires_at=expires_at,
         )
     discard(files)
