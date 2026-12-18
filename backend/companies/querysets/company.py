@@ -11,19 +11,17 @@ class CompanyQuerySet(QuerySet):
         sources = CompanyAppointment.objects.current_for(user, company_id, at=timezone.now())
         return self.filter(pk__in=sources.filter(capabilities__contains=[CompanyCapability.ADMIN]).values("company_id"))
 
+    def _administration(self, user):
+        return RawSQL(
+            "SELECT app_company_administration_ids() WHERE "
+            "NULLIF(current_setting('app.user_id', true), '')::bigint = %s",
+            [user.pk],
+        )
+
     def readable_by(self, user):
         if user is None or not user.is_authenticated:
             return self.none()
-        return self.filter(
-            Q(owner=user, owner__is_active=True)
-            | Q(
-                pk__in=RawSQL(
-                    "SELECT app_company_administration_ids() WHERE "
-                    "NULLIF(current_setting('app.user_id', true), '')::bigint = %s",
-                    [user.pk],
-                )
-            )
-        )
+        return self.filter(Q(owner=user, owner__is_active=True) | Q(pk__in=self._administration(user)))
 
     def register_readable_by(self, user):
         if user is None or not user.is_authenticated:
@@ -48,13 +46,7 @@ class CompanyQuerySet(QuerySet):
     def administrable_by(self, user):
         if user is None or not user.is_authenticated:
             return self.none()
-        return self.filter(
-            pk__in=RawSQL(
-                "SELECT app_company_administration_ids() WHERE "
-                "NULLIF(current_setting('app.user_id', true), '')::bigint = %s",
-                [user.pk],
-            )
-        )
+        return self.filter(pk__in=self._administration(user))
 
     def owned_by(self, user):
         if user is None or not user.is_authenticated:
