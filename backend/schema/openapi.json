@@ -15,14 +15,6 @@
             "format": "date-time",
             "type": "string"
           },
-          "financialProfile": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ExportedFinancialProfile"
-              }
-            ],
-            "nullable": true
-          },
           "profile": {
             "allOf": [
               {
@@ -44,7 +36,6 @@
         "required": [
           "account",
           "exportedAt",
-          "financialProfile",
           "profile",
           "termsAcceptances",
           "user"
@@ -420,11 +411,6 @@
           "userId"
         ],
         "type": "object"
-      },
-      "BlankEnum": {
-        "enum": [
-          ""
-        ]
       },
       "ChangePasswordRequest": {
         "properties": {
@@ -2548,37 +2534,6 @@
         ],
         "type": "object"
       },
-      "ExportedFinancialProfile": {
-        "properties": {
-          "intendedUse": {
-            "nullable": true,
-            "type": "string"
-          },
-          "intendedUseOtherText": {
-            "nullable": true,
-            "type": "string"
-          },
-          "occupation": {
-            "nullable": true,
-            "type": "string"
-          },
-          "sourceOfFunds": {
-            "nullable": true
-          },
-          "sourceOfFundsOtherText": {
-            "nullable": true,
-            "type": "string"
-          }
-        },
-        "required": [
-          "intendedUse",
-          "intendedUseOtherText",
-          "occupation",
-          "sourceOfFunds",
-          "sourceOfFundsOtherText"
-        ],
-        "type": "object"
-      },
       "ExportedProfile": {
         "properties": {
           "createdAt": {
@@ -2639,64 +2594,6 @@
           "dateJoined",
           "email",
           "isEmailVerified"
-        ],
-        "type": "object"
-      },
-      "FinancialProfile": {
-        "properties": {
-          "intendedUse": {
-            "description": "Customer's intended use of the platform\n\n* `long_term_investment` - Long-term investment\n* `trading_crypto` - Trading crypto currencies\n* `savings` - Savings\n* `other` - Other",
-            "nullable": true,
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/IntendedUseEnum"
-              },
-              {
-                "$ref": "#/components/schemas/BlankEnum"
-              },
-              {
-                "$ref": "#/components/schemas/NullEnum"
-              }
-            ]
-          },
-          "intendedUseOtherText": {
-            "description": "Specification when 'other' is selected as intended use",
-            "maxLength": 200,
-            "nullable": true,
-            "type": "string"
-          },
-          "occupation": {
-            "description": "Customer's occupation for AML/CTF risk profiling",
-            "maxLength": 200,
-            "nullable": true,
-            "type": "string"
-          },
-          "sourceOfFunds": {
-            "description": "Primary source of funds: employment_income, savings, investment_income, sale_of_assets, inheritance, gift, other",
-            "nullable": true
-          },
-          "sourceOfFundsOtherText": {
-            "description": "Specification when 'other' is selected as source of funds",
-            "maxLength": 200,
-            "nullable": true,
-            "type": "string"
-          },
-          "userProfile": {
-            "description": "Unique identifier (primary key)",
-            "format": "uuid",
-            "readOnly": true,
-            "type": "string"
-          },
-          "uuid": {
-            "description": "Unique identifier (primary key)",
-            "format": "uuid",
-            "readOnly": true,
-            "type": "string"
-          }
-        },
-        "required": [
-          "userProfile",
-          "uuid"
         ],
         "type": "object"
       },
@@ -2821,16 +2718,6 @@
         "description": "* `company_recorded` - company_recorded",
         "enum": [
           "company_recorded"
-        ],
-        "type": "string"
-      },
-      "IntendedUseEnum": {
-        "description": "* `long_term_investment` - Long-term investment\n* `trading_crypto` - Trading crypto currencies\n* `savings` - Savings\n* `other` - Other",
-        "enum": [
-          "long_term_investment",
-          "trading_crypto",
-          "savings",
-          "other"
         ],
         "type": "string"
       },
@@ -3852,11 +3739,6 @@
         ],
         "type": "string"
       },
-      "NullEnum": {
-        "enum": [
-          null
-        ]
-      },
       "Operator": {
         "properties": {
           "abn": {
@@ -4171,37 +4053,6 @@
           "results": {
             "items": {
               "$ref": "#/components/schemas/CompanyTeamInvitation"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "count",
-          "results"
-        ],
-        "type": "object"
-      },
-      "PaginatedFinancialProfileList": {
-        "properties": {
-          "count": {
-            "example": 123,
-            "type": "integer"
-          },
-          "next": {
-            "example": "http://api.example.org/accounts/?page=4",
-            "format": "uri",
-            "nullable": true,
-            "type": "string"
-          },
-          "previous": {
-            "example": "http://api.example.org/accounts/?page=2",
-            "format": "uri",
-            "nullable": true,
-            "type": "string"
-          },
-          "results": {
-            "items": {
-              "$ref": "#/components/schemas/FinancialProfile"
             },
             "type": "array"
           }
@@ -10232,63 +10083,6 @@
             "csrfHeader": []
           },
           {}
-        ],
-        "tags": [
-          "api"
-        ]
-      }
-    },
-    "/api/financial-profiles/": {
-      "get": {
-        "operationId": "api_financial_profiles_list",
-        "parameters": [
-          {
-            "description": "Which field to use when ordering the results.",
-            "in": "query",
-            "name": "ordering",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "A page number within the paginated result set.",
-            "in": "query",
-            "name": "page",
-            "required": false,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Number of results to return per page.",
-            "in": "query",
-            "name": "page_size",
-            "required": false,
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedFinancialProfileList"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
         ],
         "tags": [
           "api"

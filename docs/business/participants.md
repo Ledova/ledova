@@ -15,8 +15,8 @@ It does not verify identity, collect payslips or decide investor eligibility.
    for example after reloading the page. Choose **Individual investor** as the account type.
    Company representatives follow [company signup](companies.md#company-signup).
 2. Complete your personal profile, review it and choose **Complete signup**, which accepts the
-   Terms of Service and Privacy Policy. Signup asks no eligibility questions and collects no
-   financial-profile answers, on the web or in the app.
+   Terms of Service and Privacy Policy. Signup asks no eligibility or financial questions, on the
+   web or in the app.
 
 An unfinished account with verified email can sign in again and resume. Before verification,
 enter the same email and password on signup to request a new code. Existing passwords remain
@@ -31,7 +31,7 @@ have saved.
 
 To use a different email, enter the new address twice there with your current password. This starts
 signup again on the same account: Ledova sends a code to the new address, signs you out everywhere
-and clears your account type and your personal and financial details. A company you
+and clears your account type and your personal details. A company you
 have already saved stays with your account. Once you have chosen **Complete company setup**, or signup is complete,
 the email can no longer be changed this way.
 
@@ -114,7 +114,7 @@ action and what it does on the left, with **Export** or **Delete** on the right.
 
 - **Export data** downloads an account summary as JSON, separate from company-held records
   ([account-data export](../engineering/records.md#account-data-export)).
-- **Delete account** ends sign-in and erases personal profile and financial answers, preferences,
+- **Delete account** ends sign-in and erases the personal profile, preferences,
   device tokens and inbox notifications. Company particulars, documents and history remain
   separate.
   The confirmation explains this scope and requires the current password on web and mobile. A

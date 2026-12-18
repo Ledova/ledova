@@ -68,7 +68,6 @@ from tokens.services.register_authority import require_register_company
 from tokens.services.register_events import record_entry
 from tokens.services.register_transfers import TRANSFERS as TRANSFER_DECISIONS
 from tokens.services.register_transfers import _apply as apply_register_transfer
-from users.models import FinancialProfile
 from users.services.setup import ensure_defaults
 
 
@@ -83,7 +82,6 @@ def unfinished_signup(label, acn):
         profile.save(update_fields=["full_name", "residential_address"])
         account.role = "company"
         account.save(update_fields=["role"])
-        FinancialProfile.objects.create(user_profile=profile, occupation="Synthetic")
     with use_migrate():
         company = Company.objects.create(owner=user, name=f"Synthetic {label} Pty Ltd", acn=acn)
     return user, profile, account, company
@@ -613,7 +611,6 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
             account.refresh_from_db()
             self.assertEqual((starter.email, starter.is_email_verified), ("restart-new@example.test", False))
             self.assertEqual((profile.full_name, profile.residential_address, account.role), (None, None, "investor"))
-            self.assertFalse(FinancialProfile.objects.filter(user_profile=profile).exists())
             self.assertTrue(Company.objects.filter(pk=draft.pk, owner=starter).exists())
         submitter, _, _, submitted = unfinished_signup("restart-submitted", "808080800")
         submit_authority_request(
