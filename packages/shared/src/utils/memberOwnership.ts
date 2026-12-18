@@ -51,35 +51,18 @@ function awardHistory(award: OwnMemberRecord['awards'][number]) {
 }
 
 export function ownershipClassFacts(view: { personalOnly: boolean }, chosen: OwnershipClass, hasRecord: boolean) {
+  const fact = (label: string, value: string) => ({ label, value });
+  const count = (shares: string | null) => (shares === null ? 'Not recorded' : formatShareCount(shares));
   return [
-    { label: 'Share class', value: chosen.symbol },
-    ...(!view.personalOnly
-      ? [
-          {
-            label: 'Issued shares',
-            value: chosen.issuedSupply === null ? 'Not recorded' : formatShareCount(chosen.issuedSupply),
-          },
-        ]
-      : []),
-    ...(hasRecord
-      ? [
-          {
-            label: 'Your shares',
-            value: chosen.ownShares === null ? 'Not recorded' : formatShareCount(chosen.ownShares),
-          },
-        ]
-      : []),
+    fact('Share class', chosen.symbol),
+    ...(!view.personalOnly ? [fact('Issued shares', count(chosen.issuedSupply))] : []),
+    ...(hasRecord ? [fact('Your shares', count(chosen.ownShares))] : []),
     ...(hasRecord &&
     !view.personalOnly &&
     chosen.issuedSupply !== null &&
     chosen.issuedSupply !== '0' &&
     chosen.ownShares !== null
-      ? [
-          {
-            label: 'Your share of this class',
-            value: sharePercentage(chosen.ownShares, chosen.issuedSupply),
-          },
-        ]
+      ? [fact('Your share of this class', sharePercentage(chosen.ownShares, chosen.issuedSupply))]
       : []),
   ];
 }
