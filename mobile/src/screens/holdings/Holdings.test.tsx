@@ -317,9 +317,9 @@ const ADMINISTRATION: OwnCompanyAppointment = {
   expiresAt: null,
   revokedAt: null,
   createdAt: '2026-10-01T00:00:00Z',
-  source: 'legacy_owner',
-  declarationText: null,
-  declarationVersion: null,
+  source: 'initial',
+  declarationText: COMPANY_SIGNUP_DECLARATION,
+  declarationVersion: COMPANY_SIGNUP_DECLARATION_VERSION,
   signupTerms: null,
 };
 const READER: CompanyTeamAppointment = {

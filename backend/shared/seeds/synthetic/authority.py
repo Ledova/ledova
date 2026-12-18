@@ -1,64 +1,29 @@
-from django.conf import settings
-from django.db import connections
-from django.db.models import Q
+from uuid import uuid4
 
-from companies.models import (
-    CompanyAppointment,
-    CompanyCapability,
-    CompanyLegacyOwnerSource,
+from companies.models import CompanyAppointment, CompanyCapability
+from companies.services.authority import (
+    SIGNUP_DECLARATION_VERSION,
+    admit_authority_request,
 )
-from shared.db import atomic, current_alias, use_migrate
+from companies.services.authority_requests import submit_authority_request
+from shared.db import use_operator
 
-OWNER_PROVENANCE = "synthetic historical company owner"
 
-
-def historical_owner_appointment(company, *, provenance=OWNER_PROVENANCE):
-    with use_migrate(), atomic(durable=True):
-        existing = (
-            CompanyAppointment.objects.filter(company=company, appointee=company.owner)
-            .filter(Q(request__isnull=False) | Q(legacy_owner__isnull=False))
-            .first()
-        )
-        if existing is not None:
-            return existing
-        selected_db = connections[current_alias()]
-        with selected_db.cursor() as cursor:
-            cursor.execute("SELECT current_user")
-            if cursor.fetchone()[0] != settings.RLS_ROLES["migrate"]:
-                raise RuntimeError("Synthetic historical owner sources require the configured migration role.")
-            cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
-            cursor.execute(
-                "ALTER TABLE companies_companylegacyownersource DISABLE TRIGGER companies_legacy_owner_source_identity"
-            )
-            cursor.execute(
-                "ALTER TABLE companies_companyappointment DISABLE TRIGGER companies_initial_appointment_identity"
-            )
-        try:
-            with atomic():
-                profile = company.owner.userprofile
-                source = CompanyLegacyOwnerSource.objects.create(
-                    company=company,
-                    owner=company.owner,
-                    owner_profile=profile,
-                    provenance=provenance,
-                )
-                appointment = CompanyAppointment.objects.create(
-                    company=company,
-                    appointee=company.owner,
-                    appointee_profile=profile,
-                    legacy_owner=source,
-                    capabilities=[CompanyCapability.ADMIN],
-                    delegatable_capabilities=sorted(CompanyCapability.values),
-                )
-                with selected_db.cursor() as cursor:
-                    cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
-        finally:
-            with selected_db.cursor() as cursor:
-                cursor.execute(
-                    "ALTER TABLE companies_companylegacyownersource "
-                    "ENABLE TRIGGER companies_legacy_owner_source_identity"
-                )
-                cursor.execute(
-                    "ALTER TABLE companies_companyappointment ENABLE TRIGGER companies_initial_appointment_identity"
-                )
-        return appointment
+def owner_appointment(company):
+    with use_operator():
+        existing = CompanyAppointment.objects.filter(company=company, request__isnull=False).first()
+    if existing is not None:
+        return existing
+    proposal, _ = submit_authority_request(
+        requester=company.owner,
+        company_id=company.pk,
+        idempotency_key=uuid4(),
+        requested_capabilities=[CompanyCapability.ADMIN],
+        delegatable_capabilities=list(CompanyCapability.values),
+    )
+    return admit_authority_request(
+        requester=company.owner,
+        request_id=proposal.pk,
+        declaration_version=SIGNUP_DECLARATION_VERSION,
+        accept_declaration=True,
+    ).appointment
