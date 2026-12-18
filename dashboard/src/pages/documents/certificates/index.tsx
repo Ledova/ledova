@@ -9,6 +9,7 @@ import {
   useCompanyCertificates,
   useSubmissionOwner,
   useAuth,
+  type CertificateClass,
   type CertificateFilterValues,
   type CertificateStatus,
 } from '@ledova/shared';
@@ -19,7 +20,7 @@ import { SelectField } from '@components/SelectField';
 import { PageTitle } from '@components/PageTitle';
 import { useMemberWorkspace } from '@components/member-records/useMemberWorkspace';
 import { useCompanyContext } from '@hooks/useCompanyContext';
-import { CertificateRecords, type CertificateClass } from './CertificateRecords';
+import { CertificateRecords } from './CertificateRecords';
 import { CertificateFilters } from './CertificateFilters';
 import type { OwnerProps } from '@components/OwnerProps';
 

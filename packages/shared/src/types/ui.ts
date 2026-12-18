@@ -14,6 +14,7 @@ import type {
   CompanyTeamAppointment,
   OwnCompanyAppointment,
   RegisterAllotmentDecisionPreview,
+  RegisterEntry,
   RegisterAward,
   RegisterGrant,
   RegisterGrantDecisionPreview,
@@ -192,4 +193,14 @@ export type RegisterSetupRetained = {
   correction?: RegisterImport;
   saved?: RegisterImport;
   members: RegisterTransferMembers;
+};
+export type CertificateClass = Pick<CompanyShareTokenListItem, 'uuid' | 'name' | 'symbol'>;
+export type CompanyCertificateSource = {
+  owner: OrderSubmissionOwner;
+  register: TokenHoldersResponse;
+  entries: RegisterEntry[];
+  guard: () => void;
+  sourceReady: boolean;
+  readReady: boolean;
+  more: { hasMore: boolean; failed: boolean; loading: boolean; onLoad: () => unknown };
 };
