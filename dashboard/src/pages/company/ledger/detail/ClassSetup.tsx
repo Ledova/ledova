@@ -5,11 +5,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import {
   REGISTER_IMPORT_COPY,
   createUserFriendlyError,
-  type CompanyShareTokenListItem,
   type OrderSubmissionOwner,
-  type RegisterImport,
-  type TokenHoldersResponse,
-  type RegisterTransferMembers,
+  type RegisterSetupRetained,
   registerClassesKey,
   useOwnAppointments,
   ownAppointmentsKey,
@@ -17,7 +14,6 @@ import {
   peopleKey,
   usePeople,
   registerSteps,
-  type RegisterSteps,
   importsKey,
   useRegisterImports,
   canOpenEmptyRegister,
@@ -31,15 +27,6 @@ import { LoadError, Loading, Section } from '@components/Ledger';
 import { FormActions, PageAction } from '@components/Page';
 import { useShareholderReturn } from '@pages/company/ledger/shared/shareholders';
 import { registerPlace } from '@pages/company/ledger/shared/registerPlace';
-
-type Retained = {
-  listed: CompanyShareTokenListItem;
-  register: TokenHoldersResponse;
-  steps: RegisterSteps;
-  correction?: RegisterImport;
-  saved?: RegisterImport;
-  members: RegisterTransferMembers;
-};
 
 export function ClassSetup({
   uuid,
@@ -79,7 +66,7 @@ export function ClassSetup({
   const { state } = useLocation();
   const [held, setHeld] = useState(false);
   const keeping = held || classHeld || classContentHeld;
-  const [retained, setRetained] = useState<Retained | null>(null);
+  const [retained, setRetained] = useState<RegisterSetupRetained | null>(null);
   useHeldChange(held, onHeldChange);
   const classes = useRegisterClasses(owner, guard);
   const appointments = useOwnAppointments(owner, guard);
