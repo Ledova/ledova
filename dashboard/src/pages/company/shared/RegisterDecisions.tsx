@@ -5,6 +5,7 @@ import {
   FIELD_LIMITS,
   failureSentence,
   useConfirmedDeletion,
+  useHeldChange,
   useRegisterDecision,
   type RegisterDecisionFamily,
   type RegisterDecisionKind,
@@ -159,10 +160,7 @@ export function RegisterDecisions<Shown extends Proposal, Previewed extends Prev
   const deletable = proposal.status === 'submitted' && !!steps.prepare;
   const busy = approve.busy || apply.busy || reject.busy || removal.isPending;
   const held = busy || !!approve.recovery || !!apply.recovery || !!reject.recovery || !!active || deleting;
-  useEffect(() => {
-    onHeldChange?.(proposal.uuid, held);
-    return () => onHeldChange?.(proposal.uuid, false);
-  }, [onHeldChange, proposal.uuid, held]);
+  useHeldChange(held, (value) => onHeldChange?.(proposal.uuid, value), [onHeldChange, proposal.uuid, held]);
   const kinds: RegisterDecisionKind[] = proposal.providedBy === 'company' ? KINDS : ['reject'];
   const available = proposal.status === 'submitted' ? kinds.filter((kind) => steps[kind]) : [];
   const primaryKind = available.includes('apply') ? 'apply' : 'approve';

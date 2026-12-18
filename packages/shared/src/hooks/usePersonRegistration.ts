@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMountedRef } from './useMountedRef';
+import { useLatestRef } from './useLatestRef';
 import { useQueryClient } from '@tanstack/react-query';
 import { FIELD_LIMITS } from '../constants/business/field-limits';
 import { deleteCompanyPerson, registerCompanyPerson } from '../services/register-people';
@@ -45,16 +46,12 @@ export function usePersonRegistration({
   const [error, setError] = useState('');
   const [outcome, setOutcome] = useState('');
   const live = useMountedRef();
-  const ready = useRef(sourceReady);
+  const ready = useLatestRef(sourceReady);
   const pending = useRef<{ request: RegisterPersonRegistrationRequest; uncertain: boolean; confirmed: boolean } | null>(
     null,
   );
   const running = useRef(false);
-  const callback = useRef(onHeldChange);
-  useLayoutEffect(() => {
-    ready.current = sourceReady;
-    callback.current = onHeldChange;
-  }, [sourceReady, onHeldChange]);
+  const callback = useLatestRef(onHeldChange);
   useEffect(() => () => callback.current(false), []);
   const check = () => {
     guard();

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useHeldChange } from './useHeldChange';
 import { useLatestRef } from './useLatestRef';
 import { useQueryClient } from '@tanstack/react-query';
 import { REGISTER_GRANT_COPY as COPY } from '../constants/business/register-grants';
@@ -78,10 +79,7 @@ export function useNonPaidIssues({
   const [formHeld, setFormHeld] = useState(false);
   const { prepared, record, review } = usePreparedGrant(grants.isFetching);
   const held = formHeld || heldRecords.size > 0;
-  useEffect(() => {
-    onHeldChange?.(token, held);
-    return () => onHeldChange?.(token, false);
-  }, [token, held, onHeldChange]);
+  useHeldChange(held, (value) => onHeldChange?.(token, value), [onHeldChange, token, held]);
   const refresh = async () => {
     guard();
     await appointments.refetch({ throwOnError: true });

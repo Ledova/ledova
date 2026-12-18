@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useHeldChange } from './useHeldChange';
+import { useLatestRef } from './useLatestRef';
 import { useMountedRef } from './useMountedRef';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -161,22 +162,16 @@ export function useImportPreparation({
   const uploads = useRef<Record<string, Upload>>({});
   const pending = useRef(false);
   const mounted = useMountedRef();
-  const currentSteps = useRef(steps);
-  const currentPreparation = useRef(appointment);
-  const currentContext = useRef({
+  const currentSteps = useLatestRef(steps);
+  const currentPreparation = useLatestRef(appointment);
+  const currentContext = useLatestRef({ newEffectGuard, blocked, visible, companyMembers, emptyOpeningAllowed }, [
     newEffectGuard,
     blocked,
     visible,
     companyMembers,
     emptyOpeningAllowed,
-  });
-  const currentMembers = useRef(knownMembers);
-  useLayoutEffect(() => {
-    currentSteps.current = steps;
-    currentPreparation.current = appointment;
-    currentContext.current = { newEffectGuard, blocked, visible, companyMembers, emptyOpeningAllowed };
-    currentMembers.current = knownMembers;
-  }, [steps, appointment, newEffectGuard, blocked, visible, knownMembers, companyMembers, emptyOpeningAllowed]);
+  ]);
+  const currentMembers = useLatestRef(knownMembers);
   const check = () => {
     guard();
     if (!mounted.current) throw createUserFriendlyError(CLOSED);

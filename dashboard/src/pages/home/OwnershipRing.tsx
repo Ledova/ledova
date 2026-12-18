@@ -30,12 +30,11 @@ export function OwnershipRing({
   const container = useRef<HTMLDivElement>(null);
   const callback = useLatestRef({ onSelect, onHighlight }, [onSelect, onHighlight]);
   const controller = useRef<OwnershipRingController | null>(null);
-  const highlight = useRef(highlighted);
+  const highlight = useLatestRef(highlighted);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const theme = useTheme();
   useLayoutEffect(() => {
-    highlight.current = highlighted;
     controller.current?.highlight(highlighted);
   }, [highlighted]);
   useEffect(() => {
