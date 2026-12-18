@@ -5,6 +5,7 @@ from django.shortcuts import render
 from django.urls import reverse
 from rest_framework.exceptions import APIException
 
+from companies.constants import COMPANY_ADDRESS_FIELDS
 from companies.models import (
     Company,
     CompanyActivation,
@@ -223,12 +224,7 @@ class CompanyAdmin(NoAddDeleteAdmin, admin.ModelAdmin):
             "Address",
             {
                 "fields": [
-                    "address_line_1",
-                    "address_line_2",
-                    "city",
-                    "state",
-                    "postcode",
-                    "country",
+                    *COMPANY_ADDRESS_FIELDS,
                 ]
             },
         ),
