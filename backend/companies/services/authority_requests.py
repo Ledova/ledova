@@ -54,6 +54,12 @@ def _require_requester(user):
         )
 
 
+def _locked_requester(requester):
+    actor = get_object_or_404(get_user_model().objects.select_for_update(), pk=requester.pk)
+    _require_requester(actor)
+    return actor, get_object_or_404(UserProfile.objects.select_for_update(), user=actor)
+
+
 def _capabilities(values, field):
     if not isinstance(values, list):
         raise ValidationError({field: "Use a list of capabilities."})
@@ -133,9 +139,7 @@ def submit_authority_request(
             company = get_object_or_404(Company.objects.select_for_update(), pk=prior.company_id)
         else:
             company = get_object_or_404(Company.objects.select_for_update(), pk=company_id, owner_id=requester.pk)
-        actor = get_object_or_404(get_user_model().objects.select_for_update(), pk=requester.pk)
-        _require_requester(actor)
-        profile = get_object_or_404(UserProfile.objects.select_for_update(), user=actor)
+        actor, profile = _locked_requester(requester)
         existing = (
             CompanyAuthorityRequest.objects.select_related("withdrawal")
             .filter(requester=actor, idempotency_key=idempotency_key)

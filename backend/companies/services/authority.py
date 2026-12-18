@@ -1,4 +1,3 @@
-from django.contrib.auth import get_user_model
 from django.db import connections
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
@@ -22,13 +21,13 @@ from companies.services.administration import (
     require_another_administrator,
 )
 from companies.services.authority_requests import (
+    _locked_requester,
     _requester_principal,
     _require_requester,
     _snapshots,
 )
 from companies.validators import registered_acn_conflicts
 from shared.db import atomic, current_alias, use_app, use_operator
-from users.models import UserProfile
 
 DECLARATION_VERSION = "2026-10-04"
 DECLARATION_TEXT = (
@@ -52,9 +51,7 @@ def _require_declaration(declaration_version, accept_declaration, *, version=DEC
 def _locked_request(requester, request_id):
     proposal = get_object_or_404(CompanyAuthorityRequest, pk=request_id, requester=requester)
     company = get_object_or_404(Company.objects.select_for_update(), pk=proposal.company_id)
-    actor = get_object_or_404(get_user_model().objects.select_for_update(), pk=requester.pk)
-    _require_requester(actor)
-    profile = get_object_or_404(UserProfile.objects.select_for_update(), user=actor)
+    actor, profile = _locked_requester(requester)
     proposal = get_object_or_404(CompanyAuthorityRequest.objects.select_for_update(), pk=request_id, requester=actor)
     return actor, profile, company, proposal
 
