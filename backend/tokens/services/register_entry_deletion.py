@@ -93,10 +93,6 @@ def _source(entry):
     return found[0] if found else None
 
 
-def _records_cessations(token):
-    return RegisterImport.objects.filter(token=token, status="applied").exists()
-
-
 def _blocking(register, entry):
     history = list(with_company_event_dates(RegisterEntry.objects.filter(register=register)).order_by("sequence"))
     ceased = {
@@ -104,7 +100,7 @@ def _blocking(register, entry):
         for row in RegisterMemberCessation.objects.filter(register=register).exclude(entry_id=entry.pk)
     }
     returned = {row.member_id for row in RegisterMemberCessation.objects.filter(returned_entry_id=entry.pk)}
-    recorded = _records_cessations(register.token)
+    recorded = RegisterImport.objects.filter(token=register.token, status="applied").exists()
     old, new = defaultdict(int), defaultdict(int)
     for row in history:
         for change in row.changes:

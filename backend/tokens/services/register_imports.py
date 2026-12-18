@@ -249,15 +249,11 @@ def _stated(asic_issued_total, asic_member_count, current, asic_evidence):
     return total, count
 
 
-def _latest_import(token):
-    return RegisterImport.objects.filter(token=token, status="applied").order_by("-reviewed_at", "-uuid").first()
-
-
 def _correction_requirements(proposal):
     unmet = []
     token = proposal.token
     register = ShareRegister.objects.filter(token=token).first()
-    latest = _latest_import(token)
+    latest = RegisterImport.objects.filter(token=token, status="applied").order_by("-reviewed_at", "-uuid").first()
     if latest is None or latest.pk != proposal.correction_of_id:
         unmet.append("mirror_snapshot_changed")
     if register is None or (register.sequence, register.head_hash) != (proposal.base_sequence, proposal.base_hash):
