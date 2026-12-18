@@ -29,7 +29,7 @@ from tokens.services.register_awards import (
     record_award_vesting,
     record_award_vesting_reversal,
 )
-from tokens.views.creation import created_response
+from tokens.views.creation import created_response, created_schema
 
 
 class _AwardScopedViewSet(AuthenticatedReadOnlyViewSet):
@@ -64,9 +64,7 @@ class RegisterAwardViewSet(_AwardScopedViewSet):
         "The bounded durable producer checks current personal preparation authority and retains immutable evidence."
     )
 
-    @extend_schema(
-        request=RegisterAwardCreateSerializer, responses={201: RegisterAwardSerializer, 200: RegisterAwardSerializer}
-    )
+    @created_schema(RegisterAwardCreateSerializer, RegisterAwardSerializer)
     def create(self, request):
         return created_response(request, RegisterAwardCreateSerializer, record_award, view=self)
 
@@ -96,10 +94,7 @@ class RegisterAwardVestingViewSet(_AwardScopedViewSet):
         "The durable preparation producer serializes against the award and retains attributable evidence."
     )
 
-    @extend_schema(
-        request=RegisterAwardVestingCreateSerializer,
-        responses={201: RegisterAwardVestingSerializer, 200: RegisterAwardVestingSerializer},
-    )
+    @created_schema(RegisterAwardVestingCreateSerializer, RegisterAwardVestingSerializer)
     def create(self, request):
         return created_response(request, RegisterAwardVestingCreateSerializer, record_award_vesting, view=self)
 
@@ -124,10 +119,7 @@ class RegisterAwardEndViewSet(_AwardAdjustmentViewSet):
     scoped_model = RegisterAwardEnd
     operator_actions_because = _AwardAdjustmentViewSet.operator_actions_because
 
-    @extend_schema(
-        request=RegisterAwardEndCreateSerializer,
-        responses={201: RegisterAwardEndSerializer, 200: RegisterAwardEndSerializer},
-    )
+    @created_schema(RegisterAwardEndCreateSerializer, RegisterAwardEndSerializer)
     def create(self, request):
         return created_response(request, RegisterAwardEndCreateSerializer, record_award_end, view=self)
 
@@ -138,10 +130,7 @@ class RegisterAwardVestingReversalViewSet(_AwardAdjustmentViewSet):
     scoped_model = RegisterAwardVestingReversal
     operator_actions_because = _AwardAdjustmentViewSet.operator_actions_because
 
-    @extend_schema(
-        request=RegisterAwardVestingReversalCreateSerializer,
-        responses={201: RegisterAwardVestingReversalSerializer, 200: RegisterAwardVestingReversalSerializer},
-    )
+    @created_schema(RegisterAwardVestingReversalCreateSerializer, RegisterAwardVestingReversalSerializer)
     def create(self, request):
         return created_response(
             request, RegisterAwardVestingReversalCreateSerializer, record_award_vesting_reversal, view=self
