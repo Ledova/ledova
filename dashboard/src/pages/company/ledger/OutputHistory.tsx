@@ -4,7 +4,8 @@ import {
   inspectionCopyFacts,
   useCompanyPackHistory,
   useInspectionCopyHistory,
-  type OrderSubmissionOwner,
+  type CompanyPackHistoryProps,
+  type InspectionCopyHistoryProps,
   type OutputHistoryState,
 } from '@ledova/shared';
 import { LoadError, Loading } from '@components/Ledger';
@@ -25,17 +26,7 @@ function History<Row>({ history, render }: { history: OutputHistoryState<Row>; r
   );
 }
 
-export function InspectionCopyHistory({
-  owner,
-  token,
-  guard,
-  enabled,
-}: {
-  owner: OrderSubmissionOwner;
-  token: string;
-  guard: () => void;
-  enabled: boolean;
-}) {
+export function InspectionCopyHistory({ owner, token, guard, enabled }: InspectionCopyHistoryProps) {
   const history = useInspectionCopyHistory(owner, token, guard, enabled);
   return (
     <History
@@ -51,17 +42,7 @@ export function InspectionCopyHistory({
   );
 }
 
-export function CompanyPackHistory({
-  owner,
-  company,
-  guard,
-  enabled,
-}: {
-  owner: OrderSubmissionOwner;
-  company: string;
-  guard: () => void;
-  enabled: boolean;
-}) {
+export function CompanyPackHistory({ owner, company, guard, enabled }: CompanyPackHistoryProps) {
   const history = useCompanyPackHistory(owner, company, guard, enabled);
   return (
     <History

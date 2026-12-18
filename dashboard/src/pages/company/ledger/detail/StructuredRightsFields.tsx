@@ -4,23 +4,12 @@ import {
   preferenceMeasure,
   rightsGroupEditor,
   visibleRightsFields,
-  type ClassRightsAttributes,
+  type StructuredRightsFieldsProps,
 } from '@ledova/shared';
 import { CheckboxField, Field, TextInput } from '@components/Field';
 import { SelectField } from '@components/SelectField';
-import type { FieldCheck } from '@hooks/useErrorSummary';
 
-export function StructuredRightsFields({
-  attributes,
-  onChange,
-  disabled,
-  field,
-}: {
-  attributes: ClassRightsAttributes;
-  onChange: (attributes: ClassRightsAttributes) => void;
-  disabled: boolean;
-  field: (key: string) => FieldCheck;
-}) {
+export function StructuredRightsFields({ attributes, onChange, disabled, field }: StructuredRightsFieldsProps) {
   return (
     <div className="grid items-start gap-6 sm:grid-cols-2">
       {RIGHTS_GROUPS.map((group) => {
