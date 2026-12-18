@@ -14,6 +14,7 @@ from tokens.serializers.register_decision import (
     RegisterDecideSerializer,
     RegisterDecisionRequestSerializer,
     RegisterDecisionSerializer,
+    RegisterOperationSerializer,
 )
 
 DIGITS = r"^(0|[1-9][0-9]{0,77})$"
@@ -51,9 +52,7 @@ class RegisterEvidenceSerializer(serializers.ModelSerializer):
         return "company"
 
 
-class RegisterImportCreateSerializer(serializers.Serializer):
-    operation_id = serializers.UUIDField()
-    appointment = serializers.UUIDField()
+class RegisterImportCreateSerializer(RegisterOperationSerializer):
     token_id = serializers.UUIDField()
     source_reference = serializers.CharField(max_length=255)
     source_confirmed = serializers.BooleanField()
