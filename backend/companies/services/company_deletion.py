@@ -19,7 +19,7 @@ from companies.services.administration import (
     lock_company_actor,
     require_company_administration,
 )
-from shared.db import atomic, current_alias
+from shared.db import atomic, current_alias, scalar
 from shared.services.orphaned_files import _walk
 from shared.storage import private_file_fields, private_storage
 
@@ -207,9 +207,7 @@ def remove(
 ):
     alias = alias or current_alias()
     quote = connections[alias].ops.quote_name
-    with connections[alias].cursor() as cursor:
-        cursor.execute("SELECT txid_current()")
-        transaction_id = cursor.fetchone()[0]
+    transaction_id = scalar("SELECT txid_current()", using=alias)
     manifest = {
         model._meta.db_table: [str(row[model._meta.pk.attname]) for row in records] for model, records in rows.items()
     }
@@ -252,6 +250,18 @@ def remove(
     return receipt
 
 
+def remove_rows(company_id, actor_id, appointment_id, scope, rows, expires_at, **options):
+    return remove(
+        company_id=company_id,
+        actor_id=actor_id,
+        appointment_id=appointment_id,
+        scope=scope,
+        rows=rows,
+        expires_at=expires_at,
+        **options,
+    )
+
+
 def discard(files):
     for name in files:
         try:
@@ -274,13 +284,6 @@ def delete_company(*, actor, company_id):
         appointment, expires_at = current_appointment(current_actor, company.pk, [CompanyCapability.ADMIN])
         rows = _company_rows(company)
         files = stored_files(rows, prefix=f"companies/{company.pk}/")
-        receipt = remove(
-            company_id=company.pk,
-            actor_id=current_actor.pk,
-            appointment_id=appointment,
-            scope=DeletionScope.COMPANY,
-            rows=rows,
-            expires_at=expires_at,
-        )
+        receipt = remove_rows(company.pk, current_actor.pk, appointment, DeletionScope.COMPANY, rows, expires_at)
     discard(files)
     return receipt

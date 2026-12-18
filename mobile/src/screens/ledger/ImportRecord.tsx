@@ -1,4 +1,4 @@
-import { useCallback, type ReactNode } from 'react';
+import { useCallback } from 'react';
 import { Text, View, type ViewInstance } from 'react-native';
 import {
   REGISTER_COPY,
@@ -16,6 +16,7 @@ import {
   registerImportTotals,
   shareCount,
   useImportRecordDownload,
+  type MemberRowProps,
   type RegisterDecisionKind,
   type RegisterImport,
   type RegisterImportDecisionPreview,
@@ -35,19 +36,7 @@ const TITLES: Record<RegisterDecisionKind, string> = {
   reject: `${COPY.DECISIONS.reject} import`,
 };
 
-export function MemberRow({
-  name,
-  shares,
-  address,
-  facts,
-  children,
-}: {
-  name: string;
-  shares: string;
-  address?: string;
-  facts: ReactNode;
-  children?: ReactNode;
-}) {
+export function MemberRow({ name, shares, address, facts, children }: MemberRowProps) {
   const look = useLedgerStyles();
   return (
     <View style={look.terms}>

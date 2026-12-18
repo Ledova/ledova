@@ -13,7 +13,7 @@ from companies.services.company_deletion import (
     discard,
     follow_ups,
     related_rows,
-    remove,
+    remove_rows,
     stored_files,
 )
 from shared.db import current_alias
@@ -150,13 +150,13 @@ def delete_share_class(*, actor, token, expected_updated_at):
         )
         rows, detached = share_class_rows(token)
         files = stored_files(rows)
-        remove(
-            company_id=token.company_id,
-            actor_id=current_actor.pk,
-            appointment_id=appointment,
-            scope=DeletionScope.SHARE_CLASS,
-            rows=rows,
+        remove_rows(
+            token.company_id,
+            current_actor.pk,
+            appointment,
+            DeletionScope.SHARE_CLASS,
+            rows,
+            expires_at,
             detached=detached,
-            expires_at=expires_at,
         )
     discard(files)

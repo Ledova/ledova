@@ -12,6 +12,7 @@ import {
   useCompanySelection,
   useEditCompanyForm,
   type Company,
+  type DeleteCompanyProps,
   type EditCompanyFormProps,
 } from '@ledova/shared';
 import { Checkbox, Field } from '../../components/Field';
@@ -178,15 +179,7 @@ function CompanyDetails({
   );
 }
 
-function DeleteCompany({
-  company,
-  data,
-  onClose,
-}: {
-  company: Company;
-  data: ReturnType<typeof useCompanySelection>;
-  onClose: () => void;
-}) {
+function DeleteCompany({ company, data, onClose }: DeleteCompanyProps) {
   const styles = useCompanyStyles();
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
   const removal = useCompanyDeletion({ company, read: data, onDeleted: () => navigation.popTo('Dashboard') });
