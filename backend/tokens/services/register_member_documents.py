@@ -5,7 +5,6 @@ from rest_framework.exceptions import NotFound, ValidationError
 
 from companies.models import CompanyCapability, DeletionScope
 from companies.services.company_deletion import (
-    current_appointment,
     discard,
     follow_ups,
     remove,
@@ -22,7 +21,11 @@ from tokens.models import (
     RegisterPosition,
 )
 from tokens.services.pending_deletion import RECORD_GONE
-from tokens.services.register_authority import register_appointment, register_command
+from tokens.services.register_authority import (
+    preparer_appointment,
+    register_appointment,
+    register_command,
+)
 from tokens.services.register_evidence import evidence_snapshot, matching_bytes
 
 
@@ -208,13 +211,9 @@ def delete_member_document(*, actor, document):
         _profile,
     ):
         document = RegisterMemberDocument.objects.select_for_update().filter(pk=document.pk, company=company).first()
-        appointment, expires_at = current_appointment(
-            current, company.pk, [CompanyCapability.ADMIN, CompanyCapability.PREPARE]
-        )
         if document is None:
             raise NotFound(RECORD_GONE)
-        if appointment is None:
-            raise NotFound(NO_DOCUMENT_PREPARER)
+        appointment, expires_at = preparer_appointment(current, company.pk, NO_DOCUMENT_PREPARER)
         rows = {RegisterMemberDocument: list(RegisterMemberDocument._base_manager.filter(pk=document.pk).values())}
         evidence = RegisterEvidence._base_manager.select_for_update().filter(pk=document.evidence_id).first()
         if evidence is not None and not evidence_kept(evidence.pk, document.pk):

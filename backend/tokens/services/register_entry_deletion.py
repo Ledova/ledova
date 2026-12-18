@@ -5,10 +5,9 @@ from django.apps import apps
 from django.db.models import Exists, OuterRef, Q
 from rest_framework.exceptions import NotFound, ValidationError
 
-from companies.models import CompanyCapability, DeletionScope
+from companies.models import DeletionScope
 from companies.services.company_deletion import (
     NOT_SUPPORTED,
-    current_appointment,
     discard,
     follow_ups,
     related_rows,
@@ -36,7 +35,7 @@ from tokens.services.pending_deletion import (
     _unnotified,
 )
 from tokens.services.register import member_identities
-from tokens.services.register_authority import register_command
+from tokens.services.register_authority import preparer_appointment, register_command
 from tokens.services.register_events import with_company_event_dates
 
 DELETABLE_KINDS = (RegisterEntryKind.ISSUE, RegisterEntryKind.TRANSFER, RegisterEntryKind.CORRECTION)
@@ -174,11 +173,7 @@ def entry_rows(entry, source):
 
 def delete_register_entry(*, actor, token, entry_id):
     with register_command(actor, token.company_id, "register_entry_delete") as (company, current, _profile):
-        appointment, expires_at = current_appointment(
-            current, company.pk, [CompanyCapability.ADMIN, CompanyCapability.PREPARE]
-        )
-        if appointment is None:
-            raise NotFound(NO_ENTRY_PREPARER)
+        appointment, expires_at = preparer_appointment(current, company.pk, NO_ENTRY_PREPARER)
         token = ShareToken.objects.select_for_update().filter(pk=token.pk, company=company).first()
         register = ShareRegister.objects.select_for_update().filter(token=token).first() if token else None
         entry = RegisterEntry.objects.filter(pk=entry_id, register=register).first() if register else None
