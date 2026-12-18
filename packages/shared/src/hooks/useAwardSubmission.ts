@@ -13,6 +13,27 @@ import type { OrderSubmissionSession } from './useSubmissionOwner';
 
 type SubmissionCommand = { confirmed: boolean; uncertain: boolean };
 
+export async function lookupRecorded<T>(
+  read: () => Promise<{ data: T }>,
+  check: () => void,
+  valid: (data: T) => boolean,
+  message: string,
+  validBeforeCheck = false,
+) {
+  try {
+    check();
+    const { data } = await read();
+    const checked = validBeforeCheck ? valid(data) : null;
+    check();
+    if (checked === null ? !valid(data) : !checked) throw createUserFriendlyError(message);
+    return true;
+  } catch (cause) {
+    check();
+    if (failureStatus(cause) !== 404) throw cause;
+    return false;
+  }
+}
+
 export type AwardFormOptions = {
   appointment: OwnCompanyAppointment;
   guard: () => void;

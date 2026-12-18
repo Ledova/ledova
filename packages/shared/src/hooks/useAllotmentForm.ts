@@ -18,6 +18,7 @@ import { apiErrorSentence, createUserFriendlyError, failureStatus, refusalSenten
 import { NEW_PERSON_PROBLEMS, personRequest, type Person } from '../utils/people';
 import { allotmentAud, isPreparedRegisterAllotment } from '../utils/register-allotments';
 import { isRegisterEvidenceReceipt, settleFailedSubmission } from '../utils/register-commands';
+import { lookupRecorded } from './useAwardSubmission';
 import { useApiClient } from './useApiClient';
 import { hasProblems, type Problems } from './useErrorSummary';
 import type { OrderSubmissionSession } from './useSubmissionOwner';
@@ -189,18 +190,13 @@ export function useAllotmentForm({
       }
       let absent = false;
       if (command.uncertain && !command.confirmed) {
-        try {
-          check();
-          const { data } = await getRegisterAllotment(apiClient, command.request.operationId, config(check));
-          check();
-          if (!isPreparedRegisterAllotment(data, command.request, company))
-            throw createUserFriendlyError(COPY.PREPARATION_RECEIPT_FAILED);
-          command.confirmed = true;
-        } catch (cause) {
-          check();
-          if (failureStatus(cause) !== 404) throw cause;
-          absent = true;
-        }
+        command.confirmed = await lookupRecorded(
+          () => getRegisterAllotment(apiClient, command.request.operationId, config(check)),
+          check,
+          (data) => isPreparedRegisterAllotment(data, command.request, company),
+          COPY.PREPARATION_RECEIPT_FAILED,
+        );
+        absent = !command.confirmed;
       }
       if (!command.confirmed) {
         const dispatchGuard = command.uncertain ? check : beforeWrite;
@@ -214,16 +210,14 @@ export function useAllotmentForm({
         } catch (cause) {
           const status = failureStatus(cause);
           if (!absent || !status || status < 400 || status >= 500) throw cause;
-          check();
-          try {
-            const { data } = await getRegisterAllotment(apiClient, command.request.operationId, config(check));
-            check();
-            if (!isPreparedRegisterAllotment(data, command.request, company))
-              throw createUserFriendlyError(COPY.PREPARATION_RECEIPT_FAILED);
-            command.confirmed = true;
-          } catch (lookup) {
-            check();
-            if (failureStatus(lookup) !== 404) throw lookup;
+          if (
+            !(await lookupRecorded(
+              () => getRegisterAllotment(apiClient, command.request.operationId, config(check)),
+              check,
+              (data) => isPreparedRegisterAllotment(data, command.request, company),
+              COPY.PREPARATION_RECEIPT_FAILED,
+            ))
+          ) {
             operation.current = null;
             setHeld(false);
             setError(
@@ -231,6 +225,7 @@ export function useAllotmentForm({
             );
             return;
           }
+          command.confirmed = true;
         }
       }
       await onRecorded(command.request.operationId);
