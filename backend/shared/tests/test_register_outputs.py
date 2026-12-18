@@ -30,7 +30,7 @@ from tokens.models import (
 )
 from tokens.services.company_pack import produce_company_pack
 from tokens.services.former_holders import purge_register_exports
-from tokens.services.register import prepare_notice_figures
+from tokens.services.register_outputs import prepare_notice_figures
 
 
 class RegisterOutputsTest(CoreFixtures, APITransactionTestCase):

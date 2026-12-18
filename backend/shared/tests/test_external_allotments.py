@@ -22,8 +22,9 @@ from tokens.models import (
     RegisterPosition,
     ShareToken,
 )
-from tokens.services.register import _stored_register, months_after, outputs_due
+from tokens.services.register import _stored_register, months_after
 from tokens.services.register_events import verify_register, with_company_event_dates
+from tokens.services.register_outputs import outputs_due
 
 
 class ExternalAllotmentTest(CoreFixtures, APITransactionTestCase):
