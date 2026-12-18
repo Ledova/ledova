@@ -6,7 +6,7 @@ import { REGISTER_AWARD_UNMET_COPY } from '../constants/business/register-awards
 import { uploadRegisterEvidence } from '../services/register-commands';
 import type { OwnCompanyAppointment, RegisterEvidence, RegisterEvidenceFile } from '../types';
 import { apiErrorSentence, createUserFriendlyError, failureStatus, refusalSentence } from '../utils/errors';
-import { isRegisterEvidenceReceipt } from '../utils/register-commands';
+import { isRegisterEvidenceReceipt, settleFailedSubmission } from '../utils/register-commands';
 import { useApiClient } from './useApiClient';
 import { hasProblems, type Problems } from './useErrorSummary';
 import type { OrderSubmissionSession } from './useSubmissionOwner';
@@ -170,10 +170,7 @@ export function useAwardSubmission<Command extends SubmissionCommand>({
       operation.current = null;
     } catch (cause) {
       const status = failureStatus(cause);
-      if (operation.current && !operation.current.confirmed) {
-        if (!status || status >= 500) operation.current.uncertain = true;
-        else if (!operation.current.uncertain) operation.current = null;
-      }
+      settleFailedSubmission(operation, status);
       if (clearUploadOnConflict && status === 409 && !operation.current) upload.current = null;
       try {
         check();

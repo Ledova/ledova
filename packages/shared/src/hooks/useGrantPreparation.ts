@@ -21,6 +21,7 @@ import { guardedCall } from '../utils/guarded';
 import { readGuardedPages } from '../utils/pagination';
 import { NEW_PERSON_PROBLEMS, personRequest, type Person } from '../utils/people';
 import { isPreparedRegisterGrant } from '../utils/register-grants';
+import { settleFailedSubmission } from '../utils/register-commands';
 import { useApiClient } from './useApiClient';
 import { hasProblems, useErrorSummary, type Problems } from './useErrorSummary';
 import { useRegisterEvidenceUploads } from './useRegisterEvidenceUploads';
@@ -244,13 +245,7 @@ export function useGrantPreparation({
       onRecorded(command.request.operationId);
     } catch (failure) {
       const status = failureStatus(failure);
-      if (operation.current && !operation.current.confirmed) {
-        if (!status || status >= 500) operation.current.uncertain = true;
-        else if (!operation.current.uncertain) {
-          operation.current = null;
-          setHeld(false);
-        }
-      }
+      if (settleFailedSubmission(operation, status)) setHeld(false);
       try {
         check();
       } catch {
