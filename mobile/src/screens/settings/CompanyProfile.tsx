@@ -8,7 +8,6 @@ import {
   failureSentence,
   formatCompanyAddress,
   invalidateCompanyQueries,
-  readApiError,
   useCompanyDeletion,
   useCompanySelection,
   useEditCompanyForm,
@@ -218,17 +217,10 @@ function DeleteCompany({
 function EditCompanyForm(props: EditCompanyFormProps) {
   const styles = useCompanyStyles();
   const look = useThemedStyles((theme) => ({ form: { gap: theme.spacing.md } }));
-  const { company, target, read, onClose, draft, setDraft, pendingRef, available, problems, save } =
+  const { company, target, read, onClose, draft, setDraft, pendingRef, available, problems, save, reading } =
     useEditCompanyForm(props);
   const [checked, setChecked] = useState(false);
   usePreventRemove(save.isPending, () => {});
-  const reading = save.isError
-    ? readApiError(save.error, {
-        fallback: 'Company changes could not be saved. Try again.',
-        unanswered: 'The company changes could not be confirmed. Refresh before retrying.',
-        displayedFields: [...COMPANY_EDIT_FIELDS.map(([key]) => key), 'shareOwnershipWithMembers'],
-      })
-    : null;
   return (
     <View style={look.form}>
       {!!read.error && (

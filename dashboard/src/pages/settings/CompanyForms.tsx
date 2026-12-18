@@ -1,25 +1,18 @@
 import { CheckboxField, Field, TextInput } from '@components/Field';
 import { useEffect, useRef } from 'react';
 import { FormActions, PageAction } from '@components/Page';
-import { COMPANY_EDIT_FIELDS, readApiError, useEditCompanyForm, type EditCompanyFormProps } from '@ledova/shared';
+import { COMPANY_EDIT_FIELDS, useEditCompanyForm, type EditCompanyFormProps } from '@ledova/shared';
 import { ErrorSummary } from '@components/ErrorSummary';
 import { useErrorSummary } from '@hooks/useErrorSummary';
 import { CompanyReadNotice } from '@components/CompanyState';
 import { Failure } from '@components/Ledger';
 
 export function EditCompanyForm(props: EditCompanyFormProps) {
-  const { company, target, read, onClose, draft, setDraft, pendingRef, available, problems, save } =
+  const { company, target, read, onClose, draft, setDraft, pendingRef, available, problems, save, reading } =
     useEditCompanyForm(props);
   const checks = useErrorSummary(problems);
   const firstField = useRef<HTMLInputElement>(null);
   useEffect(() => firstField.current?.focus(), []);
-  const reading = save.isError
-    ? readApiError(save.error, {
-        fallback: 'Company changes could not be saved. Try again.',
-        unanswered: 'The company changes could not be confirmed. Refresh before retrying.',
-        displayedFields: [...COMPANY_EDIT_FIELDS.map(([key]) => key), 'shareOwnershipWithMembers'],
-      })
-    : null;
   return (
     <form
       aria-label="Edit company"
