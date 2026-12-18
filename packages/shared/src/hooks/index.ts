@@ -103,6 +103,7 @@ export { allotmentsKey } from './useRegisterAllotments';
 export { useInvestorIssues } from './useInvestorIssues';
 export { useNonPaidIssues } from './useNonPaidIssues';
 export { useHeldRecords } from './useHeldRecords';
+export { useLatestRef } from './useLatestRef';
 export { useMountedRef } from './useMountedRef';
 export { useMountedLayoutRef } from './useMountedLayoutRef';
 export { useAllotmentForm } from './useAllotmentForm';

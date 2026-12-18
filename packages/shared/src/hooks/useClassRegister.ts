@@ -1,4 +1,5 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useMemo } from 'react';
+import { useLatestRef } from './useLatestRef';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { READ_TIMING } from '../constants/api';
 import { getCompanyTokenHolders } from '../services/company-tokens';
@@ -32,10 +33,7 @@ export function useClassRegister(
     },
     [client, currentOwner, owner, purpose],
   );
-  const sourceAvailable = useRef(available);
-  useLayoutEffect(() => {
-    sourceAvailable.current = available;
-  }, [available]);
+  const sourceAvailable = useLatestRef(available);
   const sourceGuard = useMemo(
     () => () => {
       accountGuard();

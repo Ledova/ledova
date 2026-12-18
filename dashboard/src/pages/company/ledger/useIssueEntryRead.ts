@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   hasCurrentRegisterReadAuthority,
@@ -14,6 +14,7 @@ import {
   grantsKey,
   allotmentsKey,
   entriesKey,
+  useLatestRef,
 } from '@ledova/shared';
 
 export function useIssueEntryRead({
@@ -34,11 +35,8 @@ export function useIssueEntryRead({
   refreshRecords: () => Promise<unknown>;
 }) {
   const client = useQueryClient();
-  const current = useRef({ sourceReady, visible, refreshRecords });
+  const current = useLatestRef({ sourceReady, visible, refreshRecords }, [sourceReady, visible, refreshRecords]);
   const resume = useRef<() => void>(() => {});
-  useLayoutEffect(() => {
-    current.current = { sourceReady, visible, refreshRecords };
-  }, [sourceReady, visible, refreshRecords]);
   useEffect(() => {
     if (!visible) return;
     let active = true;

@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLatestRef } from './useLatestRef';
 import { useMountedRef } from './useMountedRef';
 import { useQueryClient } from '@tanstack/react-query';
 import { deleteCompanyToken, getCompanyToken, updateCompanyToken } from '../services/company-tokens';
@@ -47,10 +48,8 @@ export function useClassDetails(
   const [retry, setRetry] = useState(false);
   const [error, setError] = useState('');
   const [outcome, setOutcome] = useState('');
-  const current = useRef({ token: data.token.data, available, guard: data.guard });
-  useLayoutEffect(() => {
-    current.current = { token: data.token.data, available, guard: data.guard };
-  }, [data.token.data, available, data.guard]);
+  const subject = data.token.data;
+  const current = useLatestRef({ token: subject, available, guard: data.guard }, [subject, available, data.guard]);
   const held = !!editor || !!deleting || pending || busy;
   useEffect(() => {
     onHeldChange(held);

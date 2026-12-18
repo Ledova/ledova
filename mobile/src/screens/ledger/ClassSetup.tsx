@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { usePreventRemove } from '@react-navigation/native';
 import { randomUUID } from 'expo-crypto';
@@ -22,6 +22,7 @@ import {
   registerSteps,
   useCompanyPeople,
   useImportRegister,
+  useLatestRef,
   useNewShareClass,
   useNewClassRights,
   useOwnAppointments,
@@ -139,10 +140,7 @@ export function NewClassSetup({
     setRetained({ company: chosen, steps });
   const context = held || !ready ? retained : chosen && steps ? { company: chosen, steps } : retained;
   const showForm = available && !stale && !!context && !!steps?.prepare && (held || ready);
-  const current = useRef({ steps, ready });
-  useLayoutEffect(() => {
-    current.current = { steps, ready };
-  }, [steps, ready]);
+  const current = useLatestRef({ steps, ready }, [steps, ready]);
   const retry = () => {
     void appointments.refetch();
     void classes.refetch();

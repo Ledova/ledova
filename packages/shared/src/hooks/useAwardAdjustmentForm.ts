@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { useLatestRef } from './useLatestRef';
 import { REGISTER_AWARD_COPY as COPY } from '../constants/business/register-awards';
 import {
   getRegisterAwardEnd,
@@ -53,10 +54,7 @@ export function useAwardAdjustmentForm({
   const [companyEventOn, setCompanyEventOn] = useState('');
   const [reason, setReason] = useState('');
   const [file, setFile] = useState<RegisterEvidenceFile | null>(null);
-  const preparable = useRef(canPrepare);
-  useLayoutEffect(() => {
-    preparable.current = canPrepare;
-  }, [canPrepare]);
+  const preparable = useLatestRef(canPrepare);
   const today = utcToday();
   const whole = (value: string) => /^\d+$/.test(value);
   const problems: Problems<

@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useLatestRef } from './useLatestRef';
 import { useMountedRef } from './useMountedRef';
 import type { AxiosRequestConfig } from 'axios';
 import { REGISTER_AWARD_UNMET_COPY } from '../constants/business/register-awards';
@@ -80,10 +81,7 @@ export function useAwardSubmission<Command extends SubmissionCommand>({
   const [held, setHeld] = useState(false);
   const [error, setError] = useState('');
   const live = useMountedRef();
-  const unavailable = useRef(blocked || !visible);
-  useLayoutEffect(() => {
-    unavailable.current = blocked || !visible;
-  }, [blocked, visible]);
+  const unavailable = useLatestRef(blocked || !visible, [blocked, visible]);
   const pending = useRef(false);
   const upload = useRef<{ file: RegisterEvidenceFile; key: string; receipt: RegisterEvidence | null } | null>(null);
   const operation = useRef<Command | null>(null);

@@ -1,5 +1,5 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import type { OrderSubmissionOwner } from '@ledova/shared';
+import { useCallback, useState } from 'react';
+import { useLatestRef, type OrderSubmissionOwner } from '@ledova/shared';
 import { orderSubmissionSession } from '../services/orderSubmissions';
 
 export function useRetainedScope(
@@ -30,10 +30,7 @@ export function useRetainedScope(
     : kept && sameOwner && (sameSelection || requested === undefined || requested === kept.scope)
       ? kept.scope
       : undefined;
-  const live = useRef({ owner, epoch, scope, available: ready });
-  useLayoutEffect(() => {
-    live.current = { owner, epoch, scope, available: ready };
-  });
+  const live = useLatestRef({ owner, epoch, scope, available: ready });
   const confirmedOwner = useCallback(() => {
     const value = live.current;
     return value.available &&

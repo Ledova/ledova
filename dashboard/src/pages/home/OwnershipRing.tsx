@@ -1,5 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { formatShareCount, PERSONAL_OWNERSHIP, sharePercentage, type CompanyOwnershipSummary } from '@ledova/shared';
+import {
+  formatShareCount,
+  PERSONAL_OWNERSHIP,
+  sharePercentage,
+  type CompanyOwnershipSummary,
+  useLatestRef,
+} from '@ledova/shared';
 import { useTheme } from '@hooks/useTheme';
 import type { OwnershipRingController } from './ownershipChart';
 import { OwnershipRingPlaceholder } from './OwnershipRingPlaceholder';
@@ -22,15 +28,12 @@ export function OwnershipRing({
   onHighlight,
 }: OwnershipRingProps) {
   const container = useRef<HTMLDivElement>(null);
-  const callback = useRef({ onSelect, onHighlight });
+  const callback = useLatestRef({ onSelect, onHighlight }, [onSelect, onHighlight]);
   const controller = useRef<OwnershipRingController | null>(null);
   const highlight = useRef(highlighted);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const theme = useTheme();
-  useLayoutEffect(() => {
-    callback.current = { onSelect, onHighlight };
-  }, [onSelect, onHighlight]);
   useLayoutEffect(() => {
     highlight.current = highlighted;
     controller.current?.highlight(highlighted);

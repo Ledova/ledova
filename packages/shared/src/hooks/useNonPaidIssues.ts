@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useLatestRef } from './useLatestRef';
 import { useQueryClient } from '@tanstack/react-query';
 import { REGISTER_GRANT_COPY as COPY } from '../constants/business/register-grants';
 import type { OwnCompanyAppointment, TokenHoldersResponse } from '../types';
@@ -44,10 +45,7 @@ export function useNonPaidIssues({
 }) {
   const client = useQueryClient();
   const token = register.token.uuid;
-  const source = useRef(sourceReady);
-  useLayoutEffect(() => {
-    source.current = sourceReady;
-  }, [sourceReady]);
+  const source = useLatestRef(sourceReady);
   const appointments = useOwnAppointments(owner, accountGuard ?? guard, session ? { session } : {});
   const readable = hasCurrentRegisterReadAuthority(appointments.isSuccess ? appointments.data : [], company);
   const check = useMemo(

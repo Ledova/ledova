@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useLatestRef } from './useLatestRef';
 import { useMountedRef } from './useMountedRef';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -88,10 +89,7 @@ export function useGrantPreparation({
   const [held, setHeld] = useState(false);
   const [error, setError] = useState('');
   const mounted = useMountedRef();
-  const unavailable = useRef(blocked || !visible);
-  useLayoutEffect(() => {
-    unavailable.current = blocked || !visible;
-  }, [blocked, visible]);
+  const unavailable = useLatestRef(blocked || !visible, [blocked, visible]);
   const pending = useRef(false);
   const operation = useRef<{
     request: RegisterGrantPreparation;
