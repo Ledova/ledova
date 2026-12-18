@@ -8,10 +8,8 @@ import {
   formatDateTime,
   moreLabel,
   remainingRegisterAwardVesting,
-  type OrderSubmissionOwner,
+  type AwardRecordProps,
   type OwnCompanyAppointment,
-  type RegisterAward,
-  type RegisterGrant,
   shareCount,
   formatDate,
   formatShortDate,
@@ -47,18 +45,7 @@ export function AwardRecord({
   visible,
   onHeldChange,
   onEditingChange,
-}: {
-  owner: OrderSubmissionOwner;
-  award: RegisterAward;
-  grants: RegisterGrant[];
-  appointment?: OwnCompanyAppointment;
-  guard: () => void;
-  blocked: boolean;
-  onSettled: () => Promise<unknown>;
-  visible: boolean;
-  onHeldChange: (held: boolean) => void;
-  onEditingChange: (editing: boolean) => void;
-}) {
+}: AwardRecordProps) {
   const vestingsId = useId();
   const [adjusting, setAdjusting] = useState<{
     appointment: OwnCompanyAppointment;
