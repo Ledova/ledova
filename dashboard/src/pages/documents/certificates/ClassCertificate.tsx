@@ -4,6 +4,8 @@ import {
   formatDate,
   formatDateTime,
   useClassCertificate,
+  type ClassCertificateFormProps,
+  type ClassCertificateProps,
   type ClassCertificateSource,
 } from '@ledova/shared';
 import { useEffect, useRef, useState } from 'react';
@@ -14,11 +16,7 @@ import { BROWSER_FILES } from '@utils/saveFile';
 
 type Editing = { onEditingChange?: (entry: string, open: boolean) => void };
 
-export function ClassCertificate({
-  sourceKey,
-  onEditingChange,
-  ...source
-}: ClassCertificateSource & Editing & { sourceKey: string }) {
+export function ClassCertificate({ sourceKey, onEditingChange, ...source }: ClassCertificateProps & Editing) {
   if (!canPrepareCertificate(source.entry)) return null;
   return (
     <CertificateRequest
@@ -62,13 +60,7 @@ function CertificateRequest({ onEditingChange, ...source }: ClassCertificateSour
   );
 }
 
-function CertificateForm({
-  register,
-  entry,
-  guard,
-  sourceReady,
-  close,
-}: ClassCertificateSource & { close: () => void }) {
+function CertificateForm({ register, entry, guard, sourceReady, close }: ClassCertificateFormProps) {
   const previewButton = useRef<HTMLButtonElement>(null);
   useEffect(() => previewButton.current?.focus(), []);
   const { target, busy, error, downloaded, blocked, preview, download } = useClassCertificate({

@@ -1,8 +1,11 @@
 import type { ReactNode } from 'react';
+import type { ClassCertificateSource } from '../hooks/useClassCertificate';
 import type { FieldCheck } from '../hooks/useErrorSummary';
+import type { useCompanySelection } from '../hooks/useCompanySelection';
 import type { OrderSubmissionOwner } from '../hooks/useSubmissionOwner';
 import type {
   ClassRightsAttributes,
+  Company,
   CompanyAuthorityRequest,
   CompanyListItem,
   CompanyTeamAppointment,
@@ -138,4 +141,12 @@ export type StructuredRightsFieldsProps = {
   onChange: (attributes: ClassRightsAttributes) => void;
   disabled: boolean;
   field: (key: string) => FieldCheck;
+};
+
+export type ClassCertificateProps = ClassCertificateSource & { sourceKey: string };
+export type ClassCertificateFormProps = ClassCertificateSource & { close: () => void };
+export type DeleteCompanyProps = {
+  company: Company;
+  data: ReturnType<typeof useCompanySelection>;
+  onClose: () => void;
 };
