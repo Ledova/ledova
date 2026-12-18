@@ -35,6 +35,7 @@ export {
   OWN_APPOINTMENTS_QUERY_KEY,
   confirmedRegisterRead,
   ownAppointmentsKey,
+  refetchCurrentRegisterRead,
   useLiveRegisterRead,
   useOwnAppointments,
 } from './useOwnAppointments';

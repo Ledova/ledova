@@ -7,10 +7,8 @@ import {
   DESTINATIONS,
   REGISTER_INTRO,
   ISSUE_GROUPS,
-  hasCurrentRegisterReadAuthority,
-  ownAppointmentsKey,
+  refetchCurrentRegisterRead,
   type OrderSubmissionOwner,
-  type OwnCompanyAppointment,
   type TokenHoldersResponse,
 } from '@ledova/shared';
 import { Action, Actions, FormActions, Loading, Section, useCardStyles } from '../../components/Ledger';
@@ -212,10 +210,7 @@ function ClassIssues({
   useLayoutEffect(() => {
     refreshRef.current = async () => {
       guard();
-      await client.refetchQueries({ queryKey: ownAppointmentsKey(owner), exact: true });
-      const appointments = client.getQueryState<OwnCompanyAppointment[]>(ownAppointmentsKey(owner));
-      if (appointments?.status !== 'success' || !hasCurrentRegisterReadAuthority(appointments.data ?? [], company))
-        return;
+      if (!(await refetchCurrentRegisterRead(client, owner, company))) return;
       await Promise.allSettled([investor.refreshRecords(), nonPaid.refreshRecords()]);
     };
   });

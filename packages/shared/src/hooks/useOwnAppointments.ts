@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
-import { useQuery, type QueryState } from '@tanstack/react-query';
+import { useQuery, type QueryClient, type QueryState } from '@tanstack/react-query';
 import type { AxiosInstance } from 'axios';
 import { READ_TIMING } from '../constants/api';
 import { getOwnCompanyAppointments } from '../services/company-authority';
@@ -26,6 +26,12 @@ export function confirmedRegisterRead(state: QueryState<OwnCompanyAppointment[]>
     state.fetchStatus === 'idle' &&
     hasCurrentRegisterReadAuthority(state.data ?? [], company)
   );
+}
+
+export async function refetchCurrentRegisterRead(client: QueryClient, owner: OrderSubmissionOwner, company: string) {
+  await client.refetchQueries({ queryKey: ownAppointmentsKey(owner), exact: true });
+  const state = client.getQueryState<OwnCompanyAppointment[]>(ownAppointmentsKey(owner));
+  return state?.status === 'success' && hasCurrentRegisterReadAuthority(state.data ?? [], company);
 }
 
 export function useOwnAppointments(
