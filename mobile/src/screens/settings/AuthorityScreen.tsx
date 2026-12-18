@@ -9,7 +9,6 @@ import {
   formatShortDate,
   useAuthorityRequests,
   useSubmissionOwner,
-  type OrderSubmissionOwner,
 } from '@ledova/shared';
 import {
   Action,
@@ -28,6 +27,7 @@ import { CompanyContextNotice } from '../../components/CompanyContextNotice';
 import { Page, useRefreshControl } from '../../components/Page';
 import { useMemberRecordsState, useThemedStyles } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
+import type { OwnerProps } from '../../hooks/useOwnerGuard';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { AuthorityRequestForm } from './AuthorityRequestForm';
@@ -51,13 +51,7 @@ export function AuthorityScreen() {
   );
 }
 
-function OwnAuthorityRequests({
-  owner,
-  currentOwner,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-}) {
+function OwnAuthorityRequests({ owner, currentOwner }: OwnerProps) {
   const styles = useCompanyStyles();
   const look = useThemedStyles((theme) => ({
     hidden: { display: 'none' as const },

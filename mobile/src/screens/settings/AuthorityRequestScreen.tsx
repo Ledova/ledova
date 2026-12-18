@@ -15,7 +15,6 @@ import {
   useErrorSummary,
   useSubmissionOwner,
   type CompanyAuthorityRequest,
-  type OrderSubmissionOwner,
 } from '@ledova/shared';
 import {
   Action,
@@ -36,6 +35,7 @@ import { Checkbox } from '../../components/Field';
 import { PUBLIC_LINKS } from '../../config/publicLinks';
 import { useThemedStyles } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
+import type { OwnerProps } from '../../hooks/useOwnerGuard';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { shareDocumentCopy, shareFile } from '../../services/documentCopies';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
@@ -72,15 +72,7 @@ export function AuthorityRequestScreen({ route }: { route: RouteProp<SignedInSta
   );
 }
 
-function OwnAuthorityRequest({
-  owner,
-  currentOwner,
-  uuid,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-  uuid: string;
-}) {
+function OwnAuthorityRequest({ owner, currentOwner, uuid }: OwnerProps & { uuid: string }) {
   const styles = useCompanyStyles();
   const { history, lifecycle, opening } = useAuthorityRequests({
     owner,

@@ -14,7 +14,6 @@ import {
   useCompanyTeam,
   useSubmissionOwner,
   useUserPreferences,
-  type OrderSubmissionOwner,
   type OwnCompanyAppointment,
 } from '@ledova/shared';
 import { AccountCheck } from '../../components/AccountCheck';
@@ -35,6 +34,7 @@ import { RegisterAccess } from '../../components/RegisterAccess';
 import { SelectField } from '../../components/SelectField';
 import { useMemberRecordsState } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
+import type { OwnerProps } from '../../hooks/useOwnerGuard';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { useRetainedScope } from '../../hooks/useRetainedScope';
@@ -68,15 +68,7 @@ function InvitationTask({ fromAccount }: { fromAccount?: boolean }) {
   );
 }
 
-function OwnInvitationTask({
-  owner,
-  currentOwner,
-  onClose,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-  onClose: () => void;
-}) {
+function OwnInvitationTask({ owner, currentOwner, onClose }: OwnerProps & { onClose: () => void }) {
   const preferences = useUserPreferences();
   const client = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -146,9 +138,7 @@ function OwnTeam({
   available,
   companyUuid,
   autoAccept,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
+}: OwnerProps & {
   available: boolean;
   companyUuid: string;
   autoAccept: boolean;

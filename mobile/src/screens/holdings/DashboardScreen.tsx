@@ -24,7 +24,6 @@ import {
   useRegisterActivity,
   useSubmissionOwner,
   type ClassOwnershipHolders,
-  type OrderSubmissionOwner,
   type OwnershipClass,
   type OwnershipCompany,
   type OwnMemberRecord,
@@ -39,7 +38,7 @@ import { Pager } from '../../components/Pager';
 import { ShareClassRow } from '../../components/ShareClassRow';
 import { memberOf, useAppTheme, useMemberRecordsState, useThemedStyles } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
-import { useOwnerGuard } from '../../hooks/useOwnerGuard';
+import { useOwnerGuard, type OwnerProps } from '../../hooks/useOwnerGuard';
 import { useRecordFocus } from '../../hooks/useRecordFocus';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
@@ -147,12 +146,7 @@ function Dashboard({
   currentOwner,
   read,
   route,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-  read: Read;
-  route: RouteProp<SignedInStackParamList, 'Dashboard'>;
-}) {
+}: OwnerProps & { read: Read; route: RouteProp<SignedInStackParamList, 'Dashboard'> }) {
   const styles = useCompanyStyles();
   const theme = useAppTheme();
   const navigation = useNavigation<NavigationProp<SignedInStackParamList>>();
