@@ -1,13 +1,11 @@
 import type { ReactNode } from 'react';
-import type { OrderSubmissionOwner } from '@ledova/shared';
 import { useCompanyPageScope } from '../hooks/useCompanyPageScope';
+import type { OwnerProps } from '../hooks/useOwnerGuard';
 import { orderSubmissionSession } from '../services/orderSubmissions';
 import { Page } from './Page';
 import { CompanyAccessNotice } from './RegisterAccess';
 
-export type CompanyPageProps = {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
+export type CompanyPageProps = OwnerProps & {
   company: string;
   available: boolean;
 };

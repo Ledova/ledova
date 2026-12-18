@@ -9,7 +9,6 @@ import {
   useCompanyPack,
   useCompanyPackAuthority,
   useErrorSummary,
-  type OrderSubmissionOwner,
 } from '@ledova/shared';
 import {
   Action,
@@ -25,7 +24,7 @@ import {
 import { Page, useRefreshControl } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
 import { CompanyScopedPage } from '../../components/CompanyScopedPage';
-import { useOwnerGuard } from '../../hooks/useOwnerGuard';
+import { useOwnerGuard, type OwnerProps } from '../../hooks/useOwnerGuard';
 import { Field } from '../../components/Field';
 import { useAppTheme } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
@@ -49,12 +48,7 @@ function OwnCompanyPack({
   currentOwner,
   company,
   sourceReady,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-  company: string;
-  sourceReady: boolean;
-}) {
+}: OwnerProps & { company: string; sourceReady: boolean }) {
   const theme = useAppTheme();
   const styles = useCompanyStyles();
   const client = useQueryClient();

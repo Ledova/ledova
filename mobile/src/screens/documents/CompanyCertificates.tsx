@@ -24,6 +24,7 @@ import { Page, useRefreshControl } from '../../components/Page';
 import { Field } from '../../components/Field';
 import { SelectField } from '../../components/SelectField';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
+import type { OwnerProps } from '../../hooks/useOwnerGuard';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { DocumentClass } from './DocumentClass';
 import { ClassCertificate } from './ClassCertificate';
@@ -48,13 +49,7 @@ export function CompanyCertificates({
   company,
   chosen,
   onChoose,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-  company: string;
-  chosen: string | null;
-  onChoose: (token: string) => void;
-}) {
+}: OwnerProps & { company: string; chosen: string | null; onChoose: (token: string) => void }) {
   const navigation = useNavigation<NavigationProp<SignedInStackParamList>>();
   const styles = useCompanyStyles();
   const [filters, setFilters] = useState(UNFILTERED);
