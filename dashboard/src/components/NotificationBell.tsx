@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { BellIcon, XIcon } from '@phosphor-icons/react';
@@ -237,8 +237,7 @@ export function NotificationBell({ align }: NotificationBellProps) {
     notifications,
     isLoadingNotifications,
     notificationsFailed,
-    fetchNotifications,
-    refreshUnreadCount,
+    load,
     markAsRead,
     archive,
     markAllAsRead,
@@ -248,10 +247,6 @@ export function NotificationBell({ align }: NotificationBellProps) {
     moreNotificationsFailed,
     loadMoreNotifications,
   } = useNotifications({ refetchInterval: false });
-  const load = useCallback(() => {
-    void refreshUnreadCount();
-    return fetchNotifications();
-  }, [fetchNotifications, refreshUnreadCount]);
 
   const badgeText = unreadCount > 99 ? '99+' : String(unreadCount);
 
