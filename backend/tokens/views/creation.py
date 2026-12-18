@@ -1,6 +1,11 @@
+from drf_spectacular.utils import extend_schema
 from rest_framework.response import Response
 
 from shared.api.validation import validated
+
+
+def created_schema(request, response):
+    return extend_schema(request=request, responses={201: response, 200: response})
 
 
 def created_response(request, serializer_class, service, response_serializer=None, *, view=None):

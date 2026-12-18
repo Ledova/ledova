@@ -13,6 +13,7 @@ from tokens.models import MemberAssociation, MemberInvitation
 from tokens.serializers import member_access as schema
 from tokens.services import member_access as service
 from tokens.services.pending_deletion import delete_member_invitation
+from tokens.views.creation import created_schema
 
 FILTERS = [
     OpenApiParameter("company", OpenApiTypes.UUID),
@@ -66,10 +67,7 @@ class MemberInvitationViewSet(MemberAccessViewSet):
     def narrow(self, queryset):
         return service.company_administered(queryset.select_related("association"), self.request.user)
 
-    @extend_schema(
-        request=schema.MemberInvitationCreateSerializer,
-        responses={201: schema.MemberInvitationIssuedSerializer, 200: schema.MemberInvitationIssuedSerializer},
-    )
+    @created_schema(schema.MemberInvitationCreateSerializer, schema.MemberInvitationIssuedSerializer)
     def create(self, request):
         invitation, code, created = service.issue_invitation(
             actor=request.user, **self.body(schema.MemberInvitationCreateSerializer)
@@ -81,10 +79,7 @@ class MemberInvitationViewSet(MemberAccessViewSet):
         delete_member_invitation(actor=request.user, invitation=self.get_object())
         return Response(status=204)
 
-    @extend_schema(
-        request=schema.MemberInvitationCreateSerializer,
-        responses={201: schema.MemberInvitationEmailSerializer, 200: schema.MemberInvitationEmailSerializer},
-    )
+    @created_schema(schema.MemberInvitationCreateSerializer, schema.MemberInvitationEmailSerializer)
     @action(detail=False, methods=["post"], url_path="send-email")
     def send_email(self, request, format=None):
         invitation, created = service.send_invitation_email(

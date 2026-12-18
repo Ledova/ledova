@@ -1,4 +1,3 @@
-from drf_spectacular.utils import extend_schema
 from rest_framework.parsers import FormParser, MultiPartParser
 
 from shared.views import AuthenticatedGenericViewSet
@@ -9,7 +8,7 @@ from tokens.serializers.register_import import (
     RegisterEvidenceUploadSerializer,
 )
 from tokens.services.register_evidence import upload_register_evidence
-from tokens.views.creation import created_response
+from tokens.views.creation import created_response, created_schema
 
 
 class RegisterEvidenceViewSet(UploadProtectedView, AuthenticatedGenericViewSet):
@@ -22,10 +21,7 @@ class RegisterEvidenceViewSet(UploadProtectedView, AuthenticatedGenericViewSet):
     def narrow(self, queryset):
         return queryset.none()
 
-    @extend_schema(
-        request={"multipart/form-data": RegisterEvidenceUploadSerializer},
-        responses={201: RegisterEvidenceSerializer, 200: RegisterEvidenceSerializer},
-    )
+    @created_schema({"multipart/form-data": RegisterEvidenceUploadSerializer}, RegisterEvidenceSerializer)
     def create(self, request):
         return created_response(
             request, RegisterEvidenceUploadSerializer, upload_register_evidence, RegisterEvidenceSerializer
