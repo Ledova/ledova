@@ -16,6 +16,7 @@ import {
   type ClassRightsDraft,
 } from '../utils/class-rights';
 import { createUserFriendlyError, failureSentence, failureStatus } from '../utils/errors';
+import { guardedCall } from '../utils/guarded';
 import { isRegisterEvidenceReceipt } from '../utils/register-commands';
 import { useApiClient } from './useApiClient';
 import type { OrderSubmissionSession } from './useSubmissionOwner';
@@ -127,13 +128,14 @@ export function useClassRightsWriter({
       let operation = pending.current;
       let receipt: ClassRightsRevision | undefined;
       if (operation) {
-        const { data } = await getClassRights(
-          apiClient,
-          operation.target.token,
-          { idempotency_key: operation.request.idempotencyKey },
-          config(check),
+        const { data } = await guardedCall(check, () =>
+          getClassRights(
+            apiClient,
+            operation!.target.token,
+            { idempotency_key: operation!.request.idempotencyKey },
+            config(check),
+          ),
         );
-        check();
         receipt = data.results.find((revision) => matchesReceipt(revision, operation!));
         if (!receipt && data.results.length)
           throw createUserFriendlyError('The original class rights receipt did not match. Retry the original save.');
@@ -224,14 +226,9 @@ export function useClassRightsWriter({
         pending.current = operation;
       }
       if (!receipt) {
-        check();
-        ({ data: receipt } = await recordClassRights(
-          apiClient,
-          operation.target.token,
-          operation.request,
-          config(check),
+        ({ data: receipt } = await guardedCall(check, () =>
+          recordClassRights(apiClient, operation.target.token, operation.request, config(check)),
         ));
-        check();
         if (!matchesReceipt(receipt, operation))
           throw createUserFriendlyError('The class rights receipt could not be confirmed. Retry the original save.');
       }
