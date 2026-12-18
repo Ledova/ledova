@@ -1,6 +1,7 @@
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from companies.constants import COMPANY_ADDRESS_FIELDS
 from companies.models import Company, CompanyStatus
 from companies.serializers.capabilities import CapabilityListField
 from companies.services.administration import (
@@ -111,12 +112,7 @@ class CompanyDetailSerializer(_CompanyAdministrativeSerializer):
             "status_display",
             "email",
             "phone",
-            "address_line_1",
-            "address_line_2",
-            "city",
-            "state",
-            "postcode",
-            "country",
+            *COMPANY_ADDRESS_FIELDS,
             "activated_at",
             "description",
             "industry",
