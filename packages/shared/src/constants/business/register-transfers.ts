@@ -1,7 +1,8 @@
 import type { RegisterDecisionKind } from '../../types';
+import { REGISTER_COMMON_UNMET_COPY } from './register';
 
 export const REGISTER_TRANSFER_UNMET_COPY: Record<string, string> = {
-  appointment_capability_required: 'Your appointment does not include this step.',
+  ...REGISTER_COMMON_UNMET_COPY,
   transfer_decided: 'This transfer has already been applied or rejected.',
   already_approved: 'This transfer already has a current approval.',
   approval_required: 'Approve this transfer before applying it.',
@@ -13,18 +14,12 @@ export const REGISTER_TRANSFER_UNMET_COPY: Record<string, string> = {
     'This share class is recorded as non-transferable. Ask the company to review its class settings.',
   sufficient_holding_required: 'The transferor no longer holds enough shares for this transfer.',
   share_limit_required: 'The recipient holding exceeds the supported share limit.',
-  company_event_date_required:
-    'The company event date was not recorded. Reject this preparation and prepare it again with the company’s date.',
-  company_event_date_in_future: 'The company event date cannot be after today (UTC).',
-  effective_date_before_latest_entry:
-    'The company event date is before a later register event. Delete the later entries first, or correct the copied opening for a date before it.',
   identified_company_member_required: 'Both parties must be identified members of this company.',
   member_particulars_changed: 'A party’s particulars changed. Reject this transfer and prepare a new one.',
   member_reference_conflict:
     'The proposed new recipient already exists. Prepare a transfer to their existing member ID.',
   director_is_party: 'The approving director is a party to the transfer. Another director must approve it.',
   reason_required: 'Give a reason for rejection.',
-  reason_not_allowed: 'Approval and application take no reason.',
 };
 
 export const REGISTER_TRANSFER_STEPS = [

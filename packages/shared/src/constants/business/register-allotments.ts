@@ -1,4 +1,5 @@
 import type { RegisterDecisionKind } from '../../types';
+import { REGISTER_COMMON_UNMET_COPY } from './register';
 import { FIELD_LIMITS } from './field-limits';
 
 export const REGISTER_ALLOTMENT_COPY = {
@@ -94,7 +95,7 @@ export const REGISTER_ALLOTMENT_LIMITS: Partial<Record<keyof typeof REGISTER_ALL
 };
 
 export const REGISTER_ALLOTMENT_UNMET_COPY: Record<string, string> = {
-  appointment_capability_required: 'Your appointment does not include this step.',
+  ...REGISTER_COMMON_UNMET_COPY,
   allotment_decided: 'This allotment has already been applied or rejected.',
   already_approved: 'This allotment already has a current approval.',
   approval_required: 'Approve this allotment before applying it.',
@@ -103,16 +104,10 @@ export const REGISTER_ALLOTMENT_UNMET_COPY: Record<string, string> = {
   company_provided_evidence_required: 'Agreement, receipt and authority evidence must be provided by the company.',
   imported_register_required: 'This requires an opened, imported register for this share class.',
   share_limit_required: 'This allotment exceeds the supported share limit.',
-  company_event_date_required:
-    'The company event date was not recorded. Reject this preparation and prepare it again with the company’s date.',
-  company_event_date_in_future: 'The company event date cannot be after today (UTC).',
-  effective_date_before_latest_entry:
-    'The company event date is before a later register event. Delete the later entries first, or correct the copied opening for a date before it.',
   approving_director_conflict: 'The recipient cannot be the approving director.',
   member_reference_conflict: 'This new member already exists. Prepare a new instruction.',
   identified_company_member_required: 'Select an identified member of this company.',
   member_particulars_changed: 'Member particulars changed. Prepare a new instruction.',
   fully_paid_company_receipt_required: 'The company-recorded receipt must equal the full AUD consideration.',
   reason_required: 'Give a reason for rejection.',
-  reason_not_allowed: 'Approval and application take no reason.',
 };

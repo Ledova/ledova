@@ -17,6 +17,16 @@ export const REGISTER_MEMBER_DOCUMENT_CATEGORIES: Record<
   other: 'Other supporting document',
 };
 
+export const REGISTER_COMMON_UNMET_COPY = {
+  appointment_capability_required: 'Your appointment does not include this step.',
+  company_event_date_required:
+    'The company event date was not recorded. Reject this preparation and prepare it again with the company’s date.',
+  company_event_date_in_future: 'The company event date cannot be after today (UTC).',
+  effective_date_before_latest_entry:
+    'The company event date is before a later register event. Delete the later entries first, or correct the copied opening for a date before it.',
+  reason_not_allowed: 'Approval and application take no reason.',
+};
+
 export const STAGE_TONES: Record<string, 'waiting' | 'moving' | 'done' | 'closed'> = {
   submitted: 'waiting',
   approved: 'moving',
