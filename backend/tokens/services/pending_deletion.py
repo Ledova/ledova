@@ -13,7 +13,7 @@ from companies.services.company_deletion import (
     stored_files,
 )
 from tokens.models import MemberAssociation, MemberInvitation
-from tokens.services.register_authority import register_command
+from tokens.services.register_authority import preparer_appointment, register_command
 
 PROPOSAL_DECISIONS = {
     "RegisterAllotment": "RegisterAllotmentDecision",
@@ -60,11 +60,7 @@ def delete_proposal(*, actor, proposal):
         proposal = model.objects.select_for_update().filter(pk=proposal.pk, company_id=company.pk).first()
         if proposal is None:
             raise NotFound(RECORD_GONE)
-        appointment, expires_at = current_appointment(
-            current, company.pk, [CompanyCapability.ADMIN, CompanyCapability.PREPARE]
-        )
-        if appointment is None:
-            raise NotFound(NO_PREPARER)
+        appointment, expires_at = preparer_appointment(current, company.pk, NO_PREPARER)
         if proposal.status != "submitted":
             raise ValidationError(NOT_PENDING)
         rows = proposal_rows(proposal)

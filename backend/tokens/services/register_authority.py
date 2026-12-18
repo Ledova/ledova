@@ -7,10 +7,20 @@ from rest_framework.exceptions import NotFound, PermissionDenied
 from companies.models import REGISTER_READERS, CompanyAppointment, CompanyCapability
 from companies.services.administration import company_operation, lock_company_actor
 from companies.services.authority_requests import _requester_principal
+from companies.services.company_deletion import current_appointment
 from shared.db import atomic, use_operator
 from tokens.models import ShareRegister, ShareToken
 
 APPOINTMENT_NOT_FOUND = "Company appointment not found or no longer effective."
+
+
+def preparer_appointment(current, company_id, refusal):
+    appointment, expires_at = current_appointment(
+        current, company_id, [CompanyCapability.ADMIN, CompanyCapability.PREPARE]
+    )
+    if appointment is None:
+        raise NotFound(refusal)
+    return appointment, expires_at
 
 
 def _company_id(actor, queryset, value, detail):

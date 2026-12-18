@@ -33,6 +33,7 @@ from tokens.models import (
 from tokens.services.pending_deletion import RECORD_GONE
 from tokens.services.register_authority import (
     current_register_reader,
+    preparer_appointment,
     register_appointment,
     register_command,
     require_register_company,
@@ -88,11 +89,7 @@ def person_rows(member):
 def delete_person(*, actor, company_id, member_id):
     require_register_company(actor, company_id, [CompanyCapability.ADMIN, CompanyCapability.PREPARE])
     with register_command(actor, company_id, "register_person_delete") as (company, current, _profile):
-        appointment, expires_at = current_appointment(
-            current, company.pk, [CompanyCapability.ADMIN, CompanyCapability.PREPARE]
-        )
-        if appointment is None:
-            raise NotFound(NO_PERSON_PREPARER)
+        appointment, expires_at = preparer_appointment(current, company.pk, NO_PERSON_PREPARER)
         member = RegisterMember.objects.select_for_update().filter(pk=member_id, company=company).first()
         if member is None:
             raise NotFound(RECORD_GONE)
