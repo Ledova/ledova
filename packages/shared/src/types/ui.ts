@@ -1,10 +1,14 @@
 import type { ReactNode } from 'react';
+import type { FieldCheck } from '../hooks/useErrorSummary';
+import type { OrderSubmissionOwner } from '../hooks/useSubmissionOwner';
 import type {
+  ClassRightsAttributes,
   CompanyAuthorityRequest,
   CompanyListItem,
   CompanyTeamAppointment,
   OwnCompanyAppointment,
   RegisterAllotmentDecisionPreview,
+  RegisterAward,
   RegisterGrant,
   RegisterGrantDecisionPreview,
   UserProfile,
@@ -100,4 +104,38 @@ export type AuthorityRequestFormProps = {
   guard: () => void;
   onSuccess: (request: CompanyAuthorityRequest) => void;
   onCancel: () => void;
+};
+
+export type AwardRecordProps = {
+  owner: OrderSubmissionOwner;
+  award: RegisterAward;
+  grants: RegisterGrant[];
+  appointment?: OwnCompanyAppointment;
+  guard: () => void;
+  blocked: boolean;
+  onSettled: () => Promise<unknown>;
+  visible: boolean;
+  onHeldChange: (held: boolean) => void;
+  onEditingChange: (editing: boolean) => void;
+};
+
+export type InspectionCopyHistoryProps = {
+  owner: OrderSubmissionOwner;
+  token: string;
+  guard: () => void;
+  enabled: boolean;
+};
+
+export type CompanyPackHistoryProps = {
+  owner: OrderSubmissionOwner;
+  company: string;
+  guard: () => void;
+  enabled: boolean;
+};
+
+export type StructuredRightsFieldsProps = {
+  attributes: ClassRightsAttributes;
+  onChange: (attributes: ClassRightsAttributes) => void;
+  disabled: boolean;
+  field: (key: string) => FieldCheck;
 };
