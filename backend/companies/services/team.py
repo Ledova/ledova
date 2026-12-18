@@ -39,7 +39,7 @@ from companies.services.authority_requests import (
     _require_requester,
 )
 from companies.services.company_deletion import current_appointment, follow_ups, remove
-from shared.db import atomic, current_alias, use_app, use_operator
+from shared.db import atomic, current_alias, scalar, use_app, use_operator
 
 
 def _current(actor, company_id):
@@ -177,9 +177,8 @@ def accept_team_invitation(*, requester, code, declaration_version, accept_decla
         ):
             raise ValidationError({"code": "You already have an unrevoked, unexpired appointment for this company."})
         _require_delegation(invitation)
+        previous_code = scalar("SELECT current_setting('app.team_invitation_code', true)") or ""
         with connections[current_alias()].cursor() as cursor:
-            cursor.execute("SELECT current_setting('app.team_invitation_code', true)")
-            previous_code = cursor.fetchone()[0] or ""
             cursor.execute("SELECT set_config('app.team_invitation_code', %s, true)", [code])
         appointment = CompanyAppointment.objects.create(
             company=company,

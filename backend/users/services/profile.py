@@ -1,15 +1,12 @@
-from django.db import connections
-
 from authentication.services.terms import accept_terms
-from shared.db import atomic, current_alias
+from shared.db import atomic, scalar
 from tokens.services.register_particulars import follow_profile
 
 PARTICULARS = frozenset({"full_name", "residential_address"})
 
 
 def _mark(actor_id):
-    with connections[current_alias()].cursor() as cursor:
-        cursor.execute("SELECT set_config('app.profile_save', %s, true)", [actor_id])
+    scalar("SELECT set_config('app.profile_save', %s, true)", [actor_id])
 
 
 def save_profile(actor, serializer):

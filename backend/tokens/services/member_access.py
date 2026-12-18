@@ -21,7 +21,7 @@ from companies.models import CompanyAppointment, CompanyCapability
 from companies.services.administration import company_operation
 from companies.services.authority_requests import _require_requester
 from integrations.sendgrid_email import sendgrid_client
-from shared.db import current_alias
+from shared.db import current_alias, scalar
 from shared.urls import dashboard_origin
 from tokens.exceptions import InvitationEmailUnavailable, RegisterChangeConflict
 from tokens.models import (
@@ -50,10 +50,8 @@ NOT_FOUND = "Member association or retained company record not found."
 
 
 def _query(function, *values):
-    with connections[current_alias()].cursor() as cursor:
-        cursor.execute(f"SELECT {function}({', '.join(['%s'] * len(values))})", values)
-        result = cursor.fetchone()[0]
-        return json.loads(result) if isinstance(result, str) and result.startswith("{") else result
+    result = scalar(f"SELECT {function}({', '.join(['%s'] * len(values))})", values)
+    return json.loads(result) if isinstance(result, str) and result.startswith("{") else result
 
 
 def _identity(company, member):
@@ -250,8 +248,7 @@ def accept_invitation(*, actor, code, user_account, confirmation):
             raise ValidationError("This invitation has expired. Ask the company for a new invitation.")
         if not _query("tokens_member_invitation_current", invitation.pk):
             raise ValidationError("The company invitation or its recorded member identity is no longer current.")
-        with connections[current_alias()].cursor() as cursor:
-            cursor.execute("SELECT set_config('app.member_invitation_code', %s, true)", [code])
+        scalar("SELECT set_config('app.member_invitation_code', %s, true)", [code])
         try:
             association = MemberAssociation.objects.create(
                 invitation=invitation,
