@@ -17,7 +17,7 @@ import {
   type RegisterDecisionKind,
   type RegisterSteps,
 } from '@ledova/shared';
-import { Fact, Rows, Status } from '../../components/Ledger';
+import { Fact, ledgerDateFact, Rows, Status } from '../../components/Ledger';
 import { SHARE_SHEET_FILES } from '../../services/documentCopies';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { DocumentActions, RecordShell, RecordSummary, decisionTrail } from './IssueRecord';
@@ -116,11 +116,7 @@ export function AllotmentRecord({
               <Fact label={COPY.RECEIVED_ON}>{formatDate(allotment.contribution.receivedOn)}</Fact>
               <Fact label="Receipt attested">{formatDateTime(allotment.contribution.recordedAt)}</Fact>
               <Fact label={COPY.COMPANY_EVENT_ON}>{formatDate(allotment.companyEventOn, 'Not recorded')}</Fact>
-              {!!allotment.registerEntry &&
-                !!allotment.effectiveOn &&
-                allotment.effectiveOn !== allotment.companyEventOn && (
-                  <Fact label="Ledger date">{formatDate(allotment.effectiveOn)}</Fact>
-                )}
+              {ledgerDateFact(allotment, true)}
               <Fact label={COPY.DIRECTOR}>{allotment.approvingDirector}</Fact>
             </Rows>
             <Text style={look.muted}>{COPY.RECEIPT_NOTE}</Text>
