@@ -11,10 +11,10 @@ import {
   entriesKey,
   entryLabel,
   entryWithPeople,
-  hasCurrentRegisterReadAuthority,
   importsKey,
   openingRecordsLink,
   ownAppointmentsKey,
+  refetchCurrentRegisterRead,
   registerHoldersKey,
   registerSteps,
   useHeldRecords,
@@ -22,7 +22,6 @@ import {
   useRegisterEntryDeletion,
   useRegisterImports,
   type OrderSubmissionOwner,
-  type OwnCompanyAppointment,
   type RegisterEntry,
   type TokenHoldersResponse,
 } from '@ledova/shared';
@@ -94,9 +93,7 @@ function CompanyCorrections({
   }
   const refreshRecords = async () => {
     source.guard();
-    await client.refetchQueries({ queryKey: ownAppointmentsKey(owner), exact: true });
-    const state = client.getQueryState<OwnCompanyAppointment[]>(ownAppointmentsKey(owner));
-    if (state?.status !== 'success' || !hasCurrentRegisterReadAuthority(state.data ?? [], company)) return;
+    if (!(await refetchCurrentRegisterRead(client, owner, company))) return;
     await Promise.allSettled([refreshClass.current(), refreshParticulars.current()]);
   };
   return (

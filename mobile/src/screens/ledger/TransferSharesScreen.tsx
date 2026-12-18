@@ -10,15 +10,13 @@ import {
   TRANSFER_GROUPS,
   allPeopleKey,
   entriesKey,
-  hasCurrentRegisterReadAuthority,
-  ownAppointmentsKey,
+  refetchCurrentRegisterRead,
   registerHoldersKey,
   registerSteps,
   transfersKey,
   useHeldRecords,
   useRegisterTransfers,
   type OrderSubmissionOwner,
-  type OwnCompanyAppointment,
   type RecordRow,
   type TokenHoldersResponse,
 } from '@ledova/shared';
@@ -198,9 +196,7 @@ function ClassTransfers({
   useLayoutEffect(() => {
     refreshRef.current = async () => {
       guard();
-      await client.refetchQueries({ queryKey: ownAppointmentsKey(owner), exact: true });
-      const state = client.getQueryState<OwnCompanyAppointment[]>(ownAppointmentsKey(owner));
-      if (state?.status !== 'success' || !hasCurrentRegisterReadAuthority(state.data ?? [], company)) return;
+      if (!(await refetchCurrentRegisterRead(client, owner, company))) return;
       await transfers.refetch({ cancelRefetch: false });
     };
   });
