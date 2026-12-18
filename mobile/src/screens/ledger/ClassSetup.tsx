@@ -39,6 +39,7 @@ import {
   type RegisterTransferMember,
   type RegisterTransferMembers,
   type TokenHoldersResponse,
+  useHeldChange,
 } from '@ledova/shared';
 import { Action, FormActions, LoadError, Loading, Section } from '../../components/Ledger';
 import { Page } from '../../components/Page';
@@ -434,10 +435,7 @@ export function ClassSetup({
   const [held, setHeld] = useState(false);
   const [retained, setRetained] = useState<Retained | null>(null);
   const retaining = held || classHeld || classContentHeld;
-  useEffect(() => {
-    onHeldChange(held);
-    return () => onHeldChange(false);
-  }, [held, onHeldChange]);
+  useHeldChange(held, onHeldChange);
   const guard = useMemo(() => ownerGuard(owner, currentOwner), [owner, currentOwner]);
   const accountGuard = useMemo(() => ownerGuard(owner, accountOwner), [owner, accountOwner]);
   const classes = useRegisterClasses(owner, accountGuard, orderSubmissionSession, available);

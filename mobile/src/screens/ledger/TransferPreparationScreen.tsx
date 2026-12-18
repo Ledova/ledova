@@ -21,6 +21,7 @@ import {
   transferHolding,
   type TransferDocumentKind,
   type TransferPreparationOptions,
+  useHeldChange,
 } from '@ledova/shared';
 import { Action, Fact, FormActions, LoadError, Loading, Rows, Section } from '../../components/Ledger';
 import { Page } from '../../components/Page';
@@ -253,10 +254,7 @@ function TransferForm({
   const [step, setStep] = useState<(typeof STEPS)[number]['id']>('people');
   const stepIndex = STEPS.findIndex((item) => item.id === step);
   const locked = model.held || blocked || prepared;
-  useEffect(() => {
-    onHeldChange(model.held);
-    return () => onHeldChange(false);
-  }, [model.held, onHeldChange]);
+  useHeldChange(model.held, onHeldChange);
   const field = (key: FieldKey, label: string, accessibilityLabel?: string) => {
     const date = key.endsWith('On');
     return (

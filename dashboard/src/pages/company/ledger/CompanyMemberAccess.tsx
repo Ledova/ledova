@@ -10,6 +10,7 @@ import {
   MEMBER_INVITATION_STATUS_LABELS,
   INVITATION_FIELDS,
   useMemberAccessForm,
+  useHeldChange,
 } from '@ledova/shared';
 import { Outcome, Section, Loading, LoadError, QueryLoadError, Failure } from '@components/Ledger';
 import { PersonSelect } from '@pages/company/ledger/shared/PersonPicker';
@@ -60,10 +61,7 @@ export function CompanyMemberAccess({
     newKey: () => crypto.randomUUID(),
   });
   const checks = useErrorSummary(problems);
-  useEffect(() => {
-    onHeldChange?.(held);
-    return () => onHeldChange?.(false);
-  }, [held, onHeldChange]);
+  useHeldChange(held, onHeldChange);
   const candidateOf = new Map(candidates.map((candidate) => [candidate.uuid, candidate]));
   const { running, track } = useRunningAction();
   const [invitationView, setInvitationView] = useState({

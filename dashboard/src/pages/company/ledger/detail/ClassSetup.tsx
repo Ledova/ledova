@@ -23,6 +23,7 @@ import {
   canOpenEmptyRegister,
   importRegisterKey,
   useImportRegister,
+  useHeldChange,
 } from '@ledova/shared';
 
 import { ImportForm } from './ImportForm';
@@ -79,10 +80,7 @@ export function ClassSetup({
   const [held, setHeld] = useState(false);
   const keeping = held || classHeld || classContentHeld;
   const [retained, setRetained] = useState<Retained | null>(null);
-  useEffect(() => {
-    onHeldChange?.(held);
-    return () => onHeldChange?.(false);
-  }, [held, onHeldChange]);
+  useHeldChange(held, onHeldChange);
   const classes = useRegisterClasses(owner, guard);
   const appointments = useOwnAppointments(owner, guard);
   const listed = classes.data?.find((item) => item.uuid === uuid);

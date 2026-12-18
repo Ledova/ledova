@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { usePreventRemove } from '@react-navigation/native';
 import { Keyboard, Text, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import {
   REGISTER_MEMBER_DOCUMENT_CATEGORIES,
   UPLOAD_RULE,
+  useHeldChange,
   useMemberDocuments,
   type RegisterMemberDocument,
   type RegisterMemberDocumentCategory,
@@ -58,10 +59,12 @@ function OwnShareholderDocuments({ onHeldChange, ...props }: Props) {
   const { editor, addReason } = documents;
   const [downloading, setDownloading] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<RegisterMemberDocument | null>(null);
-  useEffect(() => {
-    onHeldChange(!!editor || documents.busy || documents.held);
-    return () => onHeldChange(false);
-  }, [editor, documents.busy, documents.held, onHeldChange]);
+  useHeldChange(!!editor || documents.busy || documents.held, onHeldChange, [
+    editor,
+    documents.busy,
+    documents.held,
+    onHeldChange,
+  ]);
   const failure = documents.error ? <ErrorText>{documents.error}</ErrorText> : null;
   const locked = documents.busy || documents.held || !documents.ready;
   usePreventRemove(documents.busy || documents.held, () => {});

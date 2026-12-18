@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useHeldChange } from './useHeldChange';
 import { useMountedRef } from './useMountedRef';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -283,10 +284,7 @@ export function useImportPreparation({
   const recovery = approve.recovery ? approve : apply.recovery ? apply : reject.recovery ? reject : null;
   const mutable = phase !== 'review';
   const held = busy || uncertain || deciding || !!recovery || !mutable;
-  useEffect(() => {
-    onHeldChange?.(held);
-    return () => onHeldChange?.(false);
-  }, [held, onHeldChange]);
+  useHeldChange(held, onHeldChange);
   const update = (change: (current: PreparationDraft) => PreparationDraft) => {
     if (held || pending.current || !canPrepare) return;
     setError('');
