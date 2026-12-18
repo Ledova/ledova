@@ -96,9 +96,10 @@ export {
   PARTICULARS_GROUPS,
   ENTRY_CHANGES_CAP,
   RECORD_GROUP_CAP,
+  decisionStatus,
   moreLabel,
   TRANSFER_GROUPS,
-  recordGroup,
+  stageStatus,
   type RecordGrouping,
   type RecordRow,
 } from './record-groups';

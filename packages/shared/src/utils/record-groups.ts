@@ -1,3 +1,5 @@
+import { STAGE_TONES } from '../constants/business/register';
+
 export type RecordGroupKey = 'decide' | 'done' | 'rejected' | 'all';
 
 type RecordEntry = { uuid: string; stage: string; companyEventOn: string | null; createdAt: string };
@@ -58,8 +60,26 @@ export const PARTICULARS_GROUPS: RecordGrouping = [
   { key: 'all', more: { show: (count) => moreLabel(false, count, 'changes'), hide: moreLabel(true, 0, 'changes') } },
 ];
 
-export function recordGroup(grouping: RecordGrouping, stage: string): RecordGroupKey {
+function recordGroup(grouping: RecordGrouping, stage: string): RecordGroupKey {
   return grouping.find(({ stages }) => !stages || stages.includes(stage))?.key ?? 'decide';
+}
+
+export function stageStatus<Stage extends string>(stage: Stage, stages: Partial<Record<Stage, string>>) {
+  return {
+    tone: STAGE_TONES[stage] ?? 'waiting',
+    label: stages[stage] ?? stage,
+  };
+}
+
+export function decisionStatus<Stage extends string>(
+  stage: Stage,
+  grouping: RecordGrouping,
+  stages: Partial<Record<Stage, string>>,
+  approvedLabel?: string,
+) {
+  if (recordGroup(grouping, stage) !== 'decide') return undefined;
+  const status = stageStatus(stage, stages);
+  return stage === 'approved' && approvedLabel ? { ...status, label: approvedLabel } : status;
 }
 
 function newestFirst(left: RecordEntry, right: RecordEntry) {

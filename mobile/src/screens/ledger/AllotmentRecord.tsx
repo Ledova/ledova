@@ -1,4 +1,3 @@
-import { useCallback } from 'react';
 import { Text, View, type ViewInstance } from 'react-native';
 import {
   ISSUE_GROUPS,
@@ -10,9 +9,10 @@ import {
   formatDateTime,
   formatMoney,
   formatShortDate,
-  recordGroup,
+  decisionStatus,
   shareCount,
   useAllotmentRecordDownload,
+  useRecordReviewChange,
   type RegisterAllotment,
   type RegisterDecisionKind,
   type RegisterSteps,
@@ -61,10 +61,7 @@ export function AllotmentRecord({
   const download = useAllotmentRecordDownload(allotment, guard, SHARE_SHEET_FILES, orderSubmissionSession);
   const context = `allotment for ${allotment.name} prepared ${formatDateTime(allotment.createdAt)}`;
   const { family, steps: decisionSteps, guard: decisionGuard } = allotmentDecisions(steps, newEffectGuard);
-  const reviewChanged = useCallback(
-    (open: boolean) => onReviewChange(allotment.uuid, open),
-    [allotment.uuid, onReviewChange],
-  );
+  const reviewChanged = useRecordReviewChange(allotment.uuid, onReviewChange);
   const inReview = reviewing === allotment.uuid;
   const stage = COPY.STAGES[allotment.stage] ?? allotment.stage;
   const documentsView = <DocumentActions kinds={DOCUMENTS} context={context} download={download} />;
@@ -82,14 +79,7 @@ export function AllotmentRecord({
             figure={shareCount(allotment.shares)}
             facts={`Investor issue · ${formatShortDate(allotment.companyEventOn, 'Date not recorded')}`}
             amount={formatMoney(allotment.consideration, allotment.currency)}
-            status={
-              recordGroup(ISSUE_GROUPS, allotment.stage) === 'decide'
-                ? {
-                    tone: STAGE_TONES[allotment.stage] ?? 'waiting',
-                    label: allotment.stage === 'approved' ? 'Ready to complete' : stage,
-                  }
-                : undefined
-            }
+            status={decisionStatus(allotment.stage, ISSUE_GROUPS, COPY.STAGES, 'Ready to complete')}
           >
             <Text style={look.muted}>{allotmentStageSummary(allotment)}</Text>
             <Rows>
