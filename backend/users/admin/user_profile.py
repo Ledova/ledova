@@ -1,6 +1,5 @@
 from django.contrib import admin
 
-from users.admin.financial_profile import FinancialProfileInline
 from users.models.user_profile import UserProfile
 
 
@@ -22,7 +21,6 @@ class UserProfileAdmin(admin.ModelAdmin):
     )
     readonly_fields = ("uuid", "created_at", "updated_at")
     list_select_related = ("user",)
-    inlines = [FinancialProfileInline]
 
     def get_readonly_fields(self, request, obj=None):
         readonly = list(super().get_readonly_fields(request, obj))

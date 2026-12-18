@@ -79,22 +79,6 @@ export interface ApiPaths {
     patch?: never;
     trace?: never;
   };
-  '/api/financial-profiles/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_financial_profiles_list'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/notifications/': {
     parameters: {
       query?: never;
@@ -1869,7 +1853,6 @@ export interface ApiComponents {
     AccountExportData: {
       account: ApiComponents['schemas']['ExportedAccount'] | null;
       exportedAt: string;
-      financialProfile: ApiComponents['schemas']['ExportedFinancialProfile'] | null;
       profile: ApiComponents['schemas']['ExportedProfile'] | null;
       termsAcceptances: ApiComponents['schemas']['ExportedTermsAcceptance'][];
       user: ApiComponents['schemas']['ExportedUser'];
@@ -1949,7 +1932,6 @@ export interface ApiComponents {
     AuthVerificationResent: {
       message: string;
     };
-    BlankEnum: '';
     ChangePasswordRequest: {
       currentPassword: string;
       newPassword: string;
@@ -2360,13 +2342,6 @@ export interface ApiComponents {
       createdAt: string;
       uuid: string;
     };
-    ExportedFinancialProfile: {
-      intendedUse: string | null;
-      intendedUseOtherText: string | null;
-      occupation: string | null;
-      sourceOfFunds: unknown;
-      sourceOfFundsOtherText: string | null;
-    };
     ExportedProfile: {
       createdAt: string;
       fullName: string | null;
@@ -2381,21 +2356,6 @@ export interface ApiComponents {
       dateJoined: string;
       email: string;
       isEmailVerified: boolean;
-    };
-    FinancialProfile: {
-      intendedUse?:
-        | (
-            | ApiComponents['schemas']['IntendedUseEnum']
-            | ApiComponents['schemas']['BlankEnum']
-            | ApiComponents['schemas']['NullEnum']
-          )
-        | null;
-      intendedUseOtherText?: string | null;
-      occupation?: string | null;
-      sourceOfFunds?: unknown;
-      sourceOfFundsOtherText?: string | null;
-      userProfile: string;
-      uuid: string;
     };
     FormerMember: {
       ceasedOn: string;
@@ -2418,7 +2378,6 @@ export interface ApiComponents {
     };
     HolderTypeEnum: 'member' | 'unidentified';
     IdentitySourceEnum: 'company_recorded';
-    IntendedUseEnum: 'long_term_investment' | 'trading_crypto' | 'savings' | 'other';
     MarkAllReadResponse: {
       marked: number;
     };
@@ -2618,7 +2577,6 @@ export interface ApiComponents {
       isRead?: boolean;
     };
     NotificationTypeEnum: 'transaction' | 'general' | 'system';
-    NullEnum: null;
     Operator: {
       abn: string;
       contactEmail: string;
@@ -2679,12 +2637,6 @@ export interface ApiComponents {
       next?: string | null;
       previous?: string | null;
       results: ApiComponents['schemas']['CompanyTeamInvitation'][];
-    };
-    PaginatedFinancialProfileList: {
-      count: number;
-      next?: string | null;
-      previous?: string | null;
-      results: ApiComponents['schemas']['FinancialProfile'][];
     };
     PaginatedMemberAssociationList: {
       count: number;
@@ -3941,29 +3893,6 @@ export interface ApiOperations {
         };
         content: {
           'application/json': ApiComponents['schemas']['AuthEmailVerified'];
-        };
-      };
-    };
-  };
-  api_financial_profiles_list: {
-    parameters: {
-      query?: {
-        ordering?: string;
-        page?: number;
-        page_size?: number;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['PaginatedFinancialProfileList'];
         };
       };
     };

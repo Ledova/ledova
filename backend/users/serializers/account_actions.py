@@ -21,14 +21,6 @@ class ExportedProfileSerializer(serializers.Serializer):
     created_at = serializers.DateTimeField()
 
 
-class ExportedFinancialProfileSerializer(serializers.Serializer):
-    occupation = serializers.CharField(allow_null=True, allow_blank=True)
-    source_of_funds = serializers.JSONField(allow_null=True)
-    source_of_funds_other_text = serializers.CharField(allow_null=True, allow_blank=True)
-    intended_use = serializers.CharField(allow_null=True, allow_blank=True)
-    intended_use_other_text = serializers.CharField(allow_null=True, allow_blank=True)
-
-
 class ExportedAccountSerializer(serializers.Serializer):
     uuid = serializers.UUIDField()
     account_number = serializers.CharField()
@@ -47,6 +39,5 @@ class AccountExportDataSerializer(serializers.Serializer):
     exported_at = serializers.DateTimeField()
     user = ExportedUserSerializer()
     profile = ExportedProfileSerializer(allow_null=True)
-    financial_profile = ExportedFinancialProfileSerializer(allow_null=True)
     account = ExportedAccountSerializer(allow_null=True)
     terms_acceptances = ExportedTermsAcceptanceSerializer(many=True)
