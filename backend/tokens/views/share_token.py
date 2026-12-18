@@ -82,6 +82,20 @@ from tokens.services.register_inspection_copies import (
 )
 from tokens.services.register_transfers import register_members
 
+REGISTER_READ_ACTIONS = (
+    "register",
+    "holders",
+    "register_entries",
+    "register_members",
+    "register_inspection_copy",
+    "register_inspection_copies",
+    "register_certificate",
+    "class_rights",
+    "class_rights_file",
+    "ownership",
+    "ownership_holders",
+)
+
 
 class ShareTokenViewSet(
     mixins.CreateModelMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin, AuthenticatedGenericViewSet
@@ -100,18 +114,8 @@ class ShareTokenViewSet(
             "retrieve",
             "partial_update",
             "destroy",
-            "holders",
-            "register",
-            "register_entries",
             "register_entry_delete",
-            "register_inspection_copy",
-            "register_inspection_copies",
-            "register_certificate",
-            "register_members",
-            "class_rights",
-            "class_rights_file",
-            "ownership",
-            "ownership_holders",
+            *REGISTER_READ_ACTIONS,
         }
     )
     operator_actions_because = (
@@ -139,21 +143,7 @@ class ShareTokenViewSet(
         "one read-only repeatable snapshot, aggregate stored positive balances and return no unrelated history."
     )
 
-    register_reads = frozenset(
-        {
-            "register",
-            "holders",
-            "register_entries",
-            "register_members",
-            "register_inspection_copy",
-            "register_inspection_copies",
-            "register_certificate",
-            "class_rights",
-            "class_rights_file",
-            "ownership",
-            "ownership_holders",
-        }
-    )
+    register_reads = frozenset(REGISTER_READ_ACTIONS)
 
     def get_serializer_class(self):
         if self.action == "create":
