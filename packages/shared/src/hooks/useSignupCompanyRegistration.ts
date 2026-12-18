@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { SIGNUP_LOAD_FAILED, SIGNUP_NETWORK_ERROR } from '../constants/business/signup';
 import { getCompanies, getCompany, registerCompany, updateCompany } from '../services/companies';
 import { getUserProfiles } from '../services/users';
-import type { CompanyRegistration, CompanyType } from '../types';
+import type { CompanyFormData, CompanyRegistration, CompanyType, FormErrors } from '../types';
 import { apiErrorSentence, readApiError } from '../utils/errors';
 import { guardedCall } from '../utils/guarded';
 import { useApiClient } from './useApiClient';
@@ -13,16 +13,6 @@ import { AUTH_QUERY_KEY, useAuth, AUTH_QUERY_ROOT } from './useAuth';
 import type { OrderSubmissionSession } from './useSubmissionOwner';
 import { useSubmissionOwner } from './useSubmissionOwner';
 import { USER_PREFERENCES_QUERY_KEY } from './useUserPreferences';
-
-interface CompanyFormData {
-  name: string;
-  tradingName: string;
-  companyType: string;
-  acn: string;
-  abn: string;
-}
-
-type FormErrors = Record<string, string[]>;
 
 const COULD_NOT_SAVE = 'We could not save your company details. Please try again.';
 
