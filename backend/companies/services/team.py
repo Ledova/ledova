@@ -34,19 +34,12 @@ from companies.services.authority import (
 )
 from companies.services.authority_requests import (
     _capabilities,
+    _locked_requester,
     _requester_principal,
     _require_requester,
 )
 from companies.services.company_deletion import current_appointment, follow_ups, remove
 from shared.db import atomic, current_alias, use_app, use_operator
-from users.models import UserProfile
-
-
-def _locked_actor(requester):
-    actor = get_object_or_404(get_user_model().objects.select_for_update(), pk=requester.pk)
-    _require_requester(actor)
-    profile = get_object_or_404(UserProfile.objects.select_for_update(), user=actor)
-    return actor, profile
 
 
 def _current(actor, company_id):
@@ -96,7 +89,7 @@ def issue_team_invitation(
         get_object_or_404(CompanyAppointment, pk=inviter_appointment_id, appointee=requester, company_id=company_id)
     with use_operator(), _requester_principal(requester.pk), atomic():
         company = get_object_or_404(Company.objects.select_for_update(), pk=company_id)
-        actor, _profile = _locked_actor(requester)
+        actor, _profile = _locked_requester(requester)
         existing = (
             CompanyTeamInvitation.objects.select_related("appointment")
             .filter(inviter=actor, idempotency_key=idempotency_key)
@@ -155,7 +148,7 @@ def accept_team_invitation(*, requester, code, declaration_version, accept_decla
             .order_by("pk")
             .select_for_update()
         )
-        actor, profile = _locked_actor(requester)
+        actor, profile = _locked_requester(requester)
         invitation = (
             CompanyTeamInvitation.objects.select_for_update()
             .select_related("inviter", "inviter_appointment")
@@ -209,7 +202,7 @@ def company_team(*, requester, company_id):
     with use_operator(), _requester_principal(requester.pk), atomic():
         _require_admin(requester, company_id)
         get_object_or_404(Company.objects.select_for_update(), pk=company_id)
-        actor, _profile = _locked_actor(requester)
+        actor, _profile = _locked_requester(requester)
         _require_admin(actor, company_id)
         return list(
             CompanyAppointment.objects.filter(company_id=company_id)
@@ -227,7 +220,7 @@ def revoke_company_appointment(*, requester, appointment_id):
             pk=appointment_id,
         )
         get_object_or_404(Company.objects.select_for_update(), pk=target.company_id)
-        actor, _profile = _locked_actor(requester)
+        actor, _profile = _locked_requester(requester)
         if target.appointee_id != actor.pk:
             _require_admin(actor, target.company_id)
         target = CompanyAppointment.objects.select_for_update().get(pk=target.pk)

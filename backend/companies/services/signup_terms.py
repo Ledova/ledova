@@ -7,10 +7,11 @@ from companies.services.authority import (
     _require_declaration,
 )
 from companies.services.authority_requests import (
+    _locked_requester,
     _requester_principal,
     _require_requester,
 )
-from companies.services.team import _current, _locked_actor
+from companies.services.team import _current
 from shared.db import atomic, use_app, use_operator
 
 
@@ -54,7 +55,7 @@ def accept_signup_terms(*, requester, appointment_id, declaration_version, accep
         source = get_object_or_404(CompanyAppointment, pk=appointment_id, appointee=requester)
     with use_operator(), _requester_principal(requester.pk), atomic():
         company = get_object_or_404(Company.objects.select_for_update(), pk=source.company_id)
-        actor, profile = _locked_actor(requester)
+        actor, profile = _locked_requester(requester)
         appointment = get_object_or_404(
             _current(actor, company.pk)
             .select_for_update(of=("self",))
