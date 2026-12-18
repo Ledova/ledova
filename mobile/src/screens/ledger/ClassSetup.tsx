@@ -34,11 +34,9 @@ import {
   type CompanyShareTokenListItem,
   type OrderSubmissionOwner,
   type OwnCompanyAppointment,
-  type RegisterImport,
+  type RegisterSetupRetained,
   type RegisterSteps,
   type RegisterTransferMember,
-  type RegisterTransferMembers,
-  type TokenHoldersResponse,
   useHeldChange,
 } from '@ledova/shared';
 import { Action, FormActions, LoadError, Loading, Section } from '../../components/Ledger';
@@ -383,15 +381,6 @@ function FreshClass({
   );
 }
 
-type Retained = {
-  listed: CompanyShareTokenListItem;
-  register: TokenHoldersResponse;
-  steps: RegisterSteps;
-  correction?: RegisterImport;
-  saved?: RegisterImport;
-  members: RegisterTransferMembers;
-};
-
 export function ClassSetup({
   owner,
   currentOwner,
@@ -433,7 +422,7 @@ export function ClassSetup({
   const link = useLinkStyle();
   const client = useQueryClient();
   const [held, setHeld] = useState(false);
-  const [retained, setRetained] = useState<Retained | null>(null);
+  const [retained, setRetained] = useState<RegisterSetupRetained | null>(null);
   const retaining = held || classHeld || classContentHeld;
   useHeldChange(held, onHeldChange);
   const guard = useMemo(() => ownerGuard(owner, currentOwner), [owner, currentOwner]);

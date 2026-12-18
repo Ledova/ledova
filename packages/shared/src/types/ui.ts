@@ -3,18 +3,22 @@ import type { ClassCertificateSource } from '../hooks/useClassCertificate';
 import type { FieldCheck } from '../hooks/useErrorSummary';
 import type { useCompanySelection } from '../hooks/useCompanySelection';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from '../hooks/useSubmissionOwner';
+import type { RegisterSteps } from '../utils/register-commands';
 import type {
   ClassRightsAttributes,
   Company,
   CompanyAuthorityRequest,
   CompanyCapability,
   CompanyListItem,
+  CompanyShareTokenListItem,
   CompanyTeamAppointment,
   OwnCompanyAppointment,
   RegisterAllotmentDecisionPreview,
   RegisterAward,
   RegisterGrant,
   RegisterGrantDecisionPreview,
+  RegisterImport,
+  RegisterTransferMembers,
   TokenHoldersResponse,
   UserProfile,
 } from './domain';
@@ -180,4 +184,12 @@ export type RegisterIssueSectionOptions = {
   draft: 'open' | 'paused' | 'closed';
   onClosed: (recorded?: boolean) => void;
   session?: OrderSubmissionSession;
+};
+export type RegisterSetupRetained = {
+  listed: CompanyShareTokenListItem;
+  register: TokenHoldersResponse;
+  steps: RegisterSteps;
+  correction?: RegisterImport;
+  saved?: RegisterImport;
+  members: RegisterTransferMembers;
 };
