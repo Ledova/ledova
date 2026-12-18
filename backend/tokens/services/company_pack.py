@@ -37,9 +37,9 @@ from tokens.services.register import (
     _sheet,
     _snapshot,
     _stored_register,
-    outputs_due,
 )
 from tokens.services.register_events import with_company_event_dates
+from tokens.services.register_outputs import outputs_due
 from users.models import UserProfile
 
 logger = logging.getLogger(__name__)

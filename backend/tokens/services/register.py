@@ -1,55 +1,26 @@
-import csv
-import hashlib
-import io
 import unicodedata
 from calendar import monthrange
 from contextlib import contextmanager
-from datetime import date, timedelta
+from datetime import date
 from decimal import Decimal
 from typing import NamedTuple
 from uuid import UUID
 
 from django.db import connections
-from django.db.models import (
-    BooleanField,
-    Exists,
-    F,
-    Func,
-    JSONField,
-    OuterRef,
-    Subquery,
-    Value,
-)
-from django.template.loader import render_to_string
-from django.utils import timezone
-from rest_framework.exceptions import ValidationError
+from django.db.models import BooleanField, F, Func, JSONField, OuterRef, Subquery, Value
 
-from companies.models import CompanyType
 from shared.db import atomic, current_alias
-from shared.pdf import render_pdf
 from shared.utils import csv_cell
-from tokens.constants import (
-    INSPECTION_COPY_DAYS,
-    ISSUE_CERTIFICATE_MONTHS,
-    NOTICE_FIGURES_DAYS,
-    STATUTORY_CALENDAR,
-    TRANSFER_CERTIFICATE_MONTHS,
-)
-from tokens.exceptions import RegisterChangeConflict, RegisterNotInitialized
 from tokens.models import (
     ImportedFormerMember,
     RegisterAllotment,
     RegisterEntry,
     RegisterEntryKind,
-    RegisterExport,
-    RegisterExportKind,
-    RegisterExportRoute,
     RegisterImport,
     RegisterMember,
     RegisterMemberCessation,
     RegisterMemberParticulars,
     RegisterPosition,
-    RegisterTransfer,
     ShareRegister,
 )
 from tokens.models.choices import (
@@ -79,38 +50,9 @@ FORMER_MEMBER_HEADERS = [
     "Identity source",
     "Identity recorded at",
 ]
-INSPECTION_COPY_HEADING = "Inspection copy under s173(3) of the Corporations Act"
-REQUESTED_ON_ROW = "Requested on"
+
 INSTRUCTION_ROW = "Company's written instruction"
-RECIPIENT_ROW = "Recipient"
 PRODUCED_ON_ROW = "Produced on"
-LATE_ROW = f"Produced more than {INSPECTION_COPY_DAYS} days after the request"
-NOTICE_FIGURES_HEADING = (
-    "Figures for the company's notices of share issues and of changes to members and share structure"
-)
-SHARE_CLASS_ROW = "Share class"
-PERIOD_FROM_ROW = "Period from"
-HEAD_ROW = "To register entry"
-PERIOD_ENTRIES_HEADING = "Entries in the period"
-PERIOD_ENTRY_HEADERS = [
-    "Entry",
-    "Kind",
-    "Register entry date",
-    "Company event date",
-    "Recorded at",
-    "Corrects entry",
-    "Member ID",
-    "Name",
-    "Shares",
-    "Amount paid",
-]
-CLASS_HEADING = "Class at the register head"
-MEMBERS_HOLDING_ROW = "Members holding shares"
-TOTAL_PAID_ROW = "Total amount paid"
-CHANGED_MEMBERS_HEADING = "Members changed in the period, at the register head"
-CHANGED_MEMBER_HEADERS = ["Member ID", "Name", "Residential address", "Shares held", "Amount paid"]
-NOT_RECORDED = "not recorded"
-NOTICE_ENTRY_KINDS = (RegisterEntryKind.ISSUE, RegisterEntryKind.TRANSFER, RegisterEntryKind.CORRECTION)
 CERTIFICATE_ENTRY_KINDS = (RegisterEntryKind.ISSUE, RegisterEntryKind.TRANSFER)
 
 REGISTER_HEADERS = [
@@ -392,13 +334,6 @@ def _summary_rows(register) -> list[list]:
     ]
 
 
-def _opened_register(token):
-    register = stored_register(token)
-    if register is None:
-        raise RegisterNotInitialized()
-    return register
-
-
 def _sheet(register) -> list[list]:
     return (
         [_csv_row(row) for row in register["rows"]]
@@ -408,377 +343,9 @@ def _sheet(register) -> list[list]:
     )
 
 
-def _record_export(token, requested_by, register, kind, **request):
-    RegisterExport.objects.create(
-        token=token,
-        requested_by_id=requested_by.pk,
-        kind=kind,
-        register_sequence=register["sequence"],
-        member_rows=len(register["rows"]),
-        former_rows=len(register["former_members"]),
-        **request,
-    )
-
-
-def _inspection_source(token):
-    register = _opened_register(token)
-    rows = [REGISTER_HEADERS, *_sheet(register)]
-    sheet = io.StringIO()
-    csv.writer(sheet).writerows(rows)
-    source = f"{token.pk}/{register['sequence']}\n".encode() + sheet.getvalue().encode()
-    return register, rows, hashlib.sha256(source).hexdigest()
-
-
-def inspection_copy_preview(token):
-    register, _, digest = _inspection_source(token)
-    return {"token": token.pk, "register_sequence": register["sequence"], "source_digest": digest}
-
-
-def prepare_inspection_copy(
-    token, requested_by, *, instruction, requested_on, recipient, produced_through, source_digest=None
-) -> bytes:
-    produced_on = timezone.localdate(timezone=STATUTORY_CALENDAR)
-    if requested_on > produced_on:
-        raise ValidationError("The request date cannot be in the future.")
-    register, rows, digest = _inspection_source(token)
-    if source_digest is not None and source_digest != digest:
-        raise RegisterChangeConflict("The register changed. Refresh the inspection copy before preparing it.")
-    late = produced_on - requested_on > timedelta(days=INSPECTION_COPY_DAYS)
-    sheet = io.StringIO()
-    csv.writer(sheet).writerows(
-        [
-            *rows,
-            [],
-            [INSPECTION_COPY_HEADING],
-            [REQUESTED_ON_ROW, requested_on.isoformat()],
-            [INSTRUCTION_ROW, csv_cell(instruction)],
-            [RECIPIENT_ROW, csv_cell(recipient)],
-            [PRODUCED_ON_ROW, produced_on.isoformat()],
-            [LATE_ROW, "yes" if late else "no"],
-        ]
-    )
-    content = sheet.getvalue().encode()
-    _record_export(
-        token,
-        requested_by,
-        register,
-        RegisterExportKind.INSPECTION_COPY,
-        digest=hashlib.sha256(content).hexdigest(),
-        instruction=instruction,
-        requested_on=requested_on,
-        recipient=recipient,
-        produced_through=produced_through,
-        late=late,
-    )
-    return content
-
-
-def _holdings_after(entry, members) -> dict:
-    held = dict.fromkeys(members, 0)
-    for changes in RegisterEntry.objects.filter(
-        register_id=entry.register_id, sequence__lte=entry.sequence
-    ).values_list("changes", flat=True):
-        for change in changes:
-            member = UUID(change["member"])
-            if member in held:
-                held[member] += int(change["shares"])
-    return held
-
-
-def _certificate_amounts(entry) -> dict:
-    allotment = _fully_paid_issues(entry.register).get(entry.pk)
-    if allotment is None:
-        return {"amount_paid": None, "amount_unpaid": None}
-    return {"amount_paid": f"{allotment.consideration:.2f}", "amount_unpaid": f"{ZERO:.2f}"}
-
-
-def _certificate_pages(entry) -> list[dict]:
-    moved = {UUID(change["member"]): int(change["shares"]) for change in entry.changes}
-    held = _holdings_after(entry, moved)
-    parties = [(member, shares, False) for member, shares in moved.items() if shares > 0]
-    parties += [(member, held[member], True) for member, shares in moved.items() if shares < 0 and held[member]]
-    people = member_identities([member for member, _, _ in parties])
-    amounts = _certificate_amounts(entry)
-    pages = []
-    for index, (member, shares, balance) in enumerate(parties, 1):
-        number = f"{entry.sequence}-{index}"
-        _, name, residential_address, _ = people[member]
-        if not name.strip() or not residential_address.strip():
-            raise ValidationError(
-                f"Certificate {number} cannot be prepared: member {member} is not identified by a name and "
-                "residential address."
-            )
-        pages.append(
-            {
-                "number": number,
-                "name": name,
-                "residential_address": residential_address,
-                "shares": shares,
-                "holding": held[member],
-                "balance": balance,
-                **amounts,
-            }
-        )
-    return pages
-
-
-def _certificate_pdf(token, entry, pages) -> bytes:
-    entry = with_company_event_dates(RegisterEntry.objects.filter(pk=entry.pk)).get()
-    return render_pdf(
-        render_to_string(
-            "tokens/share_certificate.html",
-            {"company": token.company, "token": token, "entry": entry, **page},
-        )
-        for page in pages
-    )
-
-
-def _certificate_source(token, sequence):
-    entry = RegisterEntry.objects.select_related("register").filter(register__token=token, sequence=sequence).first()
-    if entry is None:
-        raise ValidationError(f"This share class's register has no entry {sequence}.")
-    if entry.kind not in CERTIFICATE_ENTRY_KINDS:
-        raise ValidationError(f"Entry {sequence} is not an issue or a transfer, so it has no certificate.")
-    reversed_by = RegisterEntry.objects.filter(corrects=entry).values_list("sequence", flat=True).first()
-    if reversed_by is not None:
-        raise ValidationError(
-            f"Entry {sequence} was reversed by correction entry {reversed_by}, so it has no certificate."
-        )
-    pages = _certificate_pages(entry)
-    if not 1 <= len(pages) <= 2:
-        raise ValidationError("This entry does not produce one or two supported certificate pages.")
-    content = _certificate_pdf(token, entry, pages)
-    source = f"{token.pk}/{entry.pk}/{entry.register.sequence}\n".encode() + content
-    return entry, content, len(pages), hashlib.sha256(source).hexdigest()
-
-
-def certificate_preview(token, *, sequence):
-    with _snapshot():
-        entry, _, page_count, digest = _certificate_source(token, sequence)
-    return {
-        "token": token.pk,
-        "entry": entry.pk,
-        "sequence": entry.sequence,
-        "register_sequence": entry.register.sequence,
-        "page_count": page_count,
-        "source_digest": digest,
-    }
-
-
-def prepare_certificate(token, requested_by, *, sequence, instruction="", source_digest=None) -> bytes:
-    with _snapshot():
-        entry, content, page_count, digest = _certificate_source(token, sequence)
-        if source_digest is not None and source_digest != digest:
-            raise RegisterChangeConflict(
-                "The register or certificate particulars changed. Refresh the certificate before preparing it."
-            )
-    RegisterExport.objects.create(
-        token=token,
-        requested_by_id=requested_by.pk,
-        kind=RegisterExportKind.CERTIFICATE,
-        register_sequence=entry.sequence,
-        member_rows=page_count,
-        former_rows=0,
-        produced_through=RegisterExportRoute.COMPANY,
-        digest=hashlib.sha256(content).hexdigest(),
-        instruction=instruction
-        or f"Unsigned certificate requested for ledger entry {entry.pk} (sequence {entry.sequence}).",
-    )
-    return content
-
-
-def _paid_or_not_recorded(amount) -> str:
-    return NOT_RECORDED if amount is None else f"{amount:.2f}"
-
-
-def _period_entry_rows(entry, people, fully_paid) -> list[list]:
-    corrects = "" if entry.corrects_id is None else entry.corrects.sequence
-    allotment = fully_paid.get(entry.pk)
-    rows = []
-    for change in entry.changes:
-        member, shares = UUID(change["member"]), int(change["shares"])
-        paid = ""
-        if entry.kind == RegisterEntryKind.ISSUE:
-            paid = _paid_or_not_recorded(allotment.consideration if allotment else None)
-        rows.append(
-            [
-                entry.sequence,
-                entry.get_kind_display(),
-                entry.effective_on.isoformat(),
-                entry.company_event_on.isoformat() if entry.company_event_on else NOT_RECORDED,
-                entry.created_at.isoformat(),
-                corrects,
-                member,
-                people[member].name,
-                shares,
-                paid,
-            ]
-        )
-    return rows
-
-
-def _changed_member_row(member, person, current) -> list:
-    _, name, residential_address, _ = person
-    if current is None:
-        return [member, name, residential_address, 0, NOT_RECORDED]
-    return [
-        member,
-        name,
-        residential_address,
-        current["balance"],
-        _paid_or_not_recorded(current["amount_paid"]),
-    ]
-
-
-def prepare_notice_figures(token, requested_by, *, period_from, instruction) -> tuple[bytes, int]:
-    produced_on = timezone.localdate(timezone=STATUTORY_CALENDAR)
-    if period_from > produced_on:
-        raise ValidationError("The period cannot start in the future.")
-    with _snapshot():
-        register = _stored_register(token)
-        if register is None:
-            raise RegisterNotInitialized()
-        entries = list(
-            with_company_event_dates(
-                RegisterEntry.objects.filter(
-                    register__token=token, kind__in=NOTICE_ENTRY_KINDS, effective_on__gte=period_from
-                )
-            )
-            .select_related("corrects")
-            .order_by("sequence")
-        )
-        changed = sorted({UUID(change["member"]) for entry in entries for change in entry.changes})
-        people = member_identities(changed)
-        current = {UUID(row["member"]): row for row in register["rows"]}
-        paid = [row["amount_paid"] for row in register["rows"]]
-        fully_paid = _fully_paid_issues(ShareRegister.objects.get(token=token))
-        rows = [
-            [NOTICE_FIGURES_HEADING],
-            [SHARE_CLASS_ROW, f"{token.name} ({token.symbol})"],
-            [PERIOD_FROM_ROW, period_from.isoformat()],
-            [HEAD_ROW, register["sequence"]],
-            [INSTRUCTION_ROW, instruction],
-            [PRODUCED_ON_ROW, produced_on.isoformat()],
-            [],
-            [PERIOD_ENTRIES_HEADING],
-            PERIOD_ENTRY_HEADERS,
-            *(row for entry in entries for row in _period_entry_rows(entry, people, fully_paid)),
-            [],
-            [CLASS_HEADING],
-            [ISSUED_SUPPLY_ROW, register["issued_supply"]],
-            [MEMBERS_HOLDING_ROW, len(register["rows"])],
-            [TOTAL_PAID_ROW, _paid_or_not_recorded(None if None in paid else sum(paid, ZERO))],
-            [],
-            [CHANGED_MEMBERS_HEADING],
-            CHANGED_MEMBER_HEADERS,
-            *(_changed_member_row(member, people[member], current.get(member)) for member in changed),
-        ]
-    sheet = io.StringIO()
-    csv.writer(sheet).writerows([value if isinstance(value, int) else csv_cell(value) for value in row] for row in rows)
-    content = sheet.getvalue().encode()
-    RegisterExport.objects.create(
-        token=token,
-        requested_by_id=requested_by.pk,
-        kind=RegisterExportKind.NOTICE_FIGURES,
-        register_sequence=register["sequence"],
-        member_rows=len(changed),
-        former_rows=0,
-        produced_through=RegisterExportRoute.ADMIN,
-        digest=hashlib.sha256(content).hexdigest(),
-        instruction=instruction,
-        period_from=period_from,
-    )
-    return content, register["sequence"]
-
-
 def months_after(day, months) -> date:
     year, month = divmod(day.year * 12 + day.month - 1 + months, 12)
     return date(year, month + 1, min(day.day, monthrange(year, month + 1)[1]))
-
-
-def _certificate_due_on(entry) -> date | None:
-    if entry.kind == RegisterEntryKind.ISSUE:
-        if entry.company_date_required and entry.company_event_on is None:
-            return None
-        return months_after(entry.effective_on, ISSUE_CERTIFICATE_MONTHS)
-    lodged_on = getattr(entry, "direct_lodged_on", None)
-    return months_after(entry.effective_on if lodged_on is None else lodged_on, TRANSFER_CERTIFICATE_MONTHS)
-
-
-def _outputs_of(entry) -> list[tuple]:
-    outputs = []
-    if not entry.certified:
-        outputs.append((RegisterExportKind.CERTIFICATE, _certificate_due_on(entry)))
-    if not entry.noticed and (
-        entry.kind == RegisterEntryKind.ISSUE or entry.register.token.company.company_type == CompanyType.PROPRIETARY
-    ):
-        outputs.append(
-            (
-                RegisterExportKind.NOTICE_FIGURES,
-                (
-                    None
-                    if entry.company_date_required and entry.company_event_on is None
-                    else entry.effective_on + timedelta(days=NOTICE_FIGURES_DAYS)
-                ),
-            )
-        )
-    return outputs
-
-
-def outputs_due(company=None) -> list[dict]:
-    today = timezone.localdate(timezone=STATUTORY_CALENDAR)
-    exports = RegisterExport.objects.filter(token_id=OuterRef("register__token_id"))
-    entries = with_company_event_dates(
-        RegisterEntry.objects.filter(kind__in=CERTIFICATE_ENTRY_KINDS, correction__isnull=True)
-    )
-    if company is not None:
-        entries = entries.filter(register__company=company)
-    with _snapshot():
-        entries = list(
-            entries.annotate(
-                certified=Exists(
-                    exports.filter(kind=RegisterExportKind.CERTIFICATE, register_sequence=OuterRef("sequence"))
-                ),
-                noticed=Exists(
-                    exports.filter(
-                        kind=RegisterExportKind.NOTICE_FIGURES,
-                        period_from__lte=OuterRef("effective_on"),
-                        register_sequence__gte=OuterRef("sequence"),
-                    )
-                ),
-                direct_lodged_on=Subquery(
-                    RegisterTransfer.objects.filter(register_entry_id=OuterRef("uuid"), status="applied").values(
-                        "lodged_on"
-                    )
-                ),
-            )
-            .exclude(certified=True, noticed=True)
-            .select_related("register__token__company")
-        )
-    due = [
-        {
-            "token": entry.register.token,
-            "sequence": entry.sequence,
-            "kind": RegisterEntryKind(entry.kind),
-            "effective_on": entry.effective_on,
-            "company_event_on": entry.company_event_on,
-            "output": output,
-            "due_on": due_on,
-            "overdue": None if due_on is None else due_on < today,
-        }
-        for entry in entries
-        for output, due_on in _outputs_of(entry)
-    ]
-    return sorted(
-        due,
-        key=lambda item: (
-            item["due_on"] is None,
-            item["due_on"] or date.max,
-            item["token"].company.name,
-            item["token"].symbol,
-            item["sequence"],
-        ),
-    )
 
 
 def former_identity_label(source) -> str:
