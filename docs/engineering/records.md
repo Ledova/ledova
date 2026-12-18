@@ -181,7 +181,7 @@ shareholder document, a person nothing on the register names (administration whe
 their access) or an issue, transfer or correction entry with the record behind it. Each
 needs current company authority, and a class delete also needs an unchanged version. They keep guards and
 foreign-key checks, grant no delete access to the admin and do not erase an account or another
-company. Retained activation receipts are application evidence, not membership rows.
+company.
 
 ## Register commands
 

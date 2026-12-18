@@ -1,7 +1,6 @@
 from django.conf import settings
 
 from companies import (
-    activation_guards,
     authority_guards,
     database_workflow_guards,
     disposal_guards,
@@ -59,7 +58,6 @@ FAMILY_GUARDS = (
     database_allotment_completion.install,
     database_people.install,
     database_transfer_completion.install,
-    activation_guards.install,
     database_class_lifecycle.install,
     database_class_details.install,
     database_entry_deletion.install,

@@ -143,8 +143,7 @@ Share-class creation instead selects a current personal administrator or prepare
 authority inside the locked register command (`backend/tokens/services/creation.py`).
 
 App writes to Company, authority requests, appointments, invitations and
-legacy-owner sources are denied, and the app role has no grants on activation receipts; the
-actor-bound services in `companies/services/` (`administration.py`, `editing.py`,
+legacy-owner sources are denied; the actor-bound services in `companies/services/` (`administration.py`, `editing.py`,
 `authority.py`, `authority_requests.py`, `team.py`) carry the
 caller's principal, lock the company before the live account, profile and appointments, and check
 the clock after the wait. Policies scope authority requests to their
@@ -159,8 +158,7 @@ Triggers attached in `companies/database_guards.sql`, with functions there and i
 appointments, invitations, revocations and legacy-owner sources, except when the whole company is
 deleted ([company deletion](#account-closure-and-export)) or an administrator deletes an invitation
 that was never accepted, and check admission, withdrawal,
-acceptance and revocation, including admission making the company Active; those in
-`companies/activation_guards.sql` keep earlier activation receipts read-only.
+acceptance and revocation, including admission making the company Active.
 
 ### Policy catalogue
 

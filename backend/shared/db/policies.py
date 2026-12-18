@@ -149,10 +149,6 @@ OPERATOR_ONLY = {
     "appointment and appointee. The bounded acceptance command writes them on the operator connection, and own "
     "appointment serialization reads only that appointee's exact receipt on that connection. The app role has "
     "no grants and forced row-level security admits no direct rows.",
-    "companies_companyactivation": "Retained company activation receipts from before activation was removed, one "
-    "per company, each binding the administrator, their appointment and the declaration. "
-    "Nothing writes new receipts; only the admin reads them on the operator connection. The app role has no grants "
-    "and forced row-level security admits no direct rows.",
     "tokens_memberinvitation": "Immutable intended-recipient company member invitations issued by current "
     "ADMIN appointments.",
     "tokens_memberassociation": "Exact signed-in user/account member associations served only through "
