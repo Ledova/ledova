@@ -429,45 +429,24 @@ TRANSFERS = DecisionFamily(
 )
 
 
-def preview_transfer_decision(
-    *, actor, transfer_id, appointment, kind, reason="", complete_transfer=False, apply_appointment=None
-):
+def preview_transfer_decision(*, transfer_id, reason="", complete_transfer=False, apply_appointment=None, **arguments):
     return preview_issue(
         TRANSFERS,
         _details,
-        actor=actor,
         proposal_id=transfer_id,
-        appointment=appointment,
-        kind=kind,
         reason=reason,
         complete_issue=complete_transfer,
         apply_appointment=apply_appointment,
+        **arguments,
     )
 
 
-def decide_transfer(
-    *,
-    actor,
-    transfer_id,
-    appointment,
-    kind,
-    idempotency_key,
-    preview_digest,
-    confirmation,
-    reason="",
-    complete_transfer=False,
-    apply_appointment=None,
-):
+def decide_transfer(*, transfer_id, reason="", complete_transfer=False, apply_appointment=None, **arguments):
     return decide_issue(
         TRANSFERS,
-        actor=actor,
         proposal_id=transfer_id,
-        appointment=appointment,
-        kind=kind,
-        idempotency_key=idempotency_key,
-        preview_digest=preview_digest,
-        confirmation=confirmation,
         reason=reason,
         complete_issue=complete_transfer,
         apply_appointment=apply_appointment,
+        **arguments,
     )
