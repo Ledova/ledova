@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { useHeldChange } from './useHeldChange';
 import { useLatestRef } from './useLatestRef';
 import { useMountedRef } from './useMountedRef';
 import { useQueryClient } from '@tanstack/react-query';
@@ -51,10 +52,7 @@ export function useClassDeletion({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [outcome, setOutcome] = useState('');
-  useEffect(() => {
-    onHeldChange(removal !== null);
-    return () => onHeldChange(false);
-  }, [removal !== null, onHeldChange]);
+  useHeldChange(removal !== null, onHeldChange);
   const owned = () => {
     if (!mounted.current) return false;
     try {

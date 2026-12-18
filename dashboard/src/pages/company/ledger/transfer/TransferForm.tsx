@@ -10,6 +10,7 @@ import {
   formatDate,
   shareCount,
   useTransferPreparation,
+  useHeldChange,
 } from '@ledova/shared';
 import { FormActions, PageAction } from '@components/Page';
 import { FormSteps } from '@components/FormSteps';
@@ -86,10 +87,7 @@ export function TransferForm({
   const checks = useErrorSummary(problems);
   const [step, setStep] = useState<(typeof STEPS)[number]['id']>('people');
   const locked = held || blocked || !!prepared;
-  useEffect(() => {
-    onHeldChange?.(held);
-    return () => onHeldChange?.(false);
-  }, [held, onHeldChange]);
+  useHeldChange(held, onHeldChange);
   useEffect(() => {
     if (!prepared || held) return;
     const place = registerPlace({ company, token, task: 'transfer', record: prepared, outcome: COPY.PREPARED });

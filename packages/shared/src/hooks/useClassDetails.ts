@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useHeldChange } from './useHeldChange';
 import { useLatestRef } from './useLatestRef';
 import { useMountedRef } from './useMountedRef';
 import { useQueryClient } from '@tanstack/react-query';
@@ -51,10 +52,7 @@ export function useClassDetails(
   const subject = data.token.data;
   const current = useLatestRef({ token: subject, available, guard: data.guard }, [subject, available, data.guard]);
   const held = !!editor || !!deleting || pending || busy;
-  useEffect(() => {
-    onHeldChange(held);
-    return () => onHeldChange(false);
-  }, [held, onHeldChange]);
+  useHeldChange(held, onHeldChange);
   const guard = (target: CompanyShareToken, original = false) => {
     if (!mounted.current) throw createUserFriendlyError('This class action is closed. Reopen the share class.');
     current.current.guard();

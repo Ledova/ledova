@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useHeldChange } from './useHeldChange';
 import { useMountedRef } from './useMountedRef';
 import {
   REGISTER_ALLOTMENT_COPY as COPY,
@@ -84,10 +85,7 @@ export function useAllotmentForm({
   const operation = useRef<{ request: RegisterAllotmentPreparation; confirmed: boolean; uncertain: boolean } | null>(
     null,
   );
-  useEffect(() => {
-    onHeldChange(busy || held);
-    return () => onHeldChange(false);
-  }, [busy, held, onHeldChange]);
+  useHeldChange(busy || held, onHeldChange, [busy, held, onHeldChange]);
   const check = () => {
     guard();
     if (!live.current) throw createUserFriendlyError('This allotment form is closed.');

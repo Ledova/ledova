@@ -1,6 +1,6 @@
 import { Field, TextInput } from '@components/Field';
 import { Choices } from '@components/Choices';
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { generatePath, Link, useSearchParams } from 'react-router-dom';
 import {
@@ -27,6 +27,7 @@ import {
   useNewClassRights,
   useStartedClasses,
   useLatestRef,
+  useHeldChange,
 } from '@ledova/shared';
 
 import { CompanyContextNotice } from '@components/CompanyContextNotice';
@@ -216,10 +217,7 @@ function FreshClass({
   });
   const rightsHeld = !!rights.editor || rights.pending || rights.busy;
   const rightsAction = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    onHeldChange(openingHeld || rightsHeld);
-    return () => onHeldChange(false);
-  }, [openingHeld, rightsHeld, onHeldChange]);
+  useHeldChange(openingHeld || rightsHeld, onHeldChange, [openingHeld, rightsHeld, onHeldChange]);
 
   return (
     <ImportForm
