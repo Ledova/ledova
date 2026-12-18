@@ -89,9 +89,8 @@ class EmailCodeService:
         user.email_verification_attempts += 1
         if hmac.compare_digest(stored, _digest(user, code)):
             user.is_email_verified = True
-            user.email_verification_token = None
-            user.email_verification_attempts = 0
-            user.save(update_fields=["is_email_verified", "email_verification_token", "email_verification_attempts"])
+            verification = user.clear_email_verification(sent_at=False)
+            user.save(update_fields=["is_email_verified", *verification])
             logger.info("Email verified")
             return True
 

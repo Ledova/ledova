@@ -43,3 +43,12 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
 
     def __str__(self):
         return self.email
+
+    def clear_email_verification(self, *, sent_at=True):
+        self.email_verification_token = None
+        if sent_at:
+            self.email_verification_sent_at = None
+        self.email_verification_attempts = 0
+        if sent_at:
+            return ["email_verification_token", "email_verification_sent_at", "email_verification_attempts"]
+        return ["email_verification_token", "email_verification_attempts"]
