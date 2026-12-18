@@ -1,5 +1,6 @@
 import type {
   CompanyCapability,
+  CompanyTeamAppointment,
   OwnCompanyAppointment,
   RegisterAllotment,
   RegisterAllotmentDecideRequest,
@@ -46,14 +47,20 @@ export function rowsOf<Row>(value: unknown, text: string[], optional: string[] =
   );
 }
 
+export function currentAppointment(appointment: OwnCompanyAppointment | CompanyTeamAppointment) {
+  return (
+    appointment.status === 'active' &&
+    appointment.isEffective &&
+    (!appointment.expiresAt || Date.parse(appointment.expiresAt) > Date.now())
+  );
+}
+
 export function appointmentForRegisterStep(appointments: OwnCompanyAppointment[], company: string, step: RegisterStep) {
   return appointments
     .filter(
       (appointment) =>
         appointment.company === company &&
-        appointment.status === 'active' &&
-        appointment.isEffective &&
-        (!appointment.expiresAt || Date.parse(appointment.expiresAt) > Date.now()) &&
+        currentAppointment(appointment) &&
         (appointment.capabilities.includes('admin') || appointment.capabilities.includes(STEP_CAPABILITY[step])),
     )
     .sort((left, right) => left.uuid.localeCompare(right.uuid))[0];
@@ -92,10 +99,8 @@ export function hasCurrentRegisterReadAuthority(appointments: OwnCompanyAppointm
   return appointments.some(
     (appointment) =>
       appointment.company === company &&
-      appointment.status === 'active' &&
-      appointment.isEffective &&
+      currentAppointment(appointment) &&
       !appointment.revokedAt &&
-      (!appointment.expiresAt || Date.parse(appointment.expiresAt) > Date.now()) &&
       REGISTER_READ_CAPABILITIES.some((capability) => appointment.capabilities.includes(capability)),
   );
 }
