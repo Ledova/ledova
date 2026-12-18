@@ -1,13 +1,16 @@
 from datetime import date
 from uuid import UUID
 
-from django.db import IntegrityError
 from django.db.models.expressions import RawSQL
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from shared.db import APP_ALIAS, atomic, current_alias
-from tokens.exceptions import RegisterChangeConflict, RegisterIntegrityError
+from tokens.exceptions import (
+    RegisterChangeConflict,
+    RegisterIntegrityError,
+    conflict_on_integrity,
+)
 from tokens.models import (
     RegisterEntry,
     RegisterEntryKind,
@@ -197,7 +200,7 @@ def record_entry(*, register_id, operation_id, kind, changes, effective_on, reco
     }
     if kind not in RegisterEntryKind.values or type(effective_on) is not date:
         raise ValidationError("Register changes require a known event kind and an effective date.")
-    try:
+    with conflict_on_integrity():
         with atomic():
             register = ShareRegister.objects.select_for_update().get(pk=register_id)
             previous = RegisterEntry.objects.filter(register=register, operation_id=operation_id).first()
@@ -214,8 +217,6 @@ def record_entry(*, register_id, operation_id, kind, changes, effective_on, reco
             entry = RegisterEntry.objects.create(register=register, operation_id=operation_id, **values)
             entry.refresh_from_db()
             return entry
-    except IntegrityError:
-        raise RegisterChangeConflict() from None
 
 
 def verify_register(register_id):

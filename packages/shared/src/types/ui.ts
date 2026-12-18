@@ -1,10 +1,18 @@
 import type { ReactNode } from 'react';
+import type { ClassCertificateSource } from '../hooks/useClassCertificate';
+import type { FieldCheck } from '../hooks/useErrorSummary';
+import type { useCompanySelection } from '../hooks/useCompanySelection';
+import type { OrderSubmissionOwner } from '../hooks/useSubmissionOwner';
 import type {
+  ClassRightsAttributes,
+  Company,
   CompanyAuthorityRequest,
+  CompanyCapability,
   CompanyListItem,
   CompanyTeamAppointment,
   OwnCompanyAppointment,
   RegisterAllotmentDecisionPreview,
+  RegisterAward,
   RegisterGrant,
   RegisterGrantDecisionPreview,
   UserProfile,
@@ -100,4 +108,59 @@ export type AuthorityRequestFormProps = {
   guard: () => void;
   onSuccess: (request: CompanyAuthorityRequest) => void;
   onCancel: () => void;
+};
+
+export type AwardRecordProps = {
+  owner: OrderSubmissionOwner;
+  award: RegisterAward;
+  grants: RegisterGrant[];
+  appointment?: OwnCompanyAppointment;
+  guard: () => void;
+  blocked: boolean;
+  onSettled: () => Promise<unknown>;
+  visible: boolean;
+  onHeldChange: (held: boolean) => void;
+  onEditingChange: (editing: boolean) => void;
+};
+
+export type InspectionCopyHistoryProps = {
+  owner: OrderSubmissionOwner;
+  token: string;
+  guard: () => void;
+  enabled: boolean;
+};
+
+export type CompanyPackHistoryProps = {
+  owner: OrderSubmissionOwner;
+  company: string;
+  guard: () => void;
+  enabled: boolean;
+};
+
+export type StructuredRightsFieldsProps = {
+  attributes: ClassRightsAttributes;
+  onChange: (attributes: ClassRightsAttributes) => void;
+  disabled: boolean;
+  field: (key: string) => FieldCheck;
+};
+
+export type ClassCertificateProps = ClassCertificateSource & { sourceKey: string };
+export type ClassCertificateFormProps = ClassCertificateSource & { close: () => void };
+export type DeleteCompanyProps = {
+  company: Company;
+  data: ReturnType<typeof useCompanySelection>;
+  onClose: () => void;
+};
+
+export type TeamFormProps = {
+  disabled: boolean;
+  guard: () => void;
+  onRecorded: () => void;
+  onBusy: (value: boolean) => void;
+  onCancel: () => void;
+};
+
+export type TeamInvitationFormProps = TeamFormProps & {
+  source: OwnCompanyAppointment;
+  available: CompanyCapability[];
 };
