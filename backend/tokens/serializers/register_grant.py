@@ -12,6 +12,7 @@ from tokens.serializers.register_decision import (
     RegisterIssueDecisionRequestSerializer,
     RegisterIssueDecisionSerializer,
     RegisterMemberProposalCreateSerializer,
+    prefixed_evidence_fields,
 )
 
 
@@ -75,12 +76,8 @@ class RegisterGrantSerializer(RegisterDecidedSerializer):
             "terms",
             "acceptance_required",
             *AUTHORITY_FIELDS,
-            "terms_evidence",
-            "terms_fingerprint",
-            "terms_snapshot",
-            "acceptance_evidence",
-            "acceptance_fingerprint",
-            "acceptance_snapshot",
+            *prefixed_evidence_fields("terms"),
+            *prefixed_evidence_fields("acceptance"),
             *DECIDED_HEAD_FIELDS,
             "register_entry",
             *DECIDED_TAIL_FIELDS,

@@ -20,8 +20,13 @@ DECIDED_TAIL_FIELDS = (
     "decisions",
     "created_at",
 )
+EVIDENCE_FIELDS = ("evidence", "evidence_fingerprint", "evidence_snapshot")
 AUTHORITY_FIELDS = ("authority_reference", "reason", "authority_evidence", "evidence_fingerprint", "evidence_snapshot")
 PROPOSAL_MEMBER_FIELDS = ("member", "new_member", "name", "residential_address", "shares")
+
+
+def prefixed_evidence_fields(prefix):
+    return (f"{prefix}_evidence", f"{prefix}_fingerprint", f"{prefix}_snapshot")
 
 
 class RegisterOperationSerializer(serializers.Serializer):

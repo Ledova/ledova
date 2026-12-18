@@ -13,6 +13,7 @@ from tokens.serializers.register_decision import (
     RegisterDecisionSerializer,
     RegisterIssueDecisionPreviewSerializer,
     RegisterOperationSerializer,
+    prefixed_evidence_fields,
 )
 
 
@@ -110,9 +111,7 @@ class RegisterTransferSerializer(RegisterDecidedSerializer):
             "authority",
             "approving_director",
             *AUTHORITY_FIELDS,
-            "instrument_evidence",
-            "instrument_fingerprint",
-            "instrument_snapshot",
+            *prefixed_evidence_fields("instrument"),
             *DECIDED_HEAD_FIELDS,
             "register_entry",
             *DECIDED_TAIL_FIELDS,
