@@ -283,13 +283,6 @@ def _search_entries(entries, token, search):
     ).filter(matches_shareholder=True)
 
 
-def _certificate_entries(entries, certificate_status):
-    entries = entries.filter(kind__in=CERTIFICATE_ENTRY_KINDS)
-    if certificate_status == "all":
-        return entries
-    return entries.filter(corrected_by__isnull=certificate_status == "can_prepare")
-
-
 def stored_entries(token, paginate, wanted=(), member=None, *, search="", certificate_status=None) -> list[dict]:
     entries = with_company_event_dates(RegisterEntry.objects.filter(register__token=token))
     if wanted:
@@ -302,7 +295,9 @@ def stored_entries(token, paginate, wanted=(), member=None, *, search="", certif
         )
         entries = _search_entries(entries, token, search)
         if certificate_status is not None:
-            entries = _certificate_entries(entries, certificate_status)
+            entries = entries.filter(kind__in=CERTIFICATE_ENTRY_KINDS)
+            if certificate_status != "all":
+                entries = entries.filter(corrected_by__isnull=certificate_status == "can_prepare")
         entries = paginate(entries.order_by("-sequence"))
         people = member_identities(sorted({UUID(change["member"]) for entry in entries for change in entry.changes}))
     return [

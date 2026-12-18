@@ -122,14 +122,6 @@ def preview(family, details, *, actor, proposal_id, appointment, kind, reason):
         }
 
 
-def _reject(proposal, actor, decision):
-    proposal.status = "rejected"
-    proposal.rejection_reason = decision.reason
-    proposal.reviewed_by = actor
-    proposal.reviewed_at = decision.decided_at
-    proposal.save(update_fields=["status", "rejection_reason", "reviewed_by", "reviewed_at", "updated_at"])
-
-
 def decide(family, *, actor, proposal_id, appointment, kind, idempotency_key, preview_digest, confirmation, reason):
     if confirmation is not True:
         raise ValidationError(f"Confirm the exact register {family.subject} decision.")
@@ -182,7 +174,11 @@ def decide(family, *, actor, proposal_id, appointment, kind, idempotency_key, pr
         if kind == RegisterDecisionKind.APPLY:
             family.apply(proposal, current_actor, decision)
         elif kind == RegisterDecisionKind.REJECT:
-            _reject(proposal, current_actor, decision)
+            proposal.status = "rejected"
+            proposal.rejection_reason = decision.reason
+            proposal.reviewed_by = current_actor
+            proposal.reviewed_at = decision.decided_at
+            proposal.save(update_fields=["status", "rejection_reason", "reviewed_by", "reviewed_at", "updated_at"])
         return proposal
 
 

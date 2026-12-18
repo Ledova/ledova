@@ -48,21 +48,17 @@ def queue_password_reset(email):
     defer(send_password_reset_email, email=email)
 
 
-def _reset_url(user):
-    origin = dashboard_origin(ImproperlyConfigured("Password reset email is unavailable."))
-    proof = urlencode(
-        {"uid": urlsafe_base64_encode(force_bytes(user.pk)), "token": default_token_generator.make_token(user)}
-    )
-    return f"{origin}/reset-password#{proof}"
-
-
 def deliver_password_reset(email):
     with use_operator():
         user = find_unique_user(email)
         if not _eligible(user):
             return
         try:
-            reset_url = _reset_url(user)
+            origin = dashboard_origin(ImproperlyConfigured("Password reset email is unavailable."))
+            proof = urlencode(
+                {"uid": urlsafe_base64_encode(force_bytes(user.pk)), "token": default_token_generator.make_token(user)}
+            )
+            reset_url = f"{origin}/reset-password#{proof}"
             html = render_to_string("email/reset_password.html", {"reset_url": reset_url})
             result = sendgrid_client.send_email(
                 to_email=user.email,
