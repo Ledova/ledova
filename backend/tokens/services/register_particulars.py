@@ -150,6 +150,11 @@ def edit_particulars(*, actor, operation_id, appointment, member, name, resident
         return change, True
 
 
+def _particulars_sources(**values):
+    sources = {field.name: None for field in RegisterMemberParticulars._meta.fields if field.name.startswith("source_")}
+    return {**sources, **values}
+
+
 def _hold(change):
     RegisterMemberParticulars.objects.update_or_create(
         member_id=change.member_id,
@@ -157,13 +162,7 @@ def _hold(change):
             "name": change.name,
             "residential_address": change.residential_address,
             "as_at": change.as_at,
-            "source_import": None,
-            "source_grant": None,
-            "source_allotment": None,
-            "source_transfer": None,
-            "source_award": None,
-            "source_registration": None,
-            "source_change": change,
+            **_particulars_sources(source_change=change),
         },
     )
 
