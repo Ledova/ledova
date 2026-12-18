@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getCompanyToken } from '../services/company-tokens';
 import type { CompanyShareToken } from '../types';
 import { createUserFriendlyError } from '../utils/errors';
+import { guardedCall } from '../utils/guarded';
 import { useApiClient } from './useApiClient';
 import { useImportRegister } from './useImportRegister';
 import { useSubmissionOwner, type OrderSubmissionSession } from './useSubmissionOwner';
@@ -54,9 +55,7 @@ export function useShareClass(uuid: string, session?: OrderSubmissionSession, av
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
     queryFn: async () => {
-      guard();
-      const { data } = await getCompanyToken(apiClient, uuid, config());
-      guard();
+      const { data } = await guardedCall(guard, () => getCompanyToken(apiClient, uuid, config()));
       if (data.uuid !== uuid || !data.companyUuid || data.company !== data.companyUuid)
         throw new Error('The share class did not identify its company.');
       return data;

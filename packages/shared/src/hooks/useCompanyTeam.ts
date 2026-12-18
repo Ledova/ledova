@@ -11,6 +11,7 @@ import {
 import type { CompanyTeamAppointment, OwnCompanyAppointment } from '../types';
 import { appointmentReceipt, currentAppointment, sameScope } from '../utils/appointments';
 import { failureSentence } from '../utils/errors';
+import { guardedCall } from '../utils/guarded';
 import { readGuardedPages } from '../utils/pagination';
 import { useApiClient } from './useApiClient';
 import { ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
@@ -117,12 +118,9 @@ export function useCompanyTeam({
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
     queryFn: async () => {
-      guard();
-      const result = await getCompanyTeam(apiClient, company, {
-        ...session?.requestConfig(),
-        ledovaSubmissionGuard: guard,
-      });
-      guard();
+      const result = await guardedCall(guard, () =>
+        getCompanyTeam(apiClient, company, { ...session?.requestConfig(), ledovaSubmissionGuard: guard }),
+      );
       if (result.data.some((item) => item.company !== company))
         throw new Error('The company team outcome could not be confirmed.');
       return result.data;
@@ -224,12 +222,9 @@ export function useCompanyTeam({
     setWithdrawing(true);
     setError('');
     try {
-      guard();
-      const result = await deleteCompanyTeamInvitation(apiClient, uuid, {
-        ...session?.requestConfig(),
-        ledovaSubmissionGuard: guard,
-      });
-      guard();
+      const result = await guardedCall(guard, () =>
+        deleteCompanyTeamInvitation(apiClient, uuid, { ...session?.requestConfig(), ledovaSubmissionGuard: guard }),
+      );
       if (result.status !== 204) throw new Error('The invitation deletion could not be confirmed. Refresh first.');
       await invitations.refetch();
     } catch (failure) {

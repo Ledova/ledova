@@ -17,6 +17,7 @@ import type {
 } from '../types';
 import { isCalendarDate, utcToday } from '../utils/date';
 import { apiErrorSentence, createUserFriendlyError, failureStatus, refusalSentence } from '../utils/errors';
+import { guardedCall } from '../utils/guarded';
 import { readGuardedPages } from '../utils/pagination';
 import { NEW_PERSON_PROBLEMS, personRequest, type Person } from '../utils/people';
 import { isPreparedRegisterGrant } from '../utils/register-grants';
@@ -218,9 +219,7 @@ export function useGrantPreparation({
       }
       if (!command.confirmed) {
         try {
-          check();
-          const { data } = await prepareRegisterGrant(apiClient, command.request, config());
-          check();
+          const { data } = await guardedCall(check, () => prepareRegisterGrant(apiClient, command.request, config()));
           if (!isPreparedRegisterGrant(data, command.request, command.agreementFingerprint))
             throw createUserFriendlyError(COPY.PREPARATION_RECEIPT_FAILED);
           command.confirmed = true;

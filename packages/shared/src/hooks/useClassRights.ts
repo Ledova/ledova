@@ -9,6 +9,7 @@ import { classRightsOpeningDraft, isRightsAttributes } from '../utils/class-righ
 import { isCalendarDate } from '../utils/date';
 import { downloadedFile, type FileDelivery } from '../utils/downloads';
 import { createUserFriendlyError, failureSentence } from '../utils/errors';
+import { guardedCall } from '../utils/guarded';
 import { assertNextPageAdvances, getNextPageParam } from '../utils/pagination';
 import { isUuid } from '../utils/validation';
 import { useApiClient } from './useApiClient';
@@ -81,9 +82,9 @@ export function useClassRights(
     enabled,
     initialPageParam: 1,
     queryFn: async ({ pageParam }) => {
-      guard();
-      const { data } = await getClassRights(apiClient, token, { page: pageParam }, config(guard));
-      guard();
+      const { data } = await guardedCall(guard, () =>
+        getClassRights(apiClient, token, { page: pageParam }, config(guard)),
+      );
       assertNextPageAdvances(pageParam, data);
       const valid = (revision: ClassRightsRevision) =>
         revision.token === token &&

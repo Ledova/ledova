@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { READ_TIMING } from '../constants/api';
 import { getCompanyOwnership } from '../services/company-tokens';
+import { guardedCall } from '../utils/guarded';
 import { useApiClient } from './useApiClient';
 import { registerHoldersKey } from './useCompanyOwnership';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
@@ -18,12 +19,9 @@ export function useStartedClasses<T extends { uuid: string }>(
     queryKey: [...registerHoldersKey(owner), 'setup', company, ...drafts.map(({ uuid }) => uuid)],
     enabled: enabled && drafts.length > 0,
     queryFn: async () => {
-      guard();
-      const { data } = await getCompanyOwnership(apiClient, company, {
-        ...session?.requestConfig(),
-        ledovaSubmissionGuard: guard,
-      });
-      guard();
+      const { data } = await guardedCall(guard, () =>
+        getCompanyOwnership(apiClient, company, { ...session?.requestConfig(), ledovaSubmissionGuard: guard }),
+      );
       return data;
     },
     ...READ_TIMING,

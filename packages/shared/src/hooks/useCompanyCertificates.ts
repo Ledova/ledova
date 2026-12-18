@@ -2,6 +2,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { READ_TIMING } from '../constants/api';
 import { getRegisterEntries } from '../services/register-entries';
 import { CERTIFICATE_STATUSES, type CertificateStatus } from '../utils/certificateRecords';
+import { guardedCall } from '../utils/guarded';
 import { assertNextPageAdvances, getNextPageParam } from '../utils/pagination';
 import { useApiClient } from './useApiClient';
 import { useClassRegister } from './useClassRegister';
@@ -28,18 +29,18 @@ export function useCompanyCertificates(
     queryKey,
     enabled: source.ready && CERTIFICATE_STATUSES.some(([value]) => value === filters.status),
     queryFn: async ({ pageParam }) => {
-      guard();
-      const { data } = await getRegisterEntries(
-        apiClient,
-        token,
-        {
-          page: pageParam,
-          search: filters.search || undefined,
-          certificate_status: filters.status,
-        },
-        { ...session?.requestConfig(), ledovaSubmissionGuard: guard },
+      const { data } = await guardedCall(guard, () =>
+        getRegisterEntries(
+          apiClient,
+          token,
+          {
+            page: pageParam,
+            search: filters.search || undefined,
+            certificate_status: filters.status,
+          },
+          { ...session?.requestConfig(), ledovaSubmissionGuard: guard },
+        ),
       );
-      guard();
       assertNextPageAdvances(pageParam, data);
       if (data.results.some((entry) => entry.changes.some((change) => !/^-?\d+$/.test(change.shares))))
         throw new Error('The certificate records did not state exact share quantities.');

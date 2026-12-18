@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useMountedRef } from './useMountedRef';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CACHE_TIMING, TERMS_VERSION } from '../constants';
+import { guardedCall } from '../utils/guarded';
 import { getUserProfiles, updateUserProfile } from '../services/users';
 import type { UpdateUserProfile } from '../types';
 import { AUTH_QUERY_KEY, useAuth } from './useAuth';
@@ -39,13 +40,9 @@ export function useUserProfile({ session }: { session?: OrderSubmissionSession }
     queryKey: key,
     enabled: !!owner,
     queryFn: async ({ signal }) => {
-      guard();
-      const response = await getUserProfiles(apiClient, {
-        ...session?.requestConfig(),
-        signal,
-        ledovaSubmissionGuard: guard,
-      });
-      guard();
+      const response = await guardedCall(guard, () =>
+        getUserProfiles(apiClient, { ...session?.requestConfig(), signal, ledovaSubmissionGuard: guard }),
+      );
       if (response.data.results.length > 1 || response.data.results.some((row) => row.uuid !== owner!.userUuid))
         throw new Error('Your own profile could not be confirmed.');
       return response;

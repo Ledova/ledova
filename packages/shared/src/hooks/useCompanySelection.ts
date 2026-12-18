@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { COMPANY_AUTHORITY_CAPABILITIES, canOpen } from '../constants';
 import { getCompanies, getCompany } from '../services/companies';
 import type { Company, CompanyListItem } from '../types';
+import { guardedCall } from '../utils/guarded';
 import { readGuardedPages } from '../utils/pagination';
 import { createUserFriendlyError } from '../utils/errors';
 import { AUTH_QUERY_KEY } from './useAuth';
@@ -107,13 +108,13 @@ export function useCompanySelection({
         ownerGuard();
         if (selectedRef.current !== companyUuid) throw createUserFriendlyError('The selected company changed.');
       };
-      guard();
-      const { data } = await getCompany(apiClient, companyUuid!, {
-        ...session?.requestConfig(),
-        signal,
-        ledovaSubmissionGuard: guard,
-      });
-      guard();
+      const { data } = await guardedCall(guard, () =>
+        getCompany(apiClient, companyUuid!, {
+          ...session?.requestConfig(),
+          signal,
+          ledovaSubmissionGuard: guard,
+        }),
+      );
       if (data.uuid !== companyUuid || !readable(data))
         throw createUserFriendlyError('The company information or your authority changed. Refresh before continuing.');
       return data;

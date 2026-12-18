@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { READ_TIMING } from '../constants/api';
 import { getCompanyTokenHolders } from '../services/company-tokens';
 import type { CompanyShareTokenListItem, OwnCompanyAppointment } from '../types';
+import { guardedCall } from '../utils/guarded';
 import { hasCurrentRegisterReadAuthority } from '../utils/register-commands';
 import { useApiClient } from './useApiClient';
 import { registerClassesKey, registerHoldersKey } from './useCompanyOwnership';
@@ -68,12 +69,9 @@ export function useClassRegister(
     queryKey: registerQueryKey,
     enabled: sourceReady && options.some((item) => item.uuid === token),
     queryFn: async () => {
-      guard();
-      const { data } = await getCompanyTokenHolders(apiClient, token, {
-        ...session?.requestConfig(),
-        ledovaSubmissionGuard: guard,
-      });
-      guard();
+      const { data } = await guardedCall(guard, () =>
+        getCompanyTokenHolders(apiClient, token, { ...session?.requestConfig(), ledovaSubmissionGuard: guard }),
+      );
       if (data.token.uuid !== token) throw new Error('The register returned another share class.');
       return data;
     },

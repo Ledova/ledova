@@ -10,6 +10,7 @@ import {
 } from '../services/member-access';
 import type { OwnMemberRecord } from '../types';
 import { failureStatus, failureSentence } from '../utils/errors';
+import { guardedCall } from '../utils/guarded';
 import { readGuardedPages } from '../utils/pagination';
 import { useSubmissionOwner } from './useSubmissionOwner';
 import { USER_PREFERENCES_QUERY_KEY } from './useUserPreferences';
@@ -93,9 +94,9 @@ export function useMemberRecords(
     queryKey: detailKey,
     enabled: enabled && !!selected && list.isSuccess && !list.isFetching,
     queryFn: async () => {
-      guardSelection();
-      const { data } = await getOwnMemberRecord(api, selected, config(guardSelection));
-      guardSelection();
+      const { data } = await guardedCall(guardSelection, () =>
+        getOwnMemberRecord(api, selected, config(guardSelection)),
+      );
       const summary = client.getQueryData<OwnMemberRecord[]>(key)?.find((row) => row.uuid === selected);
       if (
         data.uuid !== selected ||
@@ -135,9 +136,7 @@ export function useMemberRecords(
         )
           throw new Error('The selected share class changed.');
       };
-      check();
-      const { data } = await getOwnMemberEntries(api, selected, token, config(check));
-      check();
+      const { data } = await guardedCall(check, () => getOwnMemberEntries(api, selected, token, config(check)));
       if (!Array.isArray(data.entries) || data.entries.some((row) => !/^-?\d+$/.test(row.delta)))
         throw new Error('The own entry deltas could not be confirmed.');
       return data.entries;

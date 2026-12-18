@@ -9,6 +9,7 @@ import {
   withdrawCompanyAuthorityRequest,
 } from '../services/company-authority';
 import type { CompanyAuthorityRequest } from '../types';
+import { guardedCall } from '../utils/guarded';
 import { readGuardedPages } from '../utils/pagination';
 import { useApiClient } from './useApiClient';
 import { ownCompaniesKey } from './useCompanySelection';
@@ -74,18 +75,15 @@ export function useAuthorityRequests({
       request: CompanyAuthorityRequest;
       action: 'withdraw' | 'admit' | 'revoke';
     }) => {
-      guard();
       const send =
         action === 'admit'
           ? admitCompanyAuthorityRequest
           : action === 'revoke'
             ? revokeCompanyAuthorityAppointment
             : withdrawCompanyAuthorityRequest;
-      const { data } = await send(apiClient, request.uuid, {
-        ...session?.requestConfig(),
-        ledovaSubmissionGuard: guard,
-      });
-      guard();
+      const { data } = await guardedCall(guard, () =>
+        send(apiClient, request.uuid, { ...session?.requestConfig(), ledovaSubmissionGuard: guard }),
+      );
       if (
         data.uuid !== request.uuid ||
         (action === 'withdraw' && (data.status !== 'withdrawn' || !data.withdrawnAt)) ||
@@ -113,12 +111,12 @@ export function useAuthorityRequests({
   });
   const opening = useMutation({
     mutationFn: async (request: CompanyAuthorityRequest) => {
-      guard();
-      const { data } = await downloadCompanyAuthorityFile(apiClient, request.uuid, {
-        ...session?.requestConfig(),
-        ledovaSubmissionGuard: guard,
-      });
-      guard();
+      const { data } = await guardedCall(guard, () =>
+        downloadCompanyAuthorityFile(apiClient, request.uuid, {
+          ...session?.requestConfig(),
+          ledovaSubmissionGuard: guard,
+        }),
+      );
       await save?.(data, request);
     },
   });

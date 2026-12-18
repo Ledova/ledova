@@ -4,6 +4,7 @@ import { READ_TIMING } from '../constants/api';
 import { getCompanyPeople } from '../services/register-people';
 import { getRegisterTransferMembers } from '../services/register-transfers';
 import type { RegisterTransferMember } from '../types';
+import { guardedCall } from '../utils/guarded';
 import { isRegisterImportMembers } from '../utils/register-imports';
 import { useApiClient } from './useApiClient';
 import { registerKey } from './useCompanyOwnership';
@@ -30,12 +31,9 @@ export function useCompanyPeople<T = RegisterTransferMember[]>(
     queryKey: companyPeopleKey(owner, company),
     enabled,
     queryFn: async () => {
-      guard();
-      const { data } = await getCompanyPeople(apiClient, company, {
-        ...session?.requestConfig(),
-        ledovaSubmissionGuard: guard,
-      });
-      guard();
+      const { data } = await guardedCall(guard, () =>
+        getCompanyPeople(apiClient, company, { ...session?.requestConfig(), ledovaSubmissionGuard: guard }),
+      );
       return data.members;
     },
     select,
@@ -54,12 +52,9 @@ export async function readPeople(
   guard: () => void,
   session?: OrderSubmissionSession,
 ) {
-  guard();
-  const { data } = await getRegisterTransferMembers(apiClient, token, {
-    ...session?.requestConfig(),
-    ledovaSubmissionGuard: guard,
-  });
-  guard();
+  const { data } = await guardedCall(guard, () =>
+    getRegisterTransferMembers(apiClient, token, { ...session?.requestConfig(), ledovaSubmissionGuard: guard }),
+  );
   if (!isRegisterImportMembers(data))
     throw new Error('The company shareholder and award recipient choices could not be confirmed.');
   return data;

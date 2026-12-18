@@ -5,6 +5,7 @@ import type { CompanyCapability, OwnCompanyAppointment } from '../types';
 import { sameScope } from '../utils/appointments';
 import { addCalendarDays, isCalendarDate, utcToday } from '../utils/date';
 import { failureSentence } from '../utils/errors';
+import { guardedCall } from '../utils/guarded';
 import { useApiClient } from './useApiClient';
 import { hasProblems, type Problems } from './useErrorSummary';
 import type { OrderSubmissionSession } from './useSubmissionOwner';
@@ -70,24 +71,24 @@ export function useTeamInvitationForm({
     onBusy(true);
     setError('');
     try {
-      check();
-      if (![...personal, ...delegatable].every((value) => available.includes(value)))
-        throw new Error('Your delegation scope changed. Choose the permitted actions again.');
-      keyRef.current ??= newKey();
-      const { data, status } = await createCompanyTeamInvitation(
-        apiClient,
-        {
-          company: source.company,
-          inviterAppointment: source.uuid,
-          idempotencyKey: keyRef.current,
-          capabilities: personal,
-          delegatableCapabilities: delegatable,
-          ...(deadline ? { acceptanceDeadline: `${deadline}T23:59:59Z` } : {}),
-          ...(expiry ? { appointmentExpiresAt: `${expiry}T23:59:59Z` } : {}),
-        },
-        { ...session?.requestConfig(), ledovaSubmissionGuard: check },
-      );
-      check();
+      const { data, status } = await guardedCall(check, () => {
+        if (![...personal, ...delegatable].every((value) => available.includes(value)))
+          throw new Error('Your delegation scope changed. Choose the permitted actions again.');
+        const key = (keyRef.current ??= newKey());
+        return createCompanyTeamInvitation(
+          apiClient,
+          {
+            company: source.company,
+            inviterAppointment: source.uuid,
+            idempotencyKey: key,
+            capabilities: personal,
+            delegatableCapabilities: delegatable,
+            ...(deadline ? { acceptanceDeadline: `${deadline}T23:59:59Z` } : {}),
+            ...(expiry ? { appointmentExpiresAt: `${expiry}T23:59:59Z` } : {}),
+          },
+          { ...session?.requestConfig(), ledovaSubmissionGuard: check },
+        );
+      });
       if (
         typeof data.uuid !== 'string' ||
         !data.uuid ||
