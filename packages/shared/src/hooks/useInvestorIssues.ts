@@ -3,7 +3,7 @@ import { useHeldChange } from './useHeldChange';
 import { useLatestRef } from './useLatestRef';
 import { useQueryClient } from '@tanstack/react-query';
 import { REGISTER_ALLOTMENT_COPY as COPY } from '../constants/business/register-allotments';
-import type { OwnCompanyAppointment, RegisterDecisionKind, TokenHoldersResponse } from '../types';
+import type { OwnCompanyAppointment, RegisterDecisionKind, RegisterIssueSectionOptions } from '../types';
 import { peopleFrom } from '../utils/people';
 import { appointmentForRegisterStep, hasCurrentRegisterReadAuthority, registerSteps } from '../utils/register-commands';
 import { allotmentsKey, useRegisterAllotments } from './useRegisterAllotments';
@@ -12,7 +12,6 @@ import { cachedAppointments, ownAppointmentsKey, useOwnAppointments } from './us
 import { allPeopleKey, usePeople } from './usePeople';
 import { entriesKey } from './useShareholder';
 import { useMountedLayoutRef } from './useMountedLayoutRef';
-import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
 
 export function useInvestorIssues({
   owner,
@@ -27,20 +26,7 @@ export function useInvestorIssues({
   draft,
   onClosed,
   session,
-}: {
-  owner: OrderSubmissionOwner;
-  company: string;
-  register: TokenHoldersResponse;
-  guard: () => void;
-  accountGuard?: () => void;
-  sourceReady?: boolean;
-  visible?: boolean;
-  onHeldChange?: (token: string, held: boolean) => void;
-  open: boolean;
-  draft: 'open' | 'paused' | 'closed';
-  onClosed: (recorded?: boolean) => void;
-  session?: OrderSubmissionSession;
-}) {
+}: RegisterIssueSectionOptions) {
   const client = useQueryClient();
   const [editing, setEditing] = useState<OwnCompanyAppointment | null>(null);
   const [formHeld, setFormHeld] = useState(false);
