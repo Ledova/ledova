@@ -13,7 +13,7 @@ import {
   type GrantReviewProps,
   type RegisterAllotmentDecisionPreview,
 } from '@ledova/shared';
-import { Fact, Rows, Section, ShowMore } from '../../components/Ledger';
+import { Fact, ledgerDateFact, Rows, Section, ShowMore } from '../../components/Ledger';
 import { useThemedStyles } from '../../contexts';
 import { useLedgerStyles } from './useLedgerStyles';
 
@@ -224,9 +224,7 @@ export function GrantReview({
             <Fact label="Residential address">{preview.residentialAddress}</Fact>
             <Fact label="Member record">{preview.newMember ? 'New member' : 'Existing member'}</Fact>
             {preview.award && <Fact label="Source">Employee award</Fact>}
-            {preview.effectiveOn && preview.effectiveOn !== preview.companyEventOn && (
-              <Fact label="Ledger date">{formatDate(preview.effectiveOn)}</Fact>
-            )}
+            {ledgerDateFact(preview)}
           </Rows>
           {documents}
         </Details>

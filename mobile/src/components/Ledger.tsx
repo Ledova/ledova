@@ -1,7 +1,7 @@
 import { Children, Fragment, isValidElement, useState, type ReactElement, type ReactNode } from 'react';
 import { Pressable, Switch, Text, View } from 'react-native';
 import { CaretRightIcon } from 'phosphor-react-native';
-import type { ShowMoreProps } from '@ledova/shared';
+import { formatDate, type ShowMoreProps } from '@ledova/shared';
 import { useAppTheme, useThemedStyles } from '../contexts';
 import { useCompanyStyles } from '../hooks/useCompanyStyles';
 
@@ -116,6 +116,15 @@ export function Fact({
       )}
     </View>
   );
+}
+
+export function ledgerDateFact(
+  record: { effectiveOn: string | null; companyEventOn: string | null; registerEntry?: string | null },
+  applied = false,
+) {
+  if (!record.effectiveOn || record.effectiveOn === record.companyEventOn || (applied && !record.registerEntry))
+    return null;
+  return <Fact label="Ledger date">{formatDate(record.effectiveOn)}</Fact>;
 }
 
 export function MoreToggle({ open, onToggle, children }: { open: boolean; onToggle: () => void; children: string }) {

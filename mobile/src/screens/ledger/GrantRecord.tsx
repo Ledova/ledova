@@ -16,7 +16,7 @@ import {
   type RegisterGrant,
   type RegisterSteps,
 } from '@ledova/shared';
-import { Fact, Rows, Status } from '../../components/Ledger';
+import { Fact, ledgerDateFact, Rows, Status } from '../../components/Ledger';
 import { SHARE_SHEET_FILES } from '../../services/documentCopies';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { DocumentActions, RecordShell, RecordSummary, decisionTrail } from './IssueRecord';
@@ -108,9 +108,7 @@ export function GrantRecord({
               <Fact label={COPY.SHARES}>{shareCount(grant.shares)}</Fact>
               <Fact label={COPY.TERMS_ON}>{formatDate(grant.termsOn)}</Fact>
               <Fact label={COPY.COMPANY_EVENT_ON}>{formatDate(grant.companyEventOn, 'Not recorded')}</Fact>
-              {!!grant.registerEntry && !!grant.effectiveOn && grant.effectiveOn !== grant.companyEventOn && (
-                <Fact label="Ledger date">{formatDate(grant.effectiveOn)}</Fact>
-              )}
+              {ledgerDateFact(grant, true)}
               <Fact label={COPY.DIRECTOR}>{grant.approvingDirector}</Fact>
               <Fact label={COPY.TERMS}>{grant.terms}</Fact>
               <Fact label="Recipient acceptance">
