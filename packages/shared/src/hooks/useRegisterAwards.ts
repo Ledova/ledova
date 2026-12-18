@@ -5,11 +5,13 @@ import {
   getRegisterAwardVestings,
   getRegisterAwards,
 } from '../services/register-awards';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, type QueryClient } from '@tanstack/react-query';
 import { useGuardedPagesQuery } from './useGuardedPagesQuery';
 import { READ_TIMING } from '../constants/api';
 import { useApiClient } from './useApiClient';
 import { registerKey } from './useCompanyOwnership';
+import { grantsKey } from './useRegisterGrants';
+import { allPeopleKey } from './usePeople';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
 import {
   hasValidRegisterAwardEnd,
@@ -24,6 +26,41 @@ export function awardsKey(owner: OrderSubmissionOwner, token: string) {
 
 export function companyAwardsKey(owner: OrderSubmissionOwner, company: string) {
   return [...registerKey(owner), 'awards', 'company', company];
+}
+
+export function invalidateAwardQueries(
+  client: QueryClient,
+  owner: OrderSubmissionOwner,
+  company: string,
+  token: string,
+) {
+  return Promise.all([
+    client.invalidateQueries({ queryKey: awardsKey(owner, token), exact: true }),
+    client.invalidateQueries({ queryKey: companyAwardsKey(owner, company) }),
+    client.invalidateQueries({ queryKey: grantsKey(owner, token) }),
+    client.invalidateQueries({ queryKey: allPeopleKey(owner) }),
+    client.invalidateQueries({ queryKey: [...registerKey(owner), 'invitation-awards', company] }),
+    client.invalidateQueries({ queryKey: [...registerKey(owner), 'member-awards', company] }),
+  ]);
+}
+
+export function invalidateAwardSectionQueries(
+  client: QueryClient,
+  owner: OrderSubmissionOwner,
+  company: string,
+  token: string,
+) {
+  return Promise.all([
+    token && client.invalidateQueries({ queryKey: companyAwardsKey(owner, company) }),
+    token &&
+      client.invalidateQueries({
+        queryKey: awardsKey(owner, token),
+        predicate: ({ queryKey }) => queryKey.length > awardsKey(owner, token).length,
+      }),
+    client.invalidateQueries({ queryKey: allPeopleKey(owner) }),
+    client.invalidateQueries({ queryKey: [...registerKey(owner), 'invitation-awards', company] }),
+    client.invalidateQueries({ queryKey: [...registerKey(owner), 'member-awards', company] }),
+  ]);
 }
 
 export function awardVestingsKey(owner: OrderSubmissionOwner, award: string) {

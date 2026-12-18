@@ -7,15 +7,10 @@ import {
   DESTINATIONS,
   REGISTER_AWARD_COPY as COPY,
   USER_PREFERENCES_QUERY_KEY,
-  allPeopleKey,
   appointmentForRegisterStep,
   awardEndsKey,
   awardVestingReversalsKey,
   awardVestingsKey,
-  awardsKey,
-  companyAwardsKey,
-  grantsKey,
-  registerKey,
   useLiveRegisterRead,
   useOwnAppointments,
   useRegisterAward,
@@ -23,6 +18,7 @@ import {
   useRegisterGrants,
   useRegisters,
   useUserPreferences,
+  invalidateAwardQueries,
 } from '@ledova/shared';
 import { Action, Actions, QueryLoadError, Loading } from '../../components/Ledger';
 import { Page, useRefreshControl } from '../../components/Page';
@@ -130,14 +126,7 @@ function OwnAward({
     check();
     await award.refetch({ throwOnError: true });
     check();
-    await Promise.all([
-      client.invalidateQueries({ queryKey: awardsKey(owner, token), exact: true }),
-      client.invalidateQueries({ queryKey: companyAwardsKey(owner, company) }),
-      client.invalidateQueries({ queryKey: grantsKey(owner, token) }),
-      client.invalidateQueries({ queryKey: allPeopleKey(owner) }),
-      client.invalidateQueries({ queryKey: [...registerKey(owner), 'invitation-awards', company] }),
-      client.invalidateQueries({ queryKey: [...registerKey(owner), 'member-awards', company] }),
-    ]);
+    await invalidateAwardQueries(client, owner, company, token);
   };
 
   let content: ReactNode;

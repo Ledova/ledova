@@ -7,16 +7,12 @@ import {
   DESTINATIONS,
   REGISTER_INTRO,
   REGISTER_AWARD_COPY as COPY,
-  allPeopleKey,
   appointmentForRegisterStep,
-  awardsKey,
-  companyAwardsKey,
   formatDate,
   awardSummary,
   confirmedRegisterRead,
   ownAppointmentsKey,
   peopleFrom,
-  registerKey,
   useLiveRegisterRead,
   useOwnAppointments,
   usePeople,
@@ -24,6 +20,7 @@ import {
   type OrderSubmissionOwner,
   type OwnCompanyAppointment,
   type TokenHoldersResponse,
+  invalidateAwardSectionQueries,
 } from '@ledova/shared';
 import { FilterPopover } from '../../components/FilterPopover';
 import { Action, Actions, LinkRow, LoadError, QueryLoadError, Loading, Rows, Section } from '../../components/Ledger';
@@ -203,17 +200,7 @@ function ClassAwards({
     if (!confirmedRegisterRead(current, company)) return;
     await awards.refetch({ cancelRefetch: false, throwOnError });
     check();
-    await Promise.all([
-      token && client.invalidateQueries({ queryKey: companyAwardsKey(owner, company) }),
-      token &&
-        client.invalidateQueries({
-          queryKey: awardsKey(owner, token),
-          predicate: ({ queryKey }) => queryKey.length > awardsKey(owner, token).length,
-        }),
-      client.invalidateQueries({ queryKey: allPeopleKey(owner) }),
-      client.invalidateQueries({ queryKey: [...registerKey(owner), 'invitation-awards', company] }),
-      client.invalidateQueries({ queryKey: [...registerKey(owner), 'member-awards', company] }),
-    ]);
+    await invalidateAwardSectionQueries(client, owner, company, token);
   };
   useLayoutEffect(() => {
     refreshRef.current = () => refresh().catch(() => undefined);
