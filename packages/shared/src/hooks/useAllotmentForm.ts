@@ -17,7 +17,7 @@ import { isCalendarDate, utcToday } from '../utils/date';
 import { apiErrorSentence, createUserFriendlyError, failureStatus, refusalSentence } from '../utils/errors';
 import { NEW_PERSON_PROBLEMS, personRequest, type Person } from '../utils/people';
 import { allotmentAud, isPreparedRegisterAllotment } from '../utils/register-allotments';
-import { isRegisterEvidenceReceipt } from '../utils/register-commands';
+import { isRegisterEvidenceReceipt, settleFailedSubmission } from '../utils/register-commands';
 import { useApiClient } from './useApiClient';
 import { hasProblems, type Problems } from './useErrorSummary';
 import type { OrderSubmissionSession } from './useSubmissionOwner';
@@ -240,15 +240,7 @@ export function useAllotmentForm({
       }
     } catch (cause) {
       const status = failureStatus(cause);
-      if (operation.current && !operation.current.confirmed) {
-        if (!status || status >= 500) operation.current.uncertain = true;
-        else if (!operation.current.uncertain) {
-          operation.current = null;
-          if (live.current) {
-            setHeld(false);
-          }
-        }
-      }
+      if (settleFailedSubmission(operation, status) && live.current) setHeld(false);
       try {
         check();
       } catch {

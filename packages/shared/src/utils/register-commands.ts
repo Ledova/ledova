@@ -78,6 +78,16 @@ export function appointmentForParticularsEdit(appointments: OwnCompanyAppointmen
     .sort((left, right) => left.uuid.localeCompare(right.uuid))[0];
 }
 
+type SubmissionCommand = { confirmed: boolean; uncertain: boolean };
+
+export function settleFailedSubmission(operation: { current: SubmissionCommand | null }, status?: number) {
+  const current = operation.current;
+  if (!current || current.confirmed) return false;
+  if (!status || status >= 500) current.uncertain = true;
+  else if (!current.uncertain) operation.current = null;
+  return !operation.current;
+}
+
 export function hasCurrentRegisterReadAuthority(appointments: OwnCompanyAppointment[], company: string) {
   return appointments.some(
     (appointment) =>
