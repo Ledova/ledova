@@ -4,7 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { FIELD_LIMITS } from '../constants';
 import { updateCompany } from '../services/companies';
 import type { Company, CompanyUpdate } from '../types';
-import { createUserFriendlyError } from '../utils/errors';
+import { createUserFriendlyError, readApiError } from '../utils/errors';
 import { useApiClient } from './useApiClient';
 import type { useCompanySelection } from './useCompanySelection';
 
@@ -88,6 +88,13 @@ export function useEditCompanyForm(props: EditCompanyFormProps) {
       pendingRef.current = false;
     },
   });
+  const reading = save.isError
+    ? readApiError(save.error, {
+        fallback: 'Company changes could not be saved. Try again.',
+        unanswered: 'The company changes could not be confirmed. Refresh before retrying.',
+        displayedFields: [...COMPANY_EDIT_FIELDS.map(([key]) => key), 'shareOwnershipWithMembers'],
+      })
+    : null;
   return {
     company,
     target,
@@ -99,5 +106,6 @@ export function useEditCompanyForm(props: EditCompanyFormProps) {
     available,
     problems,
     save,
+    reading,
   };
 }
