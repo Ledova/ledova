@@ -1,4 +1,5 @@
 import re
+from contextlib import contextmanager
 from datetime import date
 from uuid import UUID
 
@@ -225,32 +226,39 @@ def record_award(
         raise
 
 
-def record_award_vesting(*, actor, operation_id, appointment, award, shares, vested_on, evidence):
-    operation_id, appointment, award, evidence = _references(operation_id, appointment, award, evidence)
-    values = {"shares": _shares(shares), "vested_on": _date(vested_on)}
+@contextmanager
+def _award_fact_context(actor, award, appointment, operation):
     with use_operator():
         initial = RegisterAward.objects.readable_by(actor).filter(pk=award).first()
     if initial is None:
         raise NotFound("Employee award not found.")
+    with register_command(actor, initial.company_id, operation) as (company, current_actor, profile):
+        source = register_appointment(company, current_actor, profile, appointment, CompanyCapability.PREPARE)
+        held, token = _lock_award(award, company)
+        yield company, current_actor, source, held, token
+
+
+def _award_fact_values(values, company, held, evidence, source, actor):
+    return {
+        **values,
+        "company_id": company.pk,
+        "award_id": held.pk,
+        "evidence_id": evidence,
+        "preparing_appointment_id": source.pk,
+        "submitted_by_id": actor.pk,
+    }
+
+
+def record_award_vesting(*, actor, operation_id, appointment, award, shares, vested_on, evidence):
+    operation_id, appointment, award, evidence = _references(operation_id, appointment, award, evidence)
+    values = {"shares": _shares(shares), "vested_on": _date(vested_on)}
     vesting = None
     try:
-        with register_command(actor, initial.company_id, "register_award_vesting_record") as (
-            company,
-            current_actor,
-            profile,
-        ):
-            source = register_appointment(company, current_actor, profile, appointment, CompanyCapability.PREPARE)
-            held, token = _lock_award(award, company)
+        with _award_fact_context(actor, award, appointment, "register_award_vesting_record") as context:
+            company, current_actor, source, held, token = context
             prior = RegisterAwardVesting.objects.filter(pk=operation_id).first()
             if prior is not None:
-                expected = {
-                    **values,
-                    "company_id": company.pk,
-                    "award_id": held.pk,
-                    "evidence_id": evidence,
-                    "preparing_appointment_id": source.pk,
-                    "submitted_by_id": current_actor.pk,
-                }
+                expected = _award_fact_values(values, company, held, evidence, source, current_actor)
                 RegisterChangeConflict.ensure(prior, expected)
                 return prior, False
             _require_class(token)
@@ -290,30 +298,18 @@ def _nonnegative_shares(value):
 
 def _record_award_adjustment(*, actor, operation_id, appointment, award, vesting, values, evidence, model):
     operation_id, appointment, award, evidence = _references(operation_id, appointment, award, evidence)
-    with use_operator():
-        initial = RegisterAward.objects.readable_by(actor).filter(pk=award).first()
-    if initial is None:
-        raise NotFound("Employee award not found.")
     fact = None
     try:
         operation = (
             "register_award_end_record" if model is RegisterAwardEnd else "register_award_vesting_reversal_record"
         )
-        with register_command(actor, initial.company_id, operation) as (company, current_actor, profile):
-            source = register_appointment(company, current_actor, profile, appointment, CompanyCapability.PREPARE)
-            held, token = _lock_award(award, company)
+        with _award_fact_context(actor, award, appointment, operation) as context:
+            company, current_actor, source, held, token = context
             if vesting is not None:
                 original = RegisterAwardVesting.objects.filter(pk=vesting, award=held, company=company).first()
                 if original is None:
                     raise NotFound("Employee award vesting not found.")
-            expected = {
-                **values,
-                "company_id": company.pk,
-                "award_id": held.pk,
-                "evidence_id": evidence,
-                "preparing_appointment_id": source.pk,
-                "submitted_by_id": current_actor.pk,
-            }
+            expected = _award_fact_values(values, company, held, evidence, source, current_actor)
             if vesting is not None:
                 expected["vesting_id"] = vesting
             prior = model.objects.filter(pk=operation_id).first()
