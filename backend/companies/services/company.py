@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
+from companies.constants import OFFICEHOLDER_FIELDS
 from companies.exceptions import OfficeholderAttestationRequiredException
 from companies.identity import officeholder_declaration
 from companies.models import Company, CompanyStatus
@@ -59,11 +60,7 @@ def _attest_officeholder(company, actor, declaration):
     company.lifecycle_revision += 1
     company.save(
         update_fields=[
-            "declarant_name",
-            "board_resolution_reference",
-            "officeholder_attested_by",
-            "officeholder_attested_at",
-            "officeholder_attestation",
+            *OFFICEHOLDER_FIELDS,
             "lifecycle_revision",
             "updated_at",
         ]
