@@ -3,14 +3,14 @@ from django.shortcuts import get_object_or_404, render
 from django.urls import path, re_path
 
 
-def _require_change_permission(model_admin, request, instance=None):
-    if not model_admin.has_change_permission(request, instance):
+def require_permission(model_admin, request, check, instance=None):
+    if not getattr(model_admin, check)(request, instance):
         raise PermissionDenied
 
 
 def _admitted(model_admin, view):
     def admitted(request, **kwargs):
-        _require_change_permission(model_admin, request)
+        require_permission(model_admin, request, "has_change_permission")
         return view(request, **kwargs)
 
     return model_admin.admin_site.admin_view(admitted)
@@ -21,7 +21,7 @@ def _guarded(model_admin, view, rows):
 
     def guarded(request, uuid, **kwargs):
         instance = get_object_or_404(resolve(request), uuid=uuid)
-        _require_change_permission(model_admin, request, instance)
+        require_permission(model_admin, request, "has_change_permission", instance)
         return view(request, instance, **kwargs)
 
     return _admitted(model_admin, guarded)
