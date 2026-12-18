@@ -9,7 +9,7 @@ from companies.services.company_deletion import (
     current_appointment,
     discard,
     follow_ups,
-    remove,
+    remove_rows,
     reverse_relations,
     stored_files,
 )
@@ -223,12 +223,12 @@ def delete_member_document(*, actor, document):
         if evidence is not None and not evidence_kept(evidence.pk, document.pk):
             rows[RegisterEvidence] = list(RegisterEvidence._base_manager.filter(pk=evidence.pk).values())
         files = stored_files(rows)
-        remove(
-            company_id=company.pk,
-            actor_id=current.pk,
-            appointment_id=appointment,
-            scope=DeletionScope.DOCUMENT,
-            rows=follow_ups(rows, lambda data: Q(pk__in=[])),
-            expires_at=expires_at,
+        remove_rows(
+            company.pk,
+            current.pk,
+            appointment,
+            DeletionScope.DOCUMENT,
+            follow_ups(rows, lambda data: Q(pk__in=[])),
+            expires_at,
         )
     discard(files)
