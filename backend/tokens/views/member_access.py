@@ -38,11 +38,10 @@ class MemberAccessViewSet(AuthenticatedReadOnlyViewSet):
 
     def filter_queryset(self, queryset):
         queryset = super().filter_queryset(queryset)
-        for field in ("company", "member"):
-            value = self.request.query_params.get(field)
-            if value and field in {item.name for item in queryset.model._meta.fields}:
-                queryset = queryset.filter(**{field: value})
-        return queryset
+        fields = {
+            name: name for name in ("company", "member") if name in {item.name for item in queryset.model._meta.fields}
+        }
+        return self.filter_by_query(queryset, fields)
 
     def body(self, serializer_class):
         serializer = validated(serializer_class(data=self.request.data))

@@ -41,12 +41,7 @@ class _AwardScopedViewSet(AuthenticatedReadOnlyViewSet):
         return queryset.readable_by(self.request.user).select_related("preparing_appointment__appointee_profile")
 
     def filter_queryset(self, queryset):
-        queryset = super().filter_queryset(queryset)
-        for name, field in self.filter_fields.items():
-            value = self.request.query_params.get(name)
-            if value:
-                queryset = queryset.filter(**{field: value})
-        return queryset
+        return self.filter_by_query(super().filter_queryset(queryset), self.filter_fields)
 
 
 @extend_schema_view(
