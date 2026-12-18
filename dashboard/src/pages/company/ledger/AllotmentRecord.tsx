@@ -15,7 +15,7 @@ import {
   type RegisterSteps,
   useAllotmentRecordDownload,
 } from '@ledova/shared';
-import { Row, Rows } from '@components/Ledger';
+import { LedgerDateRow, Row, Rows } from '@components/Ledger';
 import { DecisionTrail } from './DecisionTrail';
 import { RegisterDecisions } from '@pages/company/shared/RegisterDecisions';
 import { BROWSER_FILES } from '@utils/saveFile';
@@ -40,12 +40,7 @@ function AllotmentRows({ allotment }: { allotment: RegisterAllotment }) {
       <Row label={COPY.RECEIVED_ON}>{formatDate(allotment.contribution.receivedOn)}</Row>
       <Row label="Receipt attested">{formatDateTime(allotment.contribution.recordedAt)}</Row>
       <Row label={COPY.COMPANY_EVENT_ON}>{formatDate(allotment.companyEventOn, 'Not recorded')}</Row>
-      {'registerEntry' in allotment &&
-        allotment.registerEntry &&
-        allotment.effectiveOn &&
-        allotment.effectiveOn !== allotment.companyEventOn && (
-          <Row label="Ledger date">{formatDate(allotment.effectiveOn)}</Row>
-        )}
+      <LedgerDateRow record={allotment} applied />
       <Row label={COPY.DIRECTOR}>{allotment.approvingDirector}</Row>
     </Rows>
   );
