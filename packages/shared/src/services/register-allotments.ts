@@ -12,6 +12,7 @@ import type {
   RegisterAllotmentDecideRequest,
   RegisterAllotmentQueryParams,
 } from '../types';
+import { arrayBufferConfig, blobConfig } from './files';
 
 export const getRegisterAllotments = (
   apiClient: AxiosInstance,
@@ -71,30 +72,21 @@ export const downloadRegisterAllotmentFile = (
   const bytes = config.responseType === 'arraybuffer';
   if (kind === 'authority')
     return bytes
-      ? apiClient.get<ArrayBuffer>(COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_FILE(uuid), {
-          ...config,
-          responseType: 'arraybuffer',
-        })
-      : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_FILE(uuid), { ...config, responseType: 'blob' });
+      ? apiClient.get<ArrayBuffer>(COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_FILE(uuid), arrayBufferConfig(config))
+      : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_FILE(uuid), blobConfig(config));
   if (kind === 'agreement')
     return bytes
-      ? apiClient.get<ArrayBuffer>(COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_AGREEMENT_FILE(uuid), {
-          ...config,
-          responseType: 'arraybuffer',
-        })
-      : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_AGREEMENT_FILE(uuid), {
-          ...config,
-          responseType: 'blob',
-        });
+      ? apiClient.get<ArrayBuffer>(
+          COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_AGREEMENT_FILE(uuid),
+          arrayBufferConfig(config),
+        )
+      : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_AGREEMENT_FILE(uuid), blobConfig(config));
   return bytes
-    ? apiClient.get<ArrayBuffer>(COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_RECEIPT_FILE(uuid), {
-        ...config,
-        responseType: 'arraybuffer',
-      })
-    : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_RECEIPT_FILE(uuid), {
-        ...config,
-        responseType: 'blob',
-      });
+    ? apiClient.get<ArrayBuffer>(
+        COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_RECEIPT_FILE(uuid),
+        arrayBufferConfig(config),
+      )
+    : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_RECEIPT_FILE(uuid), blobConfig(config));
 };
 
 export const deleteRegisterAllotment = (apiClient: AxiosInstance, uuid: string, config: AxiosRequestConfig = {}) =>
