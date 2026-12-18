@@ -59,3 +59,10 @@ class PolicyQuerysets:
 
     def narrow(self, queryset):
         return queryset
+
+    def filter_by_query(self, queryset, fields):
+        for name, field in fields.items():
+            value = self.request.query_params.get(name)
+            if value:
+                queryset = queryset.filter(**{field: value})
+        return queryset

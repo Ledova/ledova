@@ -46,11 +46,10 @@ class RegisterMemberDocumentViewSet(AuthenticatedReadOnlyViewSet):
         return queryset.readable_by(self.request.user)
 
     def filter_queryset(self, queryset):
-        queryset = super().filter_queryset(queryset)
-        for name in ("company", "member", "token"):
-            value = self.request.query_params.get(name)
-            if value:
-                queryset = queryset.filter(**{f"{name}_id": value})
+        queryset = self.filter_by_query(
+            super().filter_queryset(queryset),
+            {"company": "company_id", "member": "member_id", "token": "token_id"},
+        )
         key = self.request.query_params.get("idempotency_key")
         if key:
             queryset = queryset.filter(idempotency_key=key)
