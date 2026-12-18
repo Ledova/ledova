@@ -27,7 +27,7 @@ modules re-exported by `settings/__init__.py`.
 | `operators`      | The single `Operator` configuration row, `GET /api/operator/` (that configuration, read by signed-in clients), and the operator console for configuration checks and the active company list |
 | `authentication` | `CustomUser`, the `AuthViewSet`, JWT sessions, email verification codes                                                                                                                                                           |
 | `users`          | Profiles, accounts, the `UserPreferences` row through which clients read the account summary, retained financial answers, device tokens and notifications                                                                                 |
-| `companies`      | `Company`, its retained activation receipts (`CompanyActivation`), representative-authority request, appointment, invitation, signup-terms and retained revocation records, and the staff company-pack page                       |
+| `companies`      | `Company`, its representative-authority request, appointment, invitation, signup-terms and retained revocation records, and the staff company-pack page                                                                           |
 | `tokens`         | `ShareToken`, the stored register with its company decision records, employee award and vesting records, external capital and allotment records, member access and register outputs                                               |
 | `integrations`   | SendGrid email and Expo push clients                                                                                                                                                                                              |
 | `shared`         | Base model, health-check middleware, PostgreSQL connection and principal helpers, the policy catalogue and database setup, private storage and upload validation, the task enqueue helper, seeds and the backend test suite       |
@@ -338,9 +338,7 @@ the database clock and advancing its revision
 ([company status](../business/companies.md#company-status)). No business register is consulted and
 no one reviews the company. The company guard admits this `admission` transition only for the
 owner's draft, with that owner's current initial appointment and an `activated_at` taken inside the
-transaction. Receipts from before activation was removed stay read-only:
-[activation_guards.sql](../../backend/companies/activation_guards.sql) refuses any new receipt,
-change or deletion outside migrations, and the app role has no grants on them. Staff warning
+transaction. No activation receipt is kept. Staff warning
 recovery and reinstatement stay in `companies/services/company.py:transition_company`; returning to
 Active needs an earlier `activated_at` or a historical officeholder attestation
 ([rule](../business/companies.md#staff-company-controls)).

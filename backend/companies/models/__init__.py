@@ -1,4 +1,3 @@
-from companies.models.activation import CompanyActivation
 from companies.models.appointment import (
     CompanyAppointment,
     CompanyAppointmentRevocation,
@@ -18,7 +17,6 @@ from companies.models.team_invitation import CompanyTeamInvitation
 
 __all__ = [
     "Company",
-    "CompanyActivation",
     "CompanyAppointment",
     "CompanyAppointmentRevocation",
     "CompanyAuthorityRequest",
