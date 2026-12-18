@@ -33,6 +33,7 @@ export { ownMemberRecordsKey, useMemberRecords } from './useMemberRecords';
 export { useCompanyMemberAccess } from './useCompanyMemberAccess';
 export {
   OWN_APPOINTMENTS_QUERY_KEY,
+  confirmedRegisterRead,
   ownAppointmentsKey,
   useLiveRegisterRead,
   useOwnAppointments,

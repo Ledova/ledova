@@ -13,7 +13,7 @@ import {
   companyAwardsKey,
   formatDate,
   awardSummary,
-  hasCurrentRegisterReadAuthority,
+  confirmedRegisterRead,
   ownAppointmentsKey,
   peopleFrom,
   registerKey,
@@ -200,12 +200,7 @@ function ClassAwards({
     guard();
     const current = client.getQueryState<OwnCompanyAppointment[]>(ownAppointmentsKey(owner));
     latestAppointmentsRef.current = current?.status === 'success' ? (current.data ?? []) : [];
-    if (
-      current?.status !== 'success' ||
-      current.fetchStatus !== 'idle' ||
-      !hasCurrentRegisterReadAuthority(current.data ?? [], company)
-    )
-      return;
+    if (!confirmedRegisterRead(current, company)) return;
     await awards.refetch({ cancelRefetch: false, throwOnError });
     check();
     await Promise.all([

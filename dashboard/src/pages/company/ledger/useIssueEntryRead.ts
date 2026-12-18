@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
-  hasCurrentRegisterReadAuthority,
+  confirmedRegisterRead,
   USER_PREFERENCES_QUERY_KEY,
   type OrderSubmissionOwner,
   type OwnCompanyAppointment,
@@ -78,12 +78,7 @@ export function useIssueEntryRead({
           return;
         }
         const appointments = client.getQueryState<OwnCompanyAppointment[]>(ownAppointmentsKey(owner));
-        if (
-          appointments?.status !== 'success' ||
-          appointments.fetchStatus !== 'idle' ||
-          !hasCurrentRegisterReadAuthority(appointments.data ?? [], company)
-        )
-          return;
+        if (!confirmedRegisterRead(appointments, company)) return;
         const previous = keys.map((key) => client.getQueryData(key));
         await current.current.refreshRecords();
         if (!available()) return;

@@ -9,7 +9,7 @@ import { awardsKey, companyAwardsKey, useRegisterAward } from './useRegisterAwar
 import { grantsKey, usePreparedGrant, useRegisterGrants } from './useRegisterGrants';
 import { useHeldRecords } from './useHeldRecords';
 import { allPeopleKey, usePeople } from './usePeople';
-import { ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
+import { confirmedRegisterRead, ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
 import { registerHoldersKey } from './useCompanyOwnership';
 import { entriesKey } from './useShareholder';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
@@ -52,12 +52,7 @@ export function useNonPaidIssues({
     () => () => {
       guard();
       const state = client.getQueryState<OwnCompanyAppointment[]>(ownAppointmentsKey(owner));
-      if (
-        !source.current ||
-        state?.status !== 'success' ||
-        state.fetchStatus !== 'idle' ||
-        !hasCurrentRegisterReadAuthority(state.data ?? [], company)
-      )
+      if (!source.current || !confirmedRegisterRead(state, company))
         throw new Error('Refresh the register and your current company appointment.');
     },
     [client, owner, company, guard],
