@@ -15,7 +15,7 @@ import {
   type RegisterTransfer,
   type RegisterTransferDecisionPreview,
 } from '@ledova/shared';
-import { Fact, Outcome, Rows, Section, Status } from '../../components/Ledger';
+import { Fact, ledgerDateFact, Outcome, Rows, Section, Status } from '../../components/Ledger';
 import { SHARE_SHEET_FILES } from '../../services/documentCopies';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { DocumentActions, RecordShell, RecordSummary, decisionTrail } from './IssueRecord';
@@ -83,9 +83,7 @@ function TransferReview({
             <Fact label="Recipient particulars">
               {preview.newParticulars ? 'Retained from the signed instrument' : 'Existing retained particulars'}
             </Fact>
-            {!!preview.effectiveOn && preview.effectiveOn !== preview.companyEventOn && (
-              <Fact label="Ledger date">{formatDate(preview.effectiveOn)}</Fact>
-            )}
+            {ledgerDateFact(preview)}
           </Rows>
           {documents}
         </Details>
@@ -183,11 +181,7 @@ export function TransferRecord({
               <Fact label={COPY.SIGNED_ON}>{formatDate(transfer.signedOn)}</Fact>
               <Fact label={COPY.LODGED_ON}>{formatDate(transfer.lodgedOn)}</Fact>
               <Fact label={COPY.COMPANY_EVENT_ON}>{formatDate(transfer.companyEventOn, 'Not recorded')}</Fact>
-              {!!transfer.registerEntry &&
-                !!transfer.effectiveOn &&
-                transfer.effectiveOn !== transfer.companyEventOn && (
-                  <Fact label="Ledger date">{formatDate(transfer.effectiveOn)}</Fact>
-                )}
+              {ledgerDateFact(transfer, true)}
               <Fact label={COPY.TERMS}>{transfer.terms}</Fact>
               <Fact label={COPY.DIRECTOR}>{transfer.approvingDirector}</Fact>
             </Rows>
