@@ -17,12 +17,9 @@ import {
   useLatestRef,
   useLiveRegisterRead,
   useOwnAppointments,
-  registerKey,
-  allPeopleKey,
   usePeople,
-  awardsKey,
-  companyAwardsKey,
   useRegisterAwards,
+  invalidateAwardSectionQueries,
 } from '@ledova/shared';
 import { Actions, PageAction } from '@components/Page';
 import { AwardForm } from './AwardForm';
@@ -112,17 +109,7 @@ export function ClassAwards({
     await awards.refetch({ cancelRefetch: false, throwOnError });
     check();
     if (available && !available()) return;
-    await Promise.all([
-      token && client.invalidateQueries({ queryKey: companyAwardsKey(owner, company) }),
-      token &&
-        client.invalidateQueries({
-          queryKey: awardsKey(owner, token),
-          predicate: ({ queryKey }) => queryKey.length > awardsKey(owner, token).length,
-        }),
-      client.invalidateQueries({ queryKey: allPeopleKey(owner) }),
-      client.invalidateQueries({ queryKey: [...registerKey(owner), 'invitation-awards', company] }),
-      client.invalidateQueries({ queryKey: [...registerKey(owner), 'member-awards', company] }),
-    ]);
+    await invalidateAwardSectionQueries(client, owner, company, token);
   };
   useEffect(() => {
     if (!active) {

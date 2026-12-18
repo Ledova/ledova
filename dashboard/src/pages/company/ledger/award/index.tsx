@@ -10,15 +10,11 @@ import {
   useSubmissionOwner,
   useUserPreferences,
   useOwnAppointments,
-  registerKey,
   useRegisterClasses,
-  allPeopleKey,
   useRegisters,
-  awardsKey,
-  companyAwardsKey,
-  grantsKey,
   useRegisterAward,
   useRegisterGrants,
+  invalidateAwardQueries,
 } from '@ledova/shared';
 import { QueryLoadError, Loading } from '@components/Ledger';
 import { Actions, Page, PageLink } from '@components/Page';
@@ -117,14 +113,7 @@ function OwnAward({
     check();
     await award.refetch({ throwOnError: true });
     check();
-    await Promise.all([
-      client.invalidateQueries({ queryKey: awardsKey(owner, token), exact: true }),
-      client.invalidateQueries({ queryKey: companyAwardsKey(owner, company) }),
-      client.invalidateQueries({ queryKey: grantsKey(owner, token) }),
-      client.invalidateQueries({ queryKey: allPeopleKey(owner) }),
-      client.invalidateQueries({ queryKey: [...registerKey(owner), 'invitation-awards', company] }),
-      client.invalidateQueries({ queryKey: [...registerKey(owner), 'member-awards', company] }),
-    ]);
+    await invalidateAwardQueries(client, owner, company, token);
   };
 
   let content: ReactNode;

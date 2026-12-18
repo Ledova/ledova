@@ -84,6 +84,8 @@ export {
   awardVestingsKey,
   awardsKey,
   companyAwardsKey,
+  invalidateAwardQueries,
+  invalidateAwardSectionQueries,
   useRegisterAward,
   useRegisterAwardEnds,
   useRegisterAwardVestingReversals,
