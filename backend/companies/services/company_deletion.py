@@ -19,7 +19,7 @@ from companies.services.administration import (
     lock_company_actor,
     require_company_administration,
 )
-from shared.db import atomic, current_alias
+from shared.db import atomic, current_alias, scalar
 from shared.services.orphaned_files import _walk
 from shared.storage import private_file_fields, private_storage
 
@@ -207,9 +207,7 @@ def remove(
 ):
     alias = alias or current_alias()
     quote = connections[alias].ops.quote_name
-    with connections[alias].cursor() as cursor:
-        cursor.execute("SELECT txid_current()")
-        transaction_id = cursor.fetchone()[0]
+    transaction_id = scalar("SELECT txid_current()", using=alias)
     manifest = {
         model._meta.db_table: [str(row[model._meta.pk.attname]) for row in records] for model, records in rows.items()
     }
