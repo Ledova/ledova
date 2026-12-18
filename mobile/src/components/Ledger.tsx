@@ -1,6 +1,7 @@
 import { Children, Fragment, isValidElement, useState, type ReactElement, type ReactNode } from 'react';
 import { Pressable, Switch, Text, View } from 'react-native';
 import { CaretRightIcon } from 'phosphor-react-native';
+import type { ShowMoreProps } from '@ledova/shared';
 import { useAppTheme, useThemedStyles } from '../contexts';
 import { useCompanyStyles } from '../hooks/useCompanyStyles';
 
@@ -135,17 +136,7 @@ export function MoreToggle({ open, onToggle, children }: { open: boolean; onTogg
   );
 }
 
-export function ShowMore({
-  show,
-  hide,
-  defaultOpen = false,
-  children,
-}: {
-  show: string;
-  hide: string;
-  defaultOpen?: boolean;
-  children: ReactNode;
-}) {
+export function ShowMore({ show, hide, defaultOpen = false, children }: ShowMoreProps) {
   const [open, setOpen] = useState(defaultOpen);
   const styles = useThemedStyles((theme) => ({
     content: { gap: theme.spacing.smd },
@@ -161,7 +152,7 @@ export function ShowMore({
   );
 }
 
-export type Tone = 'waiting' | 'moving' | 'done' | 'closed';
+type Tone = 'waiting' | 'moving' | 'done' | 'closed';
 
 export function Status({ tone, muted = false, children }: { tone: Tone; muted?: boolean; children: string }) {
   const styles = useThemedStyles((theme) => ({

@@ -6,28 +6,15 @@ import {
   REGISTER_COPY,
   apiErrorSentence,
   formatDateTime,
+  type RecordSummaryProps,
   type RegisterDecisionKind,
   type RegisterProposal,
 } from '@ledova/shared';
-import { Action, Actions, Fact, Status, type Tone, ErrorText } from '../../components/Ledger';
+import { Action, Actions, Fact, Status, ErrorText } from '../../components/Ledger';
 import { useAppTheme } from '../../contexts';
 import { useLedgerStyles } from './useLedgerStyles';
 
-export function RecordSummary({
-  name,
-  figure,
-  facts,
-  amount,
-  status,
-  children,
-}: {
-  name: string;
-  figure?: string;
-  facts: string;
-  amount?: string;
-  status?: { tone: Tone; label: string };
-  children: ReactNode;
-}) {
+export function RecordSummary({ name, figure, facts, amount, status, children }: RecordSummaryProps) {
   const theme = useAppTheme();
   const look = useLedgerStyles();
   const [open, setOpen] = useState(false);

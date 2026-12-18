@@ -10,8 +10,7 @@ import {
   scopeLabels,
   useCompanyTeam,
   useSubmissionOwner,
-  type CompanyTeamAppointment,
-  type OwnCompanyAppointment,
+  type AppointmentRecordProps,
   useRole,
 } from '@ledova/shared';
 import { Action, Actions, QueryLoadError, Loading, Rows, Section, ErrorText } from '../../components/Ledger';
@@ -57,13 +56,7 @@ export function AppointmentRecord({
   disabled,
   onRevoke,
   teamRecord = false,
-}: {
-  appointment: OwnCompanyAppointment | CompanyTeamAppointment;
-  companyName: string;
-  disabled: boolean;
-  onRevoke: () => void;
-  teamRecord?: boolean;
-}) {
+}: AppointmentRecordProps) {
   const look = useTeamStyles();
   const [declarationShown, setDeclarationShown] = useState(false);
   const person = teamRecord && 'email' in appointment ? appointment : null;
