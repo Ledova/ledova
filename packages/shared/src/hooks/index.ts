@@ -110,6 +110,7 @@ export { useNonPaidIssues } from './useNonPaidIssues';
 export { useHeldRecords } from './useHeldRecords';
 export { useHeldChange } from './useHeldChange';
 export { useLatestRef } from './useLatestRef';
+export { useRecordReviewChange } from './useRecordReviewChange';
 export { useMountedRef } from './useMountedRef';
 export { useMountedLayoutRef } from './useMountedLayoutRef';
 export { useAllotmentForm } from './useAllotmentForm';

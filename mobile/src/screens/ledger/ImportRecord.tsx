@@ -1,4 +1,3 @@
-import { useCallback } from 'react';
 import { Text, View, type ViewInstance } from 'react-native';
 import {
   REGISTER_COPY,
@@ -14,8 +13,10 @@ import {
   importFigures,
   memberRecordFacts,
   registerImportTotals,
+  stageStatus,
   shareCount,
   useImportRecordDownload,
+  useRecordReviewChange,
   type MemberRowProps,
   type RegisterDecisionKind,
   type RegisterImport,
@@ -201,10 +202,7 @@ export function ImportRecord({
   const stated = importFigures(proposal.asicIssuedTotal, proposal.asicMemberCount);
   const kind = proposal.correctionOf ? 'Copied opening correction' : 'Copied opening';
   const context = `${kind.toLowerCase()}, record date ${formatDate(proposal.asAt)}`;
-  const reviewChanged = useCallback(
-    (open: boolean) => onReviewChange(proposal.uuid, open),
-    [proposal.uuid, onReviewChange],
-  );
+  const reviewChanged = useRecordReviewChange(proposal.uuid, onReviewChange);
   const inReview = reviewing === proposal.uuid;
   const copies = [
     ...(proposal.registerEvidence || proposal.sourceDocument ? [['register', COPY.DOWNLOAD_REGISTER] as const] : []),
@@ -223,14 +221,7 @@ export function ImportRecord({
             name={kind}
             figure={shareCount(totals.total)}
             facts={`${formatShortDate(proposal.asAt)} · ${totals.count} ${totals.count === 1 ? 'member' : 'members'}`}
-            status={
-              proposal.stage !== 'applied'
-                ? {
-                    tone: STAGE_TONES[proposal.stage] ?? 'waiting',
-                    label: COPY.STAGES[proposal.stage] ?? proposal.stage,
-                  }
-                : undefined
-            }
+            status={proposal.stage !== 'applied' ? stageStatus(proposal.stage, COPY.STAGES) : undefined}
           >
             <Rows>
               <Fact label="Stage">

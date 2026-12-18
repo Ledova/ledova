@@ -1,4 +1,4 @@
-import { useCallback, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Text, View, type ViewInstance } from 'react-native';
 import {
   REGISTER_TRANSFER_COPY as COPY,
@@ -8,8 +8,9 @@ import {
   formatDate,
   formatDateTime,
   formatShortDate,
-  recordGroup,
+  decisionStatus,
   shareCount,
+  useRecordReviewChange,
   useTransferRecordDownload,
   type RegisterSteps,
   type RegisterTransfer,
@@ -125,10 +126,7 @@ export function TransferRecord({
   const download = useTransferRecordDownload(transfer, guard, SHARE_SHEET_FILES, orderSubmissionSession);
   const context = `transfer from ${transfer.fromName} to ${transfer.name} prepared ${formatDateTime(transfer.createdAt)}`;
   const { family, steps: decisionSteps, guard: decisionGuard } = transferDecisions(steps, guard);
-  const reviewChanged = useCallback(
-    (open: boolean) => onReviewChange(transfer.uuid, open),
-    [transfer.uuid, onReviewChange],
-  );
+  const reviewChanged = useRecordReviewChange(transfer.uuid, onReviewChange);
   const inReview = reviewing === transfer.uuid;
   const documentsView = <DocumentActions kinds={DOCUMENTS} context={context} download={download} />;
   return (
@@ -145,17 +143,7 @@ export function TransferRecord({
             name={`${transfer.fromName || 'Name not recorded'} to ${transfer.name || 'Name not recorded'}`}
             figure={shareCount(transfer.shares)}
             facts={`Non-paid transfer · ${formatShortDate(transfer.companyEventOn, 'Date not recorded')}`}
-            status={
-              recordGroup(TRANSFER_GROUPS, transfer.stage) === 'decide'
-                ? {
-                    tone: STAGE_TONES[transfer.stage] ?? 'waiting',
-                    label:
-                      transfer.stage === 'approved'
-                        ? 'Ready to complete'
-                        : (COPY.STAGES[transfer.stage] ?? transfer.stage),
-                  }
-                : undefined
-            }
+            status={decisionStatus(transfer.stage, TRANSFER_GROUPS, COPY.STAGES, 'Ready to complete')}
           >
             <Rows>
               <Fact label="Stage">

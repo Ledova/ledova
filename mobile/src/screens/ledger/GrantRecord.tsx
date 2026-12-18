@@ -1,4 +1,3 @@
-import { useCallback } from 'react';
 import { Text, View, type ViewInstance } from 'react-native';
 import {
   ISSUE_GROUPS,
@@ -9,9 +8,10 @@ import {
   formatDate,
   formatDateTime,
   formatShortDate,
-  recordGroup,
+  decisionStatus,
   shareCount,
   useGrantRecordDownload,
+  useRecordReviewChange,
   type RegisterDecisionKind,
   type RegisterGrant,
   type RegisterSteps,
@@ -66,7 +66,7 @@ export function GrantRecord({
   const documents = grant.acceptanceEvidence
     ? (['authority', 'terms', 'acceptance'] as const)
     : (['authority', 'terms'] as const);
-  const reviewChanged = useCallback((open: boolean) => onReviewChange(grant.uuid, open), [grant.uuid, onReviewChange]);
+  const reviewChanged = useRecordReviewChange(grant.uuid, onReviewChange);
   const inReview = reviewing === grant.uuid;
   const stage = COPY.STAGES[grant.stage] ?? grant.stage;
   const documentsView = <DocumentActions kinds={documents} context={context} download={download} />;
@@ -83,11 +83,7 @@ export function GrantRecord({
             name={grant.name}
             figure={shareCount(grant.shares)}
             facts={`${grant.award ? 'Employee award' : 'Non-paid issue'} · ${formatShortDate(grant.companyEventOn, 'Date not recorded')}`}
-            status={
-              recordGroup(ISSUE_GROUPS, grant.stage) === 'decide'
-                ? { tone: STAGE_TONES[grant.stage] ?? 'waiting', label: stage }
-                : undefined
-            }
+            status={decisionStatus(grant.stage, ISSUE_GROUPS, COPY.STAGES)}
           >
             <Text style={look.muted}>{grantStageSummary(grant)}</Text>
             <Rows>
