@@ -11,7 +11,6 @@ import {
   useCompanyTeam,
   useSubmissionOwner,
   type CompanyTeamAppointment,
-  type OrderSubmissionOwner,
   type OwnCompanyAppointment,
   useRole,
 } from '@ledova/shared';
@@ -19,6 +18,7 @@ import { Action, Actions, QueryLoadError, Loading, Rows, Section, ErrorText } fr
 import { CustomModal } from '../../components/modal';
 import { useMemberRecordsState, useThemedStyles } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
+import type { OwnerProps } from '../../hooks/useOwnerGuard';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 
@@ -175,13 +175,7 @@ export function YourAppointments() {
   ) : null;
 }
 
-function OwnAppointments({
-  owner,
-  currentOwner,
-}: {
-  owner: OrderSubmissionOwner;
-  currentOwner: () => OrderSubmissionOwner | null;
-}) {
+function OwnAppointments({ owner, currentOwner }: OwnerProps) {
   const styles = useCompanyStyles();
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
   const { companies, company: selected } = useMemberRecordsState();
