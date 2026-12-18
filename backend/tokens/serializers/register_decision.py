@@ -58,16 +58,22 @@ class RegisterDecisionRequestSerializer(serializers.Serializer):
     reason = serializers.CharField(max_length=1000, required=False, allow_blank=True, default="")
 
 
-class RegisterIssueDecisionRequestSerializer(RegisterDecisionRequestSerializer):
-    complete_issue = serializers.BooleanField(required=False, default=False)
-    apply_appointment = serializers.UUIDField(required=False)
+class RegisterCompletionDecisionRequestSerializer(RegisterDecisionRequestSerializer):
+    completion_field = ""
 
     def validate(self, attrs):
-        if attrs["complete_issue"] and (attrs["kind"] != "approve" or attrs["reason"]):
+        complete = attrs[self.completion_field]
+        if complete and (attrs["kind"] != "approve" or attrs["reason"]):
             raise serializers.ValidationError("Completion requires approval without a rejection reason.")
-        if "apply_appointment" in attrs and not attrs["complete_issue"]:
+        if "apply_appointment" in attrs and not complete:
             raise serializers.ValidationError("An application appointment requires completion.")
         return attrs
+
+
+class RegisterIssueDecisionRequestSerializer(RegisterCompletionDecisionRequestSerializer):
+    complete_issue = serializers.BooleanField(required=False, default=False)
+    apply_appointment = serializers.UUIDField(required=False)
+    completion_field = "complete_issue"
 
 
 class RegisterDecideSerializer(RegisterDecisionRequestSerializer):
@@ -94,14 +100,17 @@ class RegisterDecisionSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-class RegisterIssueDecisionSerializer(RegisterDecisionSerializer):
-    complete_issue = serializers.SerializerMethodField()
+class RegisterCompletionDecisionSerializer(RegisterDecisionSerializer):
     approval_appointment = serializers.UUIDField(
         source="completion_approval_appointment_id", read_only=True, allow_null=True
     )
 
-    def get_complete_issue(self, obj) -> bool:
+    def get_complete(self, obj) -> bool:
         return obj.completion_approval_appointment_id is not None
+
+
+class RegisterIssueDecisionSerializer(RegisterCompletionDecisionSerializer):
+    complete_issue = serializers.SerializerMethodField(method_name="get_complete")
 
     class Meta(RegisterDecisionSerializer.Meta):
         fields = [*RegisterDecisionSerializer.Meta.fields, "complete_issue", "approval_appointment"]
@@ -112,6 +121,7 @@ class RegisterDecidedSerializer(serializers.ModelSerializer):
     stage = serializers.SerializerMethodField()
     provided_by = serializers.SerializerMethodField()
     prepared_by_name = serializers.SerializerMethodField()
+    effective_on = serializers.SerializerMethodField()
 
     def get_stage(self, obj) -> str:
         if obj.status != "submitted":

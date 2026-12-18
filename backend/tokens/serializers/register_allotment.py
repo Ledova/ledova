@@ -114,7 +114,6 @@ class RegisterAllotmentDecisionSerializer(RegisterIssueDecisionSerializer):
 
 
 class RegisterAllotmentSerializer(RegisterDecidedSerializer):
-    effective_on = serializers.SerializerMethodField()
     agreement = RegisterAgreementSerializer(read_only=True)
     contribution = RegisterContributionSerializer(read_only=True)
     decisions = RegisterAllotmentDecisionSerializer(many=True, read_only=True)

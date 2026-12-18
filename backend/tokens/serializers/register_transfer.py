@@ -5,9 +5,10 @@ from tokens.models import RegisterTransfer, RegisterTransferDecision
 from tokens.serializers.register_decision import (
     DECIDED_HEAD_FIELDS,
     DECIDED_TAIL_FIELDS,
+    RegisterCompletionDecisionRequestSerializer,
+    RegisterCompletionDecisionSerializer,
     RegisterDecidedSerializer,
     RegisterDecideSerializer,
-    RegisterDecisionRequestSerializer,
     RegisterDecisionSerializer,
     RegisterIssueDecisionPreviewSerializer,
 )
@@ -37,16 +38,10 @@ class RegisterTransferCreateSerializer(serializers.Serializer):
     instrument_evidence = serializers.UUIDField()
 
 
-class RegisterTransferDecisionRequestSerializer(RegisterDecisionRequestSerializer):
+class RegisterTransferDecisionRequestSerializer(RegisterCompletionDecisionRequestSerializer):
     complete_transfer = serializers.BooleanField(required=False, default=False)
     apply_appointment = serializers.UUIDField(required=False)
-
-    def validate(self, attrs):
-        if attrs["complete_transfer"] and (attrs["kind"] != "approve" or attrs["reason"]):
-            raise serializers.ValidationError("Completion requires approval without a rejection reason.")
-        if "apply_appointment" in attrs and not attrs["complete_transfer"]:
-            raise serializers.ValidationError("An application appointment requires completion.")
-        return attrs
+    completion_field = "complete_transfer"
 
 
 class RegisterTransferDecideSerializer(RegisterTransferDecisionRequestSerializer, RegisterDecideSerializer):
@@ -78,14 +73,8 @@ class RegisterTransferDecisionPreviewSerializer(RegisterIssueDecisionPreviewSeri
     to_after_shares = serializers.CharField()
 
 
-class RegisterTransferDecisionSerializer(RegisterDecisionSerializer):
-    complete_transfer = serializers.SerializerMethodField()
-    approval_appointment = serializers.UUIDField(
-        source="completion_approval_appointment_id", read_only=True, allow_null=True
-    )
-
-    def get_complete_transfer(self, obj) -> bool:
-        return obj.completion_approval_appointment_id is not None
+class RegisterTransferDecisionSerializer(RegisterCompletionDecisionSerializer):
+    complete_transfer = serializers.SerializerMethodField(method_name="get_complete")
 
     class Meta(RegisterDecisionSerializer.Meta):
         model = RegisterTransferDecision
@@ -95,7 +84,6 @@ class RegisterTransferDecisionSerializer(RegisterDecisionSerializer):
 
 class RegisterTransferSerializer(RegisterDecidedSerializer):
     decisions = RegisterTransferDecisionSerializer(many=True, read_only=True)
-    effective_on = serializers.SerializerMethodField()
 
     class Meta:
         model = RegisterTransfer
