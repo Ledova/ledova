@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { formatDate, shareCount, type RegisterTransfer, type RegisterTransferDecisionPreview } from '@ledova/shared';
-import { ShowMore, Row, Rows, Section, Fact } from '@components/Ledger';
+import { LedgerDateRow, ShowMore, Row, Rows, Section, Fact } from '@components/Ledger';
 import { Table } from '@components/List';
 
 export function TransferReview({
@@ -91,9 +91,7 @@ export function TransferReview({
             <Row label="Recipient particulars">
               {preview.newParticulars ? 'Retained from the signed instrument' : 'Existing retained particulars'}
             </Row>
-            {preview.effectiveOn && preview.effectiveOn !== preview.companyEventOn && (
-              <Row label="Ledger date">{formatDate(preview.effectiveOn)}</Row>
-            )}
+            <LedgerDateRow record={preview} />
           </Rows>
           {documents}
         </ShowMore>

@@ -14,7 +14,7 @@ import {
   type RegisterSteps,
   useGrantRecordDownload,
 } from '@ledova/shared';
-import { Row, Rows } from '@components/Ledger';
+import { LedgerDateRow, Row, Rows } from '@components/Ledger';
 import { DecisionTrail } from './DecisionTrail';
 import { RegisterDecisions } from '@pages/company/shared/RegisterDecisions';
 import { BROWSER_FILES } from '@utils/saveFile';
@@ -33,10 +33,7 @@ function GrantRows({ grant }: { grant: RegisterGrant }) {
       <Row label={COPY.SHARES}>{shareCount(grant.shares)}</Row>
       <Row label={COPY.TERMS_ON}>{formatDate(grant.termsOn)}</Row>
       <Row label={COPY.COMPANY_EVENT_ON}>{formatDate(grant.companyEventOn, 'Not recorded')}</Row>
-      {'registerEntry' in grant &&
-        grant.registerEntry &&
-        grant.effectiveOn &&
-        grant.effectiveOn !== grant.companyEventOn && <Row label="Ledger date">{formatDate(grant.effectiveOn)}</Row>}
+      <LedgerDateRow record={grant} applied />
       <Row label={COPY.DIRECTOR}>{grant.approvingDirector}</Row>
       <Row label={COPY.TERMS}>{grant.terms}</Row>
       <Row label="Recipient acceptance">

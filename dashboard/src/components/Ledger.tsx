@@ -1,7 +1,7 @@
 import { useContext, useId, useState, type ReactNode, type Ref } from 'react';
 import { Link } from 'react-router-dom';
 import { CaretRightIcon } from '@phosphor-icons/react';
-import type { ShowMoreProps } from '@ledova/shared';
+import { formatDate, type ShowMoreProps } from '@ledova/shared';
 import { InSignedInFrame } from './InSignedInFrame';
 import { PageAction } from './Page';
 
@@ -171,6 +171,18 @@ export function Fact({
       <dd className={`break-words text-sm font-medium${numeric ? ' tabular-nums' : ''}`}>{children}</dd>
     </div>
   );
+}
+
+export function LedgerDateRow({
+  record,
+  applied = false,
+}: {
+  record: { effectiveOn: string | null; companyEventOn: string | null; registerEntry?: string | null };
+  applied?: boolean;
+}) {
+  if (!record.effectiveOn || record.effectiveOn === record.companyEventOn || (applied && !record.registerEntry))
+    return null;
+  return <Row label="Ledger date">{formatDate(record.effectiveOn)}</Row>;
 }
 
 export function Row({ label, inline = false, children }: { label: string; inline?: boolean; children: ReactNode }) {
