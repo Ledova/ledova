@@ -7,6 +7,7 @@ from tokens.serializers.register_decision import (
     DECIDED_TAIL_FIELDS,
     RegisterDecidedSerializer,
     RegisterDecisionSerializer,
+    RegisterOperationSerializer,
 )
 from tokens.serializers.register_person import MEMBER_PARTICULARS_FIELDS
 
@@ -18,9 +19,7 @@ class RegisterParticularsExpectedSerializer(serializers.Serializer):
     )
 
 
-class RegisterParticularsChangeCreateSerializer(serializers.Serializer):
-    operation_id = serializers.UUIDField()
-    appointment = serializers.UUIDField()
+class RegisterParticularsChangeCreateSerializer(RegisterOperationSerializer):
     member = serializers.UUIDField()
     name = serializers.CharField(max_length=255)
     residential_address = serializers.CharField(max_length=REGISTER_IMPORT_ADDRESS_LENGTH)

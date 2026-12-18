@@ -10,6 +10,7 @@ from tokens.models import (
 from tokens.serializers.register_decision import (
     PROPOSAL_MEMBER_FIELDS,
     RegisterMemberProposalCreateSerializer,
+    RegisterOperationSerializer,
 )
 from tokens.services.register_awards import award_quantities
 
@@ -31,9 +32,7 @@ class RegisterAwardCreateSerializer(RegisterMemberProposalCreateSerializer):
     agreement_evidence = serializers.UUIDField()
 
 
-class RegisterAwardVestingCreateSerializer(serializers.Serializer):
-    operation_id = serializers.UUIDField()
-    appointment = serializers.UUIDField()
+class RegisterAwardVestingCreateSerializer(RegisterOperationSerializer):
     award = serializers.UUIDField()
     shares = serializers.RegexField(regex=r"^[1-9][0-9]{0,77}$")
     vested_on = serializers.DateField()
@@ -107,9 +106,7 @@ class RegisterAwardVestingSerializer(AwardFactSerializer):
         read_only_fields = fields
 
 
-class RegisterAwardEndCreateSerializer(serializers.Serializer):
-    operation_id = serializers.UUIDField()
-    appointment = serializers.UUIDField()
+class RegisterAwardEndCreateSerializer(RegisterOperationSerializer):
     award = serializers.UUIDField()
     unvested_shares = serializers.RegexField(regex=r"^(0|[1-9][0-9]{0,77})$")
     vested_shares = serializers.RegexField(regex=r"^(0|[1-9][0-9]{0,77})$")
@@ -118,9 +115,7 @@ class RegisterAwardEndCreateSerializer(serializers.Serializer):
     evidence = serializers.UUIDField()
 
 
-class RegisterAwardVestingReversalCreateSerializer(serializers.Serializer):
-    operation_id = serializers.UUIDField()
-    appointment = serializers.UUIDField()
+class RegisterAwardVestingReversalCreateSerializer(RegisterOperationSerializer):
     vesting = serializers.UUIDField()
     reversed_shares = serializers.RegexField(regex=r"^[1-9][0-9]{0,77}$")
     company_event_on = serializers.DateField()

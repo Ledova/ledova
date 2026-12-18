@@ -24,9 +24,12 @@ AUTHORITY_FIELDS = ("authority_reference", "reason", "authority_evidence", "evid
 PROPOSAL_MEMBER_FIELDS = ("member", "new_member", "name", "residential_address", "shares")
 
 
-class RegisterMemberProposalCreateSerializer(serializers.Serializer):
+class RegisterOperationSerializer(serializers.Serializer):
     operation_id = serializers.UUIDField()
     appointment = serializers.UUIDField()
+
+
+class RegisterMemberProposalCreateSerializer(RegisterOperationSerializer):
     token_id = serializers.UUIDField()
     member = serializers.UUIDField()
     new_member = serializers.BooleanField()
