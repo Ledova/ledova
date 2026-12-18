@@ -1,16 +1,13 @@
-import { readdir, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { sourceImports } from './source-imports.mjs';
+import { sourceFiles, sourceImports } from './source-imports.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const require = createRequire(path.join(ROOT, 'package.json'));
 const ts = require('typescript');
-const SOURCE_FILE = /\.(tsx?|jsx?|mjs|cjs)$/;
-const TEST_FILE = /(?:\.(?:test|spec)\.[cm]?[jt]sx?$|^testSupport\.[jt]sx?$)/;
 const NOT_SOURCE = new Set(['node_modules', 'dist', 'build', 'coverage', '.git']);
-const TEST_DIRECTORIES = new Set(['tests', '__tests__', '__fixtures__', 'testSupport']);
 
 export const RULES = {
   'routes-only-app': 'only App.tsx and routes themselves import routes/',
@@ -20,15 +17,6 @@ export const RULES = {
   'api-client-outside-hook': 'only main.tsx, use*.ts hooks and services/ import apiClient',
   'relative-parent': 'relative imports never climb; use a dashboard alias',
 };
-
-async function* sourceFiles(directory) {
-  for (const entry of await readdir(directory, { withFileTypes: true })) {
-    if (NOT_SOURCE.has(entry.name) || TEST_DIRECTORIES.has(entry.name)) continue;
-    const full = path.join(directory, entry.name);
-    if (entry.isDirectory()) yield* sourceFiles(full);
-    else if (entry.isFile() && SOURCE_FILE.test(entry.name) && !TEST_FILE.test(entry.name)) yield full;
-  }
-}
 
 function inside(file, directory) {
   return file === directory || file.startsWith(`${directory}${path.sep}`);
@@ -59,7 +47,7 @@ export async function frontendFindings(root = ROOT) {
   const routes = path.join(source, 'routes');
   const services = path.join(source, 'services');
   const files = [];
-  for await (const file of sourceFiles(source)) files.push(file);
+  for await (const file of sourceFiles(source, NOT_SOURCE, true)) files.push(file);
   files.sort();
   const entries = new Set(files.filter((file) => path.basename(file) === 'index.tsx').map(path.dirname));
   const configFile = path.join(root, 'dashboard/tsconfig.app.json');
