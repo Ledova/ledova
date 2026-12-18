@@ -35,6 +35,7 @@ from tokens.views.creation import created_response, created_schema
 class _AwardScopedViewSet(AuthenticatedReadOnlyViewSet):
     abstract = True
     filter_fields = {}
+    file_snapshot = "evidence_snapshot"
     http_method_names = ["get", "post", "head", "options"]
 
     def narrow(self, queryset):
@@ -42,6 +43,12 @@ class _AwardScopedViewSet(AuthenticatedReadOnlyViewSet):
 
     def filter_queryset(self, queryset):
         return self.filter_by_query(super().filter_queryset(queryset), self.filter_fields)
+
+    @extend_schema(responses={(200, "*/*"): OpenApiTypes.BINARY})
+    @action(detail=True, methods=["get"])
+    def file(self, request, uuid=None, format=None):
+        record = self.get_object()
+        return stream_rechecked_file(self, record.file, getattr(record, self.file_snapshot)["mime_type"])
 
 
 @extend_schema_view(
@@ -55,6 +62,7 @@ class _AwardScopedViewSet(AuthenticatedReadOnlyViewSet):
 )
 class RegisterAwardViewSet(_AwardScopedViewSet):
     filter_fields = {"company": "company_id", "token": "token_id", "member": "member"}
+    file_snapshot = "agreement_snapshot"
     queryset = RegisterAward.objects.none()
     serializer_class = RegisterAwardSerializer
     scoped_model = RegisterAward
@@ -67,12 +75,6 @@ class RegisterAwardViewSet(_AwardScopedViewSet):
     @created_schema(RegisterAwardCreateSerializer, RegisterAwardSerializer)
     def create(self, request):
         return created_response(request, RegisterAwardCreateSerializer, record_award, view=self)
-
-    @extend_schema(responses={(200, "*/*"): OpenApiTypes.BINARY})
-    @action(detail=True, methods=["get"])
-    def file(self, request, uuid=None, format=None):
-        award = self.get_object()
-        return stream_rechecked_file(self, award.file, award.agreement_snapshot["mime_type"])
 
 
 @extend_schema_view(
@@ -97,12 +99,6 @@ class RegisterAwardVestingViewSet(_AwardScopedViewSet):
     @created_schema(RegisterAwardVestingCreateSerializer, RegisterAwardVestingSerializer)
     def create(self, request):
         return created_response(request, RegisterAwardVestingCreateSerializer, record_award_vesting, view=self)
-
-    @extend_schema(responses={(200, "*/*"): OpenApiTypes.BINARY})
-    @action(detail=True, methods=["get"])
-    def file(self, request, uuid=None, format=None):
-        vesting = self.get_object()
-        return stream_rechecked_file(self, vesting.file, vesting.evidence_snapshot["mime_type"])
 
 
 class _AwardAdjustmentViewSet(RegisterAwardVestingViewSet):
