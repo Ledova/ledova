@@ -7,7 +7,7 @@ import {
   authorityRequestStatus,
   formatDateTime,
   requestScopeLabels,
-  type CompanyAuthorityRequest,
+  type AuthorityRequestRecordProps,
   APPOINTMENT_STATUS_LABELS,
 } from '@ledova/shared';
 import { FormActions, PageAction } from '@components/Page';
@@ -27,16 +27,7 @@ export function AuthorityRequestRecord({
   onWithdraw,
   onAdmit,
   onRevoke,
-}: {
-  request: CompanyAuthorityRequest;
-  blocked: boolean;
-  opening: boolean;
-  action?: 'withdraw' | 'admit' | 'revoke';
-  onDownload: () => void;
-  onWithdraw: () => Promise<unknown>;
-  onAdmit: () => void;
-  onRevoke: () => Promise<unknown>;
-}) {
+}: AuthorityRequestRecordProps) {
   const [accepted, setAccepted] = useState(false);
   const acceptance = useErrorSummary({ accepted: !accepted && 'Accept the authority declaration and Terms.' });
   const [confirmingWithdrawal, setConfirmingWithdrawal] = useState(false);

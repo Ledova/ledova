@@ -1,6 +1,5 @@
 from uuid import UUID, uuid5
 
-from django.db import IntegrityError
 from django.db.models import Q
 from rest_framework.exceptions import NotFound, ValidationError
 
@@ -13,7 +12,7 @@ from companies.services.company_deletion import (
     reverse_relations,
     stored_files,
 )
-from tokens.exceptions import RegisterChangeConflict
+from tokens.exceptions import RegisterChangeConflict, conflict_on_integrity
 from tokens.models import (
     RegisterEvidence,
     RegisterEvidenceKind,
@@ -134,7 +133,7 @@ def _link(*, actor, company, member, token, evidence, category, appointment, ide
         if source_import is None and (prior.appointment_id != appointment.pk or prior.source_import_id is not None):
             raise RegisterChangeConflict()
         return prior, False
-    try:
+    with conflict_on_integrity():
         return (
             RegisterMemberDocument.objects.create(
                 **expected,
@@ -146,8 +145,6 @@ def _link(*, actor, company, member, token, evidence, category, appointment, ide
             ),
             True,
         )
-    except IntegrityError:
-        raise RegisterChangeConflict() from None
 
 
 def link_import_documents(proposal, actor, appointment):

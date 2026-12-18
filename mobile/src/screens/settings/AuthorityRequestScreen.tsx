@@ -14,6 +14,7 @@ import {
   useAuthorityRequests,
   useErrorSummary,
   useSubmissionOwner,
+  type AuthorityRequestRecordProps,
   type CompanyAuthorityRequest,
 } from '@ledova/shared';
 import {
@@ -135,16 +136,7 @@ function AuthorityRequestRecord({
   onWithdraw,
   onAdmit,
   onRevoke,
-}: {
-  request: CompanyAuthorityRequest;
-  blocked: boolean;
-  opening: boolean;
-  action?: 'withdraw' | 'admit' | 'revoke';
-  onDownload: () => void;
-  onWithdraw: () => Promise<unknown>;
-  onAdmit: () => void;
-  onRevoke: () => Promise<unknown>;
-}) {
+}: AuthorityRequestRecordProps) {
   const styles = useCompanyStyles();
   const look = useThemedStyles((theme) => ({
     group: { gap: theme.spacing.sm },

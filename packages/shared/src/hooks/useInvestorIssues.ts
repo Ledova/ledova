@@ -8,7 +8,7 @@ import { peopleFrom } from '../utils/people';
 import { appointmentForRegisterStep, hasCurrentRegisterReadAuthority, registerSteps } from '../utils/register-commands';
 import { allotmentsKey, useRegisterAllotments } from './useRegisterAllotments';
 import { registerHoldersKey } from './useCompanyOwnership';
-import { ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
+import { cachedAppointments, ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
 import { allPeopleKey, usePeople } from './usePeople';
 import { entriesKey } from './useShareholder';
 import { useMountedLayoutRef } from './useMountedLayoutRef';
@@ -60,7 +60,7 @@ export function useInvestorIssues({
       const state = client.getQueryState(ownAppointmentsKey(owner));
       if (state?.status !== 'success' || state.fetchStatus !== 'idle')
         throw new Error('Refresh the register and current company appointments.');
-      const current = client.getQueryData<OwnCompanyAppointment[]>(ownAppointmentsKey(owner)) ?? [];
+      const current = cachedAppointments(client, owner);
       if (!hasCurrentRegisterReadAuthority(current, company))
         throw new Error('A current company register appointment is required.');
     },
@@ -130,24 +130,13 @@ export function useInvestorIssues({
     check();
     if (
       !writeReady.current ||
-      appointmentForRegisterStep(
-        client.getQueryData<OwnCompanyAppointment[]>(ownAppointmentsKey(owner)) ?? [],
-        company,
-        'prepare',
-      )?.uuid !== editing?.uuid
+      appointmentForRegisterStep(cachedAppointments(client, owner), company, 'prepare')?.uuid !== editing?.uuid
     )
       throw new Error('Refresh the register and your preparation appointment.');
   };
   const decisionGuard = (kind: RegisterDecisionKind) => {
     check();
-    if (
-      !writeReady.current ||
-      !appointmentForRegisterStep(
-        client.getQueryData<OwnCompanyAppointment[]>(ownAppointmentsKey(owner)) ?? [],
-        company,
-        kind,
-      )
-    )
+    if (!writeReady.current || !appointmentForRegisterStep(cachedAppointments(client, owner), company, kind))
       throw new Error('Refresh the register and your appointment before a new decision.');
   };
   const cancel = () => onClosed();

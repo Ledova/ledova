@@ -6,8 +6,7 @@ import {
   failureSentence,
   useAuthorityRequestForm,
   useErrorSummary,
-  type CompanyAuthorityRequest,
-  type CompanyListItem,
+  type AuthorityRequestFormProps,
 } from '@ledova/shared';
 import { Action, FormActions, ErrorText } from '../../components/Ledger';
 import { Checkbox, Field, FileField } from '../../components/Field';
@@ -15,19 +14,7 @@ import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { useFormStyles } from './TeamForms';
 
-export function AuthorityRequestForm({
-  company,
-  disabled,
-  guard,
-  onSuccess,
-  onCancel,
-}: {
-  company: CompanyListItem;
-  disabled: boolean;
-  guard: () => void;
-  onSuccess: (request: CompanyAuthorityRequest) => void;
-  onCancel: () => void;
-}) {
+export function AuthorityRequestForm({ company, disabled, guard, onSuccess, onCancel }: AuthorityRequestFormProps) {
   const styles = useCompanyStyles();
   const look = useFormStyles();
   const {

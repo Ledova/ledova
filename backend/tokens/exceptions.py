@@ -1,13 +1,21 @@
+from contextlib import contextmanager
+
 from django.db import IntegrityError
 from rest_framework import status
 from rest_framework.exceptions import APIException
 
 
-def save_new(record):
+@contextmanager
+def conflict_on_integrity():
     try:
-        record.save(force_insert=True)
+        yield
     except IntegrityError:
         raise RegisterChangeConflict() from None
+
+
+def save_new(record):
+    with conflict_on_integrity():
+        record.save(force_insert=True)
 
 
 class RegisterNotInitialized(APIException):

@@ -5,6 +5,7 @@ from users.models.user_account import AccountRole
 
 ROLE_IS_SET = "Role cannot be changed after sign-up is complete."
 BOTH_IS_SET_BY_STAFF = "Only staff can give an account both roles."
+ACCOUNT_SUMMARY_FIELDS = ("uuid", "account_number", "account_type", "activation_date", "role")
 
 
 class UserAccountSerializer(serializers.ModelSerializer):
@@ -12,13 +13,7 @@ class UserAccountSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = UserAccount
-        fields = (
-            "uuid",
-            "account_number",
-            "account_type",
-            "activation_date",
-            "role",
-        )
+        fields = ACCOUNT_SUMMARY_FIELDS
         read_only_fields = (
             "uuid",
             "account_number",

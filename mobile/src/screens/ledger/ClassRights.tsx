@@ -16,9 +16,8 @@ import {
   useErrorSummary,
   utcToday,
   visibleRightsFields,
-  type ClassRightsAttributes,
+  type StructuredRightsFieldsProps,
   type ClassRightsRevision,
-  type FieldCheck,
   type useClassRights,
 } from '@ledova/shared';
 import {
@@ -113,17 +112,7 @@ export function RightsSummary({ revision, rights }: { revision: ClassRightsRevis
   );
 }
 
-function StructuredRightsFields({
-  attributes,
-  onChange,
-  disabled,
-  field,
-}: {
-  attributes: ClassRightsAttributes;
-  onChange: (attributes: ClassRightsAttributes) => void;
-  disabled: boolean;
-  field: (key: string) => FieldCheck;
-}) {
+function StructuredRightsFields({ attributes, onChange, disabled, field }: StructuredRightsFieldsProps) {
   const look = useLedgerStyles();
   return (
     <View style={look.groups}>

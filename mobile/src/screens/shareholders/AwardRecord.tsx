@@ -14,10 +14,8 @@ import {
   remainingRegisterAwardVesting,
   shareCount,
   useAwardRecord,
-  type OrderSubmissionOwner,
+  type AwardRecordProps,
   type OwnCompanyAppointment,
-  type RegisterAward,
-  type RegisterGrant,
 } from '@ledova/shared';
 import { AwardStatus } from '../../components/AwardStatus';
 import {
@@ -54,18 +52,7 @@ export function AwardRecord({
   visible,
   onHeldChange,
   onEditingChange,
-}: {
-  owner: OrderSubmissionOwner;
-  award: RegisterAward;
-  grants: RegisterGrant[];
-  appointment?: OwnCompanyAppointment;
-  guard: () => void;
-  blocked: boolean;
-  onSettled: () => Promise<unknown>;
-  visible: boolean;
-  onHeldChange: (held: boolean) => void;
-  onEditingChange: (editing: boolean) => void;
-}) {
+}: AwardRecordProps) {
   const navigation = useNavigation<NativeStackNavigationProp<SignedInStackParamList>>();
   const look = useShareholderStyles();
   const own = useThemedStyles((theme) => ({ facts: { gap: theme.spacing.xs }, first: { paddingTop: 0 } }));
