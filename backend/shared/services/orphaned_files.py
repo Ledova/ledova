@@ -8,6 +8,7 @@ from shared.storage import (
     SWEPT_STORAGE_PREFIXES,
     private_file_fields,
     private_storage,
+    stored_names,
 )
 
 GRACE = timedelta(hours=24)
@@ -17,12 +18,7 @@ def referenced_names():
     names = set()
     with use_operator():
         for model, field_name in private_file_fields():
-            rows = (
-                model.objects.exclude(**{field_name: ""})
-                .exclude(**{f"{field_name}__isnull": True})
-                .values_list(field_name, flat=True)
-            )
-            names.update(rows.iterator())
+            names.update(stored_names(model, field_name))
     return names
 
 

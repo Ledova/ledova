@@ -9,16 +9,7 @@ from django.db import connections
 from django.db.migrations.executor import MigrationExecutor
 
 from shared.db import current_alias
-from shared.storage import private_file_fields
-
-
-def stored_names(model, field_name):
-    return (
-        model.objects.exclude(**{field_name: ""})
-        .exclude(**{f"{field_name}__isnull": True})
-        .values_list(field_name, flat=True)
-        .iterator()
-    )
+from shared.storage import private_file_fields, stored_names
 
 
 class Command(BaseCommand):
