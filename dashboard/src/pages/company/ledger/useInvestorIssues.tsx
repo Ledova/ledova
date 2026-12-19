@@ -3,6 +3,7 @@ import { generatePath } from 'react-router-dom';
 import { pageTitle } from '@utils/destinations';
 import {
   DESTINATIONS,
+  registerFocusKey,
   useInvestorIssues as useInvestorIssueModel,
   type RecordRow,
   type RegisterIssueSectionProps,
@@ -120,13 +121,7 @@ export function useInvestorIssues({
         visible={model.listed}
         collapsed={collapsed}
         ruled={ruled}
-        focusKey={
-          focusRecord?.uuid === allotment.uuid
-            ? focusRecord.key
-            : model.prepared === allotment.uuid
-              ? model.prepared
-              : undefined
-        }
+        focusKey={registerFocusKey(focusRecord, allotment.uuid, model.prepared)}
         reviewTarget={reviewTarget}
         onReviewChange={onReviewChange}
         onHeldChange={model.recordHeld}
