@@ -19,6 +19,7 @@ import {
 import { AccountCheck } from '../../components/AccountCheck';
 import { CustomModal } from '../../components/modal';
 import { CompanyContextNotice } from '../../components/CompanyContextNotice';
+import { OwnerScopedPage } from '../../components/OwnerScopedPage';
 import {
   Action,
   Actions,
@@ -53,18 +54,16 @@ export function TeamScreen({ route }: { route?: RouteProp<SignedInStackParamList
 
 function InvitationTask({ fromAccount }: { fromAccount?: boolean }) {
   const navigation = useNavigation<NavigationProp<SignedInStackParamList, 'Team'>>();
-  const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
-  return owner ? (
-    <OwnInvitationTask
-      key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}`}
-      owner={owner}
-      currentOwner={boundary.get}
-      onClose={() => (fromAccount ? navigation.goBack() : navigation.setParams({ accept: false }))}
-    />
-  ) : (
-    <Page testID="team-scroll" title="Officer invitation">
-      <AccountCheck />
-    </Page>
+  return (
+    <OwnerScopedPage testID="team-scroll" title="Officer invitation">
+      {({ key, ...owner }) => (
+        <OwnInvitationTask
+          key={key}
+          {...owner}
+          onClose={() => (fromAccount ? navigation.goBack() : navigation.setParams({ accept: false }))}
+        />
+      )}
+    </OwnerScopedPage>
   );
 }
 

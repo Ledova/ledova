@@ -14,7 +14,6 @@ import {
   useAuthorityRequests,
   useErrorSummary,
   useRevocationConfirmation,
-  useSubmissionOwner,
   type AuthorityRequestRecordProps,
   type CompanyAuthorityRequest,
 } from '@ledova/shared';
@@ -30,8 +29,8 @@ import {
   ShowMore,
   Status,
 } from '../../components/Ledger';
-import { AccountCheck } from '../../components/AccountCheck';
 import { CustomModal } from '../../components/modal';
+import { OwnerScopedPage } from '../../components/OwnerScopedPage';
 import { Page, useRefreshControl } from '../../components/Page';
 import { Checkbox } from '../../components/Field';
 import { PUBLIC_LINKS } from '../../config/publicLinks';
@@ -57,20 +56,10 @@ async function shareEvidence(data: ArrayBuffer, request: CompanyAuthorityRequest
 
 export function AuthorityRequestScreen({ route }: { route: RouteProp<SignedInStackParamList, 'AuthorityRequest'> }) {
   const { uuid } = route.params;
-  const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
-  if (!owner)
-    return (
-      <Page testID="authority-request-scroll" title={TITLE}>
-        <AccountCheck />
-      </Page>
-    );
   return (
-    <OwnAuthorityRequest
-      key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${uuid}`}
-      owner={owner}
-      currentOwner={boundary.get}
-      uuid={uuid}
-    />
+    <OwnerScopedPage testID="authority-request-scroll" title={TITLE} keySuffix={uuid}>
+      {({ key, ...owner }) => <OwnAuthorityRequest key={key} {...owner} uuid={uuid} />}
+    </OwnerScopedPage>
   );
 }
 
