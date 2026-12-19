@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Keyboard, Text, View } from 'react-native';
 import { useNavigation, type RouteProp, usePreventRemove } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -15,6 +15,7 @@ import {
 import { LoadError, Loading, Section } from '../../components/Ledger';
 import { Page } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
+import { useFormGuard } from '../../hooks/useFormGuard';
 import { useOwnerGuard } from '../../hooks/useOwnerGuard';
 import { useRetainedCompanyScope, type RetainedCompanyScopeProps } from '../../hooks/useRetainedCompanyScope';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
@@ -122,22 +123,7 @@ function OwnTransfer({
         (context.listed !== listed || context.members !== members.data)))
   )
     setContext({ listed, appointment: context?.appointment ?? appointment, members: members.data });
-  const live = useRef({ ready: false, appointment: '' });
-  useLayoutEffect(() => {
-    live.current = {
-      ready: fresh,
-      appointment: appointment?.uuid ?? '',
-    };
-  });
-  const expectedAppointment = context?.appointment.uuid;
-  const formGuard = useMemo(
-    () => () => {
-      guard();
-      if (!live.current.ready || live.current.appointment !== expectedAppointment)
-        throw new Error('Your preparation appointment changed. Reopen this form.');
-    },
-    [guard, expectedAppointment],
-  );
+  const formGuard = useFormGuard(guard, fresh, appointment?.uuid ?? '', context?.appointment.uuid);
   const formReady = fresh && appointment?.uuid === context?.appointment.uuid;
   const retry = () => {
     void classes.refetch();
