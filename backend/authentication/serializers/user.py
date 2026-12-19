@@ -8,14 +8,6 @@ User = get_user_model()
 PASSWORD_PRESENT = RegexValidator(r"\S", message="Password may not be blank.")
 
 
-def _identity(instance):
-    return {
-        "uuid": str(instance.userprofile.uuid) if hasattr(instance, "userprofile") else None,
-        "email": instance.email,
-        "is_email_verified": instance.is_email_verified,
-    }
-
-
 def _password_field():
     return serializers.CharField(
         max_length=255,
@@ -28,7 +20,11 @@ def _password_field():
 
 class IdentitySerializer(serializers.Serializer):
     def to_representation(self, instance):
-        return _identity(instance)
+        return {
+            "uuid": str(instance.userprofile.uuid) if hasattr(instance, "userprofile") else None,
+            "email": instance.email,
+            "is_email_verified": instance.is_email_verified,
+        }
 
 
 class EmailVerificationSerializer(IdentitySerializer):
