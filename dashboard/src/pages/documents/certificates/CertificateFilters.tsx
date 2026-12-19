@@ -4,9 +4,12 @@ import { FilterPopover } from '@components/FilterPopover';
 import { Field, TextInput } from '@components/Field';
 import { FormActions, PageAction } from '@components/Page';
 import { SelectField } from '@components/SelectField';
-import { CERTIFICATE_STATUSES, type CertificateFilterValues } from '@ledova/shared';
-
-const UNFILTERED: CertificateFilterValues = { search: '', status: 'all' };
+import {
+  CERTIFICATE_FILTER_DEFAULTS,
+  CERTIFICATE_STATUSES,
+  isCertificateStatus,
+  type CertificateFilterValues,
+} from '@ledova/shared';
 
 export function CertificateFilters({
   applied: current,
@@ -36,7 +39,7 @@ export function CertificateFilters({
     }
   }, [version]);
   const update = (values: typeof draft, close: () => void) => {
-    if (disabled || !CERTIFICATE_STATUSES.some(([value]) => value === values.status)) return;
+    if (disabled || !isCertificateStatus(values.status)) return;
     const query = new URLSearchParams(location.search);
     const search = values.search.trim();
     if (search) query.set('q', search);
@@ -81,13 +84,13 @@ export function CertificateFilters({
               label="Clear"
               context="certificate filters"
               disabled={disabled}
-              onClick={() => update(UNFILTERED, close)}
+              onClick={() => update(CERTIFICATE_FILTER_DEFAULTS, close)}
             />
             <PageAction
               label="Apply"
               context="certificate filters"
               primary
-              disabled={disabled || !CERTIFICATE_STATUSES.some(([value]) => value === draft.status)}
+              disabled={disabled || !isCertificateStatus(draft.status)}
               onClick={() => update(draft, close)}
             />
           </FormActions>

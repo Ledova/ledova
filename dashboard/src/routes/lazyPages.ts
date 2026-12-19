@@ -23,4 +23,3 @@ export const SignupEmailConfirmation = lazy(() => import('@pages/signup/email-co
 export const SignupReview = lazy(() => import('@pages/signup/review'));
 export const SignupUser = lazy(() => import('@pages/signup'));
 export const SignupUserProfile = lazy(() => import('@pages/signup/user-profile'));
-export const UserProfilePage = lazy(() => import('@pages/user-profile'));

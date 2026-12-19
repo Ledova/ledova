@@ -11,6 +11,14 @@ export const CERTIFICATE_STATUSES = [
 
 export type CertificateStatus = (typeof CERTIFICATE_STATUSES)[number][0];
 
+export type CertificateFilterValues = { search: string; status: CertificateStatus };
+
+export const CERTIFICATE_FILTER_DEFAULTS: CertificateFilterValues = { search: '', status: 'all' };
+
+export function isCertificateStatus(value: string): value is CertificateStatus {
+  return CERTIFICATE_STATUSES.some(([status]) => value === status);
+}
+
 export const CERTIFICATE_NONE_DUE = 'None due, the entry was reversed';
 
 export function emptyCompanyCertificates(symbol: string | undefined, filtered: boolean, more: boolean) {
