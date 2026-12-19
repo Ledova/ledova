@@ -98,3 +98,21 @@ export function useMemberAccessForm({
     refresh,
   };
 }
+
+export function useMemberAccessView(
+  company: string,
+  inviteMember: string | undefined,
+  member: { uuid: string } | undefined,
+  receipt: string,
+) {
+  const [invitationView, setInvitationView] = useState({ open: false, target: '', receipt });
+  const inviting = invitationView.open && invitationView.receipt === receipt;
+  const setInviting = (open: boolean) => setInvitationView((current) => ({ ...current, open, receipt }));
+  const [revokeMember, setRevokeMember] = useState('');
+  const [revoking, setRevoking] = useState<{ uuid: string; name: string } | null>(null);
+  const [withdrawing, setWithdrawing] = useState<{ uuid: string; name: string } | null>(null);
+  const target = `${company}:${inviteMember}`;
+  if (!!inviteMember && member?.uuid === inviteMember && invitationView.target !== target)
+    setInvitationView({ open: true, target, receipt });
+  return { inviting, setInviting, revokeMember, setRevokeMember, revoking, setRevoking, withdrawing, setWithdrawing };
+}
