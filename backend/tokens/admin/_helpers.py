@@ -3,12 +3,8 @@ from django.utils.html import format_html
 BADGE_STYLE = "padding: 3px 8px; border-radius: 3px; font-size: 11px;"
 
 
-def _colors(color):
-    return color if isinstance(color, tuple) else (color, "white")
-
-
 def _badge(color, label):
-    background, text = _colors(color)
+    background, text = color if isinstance(color, tuple) else (color, "white")
     return format_html(
         '<span style="background-color: {}; color: {}; {}">{}</span>', background, text, BADGE_STYLE, label
     )
