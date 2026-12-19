@@ -7,6 +7,7 @@ import {
   TRANSFER_GROUPS,
   allPeopleKey,
   entriesKey,
+  recordRow,
   refetchCurrentRegisterRead,
   registerHoldersKey,
   registerSteps,
@@ -111,14 +112,8 @@ export function ClassTransfers({
   });
   const supported = register.initialized;
   const records = transfers.data ?? [];
-  const rows: RecordRow<ReactNode>[] = records.map((transfer) => ({
-    uuid: transfer.uuid,
-    stage: transfer.stage,
-    companyEventOn: transfer.companyEventOn,
-    createdAt: transfer.createdAt,
-    shown: privateReady,
-    held: heldRecords.has(transfer.uuid),
-    render: ({ collapsed, ruled }) => (
+  const rows: RecordRow<ReactNode>[] = records.map((transfer) =>
+    recordRow(transfer, privateReady, heldRecords.has(transfer.uuid), ({ collapsed, ruled }) => (
       <TransferRecord
         transfer={transfer}
         steps={steps ?? {}}
@@ -134,8 +129,8 @@ export function ClassTransfers({
         onReviewChange={reviewChanged}
         ruled={ruled}
       />
-    ),
-  }));
+    )),
+  );
   const browsing = !reviewing;
   const prepareAction =
     privateReady &&

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import {
   PARTICULARS_GROUPS,
   REGISTER_PARTICULARS_COPY,
+  recordRow,
   registerMembers,
   type OrderSubmissionOwner,
   type RecordRow,
@@ -46,14 +47,8 @@ export function RegisterParticulars({
   );
   const nameOf = (member: string) =>
     names.get(member) || people.data?.members.find((row) => row.member === member)?.name || COPY.UNNAMED_MEMBER;
-  const rows: RecordRow<ReactNode>[] = (changes.data ?? []).map((change) => ({
-    uuid: change.uuid,
-    stage: change.stage,
-    companyEventOn: change.asAt,
-    createdAt: change.createdAt,
-    shown: privateReady,
-    held: false,
-    render: ({ collapsed, ruled }) => (
+  const rows: RecordRow<ReactNode>[] = (changes.data ?? []).map((change) =>
+    recordRow(change, privateReady, false, ({ collapsed, ruled }) => (
       <ParticularsRecord
         landed={landed?.record === change.uuid ? landed : undefined}
         change={change}
@@ -63,8 +58,8 @@ export function RegisterParticulars({
         member={nameOf(change.member)}
         guard={guard}
       />
-    ),
-  }));
+    )),
+  );
   if (changes.isSuccess && changes.data.length === 0) return null;
   return (
     <Section title={COPY.TITLE}>

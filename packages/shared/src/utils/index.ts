@@ -102,6 +102,7 @@ export {
   RECORD_GROUP_CAP,
   decisionStatus,
   moreLabel,
+  recordRow,
   TRANSFER_GROUPS,
   stageStatus,
   type RecordGrouping,
