@@ -4,7 +4,7 @@ import { appointmentForRegisterStep, useNonPaidIssues as useNonPaidIssueModel, t
 import { LoadError, Loading } from '../../components/Ledger';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { GrantRecord } from './GrantRecord';
-import { GrantForm } from './IssueForms';
+import { GrantForm } from './GrantForm';
 import type { IssueSectionProps } from './useInvestorIssues';
 import { useLedgerStyles } from './useLedgerStyles';
 
