@@ -29,13 +29,6 @@ RECIPIENT_ROW = "Recipient"
 LATE_ROW = f"Produced more than {INSPECTION_COPY_DAYS} days after the request"
 
 
-def _opened_register(token):
-    register = stored_register(token)
-    if register is None:
-        raise RegisterNotInitialized()
-    return register
-
-
 def _record_export(token, requested_by, register, kind, **request):
     RegisterExport.objects.create(
         token=token,
@@ -49,7 +42,9 @@ def _record_export(token, requested_by, register, kind, **request):
 
 
 def _inspection_source(token):
-    register = _opened_register(token)
+    register = stored_register(token)
+    if register is None:
+        raise RegisterNotInitialized()
     rows = [REGISTER_HEADERS, *_sheet(register)]
     sheet = io.StringIO()
     csv.writer(sheet).writerows(rows)
