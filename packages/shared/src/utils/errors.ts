@@ -28,12 +28,6 @@ interface FailureShape {
   config?: { method?: unknown; url?: unknown } | null;
 }
 
-function requestPath(url: unknown): string | null {
-  if (typeof url !== 'string') return null;
-  const path = url.split(/[?#]/, 1).join('').trim();
-  return path.length > 0 ? path : null;
-}
-
 export function describeFailure(error: unknown): string {
   if (typeof error === 'string') return error.length > 0 ? error : 'empty failure';
   if (!error || typeof error !== 'object') return 'unknown failure';
@@ -46,7 +40,8 @@ export function describeFailure(error: unknown): string {
 
   if (typeof failure.code === 'string' && failure.code.length > 0) request.push(`code=${failure.code}`);
 
-  const path = requestPath(failure.config?.url);
+  const url = failure.config?.url;
+  const path = typeof url === 'string' ? url.split(/[?#]/, 1).join('').trim() || null : null;
   if (path) {
     const method = failure.config?.method;
     request.push(
