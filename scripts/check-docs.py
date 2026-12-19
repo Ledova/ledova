@@ -152,20 +152,23 @@ def periodic_tasks() -> dict[str, str]:
     return tasks
 
 
+def table_entries(path: str, heading: str, extract) -> set[str]:
+    text = (REPO_ROOT / path).read_text(encoding="utf-8")
+    start = text.find(heading)
+    entries = set()
+    for line in text[start:].splitlines() if start != -1 else ():
+        if line.startswith("|"):
+            entries.update(extract(line))
+        elif entries:
+            break
+    return entries
+
+
 def scheduled_in_operations() -> set[str]:
-    text = (REPO_ROOT / OPERATIONS).read_text(encoding="utf-8")
-    start = text.find(SCHEDULE_HEADING)
-    if start == -1:
-        return set()
-    named = set()
-    for line in text[start:].splitlines():
-        if not line.startswith("|"):
-            if named:
-                break
-            continue
-        for quoted in BACKTICKED.findall(line):
-            named.add(quoted.strip().split(".")[-1].strip("`"))
-    return named
+    def extract(line: str) -> set[str]:
+        return {quoted.strip().split(".")[-1].strip("`") for quoted in BACKTICKED.findall(line)}
+
+    return table_entries(OPERATIONS, SCHEDULE_HEADING, extract)
 
 
 def periodic_findings() -> list[str]:
@@ -194,20 +197,11 @@ def gates_documented() -> set[str]:
     # Makefile target, or from the route `batch-check-balances` wrapped so that
     # its second half opened a line. The table is what engineering/gates.md declares
     # this rule holds it to, so the table is what it reads.
-    text = (REPO_ROOT / GATES).read_text(encoding="utf-8")
-    start = text.find(GATE_TABLE_HEADING)
-    if start == -1:
-        return set()
-    named = set()
-    for line in text[start:].splitlines():
-        if not line.startswith("|"):
-            if named:
-                break
-            continue
+    def extract(line: str) -> set[str]:
         first = line.strip("|").split("|")[0].strip().strip("`")
-        if first.startswith("check-"):
-            named.add(Path(first).stem)
-    return named
+        return {Path(first).stem} if first.startswith("check-") else set()
+
+    return table_entries(GATES, GATE_TABLE_HEADING, extract)
 
 
 def gate_findings() -> list[str]:
