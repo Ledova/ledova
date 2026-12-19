@@ -1,16 +1,14 @@
 import {
   AuthCard,
   AuthInput,
-  AuthDivider,
   authFieldClass,
   AuthSubmit,
   AuthAlert,
-  AuthBack,
+  AuthBackFooter,
   AuthField,
 } from '@components/auth';
 import { UserIcon } from '@phosphor-icons/react';
-import { FIELD_LIMITS } from '@ledova/shared';
-import type { FormErrors, UserProfileFormData } from '@ledova/shared';
+import { FIELD_LIMITS, type FormErrors, type UserProfileFormData } from '@ledova/shared';
 import { ICON_MD } from '@components/iconSizes';
 import { ErrorSummary } from '@components/ErrorSummary';
 import { useFieldErrorSummary } from '@hooks/useErrorSummary';
@@ -72,15 +70,7 @@ export function UserProfileForm({
         </form>
       </AuthCard>
 
-      <AuthDivider />
-
-      <div className="text-center">
-        {onBack && (
-          <p className="text-sm text-text-subtle">
-            <AuthBack onClick={onBack} disabled={isSubmitting} />
-          </p>
-        )}
-      </div>
+      <AuthBackFooter onClick={onBack} disabled={isSubmitting} />
     </>
   );
 }

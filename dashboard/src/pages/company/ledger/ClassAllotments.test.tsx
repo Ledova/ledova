@@ -1,5 +1,3 @@
-// @vitest-environment jsdom
-
 import { Sidebar } from '@components/Sidebar';
 import { LedgerNavigationProvider } from '@components/LedgerNavigationProvider';
 import { CompanyContextProvider } from '@components/CompanyContextProvider';
@@ -17,12 +15,13 @@ import {
   transfersKey,
 } from '@ledova/shared';
 import { QueryClient } from '@tanstack/react-query';
-import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { APPOINTMENT, REGISTER } from '../../../testSupport/company';
 import { ALLOTMENT_REQUEST, allotmentFrom, allotmentDecision, allotmentPreview } from '../../../testSupport/company';
 import CompanyRegisterPage from '.';
 import { choose, companyPreferences, renderCompanyPage } from '../../../testSupport/company';
+import { cleanupAndClear } from '../../../testSupport/cleanup';
 
 import { TransferForm } from './transfer/TransferForm';
 
@@ -45,8 +44,7 @@ afterEach(async () => {
   });
   pendingFileRelease = undefined;
   pendingReadRelease = undefined;
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   vi.restoreAllMocks();
 });
 
@@ -502,8 +500,7 @@ it('preserves original preparation and combined approval recovery through refres
   fireEvent.click(close);
   expect(rows[0].registerEntry).toBe('entry-a');
   expect(rows[0].decisions).toHaveLength(2);
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   const earlierPost = api.post.getMockImplementation()!;
   api.post.mockImplementation(async (url, body) => {
     if (url === URLS.REGISTER_TRANSFERS) throw new Error('Synthetic interrupted transfer preparation');
@@ -615,8 +612,7 @@ it('preserves original preparation and combined approval recovery through refres
     signedOn: '2026-10-01',
     lodgedOn: '2026-10-02',
   });
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   appointments = [
     { ...APPOINTMENT, capabilities: ['prepare', 'approve', 'read_register'] },
     { ...APPOINTMENT, uuid: 'transfer-apply', capabilities: ['apply'] },

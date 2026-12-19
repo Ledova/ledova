@@ -9,9 +9,9 @@ import {
 } from '@ledova/shared';
 import { Action, FormActions } from '../../components/Ledger';
 import { Field, FileField } from '../../components/Field';
-import { useCompanyStyles } from '../../hooks/useCompanyStyles';
+import { useCompanyStyles, useFormStyles } from '../../hooks/useCompanyStyles';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
-import { FormFailure, useFormStyles, type AwardAdjustmentFormProps } from './AwardFormShared';
+import { FormFailure, type AwardAdjustmentFormProps } from './AwardFormShared';
 
 export function AwardAdjustmentForm(props: AwardAdjustmentFormProps) {
   const styles = useCompanyStyles();

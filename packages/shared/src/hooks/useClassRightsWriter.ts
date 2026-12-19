@@ -2,67 +2,17 @@ import { useRef, useState } from 'react';
 import { useMountedRef } from './useMountedRef';
 import { getClassRights, recordClassRights } from '../services/class-rights';
 import { uploadRegisterEvidence } from '../services/register-commands';
-import type {
-  ClassRightsDocument,
-  ClassRightsRequest,
-  ClassRightsRevision,
-  RegisterDocumentFile,
-  RegisterEvidence,
-} from '../types';
-import {
-  cleanRightsAttributes,
-  isRightsAttributes,
-  sameRightsAttributes,
-  type ClassRightsDraft,
-} from '../utils/class-rights';
+import type { ClassRightsDocument, ClassRightsRevision, RegisterDocumentFile, RegisterEvidence } from '../types';
+import { cleanRightsAttributes, type ClassRightsDraft } from '../utils/class-rights';
+import { matchesReceipt, type ClassRightsPending, type ClassRightsTarget } from '../utils/class-rights-receipts';
 import { createUserFriendlyError, failureSentence, failureStatus } from '../utils/errors';
 import { guardedCall } from '../utils/guarded';
 import { isRegisterEvidenceReceipt } from '../utils/register-commands';
 import { useApiClient } from './useApiClient';
 import type { OrderSubmissionSession } from './useSubmissionOwner';
 
-type ClassRightsTarget = {
-  token: string;
-  company: string;
-  appointment: string;
-  previousRevision: number;
-};
 type Upload = { file: RegisterDocumentFile; key: string; receipt?: RegisterEvidence };
 type Preparation = { source: ClassRightsDraft; target?: ClassRightsTarget };
-type Pending = { target: ClassRightsTarget; request: ClassRightsRequest; documents: ClassRightsDocument[] };
-
-function matchesDocument(actual: ClassRightsDocument, expected: ClassRightsDocument) {
-  return (
-    actual.evidence === expected.evidence &&
-    actual.company === expected.company &&
-    actual.name === expected.name &&
-    actual.fileSize === expected.fileSize &&
-    actual.mimeType === expected.mimeType &&
-    actual.sha256 === expected.sha256 &&
-    actual.documentType === expected.documentType &&
-    actual.providedBy === expected.providedBy
-  );
-}
-
-function matchesReceipt(receipt: ClassRightsRevision, { target, request, documents }: Pending) {
-  return (
-    receipt.token === target.token &&
-    receipt.idempotencyKey === request.idempotencyKey &&
-    receipt.appointment === request.appointment &&
-    receipt.revision === request.previousRevision + 1 &&
-    receipt.summary === request.summary &&
-    receipt.effectiveDate === (request.effectiveDate ?? null) &&
-    isRightsAttributes(receipt.attributes) &&
-    sameRightsAttributes(receipt.attributes, request.attributes ?? {}) &&
-    receipt.documentReference === (request.documentReference ?? '') &&
-    Array.isArray(receipt.documents) &&
-    receipt.documents.length === documents.length &&
-    receipt.documents.every((document, index) => {
-      const expected = documents[index];
-      return !!expected && matchesDocument(document, expected);
-    })
-  );
-}
 
 export function useClassRightsWriter({
   guard,
@@ -84,7 +34,7 @@ export function useClassRightsWriter({
   const apiClient = useApiClient();
   const mounted = useMountedRef();
   const preparation = useRef<Preparation | null>(null);
-  const pending = useRef<Pending | null>(null);
+  const pending = useRef<ClassRightsPending | null>(null);
   const uploads = useRef(new Map<string, Upload>());
   const running = useRef(false);
   const [editor, setEditor] = useState<ClassRightsDraft | null>(null);
@@ -124,7 +74,6 @@ export function useClassRightsWriter({
     setError('');
     setOutcome('');
     try {
-      check();
       let operation = pending.current;
       let receipt: ClassRightsRevision | undefined;
       if (operation) {
@@ -146,6 +95,7 @@ export function useClassRightsWriter({
           );
         }
       } else {
+        check();
         if (!preparation.current) {
           preparation.current = {
             source: { ...editor, documents: editor.documents.filter((row) => row.file || row.snapshot) },

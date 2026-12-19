@@ -1,19 +1,16 @@
 import contextlib
-import importlib.util
 import io
 import os
 import subprocess
-import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 import yaml
+from gate_loader import load_gate, temporary_root, write_file
 
 ROOT = Path(__file__).resolve().parents[2]
-SPEC = importlib.util.spec_from_file_location("check_pr_metadata", ROOT / "scripts/check-pr-metadata.py")
-gate = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(gate)
+gate = load_gate("check-pr-metadata.py")
 
 
 def commit(oid, headline, body=""):
@@ -100,17 +97,13 @@ class LiveIssueVerification(unittest.TestCase):
 
 class LocalDraftVerification(unittest.TestCase):
     def setUp(self):
-        temporary = tempfile.TemporaryDirectory(prefix="ledova-metadata-local-")
-        self.addCleanup(temporary.cleanup)
-        self.directory = Path(temporary.name)
+        self.directory = self.enterContext(temporary_root("ledova-metadata-local-"))
         self.repository = self.directory / "repository"
         self.repository.mkdir()
         self.git("init", "--quiet")
         self.base = self.commit("test(#943): initial synthetic commit\n\nRefs #943")
-        self.title = self.directory / "title.txt"
-        self.body = self.directory / "body.md"
-        self.title.write_text("ci(#943): prepare the backend checks\n")
-        self.body.write_text("Refs #943\n\nRecorded focused verification.\n")
+        self.title = write_file(self.directory, "title.txt", "ci(#943): prepare the backend checks\n")
+        self.body = write_file(self.directory, "body.md", "Refs #943\n\nRecorded focused verification.\n")
 
     def git(self, *arguments, input=None):
         environment = os.environ | {"GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull}

@@ -42,7 +42,7 @@ jobs:
         run: |
           sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
           sudo sed -i '/azure\.archive\.ubuntu\.com/d' /etc/apt/apt-mirrors.txt
-          make ci-checks PYTHON=python PLAYWRIGHT_BROWSER_DEPS=--with-deps
+          python scripts/check-ci-budget.py --minutes 7 -- make ci-checks PYTHON=python PLAYWRIGHT_BROWSER_DEPS=--with-deps
       - name: Client operation coverage artefact
         if: failure()
         uses: actions/upload-artifact@v7
@@ -59,7 +59,6 @@ jobs:
           name: dashboard-smoke-results
           path: |
             dashboard/test-results
-            dashboard/playwright-report
           retention-days: 7
           if-no-files-found: ignore
 
@@ -81,11 +80,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      SECRET_KEY: ci-only
-      STORAGE_BACKEND: local
       POSTGRES_HOST: 127.0.0.1
       POSTGRES_PORT: '5432'
-      POSTGRES_DB: ledova
       POSTGRES_USER: ledova
       PDF_PACKAGES: libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji
     services:
@@ -135,7 +131,7 @@ jobs:
       - name: Install backend dependencies
         run: pip install -r backend/requirements-dev.txt -c backend/schema/requirements.txt
       - name: Complete core backend verification
-        run: make backend-test PYTHON=python
+        run: python scripts/check-ci-budget.py --minutes 5 -- make backend-test PYTHON=python
       - name: PostgreSQL storage and resource diagnostics
         if: always()
         run: |

@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { Text, View, type ViewInstance } from 'react-native';
 import {
   DESTINATIONS,
+  recordRow,
+  registerFocusKey,
   useInvestorIssues as useInvestorIssueModel,
   type RecordRow,
   type RegisterIssueSectionProps,
@@ -112,27 +114,15 @@ export function useInvestorIssues({
       )}
     </>
   );
-  const records: RecordRow<ReactNode>[] = (model.allotments.data ?? []).map((allotment) => ({
-    uuid: allotment.uuid,
-    stage: allotment.stage,
-    companyEventOn: allotment.companyEventOn,
-    createdAt: allotment.createdAt,
-    shown: model.listed,
-    held: !!model.decisionHolds[allotment.uuid],
-    render: ({ collapsed, ruled }) => (
+  const records: RecordRow<ReactNode>[] = (model.allotments.data ?? []).map((allotment) =>
+    recordRow(allotment, model.listed, !!model.decisionHolds[allotment.uuid], ({ collapsed, ruled }) => (
       <AllotmentRecord
         allotment={allotment}
         steps={model.steps}
         guard={model.financialGuard}
         visible={model.listed}
         collapsed={collapsed}
-        focusKey={
-          focusRecord?.uuid === allotment.uuid
-            ? focusRecord.key
-            : model.prepared === allotment.uuid
-              ? model.prepared
-              : undefined
-        }
+        focusKey={registerFocusKey(focusRecord, allotment.uuid, model.prepared)}
         onFocus={onFocusRecord}
         reviewing={reviewing}
         onReviewChange={onReviewChange}
@@ -141,8 +131,8 @@ export function useInvestorIssues({
         newEffectGuard={model.decisionGuard}
         onSettled={() => model.refresh(true)}
       />
-    ),
-  }));
+    )),
+  );
   return {
     setup,
     form,

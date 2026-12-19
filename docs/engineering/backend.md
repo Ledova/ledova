@@ -45,7 +45,7 @@ the backlog. [The layer gate](gates.md#the-layer-gate) enforces the table.
 | Layer          | Owns                                                                                                                                                                                                                       | Never contains                                                                                        | Reference                                                           |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | `models/`      | Fields, `TextChoices`, constraints, `__str__`, properties over own fields, single-row transitions (guard, set fields, `save(update_fields=...)`, at most about ten lines, raising the app's `APIException` on a bad state) | Queries on other models, multi-step workflows, external I/O                                           | `users/models/notification.py`                                      |
-| `querysets/`   | Every reusable query: product selectors, status filters, `select_related` bundles, annotations, aggregates; wired with `objects = XQuerySet.as_manager()`                                                                  | Saves, side effects, calls into services                                                              | `users/querysets/notification.py`                                   |
+| `querysets/`   | Every reusable query: product selectors, status filters, `select_related` bundles, annotations, aggregates; wired with `objects = XQuerySet.as_manager()`                                                                  | Saves, side effects, calls into services                                                              | `users/querysets/user_account.py`                                   |
 | `services/`    | Orchestration across models, external I/O (email, push), `shared.db.atomic` and `select_for_update`; the one place a multi-model workflow lives. Plain module-level `verb_noun` functions, named after the noun            | HTTP objects, serializers, `Response`                                                                 | `users/services/device_tokens.py`                                   |
 | `serializers/` | JSON shape and input validation; writable FKs constrained in `get_fields()` by policies and product selectors                                                                                                              | Business rules, locking, queries beyond FK scoping                                                    | `ShareTokenCreateSerializer` in `tokens/serializers/share_token.py` |
 | `views/`       | Permissions, `scoped_model` plus product filtering in `narrow()`, serializer choice, one service call, `Response`                                                                                                          | Raw `.objects.filter`, try/except that re-wraps an `APIException`, log lines that restate the request | `users/views/notification.py`                                       |
@@ -173,24 +173,27 @@ None is recorded.
   references a publication's stored files any more, so the
   [orphan sweep](../operations/jobs-and-storage.md#previewing-the-upload-sweep) never deletes files
   under `companies/<uuid>/publications/`, and a database the migration refused keeps them while
-  later code runs.
+  later code runs. The same retention protects files under
+  `companies/<uuid>/register-corrections/`:
+  [`tokens/0002_remove_correction_family`](../../backend/tokens/migrations/0002_remove_correction_family.py)
+  refuses while retained correction rows exist, and later code no longer defines their model.
 - Where anyone else is working, claim the migration number in a comment on the plan issue before
   pushing it. Where two migrations fork off one parent, the second to land re-points one
   dependency line in its rebase.
 
 The history starts from fresh initial migrations generated from current models
-([decision](../decisions.md#minimum-tests-and-fresh-migrations)). They install the schema, the
+([decision](../decisions.md#tests-within-a-ci-time-budget-and-fresh-migrations)). They install the schema, the
 PostgreSQL roles and grants, RLS policies, functions and triggers, and the history, share-total and
 issuance safeguards. `shared/0001_database_guards` runs `shared/database_setup.py`, which installs
 the catalogue and each app's guards, then the later guard families in the order they were added,
 and keeps the share columns of awards, allotments and contributions as unbounded `numeric`.
-`authentication/0002_terms_guards` installs the signup-terms guards. The baseline was regenerated when offerings were removed
+`authentication/0002_terms_guards` installs the account Terms acceptance guard. The baseline was regenerated when offerings were removed
 ([#1421](https://github.com/Ledova/ledova/issues/1421)), then reset again on 17 December 2026 to
 drop the migration-only apps, retirement migrations and inert guard bodies
 ([#1980](https://github.com/Ledova/ledova/issues/1980)). No old-chain rewind, equivalence, adoption
 or per-migration upgrade test is required
 ([backend verification](testing.md#backend-verification)). A database on an older migration graph
-needs a [fresh rebuild](../decisions.md#minimum-tests-and-fresh-migrations); there is no adoption
+needs a [fresh rebuild](../decisions.md#tests-within-a-ci-time-budget-and-fresh-migrations); there is no adoption
 path. `migrate` refuses a database whose recorded migrations are no longer in the source, before
 applying anything, and names the fresh-rebuild rule in its error.
 
@@ -247,9 +250,12 @@ that commits first refuses the step and records nothing. Requests, decisions, wi
 revocations are append-only, keep their actual actor, appointment, retry key, digest and
 database-stamped time, and are checked by database triggers; customer requests reach them only
 through the bounded services. The exceptions are `DELETE` on a proposal still awaiting a decision
-(allotments, transfers, grants, imports and particulars changes): the
+(allotments, transfers, grants and imports): the
 `register_proposal_delete` command, under a `proposal` receipt and current preparation authority,
-removes it with its decisions, and an allotment's agreement and contribution. `DELETE` on a member
+removes it with its decisions, and an allotment's agreement and contribution. A particulars change
+has no `DELETE` route or pending deletion: `register-particulars-changes/` serves `GET` list, detail
+and `file/`, and `POST` for the one-step edit; the deletion service accepts only those four
+decision families, and a legacy particulars change left `submitted` is readable only. `DELETE` on a member
 invitation or a team invitation that was never accepted runs `invitation_delete` under an
 `invitation` receipt and current administration. `DELETE` on a shareholder document runs
 `register_document_delete` under a `document` receipt and current preparation authority; it removes
@@ -258,12 +264,13 @@ the document's stored file too when nothing else references it. `DELETE` on a pe
 nothing on the register names them; it needs preparation, or administration when the person has
 member invitations or access. The people list reports `deletable`. `DELETE` on a register entry
 (`tokens/<class>/register/entries/<entry>/`) runs `register_entry_delete` under an `entry` receipt
-and current preparation authority for an issue, transfer or correction. It removes the record
-behind the entry with its approvals (and an allotment's agreement and contribution) and any
-cessation the entry recorded, detaches particulars it captured, and refuses,
-naming the later entry to delete first, when a later entry would go below zero or no longer end or
-bring back a holding as recorded; the database then links the later entries again. The entries list
-reports `deletable` per reader. An uncertain reply is resolved by resending the exact original body
+and current preparation authority for an issue or transfer with the allotment, grant or transfer
+record behind it. It removes that record with its approvals (and an allotment's agreement and
+contribution) and any cessation the entry recorded, detaches particulars it captured, and refuses
+the opening, a retained compensating correction (`correction`) and a copied-opening correction
+(`mirror_correction`). It also refuses, naming the later entry to delete first, when a later entry
+would go below zero or no longer end or bring back a holding as recorded; the database then links
+the later entries again. The entries list reports `deletable` per reader. An uncertain reply is resolved by resending the exact original body
 and key: current read access recovers the retained receipt, even after the appointment has
 expired or the proposal has changed stage. No replay after process loss is promised, and a client
 never infers success from a lost response.
@@ -331,7 +338,7 @@ their name and address. After commit, Ledova attempts to remove files referenced
 rows. The receipt's trigger admits only a current preparer or administrator of that company. The
 [business rules](../business/issuing-shares.md#share-classes) define the edit and deletion limits.
 [Staff admin](../../backend/tokens/admin/share_token.py) keeps existing class metadata read-only and
-disables deletion; its Add form stays unchanged.
+disables adding and deleting.
 
 Every company-decided register proposal family is a `DecisionFamily` in
 [register_decisions.py](../../backend/tokens/services/register_decisions.py), served by a

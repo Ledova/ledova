@@ -3,8 +3,9 @@ import { randomUUID } from 'expo-crypto';
 import { FIELD_LIMITS, useAwardVestingForm, useErrorSummary } from '@ledova/shared';
 import { Action, FormActions } from '../../components/Ledger';
 import { Field, FileField } from '../../components/Field';
+import { useFormStyles } from '../../hooks/useCompanyStyles';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
-import { FormFailure, useFormStyles, type AwardVestingFormProps } from './AwardFormShared';
+import { FormFailure, type AwardVestingFormProps } from './AwardFormShared';
 import { useShareholderStyles } from './useShareholderStyles';
 
 export function AwardVestingForm({

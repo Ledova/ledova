@@ -4,7 +4,7 @@ import { getRegisterAwards } from '../services/register-awards';
 import { getRegisterEntries } from '../services/register-entries';
 import { guardedCall } from '../utils/guarded';
 import { firstOfEach, readEveryPage } from '../utils/pagination';
-import { hasValidRegisterAwardTotals } from '../utils/register-awards';
+import { hasValidRegisterAwardTotals } from '../utils/register-award-validation';
 import {
   appointmentForParticularsEdit,
   appointmentForRegisterStep,

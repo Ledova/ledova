@@ -1,5 +1,5 @@
 import { Actions, PageAction } from '@components/Page';
-import { AuthLayout, AuthHeader, AuthDivider, AuthSubmit, AuthBack } from '@components/auth';
+import { AuthLayout, AuthHeader, AuthSubmit, AuthBackFooter } from '@components/auth';
 import { SIGNUP_PATHS, SITE_PATHS } from '@utils/paths';
 import { useNavigate } from 'react-router-dom';
 
@@ -15,6 +15,19 @@ import { ErrorState } from '@pages/signup/shared/ErrorState';
 
 function displayCompanyType(companyType: string | undefined) {
   return COMPANY_TYPES.find((type) => type.value === companyType)?.label ?? companyType ?? '';
+}
+
+function LegalLink({ path, label }: { path: string; label: string }) {
+  return (
+    <a
+      href={`${SITE_URL}${path}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="text-brand-light hover:text-brand-subtle underline"
+    >
+      {label}
+    </a>
+  );
 }
 
 export default function SignupReview() {
@@ -112,16 +125,9 @@ export default function SignupReview() {
               <p className="leading-relaxed">
                 By completing setup, you confirm that you are authorised to act for {company.name}, including
                 administering its workspace and users, and accept the{' '}
-                <a
-                  href={`${SITE_URL}${SITE_PATHS.termsOfService}/${TERMS_VERSION}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-brand-light hover:text-brand-subtle underline"
-                >
-                  Terms of Service
-                </a>{' '}
-                on its behalf. The company stays responsible for its records, decisions and legal obligations; Ledova
-                does not review or approve them.
+                <LegalLink path={`${SITE_PATHS.termsOfService}/${TERMS_VERSION}`} label="Terms of Service" /> on its
+                behalf. The company stays responsible for its records, decisions and legal obligations; Ledova does not
+                review or approve them.
               </p>
               {authorityError && (
                 <div role="alert" className="space-y-2 text-error-light">
@@ -142,24 +148,8 @@ export default function SignupReview() {
           ) : (
             <p className="text-sm text-text-body leading-relaxed mb-4">
               By completing signup, you accept the{' '}
-              <a
-                href={`${SITE_URL}${SITE_PATHS.termsOfService}/${TERMS_VERSION}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-brand-light hover:text-brand-subtle underline"
-              >
-                Terms of Service
-              </a>{' '}
-              and{' '}
-              <a
-                href={`${SITE_URL}${SITE_PATHS.privacyPolicy}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-brand-light hover:text-brand-subtle underline"
-              >
-                Privacy Policy
-              </a>
-              .
+              <LegalLink path={`${SITE_PATHS.termsOfService}/${TERMS_VERSION}`} label="Terms of Service" /> and{' '}
+              <LegalLink path={SITE_PATHS.privacyPolicy} label="Privacy Policy" />.
             </p>
           )}
           {!canCompleteSignup && !isSubmitting && (
@@ -184,13 +174,7 @@ export default function SignupReview() {
         </div>
       </div>
 
-      <AuthDivider />
-
-      <div className="text-center">
-        <p className="text-sm text-text-subtle">
-          <AuthBack onClick={handleBack} disabled={busy} />
-        </p>
-      </div>
+      <AuthBackFooter onClick={handleBack} disabled={busy} />
     </AuthLayout>
   );
 }

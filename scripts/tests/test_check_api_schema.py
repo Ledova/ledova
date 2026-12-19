@@ -1,25 +1,17 @@
-import importlib.util
 import json
-import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
 from io import StringIO
-from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / "check-api-schema.py"
-SPEC = importlib.util.spec_from_file_location("check_api_schema", SCRIPT)
-gate = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(gate)
+from gate_loader import load_gate, temporary_root, write_file
+
+gate = load_gate("check-api-schema.py")
 
 
 class SchemaSnapshotTest(unittest.TestCase):
     def setUp(self):
-        self.directory = tempfile.TemporaryDirectory()
-        self.addCleanup(self.directory.cleanup)
-        self.root = Path(self.directory.name)
-        self.generated = self.root / "generated.json"
-        self.snapshot = self.root / "snapshot.json"
+        self.root = self.enterContext(temporary_root())
         self.report = self.root / "report.json"
         self.document = {
             "openapi": "3.0.3",
@@ -51,8 +43,8 @@ class SchemaSnapshotTest(unittest.TestCase):
                 }
             },
         }
-        self.generated.write_text(json.dumps(self.document))
-        self.snapshot.write_text(json.dumps(self.document))
+        self.generated = write_file(self.root, "generated.json", json.dumps(self.document))
+        self.snapshot = write_file(self.root, "snapshot.json", json.dumps(self.document))
 
     def invoke(self, *extra):
         with redirect_stdout(StringIO()), redirect_stderr(StringIO()):

@@ -1,6 +1,12 @@
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
-import { appointmentForRegisterStep, useNonPaidIssues as useNonPaidIssueModel, type RecordRow } from '@ledova/shared';
+import {
+  appointmentForRegisterStep,
+  recordRow,
+  registerFocusKey,
+  useNonPaidIssues as useNonPaidIssueModel,
+  type RecordRow,
+} from '@ledova/shared';
 import { LoadError, Loading } from '../../components/Ledger';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { GrantRecord } from './GrantRecord';
@@ -101,14 +107,8 @@ export function useNonPaidIssues({
         Non-paid issues could not be loaded.
       </LoadError>
     ) : null;
-  const records: RecordRow<ReactNode>[] = (model.grants.data ?? []).map((grant) => ({
-    uuid: grant.uuid,
-    stage: grant.stage,
-    companyEventOn: grant.companyEventOn,
-    createdAt: grant.createdAt,
-    shown: model.listed,
-    held: model.heldRecords.has(grant.uuid),
-    render: ({ collapsed, ruled }) => (
+  const records: RecordRow<ReactNode>[] = (model.grants.data ?? []).map((grant) =>
+    recordRow(grant, model.listed, model.heldRecords.has(grant.uuid), ({ collapsed, ruled }) => (
       <GrantRecord
         grant={grant}
         onPrepared={model.supported && model.prepared === grant.uuid ? model.review : undefined}
@@ -117,13 +117,7 @@ export function useNonPaidIssues({
         newEffectGuard={model.newEffectGuard}
         visible={model.listed}
         collapsed={collapsed}
-        focusKey={
-          focusRecord?.uuid === grant.uuid
-            ? focusRecord.key
-            : model.prepared === grant.uuid
-              ? model.prepared
-              : undefined
-        }
+        focusKey={registerFocusKey(focusRecord, grant.uuid, model.prepared)}
         onFocus={onFocusRecord}
         onHeldChange={model.recordHeld}
         onSettled={model.refresh}
@@ -132,8 +126,8 @@ export function useNonPaidIssues({
         onReviewChange={onReviewChange}
         ruled={ruled}
       />
-    ),
-  }));
+    )),
+  );
   return {
     form,
     loading: model.loading,

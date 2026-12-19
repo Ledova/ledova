@@ -59,27 +59,16 @@ class EmployeeAwardTest(CoreFixtures, APITransactionTestCase):
             (str(awaiting.pk), False, False),
             [(row["member"], row["onRegister"], row["hasAwards"]) for row in people["members"]],
         )
-        evidence = self.grant_payload()
         renamed = {"name": "Synthetic Other Employee", "residential_address": "9 Other Street, Sydney NSW 2000"}
-        transfer = {
-            "operation_id": str(uuid4()),
-            "appointment": str(self.appointment.pk),
-            "token_id": str(self.token.pk),
-            "from_member": str(self.member.pk),
-            "to_member": award["member"],
-            "new_member": True,
+        transfer = self.transfer_payload(
+            self.grant_payload(),
+            to_member=award["member"],
+            new_member=True,
             **renamed,
-            "shares": "1",
-            "company_event_on": timezone.now().date().isoformat(),
-            "signed_on": timezone.now().date().isoformat(),
-            "lodged_on": timezone.now().date().isoformat(),
-            "terms": "Transfer to a new holder",
-            "approving_director": "Synthetic Independent Director",
-            "authority_reference": "SYNTHETIC-AWARD-IDENTITY",
-            "reason": "Record the company-approved transfer",
-            "authority_evidence": evidence["authority_evidence"],
-            "instrument_evidence": evidence["terms_evidence"],
-        }
+            shares="1",
+            terms="Transfer to a new holder",
+            authority_reference="SYNTHETIC-AWARD-IDENTITY",
+        )
         for endpoint, payload, refusal in (
             ("register-awards", self.award_payload(member=award["member"]), "already identifies a member"),
             (
@@ -105,14 +94,12 @@ class EmployeeAwardTest(CoreFixtures, APITransactionTestCase):
         self.assertEqual(response.status_code, 201, response.content)
         change = self.client.post(
             "/api/v1/tokens/register-particulars-changes/",
-            {
-                "operation_id": str(uuid4()),
-                "appointment": str(self.appointment.pk),
-                "member": award["member"],
+            self.particulars_change_payload(
+                award["member"],
                 **renamed,
-                "reason": "Correct the award recipient's particulars",
-                "expected": {"name": award["name"], "residential_address": award["residential_address"]},
-            },
+                reason="Correct the award recipient's particulars",
+                expected={"name": award["name"], "residential_address": award["residential_address"]},
+            ),
             format="json",
         )
         self.assertEqual(change.status_code, 201, change.content)
@@ -174,28 +161,16 @@ class EmployeeAwardTest(CoreFixtures, APITransactionTestCase):
         endpoint = "/api/v1/tokens/register-grants/"
         self.decision(endpoint, identifier, "approve")
         original_applied, earlier_decision = self.decision(endpoint, identifier, "apply")
-        evidence = self.grant_payload()
         endpoint = "/api/v1/tokens/register-transfers/"
         response = self.client.post(
             endpoint,
-            {
-                "operation_id": str(uuid4()),
-                "appointment": str(self.appointment.pk),
-                "token_id": str(self.token.pk),
-                "from_member": award["member"],
-                "to_member": str(self.member.pk),
-                "new_member": False,
-                "shares": "4",
-                "company_event_on": timezone.now().date().isoformat(),
-                "signed_on": timezone.now().date().isoformat(),
-                "lodged_on": timezone.now().date().isoformat(),
-                "terms": "Transfer issued shares without restoring the award entitlement",
-                "approving_director": "Synthetic Independent Director",
-                "authority_reference": "SYNTHETIC-AWARD-TRANSFER",
-                "reason": "Record the company-approved transfer",
-                "authority_evidence": evidence["authority_evidence"],
-                "instrument_evidence": evidence["terms_evidence"],
-            },
+            self.transfer_payload(
+                self.grant_payload(),
+                from_member=award["member"],
+                shares="4",
+                terms="Transfer issued shares without restoring the award entitlement",
+                authority_reference="SYNTHETIC-AWARD-TRANSFER",
+            ),
             format="json",
         )
         self.assertEqual(response.status_code, 201, response.content)
@@ -245,14 +220,13 @@ class EmployeeAwardTest(CoreFixtures, APITransactionTestCase):
             uploaded.file.storage.delete(uploaded.file.name)
         unauthorised = self.client.post(
             "/api/v1/tokens/register-particulars-changes/",
-            {
-                "operation_id": str(uuid4()),
-                "appointment": str(appointment.pk),
-                "member": award["member"],
-                "name": "Synthetic Renamed Employee",
-                "residential_address": award["residential_address"],
-                "expected": {"name": award["name"], "residential_address": award["residential_address"]},
-            },
+            self.particulars_change_payload(
+                award["member"],
+                appointment=str(appointment.pk),
+                name="Synthetic Renamed Employee",
+                residential_address=award["residential_address"],
+                expected={"name": award["name"], "residential_address": award["residential_address"]},
+            ),
             format="json",
         )
         self.assertEqual(unauthorised.status_code, 404, unauthorised.content)
@@ -382,6 +356,20 @@ class EmployeeAwardTest(CoreFixtures, APITransactionTestCase):
             self.token.stored_register.refresh_from_db()
             self.assertEqual(int(self.token.stored_register.issued_supply), 106)
         extra_vesting = self.vesting_payload(award["operation_id"], shares="2")
+        with use_operator(), promised.file.storage.open(promised.file.name, "wb") as target:
+            target.write(bytes([agreement_bytes[0] ^ 1]) + agreement_bytes[1:])
+        corrupt = self.client.post("/api/v1/tokens/register-award-vestings/", extra_vesting, format="json")
+        self.assertEqual(corrupt.status_code, 400, corrupt.content)
+        with use_operator():
+            promised.file.storage.delete(promised.file.name)
+        missing = self.client.post("/api/v1/tokens/register-award-vestings/", extra_vesting, format="json")
+        self.assertEqual(missing.status_code, 400, missing.content)
+        self.assertEqual(RegisterAwardVesting.objects.filter(award_id=award["operation_id"]).count(), 1)
+        self.assertEqual(
+            self.client.post("/api/v1/tokens/register-award-vestings/", vesting, format="json").status_code, 200
+        )
+        with use_operator(), promised.file.storage.open(promised.file.name, "wb") as target:
+            target.write(agreement_bytes)
         vested = self.client.post("/api/v1/tokens/register-award-vestings/", extra_vesting, format="json")
         self.assertEqual(vested.status_code, 201, vested.content)
         pending = self.client.post(endpoint, self.linked_grant_payload(award, shares="2"), format="json")
@@ -393,16 +381,9 @@ class EmployeeAwardTest(CoreFixtures, APITransactionTestCase):
         self.assertEqual(still_available.status_code, 201, still_available.content)
         self.decision(endpoint, still_available.json()["uuid"], "approve")
         end_evidence = retained_evidence(self.owner, self.appointment, RegisterEvidenceKind.SUPPORTING)
-        end_payload = {
-            "operation_id": str(uuid4()),
-            "appointment": str(self.appointment.pk),
-            "award": award["operation_id"],
-            "unvested_shares": "1",
-            "vested_shares": "1",
-            "company_event_on": timezone.now().date().isoformat(),
-            "reason": "Company ends selected unissued rights",
-            "evidence": str(end_evidence.pk),
-        }
+        end_payload = self.award_end_payload(
+            award["operation_id"], end_evidence, vested_shares="1", reason="Company ends selected unissued rights"
+        )
         ends = "/api/v1/tokens/register-award-ends/"
         for changes in (
             {"company_event_on": yesterday},
@@ -413,6 +394,17 @@ class EmployeeAwardTest(CoreFixtures, APITransactionTestCase):
         ):
             refused = self.client.post(ends, {**end_payload, **changes}, format="json")
             self.assertEqual(refused.status_code, 400, refused.content)
+        with use_operator(), promised.file.storage.open(promised.file.name, "wb") as target:
+            target.write(bytes([agreement_bytes[0] ^ 1]) + agreement_bytes[1:])
+        corrupt = self.client.post(ends, end_payload, format="json")
+        self.assertEqual(corrupt.status_code, 400, corrupt.content)
+        with use_operator():
+            promised.file.storage.delete(promised.file.name)
+        missing = self.client.post(ends, end_payload, format="json")
+        self.assertEqual(missing.status_code, 400, missing.content)
+        self.assertFalse(RegisterAwardEnd.objects.filter(pk=end_payload["operation_id"]).exists())
+        with use_operator(), promised.file.storage.open(promised.file.name, "wb") as target:
+            target.write(agreement_bytes)
         ended = self.client.post(ends, end_payload, format="json")
         self.assertEqual(ended.status_code, 201, ended.content)
         self.assertEqual(self.client.post(ends, end_payload, format="json").status_code, 200)
@@ -513,15 +505,9 @@ class EmployeeAwardTest(CoreFixtures, APITransactionTestCase):
             format="json",
         )
         self.assertEqual(refused_pending.status_code, 200, refused_pending.content)
-        reversal_payload = {
-            "operation_id": str(uuid4()),
-            "appointment": str(self.appointment.pk),
-            "vesting": vesting["operation_id"],
-            "reversed_shares": "1",
-            "company_event_on": timezone.now().date().isoformat(),
-            "reason": "Correct an overstated vesting record",
-            "evidence": str(end_evidence.pk),
-        }
+        reversal_payload = self.vesting_reversal_payload(
+            vesting["operation_id"], end_evidence, reason="Correct an overstated vesting record"
+        )
         reversals = "/api/v1/tokens/register-award-vesting-reversals/"
         reversed_fact = self.client.post(reversals, reversal_payload, format="json")
         self.assertEqual(reversed_fact.status_code, 201, reversed_fact.content)

@@ -220,17 +220,13 @@ export type ReadQuery = {
   fetchStatus: string;
   refetch: () => unknown;
 };
-export type RegisterIssueSectionProps = {
-  owner: OrderSubmissionOwner;
-  company: string;
-  register: TokenHoldersResponse;
-  guard: () => void;
+export type RegisterIssueSectionProps = Pick<
+  RegisterIssueSectionOptions,
+  'owner' | 'company' | 'register' | 'guard' | 'open' | 'draft' | 'onClosed'
+> & {
   sourceReady?: boolean;
   member: string;
   onMemberChange: (member: string) => void;
   focusRecord?: { key: string; uuid: string };
-  open: boolean;
-  draft: 'open' | 'paused' | 'closed';
-  onClosed: (recorded?: boolean) => void;
   onReviewChange: (uuid: string, open: boolean) => void;
 };

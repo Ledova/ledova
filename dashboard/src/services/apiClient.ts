@@ -10,8 +10,6 @@ import {
 } from '@ledova/shared';
 import { queryClient } from './queryClient';
 
-export type { UserFriendlyError } from '@ledova/shared';
-
 type RetriableRequestConfig = InternalAxiosRequestConfig & { csrfRetried?: boolean };
 
 const apiClient = axios.create({

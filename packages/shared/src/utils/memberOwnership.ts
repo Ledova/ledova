@@ -2,6 +2,7 @@ import type { CompanyOwnershipSummary } from '../types/domain/company-token';
 import type { OwnMemberRecord } from '../types/domain/member-access';
 import { formatDate } from './date';
 import { formatShareCount, shareCount, sharePercentage } from './formatting';
+import { ownershipCount, wholeQuantity } from './register-ownership';
 import { validMemberHoldings } from './share-quantities';
 
 export type OwnershipClass = Pick<
@@ -130,9 +131,6 @@ export function ownershipView(summary: CompanyOwnershipSummary | undefined, reco
   };
 }
 
-const WHOLE = /^(0|[1-9][0-9]*)$/;
-const quantity = (value: string | null): value is string => value !== null && WHOLE.test(value);
-const count = (value: number | null) => value !== null && Number.isSafeInteger(value) && value >= 0;
 type SharedOwnership = NonNullable<OwnMemberRecord['ownership']>;
 
 function sharedMemberOwnership(record: OwnMemberRecord): SharedOwnership | null {
@@ -148,12 +146,12 @@ function sharedMemberOwnership(record: OwnMemberRecord): SharedOwnership | null 
     return null;
   for (const row of summary.classes) {
     const held = record.classes.find(({ uuid }) => uuid === row.uuid)?.shares ?? '0';
-    if (quantity(row.ownShares) && BigInt(row.ownShares) !== BigInt(held)) return null;
+    if (wholeQuantity(row.ownShares) && BigInt(row.ownShares) !== BigInt(held)) return null;
     if (
       row.initialized
-        ? !quantity(row.issuedSupply) ||
-          !quantity(row.ownShares) ||
-          !count(row.totalHolders) ||
+        ? !wholeQuantity(row.issuedSupply) ||
+          !wholeQuantity(row.ownShares) ||
+          !ownershipCount(row.totalHolders) ||
           BigInt(row.ownShares) > BigInt(row.issuedSupply)
         : row.issuedSupply !== null || row.ownShares !== null || row.totalHolders !== null
     )
@@ -161,8 +159,8 @@ function sharedMemberOwnership(record: OwnMemberRecord): SharedOwnership | null 
   }
   if (summary.complete) {
     if (
-      !quantity(summary.issuedSupply) ||
-      !count(summary.totalHolders) ||
+      !wholeQuantity(summary.issuedSupply) ||
+      !ownershipCount(summary.totalHolders) ||
       summary.classes.some(({ initialized }) => !initialized) ||
       summary.classes.reduce((total, row) => total + BigInt(row.issuedSupply!), 0n) !== BigInt(summary.issuedSupply)
     )
