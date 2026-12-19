@@ -11,7 +11,7 @@ import type {
   RegisterGrantPreparation,
   RegisterGrantQueryParams,
 } from '../types';
-import { arrayBufferConfig, blobConfig } from './files';
+import { getFile } from './files';
 
 export const getRegisterGrants = (
   apiClient: AxiosInstance,
@@ -52,28 +52,18 @@ export const decideRegisterGrant = (
   config: AxiosRequestConfig = {},
 ) => apiClient.post<RegisterGrant>(COMPANY_TOKEN_ENDPOINTS.REGISTER_GRANT_DECIDE(uuid), data, config);
 
+const GRANT_FILE_ENDPOINTS = {
+  authority: COMPANY_TOKEN_ENDPOINTS.REGISTER_GRANT_FILE,
+  terms: COMPANY_TOKEN_ENDPOINTS.REGISTER_GRANT_TERMS_FILE,
+  acceptance: COMPANY_TOKEN_ENDPOINTS.REGISTER_GRANT_ACCEPTANCE_FILE,
+};
+
 export const downloadRegisterGrantFile = (
   apiClient: AxiosInstance,
   uuid: string,
   kind: 'authority' | 'terms' | 'acceptance',
   config: AxiosRequestConfig = {},
-) => {
-  const bytes = config.responseType === 'arraybuffer';
-  if (kind === 'authority')
-    return bytes
-      ? apiClient.get<ArrayBuffer>(COMPANY_TOKEN_ENDPOINTS.REGISTER_GRANT_FILE(uuid), arrayBufferConfig(config))
-      : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_GRANT_FILE(uuid), blobConfig(config));
-  if (kind === 'terms')
-    return bytes
-      ? apiClient.get<ArrayBuffer>(COMPANY_TOKEN_ENDPOINTS.REGISTER_GRANT_TERMS_FILE(uuid), arrayBufferConfig(config))
-      : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_GRANT_TERMS_FILE(uuid), blobConfig(config));
-  return bytes
-    ? apiClient.get<ArrayBuffer>(
-        COMPANY_TOKEN_ENDPOINTS.REGISTER_GRANT_ACCEPTANCE_FILE(uuid),
-        arrayBufferConfig(config),
-      )
-    : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_GRANT_ACCEPTANCE_FILE(uuid), blobConfig(config));
-};
+) => getFile(apiClient, GRANT_FILE_ENDPOINTS[kind](uuid), config);
 
 export const deleteRegisterGrant = (apiClient: AxiosInstance, uuid: string, config: AxiosRequestConfig = {}) =>
   apiClient.delete<void>(`${COMPANY_TOKEN_ENDPOINTS.REGISTER_GRANTS}${uuid}/`, config);

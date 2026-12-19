@@ -12,7 +12,7 @@ import type {
   RegisterAllotmentDecideRequest,
   RegisterAllotmentQueryParams,
 } from '../types';
-import { arrayBufferConfig, blobConfig } from './files';
+import { getFile } from './files';
 
 export const getRegisterAllotments = (
   apiClient: AxiosInstance,
@@ -63,31 +63,18 @@ export const decideRegisterAllotment = (
   config: AxiosRequestConfig = {},
 ) => apiClient.post<RegisterAllotment>(COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_DECIDE(uuid), data, config);
 
+const ALLOTMENT_FILE_ENDPOINTS = {
+  authority: COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_FILE,
+  agreement: COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_AGREEMENT_FILE,
+  receipt: COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_RECEIPT_FILE,
+};
+
 export const downloadRegisterAllotmentFile = (
   apiClient: AxiosInstance,
   uuid: string,
   kind: 'authority' | 'agreement' | 'receipt',
   config: AxiosRequestConfig = {},
-) => {
-  const bytes = config.responseType === 'arraybuffer';
-  if (kind === 'authority')
-    return bytes
-      ? apiClient.get<ArrayBuffer>(COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_FILE(uuid), arrayBufferConfig(config))
-      : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_FILE(uuid), blobConfig(config));
-  if (kind === 'agreement')
-    return bytes
-      ? apiClient.get<ArrayBuffer>(
-          COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_AGREEMENT_FILE(uuid),
-          arrayBufferConfig(config),
-        )
-      : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_AGREEMENT_FILE(uuid), blobConfig(config));
-  return bytes
-    ? apiClient.get<ArrayBuffer>(
-        COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_RECEIPT_FILE(uuid),
-        arrayBufferConfig(config),
-      )
-    : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_RECEIPT_FILE(uuid), blobConfig(config));
-};
+) => getFile(apiClient, ALLOTMENT_FILE_ENDPOINTS[kind](uuid), config);
 
 export const deleteRegisterAllotment = (apiClient: AxiosInstance, uuid: string, config: AxiosRequestConfig = {}) =>
   apiClient.delete<void>(`${COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENTS}${uuid}/`, config);

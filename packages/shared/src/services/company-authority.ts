@@ -20,6 +20,7 @@ import type {
   OwnCompanyAppointmentQueryParams,
   PaginatedResponse,
 } from '../types';
+import { arrayBufferConfig } from './files';
 
 const REQUESTS = '/api/v1/company-authority/requests/';
 const INVITATIONS = '/api/v1/company-authority/invitations/';
@@ -56,7 +57,7 @@ export const submitCompanyAuthorityRequest = (
 };
 
 export const downloadCompanyAuthorityFile = (apiClient: AxiosInstance, uuid: string, config: AxiosRequestConfig = {}) =>
-  apiClient.get<ArrayBuffer>(`${REQUESTS}${uuid}/file/`, { ...config, responseType: 'arraybuffer' });
+  apiClient.get<ArrayBuffer>(`${REQUESTS}${uuid}/file/`, arrayBufferConfig(config));
 
 export const withdrawCompanyAuthorityRequest = (
   apiClient: AxiosInstance,

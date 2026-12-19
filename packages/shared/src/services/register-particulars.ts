@@ -6,7 +6,7 @@ import type {
   RegisterParticularsChangeQueryParams,
   RegisterParticularsEdit,
 } from '../types';
-import { arrayBufferConfig, blobConfig } from './files';
+import { getFile } from './files';
 
 export const getRegisterParticularsChanges = (
   apiClient: AxiosInstance,
@@ -28,10 +28,4 @@ export const downloadRegisterParticularsChangeFile = (
   apiClient: AxiosInstance,
   uuid: string,
   config: AxiosRequestConfig = {},
-) =>
-  config.responseType === 'arraybuffer'
-    ? apiClient.get<ArrayBuffer>(
-        COMPANY_TOKEN_ENDPOINTS.REGISTER_PARTICULARS_CHANGE_FILE(uuid),
-        arrayBufferConfig(config),
-      )
-    : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_PARTICULARS_CHANGE_FILE(uuid), blobConfig(config));
+) => getFile(apiClient, COMPANY_TOKEN_ENDPOINTS.REGISTER_PARTICULARS_CHANGE_FILE(uuid), config);
