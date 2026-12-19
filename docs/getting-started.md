@@ -83,7 +83,7 @@ record; the main ones:
 | `people.py`, `identities.py` | 60 investors by default (minimum 20), including incomplete signups, suspended and terminated accounts, and inactive devices |
 | `companies.py`               | Demo Robotics and two more active companies, and two companies whose signup is not complete                             |
 
-The founder and investor can both sign in. The generator creates no financial profiles.
+The founder and investor can both sign in.
 
 A later run refreshes the demo sign-ins and resets the password for accounts in the synthetic
 email domain. It skips generation when the population is present. Synthetic people use

@@ -310,7 +310,7 @@ confirmation leaves the account and session intact. The web and mobile confirmat
 their password when dismissed and clear account data after successful closure.
 
 Closure replaces the sign-in email, disables the account and password, clears unused email-verification
-codes and revokes sessions. It erases the personal profile, financial answers, preferences, device
+codes and revokes sessions. It erases the personal profile, preferences, device
 tokens and inbox notifications. Profile and account writers recheck the fresh active user under
 account locks, so a late write cannot repopulate erased details. Company-first profile locking is
 preserved.
@@ -323,12 +323,6 @@ still applies. The separately bounded abandoned-signup sweep uses the same erasu
 its existing expiry and retained-record checks; it does not require an interactive password.
 Inactive users lose access. The [account summary](records.md#account-data-export) includes the
 person's Terms receipts but is not every record companies hold about them.
-
-The legacy [financial-profile API](../../backend/users/views/financial_profile.py) only lists the
-caller's retained records. It accepts no new POST or PATCH collection; the retired detail route
-is absent. Staff with access can inspect earlier answers in admin. Neither admin form allows adding
-or changing them. Existing deletion permissions, account summary and account erasure remain.
-Signup and demo generation collect no financial answers.
 
 Signup, on the web and in the app, submits only the full name through the shared profile hook;
 birth date, phone and address are not requested or sent, including when resuming a profile that
