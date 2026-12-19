@@ -97,6 +97,18 @@ class BackendCommandTest(unittest.TestCase):
 
         return scratch
 
+    @contextlib.contextmanager
+    def postgres(self, *fetches):
+        connection = MagicMock()
+        cursor = connection.cursor.return_value.__enter__.return_value
+        cursor.fetchone.return_value = (160015, True)
+        cursor.fetchall.side_effect = fetches
+        with (
+            patch.dict(sys.modules, {"psycopg": PSYCOPG}),
+            patch.object(BACKEND, "postgres_connection", return_value=connection),
+        ):
+            yield connection, cursor
+
     def test_failed_phase_stops_the_group_and_cleans_the_database(self):
         for failure in ("audit", "ordinary"):
             events = []
@@ -143,13 +155,8 @@ class BackendCommandTest(unittest.TestCase):
         self.assertEqual(cursor.execute.call_count, 1)
 
     def test_owned_scratch_roles_are_used_and_credentials_are_absent_from_receipt(self):
-        connection = MagicMock()
-        cursor = connection.cursor.return_value.__enter__.return_value
-        cursor.fetchone.return_value = (160015, True)
-        cursor.fetchall.side_effect = [[], [], []]
         with (
-            patch.dict(sys.modules, {"psycopg": PSYCOPG}),
-            patch.object(BACKEND, "postgres_connection", return_value=connection),
+            self.postgres([], [], []),
             patch.object(
                 BACKEND.secrets,
                 "token_urlsafe",
@@ -194,16 +201,9 @@ class BackendCommandTest(unittest.TestCase):
             (None, True),
         ):
             with self.subTest(primary=primary, ambient=ambient):
-                connection = MagicMock()
-                cursor = connection.cursor.return_value.__enter__.return_value
-                cursor.fetchone.return_value = (160015, True)
-                cursor.fetchall.side_effect = [[], []]
                 self.receipt = {"run_id": "a" * 32}
                 with (
-                    patch.dict(sys.modules, {"psycopg": PSYCOPG}),
-                    patch.object(
-                        BACKEND, "postgres_connection", return_value=connection
-                    ),
+                    self.postgres([], []) as (connection, _),
                     patch.object(
                         BACKEND,
                         "cleanup_database",
@@ -230,14 +230,7 @@ class BackendCommandTest(unittest.TestCase):
                 connection.close.assert_called_once_with()
 
     def test_a_preexisting_scratch_role_is_not_adopted_or_removed(self):
-        connection = MagicMock()
-        cursor = connection.cursor.return_value.__enter__.return_value
-        cursor.fetchone.return_value = (160015, True)
-        cursor.fetchall.return_value = [("existing_role",)]
-        with (
-            patch.dict(sys.modules, {"psycopg": PSYCOPG}),
-            patch.object(BACKEND, "postgres_connection", return_value=connection),
-        ):
+        with self.postgres([("existing_role",)]) as (_, cursor):
             with self.assertRaisesRegex(BACKEND.BackendFailure, "already exists"):
                 with BACKEND.scratch_database(
                     self.env, self.receipt, self.receipt_path
