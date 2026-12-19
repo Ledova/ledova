@@ -58,10 +58,9 @@ class CompanyTeamInvitationViewSet(mixins.ListModelMixin, AuthenticatedGenericVi
             inviter_appointment_id=data["inviter_appointment"],
             **{key: value for key, value in data.items() if key not in ("company", "inviter_appointment")}
         )
-        response = CompanyTeamInvitationSerializer(invitation, context=self.get_serializer_context()).data
-        response = Response(
-            {**response, "code": code}, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK
-        )
+        invitation.code = code
+        data = CompanyTeamInvitationIssuedSerializer(invitation, context=self.get_serializer_context()).data
+        response = Response(data, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
         response["Cache-Control"] = "private, no-store"
         return response
 
