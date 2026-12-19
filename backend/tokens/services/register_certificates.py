@@ -27,8 +27,9 @@ from tokens.services.register_authority import (
 from tokens.services.register_events import with_company_event_dates
 
 
-def _holdings_after(entry, members) -> dict:
-    held = dict.fromkeys(members, 0)
+def _certificate_pages(entry) -> list[dict]:
+    moved = {UUID(change["member"]): int(change["shares"]) for change in entry.changes}
+    held = dict.fromkeys(moved, 0)
     for changes in RegisterEntry.objects.filter(
         register_id=entry.register_id, sequence__lte=entry.sequence
     ).values_list("changes", flat=True):
@@ -36,12 +37,6 @@ def _holdings_after(entry, members) -> dict:
             member = UUID(change["member"])
             if member in held:
                 held[member] += int(change["shares"])
-    return held
-
-
-def _certificate_pages(entry) -> list[dict]:
-    moved = {UUID(change["member"]): int(change["shares"]) for change in entry.changes}
-    held = _holdings_after(entry, moved)
     parties = [(member, shares, False) for member, shares in moved.items() if shares > 0]
     parties += [(member, held[member], True) for member, shares in moved.items() if shares < 0 and held[member]]
     people = member_identities([member for member, _, _ in parties])
@@ -72,17 +67,6 @@ def _certificate_pages(entry) -> list[dict]:
     return pages
 
 
-def _certificate_pdf(token, entry, pages) -> bytes:
-    entry = with_company_event_dates(RegisterEntry.objects.filter(pk=entry.pk)).get()
-    return render_pdf(
-        render_to_string(
-            "tokens/share_certificate.html",
-            {"company": token.company, "token": token, "entry": entry, **page},
-        )
-        for page in pages
-    )
-
-
 def _certificate_source(token, sequence):
     entry = RegisterEntry.objects.select_related("register").filter(register__token=token, sequence=sequence).first()
     if entry is None:
@@ -97,7 +81,14 @@ def _certificate_source(token, sequence):
     pages = _certificate_pages(entry)
     if not 1 <= len(pages) <= 2:
         raise ValidationError("This entry does not produce one or two supported certificate pages.")
-    content = _certificate_pdf(token, entry, pages)
+    certificate_entry = with_company_event_dates(RegisterEntry.objects.filter(pk=entry.pk)).get()
+    content = render_pdf(
+        render_to_string(
+            "tokens/share_certificate.html",
+            {"company": token.company, "token": token, "entry": certificate_entry, **page},
+        )
+        for page in pages
+    )
     source = f"{token.pk}/{entry.pk}/{entry.register.sequence}\n".encode() + content
     return entry, content, len(pages), hashlib.sha256(source).hexdigest()
 
