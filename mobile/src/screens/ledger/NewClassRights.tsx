@@ -1,7 +1,8 @@
 import { Text, View } from 'react-native';
 import { classRightsOpeningDraft, rightsDetailsRecorded, type useNewClassRights } from '@ledova/shared';
 import { Action, Outcome } from '../../components/Ledger';
-import { RightsEditor, RightsSummary } from './ClassRights';
+import { RightsEditor } from './ClassRightsEditor';
+import { RightsSummary } from './ClassRightsSummary';
 import { useLedgerStyles } from './useLedgerStyles';
 
 export function NewClassRightsAction({
