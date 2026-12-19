@@ -1,3 +1,4 @@
+from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, status
 from rest_framework.decorators import action
@@ -25,7 +26,7 @@ class NotificationViewSet(mixins.ListModelMixin, AuthenticatedGenericViewSet):
     scoped_model = Notification
 
     def narrow(self, queryset):
-        return queryset.not_archived()
+        return queryset.filter(is_archived=False)
 
     def partial_update(self, request, **kwargs):
         notification = self.get_object()
@@ -43,11 +44,11 @@ class NotificationViewSet(mixins.ListModelMixin, AuthenticatedGenericViewSet):
     @extend_schema(responses=UnreadCountResponseSerializer)
     @action(detail=False, methods=["get"], url_path="unread-count")
     def unread_count(self, request, format=None):
-        count = self.get_queryset().unread().count()
+        count = self.get_queryset().filter(is_read=False).count()
         return Response({"unreadCount": count})
 
     @extend_schema(responses=MarkAllReadResponseSerializer)
     @action(detail=False, methods=["post"], url_path="mark-all-read")
     def mark_all_read(self, request, format=None):
-        updated = self.get_queryset().mark_all_read()
+        updated = self.get_queryset().filter(is_read=False).update(is_read=True, read_at=timezone.now())
         return Response({"marked": updated}, status=status.HTTP_200_OK)

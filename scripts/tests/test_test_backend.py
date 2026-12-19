@@ -2,13 +2,11 @@ import contextlib
 import io
 import json
 import sys
-import tempfile
 import types
 import unittest
-from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from gate_loader import load_gate
+from gate_loader import load_gate, temporary_root
 
 BACKEND = load_gate("test-backend.py")
 
@@ -30,9 +28,7 @@ PSYCOPG = types.SimpleNamespace(
 
 class BackendCommandTest(unittest.TestCase):
     def setUp(self):
-        directory = tempfile.TemporaryDirectory()
-        self.addCleanup(directory.cleanup)
-        self.root = Path(directory.name)
+        self.root = self.enterContext(temporary_root())
         self.artifacts = self.root / "checks"
         self.addCleanup(patch.stopall)
         patch.object(BACKEND, "ARTIFACTS", self.artifacts).start()

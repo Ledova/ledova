@@ -2,6 +2,7 @@ import logging
 from datetime import datetime, timedelta
 from uuid import uuid4
 
+from django.contrib.auth import get_user_model
 from django.db import IntegrityError
 from django.db.models import Q
 from django.db.models.deletion import Collector, ProtectedError, RestrictedError
@@ -11,12 +12,12 @@ from rest_framework import serializers
 from authentication.email import normalize_email
 from authentication.managers.user import EmailLookupState
 from authentication.models import TermsAcceptance
-from authentication.services import TokenService
 from authentication.services.sessions import (
     require_current_password,
     require_live_session,
     resolve_signup_email,
 )
+from authentication.services.tokens import TokenService
 from companies.models import CompanyAppointment, CompanyAuthorityRequest
 from shared.db import atomic, current_alias, use_operator
 from users.models import (
@@ -27,7 +28,6 @@ from users.models import (
     UserProfile,
 )
 from users.models.user_account import AccountRole
-from users.services.accounts import lock_active_profile
 
 logger = logging.getLogger(__name__)
 
@@ -181,7 +181,15 @@ def purge_abandoned_signups(now=None):
         )
         for profile in candidates:
             with atomic():
-                user = lock_active_profile(profile)
+                UserAccount.objects.select_for_update(no_key=True).filter(user_profile_id=profile.pk).first()
+                user = (
+                    get_user_model()
+                    .objects.select_for_update(no_key=True)
+                    .filter(pk=profile.user_id, is_active=True)
+                    .first()
+                )
+                if user is not None:
+                    profile.refresh_from_db(from_queryset=UserProfile.objects.select_for_update(no_key=True))
                 if (
                     user is None
                     or profile.is_signup_completed

@@ -13,7 +13,7 @@ const CAPABILITIES = [
   },
   {
     title: 'Give people access to their records',
-    body: 'Invite shareholders and employees to their own holdings, awards and available unsigned certificates, plus any ownership overview the company shares with them. One account can connect to several companies.',
+    body: 'Invite shareholders and employees to their own holdings, awards and certificate history, plus any ownership overview the company shares with them. One account can connect to several companies.',
   },
 ];
 

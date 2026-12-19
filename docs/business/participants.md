@@ -94,10 +94,11 @@ Profile → Account → Invitations → Company officer invitation** and **Accep
 permissions; personal changes do not edit company information, but linked member particulars follow
 the Profile change described above.
 
-On the web, **Account** shows **Security** (the password with **Change**), **Account details** (**Member
-since**, such as "21 Oct 2026", and **Last login**, including a first session started by email verification), **Terms of
-Service**, **Invitations** and **Your appointments**.
-Terms shows when you accepted the current version or offers **Accept** beside its text.
+On the web, **Account** shows **Security** (the password with **Change**), **Terms of Service**,
+**Account details** (**Member since**, such as "21 Oct 2026", and **Last login**, including a first
+session started by email verification), **Invitations** and **Your appointments**.
+Terms shows **Accepted** with the date once you have accepted the current version, or **Review the
+current Terms** with **Accept** otherwise, and **Read Terms of Service** opens the public terms.
 Earlier yes/no answers do not establish acceptance of a specific version.
 
 In **Invitations**, choose **Accept** to open a [member invitation](member-records.md#accepting-an-invitation)

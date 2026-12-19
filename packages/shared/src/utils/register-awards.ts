@@ -4,19 +4,6 @@ import { REGISTER_AWARD_COPY as COPY } from '../constants/business/register-awar
 import { formatShareCount, shareCount } from './formatting';
 import { hasValidRegisterAwardTotals, type RegisterAwardTotals } from './register-award-validation';
 
-export {
-  hasValidOwnMemberAward,
-  hasValidRegisterAwardEnd,
-  hasValidRegisterAwardTotals,
-  hasValidRegisterAwardVestingReversal,
-  isRecordedRegisterAward,
-  isRecordedRegisterAwardEnd,
-  isRecordedRegisterAwardVesting,
-  isRecordedRegisterAwardVestingReversal,
-  remainingRegisterAwardVesting,
-  type RegisterAwardTotals,
-} from './register-award-validation';
-
 export function awardSummary(award: Pick<RegisterAward, 'shares' | 'vestedShares' | 'issuedShares' | 'termsOn'>) {
   return {
     figure: `${formatShareCount(award.shares)} promised`,
