@@ -46,25 +46,18 @@ def register_company(owner, name: str, acn: str, primary_contact_data: dict, **k
 def _attest_officeholder(company, actor, declaration):
     if (
         declaration.get("attest_officeholder") is not True
-        or not declaration.get("declarant_name", "").strip()
-        or not declaration.get("board_resolution_reference", "").strip()
+        or not (declarant_name := declaration.get("declarant_name", "").strip())
+        or not (board_resolution_reference := declaration.get("board_resolution_reference", "").strip())
+        or max(len(declarant_name), len(board_resolution_reference)) > 255
     ):
         raise OfficeholderAttestationRequiredException()
-    company.declarant_name = declaration["declarant_name"].strip()
-    company.board_resolution_reference = declaration["board_resolution_reference"].strip()
-    if len(company.declarant_name) > 255 or len(company.board_resolution_reference) > 255:
-        raise OfficeholderAttestationRequiredException()
+    company.declarant_name = declarant_name
+    company.board_resolution_reference = board_resolution_reference
     company.officeholder_attested_by = actor
     company.officeholder_attested_at = timezone.now()
     company.officeholder_attestation = officeholder_declaration(company)
     company.lifecycle_revision += 1
-    company.save(
-        update_fields=[
-            *OFFICEHOLDER_FIELDS,
-            "lifecycle_revision",
-            "updated_at",
-        ]
-    )
+    company.save(update_fields=[*OFFICEHOLDER_FIELDS, "lifecycle_revision", "updated_at"])
 
 
 ACTIVE_METHODS = {
