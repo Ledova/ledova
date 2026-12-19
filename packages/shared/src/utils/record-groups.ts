@@ -10,6 +10,27 @@ export type RecordRow<Node> = RecordEntry & {
   render: (layout: { collapsed: boolean; ruled: boolean }) => Node;
 };
 
+type RecordRowEntry = { uuid: string; stage: string; createdAt: string } & (
+  { companyEventOn: string | null } | { asAt: string }
+);
+
+export function recordRow<Node>(
+  entry: RecordRowEntry,
+  shown: boolean,
+  held: boolean,
+  render: RecordRow<Node>['render'],
+): RecordRow<Node> {
+  return {
+    uuid: entry.uuid,
+    stage: entry.stage,
+    companyEventOn: 'companyEventOn' in entry ? entry.companyEventOn : entry.asAt,
+    createdAt: entry.createdAt,
+    shown,
+    held,
+    render,
+  };
+}
+
 export type RecordGrouping = readonly {
   key: RecordGroupKey;
   title?: string;
