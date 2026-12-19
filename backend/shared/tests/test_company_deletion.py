@@ -148,29 +148,15 @@ class CompanyDeletionTest(CoreFixtures, APITransactionTestCase):
             self.assertTrue(RegisterAllotment.objects.filter(pk=allotment.json()["uuid"]).exists())
             investor = RegisterAllotment.objects.get(pk=allotment.json()["uuid"]).member
         transfers = "/api/v1/tokens/register-transfers/"
-        evidence = self.grant_payload()
         transfer = self.client.post(
             transfers,
-            {
-                "operation_id": str(uuid4()),
-                "appointment": str(self.appointment.pk),
-                "token_id": str(self.token.pk),
-                "from_member": str(investor),
-                "to_member": str(self.member.pk),
-                "new_member": False,
-                "name": "Synthetic Member",
-                "residential_address": "1 Example Street, Sydney NSW 2000",
-                "shares": "25",
-                "company_event_on": timezone.now().date().isoformat(),
-                "signed_on": timezone.now().date().isoformat(),
-                "lodged_on": timezone.now().date().isoformat(),
-                "terms": "Synthetic signed instrument",
-                "approving_director": "Synthetic Independent Director",
-                "authority_reference": "SYNTHETIC-DELETED-TRANSFER",
-                "reason": "Record the company-approved transfer",
-                "authority_evidence": evidence["authority_evidence"],
-                "instrument_evidence": evidence["terms_evidence"],
-            },
+            self.transfer_payload(
+                self.grant_payload(),
+                from_member=str(investor),
+                name="Synthetic Member",
+                residential_address="1 Example Street, Sydney NSW 2000",
+                authority_reference="SYNTHETIC-DELETED-TRANSFER",
+            ),
             format="json",
         )
         self.assertEqual(transfer.status_code, 201, transfer.content)
