@@ -2,12 +2,14 @@ import { useRecordCompany } from '@pages/company/ledger/shared/useRecordCompany'
 import { PreparationNotice } from '@pages/company/ledger/shared/PreparationShell';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { matchPath, useLocation } from 'react-router-dom';
+import { matchPath, useLocation, useNavigate } from 'react-router-dom';
+import { flushSync } from 'react-dom';
 import {
   DESTINATIONS,
   REGISTER_COPY,
   USER_PREFERENCES_QUERY_KEY,
   formatShareCount,
+  useClassDetails as useSharedClassDetails,
   useClassRights,
   useShareClass,
   useUserPreferences,
@@ -25,7 +27,6 @@ import { BROWSER_FILES } from '@utils/saveFile';
 import { AccountCheck } from '@components/AccountCheck';
 import { ClassSetup } from './ClassSetup';
 import { ClassDeleteAction, ClassDetails, ClassDetailsEditAction, ClassDetailsContent } from './ClassDetails';
-import { useClassDetails } from './useClassDetails';
 import { useLedgerNavigation } from '@components/LedgerNavigation';
 
 export function ShareClass({ uuid }: { uuid: string }) {
@@ -112,7 +113,21 @@ function ShareClassWorkspace({
     [data.holdReads],
   );
   const detailsAvailable = ready && !setupHeld && (!data.readingPaused || detailsHeld);
-  const details = useClassDetails(data, owner, detailsAvailable, heldDetails);
+  const navigate = useNavigate();
+  const details = useSharedClassDetails(data, owner, detailsAvailable, heldDetails, {
+    release: flushSync,
+    onDeleted: (token, confirmed) => {
+      const place = registerPlace({ company: token.companyUuid });
+      navigate(place.to, {
+        state: {
+          ...place.state,
+          classNotice: confirmed
+            ? 'Share class deleted.'
+            : 'This share class is no longer available. Deletion was not confirmed.',
+        },
+      });
+    },
+  });
   const company = data.token.data?.companyUuid;
   const recordsChanged = useCallback(() => {
     void data.token.refetch();
