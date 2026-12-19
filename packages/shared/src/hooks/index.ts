@@ -60,7 +60,6 @@ export { useGroupedRecords } from './useGroupedRecords';
 export { useRegisterActivity, type RegisterActivity } from './useRegisterActivity';
 export { useClassRegister } from './useClassRegister';
 export { useCompanyCertificates } from './useCompanyCertificates';
-export type { CertificateFilterValues } from './useCompanyCertificates';
 export { useClassCertificate } from './useClassCertificate';
 export type { ClassCertificateSource } from './useClassCertificate';
 export { useClassInspectionCopy } from './useClassInspectionCopy';
