@@ -2,13 +2,49 @@ import { useMemo, useState, type Ref } from 'react';
 import { Keyboard, Pressable, Text, View, type ViewInstance } from 'react-native';
 import { CaretDownIcon, CheckIcon } from 'phosphor-react-native';
 import { formatShareCount, searchEntries, searchMatches, type SearchChoice } from '@ledova/shared';
-import { useAppTheme, useThemedStyles } from '../contexts';
+import { useAppTheme, useThemedStyles, type ThemeObject } from '../contexts';
 import { useCompanyStyles } from '../hooks/useCompanyStyles';
 import { Input, useControlFrame } from './Input';
 
 const SHOWN = 50;
 const NONE: readonly SearchChoice[] = [];
 const OPTIONS = ['option', 'options'] as const;
+
+export function choiceOptionStyles(theme: ThemeObject) {
+  const text = { fontFamily: theme.fontFamily.regular };
+  return {
+    option: {
+      flexDirection: 'row' as const,
+      alignItems: 'flex-start' as const,
+      gap: theme.spacing.sm,
+      paddingHorizontal: 12,
+      paddingVertical: theme.spacing.sm,
+    },
+    tick: { marginTop: 2 },
+    other: { opacity: 0 },
+    text: { flex: 1, minWidth: 0 },
+    name: { ...text, fontSize: theme.fontSize.sm, lineHeight: 20, color: theme.colors.text.primary },
+    detail: { ...text, fontSize: theme.fontSize.xs, lineHeight: 16, color: theme.colors.text.muted },
+  };
+}
+
+interface ChoiceOptionContentProps extends Pick<SearchChoice, 'label'> {
+  detail: string;
+  selected: boolean;
+  styles: ReturnType<typeof choiceOptionStyles>;
+}
+
+export const ChoiceOptionContent = ({ label, detail, selected, styles }: ChoiceOptionContentProps) => (
+  <>
+    <View style={[styles.tick, !selected && styles.other]}>
+      <CheckIcon size={16} color={styles.name.color} />
+    </View>
+    <View style={styles.text}>
+      <Text style={styles.name}>{label}</Text>
+      {!!detail && <Text style={styles.detail}>{detail}</Text>}
+    </View>
+  </>
+);
 
 export function SearchSelect({
   label,
@@ -37,19 +73,8 @@ export function SearchSelect({
   const form = useCompanyStyles();
   const frame = useControlFrame();
   const styles = useThemedStyles((theme) => ({
+    ...choiceOptionStyles(theme),
     search: { margin: theme.spacing.sm },
-    option: {
-      flexDirection: 'row' as const,
-      alignItems: 'flex-start' as const,
-      gap: theme.spacing.sm,
-      paddingHorizontal: 12,
-      paddingVertical: theme.spacing.sm,
-    },
-    tick: { marginTop: 2 },
-    other: { opacity: 0 },
-    text: { flex: 1, minWidth: 0 },
-    name: { fontFamily: theme.fontFamily.regular, fontSize: 14, lineHeight: 20, color: theme.colors.text.primary },
-    detail: { fontFamily: theme.fontFamily.regular, fontSize: 12, lineHeight: 16, color: theme.colors.text.muted },
     note: {
       paddingHorizontal: 12,
       paddingVertical: theme.spacing.sm,
@@ -117,13 +142,7 @@ export function SearchSelect({
                   }}
                   style={[styles.option, selected && frame.chosen, unavailable && frame.disabled]}
                 >
-                  <View style={[styles.tick, !selected && styles.other]}>
-                    <CheckIcon size={16} color={theme.colors.text.primary} />
-                  </View>
-                  <View style={styles.text}>
-                    <Text style={styles.name}>{choice.label}</Text>
-                    {!!detail && <Text style={styles.detail}>{detail}</Text>}
-                  </View>
+                  <ChoiceOptionContent label={choice.label} detail={detail} selected={selected} styles={styles} />
                 </Pressable>
               );
             })}

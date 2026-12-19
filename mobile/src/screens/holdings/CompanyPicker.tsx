@@ -1,36 +1,15 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { CheckIcon } from 'phosphor-react-native';
 import { ownershipLabel, searchRows, type OwnershipCompany } from '@ledova/shared';
-import { useAppTheme, useThemedStyles } from '../../contexts';
+import { useThemedStyles } from '../../contexts';
+import { ChoiceOptionContent, choiceOptionStyles } from '../../components/SearchSelect';
 import { Input } from '../../components/Input';
 
 function usePickerStyles() {
   return useThemedStyles((theme) => ({
+    ...choiceOptionStyles(theme),
     list: { marginTop: theme.spacing.sm },
-    row: {
-      flexDirection: 'row' as const,
-      alignItems: 'flex-start' as const,
-      gap: theme.spacing.sm,
-      paddingHorizontal: 12,
-      paddingVertical: theme.spacing.sm,
-    },
     current: { backgroundColor: theme.colors.surface.tertiary },
-    tick: { marginTop: 2 },
-    other: { opacity: 0 },
-    text: { flex: 1, minWidth: 0 },
-    name: {
-      fontFamily: theme.fontFamily.regular,
-      fontSize: theme.fontSize.sm,
-      lineHeight: 20,
-      color: theme.colors.text.primary,
-    },
-    detail: {
-      fontFamily: theme.fontFamily.regular,
-      fontSize: theme.fontSize.xs,
-      lineHeight: 16,
-      color: theme.colors.text.muted,
-    },
     none: {
       paddingHorizontal: 12,
       paddingVertical: theme.spacing.sm,
@@ -51,7 +30,6 @@ export function CompanyPicker({
   current: string;
   onChoose: (companyUuid: string) => void;
 }) {
-  const theme = useAppTheme();
   const styles = usePickerStyles();
   const [query, setQuery] = useState('');
   const found = searchRows(companies, (row) => `${row.name} ${ownershipLabel(row)}`, query);
@@ -80,15 +58,9 @@ export function CompanyPicker({
                 accessibilityState={{ selected }}
                 accessibilityLabel={detail ? `${row.name}, ${detail}` : row.name}
                 onPress={() => onChoose(row.uuid)}
-                style={[styles.row, selected && styles.current]}
+                style={[styles.option, selected && styles.current]}
               >
-                <View style={[styles.tick, !selected && styles.other]}>
-                  <CheckIcon size={16} color={theme.colors.text.primary} />
-                </View>
-                <View style={styles.text}>
-                  <Text style={styles.name}>{row.name}</Text>
-                  {!!detail && <Text style={styles.detail}>{detail}</Text>}
-                </View>
+                <ChoiceOptionContent label={row.name} detail={detail} selected={selected} styles={styles} />
               </Pressable>
             );
           })
