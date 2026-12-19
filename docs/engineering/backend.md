@@ -371,7 +371,7 @@ for that exact company and returns it with a read-only `signup_terms` receipt (`
 until accepted): the original admission's when that already records this version, otherwise one
 immutable `CompanySignupTermsAcceptance`.
 
-Legacy-owner appointments return null declaration fields. Capabilities are six independent values,
+Capabilities are six independent values,
 `admin`, `prepare`, `approve`, `apply`, `finance` and `read_register`
 ([company capabilities](../business/README.md#company-capabilities)).
 

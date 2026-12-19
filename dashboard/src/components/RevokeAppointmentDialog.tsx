@@ -29,7 +29,7 @@ export function RevokeAppointmentDialog({
           : 'your appointment'}{' '}
         for {confirmation?.companyName}? This appointment loses its company authority. Its history remains retained.
         {confirmation?.appointment.source !== 'invitation' &&
-          ' Another initial self-declaration cannot restore it; revoking an initial or legacy-owner appointment does not reopen admission.'}
+          ' Another initial self-declaration cannot restore it; revoking an initial appointment does not reopen admission.'}
       </p>
     </Modal>
   );

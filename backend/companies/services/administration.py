@@ -10,7 +10,6 @@ from companies.models import (
     Company,
     CompanyAppointment,
     CompanyCapability,
-    CompanyLegacyOwnerSource,
     CompanyStatus,
 )
 from companies.services.authority_requests import _requester_principal
@@ -44,10 +43,7 @@ def company_operation(actor, company_id, operation):
 
 
 def has_authority_root(company):
-    return (
-        CompanyLegacyOwnerSource.objects.filter(company=company).exists()
-        or CompanyAppointment.objects.filter(company=company, request__isnull=False).exists()
-    )
+    return CompanyAppointment.objects.filter(company=company, request__isnull=False).exists()
 
 
 def lock_company_actor(actor, company_id):

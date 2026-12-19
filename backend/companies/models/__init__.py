@@ -10,7 +10,6 @@ from companies.models.authority_request import (
 )
 from companies.models.company import Company, CompanyStatus, CompanyType
 from companies.models.company_disposal import CompanyDisposal, DeletionScope
-from companies.models.legacy_owner import CompanyLegacyOwnerSource
 from companies.models.pack import CompanyPack
 from companies.models.signup_terms import CompanySignupTermsAcceptance
 from companies.models.team_invitation import CompanyTeamInvitation
@@ -24,7 +23,6 @@ __all__ = [
     "CompanyCapability",
     "CompanyDisposal",
     "DeletionScope",
-    "CompanyLegacyOwnerSource",
     "CompanyTeamInvitation",
     "CompanySignupTermsAcceptance",
     "CompanyStatus",

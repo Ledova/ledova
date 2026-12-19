@@ -114,10 +114,6 @@ BEGIN
     IF TG_OP <> 'INSERT' THEN
         RAISE EXCEPTION 'Retain immutable company appointments and declarations' USING ERRCODE = '23514';
     END IF;
-    IF NEW.legacy_owner_id IS NOT NULL THEN
-        RAISE EXCEPTION 'Legacy owner appointments can only be recorded by the upgrade'
-            USING ERRCODE = '23514';
-    END IF;
     IF NEW.invitation_id IS NOT NULL THEN
         PERFORM companies_validate_invited_appointment(NEW);
         RETURN NEW;
