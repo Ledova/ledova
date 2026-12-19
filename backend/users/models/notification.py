@@ -3,7 +3,6 @@ from django.db import models
 from django.utils import timezone
 
 from shared.models import BaseModel
-from users.querysets.notification import NotificationQuerySet
 
 
 class NotificationType(models.TextChoices):
@@ -51,8 +50,6 @@ class Notification(BaseModel):
         default=False,
         help_text="Whether the notification has been archived",
     )
-
-    objects = NotificationQuerySet.as_manager()
 
     class Meta:
         db_table = "notifications"
