@@ -47,7 +47,6 @@ PERSON_PARTS = (
     "RegisterMemberParticulars",
     "RegisterPersonRegistration",
     "RegisterParticularsChange",
-    "RegisterParticularsChangeDecision",
 )
 
 

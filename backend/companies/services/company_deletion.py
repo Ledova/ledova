@@ -32,7 +32,6 @@ COMPANY_MODELS = (
 REGISTER_MODELS = (
     "RegisterMember",
     "ShareRegister",
-    "RegisterCorrection",
     "RegisterAgreement",
     "RegisterContribution",
     "RegisterAllotment",
@@ -66,11 +65,9 @@ RELATED_MODELS = {
     **{
         f"tokens.{model}Decision": f"{relation}__company_id"
         for model, relation in (
-            ("RegisterCorrection", "register_correction"),
             ("RegisterAllotment", "register_allotment"),
             ("RegisterGrant", "register_grant"),
             ("RegisterImport", "register_import"),
-            ("RegisterParticularsChange", "register_particulars_change"),
             ("RegisterTransfer", "register_transfer"),
         )
     },

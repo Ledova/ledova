@@ -4,8 +4,6 @@ from django.conf import settings
 from django.db import models
 
 from shared.models import BaseModel
-from shared.storage import private_storage
-from tokens.models.register_decision import RegisterDecision, decision_constraints
 from tokens.querysets import RegisterProposalQuerySet
 
 
@@ -62,48 +60,3 @@ class RegisterIssueProposal(RegisterProposalAuthority):
 
     class Meta:
         abstract = True
-
-
-class RegisterCorrection(RegisterProposalAuthority):
-    company = models.ForeignKey("companies.Company", on_delete=models.PROTECT, related_name="register_corrections")
-    register = models.ForeignKey("tokens.ShareRegister", on_delete=models.PROTECT, related_name="corrections")
-    corrects = models.ForeignKey("tokens.RegisterEntry", on_delete=models.PROTECT, related_name="proposals")
-    base_sequence = models.PositiveBigIntegerField()
-    base_hash = models.CharField(max_length=64)
-    effective_on = models.DateField()
-    changes = models.JSONField()
-    authority = models.CharField(max_length=24, choices=RegisterCorrectionAuthority.choices)
-    approving_director = models.CharField(max_length=255, blank=True)
-    source_document = models.UUIDField(null=True)
-    authority_evidence = models.ForeignKey(
-        "tokens.RegisterEvidence", on_delete=models.PROTECT, related_name="+", null=True
-    )
-    file = models.FileField(upload_to=correction_evidence_path, storage=private_storage, max_length=255)
-    applied_entry = models.OneToOneField(
-        "tokens.RegisterEntry", on_delete=models.PROTECT, related_name="approved_correction", null=True, editable=False
-    )
-
-    class Meta:
-        ordering = ["-created_at", "-uuid"]
-        constraints = [
-            models.CheckConstraint(
-                condition=models.Q(
-                    source_document__isnull=False,
-                    authority_evidence__isnull=True,
-                    preparing_appointment__isnull=True,
-                )
-                | models.Q(
-                    source_document__isnull=True,
-                    authority_evidence__isnull=False,
-                    preparing_appointment__isnull=False,
-                ),
-                name="register_correction_exact_provenance",
-            ),
-        ]
-
-
-class RegisterCorrectionDecision(RegisterDecision):
-    register_correction = models.ForeignKey(RegisterCorrection, on_delete=models.PROTECT, related_name="decisions")
-
-    class Meta(RegisterDecision.Meta):
-        constraints = decision_constraints("register_correction")

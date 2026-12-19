@@ -12,7 +12,7 @@ import type {
   RegisterDecisionKind,
   RegisterEvidence,
   RegisterEvidenceUpload,
-  RegisterProposal,
+  RegisterDecidedProposal,
 } from '../types';
 
 type RegisterStep = 'prepare' | RegisterDecisionKind;
@@ -121,7 +121,11 @@ export function isRegisterEvidenceReceipt(
   );
 }
 
-export function isRegisterDecisionReceipt(proposal: RegisterProposal, uuid: string, request: RegisterDecideRequest) {
+export function isRegisterDecisionReceipt(
+  proposal: RegisterDecidedProposal,
+  uuid: string,
+  request: RegisterDecideRequest,
+) {
   const decision = proposal.decisions.find((row) => row.idempotencyKey === request.idempotencyKey);
   if (
     proposal.uuid !== uuid ||

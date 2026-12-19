@@ -747,20 +747,3 @@ AS $function$
     FROM tokens_registermemberparticulars held WHERE held.member_id = member_uuid;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.tokens_register_particulars_decision_digest(change_uuid uuid, decision_kind text, actor bigint, appointment_uuid uuid, decision_reason text)
- RETURNS text
- LANGUAGE sql
- STABLE
- SET search_path TO 'pg_catalog', 'public', 'pg_temp'
-AS $function$
-    SELECT encode(sha256(convert_to(jsonb_build_object('version', '1', 'change', change_uuid::text,
-        'kind', decision_kind, 'actor', actor, 'appointment', appointment_uuid::text, 'reason', decision_reason,
-        'particulars', CASE WHEN decision_kind = 'apply' THEN (SELECT jsonb_build_object('name', held.name,
-            'residential_address', held.residential_address, 'as_at', held.as_at,
-            'source_import', held.source_import_id, 'source_change', held.source_change_id)
-            || CASE WHEN held.source_allotment_id IS NULL THEN '{}'::jsonb
-                ELSE jsonb_build_object('source_allotment', held.source_allotment_id) END
-            FROM tokens_registermemberparticulars held
-            JOIN tokens_registerparticularschange proposal ON proposal.member_id = held.member_id
-            WHERE proposal.uuid = change_uuid) END)::text, 'UTF8')), 'hex');
-$function$;

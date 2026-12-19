@@ -33,8 +33,6 @@ CLASS_RECORDS = (
     "ClassRightsRevision",
     "RegisterImport",
     "RegisterImportDecision",
-    "RegisterCorrection",
-    "RegisterCorrectionDecision",
     "RegisterGrant",
     "RegisterGrantDecision",
     "RegisterAllotment",

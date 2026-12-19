@@ -67,7 +67,6 @@ POLICIES = {
         "false",
     ),
     "tokens_sharetoken": (_company("company_id", VISIBLE_COMPANIES), _company("company_id", MANAGEABLE_COMPANIES)),
-    "tokens_registercorrection": (_company("company_id", VISIBLE_COMPANIES), "false"),
     "tokens_registermember": (_company("company_id", VISIBLE_COMPANIES), "false"),
     "tokens_shareregister": (_company("company_id", VISIBLE_COMPANIES), "false"),
     "tokens_registerentry": ("register_id IN (SELECT uuid FROM tokens_shareregister)", "false"),
@@ -195,13 +194,6 @@ OPERATOR_ONLY = {
     "tokens_registerimportdecision": "Append-only company approvals, applications and rejections of register "
     "imports, each bound to the deciding appointment and written by the bounded register command on the operator "
     "connection. Register readers see them through the import on the operator connection.",
-    "tokens_registercorrectiondecision": "Retained company approvals and applications of register corrections "
-    "applied before mistaken entries became deletable, each bound to the deciding appointment. The database "
-    "refuses every new or changed row; a decision is deleted with its correction's entry. The company pack reads "
-    "them on the operator connection.",
-    "tokens_registerparticularschangedecision": "Retained company approvals, applications and rejections of "
-    "member particulars changes from before the one-step edit, each bound to the deciding appointment. The database "
-    "refuses every new or changed row. Register readers see them through the change on the operator connection.",
     "tokens_registerexport": "Immutable records of who prepared an inspection copy, a certificate, notice figures or a "
     "company pack from a share class's register; register CSV exports made before that download was removed remain "
     "as retained records. Each records in produced_through whether the company's pages or platform admin produced "

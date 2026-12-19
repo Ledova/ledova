@@ -39,8 +39,8 @@ correction, are decided before real data is admitted.
 The company runs its register through its appointees
 ([how a company decision works](README.md#how-a-company-decision-works);
 [capabilities](README.md#company-capabilities);
-[why](../decisions.md#company-run-register-authority-and-evidence)). Platform staff see imports and
-corrections in admin as read-only history; particulars changes have no admin page.
+[why](../decisions.md#company-run-register-authority-and-evidence)). Platform staff see imports in
+admin as read-only history; particulars changes have no admin page.
 
 ### Company evidence
 
@@ -294,7 +294,7 @@ from the copied rows and the attachments they still have; attachments deleted si
 A mistaken issue, transfer or correction is deleted rather than reversed. On the web or in the app,
 under **Ledger → Activity → Corrections**, a current preparer chooses **Delete** at the end of the entry's row and
 confirms once; it can't be undone. The entry goes with the record behind it: the allotment with its
-agreement and receipt, the grant, the transfer or the correction, with their approvals and any
+agreement and receipt, the grant or the transfer, with their approvals and any
 cessation the entry recorded. Particulars it recorded stay with the person, and its evidence stays
 on file. Later entries move up one place and holdings are recalculated. To record it again
 correctly, issue or transfer the shares as usual.
@@ -304,11 +304,8 @@ below zero or would no longer end or bring back a holding as recorded. A correct
 after its correction. The opening can't be deleted (delete the share class to start again), nor can a
 copied opening correction (correct the copied opening again).
 
-Compensating corrections are no longer made. One recorded earlier stays in the history as a
-**Compensating correction** entry naming the entry it reverses, and can be deleted like any other
-entry; its record, decisions and evidence stay in the [company pack](member-records.md#the-company-pack)
-until then. Corrections that never changed the register, still waiting for a decision or rejected,
-were removed when the workflow was retired.
+Compensating corrections are no longer made: delete the mistaken entry and record it again
+instead.
 
 ### Changing a member's particulars
 

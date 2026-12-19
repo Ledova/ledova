@@ -2,15 +2,16 @@ import type { RegisterDecisionKind, RegisterProposal } from '../types';
 import { formatDateTime } from './date';
 
 export function decisionTrailRows(proposal: RegisterProposal, labels: Record<RegisterDecisionKind, string>) {
+  const decisions = 'decisions' in proposal ? proposal.decisions : [];
   return [
-    ...[...proposal.decisions]
+    ...[...decisions]
       .sort((left, right) => Date.parse(left.decidedAt) - Date.parse(right.decidedAt))
       .map((item) => ({
         key: item.uuid,
         label: labels[item.kind],
         text: `${item.decidedByName || 'Not provided'} · ${formatDateTime(item.decidedAt)}${item.reason ? ` · ${item.reason}` : ''}`,
       })),
-    ...(proposal.decisions.length === 0 && proposal.reviewedAt
+    ...(decisions.length === 0 && proposal.reviewedAt
       ? [{ key: 'decided', label: 'Decided on', text: formatDateTime(proposal.reviewedAt) }]
       : []),
     ...(proposal.status === 'rejected' && proposal.rejectionReason

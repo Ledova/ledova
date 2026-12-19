@@ -360,8 +360,8 @@ so a change applies once and only over the particulars it recorded as replaced. 
 read, and the form keeps its draft's baseline until the editor loads the current particulars after a
 conflict. At commit, `tokens_check_register_particulars_edit` requires those particulars and the
 editor's authority, or the member's association, to be current. Changes prepared before the one-step
-edit keep their supporting copies, decisions and stages; `tokens_guard_register_particulars_decision`
-refuses every new or changed decision, so one never applied stays `submitted`.
+edit keep their supporting copies and status; one never applied stays `submitted` and changed
+nothing. Their decisions were retired with the decision table.
 
 ### Grants and transfers API
 
@@ -810,12 +810,11 @@ table column, link or tag. Values Ledova produces are left as they are, and the 
   documents under `documents/evidence/class-rights/`, named by their evidence id.
 - `classes/<class id>/`: `class.json`, `class_details_history.json`, `class_rights.json`,
   `register.csv` (from the export's own code, with no export record, absent while the register has
-  no opening), `entries.json` (with each entry's `preimage`), `authority.json` (the class's imports
-  and corrections), `former_members.json` and `due.json` (the class's rows of
+  no opening), `entries.json` (with each entry's `preimage`), `authority.json` (the class's imports), `former_members.json` and `due.json` (the class's rows of
   `outputs_due(company=company)`).
 
 The record kind in an evidence path is the lowercase model name (`registerimport`,
-`registercorrection`, `registerparticularschange`, `registeraward`, `registerawardvesting`,
+`registerparticularschange`, `registeraward`, `registerawardvesting`,
 `registerawardend`, `registerawardvestingreversal`, `registeragreement`, `registercontribution`,
 `registerallotment`, `registergrant`, `registertransfer`), so records sharing an operation id cannot
 replace each other's copy. The extension is that of the media type the snapshot recorded (`.pdf`,
@@ -827,16 +826,16 @@ except the platform account numbers that decision records and [preimages](#hash-
 
 `company_mandates.json`, built by
 [company_pack_mandates.py](../../backend/tokens/services/company_pack_mandates.py), carries the
-company decisions `imports`, `corrections`, `particulars_changes`, `grants`, `transfers` and
+company decisions `imports`, `particulars_changes`, `grants`, `transfers` and
 `allotments`; the company-recorded facts `awards`, `vestings`, `award_ends`, `vesting_reversals`,
 `agreements` and `contributions`; and the `appointments` any of them used. A decision record
 carries its company and class, preparer and `prepared_at`, `status`, `approval_decision`, reviewer,
-`reviewed_at` and `rejection_reason`; `decisions` (each with kind, appointment, decider, time,
+`reviewed_at` and `rejection_reason`; except for a particulars change, `decisions` (each with kind, appointment, decider, time,
 digest and reason); `sources` (each with the upload id as `evidence` or, for a record made before
 company documents were removed, the `company_document` it relied on, which Ledova no longer holds;
 fingerprint, `sha256`, name, `mime_type`, size and evidence `path`); `command` (authority, approving
 director, authority reference, reason and the family's own terms); and `result` (the register entry
-it produced, with the entry a correction corrects, or an import's register sequence). Its
+it produced, or an import's register sequence). Its
 `provided_by` is `company`, or `legacy_staff_workflow` when no preparing appointment exists; a
 particulars change a linked member made in their profile is not a company decision and is left out.
 An appointment carries its appointee's name, capabilities, delegable capabilities, creation, expiry,
@@ -847,7 +846,7 @@ carries `recorded_at`, `recorded_by_name`, its preparing appointment, `sources` 
 account numbers (`prepared_by_id`, `decided_by_id`, `recorded_by`, `appointee_id`).
 
 Every source `path` names a copy the archive carries. The history files cover imports (including
-the ASIC extract), corrections and particulars changes. The mandate builder collects the other
+the ASIC extract) and particulars changes. The mandate builder collects the other
 files as it reads each record, including grant terms and acceptance and transfer instruments.
 It uses the same sections to identify the appointments to include.
 

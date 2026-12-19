@@ -24,6 +24,7 @@ export type RegisterEvidenceUpload = Omit<ApiRequest<'api_v1_tokens_register_evi
 export type RegisterDecisionKind = ApiSchema<'RegisterDecisionKindEnum'>;
 export type RegisterProposal =
   RegisterAllotment | RegisterImport | RegisterParticularsChange | RegisterGrant | RegisterTransfer;
+export type RegisterDecidedProposal = Exclude<RegisterProposal, RegisterParticularsChange>;
 export type RegisterDecisionRequest =
   | RegisterAllotmentDecisionRequest
   | RegisterImportDecisionRequest
