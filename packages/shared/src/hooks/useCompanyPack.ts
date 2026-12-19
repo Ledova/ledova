@@ -8,6 +8,7 @@ import { downloadedFile, downloadedText, type FileDelivery } from '../utils/down
 import { apiErrorSentence } from '../utils/errors';
 import { guardedCall } from '../utils/guarded';
 import { appointmentForRegisterStep } from '../utils/register-commands';
+import { queryStateReady } from './queryReadiness';
 import { useApiClient } from './useApiClient';
 import { hasProblems, type Problems } from './useErrorSummary';
 import { ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
@@ -63,12 +64,10 @@ export function useCompanyPackAuthority({
     const state = client.getQueryState<OwnCompanyAppointment[]>(ownAppointmentsKey(owner));
     if (
       !sourceAvailable.current ||
-      preferences?.status !== 'success' ||
-      preferences.fetchStatus !== 'idle' ||
+      !queryStateReady(preferences) ||
       !appointment ||
-      state?.status !== 'success' ||
-      state.fetchStatus !== 'idle' ||
-      administrator(state.data ?? [], company)?.uuid !== appointment.uuid
+      !queryStateReady(state) ||
+      administrator(state?.data ?? [], company)?.uuid !== appointment.uuid
     )
       throw new Error('The company appointment changed. Reopen the pack request.');
   };

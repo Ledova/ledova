@@ -43,16 +43,9 @@ class MemberAccessTest(CoreFixtures, APITransactionTestCase):
         )
         self.assertEqual(vesting.status_code, 201, vesting.content)
         end_evidence = retained_evidence(self.owner, self.appointment, RegisterEvidenceKind.SUPPORTING)
-        end_payload = {
-            "operation_id": str(uuid4()),
-            "appointment": str(self.appointment.pk),
-            "award": award["operation_id"],
-            "unvested_shares": "1",
-            "vested_shares": "0",
-            "company_event_on": timezone.now().date().isoformat(),
-            "reason": "Company ends selected unvested rights",
-            "evidence": str(end_evidence.pk),
-        }
+        end_payload = self.award_end_payload(
+            award["operation_id"], end_evidence, reason="Company ends selected unvested rights"
+        )
         ended = self.client.post("/api/v1/tokens/register-award-ends/", end_payload, format="json")
         self.assertEqual(ended.status_code, 201, ended.content)
         payload = self.invitation_payload(member=award["member"], intended_email=" CORE-FOREIGN@EXAMPLE.TEST ")
@@ -170,14 +163,12 @@ class MemberAccessTest(CoreFixtures, APITransactionTestCase):
             (profile_name, award["residential_address"], False, True),
         )
         particulars = "/api/v1/tokens/register-particulars-changes/"
-        company_edit = {
-            "operation_id": str(uuid4()),
-            "appointment": str(self.appointment.pk),
-            "member": award["member"],
-            "name": "Synthetic Company Rename",
-            "residential_address": award["residential_address"],
-            "expected": {"name": profile_name, "residential_address": award["residential_address"]},
-        }
+        company_edit = self.particulars_change_payload(
+            award["member"],
+            name="Synthetic Company Rename",
+            residential_address=award["residential_address"],
+            expected={"name": profile_name, "residential_address": award["residential_address"]},
+        )
         refused = self.client.post(particulars, company_edit, format="json")
         self.assertEqual(refused.status_code, 400, refused.content)
         self.assertIn("Ledova profile", refused.content.decode())

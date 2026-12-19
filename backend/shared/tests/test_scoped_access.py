@@ -8,7 +8,6 @@ from django.db import IntegrityError, ProgrammingError, connections
 from django.test import override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import Resolver404, resolve
-from django.utils import timezone
 from procrastinate.contrib.django.models import ProcrastinateJob
 from rest_framework.test import APIClient, APITransactionTestCase
 
@@ -434,27 +433,10 @@ class ScopedAccessTest(CoreFixtures, APITransactionTestCase):
         vesting = self.vesting_payload(award["operation_id"])
         recorded_vesting = self.client.post("/api/v1/tokens/register-award-vestings/", vesting, format="json")
         self.assertEqual(recorded_vesting.status_code, 201, recorded_vesting.content)
-        ending = {
-            "operation_id": str(uuid4()),
-            "appointment": str(self.appointment.pk),
-            "award": award["operation_id"],
-            "unvested_shares": "1",
-            "vested_shares": "0",
-            "company_event_on": timezone.now().date().isoformat(),
-            "reason": "Company ending",
-            "evidence": vesting["evidence"],
-        }
+        ending = self.award_end_payload(award["operation_id"], vesting["evidence"], reason="Company ending")
         ended = self.client.post("/api/v1/tokens/register-award-ends/", ending, format="json")
         self.assertEqual(ended.status_code, 201, ended.content)
-        reversal = {
-            "operation_id": str(uuid4()),
-            "appointment": str(self.appointment.pk),
-            "vesting": vesting["operation_id"],
-            "reversed_shares": "1",
-            "company_event_on": timezone.now().date().isoformat(),
-            "reason": "Correct vesting",
-            "evidence": vesting["evidence"],
-        }
+        reversal = self.vesting_reversal_payload(vesting["operation_id"], vesting["evidence"])
         reversed_fact = self.client.post("/api/v1/tokens/register-award-vesting-reversals/", reversal, format="json")
         self.assertEqual(reversed_fact.status_code, 201, reversed_fact.content)
         allotment = self.allotment_payload()

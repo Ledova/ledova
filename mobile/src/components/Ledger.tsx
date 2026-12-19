@@ -374,13 +374,14 @@ function useActionsStyles() {
       justifyContent: 'flex-end' as const,
       gap: theme.spacing.sm,
     },
+    centered: { alignItems: 'center' as const },
     ruled: { paddingTop: theme.spacing.md, borderTopWidth: 1, borderTopColor: theme.colors.border.subtle },
   }));
 }
 
-export function Actions({ children }: { children: ReactNode }) {
+export function Actions({ children, centered = false }: { children: ReactNode; centered?: boolean }) {
   const styles = useActionsStyles();
-  return <View style={styles.actions}>{children}</View>;
+  return <View style={[styles.actions, centered && styles.centered]}>{children}</View>;
 }
 
 export function LoadError({

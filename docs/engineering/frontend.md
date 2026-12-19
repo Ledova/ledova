@@ -188,11 +188,12 @@ The [principles](README.md#principles) apply; in particular, do not add:
   query-parameter fields and the utility-type preferences on `packages/shared/src/types/`. Clients
   type-check against the generated contracts ([the API type drift
   gate](gates.md#the-api-type-drift-gate)).
-- **Imports.** Relative paths never climb: import your own folder with `./` and everything else
-  through an alias in `dashboard/tsconfig.app.json` (`@components`, `@hooks`, `@pages`,
-  `@services`, `@utils`) or as `@ledova/shared`
-  ([shared package imports](#clients-and-the-shared-package)). The only `../` paths are tests
-  reaching `testSupport/` and `testSupport/` reaching `packages/shared/tests/fixtures`.
+- **Imports.** In non-test source relative paths never climb: import your own folder with `./` and
+  everything else through an alias in `dashboard/tsconfig.app.json` (`@components`, `@hooks`,
+  `@pages`, `@services`, `@utils`) or as `@ledova/shared`
+  ([shared package imports](#clients-and-the-shared-package)). The
+  [frontend import gate](gates.md#the-frontend-import-gate) skips tests and `testSupport/`, which
+  use `../` paths, including tests importing other pages and `packages/shared/tests/fixtures`.
 - **Tests.** A test sits beside the file it covers and takes its name (`index.test.tsx` for a page
   journey); helpers for tests in more than one folder live in `testSupport/`, as in
   `dashboard/src/testSupport/`. A move updates `vi.mock` paths in the same change, because a mock whose
@@ -229,8 +230,8 @@ rules, data access, query keys, paths, naming and test placement remain review c
 7. Describe the page in its business section and add its [Pages](#pages) row.
 8. Add a test only for a core journey and within the caps, then run `make preflight`.
 
-A feature inside an existing page follows steps 4 to 6 in that page's folder. A sign-up step is a
-folder under `pages/signup/`, added to `SIGNUP_STEPS` and to the step map in `routes/`.
+A feature inside an existing page follows steps 4 to 6 in that page's folder. A sign-up step is a folder under
+`pages/signup/`, added as a key to `SIGNUP_PATHS` (which derives `SIGNUP_STEPS`) and to the step map in `routes/`.
 
 ## Routes, audiences and guards
 
@@ -260,7 +261,7 @@ blocks the change.
 
 ### Sign-up routes
 
-`SIGNUP_PATHS` and `SIGNUP_STEPS` in `dashboard/src/utils/paths.ts` supply the step map.
+`SIGNUP_PATHS` and its derived `SIGNUP_STEPS` in `dashboard/src/utils/paths.ts` supply the step map.
 `SignupRoute` admits signed-out and unfinished accounts, forwarding completed accounts to the
 pending invitation or their dashboard. `/signup` shows account creation or `useSignupRestart`.
 Verified users skip email confirmation on Back. `PublicOnlyRoute` sends a signed-in visitor
