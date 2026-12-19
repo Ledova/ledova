@@ -305,21 +305,17 @@ export function classRightsOpeningDraft(
   return {
     appointment,
     previousRevision: revision?.revision ?? 0,
-    attributes: rightsWithoutConditions(revision?.attributes ?? {}),
+    attributes: Object.fromEntries(
+      Object.entries(revision?.attributes ?? {}).map(([key, value]) => {
+        const fields = { ...value };
+        delete fields.conditions;
+        return [key, fields];
+      }),
+    ) as ClassRightsAttributes,
     effectiveDate: revision?.effectiveDate ?? '',
     summary: classRightsTerms(revision?.attributes ?? {}, revision?.summary ?? ''),
     documents: (revision?.documents ?? []).map((snapshot) => ({ id: snapshot.evidence, file: null, snapshot })),
   };
-}
-
-function rightsWithoutConditions(attributes: ClassRightsAttributes): ClassRightsAttributes {
-  return Object.fromEntries(
-    Object.entries(attributes).map(([key, value]) => {
-      const fields = { ...value };
-      delete fields.conditions;
-      return [key, fields];
-    }),
-  );
 }
 
 export function cleanRightsAttributes(attributes: ClassRightsAttributes): ClassRightsAttributes {
