@@ -5,7 +5,16 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { SIGNUP_LOAD_FAILED } from '../constants/business/signup';
 import { getCompanies, getCompany, registerCompany, updateCompany } from '../services/companies';
 import { getUserProfiles } from '../services/users';
-import type { CompanyFormData, CompanyRegistration, CompanyType, FormErrors } from '../types';
+import type { CompanyFormData, CompanyRegistration, FormErrors } from '../types';
+import {
+  COMPANY_REGISTRATION_FIELDS,
+  companyFormErrors,
+  companyFormFromDetail,
+  companyProfileError,
+  companyRegistrationDetails,
+  companyRegistrationRequest,
+  initialCompanyForm,
+} from '../utils/company-form';
 import { apiErrorSentence, readSignupError } from '../utils/errors';
 import { guardedCall } from '../utils/guarded';
 import { useApiClient } from './useApiClient';
@@ -15,16 +24,6 @@ import { useSubmissionOwner } from './useSubmissionOwner';
 import { USER_PREFERENCES_QUERY_KEY } from './useUserPreferences';
 
 const COULD_NOT_SAVE = 'We could not save your company details. Please try again.';
-
-const initialFormData: CompanyFormData = {
-  name: '',
-  tradingName: '',
-  companyType: 'pty',
-  acn: '',
-  abn: '',
-};
-
-const COMPANY_REGISTRATION_FIELDS = Object.keys(initialFormData) as (keyof CompanyFormData)[];
 
 interface FormOwner {
   uuid: string | null | undefined;
@@ -48,7 +47,7 @@ interface Submission {
 
 const initialState = (owner: FormOwner): FormState => ({
   owner,
-  form: { ...initialFormData },
+  form: initialCompanyForm(),
   errors: {},
   generalError: '',
   dirty: new Set(),
@@ -135,13 +134,7 @@ export function useSignupCompanyRegistration(session?: OrderSubmissionSession) {
 
   useEffect(() => {
     if (!detail) return;
-    const saved: CompanyFormData = {
-      name: detail.name || '',
-      tradingName: detail.tradingName || '',
-      companyType: detail.companyType || 'pty',
-      acn: detail.acn || '',
-      abn: detail.abn || '',
-    };
+    const saved = companyFormFromDetail(detail);
     updateState((previous) => {
       const values = { ...previous.form };
       for (const field of COMPANY_REGISTRATION_FIELDS) if (!previous.dirty.has(field)) values[field] = saved[field];
@@ -230,34 +223,11 @@ export function useSignupCompanyRegistration(session?: OrderSubmissionSession) {
   );
 
   const validateForm = useCallback((): boolean => {
-    const newErrors: FormErrors = {};
+    const newErrors = companyFormErrors(form);
+    const profileError = companyProfileError(userProfile?.fullName || '');
 
-    if (!form.name.trim()) {
-      newErrors.name = ['Company name is required'];
-    }
-
-    const acnDigits = form.acn.replace(/\s/g, '');
-    if (!acnDigits) {
-      newErrors.acn = ['ACN is required'];
-    } else if (acnDigits.length !== 9) {
-      newErrors.acn = ['ACN must be exactly 9 digits'];
-    } else if (!/^\d+$/.test(acnDigits)) {
-      newErrors.acn = ['ACN must contain only numbers'];
-    }
-
-    const abnDigits = form.abn.replace(/\s/g, '');
-    if (abnDigits && abnDigits.length !== 11) {
-      newErrors.abn = ['ABN must be exactly 11 digits'];
-    } else if (abnDigits && !/^\d+$/.test(abnDigits)) {
-      newErrors.abn = ['ABN must contain only numbers'];
-    }
-
-    const fullName = userProfile?.fullName || '';
-    const nameParts = fullName.trim().split(/\s+/);
-    if (nameParts.length < 2 || !nameParts[1]) {
-      setGeneralError(
-        'Please ensure your full name (first and last) is set in your profile before registering a company.',
-      );
+    if (profileError) {
+      setGeneralError(profileError);
       return false;
     }
 
@@ -274,26 +244,14 @@ export function useSignupCompanyRegistration(session?: OrderSubmissionSession) {
       setGeneralError('');
       try {
         let registeredUuid: string | undefined;
-        const fullName = userProfile?.fullName || '';
-        const nameParts = fullName.trim().split(/\s+/);
-        const details = {
-          name: form.name,
-          tradingName: form.tradingName || undefined,
-          companyType: form.companyType as CompanyType,
-          acn: form.acn.replace(/\s/g, ''),
-          abn: form.abn ? form.abn.replace(/\s/g, '') : undefined,
-        };
 
         if (existingCompany) {
-          await updateMutation.mutateAsync({ uuid: existingCompany.uuid, update: details });
+          await updateMutation.mutateAsync({
+            uuid: existingCompany.uuid,
+            update: companyRegistrationDetails(form),
+          });
         } else {
-          const data: CompanyRegistration = {
-            ...details,
-            primaryContact: {
-              firstName: nameParts[0] || '',
-              lastName: nameParts.slice(1).join(' ') || '',
-            },
-          };
+          const data = companyRegistrationRequest(form, userProfile?.fullName || '');
           const response = await registerMutation.mutateAsync(data);
           registeredUuid = response.data.company.uuid;
         }
