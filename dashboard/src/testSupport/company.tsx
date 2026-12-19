@@ -92,6 +92,16 @@ export function companyRecord(overrides: Partial<Company> = {}): Company {
   };
 }
 
+export function testProviders(client: QueryClient, children: ReactNode, entry?: string) {
+  return (
+    <QueryClientProvider client={client}>
+      <ApiClientProvider client={apiClient}>
+        {entry === undefined ? children : <TestRouter initialEntries={[entry]}>{children}</TestRouter>}
+      </ApiClientProvider>
+    </QueryClientProvider>
+  );
+}
+
 export function renderCompanyPage(
   client: QueryClient,
   page: ReactNode,
@@ -100,19 +110,17 @@ export function renderCompanyPage(
 ) {
   if (!client.getQueryState(AUTH_QUERY_KEY)) prepareCompanyClient(client);
   return render(
-    <QueryClientProvider client={client}>
-      <ApiClientProvider client={apiClient}>
-        <TestRouter initialEntries={[entry]}>
-          <PageTitle.Provider value={title}>
-            <Routes>
-              <Route path={path} element={page} />
-              <Route path={DESTINATIONS.company.path} element={<p>Company page</p>} />
-              <Route path={DESTINATIONS.companyRegister.path} element={<p>Register page</p>} />
-            </Routes>
-          </PageTitle.Provider>
-        </TestRouter>
-      </ApiClientProvider>
-    </QueryClientProvider>,
+    testProviders(
+      client,
+      <PageTitle.Provider value={title}>
+        <Routes>
+          <Route path={path} element={page} />
+          <Route path={DESTINATIONS.company.path} element={<p>Company page</p>} />
+          <Route path={DESTINATIONS.companyRegister.path} element={<p>Register page</p>} />
+        </Routes>
+      </PageTitle.Provider>,
+      entry,
+    ),
   );
 }
 

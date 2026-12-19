@@ -1,5 +1,3 @@
-import { TestRouter } from '../../testSupport/TestRouter';
-
 import { NotificationBell } from '@components/NotificationBell';
 import { PageTitle } from '@components/PageTitle';
 import { MemberRecordsProvider } from './MemberRecordsProvider';
@@ -7,7 +5,6 @@ import { CompanyContextProvider } from '@components/CompanyContextProvider';
 import { LedgerNavigationProvider } from '@components/LedgerNavigationProvider';
 import { useCompanyContext } from '@hooks/useCompanyContext';
 import {
-  ApiClientProvider,
   createUserFriendlyError,
   AUTH_QUERY_KEY,
   COMPANY_ENDPOINTS,
@@ -17,14 +14,13 @@ import {
   USER_PREFERENCES_QUERY_KEY,
   DESTINATIONS,
 } from '@ledova/shared';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import type { AxiosInstance } from 'axios';
 import { Link, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import MemberRecordsPage from '@pages/home';
 import CertificatesPage from '@pages/documents/certificates';
-import { choose, MEMBER_ENTRY, MEMBER_RECORD } from '../../testSupport/company';
+import { choose, MEMBER_ENTRY, MEMBER_RECORD, testProviders } from '../../testSupport/company';
 
 const api = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock('@services/apiClient', () => ({ default: api }));
@@ -160,26 +156,24 @@ it('updates ownership and member workflows after invalidation without idle refre
     throw new Error(`Unexpected request: ${url}`);
   });
   const view = render(
-    <QueryClientProvider client={client}>
-      <ApiClientProvider client={api as unknown as AxiosInstance}>
-        <TestRouter initialEntries={['/home#documents']}>
-          <MemberRecordsProvider>
-            <LedgerNavigationProvider>
-              <CompanyContextProvider>
-                <PageTitle.Provider value="My shares">
-                  <MemberNavigation />
-                  <NotificationBell align="end" />
-                  <Routes>
-                    <Route path="/home" element={<MemberRecordsPage />} />
-                    <Route path={DESTINATIONS.certificates.path} element={<CertificatesPage />} />
-                  </Routes>
-                </PageTitle.Provider>
-              </CompanyContextProvider>
-            </LedgerNavigationProvider>
-          </MemberRecordsProvider>
-        </TestRouter>
-      </ApiClientProvider>
-    </QueryClientProvider>,
+    testProviders(
+      client,
+      <MemberRecordsProvider>
+        <LedgerNavigationProvider>
+          <CompanyContextProvider>
+            <PageTitle.Provider value="My shares">
+              <MemberNavigation />
+              <NotificationBell align="end" />
+              <Routes>
+                <Route path="/home" element={<MemberRecordsPage />} />
+                <Route path={DESTINATIONS.certificates.path} element={<CertificatesPage />} />
+              </Routes>
+            </PageTitle.Provider>
+          </CompanyContextProvider>
+        </LedgerNavigationProvider>
+      </MemberRecordsProvider>,
+      '/home#documents',
+    ),
   );
   await screen.findByText(/Certificates are for issued shares/);
   const activeReads = api.get.mock.calls.length;

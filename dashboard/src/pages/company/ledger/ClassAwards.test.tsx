@@ -4,7 +4,6 @@ import {
   DESTINATIONS,
   REGISTER_AWARD_COPY as COPY,
   REGISTER_GRANT_COPY as GRANT,
-  ApiClientProvider,
   USER_PREFERENCES_QUERY_KEY,
   formatDate,
   registerKey,
@@ -22,7 +21,7 @@ import type {
   RegisterAwardVestingReversal,
   RegisterGrant,
 } from '@ledova/shared';
-import { focusManager, onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { focusManager, onlineManager, QueryClient } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -41,9 +40,8 @@ import { GrantForm } from './GrantForm';
 import CompanyRegisterAwardPage from './award';
 import { LedgerNavigation, type LedgerNavigationState } from '@components/LedgerNavigation';
 
-import apiClient from '@services/apiClient';
 import CompanyRegisterPage from '.';
-import { companyPreferences, prepareCompanyClient } from '../../../testSupport/company';
+import { companyPreferences, prepareCompanyClient, testProviders } from '../../../testSupport/company';
 
 const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), save: vi.fn() }));
 vi.mock('@services/apiClient', () => ({ default: api }));
@@ -75,32 +73,29 @@ const submissions = (url: string) =>
   api.post.mock.calls.filter(([endpoint]) => endpoint === url).map(([, body]) => body);
 
 function awardView(onHeldChange?: (token: string, held: boolean) => void, active = true, sourceReady = true) {
-  return (
-    <QueryClientProvider client={client}>
-      <ApiClientProvider client={apiClient}>
-        <LedgerNavigation.Provider value={ledgerNavigation}>
-          <MemoryRouter initialEntries={['/company/ledger#awards']}>
-            <Routes>
-              <Route
-                path={DESTINATIONS.companyRegister.path}
-                element={
-                  <ClassAwards
-                    owner={OWNER}
-                    company={APPOINTMENT.company}
-                    registers={[REGISTER]}
-                    guard={guard}
-                    onHeldChange={onHeldChange}
-                    active={active}
-                    sourceReady={sourceReady}
-                  />
-                }
+  return testProviders(
+    client,
+    <LedgerNavigation.Provider value={ledgerNavigation}>
+      <MemoryRouter initialEntries={['/company/ledger#awards']}>
+        <Routes>
+          <Route
+            path={DESTINATIONS.companyRegister.path}
+            element={
+              <ClassAwards
+                owner={OWNER}
+                company={APPOINTMENT.company}
+                registers={[REGISTER]}
+                guard={guard}
+                onHeldChange={onHeldChange}
+                active={active}
+                sourceReady={sourceReady}
               />
-              <Route path={DESTINATIONS.companyRegisterAward.path} element={<CompanyRegisterAwardPage />} />
-            </Routes>
-          </MemoryRouter>
-        </LedgerNavigation.Provider>
-      </ApiClientProvider>
-    </QueryClientProvider>
+            }
+          />
+          <Route path={DESTINATIONS.companyRegisterAward.path} element={<CompanyRegisterAwardPage />} />
+        </Routes>
+      </MemoryRouter>
+    </LedgerNavigation.Provider>,
   );
 }
 
@@ -472,49 +467,46 @@ it('retains original award, vesting and linked issue preparations through interr
   });
   prepareCompanyClient(client);
   let canPrepare = true;
-  const preparation = () => (
-    <QueryClientProvider client={client}>
-      <ApiClientProvider client={apiClient}>
-        <GrantForm
-          owner={OWNER}
-          guard={() => {}}
-          company={APPOINTMENT.company}
-          token={REGISTER.token.uuid}
-          people={[]}
-          classLabel={REGISTER.token.name}
-          member={awards[0].member}
-          onMemberChange={() => {}}
-          appointment={APPOINTMENT}
-          blocked={false}
-          canPrepare={canPrepare}
-          onRefused={() => {}}
-          onRecorded={() => {}}
-          award={awards[0]}
-        />
-      </ApiClientProvider>
-    </QueryClientProvider>
-  );
+  const preparation = () =>
+    testProviders(
+      client,
+      <GrantForm
+        owner={OWNER}
+        guard={() => {}}
+        company={APPOINTMENT.company}
+        token={REGISTER.token.uuid}
+        people={[]}
+        classLabel={REGISTER.token.name}
+        member={awards[0].member}
+        onMemberChange={() => {}}
+        appointment={APPOINTMENT}
+        blocked={false}
+        canPrepare={canPrepare}
+        onRefused={() => {}}
+        onRecorded={() => {}}
+        award={awards[0]}
+      />,
+    );
   const preparedView = render(
-    <QueryClientProvider client={client}>
-      <ApiClientProvider client={apiClient}>
-        <MemoryRouter
-          initialEntries={[
-            {
-              pathname: '/company/ledger',
-              hash: '#awards',
-              state: { registerCompany: APPOINTMENT.company, registerToken: REGISTER.token.uuid },
-            },
-          ]}
-        >
-          <Routes>
-            <Route path={DESTINATIONS.companyRegister.path} element={<CompanyRegisterPage />} />
-            <Route path={DESTINATIONS.companyRegisterAward.path} element={<CompanyRegisterAwardPage />} />
-          </Routes>
-          <Link to={`/company/ledger?company=${APPOINTMENT.company}#issue`}>Open issue task</Link>
-          <Link to={`/company/ledger?company=${APPOINTMENT.company}#awards`}>Return to ESS</Link>
-        </MemoryRouter>
-      </ApiClientProvider>
-    </QueryClientProvider>,
+    testProviders(
+      client,
+      <MemoryRouter
+        initialEntries={[
+          {
+            pathname: '/company/ledger',
+            hash: '#awards',
+            state: { registerCompany: APPOINTMENT.company, registerToken: REGISTER.token.uuid },
+          },
+        ]}
+      >
+        <Routes>
+          <Route path={DESTINATIONS.companyRegister.path} element={<CompanyRegisterPage />} />
+          <Route path={DESTINATIONS.companyRegisterAward.path} element={<CompanyRegisterAwardPage />} />
+        </Routes>
+        <Link to={`/company/ledger?company=${APPOINTMENT.company}#issue`}>Open issue task</Link>
+        <Link to={`/company/ledger?company=${APPOINTMENT.company}#awards`}>Return to ESS</Link>
+      </MemoryRouter>,
+    ),
   );
   await screen.findByRole('link', { name: AWARD_ROW });
   await waitFor(() => expect(screen.queryByText('Loading employee awards…')).toBeNull());

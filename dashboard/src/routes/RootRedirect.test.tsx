@@ -17,6 +17,7 @@ import {
   companyPreferences,
   companyRecord,
   prepareCompanyClient,
+  testProviders,
 } from '../testSupport/company';
 import { Sidebar } from '@components/Sidebar';
 import { CompanyContextProvider } from '@components/CompanyContextProvider';
@@ -27,7 +28,6 @@ import { useCompanyContext } from '@hooks/useCompanyContext';
 import { useSignupFinished } from '@hooks/useSignupFinished';
 import { RootRedirect } from './RootRedirect';
 import { SIGNUP_RESUMES_AT } from '@utils/paths';
-import { TestRouter } from '../testSupport/TestRouter';
 import { cleanupAndClear } from '../testSupport/cleanup';
 
 const api = vi.hoisted(() => ({ get: vi.fn() }));
@@ -123,69 +123,67 @@ it('uses one dashboard and company-scoped tasks, protects drafts and holds, and 
   });
   const show = (entry = '/') =>
     render(
-      <QueryClientProvider client={client}>
-        <ApiClientProvider client={api as unknown as AxiosInstance}>
-          <TestRouter initialEntries={[entry]}>
-            <LedgerNavigationProvider>
-              <CompanyContextProvider>
-                <Routes>
-                  <Route path="/" element={<RootRedirect />} />
-                  <Route
-                    path="/home"
-                    element={
-                      <>
-                        <Sidebar />
-                        <main>
-                          <p>Unified overview</p>
-                          <form>
-                            <label>
-                              Dashboard draft
-                              <input />
-                            </label>
-                          </form>
-                          <ContextActions />
-                        </main>
-                      </>
-                    }
-                  />
-                  <Route
-                    path="/company/ledger"
-                    element={
-                      <>
-                        <Sidebar />
-                        <main>
-                          <h1>Ledger task</h1>
-                          <form>
-                            <label>
-                              Draft reference
-                              <input />
-                            </label>
-                          </form>
-                          <ContextActions />
-                        </main>
-                      </>
-                    }
-                  />
-                  <Route
-                    path={DESTINATIONS.certificates.path}
-                    element={
-                      <>
-                        <Sidebar />
-                        <main>
-                          <p>Certificates workspace</p>
-                          <ContextActions />
-                        </main>
-                      </>
-                    }
-                  />
-                  <Route path={SIGNUP_RESUMES_AT} element={<p>Resume signup</p>} />
-                  <Route path="/signup/company-registration" element={<p>Resume company setup</p>} />
-                </Routes>
-              </CompanyContextProvider>
-            </LedgerNavigationProvider>
-          </TestRouter>
-        </ApiClientProvider>
-      </QueryClientProvider>,
+      testProviders(
+        client,
+        <LedgerNavigationProvider>
+          <CompanyContextProvider>
+            <Routes>
+              <Route path="/" element={<RootRedirect />} />
+              <Route
+                path="/home"
+                element={
+                  <>
+                    <Sidebar />
+                    <main>
+                      <p>Unified overview</p>
+                      <form>
+                        <label>
+                          Dashboard draft
+                          <input />
+                        </label>
+                      </form>
+                      <ContextActions />
+                    </main>
+                  </>
+                }
+              />
+              <Route
+                path="/company/ledger"
+                element={
+                  <>
+                    <Sidebar />
+                    <main>
+                      <h1>Ledger task</h1>
+                      <form>
+                        <label>
+                          Draft reference
+                          <input />
+                        </label>
+                      </form>
+                      <ContextActions />
+                    </main>
+                  </>
+                }
+              />
+              <Route
+                path={DESTINATIONS.certificates.path}
+                element={
+                  <>
+                    <Sidebar />
+                    <main>
+                      <p>Certificates workspace</p>
+                      <ContextActions />
+                    </main>
+                  </>
+                }
+              />
+              <Route path={SIGNUP_RESUMES_AT} element={<p>Resume signup</p>} />
+              <Route path="/signup/company-registration" element={<p>Resume company setup</p>} />
+            </Routes>
+          </CompanyContextProvider>
+        </LedgerNavigationProvider>,
+        entry,
+      ),
     );
   const openLedger = async () => {
     if (!screen.queryByRole('link', { name: 'Share classes' }))

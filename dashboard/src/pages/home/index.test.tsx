@@ -1,12 +1,9 @@
-import { TestRouter } from '../../testSupport/TestRouter';
-
 import { MemberRecordsProvider } from '@components/member-records/MemberRecordsProvider';
 import { CompanyContextProvider } from '@components/CompanyContextProvider';
 import { LedgerNavigationProvider } from '@components/LedgerNavigationProvider';
 import { useCompanyContext } from '@hooks/useCompanyContext';
 
 import {
-  ApiClientProvider,
   AUTH_QUERY_KEY,
   COMPANY_ENDPOINTS,
   OWN_APPOINTMENTS_QUERY_KEY,
@@ -17,13 +14,12 @@ import {
   DESTINATIONS,
   registerKey,
 } from '@ledova/shared';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import type { AxiosInstance } from 'axios';
 import { Link, Route, Routes } from 'react-router-dom';
 import { webcrypto } from 'node:crypto';
 import { afterEach, expect, it, vi } from 'vitest';
-import { MEMBER_CODE, MEMBER_ENTRY, MEMBER_RECORD, choose } from '../../testSupport/company';
+import { MEMBER_CODE, MEMBER_ENTRY, MEMBER_RECORD, choose, testProviders } from '../../testSupport/company';
 import { AWARD_REQUEST, REGISTER, awardFrom } from '../../testSupport/company';
 import { OUTPUT_APPOINTMENT } from '../../testSupport/company';
 import MemberRecordsPage from './index';
@@ -189,13 +185,7 @@ it('invites and associates a member, recovers one exact request and refuses cach
     }
     throw new Error(`Unexpected POST ${url}`);
   });
-  const wrapper = ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={client}>
-      <ApiClientProvider client={api as unknown as AxiosInstance}>
-        <TestRouter initialEntries={['/home']}>{children}</TestRouter>
-      </ApiClientProvider>
-    </QueryClientProvider>
-  );
+  const wrapper = ({ children }: { children: React.ReactNode }) => testProviders(client, children, '/home');
   const memberHeld = vi.fn();
   const companyView = (
     <Page>
@@ -613,24 +603,21 @@ it('invites an exact award-only recipient, deduplicates members and clears unava
   });
   const guard = () => {};
   const onHeldChange = vi.fn();
-  const companyView = (uuid: string, registers: TokenHoldersResponse[], sourceReady = true) => (
-    <QueryClientProvider client={client}>
-      <ApiClientProvider client={api as unknown as AxiosInstance}>
-        <TestRouter initialEntries={['/company/ledger#member-access']}>
-          <Page>
-            <CompanyMemberAccess
-              owner={owner}
-              company={uuid}
-              registers={registers}
-              guard={guard}
-              sourceReady={sourceReady}
-              onHeldChange={onHeldChange}
-            />
-          </Page>
-        </TestRouter>
-      </ApiClientProvider>
-    </QueryClientProvider>
-  );
+  const companyView = (uuid: string, registers: TokenHoldersResponse[], sourceReady = true) =>
+    testProviders(
+      client,
+      <Page>
+        <CompanyMemberAccess
+          owner={owner}
+          company={uuid}
+          registers={registers}
+          guard={guard}
+          sourceReady={sourceReady}
+          onHeldChange={onHeldChange}
+        />
+      </Page>,
+      '/company/ledger#member-access',
+    );
   const registers = [
     memberRegister,
     { ...memberRegister, token: { ...memberRegister.token, uuid: otherClass, symbol: 'PREF' } },
