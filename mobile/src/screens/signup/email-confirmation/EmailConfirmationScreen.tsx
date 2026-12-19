@@ -1,10 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { View, Text, Keyboard } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthFormLayout } from '../../../components/auth/AuthFormLayout';
 import { StackActions, useIsFocused, useNavigation, NavigationProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../navigation/AppNavigator';
-import { useEmailConfirmation } from './useEmailConfirmation';
-import { formatVerificationToken, FIELD_LIMITS, useAuth } from '@ledova/shared';
+import { formatVerificationToken, FIELD_LIMITS, useAuth, useEmailVerification } from '@ledova/shared';
+import { storeTokens } from '../../../services/tokenStorage';
 import { EnvelopeIcon, CheckCircleIcon, KeyIcon, LockIcon } from 'phosphor-react-native';
 import { useAppTheme, useThemedStyles } from '../../../contexts';
 import { useAuthFormStyles } from '../../../hooks/useAuthFormStyles';
@@ -38,9 +39,16 @@ export function EmailConfirmationScreen() {
   }));
   const styles = { ...formStyles, ...pageStyles };
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
-
+  const [email, setEmail] = useState('');
+  const { refetch: refetchAuth } = useAuth();
+  useEffect(() => {
+    AsyncStorage.getItem('signup_email').then((storedEmail) => {
+      if (storedEmail) {
+        setEmail(storedEmail);
+      }
+    });
+  }, []);
   const {
-    email,
     verificationCode,
     password,
     needsPassword,
@@ -53,7 +61,15 @@ export function EmailConfirmationScreen() {
     setPassword,
     handleVerify,
     handleResend,
-  } = useEmailConfirmation();
+  } = useEmailVerification(email, async (response) => {
+    if (response.data?.tokens && response.data.tokens.length > 0) {
+      const token = response.data.tokens[0];
+      if (token.accessToken && token.refreshToken) {
+        await storeTokens({ accessToken: token.accessToken, refreshToken: token.refreshToken });
+      }
+    }
+    await refetchAuth();
+  });
 
   const { isAuthenticated } = useAuth();
   const isFocused = useIsFocused();
