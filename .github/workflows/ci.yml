@@ -42,7 +42,7 @@ jobs:
         run: |
           sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
           sudo sed -i '/azure\.archive\.ubuntu\.com/d' /etc/apt/apt-mirrors.txt
-          make ci-checks PYTHON=python PLAYWRIGHT_BROWSER_DEPS=--with-deps
+          python scripts/check-ci-budget.py --minutes 7 -- make ci-checks PYTHON=python PLAYWRIGHT_BROWSER_DEPS=--with-deps
       - name: Client operation coverage artefact
         if: failure()
         uses: actions/upload-artifact@v7
@@ -134,7 +134,7 @@ jobs:
       - name: Install backend dependencies
         run: pip install -r backend/requirements-dev.txt -c backend/schema/requirements.txt
       - name: Complete core backend verification
-        run: make backend-test PYTHON=python
+        run: python scripts/check-ci-budget.py --minutes 5 -- make backend-test PYTHON=python
       - name: PostgreSQL storage and resource diagnostics
         if: always()
         run: |
