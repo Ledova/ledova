@@ -61,7 +61,7 @@ import {
   type RegisterTransferPreparation,
   type TokenCreate,
 } from '@ledova/shared';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, type QueryKey } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react-native';
 import { useState } from 'react';
 import type { AxiosInstance } from 'axios';
@@ -604,6 +604,10 @@ const companyOfficerPage = (
   <TeamScreen route={{ key: 'accept-first-officer', name: 'Team', params: { accept: false } }} />
 );
 const settled = () => waitFor(() => expect(client.isFetching()).toBe(0));
+const refetchExact = (queryKey: QueryKey) =>
+  act(async () => {
+    await client.refetchQueries({ queryKey, exact: true });
+  });
 const importPosts = () =>
   api.post.mock.calls.filter(([url]) => url === URLS.BASE || url.startsWith(URLS.REGISTER_IMPORTS));
 const outputPosts = () => api.post.mock.calls.filter(([url]) => /\/register\/|\/pack\/$/.test(url));
@@ -1960,9 +1964,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
   const invitationPosts = () => api.post.mock.calls.filter(([url]) => url === URLS.MEMBER_INVITATION_SEND_EMAIL);
   expect(invitationPosts()).toHaveLength(1);
   directoryFailure = true;
-  await act(async () => {
-    await client.refetchQueries({ queryKey: ownershipCompaniesKey(owner), exact: true });
-  });
+  await refetchExact(ownershipCompaniesKey(owner));
   expect(await screen.findByText('Your company access could not be confirmed.')).toBeTruthy();
   expect(screen.queryByLabelText('Intended recipient email')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Retry original company member action' })).toBeNull();
@@ -2044,9 +2046,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
   const pendingVesting = vestings[0].uuid;
   const staleVestingAction = screen.getByRole('button', { name: 'Record vesting' }).props.onAccessibilityTap;
   preferencesFailure = true;
-  await act(async () => {
-    await client.refetchQueries({ queryKey: USER_PREFERENCES_QUERY_KEY, exact: true });
-  });
+  await refetchExact(USER_PREFERENCES_QUERY_KEY);
   expect(await screen.findByText('Your account could not be loaded.')).toBeTruthy();
   expect(screen.queryByLabelText('Shares in this event')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Record vesting' })).toBeNull();
@@ -2423,9 +2423,7 @@ it('associates a member by invitation code, switches to their company on Dashboa
   await settled();
   await view.rerender(awardPage);
   own = { ...ADMINISTRATION, capabilities: ['read_register'] };
-  await act(async () => {
-    await client.refetchQueries({ queryKey: ownAppointmentsKey(owner), exact: true });
-  });
+  await refetchExact(ownAppointmentsKey(owner));
   await view.rerender(<ShareholdersScreen />);
   expect(await screen.findByText('5 FND shares · 62.50% of class')).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Add shareholder' })).toBeNull();
@@ -2618,17 +2616,13 @@ it('records an accepted officer invitation without changing the chosen company, 
   });
   const unopened = { company: ADMINISTERED.uuid, token: PREFERENCE.uuid };
   own = { ...ADMINISTRATION, capabilities: ['approve'] };
-  await act(async () => {
-    await client.refetchQueries({ queryKey: ownAppointmentsKey(owner), exact: true });
-  });
+  await refetchExact(ownAppointmentsKey(owner));
   await view.rerender(<ShareClassScreen route={{ key: 'approver-class', name: 'ShareClass', params: unopened }} />);
   expect(await screen.findByText(savedTerms)).toBeTruthy();
   expect(screen.queryByRole('header', { name: 'Ledger setup' })).toBeNull();
   await view.rerender(<></>);
   own = ADMINISTRATION;
-  await act(async () => {
-    await client.refetchQueries({ queryKey: ownAppointmentsKey(owner), exact: true });
-  });
+  await refetchExact(ownAppointmentsKey(owner));
   await view.rerender(<ShareClassScreen route={{ key: 'unopened-class', name: 'ShareClass', params: unopened }} />);
   expect(await screen.findByRole('header', { name: 'Ledger setup' })).toBeTruthy();
   expect(screen.queryByRole('header', { name: 'Class details' })).toBeNull();
@@ -3091,9 +3085,7 @@ it('records an accepted officer invitation without changing the chosen company, 
   const stalePackAction = screen.getByRole('button', { name: 'Download (company pack)' }).props.onAccessibilityTap;
   const beforePack = outputPosts().length;
   own = { ...ADMINISTRATION, capabilities: ['read_register'] };
-  await act(async () => {
-    await client.refetchQueries({ queryKey: ownAppointmentsKey(owner), exact: true });
-  });
+  await refetchExact(ownAppointmentsKey(owner));
   expect(await screen.findByText('A current administrator appointment for this company is required.')).toBeTruthy();
   expect(screen.queryByText('For Synthetic protected recipient')).toBeNull();
   expect(screen.queryByText('Instruction: Synthetic private instruction')).toBeNull();
@@ -3101,9 +3093,7 @@ it('records an accepted officer invitation without changing the chosen company, 
   await act(async () => stalePackAction());
   expect(outputPosts()).toHaveLength(beforePack);
   own = ADMINISTRATION;
-  await act(async () => {
-    await client.refetchQueries({ queryKey: ownAppointmentsKey(owner), exact: true });
-  });
+  await refetchExact(ownAppointmentsKey(owner));
   expect((await screen.findByLabelText('Pack recipient')).props.value).toBe('Synthetic pack recipient');
   expect(screen.getByLabelText('Pack instruction reference').props.value).toBe('Synthetic pack instruction');
   await fireEvent.press(screen.getByRole('button', { name: 'Download (company pack)' }));
@@ -3230,21 +3220,14 @@ it('records an accepted officer invitation without changing the chosen company, 
   expect(shares.mock.calls[4]).toEqual(sheet('synthetic.pdf'));
   expect(api.get.mock.calls).toContainEqual([URLS.REGISTER_MEMBER_DOCUMENT_FILE(document.uuid), bytes]);
   own = { ...ADMINISTRATION, capabilities: [] };
-  await act(async () => {
-    await client.refetchQueries({ queryKey: ownAppointmentsKey(owner), exact: true });
-  });
+  await refetchExact(ownAppointmentsKey(owner));
   expect(await screen.findByText(/The selected company is unavailable for this page/)).toBeTruthy();
   expect(screen.queryByText('synthetic.pdf')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Add (documents)' })).toBeNull();
   await view.rerender(certificatesPage);
   expect(await screen.findByText('Transfer')).toBeTruthy();
   refused = true;
-  await act(async () => {
-    await client.refetchQueries({
-      queryKey: ['member-records', 'profile-one', 'account-one', getSessionEpoch()],
-      exact: true,
-    });
-  });
+  await refetchExact(['member-records', 'profile-one', 'account-one', getSessionEpoch()]);
   await waitFor(() => expect(screen.queryByText('Certificate records')).toBeNull());
   expect(screen.queryByText('Transfer')).toBeNull();
   expect(destinationOf({ type: 'publication', event: 'published', kind: 'meeting_notice' })).toBeUndefined();

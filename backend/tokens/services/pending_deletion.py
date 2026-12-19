@@ -1,5 +1,4 @@
 from django.apps import apps
-from django.db.models import Q
 from rest_framework.exceptions import NotFound, ValidationError
 
 from companies.models import CompanyCapability, DeletionScope
@@ -29,10 +28,6 @@ NO_ADMINISTRATOR = "A current company administrator is required to delete this i
 RECORD_GONE = "This record no longer exists. Refresh first."
 
 
-def _unnotified(data):
-    return Q(pk__in=[])
-
-
 def allotment_part_rows(rows, model):
     for field in ALLOTMENT_PARTS:
         identifier = rows[model][0][f"{field}_id"]
@@ -48,7 +43,7 @@ def proposal_rows(proposal):
     if model.__name__ == "RegisterAllotment":
         allotment_part_rows(rows, model)
     related_rows(rows, {decision}, NOT_SUPPORTED)
-    return follow_ups(rows, _unnotified)
+    return follow_ups(rows)
 
 
 def delete_proposal(*, actor, proposal):
@@ -97,6 +92,6 @@ def delete_member_invitation(*, actor, invitation):
             actor_id=current.pk,
             appointment_id=appointment,
             scope=DeletionScope.INVITATION,
-            rows=follow_ups(rows, _unnotified),
+            rows=follow_ups(rows),
             expires_at=expires_at,
         )

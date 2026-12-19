@@ -12,6 +12,7 @@ import {
   allPeopleKey,
   entriesKey,
   transfersKey,
+  recordRow,
   useHeldRecords,
   useRegisterTransfers,
   useRegisterSectionReadiness,
@@ -67,14 +68,8 @@ export function ClassTransfers({
     );
   };
   const supported = register.initialized;
-  const rows: RecordRow<ReactNode>[] = (transfers.data ?? []).map((transfer) => ({
-    uuid: transfer.uuid,
-    stage: transfer.stage,
-    companyEventOn: transfer.companyEventOn,
-    createdAt: transfer.createdAt,
-    shown: privateReady,
-    held: heldRecords.has(transfer.uuid),
-    render: ({ collapsed, ruled }) => (
+  const rows: RecordRow<ReactNode>[] = (transfers.data ?? []).map((transfer) =>
+    recordRow(transfer, privateReady, heldRecords.has(transfer.uuid), ({ collapsed, ruled }) => (
       <TransferRecord
         landed={landed?.record === transfer.uuid ? landed : undefined}
         transfer={transfer}
@@ -88,8 +83,8 @@ export function ClassTransfers({
         reviewTarget={reviewTarget}
         onReviewChange={reviewChanged}
       />
-    ),
-  }));
+    )),
+  );
   const prepareAction = privateReady && steps?.prepare && (
     <PageLink
       primary
