@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient, type QueryClient, type QueryKey } from '@tanstack/react-query';
 import {
   confirmedRegisterRead,
   hasCurrentRegisterReadAuthority,
@@ -10,6 +10,15 @@ import {
   type OwnCompanyAppointment,
 } from '@ledova/shared';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
+
+export function settledQueryGuard(guard: () => void, client: QueryClient, key: QueryKey, noun: string) {
+  return () => {
+    guard();
+    const state = client.getQueryState(key);
+    if (state?.status !== 'success' || state.fetchStatus !== 'idle')
+      throw new Error(`Refresh the ${noun} before continuing.`);
+  };
+}
 
 export function useRegisterReadCheck(
   owner: OrderSubmissionOwner,
