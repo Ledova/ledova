@@ -11,30 +11,22 @@ interface AuthHeaderProps {
 
 export function AuthHeader({ title, documentTitle, icon, children, review = false }: AuthHeaderProps) {
   useTabTitle(documentTitle ?? (typeof title === 'string' ? title : undefined));
+  const rootClass = review ? 'text-center mb-8' : 'text-center mb-6';
+  const iconWrapperClass = review ? 'flex justify-center mb-4' : 'flex justify-center mb-3';
+  const iconClass = review
+    ? 'p-3 rounded-full bg-surface-raised border border-border'
+    : 'p-2 rounded-full bg-surface-raised border border-border';
+  const titleClass = review
+    ? 'mb-2 font-display text-3xl tracking-[-0.01em] text-text-primary'
+    : 'font-display text-3xl tracking-[-0.01em] text-text-primary';
   return (
-    <div className={review ? 'text-center mb-8' : 'text-center mb-6'}>
+    <div className={rootClass}>
       {icon && (
-        <div className={review ? 'flex justify-center mb-4' : 'flex justify-center mb-3'}>
-          <div
-            className={
-              review
-                ? 'p-3 rounded-full bg-surface-raised border border-border'
-                : 'p-2 rounded-full bg-surface-raised border border-border'
-            }
-          >
-            {icon}
-          </div>
+        <div className={iconWrapperClass}>
+          <div className={iconClass}>{icon}</div>
         </div>
       )}
-      <h1
-        className={
-          review
-            ? 'mb-2 font-display text-3xl tracking-[-0.01em] text-text-primary'
-            : 'font-display text-3xl tracking-[-0.01em] text-text-primary'
-        }
-      >
-        {title}
-      </h1>
+      <h1 className={titleClass}>{title}</h1>
       {children}
     </div>
   );

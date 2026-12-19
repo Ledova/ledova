@@ -71,14 +71,10 @@ export const notificationsService = {
 
   async unregisterToken(): Promise<void> {
     const token = await SecureStore.getItemAsync(PUSH_TOKEN_KEY).catch(() => null);
-    if (!token) {
-      return;
-    }
-    try {
-      await unregisterDeviceToken(apiClient, { pushToken: token });
-    } catch {
-    } finally {
-      await SecureStore.deleteItemAsync(PUSH_TOKEN_KEY).catch(() => undefined);
-    }
+    if (!token) return;
+    await unregisterDeviceToken(apiClient, { pushToken: token })
+      .catch(() => undefined)
+      .then(() => SecureStore.deleteItemAsync(PUSH_TOKEN_KEY))
+      .catch(() => undefined);
   },
 };

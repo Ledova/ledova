@@ -94,6 +94,15 @@ def reverse_relations(model):
     ]
 
 
+def refuse_unlisted_relations(model, selected, allowed):
+    for related in reverse_relations(model):
+        if (
+            related.related_model not in allowed
+            and related.related_model._base_manager.filter(**{f"{related.field.attname}__in": selected}).exists()
+        ):
+            raise ValidationError(NOT_SUPPORTED)
+
+
 def related_rows(rows, allowed, error, *, exclude=(), detached=None, detached_target=None, alias=None):
     alias = alias or current_alias()
     queue = deque(owner for owner in rows if owner not in exclude)
@@ -165,13 +174,7 @@ def _company_rows(company):
         for label, scope in SCOPES.items()
     }
     for model, records in rows.items():
-        selected = [row[model._meta.pk.attname] for row in records]
-        for related in reverse_relations(model):
-            if (
-                related.related_model not in rows
-                and related.related_model._base_manager.filter(**{f"{related.field.attname}__in": selected}).exists()
-            ):
-                raise ValidationError(NOT_SUPPORTED)
+        refuse_unlisted_relations(model, [row[model._meta.pk.attname] for row in records], rows)
     associations = [str(row["uuid"]) for row in rows[apps.get_model("tokens.MemberAssociation")]]
     return follow_ups(rows, lambda data: Q(**{f"{data}__record__in": associations}))
 
