@@ -22,10 +22,7 @@ export function AppointmentRecord({
   const [declarationShown, setDeclarationShown] = useState(false);
   const person = teamRecord && 'email' in appointment ? appointment : null;
   const title = person ? person.name || person.email : companyName;
-  const declaration =
-    !teamRecord && appointment.source !== 'legacy_owner' && 'declarationText' in appointment
-      ? appointment.declarationText
-      : '';
+  const declaration = !teamRecord && 'declarationText' in appointment ? appointment.declarationText : '';
   const revocable = appointment.status !== 'revoked';
   const blockedReason = revocable ? appointment.revocationBlockedReason : null;
   return (

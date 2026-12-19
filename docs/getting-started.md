@@ -55,8 +55,9 @@ migrations and the role check
 requires `DEBUG`; `--force` is only for a throwaway database deliberately running without it. It
 is never part of the Compose migration chain.
 
-The command requires the configured migration connection to write synthetic historical fixtures;
-the app and operator roles keep their normal restrictions.
+The command requires the configured migration connection to write synthetic fixtures; the founder's
+administrator appointment goes through the normal signup authority request and admission, and the
+app and operator roles keep their normal restrictions.
 
 The password comes from `--password`, `LEDOVA_DEMO_PASSWORD`, or a generated value the command
 prints. Every run applies it to every seeded account: the testers, the synthetic staff and the

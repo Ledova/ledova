@@ -152,7 +152,7 @@ Invitation rules:
 Revocation rules:
 
 - Revocation is permanent and keeps the full history. A replacement comes only through a new
-  invitation; no self-declaration restores an initial or legacy-owner appointment.
+  invitation; no self-declaration restores an initial appointment.
 - You can revoke your own appointment unless you're the company's only administrator.
 - Administrators may revoke an initial appointment or another administrator's appointment.
 - A company's only administrator can't revoke their own appointment: a revoked appointment can't be
@@ -164,8 +164,8 @@ Revocation rules:
 
 ## What an appointment records
 
-An appointment has exactly one source: an admitted initial request, an accepted invitation, or the
-retired owner upgrade. Besides its capabilities and expiry
+An appointment has exactly one source: an admitted initial request or an accepted invitation.
+Besides its capabilities and expiry
 ([company capabilities](README.md#company-capabilities)), it records the appointee, their profile
 and the declaration they accepted. Appointments, requests, withdrawals, accepted invitations
 and revocations cannot be edited or deleted on their own; they go only with the whole
@@ -173,14 +173,11 @@ and revocations cannot be edited or deleted on their own; they go only with the 
 An invitation that was never accepted can be deleted on its own.
 
 - Signup admission records the accepted 2026-12-10 authority and Terms declaration. Invitation acceptance
-  keeps its own 2026-10-04 declaration, as do the receipts of companies activated before activation
-  was removed; a person accepting a limited invitation does not declare workspace administration. Earlier admitted declarations keep their
+  keeps its own 2026-10-04 declaration; a person accepting a limited invitation does not declare workspace administration. Earlier admitted declarations keep their
   original version and text.
 - An administrator's later acceptance of the current signup Terms is kept separately, with the
   person, profile, company, appointment, version, text and time. It grants no capability and does
   not rewrite the appointment.
-- Legacy-owner appointments, from the retired owner upgrade, carry personal administration and all
-  six delegatable capabilities and no declaration. A fresh installation creates none.
 - Supporting files keep the private-file lifecycle
   ([retention](../engineering/security.md#deletion-and-retention)).
 
@@ -194,8 +191,7 @@ staff permissions supply no administration.
 ### The draft setup exception
 
 Before a company has its initial appointment, its current owner, if active and email-verified, can
-edit the draft. Any admitted initial appointment, or a legacy-owner
-appointment, closes the exception for good; a revoked, expired or hidden initial appointment and a
+edit the draft. Any admitted initial appointment closes the exception for good; a revoked, expired or hidden initial appointment and a
 later change of owner cannot reopen it. A pending request leaves the draft editable, so admission
 rechecks the captured details.
 

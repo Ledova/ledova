@@ -2113,7 +2113,7 @@ export interface ApiComponents {
       status: ApiComponents['schemas']['CompanyAppointmentStatusEnum'];
       uuid: string;
     };
-    CompanyAppointmentSourceEnum: 'initial' | 'invitation' | 'legacy_owner';
+    CompanyAppointmentSourceEnum: 'initial' | 'invitation';
     CompanyAppointmentStatusEnum: 'active' | 'expired' | 'revoked';
     CompanyAuthorityDeclarationVersionEnum: '2026-10-04';
     CompanyAuthorityRequest: {

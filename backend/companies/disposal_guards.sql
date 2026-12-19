@@ -328,8 +328,6 @@ BEGIN
                 JOIN authentication_customuser actor ON actor.id = principal
                 WHERE issuer.uuid = NEW.company_id AND issuer.owner_id = actor.id AND issuer.status = 'draft'
                     AND actor.is_active AND actor.is_email_verified
-                    AND NOT EXISTS (SELECT 1 FROM companies_companylegacyownersource source
-                        WHERE source.company_id = issuer.uuid)
                     AND NOT EXISTS (SELECT 1 FROM companies_companyappointment root
                         WHERE root.company_id = issuer.uuid AND root.request_id IS NOT NULL))))
         THEN
