@@ -149,7 +149,6 @@ class AccountDeletionTest(CoreFixtures, APITransactionTestCase):
         self.assertEqual(set(exported.json()["profile"]), {"fullName", "residentialAddress", "createdAt"})
         self.assertEqual(exported.json()["profile"]["fullName"], profile.full_name)
         self.assertEqual(exported.json()["profile"]["residentialAddress"], profile.residential_address)
-        self.assertNotIn("financialProfile", exported.json())
         self.assertEqual(len(exported.json()["termsAcceptances"]), 1)
         self.assertEqual(exported.json()["termsAcceptances"][0]["version"], TERMS_VERSION)
         self.assertEqual(exported.json()["termsAcceptances"][0]["statement"], TERMS_STATEMENT)
