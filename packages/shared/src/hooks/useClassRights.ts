@@ -6,12 +6,12 @@ import { READ_TIMING } from '../constants/api';
 import { downloadClassRightsFile, getClassRights } from '../services/class-rights';
 import type { ClassRightsDocument, ClassRightsRevision } from '../types';
 import { classRightsOpeningDraft, isRightsAttributes } from '../utils/class-rights';
+import { isDocument } from '../utils/class-rights-receipts';
 import { isCalendarDate } from '../utils/date';
 import { downloadedFile, type FileDelivery } from '../utils/downloads';
 import { createUserFriendlyError, failureSentence } from '../utils/errors';
 import { guardedCall } from '../utils/guarded';
 import { assertNextPageAdvances, getNextPageParam } from '../utils/pagination';
-import { isUuid } from '../utils/validation';
 import { useApiClient } from './useApiClient';
 import { useClassRightsWriter } from './useClassRightsWriter';
 import { registerClassesKey } from './useCompanyOwnership';
@@ -24,23 +24,6 @@ export function classRightsKey(owner: OrderSubmissionOwner | null, token: string
 }
 
 const DOWNLOAD_FAILED = 'The class document could not be downloaded. Try again.';
-
-function isDocument(document: ClassRightsDocument, company: string) {
-  return (
-    !!document &&
-    document.company === company &&
-    isUuid(document.evidence) &&
-    document.providedBy === 'company' &&
-    document.documentType === 'class_rights' &&
-    typeof document.name === 'string' &&
-    !!document.name.trim() &&
-    Number.isSafeInteger(document.fileSize) &&
-    document.fileSize > 0 &&
-    typeof document.mimeType === 'string' &&
-    !!document.mimeType.trim() &&
-    /^[0-9a-f]{64}$/.test(document.sha256)
-  );
-}
 
 export function useClassRights(
   token: string,
