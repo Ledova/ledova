@@ -6,7 +6,6 @@ import {
   type useAwardVestingForm,
 } from '@ledova/shared';
 import { ErrorText } from '../../components/Ledger';
-import { useThemedStyles } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 
 export type AwardFormProps = Omit<Parameters<typeof useAwardForm>[0], 'newKey' | 'session'> & { onCancel: () => void };
@@ -16,16 +15,6 @@ export type AwardVestingFormProps = Omit<Parameters<typeof useAwardVestingForm>[
 export type AwardAdjustmentFormProps = Omit<Parameters<typeof useAwardAdjustmentForm>[0], 'newKey' | 'session'> & {
   onCancel: () => void;
 };
-
-export function useFormStyles() {
-  return useThemedStyles((theme) => {
-    const ruled = { paddingTop: theme.spacing.md, borderTopWidth: 1, borderTopColor: theme.colors.border.subtle };
-    return {
-      ruled: { ...ruled, gap: theme.spacing.md },
-      fields: { gap: theme.spacing.md },
-    };
-  });
-}
 
 export function FormFailure({ error, held }: { error: string; held: boolean }) {
   const styles = useCompanyStyles();
