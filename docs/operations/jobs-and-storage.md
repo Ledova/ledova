@@ -49,6 +49,12 @@ manager, as Procrastinate's own builtin `remove_old_jobs` does: a succeeded job 
 finished, and a failed, cancelled or aborted job thirty days after. A job still to do or running is
 never removed, however old, so a job that keeps retrying stays until it finishes.
 
+It also clears expired data and abandoned signups in the same run through the operator
+connection: `flushexpiredtokens` and `clearsessions` remove expired JWT and Django session rows,
+email-verification codes past their ten-minute lifetime lose the code, sent time and attempts, and
+`purge_abandoned_signups` erases up to 100 unfinished signups with no protected history after
+thirty days without signup or sign-in activity.
+
 Staff retry a failed job from the admin's Procrastinate jobs page with Retry Job, which needs the
 record. To keep older records for an investigation or an audit, copy them out of
 `procrastinate_jobs` and `procrastinate_events` before the next run.

@@ -188,11 +188,12 @@ The [principles](README.md#principles) apply; in particular, do not add:
   query-parameter fields and the utility-type preferences on `packages/shared/src/types/`. Clients
   type-check against the generated contracts ([the API type drift
   gate](gates.md#the-api-type-drift-gate)).
-- **Imports.** Relative paths never climb: import your own folder with `./` and everything else
-  through an alias in `dashboard/tsconfig.app.json` (`@components`, `@hooks`, `@pages`,
-  `@services`, `@utils`) or as `@ledova/shared`
-  ([shared package imports](#clients-and-the-shared-package)). The only `../` paths are tests
-  reaching `testSupport/` and `testSupport/` reaching `packages/shared/tests/fixtures`.
+- **Imports.** In non-test source relative paths never climb: import your own folder with `./` and
+  everything else through an alias in `dashboard/tsconfig.app.json` (`@components`, `@hooks`,
+  `@pages`, `@services`, `@utils`) or as `@ledova/shared`
+  ([shared package imports](#clients-and-the-shared-package)). The
+  [frontend import gate](gates.md#the-frontend-import-gate) skips tests and `testSupport/`, which
+  use `../` paths, including tests importing other pages and `packages/shared/tests/fixtures`.
 - **Tests.** A test sits beside the file it covers and takes its name (`index.test.tsx` for a page
   journey); helpers for tests in more than one folder live in `testSupport/`, as in
   `dashboard/src/testSupport/`. A move updates `vi.mock` paths in the same change, because a mock whose
