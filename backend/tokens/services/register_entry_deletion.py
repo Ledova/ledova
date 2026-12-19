@@ -38,7 +38,7 @@ from tokens.services.register import member_identities
 from tokens.services.register_authority import preparer_appointment, register_command
 from tokens.services.register_events import with_company_event_dates
 
-DELETABLE_KINDS = (RegisterEntryKind.ISSUE, RegisterEntryKind.TRANSFER, RegisterEntryKind.CORRECTION)
+DELETABLE_KINDS = (RegisterEntryKind.ISSUE, RegisterEntryKind.TRANSFER)
 SOURCES = (
     (RegisterAllotment, "register_entry"),
     (RegisterGrant, "register_entry"),
@@ -47,7 +47,7 @@ SOURCES = (
 NO_ENTRY_PREPARER = "A current company administrator or preparer is required to delete this entry."
 OPENING_KEPT = "The opening can't be deleted. To start the class again, delete the share class."
 COPIED_OPENING_KEPT = "A copied opening correction can't be deleted. Correct the copied opening again instead."
-ENTRY_KEPT = "Only an issue, transfer or correction recorded here can be deleted."
+ENTRY_KEPT = "Only an issue or transfer recorded here can be deleted."
 
 
 def deletable_entries(token, actor, entries):
