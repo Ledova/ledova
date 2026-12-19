@@ -1,5 +1,5 @@
 import { Field, TextArea, TextInput } from '@components/Field';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useRunningAction } from '@hooks/useRunningAction';
 import {
   FIELD_LIMITS,
@@ -10,6 +10,7 @@ import {
   MEMBER_INVITATION_STATUS_LABELS,
   INVITATION_FIELDS,
   useMemberAccessForm,
+  useMemberAccessView,
   useHeldChange,
 } from '@ledova/shared';
 import { Outcome, Section, Loading, LoadError, QueryLoadError, Failure } from '@components/Ledger';
@@ -64,17 +65,8 @@ export function CompanyMemberAccess({
   useHeldChange(held, onHeldChange);
   const candidateOf = new Map(candidates.map((candidate) => [candidate.uuid, candidate]));
   const { running, track } = useRunningAction();
-  const [invitationView, setInvitationView] = useState({
-    open: false,
-    target: '',
-    receipt: access.invitationReceipt,
-  });
-  const inviting = invitationView.open && invitationView.receipt === access.invitationReceipt;
-  const setInviting = (open: boolean) =>
-    setInvitationView((current) => ({ ...current, open, receipt: access.invitationReceipt }));
-  const [revokeMember, setRevokeMember] = useState('');
-  const [revoking, setRevoking] = useState<{ uuid: string; name: string } | null>(null);
-  const [withdrawing, setWithdrawing] = useState<{ uuid: string; name: string } | null>(null);
+  const view = useMemberAccessView(company, inviteMember, member, access.invitationReceipt);
+  const { revoking, withdrawing } = view;
   const retryAction = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (access.retry && !access.busy) {
@@ -85,24 +77,20 @@ export function CompanyMemberAccess({
   const reasonField = useRef<HTMLTextAreaElement>(null);
   const cancelledRevoke = useRef('');
   useEffect(() => {
-    if (revokeMember) reasonField.current?.focus();
-  }, [revokeMember]);
+    if (view.revokeMember) reasonField.current?.focus();
+  }, [view.revokeMember]);
   const invite = useRef<HTMLHeadingElement>(null);
   const inviteAction = useRef<HTMLButtonElement>(null);
   const restoreInviteFocus = useRef(false);
-  const shown = !!inviteMember && member?.uuid === inviteMember;
-  const target = `${company}:${inviteMember}`;
-  if (shown && invitationView.target !== target)
-    setInvitationView({ open: true, target, receipt: access.invitationReceipt });
   useEffect(() => {
-    if (inviting) {
+    if (view.inviting) {
       invite.current?.focus();
       invite.current?.scrollIntoView?.({ block: 'start' });
     } else if (restoreInviteFocus.current) {
       restoreInviteFocus.current = false;
       inviteAction.current?.focus();
     }
-  }, [inviting]);
+  }, [view.inviting]);
   const invitations = access.access?.invitations ?? [];
   const associations = access.access?.associations ?? [];
   const deadline = (item: (typeof invitations)[number]) =>
@@ -136,7 +124,7 @@ export function CompanyMemberAccess({
             />
           </Actions>
         )}
-        <div hidden={inviting} className="space-y-4">
+        <div hidden={view.inviting} className="space-y-4">
           {!access.readFailed && (!access.access || associations.length === 0) && (
             <Section title="People">
               {!access.access ? (
@@ -181,7 +169,7 @@ export function CompanyMemberAccess({
                     <span className="col-span-2 break-words text-xs text-text-muted md:hidden">
                       {association.acceptedEmail} · linked {formatShortDate(association.createdAt)}
                     </span>
-                    {association.current && revokeMember !== association.uuid && (
+                    {association.current && view.revokeMember !== association.uuid && (
                       <div className="col-span-2 flex items-start justify-end md:col-span-3 xl:col-span-1">
                         <PageAction
                           ref={(button) => {
@@ -196,19 +184,19 @@ export function CompanyMemberAccess({
                           onClick={() => {
                             checks.reset();
                             setReason('');
-                            setRevokeMember(association.uuid);
+                            view.setRevokeMember(association.uuid);
                           }}
                         />
                       </div>
                     )}
-                    {association.current && revokeMember === association.uuid && (
+                    {association.current && view.revokeMember === association.uuid && (
                       <form
                         noValidate
                         className="col-span-2 space-y-4 border-t border-border-subtle pt-4 md:col-span-3 xl:col-span-4"
                         onSubmit={(event) => {
                           event.preventDefault();
                           if (!held && checks.check(['reason']))
-                            setRevoking({ uuid: association.uuid, name: memberName(association.member) });
+                            view.setRevoking({ uuid: association.uuid, name: memberName(association.member) });
                         }}
                       >
                         <Field {...checks.field('reason')} label="Company action reason">
@@ -227,7 +215,7 @@ export function CompanyMemberAccess({
                             onClick={() => {
                               checks.reset();
                               cancelledRevoke.current = association.uuid;
-                              setRevokeMember('');
+                              view.setRevokeMember('');
                             }}
                           />
                           <PageAction label="Revoke" context="access" type="submit" disabled={held} />
@@ -284,7 +272,7 @@ export function CompanyMemberAccess({
                           label="Delete"
                           context={`invitation for ${memberName(item.member)}, ${item.intendedEmail}`}
                           disabled={held}
-                          onClick={() => setWithdrawing({ uuid: item.uuid, name: memberName(item.member) })}
+                          onClick={() => view.setWithdrawing({ uuid: item.uuid, name: memberName(item.member) })}
                         />
                       </div>
                     )}
@@ -294,12 +282,12 @@ export function CompanyMemberAccess({
             </Section>
           )}
         </div>
-        <div hidden={!inviting}>
+        <div hidden={!view.inviting}>
           <Section title="Invite a member">
             {access.admin && (
               <form
                 noValidate
-                hidden={!inviting}
+                hidden={!view.inviting}
                 className="space-y-4"
                 onSubmit={(event) => {
                   event.preventDefault();
@@ -370,7 +358,7 @@ export function CompanyMemberAccess({
                     onClick={() => {
                       checks.reset();
                       restoreInviteFocus.current = true;
-                      setInviting(false);
+                      view.setInviting(false);
                     }}
                   />
                   <PageAction
@@ -387,7 +375,7 @@ export function CompanyMemberAccess({
             )}
           </Section>
         </div>
-        {access.admin && !inviting && (
+        {access.admin && !view.inviting && (
           <Actions>
             <PageAction
               ref={inviteAction}
@@ -397,7 +385,7 @@ export function CompanyMemberAccess({
               disabled={held}
               onClick={() => {
                 checks.reset();
-                setInviting(true);
+                view.setInviting(true);
               }}
             />
           </Actions>
@@ -411,11 +399,11 @@ export function CompanyMemberAccess({
           confirmDisabled={held || !reason.trim() || !access.admin}
           busy={access.busy}
           busyLabel="Revoking…"
-          onClose={() => setRevoking(null)}
+          onClose={() => view.setRevoking(null)}
           onConfirm={() =>
             void Promise.resolve(access.revoke(revoking.uuid, reason.trim())).finally(() => {
-              setRevoking(null);
-              setRevokeMember('');
+              view.setRevoking(null);
+              view.setRevokeMember('');
             })
           }
         >
@@ -430,8 +418,10 @@ export function CompanyMemberAccess({
           confirmDisabled={held || !access.admin}
           busy={access.busy}
           busyLabel="Deleting…"
-          onClose={() => setWithdrawing(null)}
-          onConfirm={() => void Promise.resolve(access.remove(withdrawing.uuid)).finally(() => setWithdrawing(null))}
+          onClose={() => view.setWithdrawing(null)}
+          onConfirm={() =>
+            void Promise.resolve(access.remove(withdrawing.uuid)).finally(() => view.setWithdrawing(null))
+          }
         >
           The invitation is deleted for everyone. This can’t be undone.
         </Confirmation>
