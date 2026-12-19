@@ -9,10 +9,9 @@ import { AuthFooter, AuthFooterText, AuthLink } from '../../../components/auth/A
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../navigation/AppNavigator';
 import { ClipboardTextIcon } from 'phosphor-react-native';
-import { layout } from '../../../styles';
 import { useAppTheme, useThemedStyles } from '../../../contexts';
 import { useReview } from './useReview';
-import { COMPANY_TYPES } from '@ledova/shared';
+import { COMPANY_TYPES, DESIGN_TOKENS } from '@ledova/shared';
 import { PUBLIC_LINKS } from '../../../config/publicLinks';
 import { Action, Actions, Fact, Rows, Section, useCardStyles } from '../../../components/Ledger';
 
@@ -28,7 +27,7 @@ export function ReviewScreen() {
       justifyContent: 'center',
       paddingHorizontal: theme.spacing.md,
       paddingTop: theme.spacing.xs,
-      paddingBottom: layout.screenBottomPadding,
+      paddingBottom: DESIGN_TOKENS.layout.screenBottomPadding,
     },
     sections: {
       gap: theme.spacing.md,
