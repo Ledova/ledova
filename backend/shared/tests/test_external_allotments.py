@@ -7,8 +7,6 @@ from django.utils import timezone
 from rest_framework.test import APITransactionTestCase
 
 from companies.models import CompanyCapability
-from companies.services.authority import DECLARATION_VERSION
-from companies.services.team import accept_team_invitation, issue_team_invitation
 from shared.db import atomic, use_operator
 from shared.tests.core_fixtures import CoreFixtures, import_payload
 from tokens.models import (
@@ -87,16 +85,7 @@ class ExternalAllotmentTest(CoreFixtures, APITransactionTestCase):
             ).status_code,
             409,
         )
-        _, code, _ = issue_team_invitation(
-            requester=self.owner,
-            company_id=self.company.pk,
-            inviter_appointment_id=self.appointment.pk,
-            idempotency_key=uuid4(),
-            capabilities=[CompanyCapability.APPROVE],
-        )
-        approver = accept_team_invitation(
-            requester=self.foreign, code=code, declaration_version=DECLARATION_VERSION, accept_declaration=True
-        )
+        approver = self.appoint(self.foreign, [CompanyCapability.APPROVE])
         self.client.force_authenticate(self.foreign)
         restricted = {**complete, "appointment": str(approver.pk)}
         blocked = self.client.post(f"{endpoint}{identifier}/decision-preview/", restricted, format="json")

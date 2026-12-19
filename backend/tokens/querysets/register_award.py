@@ -11,6 +11,8 @@ class RegisterAwardQuerySet(QuerySet):
         companies = CompanyAppointment.objects.current_company_ids(actor, REGISTER_READERS, at=timezone.now())
         return self.filter(company_id__in=companies)
 
+    register_readable_by = readable_by
+
 
 class RegisterAwardGrantQuerySet(RegisterAwardQuerySet):
     def register_readable_by(self, actor):

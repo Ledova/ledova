@@ -16,8 +16,8 @@ import {
   type RegisterSteps,
 } from '@ledova/shared';
 import { Fact, Rows, ShowMore, Status } from '../../components/Ledger';
-import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { MemberRecords, MemberRow } from './ImportRecord';
+import { Problems } from './ShareholderFields';
 import { useLedgerStyles } from './useLedgerStyles';
 
 export function ImportReview({
@@ -40,7 +40,6 @@ export function ImportReview({
   preview?: RegisterImportDecisionPreview;
 }) {
   const look = useLedgerStyles();
-  const styles = useCompanyStyles();
   const total = formatShareCount(registerImportTotals(proposal.members).total);
   const source = importSourceRecord(proposal);
   return (
@@ -148,13 +147,7 @@ export function ImportReview({
         </View>
       )}
       {proposal.status === 'submitted' && !!preview?.unmetRequirements.length && (
-        <View accessibilityRole="alert" style={look.terms}>
-          {refusalSentences(preview.unmetRequirements, REGISTER_IMPORT_DECISIONS.unmet).map((sentence) => (
-            <Text key={sentence} style={styles.error}>
-              {sentence}
-            </Text>
-          ))}
-        </View>
+        <Problems problems={refusalSentences(preview.unmetRequirements, REGISTER_IMPORT_DECISIONS.unmet)} />
       )}
     </View>
   );

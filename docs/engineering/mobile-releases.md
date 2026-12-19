@@ -103,7 +103,7 @@ alignment, including third-party binaries.
 
 Native builds run only by manual [mobile-native.yml](../../.github/workflows/mobile-native.yml)
 dispatch before a mobile release ([CI](testing.md#ci);
-[11 October decision](../decisions.md#minimum-tests-and-fresh-migrations)). Each platform builds and
+[11 October decision](../decisions.md#tests-within-a-ci-time-budget-and-fresh-migrations)). Each platform builds and
 starts the ordinary Release app and runs the native probe; the `Mobile native checks` verdict needs
 both jobs. Record build results and device or probe gaps in the release record.
 

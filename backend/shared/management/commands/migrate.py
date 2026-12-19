@@ -9,7 +9,7 @@ PROJECT_APPS = frozenset({"authentication", "companies", "integrations", "operat
 OLDER_HISTORY = (
     "This database records {count} migration(s) from an older schema history that are not in this source. "
     "Ledova has no older-database adoption path: rebuild the database from the current migrations "
-    "(docs/decisions.md#minimum-tests-and-fresh-migrations). "
+    "(docs/decisions.md#tests-within-a-ci-time-budget-and-fresh-migrations). "
     "Get the owner's explicit direction before resetting a live database."
 )
 

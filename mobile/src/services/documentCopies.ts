@@ -98,7 +98,7 @@ async function writeViewCopy(
   return { uri: copy.uri, type };
 }
 
-export function shareFile(uri: string, mimeType: string): Promise<void> {
+function shareFile(uri: string, mimeType: string): Promise<void> {
   return Platform.OS === 'ios' ? Sharing.shareAsync(uri) : Sharing.shareAsync(uri, { mimeType });
 }
 

@@ -115,6 +115,13 @@ export function SignUpScreen() {
     );
   };
 
+  const requirement = (text: string, valid: boolean) => (
+    <View style={styles.requirement}>
+      <View style={[styles.requirementDot, form.password && !valid && styles.requirementDotError]} />
+      <Text style={[styles.requirementText, form.password && !valid && styles.requirementTextError]}>{text}</Text>
+    </View>
+  );
+
   return (
     <AuthFormLayout signOutDisabled={account.isSubmitting}>
       <ScreenHeader
@@ -223,38 +230,8 @@ export function SignUpScreen() {
                 below={
                   <View style={styles.passwordRequirements}>
                     <Text style={styles.requirementsTitle}>New passwords must:</Text>
-                    <View style={styles.requirement}>
-                      <View
-                        style={[
-                          styles.requirementDot,
-                          form.password && !passwordValidation.lengthValid && styles.requirementDotError,
-                        ]}
-                      />
-                      <Text
-                        style={[
-                          styles.requirementText,
-                          form.password && !passwordValidation.lengthValid && styles.requirementTextError,
-                        ]}
-                      >
-                        Be at least 8 characters long
-                      </Text>
-                    </View>
-                    <View style={styles.requirement}>
-                      <View
-                        style={[
-                          styles.requirementDot,
-                          form.password && !passwordValidation.notNumeric && styles.requirementDotError,
-                        ]}
-                      />
-                      <Text
-                        style={[
-                          styles.requirementText,
-                          form.password && !passwordValidation.notNumeric && styles.requirementTextError,
-                        ]}
-                      >
-                        Not be entirely numeric
-                      </Text>
-                    </View>
+                    {requirement('Be at least 8 characters long', passwordValidation.lengthValid)}
+                    {requirement('Not be entirely numeric', passwordValidation.notNumeric)}
                   </View>
                 }
               />
