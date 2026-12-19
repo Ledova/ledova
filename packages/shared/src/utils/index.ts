@@ -62,9 +62,11 @@ export {
   registerImportTotals,
 } from './register-imports';
 export {
+  addedMemberDraft,
   allotmentProblems,
   blankAllotment,
   blankMember,
+  editedRows,
   openingSharesError,
   canOpenEmptyRegister,
   memberStarted,
