@@ -146,8 +146,9 @@ it ([what stays with the company](#what-ledova-does-and-what-stays-with-the-comp
 ### Nothing is overwritten
 
 Decisions, withdrawals and revocations are kept with the actual person, appointment and time.
-Register entries cannot be edited. A mistaken issue, transfer or correction is deleted by a current
-preparer after one confirmation, and the later entries are linked again
+Register entries cannot be edited. A mistaken issue or transfer is deleted by a current preparer
+after one confirmation, and the later entries are linked again; retained compensating corrections and
+copied opening corrections cannot be deleted
 ([deleting a register entry](register.md#deleting-a-register-entry);
 [how entries are protected](../engineering/records.md#entries-and-the-hash-chain)). A proposal
 still awaiting a decision can be rejected, or deleted with its decisions by a current preparer or

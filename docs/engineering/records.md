@@ -70,7 +70,15 @@ rewrites the whole history and every hash.
 A register starts empty (sequence 0, supply 0, head 64 zeros) for its own company and class; its
 first entry is the opening, which may be explicitly empty. The kinds are `opening`, `issue`,
 `transfer`, `cessation`, `correction` and `mirror_correction` ([what each
-means](../business/register.md#register-entries)).
+means](../business/register.md#register-entries)). `correction` is retained historical only:
+current write guards accept neither a new `correction` entry nor any new `corrects` link, and the
+former correction proposal tables were removed by `tokens/0002_remove_correction_family`. Its `kind`
+and `corrects_id` remain in the entry hash and preimage, so verification, company pack `entries.json`,
+notice figures, certificate/output-due reversal checks, register/member history responses and the
+web/mobile history labels must keep recognising it. `mirror_correction` is the current copied-opening
+correction: it has no `corrects` link, is never deletable, certified or listed in notice figures, and
+is written only by an applied import correction. `RegisterAwardVestingReversal` is a separate
+award-entitlement fact recorded through `register-award-vesting-reversals/`, not a register entry.
 
 `record_entry` in register_events.py runs only on the operator connection. It locks the head,
 returns the existing entry when an operation UUID repeats with identical values, conflicts when any
@@ -179,12 +187,12 @@ removal of test data still respects. The database guards refuse ordinary deletes
 commands are the exceptions, each through a receipt whose exact-row manifest the guards check: an
 administrator [deletes the company](security.md#account-closure-and-export) or an invitation never
 accepted, and a preparer deletes a share class with all its records
-([class lifecycle](backend.md#company-workflow-api)), a proposal still awaiting a decision, a
-shareholder document, a person nothing on the register names (administration when it removes
-their access) or an issue, transfer or correction entry with the record behind it. Each
-needs current company authority, and a class delete also needs an unchanged version. They keep guards and
-foreign-key checks, grant no delete access to the admin and do not erase an account or another
-company.
+([class lifecycle](backend.md#company-workflow-api)), a pending decision proposal (allotment,
+transfer, grant or import), a shareholder document, a person nothing on the register names
+(administration when it removes their access) or an issue or transfer entry with the record behind
+it. Each needs current company authority, and a class delete also needs an unchanged version. They
+keep guards and foreign-key checks, grant no delete access to the admin and do not erase an account
+or another company.
 
 ## Register commands
 
@@ -225,6 +233,7 @@ attachment and takes the shared decision routes (what admin shows of them is in 
 what](../business/register.md#who-runs-what)); the subject of the shared `<subject>_decided` code is
 `import`, `grant`, `transfer` or `allotment`. A particulars change
 is a one-step edit with no decision routes ([particulars changes API](#particulars-changes-api)).
+A legacy particulars change has no `DELETE` route and stays readable if never applied.
 Beyond the
 shared bindings, each preview digest binds the state named below, and each family adds its own
 requirement codes:
@@ -697,8 +706,9 @@ date, showing Not recorded when that company fact is unknown. Retained earlier f
 
 ### Notice figures format
 
-`prepare_notice_figures` reads the stored register and every issue, transfer and correction entry
-effective on or after the period's first day, up to the head; the opening is never listed. The CSV
+`prepare_notice_figures` reads the stored register and every issue, transfer and retained
+compensating-correction (`correction`) entry effective on or after the period's first day, up to the
+head; the opening and `mirror_correction` copied-opening corrections are never listed. The CSV
 has four sections, each after a heading row:
 
 1. "Figures for the company's notices of share issues and of changes to members and share
@@ -714,14 +724,16 @@ Unknown company dates read `not recorded`; their retained ledger dates remain th
 not an inferred legal-event date. The report does not reconstruct missing history.
 
 An issue row's amount paid is the consideration of the fully paid external allotment that recorded
-it, when `_fully_paid_issues` returns its entry, even after a correction reverses it; any other
+it, when `_fully_paid_issues` returns its entry, even after a retained compensating correction reverses
+it; any other
 issue row reads the literal `not recorded`. A member's amount paid is the register's own and reads
 `not recorded` where not established exactly ([what the figures
 contain](../business/member-records.md#what-the-figures-contain)).
 
 ### Outputs due computation
 
-`outputs_due` reads, in one snapshot, the issue and transfer entries no correction has reversed. An
+`outputs_due` reads, in one snapshot, the issue and transfer entries no retained compensating
+correction has reversed. An
 entry is `certified` when a `certificate` export of its class has the entry's sequence as its
 `register_sequence`, and `noticed` when a `notice_figures` export of its class has `period_from` on
 or before the entry's `effective_on` and `register_sequence` at or after the entry's. A
@@ -870,7 +882,7 @@ It uses the same sections to identify the appointments to include.
 that record who approved what. Every query reaches the company through a foreign key or stored id,
 its own or that of a class the pack read from the company, and names the company wherever the table
 carries it: on the operator connection no policy narrows a read, so those joins are the pack's only
-tenancy guard. An import, correction or particulars change carries `provided_by` (`company`, or
+tenancy guard. An import or particulars change carries `provided_by` (`company`, or
 `staff_verified` for one made before the family was company-run). A company-run record's `evidence`
 names no company document: its copy is of the company's own upload, and its `document_type` is the
 upload's kind. A particulars change carries `previous_particulars`, the database's snapshot of the

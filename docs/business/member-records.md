@@ -287,8 +287,8 @@ names and addresses are those the register gives when the certificate is prepare
 same entry again gives the same file while the register and particulars are unchanged.
 
 The whole certificate is refused when a member has no name or residential address on record, the
-entry is not an issue or transfer in the class's register, or a correction has since reversed the
-entry (the refusal names the correction).
+entry is not an issue or transfer in the class's register, or a retained compensating correction has
+since reversed the entry (the refusal names that correction).
 
 ### Preparing a certificate
 
@@ -316,7 +316,7 @@ not built.
 
 ### What the figures contain
 
-The figures cover every issue, transfer and correction entered on or after the first day of the
+The figures cover every issue, transfer and retained compensating correction entered on or after the first day of the
 period the company asks for, up to the register's latest entry: each entry's signed change for
 each member it changed, the class's issued shares, members and total amount paid at the latest
 entry, and each changed member's particulars, shares held (0 for one who no longer holds any) and
@@ -329,7 +329,7 @@ allotment](issuing-shares.md#external-investor-allotments)'s consideration as it
 any other issue row reads `not recorded`. Amount paid reads `not recorded` where Ledova cannot
 establish it exactly, as for shares received by transfer, and never reads zero for an unknown
 amount; the class total reads `not recorded` unless every current member's amount is established. A
-transfer or correction carries no amount paid. Names and addresses are those the register gives when
+transfer or retained compensating correction carries no amount paid. Names and addresses are those the register gives when
 the figures are prepared, and an unidentified member is printed as the register prints them, not
 refused. A period with no entries lists none.
 
@@ -359,11 +359,11 @@ The **Register outputs due** page in admin shows platform staff every certificat
 figures still due across all companies and classes, earliest known due date first, then by company,
 class and entry number. Rows with unknown deadlines follow the dated rows.
 
-- **Certificates.** Each uncorrected issue or transfer entry is listed until a certificate is
+- **Certificates.** Each issue or transfer entry not reversed by a retained compensating correction is listed until a certificate is
   recorded for its number. An issue's is due two calendar months after its recorded company issue
   date. A transfer's is due one calendar month after its lodgement date when the company recorded
   it, or otherwise after its register date.
-- **Notice figures.** Each uncorrected issue entry, and each uncorrected transfer entry of a
+- **Notice figures.** Each such issue entry, and each such transfer entry of a
   proprietary company, is listed until figures cover it: figures whose period starts on or before
   its ledger date and that run to its number or later. For a company-dated issue or direct transfer,
   they are due 28 days after the company event date.
@@ -374,7 +374,8 @@ date. A direct-transfer certificate still uses its retained lodgement date.
 
 A calendar month ends on the same day number, or the month's last day when shorter, so 31 January
 plus one month is 28 or 29 February. An item is overdue once its due date is before today in
-Sydney's calendar. Openings and corrections are never listed.
+Sydney's calendar. Openings, copied opening corrections (`mirror_correction`) and retained compensating
+corrections (`correction`) are never listed.
 
 The list stores and records nothing, and knows what Ledova prepared, not what the company lodged or
 delivered: an output produced elsewhere, or a certificate the company does not need, stays listed,

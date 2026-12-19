@@ -61,13 +61,14 @@ Every change is an entry:
 | Issue                      | Adds a positive whole number of shares to one member                             |
 | Transfer                   | Moves shares between members; issued shares do not change                        |
 | Cessation                  | Removes a member's entire holding in this class; no current workflow records one |
-| Compensating correction    | Exactly reverses every change of one earlier entry; none is made any more        |
+| Compensating correction    | Exactly reverses every change of one earlier entry; retained history only, none is made or deleted any more |
 | Copied opening correction  | Records the exact difference when the company corrects the opening's records     |
 
 Entries are never edited, and each is linked to the one before, so altered history is detected when
 the register is verified ([the entry chain](../engineering/records.md#entries-and-the-hash-chain)).
-A company can [delete an issue, transfer or correction](#deleting-a-register-entry); the later
-entries are then linked again. Shares are whole numbers,
+A company can [delete an issue or transfer](#deleting-a-register-entry); retained compensating
+corrections and copied opening corrections cannot be deleted. The later entries are then linked
+again. Shares are whole numbers,
 no change takes a holding below zero, and emptying a holding leaves a zero position. A cessation
 covers this class only. Entries name members by member ID, keeping names and residential addresses
 as particulars.
@@ -291,7 +292,7 @@ from the copied rows and the attachments they still have; attachments deleted si
 
 ### Deleting a register entry
 
-A mistaken issue, transfer or correction is deleted rather than reversed. On the web or in the app,
+A mistaken issue or transfer is deleted rather than reversed. On the web or in the app,
 under **Ledger → Activity → Corrections**, a current preparer chooses **Delete** at the end of the entry's row and
 confirms once; it can't be undone. The entry goes with the record behind it: the allotment with its
 agreement and receipt, the grant or the transfer, with their approvals and any
@@ -300,12 +301,13 @@ on file. Later entries move up one place and holdings are recalculated. To recor
 correctly, issue or transfer the shares as usual.
 
 A delete is refused, naming the later entry to delete first and the people it records, when a later entry would take a holding
-below zero or would no longer end or bring back a holding as recorded. A corrected entry is deleted
-after its correction. The opening can't be deleted (delete the share class to start again), nor can a
-copied opening correction (correct the copied opening again).
+below zero or would no longer end or bring back a holding as recorded. The opening can't be deleted
+(delete the share class to start again), nor can a retained compensating correction or a copied
+opening correction (correct the copied opening again).
 
-Compensating corrections are no longer made: delete the mistaken entry and record it again
-instead.
+Compensating corrections are no longer made. A mistaken entry recorded without one is deleted and
+recorded again instead; a retained compensating correction and the entry it reverses stay in
+history.
 
 ### Changing a member's particulars
 
@@ -448,16 +450,16 @@ The former web History address opens Corrections with the same company and class
 prepared in [Documents](member-records.md#preparing-a-certificate).
 
 The same view holds the source opening records and particulars changes. Each record is a compact
-summary, as on Issue shares; selecting it shows or hides its snapshot, documents and decision trail.
+summary, as on Issue shares; selecting it shows or hides its snapshot, documents and, for imports, decision trail.
 Only an unfinished record, a rejected opening record, or a particulars change that was not applied
-shows its status beneath it, with any decisions. An opening record shows its kind and shares, then its
+shows its status beneath it. An opening record shows its kind and shares, then its
 record date and member count; its shareholders sit behind **Show the shareholders**, open while it
 awaits a decision. A particulars change shows the member, then what changed and its as-at date, five
 at a time; its details show who changed the particulars and when, with the particulars before and
 after; one a linked member made reads Changed by: The member, in their Ledova profile. Stages read
 Prepared, Approved, Applied or Rejected (for an import, Reviewed and Confirmed; for a particulars
-change from before the one-step edit that was never applied, Prepared, not applied or Approved, not
-applied), and an import or such an earlier particulars change has an Evidence row
+change from before the one-step edit that was never applied, Prepared, not applied), and an import
+or such an earlier particulars change has an Evidence row
 reading Provided by the company or, before the work became company-run, "Verified by Ledova staff".
 A section that read successfully with nothing to show is left out. An unfinished request keeps its
 class and exact request, and while one is held the company, task and class cannot be changed; its
