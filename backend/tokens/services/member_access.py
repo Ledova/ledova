@@ -46,7 +46,7 @@ from tokens.services.register import (
     imported_membership_dates,
 )
 from tokens.services.register_authority import register_appointment, register_command
-from tokens.services.register_awards import award_quantities
+from tokens.services.register_awards import award_quantities_many
 from tokens.services.register_events import with_company_event_dates
 from tokens.services.register_particulars import apply_profile
 from users.models import UserAccount
@@ -329,7 +329,7 @@ def _member_class_rows(association):
     return classes
 
 
-def _award_row(award):
+def _award_row(award, quantities):
     return {
         "uuid": award.pk,
         "token": award.token_id,
@@ -337,7 +337,7 @@ def _award_row(award):
         "terms_on": award.terms_on,
         "terms": award.terms,
         "schedule": award.schedule,
-        **award_quantities(award),
+        **quantities,
         "vestings": [
             {"uuid": fact.pk, "shares": fact.shares, "vested_on": fact.vested_on} for fact in award.vestings.all()
         ],
@@ -367,12 +367,13 @@ def _award_row(award):
 
 
 def _member_award_rows(association):
-    awards = []
-    for award in RegisterAward.objects.filter(company=association.company, member=association.member).prefetch_related(
-        "vestings", "ends", "vesting_reversals"
-    ):
-        awards.append(_award_row(award))
-    return awards
+    awards = list(
+        RegisterAward.objects.filter(company=association.company, member=association.member).prefetch_related(
+            "vestings", "ends", "vesting_reversals"
+        )
+    )
+    quantities = award_quantities_many(awards)
+    return [_award_row(award, quantities[award.pk]) for award in awards]
 
 
 def _own_record(association):
