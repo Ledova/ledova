@@ -132,7 +132,7 @@ exclude them from the removal count and commands.
 
 #### Access, drafts and pending requests
 
-`useCompanyPageScope` and `RegisterAccess` distinguish checking from denied access. Show a notice
+`CompanyScopedPage` and `RegisterAccess` distinguish checking from denied access. Show a notice
 only after the check settles. Keep account-wide invitation acceptance independent of company access.
 Team can open directly in acceptance mode and retains the receipt while the first company loads.
 Fetch company details or team appointments only with current administration access.
