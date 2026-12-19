@@ -51,10 +51,11 @@ TRANSITIONS = {
         method="delist",
         title="Delist Company",
         alert="danger",
-        heading="PERMANENT ACTION",
+        heading="IRREVERSIBLE STATUS CHANGE",
         intro=(
-            "You are about to permanently delist {name} (ACN: {acn}). This action cannot be undone. "
-            "The company will be removed from the platform and will no longer be able to operate."
+            "You are about to delist {name} (ACN: {acn}). This changes the company's status to Delisted "
+            "and records the time and reason. This terminal status change cannot be undone; the company "
+            "record remains and its ACN stays reserved. Delisting does not delete the company or its records."
         ),
         legend="Delisting Details",
         label="Delisting Reason",
