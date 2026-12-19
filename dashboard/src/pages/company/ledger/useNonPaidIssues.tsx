@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { appointmentForRegisterStep, useNonPaidIssues as useNonPaidIssueModel, type RecordRow } from '@ledova/shared';
+import { registerFocusKey } from '@ledova/shared';
 import { GrantForm } from './GrantForm';
 import { GrantRecord } from './GrantRecord';
 import { LoadError, Loading } from '@components/Ledger';
@@ -114,13 +115,7 @@ export function useNonPaidIssues({
         visible={model.listed}
         collapsed={collapsed}
         ruled={ruled}
-        focusKey={
-          focusRecord?.uuid === grant.uuid
-            ? focusRecord.key
-            : model.prepared === grant.uuid
-              ? model.prepared
-              : undefined
-        }
+        focusKey={registerFocusKey(focusRecord, grant.uuid, model.prepared)}
         onHeldChange={model.recordHeld}
         onSettled={model.refresh}
         classLabel={`${register.token.name} (${register.token.symbol})`}
