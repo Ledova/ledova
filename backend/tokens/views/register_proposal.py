@@ -21,6 +21,15 @@ def proposal_list_schema(*fields):
     return extend_schema_view(list=extend_schema(parameters=parameters))
 
 
+def decision_schema(view):
+    return extend_schema_view(
+        decision_preview=extend_schema(
+            request=view.decision_request_serializer, responses=view.decision_preview_serializer
+        ),
+        decide=extend_schema(request=view.decision_decide_serializer, responses=view.serializer_class),
+    )(view)
+
+
 def with_decisions(queryset, approved_function):
     queryset = queryset.select_related("preparing_appointment__appointee_profile")
     if not approved_function:
@@ -44,10 +53,6 @@ class RegisterProposalViewSet(AuthenticatedReadOnlyViewSet):
     filters = {}
     approved_function = ""
     related = ()
-
-    @staticmethod
-    def create_schema(request, response):
-        return extend_schema(request=request, responses={201: response, 200: response})
 
     def narrow(self, queryset):
         return queryset.register_readable_by(self.request.user)
