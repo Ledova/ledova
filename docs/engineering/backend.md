@@ -250,9 +250,12 @@ that commits first refuses the step and records nothing. Requests, decisions, wi
 revocations are append-only, keep their actual actor, appointment, retry key, digest and
 database-stamped time, and are checked by database triggers; customer requests reach them only
 through the bounded services. The exceptions are `DELETE` on a proposal still awaiting a decision
-(allotments, transfers, grants, imports and particulars changes): the
+(allotments, transfers, grants and imports): the
 `register_proposal_delete` command, under a `proposal` receipt and current preparation authority,
-removes it with its decisions, and an allotment's agreement and contribution. `DELETE` on a member
+removes it with its decisions, and an allotment's agreement and contribution. A particulars change
+has no `DELETE` route or pending deletion: `register-particulars-changes/` serves `GET` list, detail
+and `file/`, and `POST` for the one-step edit; the deletion service accepts only those four
+decision families, and a legacy particulars change left `submitted` is readable only. `DELETE` on a member
 invitation or a team invitation that was never accepted runs `invitation_delete` under an
 `invitation` receipt and current administration. `DELETE` on a shareholder document runs
 `register_document_delete` under a `document` receipt and current preparation authority; it removes
@@ -261,12 +264,13 @@ the document's stored file too when nothing else references it. `DELETE` on a pe
 nothing on the register names them; it needs preparation, or administration when the person has
 member invitations or access. The people list reports `deletable`. `DELETE` on a register entry
 (`tokens/<class>/register/entries/<entry>/`) runs `register_entry_delete` under an `entry` receipt
-and current preparation authority for an issue, transfer or correction. It removes the record
-behind the entry with its approvals (and an allotment's agreement and contribution) and any
-cessation the entry recorded, detaches particulars it captured, and refuses,
-naming the later entry to delete first, when a later entry would go below zero or no longer end or
-bring back a holding as recorded; the database then links the later entries again. The entries list
-reports `deletable` per reader. An uncertain reply is resolved by resending the exact original body
+and current preparation authority for an issue or transfer with the allotment, grant or transfer
+record behind it. It removes that record with its approvals (and an allotment's agreement and
+contribution) and any cessation the entry recorded, detaches particulars it captured, and refuses
+the opening, a retained compensating correction (`correction`) and a copied-opening correction
+(`mirror_correction`). It also refuses, naming the later entry to delete first, when a later entry
+would go below zero or no longer end or bring back a holding as recorded; the database then links
+the later entries again. The entries list reports `deletable` per reader. An uncertain reply is resolved by resending the exact original body
 and key: current read access recovers the retained receipt, even after the appointment has
 expired or the proposal has changed stage. No replay after process loss is promised, and a client
 never infers success from a lost response.

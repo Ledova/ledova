@@ -14,8 +14,9 @@ import { failureSentence } from '../utils/errors';
 import { guardedCall } from '../utils/guarded';
 import { readGuardedPages } from '../utils/pagination';
 import { currentAppointment } from '../utils/register-commands';
+import { queryStateReady } from './queryReadiness';
 import { useApiClient } from './useApiClient';
-import { ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
+import { ownAppointmentsKey, queryReady, useOwnAppointments } from './useOwnAppointments';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
 import { USER_PREFERENCES_QUERY_KEY } from './useUserPreferences';
 
@@ -123,14 +124,10 @@ export function useCompanyTeam({
     const latest = rows?.find((item) => item.uuid === target.uuid && item.company === target.company);
     const authority = client.getQueryData<OwnCompanyAppointment[]>(ownKey) ?? [];
     return (
-      state?.status === 'success' &&
-      state.fetchStatus === 'idle' &&
+      queryStateReady(state) &&
       latest?.status !== 'revoked' &&
       !!latest &&
-      (!('name' in target) ||
-        (client.getQueryState(ownKey)?.status === 'success' &&
-          client.getQueryState(ownKey)?.fetchStatus === 'idle' &&
-          administers(authority, target.company)))
+      (!('name' in target) || (queryReady(client, ownKey) && administers(authority, target.company)))
     );
   };
   const confirm = (appointment: OwnCompanyAppointment | CompanyTeamAppointment, companyName: string) => {
@@ -228,8 +225,7 @@ export function useCompanyTeam({
     const current = latest.find((item) => item.uuid === source?.uuid && item.company === company);
     const administrator = administers(latest, company);
     if (
-      client.getQueryState(ownKey)?.status !== 'success' ||
-      client.getQueryState(ownKey)?.fetchStatus !== 'idle' ||
+      !queryReady(client, ownKey) ||
       !current ||
       !currentAppointment(current) ||
       !source ||

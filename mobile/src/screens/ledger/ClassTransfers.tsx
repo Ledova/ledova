@@ -1,0 +1,199 @@
+import { useCallback, useEffect, useLayoutEffect, useState, type ReactNode, type RefObject } from 'react';
+import { Text, View, type ViewInstance } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  DESTINATIONS,
+  REGISTER_TRANSFER_COPY as COPY,
+  TRANSFER_GROUPS,
+  allPeopleKey,
+  entriesKey,
+  refetchCurrentRegisterRead,
+  registerHoldersKey,
+  registerSteps,
+  transfersKey,
+  useHeldRecords,
+  useRegisterTransfers,
+  type OrderSubmissionOwner,
+  type RecordRow,
+  type TokenHoldersResponse,
+} from '@ledova/shared';
+import { Action, Actions, LoadError, QueryLoadError, Loading, useCardStyles } from '../../components/Ledger';
+import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
+import { orderSubmissionSession } from '../../services/orderSubmissions';
+import { GroupedRecords } from './GroupedRecords';
+import { TransferRecord } from './TransferRecord';
+import { useLedgerStyles } from './useLedgerStyles';
+import { settledQueryGuard, useRegisterReadCheck } from './useRegisterReadCheck';
+
+type Landing = SignedInStackParamList['TransferShares'];
+
+export function ClassTransfers({
+  owner,
+  company,
+  register,
+  guard,
+  accountGuard,
+  sourceReady,
+  landing,
+  refreshRef,
+  onBusyChange,
+  onOpen,
+  onFocusRecord,
+  onPrepare,
+  onSetup,
+}: {
+  owner: OrderSubmissionOwner;
+  company: string;
+  register: TokenHoldersResponse;
+  guard: () => void;
+  accountGuard: () => void;
+  sourceReady: boolean;
+  landing: Landing;
+  refreshRef: RefObject<() => Promise<unknown>>;
+  onBusyChange: (busy: boolean) => void;
+  onOpen: () => void;
+  onFocusRecord: (record: ViewInstance) => void;
+  onPrepare: () => void;
+  onSetup: () => void;
+}) {
+  const card = useCardStyles();
+  const look = useLedgerStyles();
+  const client = useQueryClient();
+  const token = register.token.uuid;
+  const { appointments, readable, check } = useRegisterReadCheck(owner, company, guard, accountGuard, sourceReady);
+  const transfers = useRegisterTransfers(
+    owner,
+    company,
+    token,
+    check,
+    readable && !appointments.isFetching && sourceReady,
+    orderSubmissionSession,
+  );
+  const steps = appointments.isSuccess ? registerSteps(appointments.data, company) : null;
+  const privateReady =
+    sourceReady &&
+    readable &&
+    appointments.fetchStatus === 'idle' &&
+    transfers.isSuccess &&
+    transfers.fetchStatus === 'idle';
+  const privateGuard = settledQueryGuard(check, client, transfersKey(owner, token), 'share transfers');
+  const [reviewing, setReviewing] = useState<string | null>(null);
+  const reviewChanged = useCallback((uuid: string, open: boolean) => {
+    setReviewing((current) => (open ? uuid : current === uuid ? null : current));
+  }, []);
+  const { held, heldRecords, recordHeld } = useHeldRecords();
+  const open = !!reviewing;
+  useEffect(() => {
+    onBusyChange(open || held);
+  }, [onBusyChange, open, held]);
+  useEffect(() => () => onBusyChange(false), [onBusyChange]);
+  useEffect(() => {
+    if (open) onOpen();
+  }, [open, onOpen]);
+  const refresh = async () => {
+    guard();
+    await appointments.refetch({ throwOnError: true });
+    check();
+    await transfers.refetch({ throwOnError: true });
+    check();
+    await Promise.all(
+      [allPeopleKey(owner), registerHoldersKey(owner), entriesKey(owner, token)].map((queryKey) =>
+        client.invalidateQueries({ queryKey }),
+      ),
+    );
+  };
+  useLayoutEffect(() => {
+    refreshRef.current = async () => {
+      guard();
+      if (!(await refetchCurrentRegisterRead(client, owner, company))) return;
+      await transfers.refetch({ cancelRefetch: false });
+    };
+  });
+  const supported = register.initialized;
+  const records = transfers.data ?? [];
+  const rows: RecordRow<ReactNode>[] = records.map((transfer) => ({
+    uuid: transfer.uuid,
+    stage: transfer.stage,
+    companyEventOn: transfer.companyEventOn,
+    createdAt: transfer.createdAt,
+    shown: privateReady,
+    held: heldRecords.has(transfer.uuid),
+    render: ({ collapsed, ruled }) => (
+      <TransferRecord
+        transfer={transfer}
+        steps={steps ?? {}}
+        guard={privateGuard}
+        visible={privateReady}
+        collapsed={collapsed}
+        focusKey={landing?.record === transfer.uuid ? transfer.uuid : undefined}
+        onFocus={onFocusRecord}
+        outcome={landing?.record === transfer.uuid ? landing.outcome : undefined}
+        onHeldChange={recordHeld}
+        onSettled={refresh}
+        reviewing={reviewing}
+        onReviewChange={reviewChanged}
+        ruled={ruled}
+      />
+    ),
+  }));
+  const browsing = !reviewing;
+  const prepareAction =
+    privateReady &&
+    steps?.prepare &&
+    (supported ? (
+      <Action
+        primary
+        label={COPY.PREPARE}
+        accessibilityLabel={`${COPY.PREPARE} (non-paid)`}
+        disabled={held}
+        onPress={onPrepare}
+      />
+    ) : (
+      <Action
+        primary
+        label={DESTINATIONS.companyRegisterImport.title}
+        accessibilityLabel={`${DESTINATIONS.companyRegisterImport.title} (${register.token.name})`}
+        disabled={held}
+        onPress={onSetup}
+      />
+    ));
+  return (
+    <>
+      <View style={reviewing ? undefined : card.card}>
+        {browsing && (
+          <Text accessibilityRole="header" style={card.title}>
+            Share transfers
+          </Text>
+        )}
+        {!supported && sourceReady && (
+          <Text style={look.muted}>Set up this share register before recording a transfer.</Text>
+        )}
+        {appointments.isError && (
+          <QueryLoadError query={appointments}>Your appointments could not be loaded.</QueryLoadError>
+        )}
+        {steps && !Object.values(steps).some(Boolean) && <Text style={look.muted}>{COPY.READ_ONLY_NOTE}</Text>}
+        {appointments.isError ? null : !appointments.isSuccess ||
+          appointments.isFetching ||
+          !sourceReady ||
+          (readable && (transfers.isPending || transfers.isFetching)) ? (
+          <Loading>Loading non-paid transfers…</Loading>
+        ) : !readable ? (
+          <Text style={look.muted}>A current company register appointment is required to read share transfers.</Text>
+        ) : transfers.isError ? (
+          <LoadError retry={() => refresh().catch(() => {})} busy={transfers.isFetching || appointments.isFetching}>
+            Transfers could not be loaded.
+          </LoadError>
+        ) : privateReady && records.length === 0 ? (
+          <Text style={look.muted}>{COPY.EMPTY}</Text>
+        ) : null}
+        <GroupedRecords
+          grouping={TRANSFER_GROUPS}
+          rows={rows}
+          requested={landing?.record ? { key: landing.record, record: landing.record } : undefined}
+          browsing={browsing}
+        />
+      </View>
+      {prepareAction && browsing && <Actions>{prepareAction}</Actions>}
+    </>
+  );
+}
