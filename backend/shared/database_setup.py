@@ -7,16 +7,11 @@ from shared.db.install import guard_file
 from shared.db.policy_sql import grant_reachable_tables
 from shared.db.policy_sql import install as install_policies
 from tokens.db.guards import (
-    award_agreement,
     award_entitlement,
     award_person,
-    class_details,
     class_lifecycle,
     entry_deletion,
-    event_date,
-    member_documents,
     mirror,
-    people,
     transfer,
 )
 from tokens.db.guards.core import install as install_tokens
@@ -36,19 +31,16 @@ FAMILY_GUARDS = (
     guard_file("companies", "signup_terms", table="companies_companysignuptermsacceptance"),
     transfer.install,
     mirror.install,
-    event_date.install,
-    award_agreement.install,
     award_entitlement.install,
     guard_file("tokens", "class_rights", table="tokens_classrightsrevision"),
     award_person.install,
-    member_documents.install,
-    mirror.install_member_validation,
+    guard_file("tokens", "member_documents", table="tokens_registermemberdocument"),
     guard_file("tokens", "class_documents"),
     guard_file("tokens", "allotment_completion"),
-    people.install,
+    guard_file("tokens", "people", table="tokens_registerpersonregistration"),
     guard_file("tokens", "transfer_completion"),
     class_lifecycle.install,
-    class_details.install,
+    guard_file("tokens", "class_details", table="tokens_classdetailsrevision", require_table=True),
     entry_deletion.install,
 )
 
