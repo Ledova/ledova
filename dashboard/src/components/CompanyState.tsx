@@ -1,10 +1,4 @@
-import { COMPANY_STATUS_TONES, type CompanyStatus } from '@ledova/shared';
-import { Status, LoadError } from '@components/Ledger';
-
-export function CompanyStatusMark({ status, label }: { status: CompanyStatus; label: string }) {
-  const tone = COMPANY_STATUS_TONES.get(status) ?? 'closed';
-  return <Status tone={tone}>{label}</Status>;
-}
+import { LoadError } from '@components/Ledger';
 
 export function CompanyReadNotice({
   read,
