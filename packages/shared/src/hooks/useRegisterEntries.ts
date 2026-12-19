@@ -1,5 +1,4 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
-import type { AxiosInstance } from 'axios';
 import { READ_TIMING } from '../constants/api';
 import { getRegisterEntries } from '../services/register-entries';
 import { guardedCall } from '../utils/guarded';
@@ -8,18 +7,6 @@ import { useApiClient } from './useApiClient';
 import { useLaterPages } from './useLaterPages';
 import { entriesKey } from './useShareholder';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
-
-function readEntries(
-  apiClient: AxiosInstance,
-  token: string,
-  page: number,
-  guard: () => void,
-  session?: OrderSubmissionSession,
-) {
-  return guardedCall(guard, () =>
-    getRegisterEntries(apiClient, token, { page }, { ...session?.requestConfig(), ledovaSubmissionGuard: guard }),
-  );
-}
 
 export function useRegisterEntries(
   owner: OrderSubmissionOwner,
@@ -34,7 +21,14 @@ export function useRegisterEntries(
     queryKey,
     enabled,
     queryFn: async ({ pageParam }) => {
-      const { data } = await readEntries(apiClient, token, pageParam, guard, session);
+      const { data } = await guardedCall(guard, () =>
+        getRegisterEntries(
+          apiClient,
+          token,
+          { page: pageParam },
+          { ...session?.requestConfig(), ledovaSubmissionGuard: guard },
+        ),
+      );
       assertNextPageAdvances(pageParam, data);
       return data;
     },
