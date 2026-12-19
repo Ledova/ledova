@@ -1,5 +1,5 @@
 import { RecordDownloadFailure } from '@pages/company/ledger/shared/RecordShell';
-import { useId, useLayoutEffect, useState } from 'react';
+import { useId, useLayoutEffect, useState, type ReactNode } from 'react';
 import {
   DESTINATIONS,
   RECORD_GROUP_CAP,
@@ -33,6 +33,27 @@ import { AwardStatus } from '@components/AwardStatus';
 import { AwardVestingForm } from './AwardVestingForm';
 import { AwardAdjustmentForm } from './AwardAdjustmentForm';
 import { BROWSER_FILES } from '@utils/saveFile';
+
+type AwardEvidenceRowProps = {
+  title: ReactNode;
+  date: ReactNode;
+  detail?: ReactNode;
+  grouped?: boolean;
+  children: ReactNode;
+};
+
+function AwardEvidenceRow({ title, date, detail, grouped, children }: AwardEvidenceRowProps) {
+  return (
+    <div className="flex flex-col gap-1 py-3 text-sm first:pt-0">
+      <p className="flex items-baseline justify-between gap-3 font-medium text-text-primary">
+        <span className="min-w-0 break-words">{title}</span>
+        <span className="shrink-0 whitespace-nowrap tabular-nums">{date}</span>
+      </p>
+      {detail !== undefined && <p className="break-words text-xs text-text-muted">{detail}</p>}
+      {grouped ? <Actions>{children}</Actions> : <div className="flex justify-end">{children}</div>}
+    </div>
+  );
+}
 
 export function AwardRecord({
   owner,
@@ -86,6 +107,16 @@ export function AwardRecord({
   const formOpen = editing || !!adjusting;
   const downloadFailure = (
     <RecordDownloadFailure>The retained document could not be downloaded. Refresh and try again.</RecordDownloadFailure>
+  );
+  const evidenceDownload = (kind: 'vesting' | 'end' | 'reversal', uuid: string, context: string) => (
+    <PageAction
+      label="Download"
+      busy={download.isPending && download.variables?.kind === kind && download.variables.uuid === uuid}
+      busyLabel="Downloading…"
+      context={`evidence, ${context}`}
+      disabled={blocked || download.isPending || !eventReady}
+      onClick={() => download.mutate({ kind, uuid })}
+    />
   );
   useLayoutEffect(() => {
     onEditingChange(formOpen);
@@ -222,43 +253,29 @@ export function AwardRecord({
                     const correctable =
                       appointment && BigInt(award.availableShares) > 0n && remaining !== null && BigInt(remaining) > 0n;
                     return (
-                      <div key={event.uuid} className="flex flex-col gap-1 py-3 text-sm first:pt-0">
-                        <p className="flex items-baseline justify-between gap-3 font-medium text-text-primary">
-                          <span className="min-w-0 break-words">{shareCount(event.shares)} vested</span>
-                          <span className="shrink-0 whitespace-nowrap tabular-nums">
-                            {formatShortDate(event.vestedOn)}
-                          </span>
-                        </p>
-                        <Actions>
+                      <AwardEvidenceRow
+                        key={event.uuid}
+                        title={`${shareCount(event.shares)} vested`}
+                        date={formatShortDate(event.vestedOn)}
+                        grouped
+                      >
+                        {evidenceDownload('vesting', event.uuid, vestingName(event))}
+                        {correctable && (
                           <PageAction
-                            label="Download"
-                            busy={
-                              download.isPending &&
-                              download.variables?.kind === 'vesting' &&
-                              download.variables.uuid === event.uuid
-                            }
-                            busyLabel="Downloading…"
-                            context={`evidence, ${vestingName(event)}`}
-                            disabled={blocked || download.isPending || !eventReady}
-                            onClick={() => download.mutate({ kind: 'vesting', uuid: event.uuid })}
+                            label="Correct"
+                            context={vestingName(event)}
+                            disabled={blocked || !eventReady || formHeld}
+                            onClick={() => {
+                              recordGuard();
+                              setAdjusting({
+                                appointment,
+                                vesting: event.uuid,
+                                vestingLabel: vestingName(event),
+                              });
+                            }}
                           />
-                          {correctable && (
-                            <PageAction
-                              label="Correct"
-                              context={vestingName(event)}
-                              disabled={blocked || !eventReady || formHeld}
-                              onClick={() => {
-                                recordGuard();
-                                setAdjusting({
-                                  appointment,
-                                  vesting: event.uuid,
-                                  vestingLabel: vestingName(event),
-                                });
-                              }}
-                            />
-                          )}
-                        </Actions>
-                      </div>
+                        )}
+                      </AwardEvidenceRow>
                     );
                   })}
                 </div>
@@ -284,58 +301,24 @@ export function AwardRecord({
               <Section title="Entitlement changes">
                 <div className="divide-y divide-border-subtle">
                   {ends.data.map((event) => (
-                    <div key={event.uuid} className="flex flex-col gap-1 py-3 text-sm first:pt-0">
-                      <p className="flex items-baseline justify-between gap-3 font-medium text-text-primary">
-                        <span className="min-w-0 break-words">
-                          {shareCount(String(BigInt(event.unvestedShares) + BigInt(event.vestedShares)))} ended
-                        </span>
-                        <span className="shrink-0 whitespace-nowrap tabular-nums">
-                          {formatShortDate(event.companyEventOn)}
-                        </span>
-                      </p>
-                      <p className="break-words text-xs text-text-muted">{event.reason}</p>
-                      <div className="flex justify-end">
-                        <PageAction
-                          label="Download"
-                          busy={
-                            download.isPending &&
-                            download.variables?.kind === 'end' &&
-                            download.variables.uuid === event.uuid
-                          }
-                          busyLabel="Downloading…"
-                          context={`evidence, rights ended ${formatDate(event.companyEventOn)}`}
-                          disabled={blocked || download.isPending || !eventReady}
-                          onClick={() => download.mutate({ kind: 'end', uuid: event.uuid })}
-                        />
-                      </div>
-                    </div>
+                    <AwardEvidenceRow
+                      key={event.uuid}
+                      title={`${shareCount(String(BigInt(event.unvestedShares) + BigInt(event.vestedShares)))} ended`}
+                      date={formatShortDate(event.companyEventOn)}
+                      detail={event.reason}
+                    >
+                      {evidenceDownload('end', event.uuid, `rights ended ${formatDate(event.companyEventOn)}`)}
+                    </AwardEvidenceRow>
                   ))}
                   {reversals.data.map((event) => (
-                    <div key={event.uuid} className="flex flex-col gap-1 py-3 text-sm first:pt-0">
-                      <p className="flex items-baseline justify-between gap-3 font-medium text-text-primary">
-                        <span className="min-w-0 break-words">{shareCount(event.reversedShares)} reversed</span>
-                        <span className="shrink-0 whitespace-nowrap tabular-nums">
-                          {formatShortDate(event.companyEventOn)}
-                        </span>
-                      </p>
-                      <p className="break-words text-xs text-text-muted">
-                        From {originalVesting(event.vesting)} · {event.reason}
-                      </p>
-                      <div className="flex justify-end">
-                        <PageAction
-                          label="Download"
-                          busy={
-                            download.isPending &&
-                            download.variables?.kind === 'reversal' &&
-                            download.variables.uuid === event.uuid
-                          }
-                          busyLabel="Downloading…"
-                          context={`evidence, correction ${formatDate(event.companyEventOn)}`}
-                          disabled={blocked || download.isPending || !eventReady}
-                          onClick={() => download.mutate({ kind: 'reversal', uuid: event.uuid })}
-                        />
-                      </div>
-                    </div>
+                    <AwardEvidenceRow
+                      key={event.uuid}
+                      title={`${shareCount(event.reversedShares)} reversed`}
+                      date={formatShortDate(event.companyEventOn)}
+                      detail={`From ${originalVesting(event.vesting)} · ${event.reason}`}
+                    >
+                      {evidenceDownload('reversal', event.uuid, `correction ${formatDate(event.companyEventOn)}`)}
+                    </AwardEvidenceRow>
                   ))}
                 </div>
                 {download.isError &&

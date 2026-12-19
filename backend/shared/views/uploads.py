@@ -1,14 +1,8 @@
 from django.conf import settings
-from rest_framework.exceptions import APIException
 
 from shared import upload_limits
+from shared.upload_errors import UploadRequestTooLarge
 from shared.upload_handlers import BoundedUploadHandler
-
-
-class UploadRequestTooLarge(APIException):
-    status_code = 413
-    default_detail = "The upload request is too large."
-    default_code = "upload_request_too_large"
 
 
 class UploadProtectedView:

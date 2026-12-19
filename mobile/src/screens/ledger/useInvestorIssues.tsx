@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Text, View, type ViewInstance } from 'react-native';
 import {
   DESTINATIONS,
+  registerFocusKey,
   useInvestorIssues as useInvestorIssueModel,
   type RecordRow,
   type RegisterIssueSectionProps,
@@ -126,13 +127,7 @@ export function useInvestorIssues({
         guard={model.financialGuard}
         visible={model.listed}
         collapsed={collapsed}
-        focusKey={
-          focusRecord?.uuid === allotment.uuid
-            ? focusRecord.key
-            : model.prepared === allotment.uuid
-              ? model.prepared
-              : undefined
-        }
+        focusKey={registerFocusKey(focusRecord, allotment.uuid, model.prepared)}
         onFocus={onFocusRecord}
         reviewing={reviewing}
         onReviewChange={onReviewChange}
