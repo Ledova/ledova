@@ -12,12 +12,12 @@ from rest_framework import serializers
 from authentication.email import normalize_email
 from authentication.managers.user import EmailLookupState
 from authentication.models import TermsAcceptance
-from authentication.services import TokenService
 from authentication.services.sessions import (
     require_current_password,
     require_live_session,
     resolve_signup_email,
 )
+from authentication.services.tokens import TokenService
 from companies.models import CompanyAppointment, CompanyAuthorityRequest
 from shared.db import atomic, current_alias, use_operator
 from users.models import (
