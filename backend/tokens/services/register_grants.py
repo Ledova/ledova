@@ -22,6 +22,7 @@ from tokens.models import (
     ShareToken,
 )
 from tokens.services.register_authority import preparing_register
+from tokens.services.register_awards import award_latest_on, award_quantities
 from tokens.services.register_decisions import (
     DecisionFamily,
     _named,
@@ -235,8 +236,6 @@ def prepare_grant(
 def _award_requirements(proposal):
     if proposal.award_id is None:
         return []
-    from tokens.services.register_awards import award_latest_on, award_quantities
-
     award = RegisterAward.objects.filter(pk=proposal.award_id).first()
     if award is None or (
         award.company_id,
@@ -298,8 +297,6 @@ def _details(proposal):
         **figures,
     }
     if proposal.award_id is not None:
-        from tokens.services.register_awards import award_quantities
-
         award = RegisterAward.objects.get(pk=proposal.award_id)
         quantities = award_quantities(award)
         details.update(
