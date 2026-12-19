@@ -8,7 +8,7 @@ WORKFLOW = Path(__file__).resolve().parents[2] / ".github/workflows/ci.yml"
 JOBS = yaml.safe_load(WORKFLOW.read_text())["jobs"]
 
 
-class RunnerTest(unittest.TestCase):
+class CIWorkflowTest(unittest.TestCase):
     def test_jobs_stay_on_the_supported_hosted_release(self):
         for job in ("checks", "backend"):
             self.assertEqual(JOBS[job]["runs-on"], "ubuntu-24.04")
