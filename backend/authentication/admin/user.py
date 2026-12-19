@@ -52,28 +52,26 @@ class CustomUserChangeForm(UserChangeForm):
         return clean_destination_key(self.cleaned_data["email"], owner_pk=self.instance.pk)
 
 
+def save_locked_password_change(form, save, commit=True, check_old_password=False):
+    if not commit:
+        return save(commit=False)
+    with atomic():
+        form.user = CustomUser.objects.select_for_update(no_key=True).get(pk=form.user.pk)
+        if check_old_password and not form.user.check_password(form.cleaned_data["old_password"]):
+            raise PermissionDenied
+        user = save()
+        TokenService.revoke_all(user)
+        return user
+
+
 class CustomAdminPasswordChangeForm(AdminPasswordChangeForm):
     def save(self, commit=True):
-        if not commit:
-            return super().save(commit=False)
-        with atomic():
-            self.user = CustomUser.objects.select_for_update(no_key=True).get(pk=self.user.pk)
-            user = super().save()
-            TokenService.revoke_all(user)
-            return user
+        return save_locked_password_change(self, super().save, commit)
 
 
 class CustomAdminSelfPasswordChangeForm(AdminSelfPasswordChangeForm):
     def save(self, commit=True):
-        if not commit:
-            return super().save(commit=False)
-        with atomic():
-            self.user = CustomUser.objects.select_for_update(no_key=True).get(pk=self.user.pk)
-            if not self.user.check_password(self.cleaned_data["old_password"]):
-                raise PermissionDenied
-            user = super().save()
-            TokenService.revoke_all(user)
-            return user
+        return save_locked_password_change(self, super().save, commit, check_old_password=True)
 
 
 class CustomUserAdmin(UserAdmin):
