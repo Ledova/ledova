@@ -629,7 +629,8 @@ a compliance finding or authority to launch with real data.
 
 [Security](../engineering/security.md#account-closure-and-export) owns the implemented
 erasure scope and clocks. Unnecessary account data is erased on closure; unused
-signup data after thirty inactive days; expired sessions in daily maintenance.
+signup data after thirty inactive days; expired sessions in daily `remove_old_jobs`
+maintenance.
 Provider deletion has a thirty-day target and needs genuine permanent-deletion
 confirmation, with specific reviewed holds. Company particulars, immutable history
 and document copies remain separate for their identified purpose. The former-member
