@@ -173,6 +173,15 @@ def send_invitation_email(*, actor, **values):
     return invitation, created
 
 
+def invitation_status(invitation):
+    association = getattr(invitation, "association", None)
+    if association:
+        return "accepted" if association.current else "revoked"
+    if invitation.acceptance_deadline <= timezone.now():
+        return "expired"
+    return "pending" if _query("tokens_member_invitation_current", invitation.pk) else "unavailable"
+
+
 def _require_intended_recipient(invitation, recipient):
     if normalize_email(recipient.email) != invitation.intended_email:
         raise ValidationError("This invitation names a different recipient.")
