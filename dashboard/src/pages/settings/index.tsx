@@ -12,7 +12,8 @@ import { useCompanyContext } from '@hooks/useCompanyContext';
 import { settingsPage } from '@utils/destinations';
 import { PersonalProfile } from './PersonalProfile';
 import { CompanyProfile } from './CompanyProfile';
-import { AccountData, AccountSettings } from './AccountSettings';
+import { AccountSettings } from './AccountSettings';
+import { AccountData } from './AccountData';
 
 export default function SettingsPage() {
   const { hash, search, state } = useLocation();
