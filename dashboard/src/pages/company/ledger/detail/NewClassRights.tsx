@@ -2,7 +2,8 @@ import { useEffect, useRef, type Ref, type RefObject } from 'react';
 import { classRightsOpeningDraft, rightsDetailsRecorded, type useNewClassRights } from '@ledova/shared';
 import { Failure, Outcome } from '@components/Ledger';
 import { PageAction } from '@components/Page';
-import { RightsEditor, RightsSummary } from './ClassRights';
+import { RightsEditor } from './ClassRightsEditor';
+import { RightsSummary } from './ClassRightsSummary';
 
 export function NewClassRightsAction({
   ref,
