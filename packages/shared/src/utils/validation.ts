@@ -38,6 +38,8 @@ export function isUuid(value: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 }
 
+export const isSha256Hex = (value: unknown): boolean => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
+
 export function isRetainedDocument(document: Partial<ClassRightsDocument>, company: string, documentType: string) {
   return (
     document.company === company &&
@@ -50,7 +52,6 @@ export function isRetainedDocument(document: Partial<ClassRightsDocument>, compa
     document.fileSize > 0 &&
     typeof document.mimeType === 'string' &&
     !!document.mimeType.trim() &&
-    typeof document.sha256 === 'string' &&
-    /^[0-9a-f]{64}$/.test(document.sha256)
+    isSha256Hex(document.sha256)
   );
 }

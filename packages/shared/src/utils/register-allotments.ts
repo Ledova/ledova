@@ -8,6 +8,7 @@ import { isIssueDecisionReceipt } from './register-commands';
 import { registerImportMoney } from './register-imports';
 import { boundedShares } from './share-quantities';
 import { formatDate } from './date';
+import { isSha256Hex } from './validation';
 
 export function allotmentAud(value: string) {
   const amount = registerImportMoney(value);
@@ -139,14 +140,14 @@ export function isPreparedRegisterAllotment(
     allotment.agreement.agreedOn === request.agreementOn &&
     allotment.agreement.terms === request.terms &&
     allotment.agreement.evidence === request.agreementEvidence &&
-    /^[0-9a-f]{64}$/.test(allotment.agreement.evidenceFingerprint) &&
+    isSha256Hex(allotment.agreement.evidenceFingerprint) &&
     allotment.contribution.companyRecorded === true &&
     allotment.contribution.currency === 'AUD' &&
     allotmentAud(allotment.contribution.amount) === allotmentAud(request.receivedAmount) &&
     allotmentAud(request.receivedAmount) === allotmentAud(request.consideration) &&
     allotment.contribution.receivedOn === request.receivedOn &&
     allotment.contribution.evidence === request.receiptEvidence &&
-    /^[0-9a-f]{64}$/.test(allotment.contribution.evidenceFingerprint) &&
+    isSha256Hex(allotment.contribution.evidenceFingerprint) &&
     allotment.approvingDirector === request.approvingDirector &&
     allotment.authorityReference === request.authorityReference &&
     allotment.reason === request.reason &&

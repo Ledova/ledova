@@ -15,6 +15,7 @@ import type {
 } from '../types';
 import { isCalendarDate, utcToday } from '../utils/date';
 import { apiErrorSentence, createUserFriendlyError, failureStatus, refusalSentence } from '../utils/errors';
+import { isClientRefusal } from '../utils/errors';
 import { NEW_PERSON_PROBLEMS, personRequest, type Person } from '../utils/people';
 import { allotmentAud, isPreparedRegisterAllotment } from '../utils/register-allotments';
 import { isRegisterEvidenceReceipt, settleFailedSubmission } from '../utils/register-commands';
@@ -210,8 +211,7 @@ export function useAllotmentForm({
             throw createUserFriendlyError(COPY.PREPARATION_RECEIPT_FAILED);
           command.confirmed = true;
         } catch (cause) {
-          const status = failureStatus(cause);
-          if (!absent || !status || status < 400 || status >= 500) throw cause;
+          if (!absent || !isClientRefusal(failureStatus(cause))) throw cause;
           if (!(await lookupPrepared())) {
             operation.current = null;
             setHeld(false);

@@ -8,6 +8,7 @@ import type {
   TokenHoldersResponse,
 } from '../types';
 import { downloadedFile, type FileDelivery } from '../utils/downloads';
+import { isSha256Hex, isUuid } from '../utils/validation';
 import { useApiClient } from './useApiClient';
 import type { OrderSubmissionSession } from './useSubmissionOwner';
 
@@ -19,8 +20,6 @@ export type ClassCertificateSource = {
 };
 
 type Target = { preview: RegisterCertificatePreview; request: Readonly<RegisterCertificateRequest> };
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function useClassCertificate({
   register,
@@ -59,13 +58,13 @@ export function useClassCertificate({
       assertCurrent(controller);
       if (
         typeof data.token !== 'string' ||
-        !UUID.test(data.token) ||
+        !isUuid(data.token) ||
         data.token !== register.token.uuid ||
         typeof data.entry !== 'string' ||
-        !UUID.test(data.entry) ||
+        !isUuid(data.entry) ||
         data.entry !== entry.uuid ||
         typeof data.appointment !== 'string' ||
-        !UUID.test(data.appointment) ||
+        !isUuid(data.appointment) ||
         !Number.isSafeInteger(data.sequence) ||
         data.sequence !== entry.sequence ||
         !Number.isSafeInteger(data.registerSequence) ||
@@ -73,8 +72,7 @@ export function useClassCertificate({
         !Number.isSafeInteger(data.pageCount) ||
         data.pageCount < 1 ||
         data.pageCount > 2 ||
-        typeof data.sourceDigest !== 'string' ||
-        !/^[0-9a-f]{64}$/.test(data.sourceDigest)
+        !isSha256Hex(data.sourceDigest)
       )
         throw new Error('The certificate preview could not be confirmed.');
       setTarget({

@@ -5,7 +5,7 @@ import { uploadRegisterEvidence } from '../services/register-commands';
 import type { ClassRightsDocument, ClassRightsRevision, RegisterDocumentFile, RegisterEvidence } from '../types';
 import { cleanRightsAttributes, type ClassRightsDraft } from '../utils/class-rights';
 import { matchesReceipt, type ClassRightsPending, type ClassRightsTarget } from '../utils/class-rights-receipts';
-import { createUserFriendlyError, failureSentence, failureStatus } from '../utils/errors';
+import { createUserFriendlyError, failureSentence, failureStatus, isClientRefusal } from '../utils/errors';
 import { guardedCall } from '../utils/guarded';
 import { isRegisterEvidenceReceipt } from '../utils/register-commands';
 import { useApiClient } from './useApiClient';
@@ -191,8 +191,7 @@ export function useClassRightsWriter({
       if (!pending.current && !preparation.current?.target) clearPending();
       try {
         check();
-        const status = failureStatus(failure);
-        if (status !== undefined && status >= 400 && status < 500) {
+        if (isClientRefusal(failureStatus(failure))) {
           clearPending();
           onRefused?.();
         }

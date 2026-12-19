@@ -5,6 +5,8 @@ export function failureStatus(failure: unknown) {
   return (failure as { response?: { status?: number } })?.response?.status;
 }
 
+export const isClientRefusal = (status: number | undefined) => status !== undefined && status >= 400 && status < 500;
+
 export function createUserFriendlyError(message: string, originalError?: unknown): UserFriendlyError {
   const error = new Error(message) as UserFriendlyError;
   error.isUserFriendly = true;

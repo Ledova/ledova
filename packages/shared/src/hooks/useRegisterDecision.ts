@@ -38,6 +38,7 @@ import { failureStatus, createUserFriendlyError, refusalSentence, failureSentenc
 import { isRegisterDecisionReceipt, type RegisterSteps } from '../utils/register-commands';
 import { isRegisterGrantDecisionReceipt } from '../utils/register-grants';
 import { isRegisterTransferDecisionReceipt } from '../utils/register-transfers';
+import { isSha256Hex } from '../utils/validation';
 import { useApiClient } from './useApiClient';
 
 type DecisionPreview = { previewDigest: string; canDecide: boolean };
@@ -230,8 +231,7 @@ export function useRegisterDecision<Proposal, Preview extends DecisionPreview>(
         ledovaSubmissionGuard: guardNewEffect,
       });
       guardNewEffect();
-      if (!/^[0-9a-f]{64}$/.test(response.data.previewDigest))
-        throw createUserFriendlyError(family.copy.PREVIEW_FAILED);
+      if (!isSha256Hex(response.data.previewDigest)) throw createUserFriendlyError(family.copy.PREVIEW_FAILED);
       const signature = JSON.stringify(request);
       const key = options.newKey();
       settle({

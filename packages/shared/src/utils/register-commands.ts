@@ -14,6 +14,7 @@ import type {
   RegisterEvidenceUpload,
   RegisterDecidedProposal,
 } from '../types';
+import { isSha256Hex } from './validation';
 
 type RegisterStep = 'prepare' | RegisterDecisionKind;
 
@@ -121,7 +122,7 @@ export function isRegisterEvidenceReceipt(
     receipt.idempotencyKey === request.idempotencyKey &&
     receipt.fileSize === size &&
     receipt.providedBy === 'company' &&
-    /^[0-9a-f]{64}$/.test(receipt.sha256)
+    isSha256Hex(receipt.sha256)
   );
 }
 

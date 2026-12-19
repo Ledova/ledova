@@ -5,7 +5,7 @@ import { useMountedRef } from './useMountedRef';
 import { useQueryClient } from '@tanstack/react-query';
 import { deleteCompanyToken, getCompanyToken } from '../services/company-tokens';
 import type { CompanyShareTokenListItem } from '../types';
-import { apiErrorSentence, createUserFriendlyError, failureStatus } from '../utils/errors';
+import { apiErrorSentence, createUserFriendlyError, failureStatus, isClientRefusal } from '../utils/errors';
 import { useApiClient } from './useApiClient';
 import { registerClassesKey, registerHoldersKey } from './useCompanyOwnership';
 import { importRegisterKey } from './useImportRegister';
@@ -105,8 +105,7 @@ export function useClassDeletion({
       operation.finished = true;
     } catch (failure) {
       if (!owned()) return;
-      const status = failureStatus(failure);
-      const refused = status !== undefined && status >= 400 && status < 500;
+      const refused = isClientRefusal(failureStatus(failure));
       operation.pending = operation.pending || (dispatched && !refused);
       operation.finished = !operation.pending;
       setError(apiErrorSentence(failure, 'Deletion stopped. Check the original request before continuing.'));

@@ -5,6 +5,7 @@ import { createRegisterInspectionCopy, getRegisterInspectionPreview } from '../s
 import type { RegisterInspectionPreview, RegisterInspectionRequest, TokenHoldersResponse } from '../types';
 import { isCalendarDate, sydneyToday } from '../utils/date';
 import { downloadedFile, type FileDelivery } from '../utils/downloads';
+import { isSha256Hex } from '../utils/validation';
 import { useApiClient } from './useApiClient';
 import { hasProblems, type Problems } from './useErrorSummary';
 import type { OrderSubmissionSession } from './useSubmissionOwner';
@@ -102,8 +103,7 @@ export function useClassInspectionCopy({
         !data.appointment ||
         !Number.isSafeInteger(data.registerSequence) ||
         data.registerSequence < 1 ||
-        typeof data.sourceDigest !== 'string' ||
-        !/^[0-9a-f]{64}$/.test(data.sourceDigest)
+        !isSha256Hex(data.sourceDigest)
       )
         throw new Error('The inspection preview could not be confirmed.');
       setTarget({

@@ -17,11 +17,13 @@ import type {
 } from '../types';
 import { isCalendarDate, utcToday } from '../utils/date';
 import { apiErrorSentence, createUserFriendlyError, failureStatus, refusalSentence } from '../utils/errors';
+import { isClientRefusal } from '../utils/errors';
 import { guardedCall } from '../utils/guarded';
 import { readGuardedPages } from '../utils/pagination';
 import { NEW_PERSON_PROBLEMS, personRequest, type Person } from '../utils/people';
 import { isPreparedRegisterGrant } from '../utils/register-grants';
 import { settleFailedSubmission } from '../utils/register-commands';
+import { isSha256Hex } from '../utils/validation';
 import { useApiClient } from './useApiClient';
 import { hasProblems, useErrorSummary, type Problems } from './useErrorSummary';
 import { useRegisterEvidenceUploads } from './useRegisterEvidenceUploads';
@@ -179,10 +181,7 @@ export function useGrantPreparation({
         const agreement = award ? { evidence: award.agreementEvidence, fingerprint: award.agreementFingerprint } : null;
         if (
           agreement &&
-          (typeof agreement.evidence !== 'string' ||
-            !agreement.evidence.trim() ||
-            typeof agreement.fingerprint !== 'string' ||
-            !/^[0-9a-f]{64}$/.test(agreement.fingerprint))
+          (typeof agreement.evidence !== 'string' || !agreement.evidence.trim() || !isSha256Hex(agreement.fingerprint))
         )
           throw createUserFriendlyError('The retained award agreement could not be confirmed. Refresh the award.');
         const authority = await upload('authority', files.authority!);
@@ -224,8 +223,7 @@ export function useGrantPreparation({
             throw createUserFriendlyError(COPY.PREPARATION_RECEIPT_FAILED);
           command.confirmed = true;
         } catch (failure) {
-          const status = failureStatus(failure);
-          if (!absent || !status || status < 400 || status >= 500) throw failure;
+          if (!absent || !isClientRefusal(failureStatus(failure))) throw failure;
           command.confirmed = !!(await lookup(command.request, command.agreementFingerprint));
           if (!command.confirmed) {
             operation.current = null;

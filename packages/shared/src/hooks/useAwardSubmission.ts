@@ -6,6 +6,7 @@ import { REGISTER_AWARD_UNMET_COPY } from '../constants/business/register-awards
 import { uploadRegisterEvidence } from '../services/register-commands';
 import type { OwnCompanyAppointment, RegisterEvidence, RegisterEvidenceFile } from '../types';
 import { apiErrorSentence, createUserFriendlyError, failureStatus, refusalSentence } from '../utils/errors';
+import { isClientRefusal } from '../utils/errors';
 import { isRegisterEvidenceReceipt, settleFailedSubmission } from '../utils/register-commands';
 import { useApiClient } from './useApiClient';
 import { hasProblems, type Problems } from './useErrorSummary';
@@ -177,8 +178,7 @@ export function useAwardSubmission<Command extends SubmissionCommand>({
           await record(command, helpers);
           command.confirmed = true;
         } catch (cause) {
-          const status = failureStatus(cause);
-          if (!absent || !status || status < 400 || status >= 500) throw cause;
+          if (!absent || !isClientRefusal(failureStatus(cause))) throw cause;
           command.confirmed = await lookup(command, helpers);
           if (!command.confirmed) {
             operation.current = null;

@@ -11,6 +11,7 @@ import type {
 } from '../types';
 import { isCalendarDate } from './date';
 import { boundedShares } from './share-quantities';
+import { isSha256Hex } from './validation';
 
 export type RegisterAwardTotals = Pick<
   RegisterAward,
@@ -70,7 +71,7 @@ export function isRecordedRegisterAward(award: RegisterAward, request: RegisterA
     award.terms === request.terms &&
     award.schedule === request.schedule &&
     award.agreementEvidence === request.agreementEvidence &&
-    /^[0-9a-f]{64}$/.test(award.agreementFingerprint) &&
+    isSha256Hex(award.agreementFingerprint) &&
     award.providedBy === 'company' &&
     hasValidRegisterAwardTotals(award)
   );
@@ -93,7 +94,7 @@ export function isRecordedRegisterAwardVesting(
     shares < 2n ** 256n &&
     vesting.vestedOn === request.vestedOn &&
     vesting.evidence === request.evidence &&
-    /^[0-9a-f]{64}$/.test(vesting.evidenceFingerprint) &&
+    isSha256Hex(vesting.evidenceFingerprint) &&
     vesting.providedBy === 'company'
   );
 }
@@ -163,8 +164,7 @@ function hasValidAwardFact(
     [fact.uuid, fact.company, fact.award, fact.preparingAppointment, fact.evidence].every(
       (value) => typeof value === 'string' && !!value.trim(),
     ) &&
-    typeof fact.evidenceFingerprint === 'string' &&
-    /^[0-9a-f]{64}$/.test(fact.evidenceFingerprint) &&
+    isSha256Hex(fact.evidenceFingerprint) &&
     fact.providedBy === 'company'
   );
 }

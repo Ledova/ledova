@@ -19,7 +19,7 @@ import type {
   RegisterMemberDocumentRequest,
 } from '../types';
 import { downloadedFile, type FileDelivery } from '../utils/downloads';
-import { createUserFriendlyError, failureSentence, failureStatus } from '../utils/errors';
+import { createUserFriendlyError, failureSentence, failureStatus, isClientRefusal } from '../utils/errors';
 import { readGuardedPages } from '../utils/pagination';
 import {
   appointmentForRegisterStep,
@@ -159,8 +159,7 @@ export function useMemberDocuments({
     setError('');
     let refused = false;
     const checkRefusal = (failure: unknown): never => {
-      const status = failureStatus(failure);
-      refused = status !== undefined && status >= 400 && status < 500;
+      refused = isClientRefusal(failureStatus(failure));
       throw failure;
     };
     try {

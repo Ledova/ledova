@@ -5,7 +5,7 @@ import { useMountedRef } from './useMountedRef';
 import { useQueryClient } from '@tanstack/react-query';
 import { deleteCompanyToken, getCompanyToken, updateCompanyToken } from '../services/company-tokens';
 import type { CompanyShareToken, CompanyShareTokenUpdate } from '../types';
-import { apiErrorSentence, createUserFriendlyError, failureStatus } from '../utils/errors';
+import { apiErrorSentence, createUserFriendlyError, failureStatus, isClientRefusal } from '../utils/errors';
 import { useApiClient } from './useApiClient';
 import { registerClassesKey, registerHoldersKey } from './useCompanyOwnership';
 import { importRegisterKey } from './useImportRegister';
@@ -140,14 +140,13 @@ export function useClassDetails(
     } catch (failure) {
       if (!mounted.current) return;
       const status = failureStatus(failure);
-      const refused = status !== undefined && status >= 400 && status < 500;
-      if (!refused || operation.uncertain) {
+      if (!isClientRefusal(status) || operation.uncertain) {
         operation.uncertain = true;
         setPending(true);
       } else {
         attempt.current = null;
         setPending(false);
-        if ([403, 404, 409].includes(status)) void data.token.refetch();
+        if ([403, 404, 409].includes(status!)) void data.token.refetch();
       }
       setError(apiErrorSentence(failure, 'The class action could not be confirmed. Check the original request.'));
     } finally {

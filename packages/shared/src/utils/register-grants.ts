@@ -5,6 +5,7 @@ import type {
   RegisterGrantDecideRequest,
 } from '../types';
 import { isIssueDecisionReceipt } from './register-commands';
+import { isSha256Hex } from './validation';
 
 export function isPreparedRegisterGrant(
   grant: RegisterGrant,
@@ -32,9 +33,7 @@ export function isPreparedRegisterGrant(
     grant.authorityEvidence === request.authorityEvidence &&
     grant.termsEvidence === request.termsEvidence &&
     (expectedTermsFingerprint === undefined ||
-      (typeof expectedTermsFingerprint === 'string' &&
-        /^[0-9a-f]{64}$/.test(expectedTermsFingerprint) &&
-        grant.termsFingerprint === expectedTermsFingerprint)) &&
+      (isSha256Hex(expectedTermsFingerprint) && grant.termsFingerprint === expectedTermsFingerprint)) &&
     grant.acceptanceRequired === request.acceptanceRequired &&
     grant.acceptanceEvidence === (request.acceptanceEvidence ?? null) &&
     grant.providedBy === 'company' &&
