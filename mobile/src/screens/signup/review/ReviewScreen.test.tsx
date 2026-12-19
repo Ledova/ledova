@@ -2,13 +2,7 @@ import React from 'react';
 import axios from 'axios';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react-native';
-import {
-  ApiClientProvider,
-  AUTH_QUERY_KEY,
-  USER_PREFERENCES_QUERY_KEY,
-  USER_PROFILES_QUERY_KEY,
-  setAccountRole,
-} from '@ledova/shared';
+import { ApiClientProvider, USER_PREFERENCES_QUERY_KEY, setAccountRole } from '@ledova/shared';
 import { AccountTypeScreen } from '../account-type';
 import { UserProfileScreen } from '../user-profile';
 import { CompanyRegistrationScreen } from '../company-registration';
@@ -68,10 +62,8 @@ jest.mock('../../../hooks/useUserProfile', () => ({
 }));
 jest.mock('@ledova/shared', () => {
   const { useState } = jest.requireActual<typeof import('react')>('react');
-  const { useQueryClient } = jest.requireActual<typeof import('@tanstack/react-query')>('@tanstack/react-query');
-  const shared = jest.requireActual<typeof import('@ledova/shared')>('@ledova/shared');
   return {
-    ...shared,
+    ...jest.requireActual('@ledova/shared'),
     useAuth: () => ({ isAuthenticated: true, isLoading: false, isFetching: mockRereading, refetch: jest.fn() }),
     useUserPreferences: () => ({ isFetching: mockRereading, isError: mockPreferencesError, refetch: jest.fn() }),
     useSignupUserProfile: () => {
@@ -112,7 +104,6 @@ jest.mock('@ledova/shared', () => {
       };
     },
     useSignupReview: (_role: string, onComplete: (guard: () => void) => Promise<void> | void) => {
-      const queryClient = useQueryClient();
       const [error, setError] = useState<string | null>(null);
       return {
         data: {
@@ -138,10 +129,6 @@ jest.mock('@ledova/shared', () => {
             throw new Error('Interrupted');
           }
           setError(null);
-          await Promise.all([
-            queryClient.invalidateQueries({ queryKey: shared.USER_PROFILES_QUERY_KEY }, { throwOnError: true }),
-            queryClient.refetchQueries({ queryKey: shared.AUTH_QUERY_KEY, exact: true }, { throwOnError: true }),
-          ]);
           await onComplete(mockCompletionGuard);
         },
       };
@@ -321,23 +308,8 @@ it('takes a company representative through personal and company details, then re
   mockInterrupted = false;
   await review.rerender(<ReviewScreen />);
 
-  let finishAuth: () => void = () => undefined;
-  const refetchQueries = client.refetchQueries.bind(client);
-  const refreshAuth = jest.spyOn(client, 'refetchQueries').mockImplementation((filters, options) =>
-    filters?.queryKey === AUTH_QUERY_KEY
-      ? new Promise<void>((resolve) => {
-          finishAuth = resolve;
-        })
-      : refetchQueries(filters, options),
-  );
-  const refreshProfile = jest.spyOn(client, 'invalidateQueries');
   await fireEvent.press(review.getByRole('button', { name: 'Complete company setup' }));
   expect(mockComplete).toHaveBeenCalledTimes(1);
-  expect(refreshAuth).toHaveBeenCalledWith({ queryKey: AUTH_QUERY_KEY, exact: true }, { throwOnError: true });
-  expect(refreshProfile).toHaveBeenCalledWith({ queryKey: USER_PROFILES_QUERY_KEY }, { throwOnError: true });
-  expect(mockCompletionGuard).not.toHaveBeenCalled();
-  expect(mockReset).not.toHaveBeenCalled();
-  finishAuth();
   await waitFor(() => expect(mockCompletionGuard).toHaveBeenCalledTimes(1));
   expect(mockReset).toHaveBeenCalledWith({ index: 0, routes: [{ name: 'MainApp' }] });
   client.clear();

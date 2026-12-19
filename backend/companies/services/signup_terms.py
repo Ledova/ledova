@@ -8,11 +8,10 @@ from companies.services.authority import (
 )
 from companies.services.authority_requests import (
     _locked_requester,
-    _requester_principal,
     _require_requester,
 )
 from companies.services.team import _current
-from shared.db import atomic, use_app, use_operator
+from shared.db import atomic, requester_principal, use_app, use_operator
 
 
 def signup_terms_receipt(appointment, requester):
@@ -25,7 +24,7 @@ def signup_terms_receipt(appointment, requester):
     ):
         accepted_at = appointment.created_at
     else:
-        with use_operator(), _requester_principal(requester.pk):
+        with use_operator(), requester_principal(requester.pk):
             acceptance = CompanySignupTermsAcceptance.objects.filter(
                 company_id=appointment.company_id,
                 appointment=appointment,
@@ -51,9 +50,9 @@ def signup_terms_receipt(appointment, requester):
 def accept_signup_terms(*, requester, appointment_id, declaration_version, accept_declaration):
     _require_requester(requester)
     _require_declaration(declaration_version, accept_declaration, version=SIGNUP_DECLARATION_VERSION)
-    with use_app(), _requester_principal(requester.pk):
+    with use_app(), requester_principal(requester.pk):
         source = get_object_or_404(CompanyAppointment, pk=appointment_id, appointee=requester)
-    with use_operator(), _requester_principal(requester.pk), atomic():
+    with use_operator(), requester_principal(requester.pk), atomic():
         company = get_object_or_404(Company.objects.select_for_update(), pk=source.company_id)
         actor, profile = _locked_requester(requester)
         appointment = get_object_or_404(

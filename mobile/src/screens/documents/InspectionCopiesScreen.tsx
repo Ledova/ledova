@@ -1,5 +1,5 @@
 import { WorkspaceLinks } from '../../components/WorkspaceLinks';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { usePreventRemove } from '@react-navigation/native';
 import { Keyboard, RefreshControl, Text, View } from 'react-native';
 import { type QueryKey, useQueryClient } from '@tanstack/react-query';
@@ -10,6 +10,7 @@ import {
   useClassInspectionCopy,
   useClassRegister,
   useErrorSummary,
+  useHeldChange,
   type OrderSubmissionOwner,
   type TokenHoldersResponse,
 } from '@ledova/shared';
@@ -217,10 +218,7 @@ function InspectionForm({
       files: SHARE_SHEET_FILES,
       session: orderSubmissionSession,
     });
-  useEffect(() => {
-    onBusyChange(!!busy);
-    return () => onBusyChange(false);
-  }, [busy, onBusyChange]);
+  useHeldChange(!!busy, onBusyChange, [busy, onBusyChange]);
   usePreventRemove(!!busy, () => {});
   const checks = useErrorSummary(problems);
   return (
