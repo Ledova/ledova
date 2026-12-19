@@ -9,7 +9,7 @@ import {
 import type { RegisterAward } from '../types';
 import type { FileDelivery } from '../utils/downloads';
 import { useRecordFileDownload } from './useRecordFileDownload';
-import { ownAppointmentsKey } from './useOwnAppointments';
+import { ownAppointmentsKey, queryReady } from './useOwnAppointments';
 import {
   awardEndsKey,
   awardVestingReversalsKey,
@@ -57,10 +57,7 @@ export function useAwardRecord({
         awardVestingsKey(owner, award.uuid),
         awardEndsKey(owner, award.uuid),
         awardVestingReversalsKey(owner, award.uuid),
-      ].some((key) => {
-        const state = client.getQueryState(key);
-        return state?.status !== 'success' || state.fetchStatus !== 'idle';
-      })
+      ].some((key) => !queryReady(client, key))
     )
       throw new Error('Refresh this award and its current records before continuing.');
   };
@@ -73,13 +70,7 @@ export function useAwardRecord({
       awardEndsKey(owner, award.uuid),
       awardVestingReversalsKey(owner, award.uuid),
     ];
-    if (
-      !available.current ||
-      keys.some((key) => {
-        const state = client.getQueryState(key);
-        return state?.status !== 'success' || state.fetchStatus !== 'idle';
-      })
-    )
+    if (!available.current || keys.some((key) => !queryReady(client, key)))
       throw new Error('Refresh the current award and its events before downloading evidence.');
   };
   const download = useRecordFileDownload<AwardEvent | undefined>({
