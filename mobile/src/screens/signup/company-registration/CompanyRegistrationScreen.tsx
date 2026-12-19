@@ -3,6 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { BuildingsIcon } from 'phosphor-react-native';
 import { COMPANY_TYPES, FIELD_LIMITS, COMPANY_DRAFT_ACN_NOTICE, useSignupCompanyRegistration } from '@ledova/shared';
+import { DESIGN_TOKENS } from '@ledova/shared';
 import { Action } from '../../../components/Ledger';
 import { GradientBackground } from '../../../components/GradientBackground';
 import { PrimaryButton } from '../../../components/buttons';
@@ -16,7 +17,6 @@ import { useAppTheme, useThemedStyles } from '../../../contexts';
 import { useCompanyStyles } from '../../../hooks/useCompanyStyles';
 import type { RootStackParamList } from '../../../navigation/AppNavigator';
 import { orderSubmissionSession } from '../../../services/orderSubmissions';
-import { layout } from '../../../styles';
 
 export function CompanyRegistrationScreen() {
   const theme = useAppTheme();
@@ -28,7 +28,7 @@ export function CompanyRegistrationScreen() {
       justifyContent: 'center' as const,
       paddingHorizontal: theme.spacing.md,
       paddingTop: theme.spacing.xs,
-      paddingBottom: layout.screenBottomPadding,
+      paddingBottom: DESIGN_TOKENS.layout.screenBottomPadding,
     },
     waiting: {
       flex: 1,

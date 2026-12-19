@@ -36,7 +36,7 @@ const FEATURES = [
   },
   {
     title: 'Share the right records',
-    body: 'Invite shareholders to their holdings, awards and available certificates.',
+    body: 'Invite shareholders to their holdings, awards and certificate history.',
     Icon: UsersIcon,
   },
 ];
@@ -196,7 +196,7 @@ export function Home() {
           <article className="border-t border-border-subtle pt-6">
             <h3 className="mb-3 font-display text-2xl text-text-primary">For shareholders and employees</h3>
             <p className="text-sm leading-relaxed text-text-muted">
-              See your own shares and awards, obtain available certificates and explore any ownership overview the
+              See your own shares and awards, view your certificate history and explore any ownership overview the
               company shares with you. One account can connect to several companies.
             </p>
           </article>

@@ -115,29 +115,16 @@ class RegisterOutputsTest(CoreFixtures, APITransactionTestCase):
         self.assertEqual(allotment.status_code, 201, allotment.content)
         self.decision("/api/v1/tokens/register-allotments/", allotment.json()["uuid"], "approve")
         self.decision("/api/v1/tokens/register-allotments/", allotment.json()["uuid"], "apply")
-        evidence = self.grant_payload()
         transfer = self.client.post(
             "/api/v1/tokens/register-transfers/",
-            {
-                "operation_id": str(uuid4()),
-                "appointment": str(self.appointment.pk),
-                "token_id": str(self.token.pk),
-                "from_member": str(self.member.pk),
-                "to_member": award["member"],
-                "new_member": False,
-                "name": award["name"],
-                "residential_address": award["residential_address"],
-                "shares": "10",
-                "company_event_on": timezone.now().date().isoformat(),
-                "signed_on": timezone.now().date().isoformat(),
-                "lodged_on": timezone.now().date().isoformat(),
-                "terms": "Synthetic signed instrument",
-                "approving_director": "Synthetic Independent Director",
-                "authority_reference": "SYNTHETIC-OUTPUT-TRANSFER",
-                "reason": "Record the company-approved transfer",
-                "authority_evidence": evidence["authority_evidence"],
-                "instrument_evidence": evidence["terms_evidence"],
-            },
+            self.transfer_payload(
+                self.grant_payload(),
+                to_member=award["member"],
+                name=award["name"],
+                residential_address=award["residential_address"],
+                shares="10",
+                authority_reference="SYNTHETIC-OUTPUT-TRANSFER",
+            ),
             format="json",
         )
         self.assertEqual(transfer.status_code, 201, transfer.content)
@@ -261,16 +248,7 @@ class RegisterOutputsTest(CoreFixtures, APITransactionTestCase):
         ending_evidence = retained_evidence(self.owner, self.appointment, RegisterEvidenceKind.SUPPORTING)
         ending = self.client.post(
             "/api/v1/tokens/register-award-ends/",
-            {
-                "operation_id": str(uuid4()),
-                "appointment": str(self.appointment.pk),
-                "award": award["operation_id"],
-                "unvested_shares": "1",
-                "vested_shares": "0",
-                "company_event_on": timezone.now().date().isoformat(),
-                "reason": "Company ends unissued entitlement",
-                "evidence": str(ending_evidence.pk),
-            },
+            self.award_end_payload(award["operation_id"], ending_evidence),
             format="json",
         )
         self.assertEqual(ending.status_code, 201, ending.content)
@@ -306,6 +284,23 @@ class RegisterOutputsTest(CoreFixtures, APITransactionTestCase):
         self.assertEqual(opening.status_code, 201, opening.content)
         self.decision("/api/v1/tokens/register-imports/", opening.json()["uuid"], "approve")
         self.decision("/api/v1/tokens/register-imports/", opening.json()["uuid"], "apply")
+        particulars = self.client.post(
+            "/api/v1/tokens/register-particulars-changes/",
+            {
+                "operation_id": str(uuid4()),
+                "appointment": str(self.appointment.pk),
+                "member": str(self.member.pk),
+                "name": "Synthetic Updated Member",
+                "residential_address": "1 Example Street, Sydney NSW 2000",
+                "reason": "Include a particulars change in the pack",
+                "expected": {
+                    "name": "Synthetic Member",
+                    "residential_address": "1 Example Street, Sydney NSW 2000",
+                },
+            },
+            format="json",
+        )
+        self.assertEqual(particulars.status_code, 201, particulars.content)
         packed = self.client.post(
             f"/api/v1/companies/{self.company.pk}/pack/",
             {
@@ -334,7 +329,11 @@ class RegisterOutputsTest(CoreFixtures, APITransactionTestCase):
         with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
             manifest_bytes = bundle.read("manifest.json")
             manifest = json.loads(manifest_bytes)
-            self.assertEqual((manifest["format"], manifest["version"]), ("ledova-company-pack", 3))
+            self.assertEqual((manifest["format"], manifest["version"]), ("ledova-company-pack", 4))
+            paths = [file["path"] for file in manifest["files"]]
+            self.assertEqual(paths, sorted(paths))
+            self.assertEqual(len(set(paths)), len(paths))
+            self.assertEqual(bundle.namelist(), [*paths, "manifest.json"])
             for file in manifest["files"]:
                 data = bundle.read(file["path"])
                 self.assertEqual((len(data), hashlib.sha256(data).hexdigest()), (file["size"], file["sha256"]))
@@ -381,6 +380,36 @@ class RegisterOutputsTest(CoreFixtures, APITransactionTestCase):
             self.assertEqual(bundle.namelist().count(document_path), 1)
             self.assertEqual(bundle.read(document_path), shareholder_document.file.open("rb").read())
             sources = json.loads(bundle.read("company_mandates.json"))
+            self.assertNotIn("corrections", sources)
+            self.assertTrue(sources["appointments"])
+            for appointment in sources["appointments"]:
+                self.assertEqual(
+                    set(appointment["source"]),
+                    {"request", "invitation", "declaration_version", "declaration_text"},
+                )
+            self.assertTrue(sources["particulars_changes"])
+            self.assertTrue(all("decisions" not in record for record in sources["particulars_changes"]))
+            self.assertTrue(sources["imports"][0]["decisions"])
+            for path in paths:
+                if path.endswith("/authority.json"):
+                    self.assertEqual(set(json.loads(bundle.read(path))), {"imports"})
+                if path.endswith("/entries.json"):
+                    exported_entries = json.loads(bundle.read(path))
+                    register = next(row for row in manifest["registers"] if row["class"] == path.split("/")[1])
+                    self.assertEqual(len(exported_entries), register["sequence"])
+                    previous = "0" * 64
+                    for index, exported_entry in enumerate(exported_entries, 1):
+                        self.assertEqual(exported_entry["sequence"], index)
+                        self.assertEqual(exported_entry["previous_hash"], previous)
+                        self.assertEqual(
+                            hashlib.sha256(exported_entry["preimage"].encode()).hexdigest(),
+                            exported_entry["entry_hash"],
+                        )
+                        previous = exported_entry["entry_hash"]
+                    self.assertEqual(previous, register["head_hash"])
+            exported_particulars = json.loads(bundle.read("particulars_changes.json"))
+            self.assertTrue(exported_particulars)
+            self.assertTrue(all("decisions" not in record for record in exported_particulars))
             self.assertEqual(sources["awards"][0]["data"]["is_entitlement"], True)
             self.assertEqual(sources["vestings"][0]["data"]["shares"], "25")
             self.assertEqual(sources["award_ends"][0]["data"]["unvested_shares"], "1")

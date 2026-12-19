@@ -62,64 +62,16 @@ export const AppNavigator = () => {
           gestureDirection: 'horizontal',
         }}
       >
-        <Stack.Screen
-          name="SignIn"
-          component={SignInScreen}
-          options={{
-            headerShown: false,
-            animation: 'slide_from_left',
-          }}
-        />
-        <Stack.Screen
-          name="SignUp"
-          component={SignUpScreen}
-          options={{
-            headerShown: false,
-          }}
-        />
-        <Stack.Screen
-          name="EmailConfirmation"
-          component={EmailConfirmationScreen}
-          options={{
-            headerShown: false,
-          }}
-        />
-        <Stack.Screen
-          name="AccountType"
-          component={AccountTypeScreen}
-          options={{
-            headerShown: false,
-          }}
-        />
-        <Stack.Screen
-          name="UserProfile"
-          component={UserProfileScreen}
-          options={{
-            headerShown: false,
-          }}
-        />
-        <Stack.Screen
-          name="CompanyRegistration"
-          component={CompanyRegistrationScreen}
-          options={{
-            headerShown: false,
-          }}
-        />
-        <Stack.Screen
-          name="Review"
-          component={ReviewScreen}
-          options={{
-            headerShown: false,
-          }}
-        />
-        <Stack.Screen
-          name="MainApp"
-          component={SignupCompletionGate}
-          options={{
-            headerShown: false,
-            gestureEnabled: false,
-          }}
-        />
+        <Stack.Group screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="SignIn" component={SignInScreen} options={{ animation: 'slide_from_left' }} />
+          <Stack.Screen name="SignUp" component={SignUpScreen} />
+          <Stack.Screen name="EmailConfirmation" component={EmailConfirmationScreen} />
+          <Stack.Screen name="AccountType" component={AccountTypeScreen} />
+          <Stack.Screen name="UserProfile" component={UserProfileScreen} />
+          <Stack.Screen name="CompanyRegistration" component={CompanyRegistrationScreen} />
+          <Stack.Screen name="Review" component={ReviewScreen} />
+          <Stack.Screen name="MainApp" component={SignupCompletionGate} options={{ gestureEnabled: false }} />
+        </Stack.Group>
       </Stack.Navigator>
     </NavigationContainer>
   );

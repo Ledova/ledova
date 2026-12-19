@@ -156,14 +156,12 @@ class ExternalAllotmentTest(CoreFixtures, APITransactionTestCase):
             with self.assertRaises(IntegrityError), atomic():
                 RegisterContribution.objects.filter(pk=proposal.contribution_id).update(amount="249.00")
         particulars = "/api/v1/tokens/register-particulars-changes/"
-        edit = {
-            "operation_id": str(uuid4()),
-            "appointment": str(self.appointment.pk),
-            "member": payload["member"],
-            "name": "Synthetic Investor Updated",
-            "residential_address": "5 Example Street, Sydney NSW 2000",
-            "expected": {"name": payload["name"], "residential_address": payload["residential_address"]},
-        }
+        edit = self.particulars_change_payload(
+            payload["member"],
+            name="Synthetic Investor Updated",
+            residential_address="5 Example Street, Sydney NSW 2000",
+            expected={"name": payload["name"], "residential_address": payload["residential_address"]},
+        )
         unseen = {**edit, "operation_id": str(uuid4()), "expected": {**edit["expected"], "name": "Synthetic Earlier"}}
         self.assertEqual(self.client.post(particulars, unseen, format="json").status_code, 409)
         change = self.client.post(particulars, edit, format="json")
@@ -385,24 +383,21 @@ class ExternalAllotmentTest(CoreFixtures, APITransactionTestCase):
         for sender, recipient in ((source_member, dated["member"]), (dated["member"], source_member)):
             transfer = self.client.post(
                 transfer_endpoint,
-                {
-                    "operation_id": str(uuid4()),
-                    "appointment": str(self.appointment.pk),
-                    "token_id": str(dated_class.pk),
-                    "from_member": sender,
-                    "to_member": recipient,
-                    "new_member": False,
-                    "shares": "100",
-                    "company_event_on": (today - timedelta(days=1)).isoformat(),
-                    "signed_on": (today - timedelta(days=3)).isoformat(),
-                    "lodged_on": (today - timedelta(days=2)).isoformat(),
-                    "terms": "Non-paid recorded transfer",
-                    "approving_director": "Independent Director",
-                    "authority_reference": "DATE-TRANSFER",
-                    "reason": "Record company event separately from retention",
-                    "authority_evidence": dated["authority_evidence"],
-                    "instrument_evidence": dated["agreement_evidence"],
-                },
+                self.transfer_payload(
+                    dated,
+                    dated["agreement_evidence"],
+                    token_id=str(dated_class.pk),
+                    from_member=sender,
+                    to_member=recipient,
+                    shares="100",
+                    company_event_on=(today - timedelta(days=1)).isoformat(),
+                    signed_on=(today - timedelta(days=3)).isoformat(),
+                    lodged_on=(today - timedelta(days=2)).isoformat(),
+                    terms="Non-paid recorded transfer",
+                    approving_director="Independent Director",
+                    authority_reference="DATE-TRANSFER",
+                    reason="Record company event separately from retention",
+                ),
                 format="json",
             )
             self.assertEqual(transfer.status_code, 201, transfer.content)
