@@ -8,6 +8,7 @@ export function AuthSubmit({
   disabled = busy,
   onPress,
   accessibilityLabel,
+  icon,
   children,
 }: {
   busy: boolean;
@@ -15,6 +16,7 @@ export function AuthSubmit({
   disabled?: boolean;
   onPress: () => void;
   accessibilityLabel?: string;
+  icon?: ReactNode;
   children: ReactNode;
 }) {
   const styles = useThemedStyles((theme) => ({
@@ -33,6 +35,7 @@ export function AuthSubmit({
       loading={busy}
       busyLabel={busyLabel}
       accessibilityLabel={accessibilityLabel}
+      icon={icon}
       fullWidth
       style={disabled || busy ? undefined : styles.glow}
     >

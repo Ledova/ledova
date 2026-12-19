@@ -7,6 +7,7 @@ interface PrimaryButtonProps {
   loading?: boolean;
   busyLabel?: string;
   onPress: () => void;
+  icon?: React.ReactNode;
   children: React.ReactNode;
   accessibilityLabel?: string;
   fullWidth?: boolean;
@@ -18,6 +19,7 @@ export function PrimaryButton({
   loading = false,
   busyLabel,
   onPress,
+  icon,
   children,
   accessibilityLabel,
   fullWidth = false,
@@ -83,6 +85,7 @@ export function PrimaryButton({
         </View>
       ) : (
         <View style={styles.content}>
+          {icon}
           <Text style={textStyle}>{children}</Text>
         </View>
       )}

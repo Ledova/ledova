@@ -1,10 +1,10 @@
 import { useCallback, useState } from 'react';
-import { View, Text, Alert } from 'react-native';
+import { View, Alert } from 'react-native';
 import { useNavigation, NavigationProp, useFocusEffect } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
 import { AuthFormLayout } from '../../components/auth/AuthFormLayout';
 import { useSignIn } from './useSignIn';
-import { useAppLock, useAppTheme, useThemedStyles } from '../../contexts';
+import { useAppLock, useAppTheme } from '../../contexts';
 import { useAuthFormStyles } from '../../hooks/useAuthFormStyles';
 import { AuthError } from '../../components/auth/AuthError';
 import { LockIcon, EnvelopeSimpleIcon, ScanSmileyIcon } from 'phosphor-react-native';
@@ -20,20 +20,6 @@ import { AuthFooter, AuthFooterText, AuthLink } from '../../components/auth/Auth
 export function SignInScreen() {
   const theme = useAppTheme();
   const formStyles = useAuthFormStyles({ gap: true, errorMargin: 'none' });
-  const pageStyles = useThemedStyles((theme) => ({
-    buttonContent: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: theme.spacing.sm,
-    },
-    signInButtonText: {
-      color: theme.colors.utility.white,
-      fontSize: theme.fontSize.base,
-      fontFamily: theme.fontFamily.semibold,
-    },
-  }));
-  const styles = { ...formStyles, ...pageStyles };
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const queryClient = useQueryClient();
   const {
@@ -135,7 +121,7 @@ export function SignInScreen() {
         title="Welcome back"
       />
 
-      <View style={styles.formContainer}>
+      <View style={formStyles.formContainer}>
         {generalError && <AuthError message={generalError} errorColor errorMargin="none" />}
 
         <Field
@@ -171,15 +157,13 @@ export function SignInScreen() {
           busy={isLoading || biometricLoading}
           busyLabel="Signing in…"
           onPress={handleSignIn}
-        >
-          {showBiometricLogin ? (
-            <View style={styles.buttonContent}>
+          icon={
+            showBiometricLogin ? (
               <ScanSmileyIcon size={22} color={theme.colors.utility.white} weight="regular" />
-              <Text style={styles.signInButtonText}>Sign in</Text>
-            </View>
-          ) : (
-            'Sign in'
-          )}
+            ) : undefined
+          }
+        >
+          Sign in
         </AuthSubmit>
       </View>
 
