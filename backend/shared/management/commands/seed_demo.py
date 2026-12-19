@@ -24,7 +24,7 @@ from shared.seeds.demo import (
     DEMO_TOKEN_NAME,
     DEMO_TOKEN_SYMBOL,
 )
-from shared.seeds.synthetic.authority import historical_owner_appointment
+from shared.seeds.synthetic.authority import owner_appointment
 from shared.seeds.synthetic.identities import EMAIL_DOMAIN
 from shared.seeds.synthetic.layer import PARTIAL, seed_population, summary
 from shared.seeds.synthetic.plan import DEFAULT_INVESTORS, MINIMUM_INVESTORS
@@ -81,8 +81,11 @@ class Command(BaseCommand):
         self.created = 0
 
         with use_migrate(), atomic():
-            company, token = self._seed_testers(password)
-        historical_owner_appointment(company)
+            company = self._seed_testers(password)
+        owner_appointment(company)
+        with use_migrate(), atomic():
+            company.refresh_from_db()
+            token = self._seed_share_token(company)
 
         started = time.monotonic()
         disabled = logging.root.manager.disable
@@ -107,11 +110,10 @@ class Command(BaseCommand):
         owner = self._seed_user(DEMO_OWNER_EMAIL, password)
         self._prepare_account(owner, DEMO_OWNER_NAME, AccountRole.COMPANY)
         company = self._seed_company(owner)
-        token = self._seed_share_token(company)
 
         investor = self._seed_user(DEMO_INVESTOR_EMAIL, password)
         self._prepare_account(investor, DEMO_INVESTOR_NAME, AccountRole.INVESTOR)
-        return company, token
+        return company
 
     def _track(self, created):
         if created:
@@ -165,12 +167,9 @@ class Command(BaseCommand):
             owner=owner,
             name=DEMO_COMPANY_NAME,
             company_type=CompanyType.PROPRIETARY,
-            status=CompanyStatus.ACTIVE,
+            status=CompanyStatus.DRAFT,
         )
         self._track(created)
-        if not created:
-            company.status = CompanyStatus.ACTIVE
-            company.save(update_fields=["status"])
         return company
 
     def _seed_share_token(self, company):

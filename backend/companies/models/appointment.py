@@ -22,13 +22,6 @@ class CompanyAppointment(BaseModel):
     invitation = models.OneToOneField(
         "companies.CompanyTeamInvitation", on_delete=models.PROTECT, related_name="appointment", null=True
     )
-    legacy_owner = models.OneToOneField(
-        "companies.CompanyLegacyOwnerSource",
-        on_delete=models.PROTECT,
-        related_name="appointment",
-        null=True,
-        editable=False,
-    )
     capabilities = models.JSONField(editable=False)
     delegatable_capabilities = models.JSONField(editable=False)
     expires_at = models.DateTimeField(null=True, editable=False)
@@ -39,7 +32,7 @@ class CompanyAppointment(BaseModel):
         constraints = [
             models.UniqueConstraint(
                 fields=["company"],
-                condition=Q(request__isnull=False) | Q(legacy_owner__isnull=False),
+                condition=Q(request__isnull=False),
                 name="companies_one_initial_appointment_per_company",
             ),
             models.CheckConstraint(
@@ -47,23 +40,14 @@ class CompanyAppointment(BaseModel):
                     Q(
                         request__isnull=False,
                         invitation__isnull=True,
-                        legacy_owner__isnull=True,
                         declaration_version__isnull=False,
                         declaration_text__isnull=False,
                     )
                     | Q(
                         request__isnull=True,
                         invitation__isnull=False,
-                        legacy_owner__isnull=True,
                         declaration_version__isnull=False,
                         declaration_text__isnull=False,
-                    )
-                    | Q(
-                        request__isnull=True,
-                        invitation__isnull=True,
-                        legacy_owner__isnull=False,
-                        declaration_version__isnull=True,
-                        declaration_text__isnull=True,
                     )
                 ),
                 name="companies_appointment_exact_source",

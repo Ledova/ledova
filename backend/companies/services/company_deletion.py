@@ -28,7 +28,6 @@ COMPANY_MODELS = (
     "CompanyAppointment",
     "CompanyAuthorityRequest",
     "CompanyTeamInvitation",
-    "CompanyLegacyOwnerSource",
 )
 REGISTER_MODELS = (
     "RegisterMember",

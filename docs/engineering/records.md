@@ -840,7 +840,7 @@ it produced, with the entry a correction corrects, or an import's register seque
 `provided_by` is `company`, or `legacy_staff_workflow` when no preparing appointment exists; a
 particulars change a linked member made in their profile is not a company decision and is left out.
 An appointment carries its appointee's name, capabilities, delegable capabilities, creation, expiry,
-source (request, invitation, legacy owner, declaration version and text) and any revocation. A fact
+source (request, invitation, declaration version and text) and any revocation. A fact
 carries `recorded_at`, `recorded_by_name`, its preparing appointment, `sources` and `data`, with
 `provided_by: company`; an award states `is_entitlement: true`, and a contribution
 `company_recorded: true` and `verified_by_ledova: false`. People are named with their platform
