@@ -1,6 +1,20 @@
-// @vitest-environment jsdom
-
 import { TestRouter } from '../../../testSupport/TestRouter';
+import { cleanupAndClear } from '../../../testSupport/cleanup';
+import {
+  APPOINTMENTS,
+  CompanyContextLinks,
+  IMPORTS,
+  LedgerLocation,
+  NO_REGISTER,
+  PARTICULARS,
+  PROFILES,
+  REGISTER,
+  harbour,
+  inland,
+  noCommands,
+  page,
+  register,
+} from '../../../testSupport/ledger';
 
 import {
   COMPANY_TOKEN_ENDPOINTS,
@@ -46,7 +60,7 @@ import apiClient from '@services/apiClient';
 import { QueryClient, QueryClientProvider, focusManager, onlineManager } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { Link, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import CompanyRegisterPage from '.';
 import CompanyShareholderPage from './member';
@@ -68,78 +82,7 @@ import {
 
 const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() }));
 vi.mock('@services/apiClient', () => ({ default: api }));
-const REGISTER = COMPANY_TOKEN_ENDPOINTS.REGISTER;
-const IMPORTS = COMPANY_TOKEN_ENDPOINTS.REGISTER_IMPORTS;
-const GRANTS = COMPANY_TOKEN_ENDPOINTS.REGISTER_GRANTS;
-const TRANSFERS = COMPANY_TOKEN_ENDPOINTS.REGISTER_TRANSFERS;
-const PARTICULARS = COMPANY_TOKEN_ENDPOINTS.REGISTER_PARTICULARS_CHANGES;
-const APPOINTMENTS = '/api/v1/company-authority/appointments/';
-const PROFILES = '/api/user-profiles/';
-const NO_REGISTER = REGISTER_COPY.NO_REGISTER;
 let client: QueryClient;
-
-interface Listed {
-  uuid: string;
-  companyUuid: string;
-  companyName: string;
-}
-
-const harbour = (uuid: string): Listed => ({ uuid, companyUuid: 'harbour', companyName: 'Harbour Example Pty Ltd' });
-const inland = (uuid: string): Listed => ({ uuid, companyUuid: 'inland', companyName: 'Inland Example Pty Ltd' });
-
-function register(uuid = 'ordinary', overrides: Partial<TokenHoldersResponse> = {}): TokenHoldersResponse {
-  return {
-    token: {
-      uuid,
-      name: uuid === 'ordinary' ? 'Ordinary shares' : 'Preference shares',
-      symbol: uuid.toUpperCase(),
-    },
-    initialized: true,
-    issuedSupply: '9007199254740993',
-    holders: [
-      {
-        member: 'member-one',
-        name: 'Example Member',
-        holderType: 'member',
-        balance: '9007199254740993',
-        shareClass: 'Ordinary shares',
-        source: 'register',
-        identitySource: 'particulars',
-        enteredOn: '2026-09-01',
-        percentage: 100,
-      },
-    ],
-    totalHolders: 1,
-    formerMembers: [],
-    formerMembersAsAt: null,
-    ...overrides,
-  };
-}
-
-function page(classes: Listed[] = [harbour('ordinary')], next: string | null = null) {
-  return { data: { results: classes, count: classes.length, next, previous: null } };
-}
-
-function noCommands(url: string) {
-  return [IMPORTS, GRANTS, TRANSFERS, PARTICULARS, APPOINTMENTS].includes(url) || url.endsWith('/register/entries/')
-    ? { data: { results: [], count: 0, next: null, previous: null } }
-    : null;
-}
-
-function LedgerLocation() {
-  const location = useLocation();
-  return <output aria-label="Ledger location">{JSON.stringify(location)}</output>;
-}
-
-function CompanyContextLinks() {
-  const location = useLocation();
-  return (
-    <>
-      <Link to={{ search: '?company=harbour', hash: location.hash }}>Use Harbour company</Link>
-      <Link to={{ search: '?company=inland', hash: location.hash }}>Use Inland company</Link>
-    </>
-  );
-}
 
 function show(
   role: AccountRole = 'company',
@@ -172,8 +115,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   focusManager.setFocused(undefined);
@@ -382,8 +324,7 @@ it('reads every class page and groups exact holdings by member identity with sea
   await screen.findByRole('heading', { name: 'Ledger', level: 1 });
   expect(screen.queryByRole('button', { name: 'Filters' })).toBeNull();
 
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   const personCompany = companyRecord({ uuid: 'harbour' });
   const personAppointment = { ...CURRENT_APPOINTMENT, company: 'harbour', capabilities: ['prepare'] };
   let savedPerson: RegisterTransferMember | undefined;
@@ -502,8 +443,7 @@ it('reads every class page and groups exact holdings by member identity with sea
   fireEvent.click(screen.getByRole('button', { name: 'Add shares (Taylor Demo)' }));
   expect(screen.queryByRole('button', { name: 'Add person without shares' })).toBeNull();
   expect(screen.getByRole('link', { name: 'Add share class' })).toBeTruthy();
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   api.post.mockReset();
   let pauseHolders = false;
   let failInitialHolders = true;
@@ -972,8 +912,7 @@ it('reads every class page and groups exact holdings by member identity with sea
   expect(() => rightsFileGuard()).toThrow(/signed-in account changed/);
   expect(screen.queryByRole('button', { name: /^(Add|Edit) \(Class rights\)$/ })).toBeNull();
 
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   let pauseMemberHolders = false;
   let releaseMemberHolders!: () => void;
   let revoked = false;
@@ -1093,8 +1032,7 @@ it('reads every class page and groups exact holdings by member identity with sea
 
   expect(api.post).toHaveBeenCalledTimes(4);
   api.get.mockReset();
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   api.post.mockReset();
   const documentCompany = crypto.randomUUID();
   const documentMember = crypto.randomUUID();
@@ -1741,8 +1679,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
     );
   };
   const reopen = (capability: 'approve' | 'apply', path: string) => {
-    cleanup();
-    client.clear();
+    cleanupAndClear(client);
     appointment = { ...appointment, uuid: `${capability}-only`, capabilities: [capability] };
     showJourney(path);
   };
@@ -2089,8 +2026,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   ];
   const decisionAppointment = appointment;
   appointment = { ...appointment, capabilities: ['read_register'] };
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   show(
     'company',
     <>
@@ -2179,8 +2115,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   expect(screen.queryByRole('textbox', { name: 'Instruction reference' })).toBeNull();
   expect(proposal!.status).toBe('applied');
   expect(proposal!.decisions.map((decision) => decision.kind)).toEqual(['approve', 'apply']);
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   api.post.mockClear();
   opened = false;
   proposal = { ...proposal!, status: 'submitted', stage: 'submitted', decisions: [] };
@@ -2204,8 +2139,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   expect(await screen.findByRole('heading', { name: 'Summary' })).toBeTruthy();
   expect(screen.queryByRole('list', { name: 'Ledger setup steps' })).toBeNull();
   expect(screen.getByRole('heading', { name: 'Class rights' })).toBeTruthy();
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   appointment = { ...appointment, capabilities: ['prepare', 'approve', 'apply'] };
   showJourney(`${classPath}?record=${resumedDraft.uuid}`);
   expect(await screen.findByRole('list', { name: 'Shareholders' })).toBeTruthy();
@@ -2241,8 +2175,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
     1,
   );
   expect(api.post.mock.calls.filter(([url]) => url === COMPANY_TOKEN_ENDPOINTS.BASE)).toHaveLength(0);
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   api.post.mockClear();
   companyMembers = [];
   failNextPreview = true;
@@ -2283,8 +2216,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   expect(applications).toHaveLength(2);
   expect(applications[0]).toEqual(applications[1]);
   expect(proposal.decisions.map((decision) => decision.kind)).toEqual(['approve', 'apply']);
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   proposal = { ...proposal, correctionAllowed: true };
   showJourney(classPath);
   expect(await screen.findByRole('heading', { name: 'Summary' })).toBeTruthy();
@@ -2311,8 +2243,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
     asicMemberCount: 1,
   };
   const showReplacement = (uuid: string, correction?: RegisterImport, fromShareholders?: string) => {
-    cleanup();
-    client.clear();
+    cleanupAndClear(client);
     const preparationAppointment: OwnCompanyAppointment = {
       ...appointment,
       uuid,
@@ -2431,8 +2362,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   expect(correction.asAt).toBe(opening.asAt);
   expect(correction.members[0].enteredOn).toBe(opening.members[0].enteredOn);
   expect(opening.members[0].name).toBe('Example Shareholder');
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   api.post.mockClear();
   opened = false;
   proposal = undefined;
@@ -2460,8 +2390,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   showJourney(classPath);
   expect(await screen.findByRole('heading', { name: 'Summary' })).toBeTruthy();
   expect(screen.queryByRole('list', { name: 'Ledger setup steps' })).toBeNull();
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   appointment = { ...appointment, capabilities: ['prepare'] };
   showJourney(DESTINATIONS.companyRegisterSetup.path);
   const shareClass = await screen.findByRole('group', { name: 'Start with' });
@@ -2487,15 +2416,13 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   fireEvent.click(screen.getByRole('link', { name: `${token.name} · ${token.symbol}` }));
   await waitFor(() => expect(screen.queryByLabelText('Class code')).toBeNull());
   expect(await screen.findByLabelText('Record date')).toBeTruthy();
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   proposal = rejected;
   opened = true;
   showJourney(importPath);
   expect(await screen.findByLabelText('Record date')).toBeTruthy();
   expect(api.post).not.toHaveBeenCalled();
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   opened = false;
   proposal = undefined;
   companyMembers = [
@@ -2560,8 +2487,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
   await waitFor(() => expect(api.post).toHaveBeenCalledOnce());
   expect((api.post.mock.calls[0][1] as RegisterImportPreparation).members[0].member).toBe(companyMembers[0].member);
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   api.post.mockClear();
   opened = false;
   proposal = undefined;
@@ -2635,8 +2561,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
     shares: '600',
   });
   expect(awardOpening.members[0].allotments[0].allottedOn).toBe('2015-01-01');
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   api.post.mockClear();
   opened = false;
   proposal = undefined;
@@ -2746,8 +2671,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   expect(proposal!.decisions.map((decision) => decision.kind)).toEqual(['approve', 'apply']);
   expect(proposal!.members).toEqual([]);
   expect(api.post.mock.calls.map(([url]) => url)).not.toContain(COMPANY_TOKEN_ENDPOINTS.BASE);
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   api.post.mockClear();
   let lifecycle = {
     ...token,
@@ -2920,8 +2844,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   expect(screen.queryByRole('dialog')).toBeNull();
   fireEvent.click(screen.getByRole('link', { name: 'Open another page' }));
   expect(await screen.findByText('Another page')).toBeTruthy();
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   api.patch.mockClear();
   api.delete.mockClear();
   const bulkClasses = ['First unused', 'Second unused', 'Third unused', 'Protected records'].map((name, index) => ({
@@ -3024,8 +2947,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   expect(screen.getByRole('link', { name: 'Protected records (class details)' })).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Select (share classes)' })).toBeNull();
   expect(screen.queryByRole('checkbox')).toBeNull();
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   api.delete.mockClear();
   refuseBulk = true;
   removedClasses.clear();
@@ -3044,8 +2966,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   expect(await screen.findByText('1 share class deleted. Remaining classes were kept or need review.')).toBeTruthy();
   await waitFor(() => expect(client.isFetching()).toBe(0));
   expect(screen.getByRole('link', { name: 'Third unused (class details)' })).toBeTruthy();
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   api.delete.mockClear();
   api.get.mockClear();
   api.get.mockImplementation(async (url) => {
@@ -3078,8 +2999,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
   await waitFor(() => expect(client.isFetching()).toBe(0));
   expect(api.get.mock.calls.filter(([url]) => url === APPOINTMENTS)).toHaveLength(2);
   expect(api.get.mock.calls.some(([url]) => url.endsWith('/holders/'))).toBe(false);
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   appointment = { ...appointment, capabilities: ['admin'] };
   const rightsSetupToken = {
     ...token,
@@ -3204,8 +3124,7 @@ it('brings complete mirror records, recovers uncertain requests and confirms one
     summary: 'Company constitution applies.',
     effectiveDate: '2020-01-01',
   });
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   api.post.mockClear();
   let readRefusal: number | null = null;
   api.get.mockImplementation(async (url, config) => {
@@ -3359,8 +3278,7 @@ it('shows an account without register access a calm empty state, reads no member
   });
   expect(await screen.findByText(/The selected company is unavailable/)).toBeTruthy();
 
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   client.setQueryData(AUTH_QUERY_KEY, { data: { valid: true } });
   let preferencesUnavailable = true;
   api.get.mockImplementation(async (url: string) => {

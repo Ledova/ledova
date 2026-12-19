@@ -1,5 +1,3 @@
-// @vitest-environment jsdom
-
 import {
   ApiClientProvider,
   COMPANY_ENDPOINTS,
@@ -9,7 +7,7 @@ import {
   ownAppointmentsKey,
 } from '@ledova/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import type { AxiosInstance } from 'axios';
 import { Link, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { expect, it, vi } from 'vitest';
@@ -30,6 +28,7 @@ import { useSignupFinished } from '@hooks/useSignupFinished';
 import { RootRedirect } from './RootRedirect';
 import { SIGNUP_RESUMES_AT } from '@utils/paths';
 import { TestRouter } from '../testSupport/TestRouter';
+import { cleanupAndClear } from '../testSupport/cleanup';
 
 const api = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock('@services/apiClient', () => ({ default: api }));
@@ -365,21 +364,18 @@ it('uses one dashboard and company-scoped tasks, protects drafts and holds, and 
     await waitFor(() => expect(client.isFetching()).toBe(0));
     expect(screen.queryByRole('button', { name: 'Ledger' })).toBeNull();
     expect(screen.getByLabelText('Selected company').textContent).toBe('No company selected');
-    cleanup();
-    client.clear();
+    cleanupAndClear(client);
     prepareCompanyClient(client, 'company');
     signupComplete = false;
     show();
     expect(await screen.findByText('Resume signup')).toBeTruthy();
-    cleanup();
-    client.clear();
+    cleanupAndClear(client);
     prepareCompanyClient(client, 'company');
     personalDetailsSaved = true;
     show();
     expect(await screen.findByText('Resume company setup')).toBeTruthy();
   } finally {
-    cleanup();
-    client.clear();
+    cleanupAndClear(client);
     api.get.mockReset();
   }
 });

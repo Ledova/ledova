@@ -137,7 +137,7 @@ tenant table. The migration requires superuser privileges for `ALTER ROLE ... BY
 | `GS_BUCKET_NAME`               | none             | Yes when `STORAGE_BACKEND=gcs`                                                             |
 | `FORMER_MEMBER_RETENTION_DAYS` | `2557`           | No; a value below 2557, including `0`, raises `ImproperlyConfigured` and refuses the purge |
 
-Private storage, scanning and the sixteen `UPLOAD_*` limits are in
+Private storage, scanning and the fifteen `UPLOAD_*` limits are in
 [jobs and storage](jobs-and-storage.md#upload-limits).
 
 ## Email

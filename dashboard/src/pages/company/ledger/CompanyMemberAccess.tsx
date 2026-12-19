@@ -3,11 +3,8 @@ import { useEffect, useRef } from 'react';
 import { useRunningAction } from '@hooks/useRunningAction';
 import {
   FIELD_LIMITS,
-  formatDateTime,
-  formatShortDate,
   type OrderSubmissionOwner,
   type TokenHoldersResponse,
-  MEMBER_INVITATION_STATUS_LABELS,
   INVITATION_FIELDS,
   useMemberAccessForm,
   useMemberAccessView,
@@ -19,6 +16,7 @@ import { Actions, FormActions, PageAction } from '@components/Page';
 import { Confirmation } from '@components/Modal';
 import { ErrorSummary } from '@components/ErrorSummary';
 import { useErrorSummary } from '@hooks/useErrorSummary';
+import { MemberAccessCells, MemberAccessHeader, MemberAccessRow } from './MemberAccessRow';
 
 export function CompanyMemberAccess({
   company,
@@ -93,13 +91,6 @@ export function CompanyMemberAccess({
   }, [view.inviting]);
   const invitations = access.access?.invitations ?? [];
   const associations = access.access?.associations ?? [];
-  const deadline = (item: (typeof invitations)[number]) =>
-    item.status === 'pending' || item.status === 'expired' ? (
-      <>
-        {item.status === 'pending' ? 'Accept before' : 'Deadline'}{' '}
-        <span className="whitespace-nowrap">{formatDateTime(item.acceptanceDeadline)}</span>
-      </>
-    ) : null;
   return (
     <>
       <div className="space-y-4">
@@ -140,35 +131,11 @@ export function CompanyMemberAccess({
           )}
           {associations.length > 0 && (
             <Section title="People">
-              <div
-                aria-hidden="true"
-                className="hidden grid-cols-[minmax(0,1fr)_10rem_12rem] gap-6 text-xs font-medium text-text-muted md:grid xl:grid-cols-[minmax(0,1fr)_10rem_12rem_10rem]"
-              >
-                <span>Person</span>
-                <span>Linked</span>
-                <span>Status</span>
-                <span className="sr-only">Action</span>
-              </div>
+              <MemberAccessHeader dateLabel="Linked" />
               <ul aria-label="Member access records" className="divide-y divide-border-subtle">
                 {associations.map((association) => (
-                  <li
-                    key={association.uuid}
-                    className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 py-3 text-sm md:grid-cols-[minmax(0,1fr)_10rem_12rem] md:gap-6 md:py-4 xl:grid-cols-[minmax(0,1fr)_10rem_12rem_10rem]"
-                  >
-                    <span className="min-w-0 break-words font-medium">
-                      {memberName(association.member)}
-                      <span className="hidden font-normal text-text-muted md:block">{association.acceptedEmail}</span>
-                    </span>
-                    <span className="hidden tabular-nums text-text-muted md:block">
-                      <span className="sr-only">Linked: </span>
-                      {formatShortDate(association.createdAt)}
-                    </span>
-                    <span className="col-start-2 row-start-1 min-w-0 break-words text-text-muted md:col-auto md:row-auto">
-                      {association.current ? 'Current access' : 'Revoked access'}
-                    </span>
-                    <span className="col-span-2 break-words text-xs text-text-muted md:hidden">
-                      {association.acceptedEmail} · linked {formatShortDate(association.createdAt)}
-                    </span>
+                  <MemberAccessRow key={association.uuid}>
+                    <MemberAccessCells name={memberName(association.member)} record={association} />
                     {association.current && view.revokeMember !== association.uuid && (
                       <div className="col-span-2 flex items-start justify-end md:col-span-3 xl:col-span-1">
                         <PageAction
@@ -222,7 +189,7 @@ export function CompanyMemberAccess({
                         </FormActions>
                       </form>
                     )}
-                  </li>
+                  </MemberAccessRow>
                 ))}
               </ul>
             </Section>
@@ -234,37 +201,11 @@ export function CompanyMemberAccess({
           )}
           {invitations.length > 0 && (
             <Section title="Invitations">
-              <div
-                aria-hidden="true"
-                className="hidden grid-cols-[minmax(0,1fr)_10rem_12rem] gap-6 text-xs font-medium text-text-muted md:grid xl:grid-cols-[minmax(0,1fr)_10rem_12rem_10rem]"
-              >
-                <span>Person</span>
-                <span>Invited</span>
-                <span>Status</span>
-                <span className="sr-only">Action</span>
-              </div>
+              <MemberAccessHeader dateLabel="Invited" />
               <ul aria-label="Member invitations" className="divide-y divide-border-subtle">
                 {invitations.map((item) => (
-                  <li
-                    key={item.uuid}
-                    className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 py-3 text-sm md:grid-cols-[minmax(0,1fr)_10rem_12rem] md:gap-6 md:py-4 xl:grid-cols-[minmax(0,1fr)_10rem_12rem_10rem]"
-                  >
-                    <span className="min-w-0 break-words font-medium">
-                      {memberName(item.member)}
-                      <span className="hidden font-normal text-text-muted md:block">{item.intendedEmail}</span>
-                    </span>
-                    <span className="hidden tabular-nums text-text-muted md:block">
-                      <span className="sr-only">Invited: </span>
-                      {formatShortDate(item.createdAt)}
-                    </span>
-                    <span className="col-start-2 row-start-1 min-w-0 break-words text-text-muted md:col-auto md:row-auto">
-                      {MEMBER_INVITATION_STATUS_LABELS[item.status]}
-                      {deadline(item) && <span className="hidden md:block">{deadline(item)}</span>}
-                    </span>
-                    <span className="col-span-2 break-words text-xs text-text-muted md:hidden">
-                      {item.intendedEmail} · invited {formatShortDate(item.createdAt)}
-                      {deadline(item) && <span className="block">{deadline(item)}</span>}
-                    </span>
+                  <MemberAccessRow key={item.uuid}>
+                    <MemberAccessCells name={memberName(item.member)} record={item} />
                     {item.status !== 'accepted' && item.status !== 'revoked' && (
                       <div className="col-span-2 flex items-start justify-end md:col-span-3 xl:col-span-1">
                         <PageAction
@@ -276,7 +217,7 @@ export function CompanyMemberAccess({
                         />
                       </div>
                     )}
-                  </li>
+                  </MemberAccessRow>
                 ))}
               </ul>
             </Section>

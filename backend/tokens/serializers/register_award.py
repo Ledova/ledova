@@ -14,7 +14,7 @@ from tokens.serializers.register_decision import (
     RegisterOperationSerializer,
     prefixed_evidence_fields,
 )
-from tokens.services.register_awards import award_quantities
+from tokens.services.register_awards import award_quantities, award_quantities_many
 
 AWARD_EVENT_FIELDS = ("uuid", "company", "award")
 FACT_TAIL_FIELDS = (
@@ -24,6 +24,32 @@ FACT_TAIL_FIELDS = (
     "created_at",
     "provided_by",
 )
+
+
+def _recipient_particulars(awards):
+    pairs = {(award.company_id, award.member) for award in awards}
+    if not pairs:
+        return {}
+    return {
+        (company, member): (name, address)
+        for company, member, name, address in RegisterMemberParticulars.objects.filter(
+            member_id__in={member for _, member in pairs},
+            member__company_id__in={company for company, _ in pairs},
+        ).values_list("member__company_id", "member_id", "name", "residential_address")
+    }
+
+
+class RegisterAwardListSerializer(serializers.ListSerializer):
+    def to_representation(self, data):
+        awards = list(data)
+        if not awards:
+            return []
+        quantities = award_quantities_many(awards)
+        recipients = _recipient_particulars(awards)
+        return [
+            self.child._representation(award, quantities[award.pk], recipients.get((award.company_id, award.member)))
+            for award in awards
+        ]
 
 
 class RegisterAwardCreateSerializer(RegisterMemberProposalCreateSerializer):
@@ -79,17 +105,26 @@ class RegisterAwardSerializer(AwardFactSerializer):
             "recipient_residential_address",
         ]
         read_only_fields = fields
+        list_serializer_class = RegisterAwardListSerializer
+
+    def _representation(self, instance, quantities, recipient):
+        name, address = recipient or (instance.name, instance.residential_address)
+        return {
+            **super().to_representation(instance),
+            **quantities,
+            "recipient_name": name,
+            "recipient_residential_address": address,
+        }
 
     def to_representation(self, instance):
         held = RegisterMemberParticulars.objects.filter(
             member_id=instance.member, member__company_id=instance.company_id
         ).first()
-        return {
-            **super().to_representation(instance),
-            **award_quantities(instance),
-            "recipient_name": held.name if held else instance.name,
-            "recipient_residential_address": held.residential_address if held else instance.residential_address,
-        }
+        return self._representation(
+            instance,
+            award_quantities(instance),
+            None if held is None else (held.name, held.residential_address),
+        )
 
 
 class RegisterAwardVestingSerializer(AwardFactSerializer):

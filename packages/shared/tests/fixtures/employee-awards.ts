@@ -8,6 +8,8 @@ import type {
   RegisterAwardEndPreparation,
   RegisterAwardVestingReversal,
   RegisterAwardVestingReversalPreparation,
+  RegisterGrant,
+  RegisterGrantPreparation,
   TokenHoldersResponse,
 } from '../../src';
 
@@ -76,6 +78,40 @@ export function awardFrom(body: RegisterAwardPreparation): RegisterAward {
     remainingUnissuedShares: body.shares,
     recipientName: body.name || 'Retained Recipient',
     recipientResidentialAddress: body.residentialAddress || AWARD_REQUEST.residentialAddress!,
+  };
+}
+
+export function grantFrom(body: RegisterGrantPreparation, overrides: Partial<RegisterGrant> = {}): RegisterGrant {
+  const { operationId, appointment, tokenId, award, acceptanceEvidence, name, residentialAddress, ...fields } = body;
+  return {
+    ...fields,
+    uuid: operationId,
+    company: APPOINTMENT.company,
+    token: tokenId,
+    award: award ?? null,
+    name: name || 'Retained Recipient',
+    residentialAddress: residentialAddress || AWARD_REQUEST.residentialAddress!,
+    acceptanceEvidence: acceptanceEvidence ?? null,
+    acceptanceFingerprint: '',
+    acceptanceSnapshot: {},
+    termsFingerprint: 'a'.repeat(64),
+    termsSnapshot: {},
+    evidenceFingerprint: 'a'.repeat(64),
+    evidenceSnapshot: {},
+    preparingAppointment: appointment,
+    preparedByName: 'Synthetic Preparer',
+    submittedBy: 1,
+    providedBy: 'company',
+    status: 'submitted',
+    stage: 'submitted',
+    registerEntry: null,
+    effectiveOn: null,
+    reviewedBy: null,
+    reviewedAt: null,
+    rejectionReason: '',
+    decisions: [],
+    createdAt: '2026-10-07T00:00:00Z',
+    ...overrides,
   };
 }
 

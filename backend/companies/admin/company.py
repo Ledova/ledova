@@ -1,132 +1,30 @@
-from django import forms
 from django.contrib import admin, messages
 from django.http import HttpResponseRedirect
 from django.shortcuts import render
 from django.urls import reverse
+from django.utils.html import format_html
 from rest_framework.exceptions import APIException
 
+from companies.admin.company_transitions import (
+    STATUS_BUTTONS,
+    STATUS_COLORS,
+    TRANSITIONS,
+    TransitionForm,
+)
 from companies.constants import (
     COMPANY_ADDRESS_FIELDS,
     COMPANY_IDENTITY_FIELDS,
     OFFICEHOLDER_FIELDS,
 )
-from companies.models import (
-    Company,
-    CompanyStatus,
-)
+from companies.models import Company
 from companies.services import transition_company
 from companies.services.administration import company_administrative_access
 from companies.services.editing import EDITABLE_FIELDS, update_company
 from shared.utils.admin_actions import admin_action_re_path
 from shared.utils.admin_display import action_buttons
 from shared.utils.admin_readonly import NoAddDeleteAdmin
-from tokens.admin._helpers import status_badge
 
-STATUS_COLORS = {
-    CompanyStatus.DRAFT: "#6c757d",
-    CompanyStatus.ACTIVE: "#28a745",
-    CompanyStatus.WARNING: ("#ffc107", "black"),
-    CompanyStatus.SUSPENDED: "#dc3545",
-    CompanyStatus.DELISTED: "#343a40",
-}
-
-
-TRANSITIONS = {
-    "resolve-warning": dict(method="resolve_warning", done="Warning resolved for '{name}'. Company is now active."),
-    "reinstate": dict(method="reinstate", done="Company '{name}' has been reinstated and is now active."),
-    "issue-warning": dict(
-        method="issue_warning",
-        title="Issue Warning",
-        alert="warning",
-        heading="Compliance Warning",
-        intro=(
-            "You are issuing a compliance warning to {name} (ACN: {acn}). Their status will change to "
-            '"Compliance Warning"; the reason is recorded on the company and no notification is sent.'
-        ),
-        legend="Warning Details",
-        label="Warning Reason",
-        help="Describe the compliance issue.",
-        button=("Issue Warning", "btn-warning"),
-        done="Warning issued to '{name}'.",
-        level=messages.WARNING,
-    ),
-    "suspend": dict(
-        method="suspend",
-        title="Suspend Company",
-        alert="warning",
-        heading="Warning",
-        intro=(
-            "You are about to suspend the company {name}. "
-            "This records the suspended status and reason. Company appointments and register access are unchanged."
-        ),
-        legend="Suspension Details",
-        label="Suspension Reason",
-        help="Provide a reason for suspending this company.",
-        button=("Suspend Company", "btn-warning"),
-        done="Company '{name}' has been suspended.",
-        level=messages.WARNING,
-    ),
-    "delist": dict(
-        method="delist",
-        title="Delist Company",
-        alert="danger",
-        heading="PERMANENT ACTION",
-        intro=(
-            "You are about to permanently delist {name} (ACN: {acn}). This action cannot be undone. "
-            "The company will be removed from the platform and will no longer be able to operate."
-        ),
-        legend="Delisting Details",
-        label="Delisting Reason",
-        help="Provide a reason for permanently delisting this company.",
-        button=("Permanently Delist Company", "btn-dark"),
-        done="Company '{name}' has been permanently delisted.",
-        level=messages.ERROR,
-    ),
-}
-
-for action, spec in TRANSITIONS.items():
-    title = action.replace("-", " ").title()
-    spec.setdefault("title", title)
-    spec.setdefault("alert", "info")
-    spec.setdefault("heading", title)
-    spec.setdefault("intro", "Confirm this action for {name} (ACN: {acn}).")
-    spec.setdefault("legend", "Review confirmation")
-    spec.setdefault("button", (title, "btn-primary"))
-
-SUSPEND = ("⏸ Suspend", "suspend", "#dc3545")
-DELIST = ("✗ Delist", "delist", "#343a40")
-STATUS_BUTTONS = {
-    CompanyStatus.ACTIVE: [("⚠ Issue Warning", "issue-warning", "#ffc107", "black"), SUSPEND, DELIST],
-    CompanyStatus.WARNING: [("✓ Resolve Warning", "resolve-warning", "#28a745"), SUSPEND, DELIST],
-    CompanyStatus.SUSPENDED: [("↻ Reinstate", "reinstate", "#28a745"), DELIST],
-    CompanyStatus.DRAFT: [("Signup not completed", None, "#e9ecef", "#6c757d")],
-    CompanyStatus.DELISTED: [("Permanently Delisted", None, "#e9ecef", "#6c757d")],
-}
-
-
-class TransitionForm(forms.Form):
-    confirm = forms.BooleanField(label="Confirm this company action")
-    declarant_name = forms.CharField(max_length=255, label="Named officeholder making the declaration")
-    board_resolution_reference = forms.CharField(max_length=255, label="Board-resolution reference")
-    attest_officeholder = forms.BooleanField(
-        label=(
-            "I attest that the named declarant is an officeholder and has a board resolution "
-            "authorising this application."
-        )
-    )
-    reason = forms.CharField(widget=forms.Textarea(attrs={"rows": 4, "cols": 60}))
-
-    def __init__(self, *args, spec, attestation_required, **kwargs):
-        super().__init__(*args, **kwargs)
-        if "label" in spec:
-            self.fields["reason"].label = spec["label"]
-            self.fields["reason"].help_text = spec["help"]
-            self.fields.pop("confirm")
-        else:
-            self.fields.pop("reason")
-        if not attestation_required:
-            for field in ("declarant_name", "board_resolution_reference", "attest_officeholder"):
-                self.fields.pop(field)
+BADGE_STYLE = "padding: 3px 8px; border-radius: 3px; font-size: 11px;"
 
 
 @admin.register(Company)
@@ -244,7 +142,17 @@ class CompanyAdmin(NoAddDeleteAdmin, admin.ModelAdmin):
 
     actions = []
 
-    status_badge = status_badge(STATUS_COLORS)
+    @admin.display(description="Status", ordering="status")
+    def status_badge(self, obj):
+        color = STATUS_COLORS.get(obj.status, "#777777")
+        background, text = color if isinstance(color, tuple) else (color, "white")
+        return format_html(
+            '<span style="background-color: {}; color: {}; {}">{}</span>',
+            background,
+            text,
+            BADGE_STYLE,
+            obj.get_status_display(),
+        )
 
     def get_urls(self):
         custom_urls = [
@@ -286,18 +194,17 @@ class CompanyAdmin(NoAddDeleteAdmin, admin.ModelAdmin):
     owner_email.short_description = "Email"
     owner_email.admin_order_field = "owner__email"
 
-    def _action_url(self, obj, slug):
-        if slug is None:
-            return None
-        return reverse("admin:companies_company_transition", args=[obj.uuid, slug])
-
     @admin.display(description="Quick Actions")
     def status_actions(self, obj):
         if obj.pk is None:
             return "-"
         return action_buttons(
             [
-                (label, self._action_url(obj, slug), *colors)
+                (
+                    label,
+                    reverse("admin:companies_company_transition", args=[obj.uuid, slug]) if slug is not None else None,
+                    *colors,
+                )
                 for label, slug, *colors in STATUS_BUTTONS.get(obj.status, [])
             ]
         )

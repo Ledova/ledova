@@ -8,8 +8,10 @@ class RegisterAwardQuerySet(QuerySet):
 
         if actor is None or not actor.is_authenticated:
             return self.none()
-        appointments = CompanyAppointment.objects.current_of(actor, at=timezone.now()).holding_any(REGISTER_READERS)
-        return self.filter(company_id__in=appointments.values("company_id"))
+        companies = CompanyAppointment.objects.current_company_ids(actor, REGISTER_READERS, at=timezone.now())
+        return self.filter(company_id__in=companies)
+
+    register_readable_by = readable_by
 
 
 class RegisterAwardGrantQuerySet(RegisterAwardQuerySet):

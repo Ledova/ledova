@@ -2,7 +2,8 @@ import { WorkspaceLinks } from '../../components/WorkspaceLinks';
 import { RefreshControl } from 'react-native';
 import { Page, useRefreshControl } from '../../components/Page';
 import { useUserProfile } from '../../hooks/useUserProfile';
-import { AccountData, AccountSettings } from './AccountSettings';
+import { AccountData } from './AccountData';
+import { AccountSettings } from './AccountSettings';
 import { CompanyProfile } from './CompanyProfile';
 import { PersonalProfile } from './PersonalProfile';
 

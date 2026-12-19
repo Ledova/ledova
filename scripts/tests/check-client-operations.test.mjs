@@ -1,21 +1,14 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
-import os from 'node:os';
-import path from 'node:path';
 import test from 'node:test';
 import { checkClientOperations } from '../check-client-operations.mjs';
+import { tempWorkspace } from './tempWorkspace.mjs';
 const good = { responses: { 200: { content: { 'application/json': { schema: { type: 'object' } } } } } };
 const client =
   "import axios, { AxiosError, AxiosHeaders, type AxiosInstance } from 'axios'; const client = axios.create();\n";
 
 async function fixture(t, sources, paths) {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'ledova-client-operations-'));
-  t.after(() => rm(root, { recursive: true, force: true }));
-  for (const [name, content] of Object.entries(sources)) {
-    const filename = path.join(root, name);
-    await mkdir(path.dirname(filename), { recursive: true });
-    await writeFile(filename, content);
-  }
+  const { root, write } = await tempWorkspace(t, 'ledova-client-operations-');
+  for (const [name, content] of Object.entries(sources)) await write(name, content);
   return checkClientOperations(root, { paths });
 }
 

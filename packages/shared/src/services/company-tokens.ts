@@ -23,9 +23,7 @@ export const getCompanyToken = (apiClient: AxiosInstance, uuid: string, config?:
   apiClient.get<CompanyShareToken>(COMPANY_TOKEN_ENDPOINTS.DETAIL(uuid), config);
 
 export const createCompanyToken = (apiClient: AxiosInstance, data: TokenCreate, config?: AxiosRequestConfig) =>
-  config === undefined
-    ? apiClient.post<CompanyShareToken>(COMPANY_TOKEN_ENDPOINTS.BASE, data)
-    : apiClient.post<CompanyShareToken>(COMPANY_TOKEN_ENDPOINTS.BASE, data, config);
+  apiClient.post<CompanyShareToken>(COMPANY_TOKEN_ENDPOINTS.BASE, data, config);
 
 export const updateCompanyToken = (
   apiClient: AxiosInstance,
@@ -52,9 +50,7 @@ export const getRegisterClasses = (
   });
 
 export const getCompanyTokenHolders = (apiClient: AxiosInstance, uuid: string, config?: AxiosRequestConfig) =>
-  config === undefined
-    ? apiClient.get<TokenHoldersResponse>(COMPANY_TOKEN_ENDPOINTS.HOLDERS(uuid))
-    : apiClient.get<TokenHoldersResponse>(COMPANY_TOKEN_ENDPOINTS.HOLDERS(uuid), config);
+  apiClient.get<TokenHoldersResponse>(COMPANY_TOKEN_ENDPOINTS.HOLDERS(uuid), config);
 
 export const getCompanyOwnership = (apiClient: AxiosInstance, company: string, config: AxiosRequestConfig = {}) =>
   apiClient.get<CompanyOwnershipSummary>(COMPANY_TOKEN_ENDPOINTS.OWNERSHIP, { ...config, params: { company } });

@@ -1,9 +1,4 @@
-import { FIELD_BASE } from '@components/fieldClass';
-import { PasswordToggle } from '@components/PasswordToggle';
-import { Field, TextInput } from '@components/Field';
-import { useState, type ReactNode } from 'react';
 import {
-  FIELD_LIMITS,
   PASSWORD_PROBLEMS,
   DESTINATIONS,
   PERSONAL_OWNERSHIP,
@@ -23,64 +18,8 @@ import { useUserProfile } from '@hooks/useUserProfile';
 import { useCompanyContext } from '@hooks/useCompanyContext';
 import { MEMBER_INVITATION_PATH, SITE_PATHS } from '@utils/paths';
 import { SITE_URL } from '@utils/siteUrl';
+import { SettingRow, PasswordInput } from './SettingsFields';
 import { YourAppointments } from './YourAppointments';
-
-function SettingRow({ label, detail, action }: { label?: string; detail?: ReactNode; action: ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 py-3">
-      <div className="mr-auto min-w-0 flex-1 basis-32 space-y-1 text-sm">
-        {label && <p className="break-words font-medium text-text-primary">{label}</p>}
-        {detail && <p className="break-words text-text-muted">{detail}</p>}
-      </div>
-      {action}
-    </div>
-  );
-}
-
-function PasswordInput({
-  id,
-  error,
-  label,
-  value,
-  onChange,
-  autoComplete,
-  hint,
-  disabled,
-}: {
-  id: string;
-  error: string | null;
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  autoComplete: string;
-  hint?: string;
-  disabled: boolean;
-}) {
-  const [visible, setVisible] = useState(false);
-  return (
-    <Field id={id} error={error} label={label} hint={!error && hint}>
-      <div className="relative mt-1">
-        <TextInput
-          className={`${FIELD_BASE} min-h-11 pr-12`}
-          type={visible ? 'text' : 'password'}
-          maxLength={FIELD_LIMITS.PASSWORD}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          autoComplete={autoComplete}
-          autoCapitalize="none"
-          spellCheck={false}
-          disabled={disabled}
-        />
-        <PasswordToggle
-          shown={visible}
-          field={label.toLowerCase()}
-          disabled={disabled}
-          onClick={() => setVisible(!visible)}
-        />
-      </div>
-    </Field>
-  );
-}
 
 export function AccountSettings() {
   const profile = useUserProfile();
@@ -274,107 +213,6 @@ export function AccountSettings() {
               </Failure>
             )}
           </form>
-        )}
-      </Modal>
-    </>
-  );
-}
-
-export function AccountData() {
-  const { modal, setModal, deleteMutation, exportMutation, closurePassword, setClosurePassword } = useSettings();
-  const closeDeletion = () => {
-    setModal(null);
-    setClosurePassword('');
-    deleteMutation.reset();
-  };
-  return (
-    <>
-      <Section title="Your data">
-        <div className="divide-y divide-border-subtle">
-          <SettingRow
-            label="Export data"
-            detail="Download your account summary. Company records are separate."
-            action={
-              <PageAction
-                label="Export"
-                context="account data"
-                onClick={() => {
-                  exportMutation.reset();
-                  setModal('export');
-                }}
-              />
-            }
-          />
-          <SettingRow
-            label="Delete account"
-            detail="Ends sign-in and erases unnecessary personal details. Company records remain separate."
-            action={
-              <PageAction
-                destructive
-                label="Delete"
-                context="account"
-                onClick={() => {
-                  deleteMutation.reset();
-                  setClosurePassword('');
-                  setModal('delete');
-                }}
-              />
-            }
-          />
-        </div>
-      </Section>
-      <Modal
-        isOpen={modal === 'export'}
-        onClose={() => setModal(null)}
-        title="Export data"
-        confirmLabel="Export"
-        onConfirm={() => exportMutation.mutate()}
-        busy={exportMutation.isPending}
-        busyLabel="Exporting…"
-      >
-        <p className="text-sm text-text-muted">
-          Download your account summary as a JSON file. It does not include every record companies hold about you.
-        </p>
-        {exportMutation.isError && (
-          <p role="alert" className="mt-3 text-sm text-error-light">
-            {failureSentence(exportMutation.error, 'Your data could not be exported. Try again.')}
-          </p>
-        )}
-      </Modal>
-      <Modal
-        isOpen={modal === 'delete'}
-        onClose={closeDeletion}
-        title="Delete account"
-        confirmLabel="Delete"
-        destructive
-        confirmDisabled={!closurePassword || deleteMutation.isPending}
-        onConfirm={() => {
-          if (closurePassword && !deleteMutation.isPending) deleteMutation.mutate();
-        }}
-        busy={deleteMutation.isPending}
-        busyLabel="Deleting…"
-      >
-        <p className="mb-3 text-sm font-medium">This action cannot be undone.</p>
-        <p className="mb-3 text-sm text-text-muted">
-          This ends sign-in and erases unnecessary account details. Company records, required security receipts and
-          specific legal holds remain separate. Contact hello@ledova.io for privacy questions.
-        </p>
-        <PasswordInput
-          id="closure-password"
-          label="Current password"
-          error={null}
-          value={closurePassword}
-          onChange={setClosurePassword}
-          autoComplete="current-password"
-          disabled={deleteMutation.isPending}
-        />
-        {deleteMutation.isError && (
-          <p role="alert" className="mt-3 text-sm text-error-light">
-            {failureSentence(
-              deleteMutation.error,
-              'Your account could not be deleted. Try again or contact the deployment operator.',
-            )}
-          </p>
         )}
       </Modal>
     </>

@@ -3,12 +3,7 @@ import { useHeldChange } from './useHeldChange';
 import { useLatestRef } from './useLatestRef';
 import { useMountedRef } from './useMountedRef';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-  REGISTER_IMPORT_COPY,
-  REGISTER_IMPORT_SOURCE,
-  REGISTER_IMPORT_UNMET_COPY,
-  REGISTER_SETUP_STEPS,
-} from '../constants/business/register-imports';
+import { REGISTER_IMPORT_COPY, REGISTER_IMPORT_UNMET_COPY } from '../constants/business/register-imports';
 import { uploadRegisterEvidence } from '../services/register-commands';
 import { prepareRegisterImport } from '../services/register-imports';
 import type {
@@ -28,7 +23,6 @@ import { isRegisterEvidenceReceipt, type RegisterSteps } from '../utils/register
 import {
   figuresDiffer,
   formerRows,
-  initialMembers,
   memberIdentityProblems,
   memberRows,
   preparationProblems,
@@ -37,6 +31,12 @@ import {
   type MemberDraft,
   type PreparationDraft,
 } from '../utils/register-import-drafts';
+import {
+  holderProblems as holderProblemsOf,
+  initialPreparationDraft,
+  SETUP_ORDER,
+  type SetupPhase,
+} from '../utils/register-import-preparation';
 import { isPreparedRegisterImport } from '../utils/register-imports';
 import { useApiClient } from './useApiClient';
 import { registerKey } from './useCompanyOwnership';
@@ -45,9 +45,6 @@ import { importsKey } from './useRegisterImports';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
 
 const CLOSED = 'This setup is closed. Reopen it before continuing.';
-type SetupPhase = (typeof REGISTER_SETUP_STEPS)[number]['id'];
-
-const SETUP_ORDER: readonly SetupPhase[] = REGISTER_SETUP_STEPS.map((step) => step.id);
 
 type Upload = { file: RegisterDocumentFile; appointment: string; key: string; receipt: RegisterEvidence | null };
 
@@ -113,34 +110,22 @@ export function useImportPreparation({
   const resolvedCurrent = resolvedMembers?.source === companyMembers;
   const knownMembers = resolvedCurrent ? resolvedMembers.members : companyMembers;
   const preserveParticulars = !correction && !register?.initialized;
-  const reuseSavedCopies = !!saved?.preparingAppointment && saved.preparingAppointment === appointment?.uuid;
   const addition = register && !saved ? initialShareholder : undefined;
-  const openingMembers = () => {
-    if (!register) return initialShareholder ? [initialShareholder] : [];
-    const rows =
-      !saved && !correction && (emptyOpeningAllowed || (addition && !register.initialized))
-        ? []
-        : initialMembers(register, saved ?? correction, newKey);
-    return addition ? [...rows, addition] : rows;
-  };
-  const [draft, setDraft] = useState<PreparationDraft>(() => ({
-    registerFile: null,
-    asicFile: null,
-    registerEvidence: reuseSavedCopies ? (saved?.registerEvidence ?? undefined) : undefined,
-    asicEvidence: reuseSavedCopies ? (saved?.asicEvidence ?? undefined) : undefined,
-    earlierCopiesNotReused: !reuseSavedCopies && !!(saved?.registerEvidence || saved?.asicEvidence),
-    asAt: saved?.asAt ?? correction?.asAt ?? today,
-    reference: saved?.sourceReference?.trim()
-      ? saved.sourceReference
-      : correction?.sourceReference?.trim()
-        ? correction.sourceReference
-        : REGISTER_IMPORT_SOURCE,
-    reason: saved?.reason ?? (correction ? '' : 'Mirror the company’s existing share records.'),
-    members: openingMembers(),
-    former: (saved ?? correction)?.formerMembers.map((row) => ({ ...row, id: newKey() })) ?? [],
-    statedTotal: saved?.asicIssuedTotal ?? '',
-    statedCount: saved?.asicMemberCount?.toString() ?? '',
-  }));
+  const [draft, setDraft] = useState<PreparationDraft>(() =>
+    initialPreparationDraft(
+      {
+        register,
+        appointment,
+        saved,
+        correction,
+        initialShareholder,
+        addition,
+        emptyOpeningAllowed,
+        newKey,
+      },
+      today,
+    ),
+  );
   const [proposal, setProposal] = useState<RegisterImport | undefined>(
     saved?.status === 'rejected' ? undefined : saved,
   );
@@ -297,13 +282,7 @@ export function useImportPreparation({
         ]
       : []),
   ];
-  const holderProblems = (index: number) =>
-    problems.filter(
-      (problem) =>
-        problem.startsWith(`Shareholder ${index + 1}:`) ||
-        problem.startsWith(`Shareholder ${index + 1},`) ||
-        problem.startsWith('Each company'),
-    );
+  const holderProblems = (index: number) => holderProblemsOf(problems, index);
   const upload = async (kind: RegisterEvidenceKind, file: RegisterDocumentFile, cacheKey = kind as string) => {
     const preparingAppointment = checkPreparation();
     const previous = uploads.current[cacheKey];

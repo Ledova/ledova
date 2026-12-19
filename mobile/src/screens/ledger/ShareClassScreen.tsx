@@ -23,7 +23,7 @@ import {
 import { Actions, Fact, QueryLoadError, Loading, Rows, Section, Status } from '../../components/Ledger';
 import { Page, useRefreshControl } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
-import { useRetainedCompanyScope } from '../../hooks/useRetainedCompanyScope';
+import { RetainedCompanyScopedPage } from '../../components/RetainedCompanyScopedPage';
 import type { ClassOrigin, SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { SHARE_SHEET_FILES } from '../../services/documentCopies';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
@@ -51,33 +51,30 @@ export function ShareClassScreen({
     from,
     'openingMember' in route.params ? route.params.openingMember : undefined,
   );
-  const { owner, scope, accountOwner } = useRetainedCompanyScope(company, `${company}/${token ?? 'new'}`);
-  if (owner && scope.scope !== undefined)
-    return token ? (
-      <OwnShareClass
-        key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${company}/${token}`}
-        owner={owner}
-        company={company}
-        token={token}
-        requested={route.name === 'RegisterSetup'}
-        available={scope.available}
-        flow={flow}
-      />
-    ) : (
-      <NewClassSetup
-        key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${company}`}
-        owner={owner}
-        currentOwner={scope.currentOwner}
-        accountOwner={accountOwner}
-        available={scope.available}
-        company={company}
-        {...flow}
-      />
-    );
   return (
-    <Page testID="share-class-scroll" title={TITLE}>
-      <RegisterAccess owner={owner} />
-    </Page>
+    <RetainedCompanyScopedPage
+      company={company}
+      requested={`${company}/${token ?? 'new'}`}
+      keySuffix={token ? `${company}/${token}` : company}
+      testID="share-class-scroll"
+      title={TITLE}
+    >
+      {({ key, ...scope }) =>
+        token ? (
+          <OwnShareClass
+            key={key}
+            owner={scope.owner}
+            company={scope.company}
+            token={token}
+            requested={route.name === 'RegisterSetup'}
+            available={scope.available}
+            flow={flow}
+          />
+        ) : (
+          <NewClassSetup key={key} {...scope} {...flow} />
+        )
+      }
+    </RetainedCompanyScopedPage>
   );
 }
 

@@ -179,13 +179,9 @@ export function AppLockProvider({ children }: { children: React.ReactNode }) {
       });
 
       if (result.success) {
-        justUnlocked.current = true;
+        markJustUnlocked();
         lockState.current.revision += 1;
         setIsLocked(false);
-
-        setTimeout(() => {
-          justUnlocked.current = false;
-        }, 2000);
 
         return true;
       }
@@ -195,7 +191,7 @@ export function AppLockProvider({ children }: { children: React.ReactNode }) {
     } finally {
       isAuthenticating.current = false;
     }
-  }, [biometricType]);
+  }, [biometricType, markJustUnlocked]);
 
   const setEnabled = useCallback(
     async (enabled: boolean): Promise<boolean> => {
@@ -218,11 +214,7 @@ export function AppLockProvider({ children }: { children: React.ReactNode }) {
             lockState.current.enabled = true;
             lockState.current.revision += 1;
             setIsEnabled(true);
-            justUnlocked.current = true;
-
-            setTimeout(() => {
-              justUnlocked.current = false;
-            }, 2000);
+            markJustUnlocked();
 
             return true;
           }
@@ -239,7 +231,7 @@ export function AppLockProvider({ children }: { children: React.ReactNode }) {
         return true;
       }
     },
-    [biometricType],
+    [biometricType, markJustUnlocked],
   );
 
   const enableBiometricLogin = useCallback(async (): Promise<boolean> => {

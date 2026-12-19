@@ -10,9 +10,8 @@ import {
 } from '@ledova/shared';
 import { Action, FormActions, ErrorText } from '../../components/Ledger';
 import { Checkbox, Field, FileField } from '../../components/Field';
-import { useCompanyStyles } from '../../hooks/useCompanyStyles';
+import { useCompanyStyles, useFormStyles } from '../../hooks/useCompanyStyles';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
-import { useFormStyles } from './TeamForms';
 
 export function AuthorityRequestForm({ company, disabled, guard, onSuccess, onCancel }: AuthorityRequestFormProps) {
   const styles = useCompanyStyles();
