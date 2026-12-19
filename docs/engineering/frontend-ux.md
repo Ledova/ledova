@@ -73,7 +73,7 @@ stays visible with its confirmation disabled.
 Use `Modal` on web and `CustomModal` on mobile for brief confirmations. Label by the heading
 and use `accessibilityViewIsModal` on mobile. On web, scroll the whole dialog in the overlay
 so the fields and actions stay reachable with enlarged text. On native, scroll the body
-between the heading and actions. End with `ModalActions`, plain action first and primary last.
+between the heading and actions. End with `Actions`, plain action first and primary last.
 Web `formId` lets Enter submit the body form. While busy, hold Cancel, backdrop, Escape or
 Android Back and name the work.
 

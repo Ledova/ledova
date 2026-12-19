@@ -3,7 +3,8 @@ import { Keyboard, Text, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import {
   UPLOAD_RULE,
-  blankMember,
+  addedMemberDraft,
+  editedRows,
   formatShareCount,
   memberAddedOn,
   memberStarted,
@@ -88,15 +89,8 @@ export function ImportShareholders({
   };
   const add = () => {
     if (locked || editorOpen) return;
-    const blank = draft.members.find((row) => !memberStarted(row));
-    const row = {
-      ...(blank ?? blankMember(randomUUID)),
-      ...(companyMembers.length === 0 ? { identityChoice: 'new' as const } : {}),
-    };
-    update((current) => ({
-      ...current,
-      members: blank ? current.members.map((member) => (member === blank ? row : member)) : [...current.members, row],
-    }));
+    const { row, apply } = addedMemberDraft(draft.members, companyMembers, randomUUID);
+    update(apply);
     edit(row.member, null);
   };
   return (
@@ -137,10 +131,7 @@ export function ImportShareholders({
                         accessibilityLabel={`Remove (shareholder ${index + 1})`}
                         disabled={locked}
                         onPress={() =>
-                          update((current) => ({
-                            ...current,
-                            members: current.members.filter((_, at) => at !== index),
-                          }))
+                          update((current) => ({ ...current, members: editedRows(current.members, index) }))
                         }
                       />
                     </MemberRow>
@@ -196,12 +187,7 @@ export function ImportShareholders({
                 if (session === 0 && onCancelInitial?.()) return;
                 const original = editor?.original;
                 if (original && editing) rekey(editing.member, original.member);
-                update((current) => ({
-                  ...current,
-                  members: original
-                    ? current.members.map((row, index) => (index === editingIndex ? original : row))
-                    : current.members.filter((_, index) => index !== editingIndex),
-                }));
+                update((current) => ({ ...current, members: editedRows(current.members, editingIndex, original) }));
                 setEditor(null);
                 forget();
               }}
