@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
-import { useCompanyPageScope } from '../hooks/useCompanyPageScope';
+import { useSubmissionOwner, useUserPreferences } from '@ledova/shared';
+import { useMemberRecordsState } from '../contexts';
+import { useRetainedScope } from '../hooks/useRetainedScope';
 import type { OwnerProps } from '../hooks/useOwnerGuard';
 import { orderSubmissionSession } from '../services/orderSubmissions';
 import { Page } from './Page';
@@ -25,7 +27,19 @@ export function CompanyScopedPage({
   loadingMessage?: string;
   children: (scope: CompanyScopeProps) => ReactNode;
 }) {
-  const { owner, currentOwner, scope, choosing, directory } = useCompanyPageScope();
+  const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
+  const { directory, companies, company, companySelection } = useMemberRecordsState();
+  const preferences = useUserPreferences();
+  const currentOwner = boundary.get;
+  const choosing =
+    directory.isLoading || directory.isRefreshing || preferences.isFetching || (!company && companies.length > 0);
+  const scope = useRetainedScope(
+    owner,
+    currentOwner,
+    company?.uuid,
+    !preferences.isError && !!company?.canReadRegister && !directory.hasError && !choosing,
+    companySelection,
+  );
   if (owner && scope.scope)
     return children({
       key: `${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${scope.scope}`,

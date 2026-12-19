@@ -8,7 +8,7 @@ import { formatDateTime, useNotifications } from '@ledova/shared';
 import type { Notification } from '@ledova/shared';
 import { useAppTheme, useThemedStyles } from '../../contexts';
 import { AnchoredPanel, type Anchor } from '../AnchoredPanel';
-import { Action, Actions, LoadMore } from '../Ledger';
+import { Action, LoadError, LoadMore } from '../Ledger';
 import type { RootStackParamList } from '../../navigation/AppNavigator';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 
@@ -66,7 +66,6 @@ function usePanelStyles() {
       status: { gap: 12, paddingHorizontal: theme.spacing.md, paddingVertical: 20 },
       more: { paddingHorizontal: theme.spacing.md, paddingVertical: 12 },
       loading: { ...text, color: theme.colors.text.muted },
-      failure: { ...text, color: theme.colors.text.primary },
       empty: {
         ...text,
         textAlign: 'center' as const,
@@ -92,20 +91,6 @@ function usePanelStyles() {
       dismiss: { position: 'absolute' as const, top: 2, right: 2, padding: 14 },
     };
   });
-}
-
-function Failure({ retry, busy, children }: { retry: () => unknown; busy: boolean; children: string }) {
-  const styles = usePanelStyles();
-  return (
-    <View style={styles.status}>
-      <Text accessibilityRole="alert" style={styles.failure}>
-        {children}
-      </Text>
-      <Actions>
-        <Action label="Try again" disabled={busy} onPress={() => void retry()} />
-      </Actions>
-    </View>
-  );
 }
 
 function NotificationItem({
@@ -204,17 +189,17 @@ export function NotificationsPanel({ anchor, onClose }: { anchor: Anchor | null;
             <Text style={styles.loading}>Loading your notifications…</Text>
           </View>
         ) : notificationsFailed && notifications.length === 0 ? (
-          <Failure retry={load} busy={isLoadingNotifications}>
+          <LoadError retry={load} busy={isLoadingNotifications} style={styles.status}>
             Your notifications could not be loaded.
-          </Failure>
+          </LoadError>
         ) : notifications.length === 0 ? (
           <Text style={styles.empty}>No notifications yet.</Text>
         ) : (
           <>
             {notificationsFailed && (
-              <Failure retry={load} busy={isLoadingNotifications}>
+              <LoadError retry={load} busy={isLoadingNotifications} style={styles.status}>
                 Your notifications could not be refreshed.
-              </Failure>
+              </LoadError>
             )}
             {notifications.map((notification: Notification, index) => (
               <NotificationItem

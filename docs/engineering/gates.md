@@ -4,7 +4,7 @@
 
 Start here when a check fails. Each section states the rule, the remedy and what the check does and
 does not establish. The source owns exact matchers and exception inventories; the
-[minimum-test policy](testing.md#minimum-test-policy) and the
+[test policy](testing.md#test-policy) and the
 [debt rules](#gate-debt-and-exceptions) apply to the gates' own small controls. Commands run from
 the repository root unless stated otherwise.
 
@@ -31,6 +31,7 @@ naming no script fails.
 | `check-dead-code.mjs`         | [The dead-code gate](#the-dead-code-gate)                            | yes          | Source and client checks |
 | `check-backend-modules.py`    | [The dead-code gate](#the-dead-code-gate)                            | yes          | Source and client checks |
 | `check-pr-metadata.py`        | [The PR metadata gate](#the-pr-metadata-gate)                        | no           | PR metadata              |
+| `check-ci-budget.py`          | [The CI time budget gate](#the-ci-time-budget-gate)                  | no           | Both CI jobs             |
 | `check-api-schema.py`         | [The API type drift gate](#the-api-type-drift-gate)                  | no           | Backend verification     |
 | `check-api-types.mjs`         | [The API type drift gate](#the-api-type-drift-gate)                  | yes          | Source and client checks |
 | `check-client-operations.mjs` | [The API type drift gate](#the-api-type-drift-gate)                  | yes          | Source and client checks |
@@ -111,6 +112,21 @@ wording and the local range; issue existence, GitHub closing references and the 
 count remain the online gate's responsibility. The online and local modes are mutually exclusive.
 [Preflight](testing.md#preflight) uses this local mode for supplied PR files or an explicitly
 qualified draft derived from HEAD.
+
+## The CI time budget gate
+
+CI time, not a count of cases, limits how many checks and tests the repository keeps. Each CI job
+runs its main step through `scripts/check-ci-budget.py` with a budget in minutes: 7 minutes for
+`make ci-checks` and 5 minutes for `make backend-test`, inside the jobs' 10-minute timeouts. A step
+that overruns is stopped and fails with the budget it exceeded; a step that finishes prints the
+minutes it used, so drift shows in every run. The remedy is to make the slow checks or tests
+faster or to remove low-value ones; raising a budget needs the owner's approval in the same PR.
+
+The gate measures wall-clock time on GitHub's hosted runners, setup steps excluded. It does not run
+in `make preflight`, because local machines differ. The per-case time limits in the
+[testing policy](testing.md#test-policy) still apply.
+[Its control](../../scripts/tests/test_check_ci_budget.py) checks that a step within budget keeps
+its exit code and that an overrunning step is stopped and fails.
 
 ## The comment gate
 

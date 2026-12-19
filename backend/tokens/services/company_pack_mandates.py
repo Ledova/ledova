@@ -57,10 +57,6 @@ def _source(record, evidence_field, fingerprint_field, snapshot_field, document_
     }
 
 
-def _authority(record):
-    return _source(record, "authority_evidence", "evidence_fingerprint", "evidence_snapshot", "source_document")
-
-
 def _decisions(record):
     return [
         {
