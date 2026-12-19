@@ -5,7 +5,7 @@ import type { RegisterAwardPreparation, RegisterEvidenceFile } from '../types';
 import { utcToday } from '../utils/date';
 import { createUserFriendlyError } from '../utils/errors';
 import { NEW_PERSON_PROBLEMS, personRequest, type Person } from '../utils/people';
-import { isRecordedRegisterAward } from '../utils/register-awards';
+import { isRecordedRegisterAward } from '../utils/register-award-validation';
 import { useApiClient } from './useApiClient';
 import { lookupRecorded, useAwardSubmission, type AwardFormOptions } from './useAwardSubmission';
 import type { Problems } from './useErrorSummary';

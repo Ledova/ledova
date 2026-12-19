@@ -1,4 +1,4 @@
-from drf_spectacular.utils import OpenApiTypes, extend_schema, extend_schema_view
+from drf_spectacular.utils import OpenApiTypes, extend_schema
 from rest_framework.decorators import action
 
 from shared.views import stream_stored_file
@@ -16,19 +16,16 @@ from tokens.services.register_transfers import (
     prepare_transfer,
     preview_transfer_decision,
 )
+from tokens.views.creation import created_schema
 from tokens.views.register_proposal import (
     RegisterDecisionProposalViewSet,
     RegisterProposalViewSet,
+    decision_schema,
     proposal_list_schema,
 )
 
 
-@extend_schema_view(
-    decision_preview=extend_schema(
-        request=RegisterTransferDecisionRequestSerializer, responses=RegisterTransferDecisionPreviewSerializer
-    ),
-    decide=extend_schema(request=RegisterTransferDecideSerializer, responses=RegisterTransferSerializer),
-)
+@decision_schema
 @proposal_list_schema("company", "token", "from_member", "to_member")
 class RegisterTransferViewSet(RegisterDecisionProposalViewSet):
     queryset = RegisterTransfer.objects.none()
@@ -58,7 +55,7 @@ class RegisterTransferViewSet(RegisterDecisionProposalViewSet):
         "A delete of one still awaiting a decision runs the bounded delete command under current preparation authority."
     )
 
-    @RegisterProposalViewSet.create_schema(RegisterTransferCreateSerializer, RegisterTransferSerializer)
+    @created_schema(RegisterTransferCreateSerializer, RegisterTransferSerializer)
     def create(self, request):
         return self._create(request, RegisterTransferCreateSerializer, prepare_transfer)
 

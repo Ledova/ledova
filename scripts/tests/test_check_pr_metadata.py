@@ -1,5 +1,4 @@
 import contextlib
-import importlib.util
 import io
 import os
 import subprocess
@@ -9,11 +8,10 @@ from pathlib import Path
 from unittest.mock import patch
 
 import yaml
+from gate_loader import load_gate
 
 ROOT = Path(__file__).resolve().parents[2]
-SPEC = importlib.util.spec_from_file_location("check_pr_metadata", ROOT / "scripts/check-pr-metadata.py")
-gate = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(gate)
+gate = load_gate("check-pr-metadata.py")
 
 
 def commit(oid, headline, body=""):
