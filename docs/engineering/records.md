@@ -52,13 +52,13 @@ particulars at commit and preserves the registration. People choices report `on_
 null registration sources stay absent from older snapshots and decision digests.
 
 PostgreSQL enforces the ledger, not Python.
-[database_guards.py](../../backend/tokens/database_guards.py) installs
-[database_guards.sql](../../backend/tokens/database_guards.sql) with the family files
-`database_award_guards.sql`, `database_allotment_guards.sql` and `database_member_guards.sql`,
+[core.py](../../backend/tokens/db/guards/core.py) installs
+[core.sql](../../backend/tokens/db/guards/core.sql) with the family files
+`award.sql`, `allotment.sql` and `member.sql` in `tokens/db/guards/`,
 enables and forces RLS on the member-access, award and allotment tables, and revokes every privilege
-on them from the application role. Shared migrations install `database_mirror_guards.sql` (mirror
+on them from the application role. Shared migrations install `mirror.sql` (mirror
 imports);
-[database_mirror_guards.py](../../backend/tokens/database_mirror_guards.py) re-installs the entry
+[mirror.py](../../backend/tokens/db/guards/mirror.py) re-installs the entry
 guard so it admits `mirror_correction`. Every register table's write term is `false` for the
 application role, so register commands write on the operator connection inside a bounded company
 operation ([tenancy](security.md#roles-and-principal)). Neither role holds `TRUNCATE`. The schema
@@ -136,7 +136,7 @@ order:
 9. `created_at` in UTC as `YYYY-MM-DDTHH:MI:SS.ffffffZ`.
 
 `tokens_register_entry_hash(entry)` computes the digest and `tokens_register_entry_preimage(entry)`
-returns the text it covers ([database_guards.sql](../../backend/tokens/database_guards.sql)).
+returns the text it covers ([core.sql](../../backend/tokens/db/guards/core.sql)).
 
 Reproducing PostgreSQL's JSONB text rendering elsewhere would be its first copy anywhere, so the
 company pack carries the preimage text beside every entry. The builder refuses any entry whose

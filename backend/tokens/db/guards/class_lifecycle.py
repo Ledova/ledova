@@ -1,19 +1,18 @@
 from pathlib import Path
 
-from shared.db.install import install_database_sql
+from shared.db.install import function_source, install_database_sql
 from shared.db.roles import quoted_roles
-from tokens.database_mirror_guards import _function
 
 
 def install(apps, schema_editor):
     source = Path(__file__).with_suffix(".sql").read_text()
     sources = {
-        "database_guards.sql": ("tokens_guard_register_import_decision", "tokens_check_register_import_decision"),
-        "database_mirror_guards.sql": ("tokens_validate_mirror_import",),
+        "core.sql": ("tokens_guard_register_import_decision", "tokens_check_register_import_decision"),
+        "mirror.sql": ("tokens_validate_mirror_import",),
     }
     for filename, functions in sources.items():
         statements = Path(__file__).with_name(filename).read_text()
-        source += "\n" + "\n".join(_function(statements, name) for name in functions)
+        source += "\n" + "\n".join(function_source(statements, name) for name in functions)
     if not install_database_sql(source, schema_editor):
         return
     with schema_editor.connection.cursor() as cursor:

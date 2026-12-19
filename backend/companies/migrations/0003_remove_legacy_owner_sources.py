@@ -1,16 +1,14 @@
-from pathlib import Path
-
 from django.conf import settings
 from django.db import migrations, models
 
-from companies import authority_guards
-from shared.db.install import install_database_sql
+from shared.db.install import function_source, guard_path, install_database_sql
 from shared.db.policy_sql import install as install_policies
-from tokens.database_mirror_guards import _function
 
-COMPANIES = Path(authority_guards.__file__).parent
-DATABASE_GUARDS = COMPANIES / "database_guards.sql"
-DISPOSAL_GUARDS = COMPANIES / "disposal_guards.sql"
+REPLACED = (
+    ("core", "companies_locked_administration"),
+    ("authority", "companies_guard_initial_appointment"),
+    ("disposal", "companies_guard_disposal"),
+)
 
 REMOVED = """
 DROP TRIGGER IF EXISTS companies_legacy_owner_source_identity ON companies_companylegacyownersource;
@@ -30,16 +28,8 @@ def remove_legacy_owner_guards(apps, schema_editor):
             f"Found {found} legacy owner source(s) from the removed seed path; "
             "reset this database (make dev-clean) before migrating."
         )
-    install_database_sql(
-        "\n".join(
-            (
-                _function(DATABASE_GUARDS.read_text(), "companies_locked_administration"),
-                _function(authority_guards.SQL, "companies_guard_initial_appointment"),
-                _function(DISPOSAL_GUARDS.read_text(), "companies_guard_disposal"),
-            )
-        ),
-        schema_editor,
-    )
+    replaced = (function_source(guard_path("companies", name).read_text(), function) for name, function in REPLACED)
+    install_database_sql("\n".join(replaced), schema_editor)
     install_policies(schema_editor)
     schema_editor.execute(REMOVED)
 

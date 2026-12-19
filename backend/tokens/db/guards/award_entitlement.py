@@ -1,12 +1,11 @@
 from pathlib import Path
 
-from shared.db.install import install_database_sql
+from shared.db.install import function_source, install_database_sql
 from shared.db.roles import quoted_roles
-from tokens.database_mirror_guards import _function
 
 
 def install(apps, schema_editor):
-    source = Path(__file__).with_name("database_award_guards.sql").read_text()
+    source = Path(__file__).with_name("award.sql").read_text()
     names = (
         "tokens_employee_award_reversed",
         "tokens_employee_award_ended",
@@ -21,10 +20,10 @@ def install(apps, schema_editor):
         "tokens_check_employee_award_allocation",
         "tokens_guard_employee_award_adjustment",
     )
-    statements = [_function(source, name) for name in names]
-    for filename in ("database_award_guards.sql", "database_allotment_guards.sql"):
+    statements = [function_source(source, name) for name in names]
+    for filename in ("award.sql", "allotment.sql"):
         digest_source = Path(__file__).with_name(filename).read_text()
-        statements.append(_function(digest_source, "tokens_register_grant_decision_digest"))
+        statements.append(function_source(digest_source, "tokens_register_grant_decision_digest"))
     if not install_database_sql("\n".join(statements), schema_editor):
         return
     with schema_editor.connection.cursor() as cursor:
