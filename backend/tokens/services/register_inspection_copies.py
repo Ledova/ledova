@@ -29,18 +29,6 @@ RECIPIENT_ROW = "Recipient"
 LATE_ROW = f"Produced more than {INSPECTION_COPY_DAYS} days after the request"
 
 
-def _record_export(token, requested_by, register, kind, **request):
-    RegisterExport.objects.create(
-        token=token,
-        requested_by_id=requested_by.pk,
-        kind=kind,
-        register_sequence=register["sequence"],
-        member_rows=len(register["rows"]),
-        former_rows=len(register["former_members"]),
-        **request,
-    )
-
-
 def _inspection_source(token):
     register = stored_register(token)
     if register is None:
@@ -81,11 +69,13 @@ def prepare_inspection_copy(
         ]
     )
     content = sheet.getvalue().encode()
-    _record_export(
-        token,
-        requested_by,
-        register,
-        RegisterExportKind.INSPECTION_COPY,
+    RegisterExport.objects.create(
+        token=token,
+        requested_by_id=requested_by.pk,
+        kind=RegisterExportKind.INSPECTION_COPY,
+        register_sequence=register["sequence"],
+        member_rows=len(register["rows"]),
+        former_rows=len(register["former_members"]),
         digest=hashlib.sha256(content).hexdigest(),
         instruction=instruction,
         requested_on=requested_on,
