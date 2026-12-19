@@ -1,5 +1,5 @@
 import { Actions, PageAction } from '@components/Page';
-import { AuthLayout, AuthHeader, AuthDivider, AuthSubmit, AuthBack } from '@components/auth';
+import { AuthLayout, AuthHeader, AuthSubmit, AuthBackFooter } from '@components/auth';
 import { SIGNUP_PATHS, SITE_PATHS } from '@utils/paths';
 import { useNavigate } from 'react-router-dom';
 
@@ -184,13 +184,7 @@ export default function SignupReview() {
         </div>
       </div>
 
-      <AuthDivider />
-
-      <div className="text-center">
-        <p className="text-sm text-text-subtle">
-          <AuthBack onClick={handleBack} disabled={busy} />
-        </p>
-      </div>
+      <AuthBackFooter onClick={handleBack} disabled={busy} />
     </AuthLayout>
   );
 }
