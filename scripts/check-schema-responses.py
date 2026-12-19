@@ -39,6 +39,8 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 
+from gate_sources import backend_sources
+
 ROOT = Path(__file__).resolve().parent.parent
 BACKEND = ROOT / "backend"
 
@@ -181,13 +183,7 @@ def scan() -> tuple[list[str], int]:
     findings: list[str] = []
     checked = 0
 
-    for path in sorted(BACKEND.rglob("*.py")):
-        parts = path.relative_to(BACKEND).parts
-        if "views" not in parts and path.name != "views.py":
-            continue
-        if "tests" in parts or "migrations" in parts:
-            continue
-
+    for path in backend_sources(BACKEND, {"tests", "migrations"}, lambda p: "views" in p.parts or p.name == "views.py"):
         checked += 1
         tree = ast.parse(path.read_text())
         relative = path.relative_to(ROOT)

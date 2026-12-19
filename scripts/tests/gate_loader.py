@@ -1,9 +1,11 @@
 import contextlib
 import importlib.util
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 SCRIPTS = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(SCRIPTS))
 
 
 def load_gate(name):

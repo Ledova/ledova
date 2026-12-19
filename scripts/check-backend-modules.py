@@ -3,6 +3,8 @@
 import ast
 from pathlib import Path
 
+from gate_sources import backend_sources
+
 ROOT = Path(__file__).resolve().parent.parent
 
 # These standalone subprocess entry points are selected by a filename, not imported.
@@ -25,11 +27,8 @@ DOCUMENTED_ENTRY_POINTS = {
 def backend_findings(root=ROOT, *, workers=WORKERS, documented=DOCUMENTED_ENTRY_POINTS):
     backend = root / "backend"
     files = {
-        ".".join(path.relative_to(backend).with_suffix("").parts).removesuffix(
-            ".__init__"
-        ): path
-        for path in sorted(backend.rglob("*.py"))
-        if not {"node_modules", ".venv", "venv", "__pycache__"}.intersection(path.parts)
+        ".".join(path.relative_to(backend).with_suffix("").parts).removesuffix(".__init__"): path
+        for path in backend_sources(backend, skip={"node_modules", ".venv", "venv", "__pycache__"})
     }
     trees = {
         name: ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
