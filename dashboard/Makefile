@@ -1,5 +1,7 @@
 .PHONY: help install dev build preview test typecheck lint
 
+include $(dir $(lastword $(MAKEFILE_LIST)))../frontend.mk
+
 help:
 	@echo "Ledova dashboard (local development only)"
 	@echo "  make install    Install the root workspace"
@@ -12,22 +14,7 @@ help:
 install:
 	cd .. && npm ci
 
-dev:
-	npm run dev
-
-build:
-	npm run build
-
-preview:
-	npm run preview
-
 test:
 	npm test
-
-typecheck:
-	npm run type-check
-
-lint:
-	npm run lint
 
 .DEFAULT_GOAL := help

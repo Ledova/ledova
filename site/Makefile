@@ -1,5 +1,7 @@
 .PHONY: help install dev build preview typecheck lint
 
+include $(dir $(lastword $(MAKEFILE_LIST)))../frontend.mk
+
 help:
 	@echo "Ledova public site (local development only)"
 	@echo "  make install    Install dependencies"
@@ -10,20 +12,5 @@ help:
 
 install:
 	npm ci
-
-dev:
-	npm run dev
-
-build:
-	npm run build
-
-preview:
-	npm run preview
-
-typecheck:
-	npm run type-check
-
-lint:
-	npm run lint
 
 .DEFAULT_GOAL := help
