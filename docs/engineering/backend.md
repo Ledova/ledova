@@ -187,7 +187,7 @@ PostgreSQL roles and grants, RLS policies, functions and triggers, and the histo
 issuance safeguards. `shared/0001_database_guards` runs `shared/database_setup.py`, which installs
 the catalogue and each app's guards, then the later guard families in the order they were added,
 and keeps the share columns of awards, allotments and contributions as unbounded `numeric`.
-`authentication/0002_terms_guards` installs the signup-terms guards. The baseline was regenerated when offerings were removed
+`authentication/0002_terms_guards` installs the account Terms acceptance guard. The baseline was regenerated when offerings were removed
 ([#1421](https://github.com/Ledova/ledova/issues/1421)), then reset again on 17 December 2026 to
 drop the migration-only apps, retirement migrations and inert guard bodies
 ([#1980](https://github.com/Ledova/ledova/issues/1980)). No old-chain rewind, equivalence, adoption
@@ -334,7 +334,7 @@ their name and address. After commit, Ledova attempts to remove files referenced
 rows. The receipt's trigger admits only a current preparer or administrator of that company. The
 [business rules](../business/issuing-shares.md#share-classes) define the edit and deletion limits.
 [Staff admin](../../backend/tokens/admin/share_token.py) keeps existing class metadata read-only and
-disables deletion; its Add form stays unchanged.
+disables adding and deleting.
 
 Every company-decided register proposal family is a `DecisionFamily` in
 [register_decisions.py](../../backend/tokens/services/register_decisions.py), served by a

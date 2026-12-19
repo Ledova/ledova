@@ -188,12 +188,14 @@ company.
 
 ## Register commands
 
-Every register command follows the prepare, preview, decide and apply protocol of the [company
-workflow API](backend.md#company-workflow-api), with the shared decision routes and requirement
-codes of [register decisions](backend.md#register-decisions); who may take each step is in [how a
-company decision works](../business/README.md#how-a-company-decision-works). Routes are under
-`/api/v1/tokens/` ([urls.py](../../backend/tokens/urls.py)). Preparation refuses a record of a
-company where the caller holds no current appointment.
+Decision-family register proposals (imports, grants, transfers and allotments) follow the prepare,
+preview, decide and apply protocol of the [company workflow API](backend.md#company-workflow-api),
+with the shared decision routes and requirement codes of
+[register decisions](backend.md#register-decisions); who may take each step is in [how a company
+decision works](../business/README.md#how-a-company-decision-works). One-step edits and the other
+commands below record directly without decision families. Routes are under `/api/v1/tokens/`
+([urls.py](../../backend/tokens/urls.py)). Preparation refuses a record of a company where the
+caller holds no current appointment.
 
 ### Evidence uploads
 
@@ -234,10 +236,13 @@ requirement codes:
   holdings differ); `former_member_after_opening`; `former_member_before_retention` (ceased before
   the retention cutoff); `empty_opening_required` (an empty snapshot is only for an
   unopened class, never a correction or former-member import); `document_deleted` (a row names a
-  shareholder attachment deleted since an applied import listed it). An opening correction adds
-  `register_changed`, `mirror_snapshot_changed` (the corrected import is no longer the latest
-  applied one), and `mirror_correction_activity` and `mirror_correction_member_activity` (class or
-  company activity that `tokens_mirror_correction_ready` refuses).
+  shareholder attachment deleted since an applied import listed it); `member_identity_changed` (a
+  `new` member ID now exists or an `existing`/`award` choice is missing or another company's); and
+  `award_recipient_identity_changed` (a copied award recipient's company, name or address no longer
+  matches the award and current particulars). An opening correction adds `register_changed`,
+  `mirror_snapshot_changed` (the corrected import is no longer the latest applied one), and
+  `mirror_correction_activity` and `mirror_correction_member_activity` (class or company activity
+  that `tokens_mirror_correction_ready` refuses).
 - **Grant** (`register-grants/`): the register row, the recipient's particulars
   and the supplied company event date; for an award, the award, its vesting events and its applied
   grants. The register-state codes are `imported_register_required` (no applied import
@@ -247,6 +252,7 @@ requirement codes:
   `member_reference_conflict` (a new member's id exists), `identified_company_member_required` (an
   existing member is of another company or has no recorded particulars) and
   `member_particulars_changed` (particulars differ from those captured). An award adds
+  `award_chronology_changed` (the issue date precedes a later award fact or known linked issue),
   `recorded_vested_quantity_required` (more than the quantity vested by the supplied issue date,
   less earlier issued grants), `award_binding_required` (the award no longer matches the grant's
   company, class, member, terms date, terms or agreement fingerprint) and
@@ -255,8 +261,9 @@ requirement codes:
 - **Transfer** (`register-transfers/`): the register row, both members'
   particulars and the supplied company event date. The grant's register-state codes, with `director_is_party` (either party) for
   `approving_director_conflict` and `share_limit_required` meaning the recipient's holding would
-  reach 2^256, plus `sufficient_holding_required`; `member_particulars_changed` also covers new particulars
-  for a recipient who now holds shares.
+  reach 2^256, plus `class_transfers_restricted` (the class is not transferable) and
+  `sufficient_holding_required`; `member_particulars_changed` also covers new particulars for a
+  recipient who now holds shares.
 - **Allotment** (`register-allotments/`): the agreement and contribution, the register row, the
   recipient's particulars and the supplied company event date. The grant's
   register-state codes and `fully_paid_company_receipt_required` (the receipt is not exactly the
