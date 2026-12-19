@@ -4,6 +4,7 @@ from rest_framework import serializers
 from companies.serializers.strict import StrictObjectSerializer
 from tokens.class_rights_attributes import (
     RIGHTS_DECIMAL,
+    RIGHTS_FIELDS,
     RIGHTS_TYPES,
     validate_class_rights_attributes,
     validate_class_rights_effective_date,
@@ -21,54 +22,34 @@ class ClassRightsDecimalField(serializers.RegexField):
         return super().to_internal_value(data)
 
 
-class ClassRightsVotingSerializer(StrictObjectSerializer):
-    type = serializers.ChoiceField(choices=RIGHTS_TYPES["voting"])
-    votes_per_share = ClassRightsDecimalField(required=False)
-    conditions = serializers.CharField(max_length=2000, allow_blank=True, required=False)
+def _class_rights_field(rule):
+    if rule == "boolean":
+        return serializers.BooleanField(required=False)
+    if rule == "currency":
+        return serializers.RegexField(r"^[A-Z]{3}$", required=False)
+    if isinstance(rule, int):
+        return serializers.CharField(max_length=rule, allow_blank=True, required=False)
+    if isinstance(rule, tuple):
+        return serializers.ChoiceField(choices=list(rule), required=False)
+    return ClassRightsDecimalField(required=False)
 
 
-class ClassRightsDividendsSerializer(StrictObjectSerializer):
-    type = serializers.ChoiceField(choices=RIGHTS_TYPES["dividends"])
-    rate = ClassRightsDecimalField(required=False)
-    amount = ClassRightsDecimalField(required=False)
-    basis = serializers.CharField(max_length=255, allow_blank=True, required=False)
-    currency = serializers.RegexField(r"^[A-Z]{3}$", required=False)
-    cumulative = serializers.ChoiceField(choices=["not_recorded", "cumulative", "non_cumulative"], required=False)
-    conditions = serializers.CharField(max_length=2000, allow_blank=True, required=False)
+def _class_rights_serializer(group):
+    fields = {
+        "type": serializers.ChoiceField(choices=RIGHTS_TYPES[group]),
+        **{name: _class_rights_field(rule) for name, rule in RIGHTS_FIELDS[group].items()},
+        "conditions": serializers.CharField(max_length=2000, allow_blank=True, required=False),
+    }
+    name = f"ClassRights{group.capitalize()}Serializer"
+    return type(name, (StrictObjectSerializer,), {"__module__": __name__, **fields})
 
 
-class ClassRightsCapitalSerializer(StrictObjectSerializer):
-    type = serializers.ChoiceField(choices=RIGHTS_TYPES["capital"])
-    multiple = ClassRightsDecimalField(required=False)
-    amount = ClassRightsDecimalField(required=False)
-    basis = serializers.CharField(max_length=255, allow_blank=True, required=False)
-    currency = serializers.RegexField(r"^[A-Z]{3}$", required=False)
-    ranking = serializers.CharField(max_length=255, allow_blank=True, required=False)
-    participation = serializers.ChoiceField(
-        choices=["not_recorded", "non_participating", "participating", "capped"], required=False
-    )
-    cap = serializers.CharField(max_length=255, allow_blank=True, required=False)
-    conditions = serializers.CharField(max_length=2000, allow_blank=True, required=False)
-
-
-class ClassRightsTransfersSerializer(StrictObjectSerializer):
-    type = serializers.ChoiceField(choices=RIGHTS_TYPES["transfers"])
-    board_consent = serializers.BooleanField(required=False)
-    pre_emption = serializers.BooleanField(required=False)
-    conditions = serializers.CharField(max_length=2000, allow_blank=True, required=False)
-
-
-class ClassRightsConversionSerializer(StrictObjectSerializer):
-    type = serializers.ChoiceField(choices=RIGHTS_TYPES["conversion"])
-    target_class = serializers.CharField(max_length=255, allow_blank=True, required=False)
-    ratio = ClassRightsDecimalField(required=False)
-    conditions = serializers.CharField(max_length=2000, allow_blank=True, required=False)
-
-
-class ClassRightsRedemptionSerializer(StrictObjectSerializer):
-    type = serializers.ChoiceField(choices=RIGHTS_TYPES["redemption"])
-    trigger = serializers.ChoiceField(choices=["company", "holder", "event", "custom"], required=False)
-    conditions = serializers.CharField(max_length=2000, allow_blank=True, required=False)
+ClassRightsVotingSerializer = _class_rights_serializer("voting")
+ClassRightsDividendsSerializer = _class_rights_serializer("dividends")
+ClassRightsCapitalSerializer = _class_rights_serializer("capital")
+ClassRightsTransfersSerializer = _class_rights_serializer("transfers")
+ClassRightsConversionSerializer = _class_rights_serializer("conversion")
+ClassRightsRedemptionSerializer = _class_rights_serializer("redemption")
 
 
 class ClassRightsAttributesSerializer(StrictObjectSerializer):
