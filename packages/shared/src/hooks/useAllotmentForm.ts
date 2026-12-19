@@ -188,14 +188,16 @@ export function useAllotmentForm({
         operation.current = command;
         setHeld(true);
       }
-      let absent = false;
-      if (command.uncertain && !command.confirmed) {
-        command.confirmed = await lookupRecorded(
+      const lookupPrepared = () =>
+        lookupRecorded(
           () => getRegisterAllotment(apiClient, command.request.operationId, config(check)),
           check,
           (data) => isPreparedRegisterAllotment(data, command.request, company),
           COPY.PREPARATION_RECEIPT_FAILED,
         );
+      let absent = false;
+      if (command.uncertain && !command.confirmed) {
+        command.confirmed = await lookupPrepared();
         absent = !command.confirmed;
       }
       if (!command.confirmed) {
@@ -210,14 +212,7 @@ export function useAllotmentForm({
         } catch (cause) {
           const status = failureStatus(cause);
           if (!absent || !status || status < 400 || status >= 500) throw cause;
-          if (
-            !(await lookupRecorded(
-              () => getRegisterAllotment(apiClient, command.request.operationId, config(check)),
-              check,
-              (data) => isPreparedRegisterAllotment(data, command.request, company),
-              COPY.PREPARATION_RECEIPT_FAILED,
-            ))
-          ) {
+          if (!(await lookupPrepared())) {
             operation.current = null;
             setHeld(false);
             setError(

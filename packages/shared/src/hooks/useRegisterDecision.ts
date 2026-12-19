@@ -71,24 +71,6 @@ export const REGISTER_IMPORT_DECISIONS: RegisterDecisionFamily<RegisterImport, R
   copy: REGISTER_IMPORT_COPY,
 };
 
-const REGISTER_ALLOTMENT_DECISIONS: RegisterDecisionFamily<RegisterAllotment, RegisterAllotmentDecisionPreview> = {
-  preview: previewRegisterAllotmentDecision,
-  decide: decideRegisterAllotment,
-  remove: deleteRegisterAllotment,
-  isReceipt: isRegisterAllotmentDecisionReceipt,
-  unmet: REGISTER_ALLOTMENT_UNMET_COPY,
-  copy: REGISTER_ALLOTMENT_COPY,
-};
-
-const REGISTER_GRANT_DECISIONS: RegisterDecisionFamily<RegisterGrant, RegisterGrantDecisionPreview> = {
-  preview: previewRegisterGrantDecision,
-  decide: decideRegisterGrant,
-  remove: deleteRegisterGrant,
-  isReceipt: isRegisterGrantDecisionReceipt,
-  unmet: REGISTER_GRANT_UNMET_COPY,
-  copy: REGISTER_GRANT_COPY,
-};
-
 export function grantDecisions(
   stage: RegisterGrant['stage'],
   steps: RegisterSteps,
@@ -96,7 +78,12 @@ export function grantDecisions(
 ) {
   const applyAppointment = stage === 'submitted' && steps.approve ? steps.apply?.uuid : undefined;
   const family: RegisterDecisionFamily<RegisterGrant, RegisterGrantDecisionPreview> = {
-    ...REGISTER_GRANT_DECISIONS,
+    preview: previewRegisterGrantDecision,
+    decide: decideRegisterGrant,
+    remove: deleteRegisterGrant,
+    isReceipt: isRegisterGrantDecisionReceipt,
+    unmet: REGISTER_GRANT_UNMET_COPY,
+    copy: REGISTER_GRANT_COPY,
     request: (request) =>
       applyAppointment && request.kind === 'approve' ? { ...request, completeIssue: true, applyAppointment } : request,
   };
@@ -118,7 +105,12 @@ export function grantDecisions(
 
 export function allotmentDecisions(steps: RegisterSteps, onEffect: (kind: RegisterDecisionKind) => void) {
   const family: RegisterDecisionFamily<RegisterAllotment, RegisterAllotmentDecisionPreview> = {
-    ...REGISTER_ALLOTMENT_DECISIONS,
+    preview: previewRegisterAllotmentDecision,
+    decide: decideRegisterAllotment,
+    remove: deleteRegisterAllotment,
+    isReceipt: isRegisterAllotmentDecisionReceipt,
+    unmet: REGISTER_ALLOTMENT_UNMET_COPY,
+    copy: REGISTER_ALLOTMENT_COPY,
     request: (request) =>
       request.kind === 'approve'
         ? { ...request, completeIssue: true, applyAppointment: steps.apply?.uuid ?? request.appointment }
@@ -137,18 +129,14 @@ export function allotmentDecisions(steps: RegisterSteps, onEffect: (kind: Regist
   };
 }
 
-const REGISTER_TRANSFER_DECISIONS: RegisterDecisionFamily<RegisterTransfer, RegisterTransferDecisionPreview> = {
-  preview: previewRegisterTransferDecision,
-  decide: decideRegisterTransfer,
-  remove: deleteRegisterTransfer,
-  isReceipt: isRegisterTransferDecisionReceipt,
-  unmet: REGISTER_TRANSFER_UNMET_COPY,
-  copy: REGISTER_TRANSFER_COPY,
-};
-
 export function transferDecisions(steps: RegisterSteps, guard: () => void) {
   const family: RegisterDecisionFamily<RegisterTransfer, RegisterTransferDecisionPreview> = {
-    ...REGISTER_TRANSFER_DECISIONS,
+    preview: previewRegisterTransferDecision,
+    decide: decideRegisterTransfer,
+    remove: deleteRegisterTransfer,
+    isReceipt: isRegisterTransferDecisionReceipt,
+    unmet: REGISTER_TRANSFER_UNMET_COPY,
+    copy: REGISTER_TRANSFER_COPY,
     request: (request) =>
       request.kind === 'approve'
         ? { ...request, completeTransfer: true, applyAppointment: steps.apply?.uuid ?? request.appointment }
