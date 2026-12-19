@@ -4,7 +4,7 @@ import { getRegisterAwardVesting, recordRegisterAwardVesting } from '../services
 import type { RegisterAward, RegisterAwardVestingPreparation, RegisterEvidenceFile } from '../types';
 import { utcToday } from '../utils/date';
 import { createUserFriendlyError } from '../utils/errors';
-import { isRecordedRegisterAwardVesting } from '../utils/register-awards';
+import { isRecordedRegisterAwardVesting } from '../utils/register-award-validation';
 import { useApiClient } from './useApiClient';
 import { lookupRecorded, useAwardSubmission, type AwardFormOptions } from './useAwardSubmission';
 import type { Problems } from './useErrorSummary';

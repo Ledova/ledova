@@ -3,7 +3,7 @@ import { COMPANY_TOKEN_ENDPOINTS as URLS } from '../constants/api';
 import { REGISTER_AWARD_COPY } from '../constants/business/register-awards';
 import { createUserFriendlyError } from '../utils/errors';
 import { validMemberHoldings } from '../utils/share-quantities';
-import { hasValidOwnMemberAward } from '../utils/register-awards';
+import { hasValidOwnMemberAward } from '../utils/register-award-validation';
 import type {
   MemberAssociation,
   MemberAssociationRevoke,
