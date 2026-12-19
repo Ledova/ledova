@@ -117,37 +117,3 @@ class RegisterTransferSerializer(RegisterDecidedSerializer):
             *DECIDED_TAIL_FIELDS,
         ]
         read_only_fields = fields
-
-
-class RegisterMemberSelectionSerializer(serializers.Serializer):
-    member = serializers.UUIDField()
-    name = serializers.CharField(allow_null=True)
-    residential_address = serializers.CharField(allow_null=True)
-    current_shares = serializers.CharField()
-    entered_on = serializers.DateField(allow_null=True)
-    last_ceased_on = serializers.DateField(allow_null=True)
-    particulars_retained = serializers.BooleanField()
-    on_register = serializers.BooleanField(
-        required=False, help_text="Whether the person has ever held shares on a company register."
-    )
-
-    has_awards = serializers.BooleanField(required=False)
-    follows_profile = serializers.BooleanField(
-        required=False,
-        help_text="Whether a current Ledova account link keeps the person's particulars up to date from their profile.",
-    )
-    deletable = serializers.BooleanField(
-        required=False,
-        help_text="Whether the company can delete this person now: no shares and no register records naming them.",
-    )
-
-
-class RegisterAwardRecipientSerializer(serializers.Serializer):
-    member = serializers.UUIDField()
-    name = serializers.CharField()
-    residential_address = serializers.CharField()
-
-
-class RegisterMembersSerializer(serializers.Serializer):
-    members = RegisterMemberSelectionSerializer(many=True)
-    award_recipients = RegisterAwardRecipientSerializer(many=True)
