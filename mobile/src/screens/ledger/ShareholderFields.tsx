@@ -4,7 +4,7 @@ import { randomUUID } from 'expo-crypto';
 import {
   FIELD_LIMITS,
   REGISTER_IMPORT_COPY,
-  REGISTER_MEMBER_DOCUMENT_CATEGORIES,
+  REGISTER_MEMBER_DOCUMENT_CATEGORY_OPTIONS,
   UPLOAD_RULE,
   allotmentMoney,
   allotmentProblems,
@@ -19,7 +19,6 @@ import {
   type AllotmentDraft,
   type DocumentDraft,
   type MemberDraft,
-  type RegisterMemberDocumentCategory,
   type RegisterTransferMember,
 } from '@ledova/shared';
 import { Action, Actions } from '../../components/Ledger';
@@ -28,11 +27,6 @@ import { Field, FileField } from '../../components/Field';
 import { SelectField } from '../../components/SelectField';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { useLedgerStyles } from './useLedgerStyles';
-
-const CATEGORIES = Object.entries(REGISTER_MEMBER_DOCUMENT_CATEGORIES).map(([value, label]) => ({
-  value: value as RegisterMemberDocumentCategory,
-  label,
-}));
 
 export function Problems({ problems }: { problems: string[] }) {
   const look = useLedgerStyles();
@@ -364,7 +358,7 @@ function DocumentAttachments({
           <View key={document.id} style={[look.summary, position > 0 && look.ruled, position < 0 && look.hidden]}>
             <SelectField
               label="Category"
-              options={CATEGORIES}
+              options={REGISTER_MEMBER_DOCUMENT_CATEGORY_OPTIONS}
               value={document.category}
               disabled={locked || !!document.evidence}
               onChange={(category) =>

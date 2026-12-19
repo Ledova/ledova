@@ -1,4 +1,4 @@
-import { FIELD_LIMITS } from '@ledova/shared';
+import { FIELD_LIMITS, type FormErrors } from '@ledova/shared';
 import {
   AuthCard,
   AuthInput,
@@ -13,7 +13,6 @@ import {
   AUTH_LINK_CLASS,
 } from '@components/auth';
 import { KeyIcon, LockIcon, CheckCircleIcon } from '@phosphor-icons/react';
-import type { FormErrors } from '@ledova/shared';
 import { ICON_MD } from '@components/iconSizes';
 import { ErrorSummary } from '@components/ErrorSummary';
 import { useFieldErrorSummary } from '@hooks/useErrorSummary';

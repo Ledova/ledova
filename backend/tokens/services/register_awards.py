@@ -81,6 +81,18 @@ def _require_class(token):
         raise ValidationError({"unmet_requirements": ["imported_register_required"]})
 
 
+def _quantities(shares, vested, issued, unvested_ended, vested_ended):
+    return {
+        "vested_shares": str(vested),
+        "issued_shares": str(issued),
+        "available_shares": str(vested - issued - vested_ended),
+        "ended_unvested_shares": str(unvested_ended),
+        "ended_vested_shares": str(vested_ended),
+        "unvested_remaining_shares": str(int(shares) - vested - unvested_ended),
+        "remaining_unissued_shares": str(int(shares) - issued - unvested_ended - vested_ended),
+    }
+
+
 def award_quantities(award, excluding_grant=None):
     with connections[current_alias()].cursor() as cursor:
         cursor.execute(
@@ -88,16 +100,24 @@ def award_quantities(award, excluding_grant=None):
             "tokens_employee_award_ended(%s, false), tokens_employee_award_ended(%s, true)",
             [award.pk, award.pk, excluding_grant, award.pk, award.pk],
         )
-        vested, issued, unvested_ended, vested_ended = (int(value) for value in cursor.fetchone())
-    return {
-        "vested_shares": str(vested),
-        "issued_shares": str(issued),
-        "available_shares": str(vested - issued - vested_ended),
-        "ended_unvested_shares": str(unvested_ended),
-        "ended_vested_shares": str(vested_ended),
-        "unvested_remaining_shares": str(int(award.shares) - vested - unvested_ended),
-        "remaining_unissued_shares": str(int(award.shares) - issued - unvested_ended - vested_ended),
-    }
+        values = tuple(int(value) for value in cursor.fetchone())
+    return _quantities(award.shares, *values)
+
+
+def award_quantities_many(awards):
+    awards = list(awards)
+    if not awards:
+        return {}
+    with connections[current_alias()].cursor() as cursor:
+        cursor.execute(
+            "SELECT award, tokens_employee_award_vested(award), "
+            "tokens_employee_award_issued(award, NULL::uuid), "
+            "tokens_employee_award_ended(award, false), tokens_employee_award_ended(award, true) "
+            "FROM unnest(%s::uuid[]) AS award",
+            [[award.pk for award in awards]],
+        )
+        values = {row[0]: tuple(int(value) for value in row[1:]) for row in cursor.fetchall()}
+    return {award.pk: _quantities(award.shares, *values[award.pk]) for award in awards}
 
 
 def award_latest_on(award):

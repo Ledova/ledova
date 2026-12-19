@@ -15,6 +15,7 @@ import { readGuardedPages } from '../utils/pagination';
 import { useSubmissionOwner } from './useSubmissionOwner';
 import { USER_PREFERENCES_QUERY_KEY } from './useUserPreferences';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
+import { queryStateReady } from './queryReadiness';
 import { useApiClient } from './useApiClient';
 import { queryReady } from './useOwnAppointments';
 
@@ -59,13 +60,7 @@ export function useMemberRecords(
   }
   const guard = () => {
     const preferences = client.getQueryState(USER_PREFERENCES_QUERY_KEY);
-    if (
-      !live.current ||
-      !owner ||
-      boundary.get() !== owner ||
-      preferences?.status !== 'success' ||
-      preferences.fetchStatus !== 'idle'
-    )
+    if (!live.current || !owner || boundary.get() !== owner || !queryStateReady(preferences))
       throw new Error('Your signed-in account changed. Reopen your member records.');
   };
   const config = (check = guard) => ({ ...session?.requestConfig(), ledovaSubmissionGuard: check });
@@ -189,11 +184,8 @@ export function useMemberRecords(
     }
     return confirmed;
   };
-  const available =
-    !!owner &&
-    client.getQueryState(USER_PREFERENCES_QUERY_KEY)?.status === 'success' &&
-    client.getQueryState(USER_PREFERENCES_QUERY_KEY)?.fetchStatus === 'idle';
-  const listReady = available && list.isSuccess && list.fetchStatus === 'idle';
+  const available = !!owner && queryReady(client, USER_PREFERENCES_QUERY_KEY);
+  const listReady = available && queryStateReady(list);
   const failure = entries.error && 'originalError' in entries.error ? entries.error.originalError : entries.error;
   const status = failureStatus(failure);
   const historyUnavailable =
@@ -203,21 +195,20 @@ export function useMemberRecords(
     listReady &&
     !readFailed &&
     !refreshing &&
-    detail.isSuccess &&
-    detail.fetchStatus === 'idle' &&
-    list.data.some((row) => row.uuid === selected);
-  const currentClass = ready && detail.data.classes.some((row) => row.uuid === token);
-  const entriesReady = currentClass && entries.isSuccess && entries.fetchStatus === 'idle';
+    queryStateReady(detail) &&
+    list.data!.some((row) => row.uuid === selected);
+  const currentClass = ready && detail.data!.classes.some((row) => row.uuid === token);
+  const entriesReady = currentClass && queryStateReady(entries);
   return {
     scopeOwner: owner,
     owner: available ? owner : null,
     selectedUuid: selected,
     selectedToken: token,
     listReady,
-    records: listReady ? list.data : [],
-    record: ready ? detail.data : null,
+    records: listReady ? list.data! : [],
+    record: ready ? detail.data! : null,
     entriesReady,
-    entries: entriesReady ? entries.data : [],
+    entries: entriesReady ? entries.data! : [],
     retryEntries: currentClass && historyUnavailable && entries.fetchStatus === 'idle' ? () => entries.refetch() : null,
     busy,
     refreshing,
