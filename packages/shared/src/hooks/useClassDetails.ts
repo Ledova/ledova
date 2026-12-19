@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { deleteCompanyToken, getCompanyToken, updateCompanyToken } from '../services/company-tokens';
 import type { CompanyShareToken, CompanyShareTokenUpdate } from '../types';
 import { apiErrorSentence, createUserFriendlyError, failureStatus } from '../utils/errors';
+import { sameClassDetails } from '../utils/register-import-drafts';
 import { useApiClient } from './useApiClient';
 import { registerClassesKey, registerHoldersKey } from './useCompanyOwnership';
 import { importRegisterKey } from './useImportRegister';
@@ -96,9 +97,7 @@ export function useClassDetails(
       !token.updatedAt ||
       token.updatedAt === operation.target.updatedAt ||
       !operation.changes ||
-      token.name !== operation.changes.name ||
-      token.symbol !== operation.changes.symbol ||
-      token.tokenType !== operation.changes.tokenType
+      !sameClassDetails(token, operation.changes)
     )
       throw createUserFriendlyError('The original class changes could not be confirmed. Check the original save.');
     client.setQueryData(data.tokenKey, token);
@@ -172,12 +171,7 @@ export function useClassDetails(
       if (token.uuid !== operation.target.uuid || token.companyUuid !== operation.target.companyUuid)
         throw createUserFriendlyError('The current class reply did not match the original action.');
       if (operation.changes && token.updatedAt !== operation.target.updatedAt) {
-        if (
-          token.name === operation.changes.name &&
-          token.symbol === operation.changes.symbol &&
-          token.tokenType === operation.changes.tokenType
-        )
-          return await saved(operation, token);
+        if (sameClassDetails(token, operation.changes)) return await saved(operation, token);
         client.setQueryData(data.tokenKey, token);
         attempt.current = null;
         setPending(false);

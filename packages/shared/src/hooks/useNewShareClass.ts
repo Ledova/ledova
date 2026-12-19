@@ -4,7 +4,7 @@ import { createCompanyToken, getCompanyToken, getRegisterClasses } from '../serv
 import type { Company, CompanyShareToken, TokenCreate, TokenType } from '../types';
 import { createUserFriendlyError, failureStatus } from '../utils/errors';
 import { readEveryPage } from '../utils/pagination';
-import { canOpenEmptyRegister } from '../utils/register-import-drafts';
+import { canOpenEmptyRegister, sameClassDetails } from '../utils/register-import-drafts';
 import { useApiClient } from './useApiClient';
 import { readPeople } from './usePeople';
 import { readRegister } from './useRegisters';
@@ -79,8 +79,7 @@ export function useNewShareClass({
         if (
           !operation.dispatched ||
           existing.companyUuid !== company.uuid ||
-          existing.name !== operation.request.name ||
-          existing.tokenType !== operation.request.tokenType
+          !sameClassDetails(existing, operation.request)
         ) {
           if (!operation.dispatched) {
             creation.current = null;
@@ -116,12 +115,7 @@ export function useNewShareClass({
       }
     }
     const token = operation.token;
-    if (
-      token.company !== company.uuid ||
-      token.name !== operation.request.name ||
-      token.symbol !== operation.request.symbol ||
-      token.tokenType !== operation.request.tokenType
-    )
+    if (token.company !== company.uuid || !sameClassDetails(token, operation.request))
       throw createUserFriendlyError('The share class receipt did not match the requested company and details.');
     const register = await readRegister(apiClient, token.uuid, guard, session);
     check();

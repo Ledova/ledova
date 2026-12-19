@@ -242,6 +242,12 @@ export function canOpenEmptyRegister(register: TokenHoldersResponse, token: Pick
   );
 }
 
+type ClassDetails = { name: string; symbol: string; tokenType?: CompanyShareTokenListItem['tokenType'] };
+
+export function sameClassDetails(left: ClassDetails, right: ClassDetails) {
+  return left.name === right.name && left.symbol === right.symbol && left.tokenType === right.tokenType;
+}
+
 export function memberIdentityProblems(
   members: MemberDraft[],
   known: RegisterTransferMember[],
