@@ -1,5 +1,5 @@
 import { Children, Fragment, isValidElement, useState, type ReactElement, type ReactNode } from 'react';
-import { Pressable, Switch, Text, View } from 'react-native';
+import { Pressable, Switch, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { CaretRightIcon } from 'phosphor-react-native';
 import { formatDate, type ShowMoreProps } from '@ledova/shared';
 import { useAppTheme, useThemedStyles } from '../contexts';
@@ -387,10 +387,12 @@ export function Actions({ children, centered = false }: { children: ReactNode; c
 export function LoadError({
   retry,
   busy = false,
+  style,
   children,
 }: {
   retry: () => unknown;
   busy?: boolean;
+  style?: StyleProp<ViewStyle>;
   children: string;
 }) {
   const styles = useThemedStyles((theme) => ({
@@ -398,7 +400,7 @@ export function LoadError({
     sentence: { fontFamily: theme.fontFamily.regular, fontSize: 14, lineHeight: 20, color: theme.colors.text.primary },
   }));
   return (
-    <View style={styles.block}>
+    <View style={[styles.block, style]}>
       <Text accessibilityRole="alert" style={styles.sentence}>
         {children}
       </Text>
