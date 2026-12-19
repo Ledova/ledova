@@ -17,10 +17,6 @@ import { ownAppointmentsKey } from './useOwnAppointments';
 import { ownershipCompaniesKey } from './useOwnershipCompanies';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
 
-function authorityRequestsKey(owner: OrderSubmissionOwner) {
-  return ['company-authority-requests', owner.userUuid, owner.ownerAccountUuid];
-}
-
 export function authorityRequestStatus(request: CompanyAuthorityRequest) {
   if (request.status === 'withdrawn') return 'Withdrawn';
   if (request.status === 'pending') return 'Pending';
@@ -49,7 +45,7 @@ export function useAuthorityRequests({
   }, [owner, currentOwner]);
   const [recorded, setRecorded] = useState<CompanyAuthorityRequest | null>(null);
   const client = useQueryClient();
-  const historyKey = authorityRequestsKey(owner);
+  const historyKey = ['company-authority-requests', owner.userUuid, owner.ownerAccountUuid];
   const companies = useQuery({
     queryKey: [...ownCompaniesKey(owner), 'authority'],
     enabled: readCompanies,
