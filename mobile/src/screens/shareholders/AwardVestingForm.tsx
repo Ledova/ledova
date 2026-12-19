@@ -1,11 +1,11 @@
 import { Keyboard, Text, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
-import { FIELD_LIMITS, useAwardVestingForm, useErrorSummary } from '@ledova/shared';
+import { FIELD_LIMITS, REGISTER_AWARD_COPY as COPY, useAwardVestingForm, useErrorSummary } from '@ledova/shared';
 import { Action, FormActions } from '../../components/Ledger';
-import { Field, FileField } from '../../components/Field';
+import { Field, FileField, FormError } from '../../components/Field';
 import { useFormStyles } from '../../hooks/useCompanyStyles';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
-import { FormFailure, type AwardVestingFormProps } from './AwardFormShared';
+import type { AwardVestingFormProps } from './AwardFormShared';
 import { useShareholderStyles } from './useShareholderStyles';
 
 export function AwardVestingForm({
@@ -76,7 +76,7 @@ export function AwardVestingForm({
         error={checks.field('file').error}
         onFile={vesting.setFile}
       />
-      <FormFailure error={vesting.error} held={vesting.held} />
+      <FormError error={vesting.error} note={vesting.held ? COPY.RECOVERY_NOTE : undefined} />
       <FormActions>
         {cancel}
         <Action

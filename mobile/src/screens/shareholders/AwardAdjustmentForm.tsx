@@ -8,10 +8,10 @@ import {
   useErrorSummary,
 } from '@ledova/shared';
 import { Action, FormActions } from '../../components/Ledger';
-import { Field, FileField } from '../../components/Field';
+import { Field, FileField, FormError } from '../../components/Field';
 import { useCompanyStyles, useFormStyles } from '../../hooks/useCompanyStyles';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
-import { FormFailure, type AwardAdjustmentFormProps } from './AwardFormShared';
+import type { AwardAdjustmentFormProps } from './AwardFormShared';
 
 export function AwardAdjustmentForm(props: AwardAdjustmentFormProps) {
   const styles = useCompanyStyles();
@@ -96,7 +96,7 @@ export function AwardAdjustmentForm(props: AwardAdjustmentFormProps) {
         error={checks.field('file').error}
         onFile={change.setFile}
       />
-      <FormFailure error={change.error} held={change.held} />
+      <FormError error={change.error} note={change.held ? COPY.RECOVERY_NOTE : undefined} />
       <FormActions>
         {cancel}
         <Action

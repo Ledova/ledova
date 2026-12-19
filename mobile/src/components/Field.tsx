@@ -5,6 +5,7 @@ import type { ChoicesProps, UploadFile } from '@ledova/shared';
 import { useAppTheme, useThemedStyles } from '../contexts';
 import { useCompanyStyles } from '../hooks/useCompanyStyles';
 import { Input, type InputProps } from './Input';
+import { ErrorText } from './Ledger';
 import { usePickedDocument } from '../hooks/usePickedDocument';
 import type { PickedDocument } from '../services/documentCopies';
 
@@ -75,6 +76,17 @@ export function Field({
       {below}
       {!!error && <Text style={styles.error}>{error}</Text>}
     </View>
+  );
+}
+
+export function FormError({ error, note }: { error?: string | null; note?: string | null }) {
+  const styles = useCompanyStyles();
+  if (!error) return null;
+  return (
+    <>
+      <ErrorText>{error}</ErrorText>
+      {!!note && <Text style={styles.muted}>{note}</Text>}
+    </>
   );
 }
 

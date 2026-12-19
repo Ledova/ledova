@@ -2,11 +2,11 @@ import { Keyboard, Text, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import { FIELD_LIMITS, REGISTER_AWARD_COPY as COPY, useAwardForm, useErrorSummary } from '@ledova/shared';
 import { Action, FormActions } from '../../components/Ledger';
-import { Field, FileField } from '../../components/Field';
+import { Field, FileField, FormError } from '../../components/Field';
 import { PersonSelect } from '../../components/PersonSelect';
 import { useFormStyles } from '../../hooks/useCompanyStyles';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
-import { FormFailure, type AwardFormProps } from './AwardFormShared';
+import type { AwardFormProps } from './AwardFormShared';
 import { useShareholderStyles } from './useShareholderStyles';
 
 export function AwardForm({
@@ -144,7 +144,7 @@ export function AwardForm({
           </Text>
         </View>
       </View>
-      <FormFailure error={award.error} held={award.held} />
+      <FormError error={award.error} note={award.held ? COPY.RECOVERY_NOTE : undefined} />
       <FormActions>
         {cancel}
         <Action
