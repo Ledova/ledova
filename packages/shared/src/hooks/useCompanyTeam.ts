@@ -19,14 +19,6 @@ import { ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
 import { USER_PREFERENCES_QUERY_KEY } from './useUserPreferences';
 
-function teamInvitationsKey(owner: OrderSubmissionOwner) {
-  return ['company-team-invitations', owner.userUuid, owner.ownerAccountUuid];
-}
-
-function companyTeamKey(owner: OrderSubmissionOwner, company: string) {
-  return ['company-team', owner.userUuid, owner.ownerAccountUuid, company];
-}
-
 export function useCompanyTeam({
   owner,
   currentOwner,
@@ -63,7 +55,7 @@ export function useCompanyTeam({
     if (!sourceAvailable.current) throw new Error('Your company access could not be confirmed.');
   }, [accountGuard]);
   const ownKey = ownAppointmentsKey(owner);
-  const invitationKey = teamInvitationsKey(owner);
+  const invitationKey = ['company-team-invitations', owner.userUuid, owner.ownerAccountUuid];
   const [sourceId, setSourceId] = useState('');
   const [formBusy, setFormBusy] = useState(false);
   const [revoking, setRevoking] = useState(false);
@@ -104,7 +96,7 @@ export function useCompanyTeam({
     rows.some((item) => item.company === target && currentAppointment(item) && item.capabilities.includes('admin'));
   const canAdmin = !own.isError && !own.isFetching && administers(appointments, company);
   const canDeleteInvitation = (target: string) => !own.isError && !own.isFetching && administers(appointments, target);
-  const teamKey = companyTeamKey(owner, company);
+  const teamKey = ['company-team', owner.userUuid, owner.ownerAccountUuid, company];
   const team = useQuery({
     queryKey: teamKey,
     enabled: available && !!company && canAdmin && refreshReady && !ownOnly,
