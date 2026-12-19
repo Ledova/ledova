@@ -121,6 +121,29 @@ export function blankMember(newKey: () => string = randomKey): MemberDraft {
   };
 }
 
+export function editedRows(members: MemberDraft[], index: number, original?: MemberDraft | null) {
+  return original ? members.map((row, at) => (at === index ? original : row)) : members.filter((_, at) => at !== index);
+}
+
+export function addedMemberDraft(
+  members: MemberDraft[],
+  companyMembers: RegisterTransferMember[],
+  newKey: () => string = randomKey,
+) {
+  const blank = members.find((row) => !memberStarted(row));
+  const row = {
+    ...(blank ?? blankMember(newKey)),
+    ...(companyMembers.length === 0 ? { identityChoice: 'new' as const } : {}),
+  };
+  return {
+    row,
+    apply: (current: PreparationDraft) => ({
+      ...current,
+      members: blank ? current.members.map((member) => (member === blank ? row : member)) : [...current.members, row],
+    }),
+  };
+}
+
 export function openingMemberDraft(
   people: RegisterTransferMember[],
   member?: string,
