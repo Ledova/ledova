@@ -137,8 +137,9 @@ has a `sha-<full commit>` tag and an `org.opencontainers.image.revision` label. 
 `image-<component>-<full commit>` run artifact or job summary to record the immutable
 `ghcr.io/<owner>/<repository>-<component>@sha256:<digest>` reference; a rebuild can move the tag.
 
-Before publishing frontends, set the non-secret repository variables `IMAGE_API_URL`,
-`IMAGE_MARKETING_URL` and `IMAGE_DASHBOARD_URL` to their public origins. They become bundle content,
+Before running the image publishing workflow, set the non-secret repository variables `IMAGE_API_URL`,
+`IMAGE_MARKETING_URL` and `IMAGE_DASHBOARD_URL` to their public origins. The workflow requires all
+three for every image dispatch, including backend-only builds. They become bundle content,
 so never put credentials or private endpoints in them. Node and npm come from the selected source's
 exact package pins. Frontend builds use the workflow revision's production Dockerfiles with that
 source's code and server configuration; backend uses the selected source's Dockerfile.
