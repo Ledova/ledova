@@ -19,7 +19,6 @@ from tokens.models import (
     ShareRegister,
     ShareToken,
 )
-from tokens.services import register_import_rows
 from tokens.services.former_holders import retention_cutoff
 from tokens.services.member_events import current_associations
 from tokens.services.register import imported_membership_dates
@@ -52,22 +51,6 @@ from tokens.services.register_member_documents import (
 from tokens.services.register_particulars import _particulars_sources
 
 EVIDENCE_REFUSAL = "Choose a document you uploaded for this company, or name the original company records."
-
-ALLOTMENT_FIELDS = register_import_rows.ALLOTMENT_FIELDS
-FORMER_FIELDS = register_import_rows.FORMER_FIELDS
-MAX_UINT256 = register_import_rows.MAX_UINT256
-MEMBER_FIELDS = register_import_rows.MEMBER_FIELDS
-MONEY = register_import_rows.MONEY
-REGISTER_IMPORT_ADDRESS_LENGTH = register_import_rows.REGISTER_IMPORT_ADDRESS_LENGTH
-SHARE_DIGITS = register_import_rows.SHARE_DIGITS
-TEXT_LIMITS = register_import_rows.TEXT_LIMITS
-_allotments = register_import_rows._allotments
-_day = register_import_rows._day
-_money = register_import_rows._money
-_reference = register_import_rows._reference
-_text = register_import_rows._text
-_whole = register_import_rows._whole
-correction_allowed = register_import_rows.correction_allowed
 
 
 def prepare_import(
