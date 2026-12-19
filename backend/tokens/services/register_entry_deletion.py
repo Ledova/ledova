@@ -31,7 +31,6 @@ from tokens.models import (
 from tokens.services.pending_deletion import (
     PROPOSAL_DECISIONS,
     RECORD_GONE,
-    _unnotified,
     allotment_part_rows,
 )
 from tokens.services.register import member_identities
@@ -183,7 +182,7 @@ def delete_register_entry(*, actor, token, entry_id):
             actor_id=current.pk,
             appointment_id=appointment,
             scope=DeletionScope.ENTRY,
-            rows=follow_ups(rows, _unnotified),
+            rows=follow_ups(rows),
             detached=detached,
             rechain=register.pk,
             expires_at=expires_at,

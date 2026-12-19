@@ -182,7 +182,7 @@ None is recorded.
   dependency line in its rebase.
 
 The history starts from fresh initial migrations generated from current models
-([decision](../decisions.md#minimum-tests-and-fresh-migrations)). They install the schema, the
+([decision](../decisions.md#tests-within-a-ci-time-budget-and-fresh-migrations)). They install the schema, the
 PostgreSQL roles and grants, RLS policies, functions and triggers, and the history, share-total and
 issuance safeguards. `shared/0001_database_guards` runs `shared/database_setup.py`, which installs
 the catalogue and each app's guards, then the later guard families in the order they were added,
@@ -193,7 +193,7 @@ drop the migration-only apps, retirement migrations and inert guard bodies
 ([#1980](https://github.com/Ledova/ledova/issues/1980)). No old-chain rewind, equivalence, adoption
 or per-migration upgrade test is required
 ([backend verification](testing.md#backend-verification)). A database on an older migration graph
-needs a [fresh rebuild](../decisions.md#minimum-tests-and-fresh-migrations); there is no adoption
+needs a [fresh rebuild](../decisions.md#tests-within-a-ci-time-budget-and-fresh-migrations); there is no adoption
 path. `migrate` refuses a database whose recorded migrations are no longer in the source, before
 applying anything, and names the fresh-rebuild rule in its error.
 
