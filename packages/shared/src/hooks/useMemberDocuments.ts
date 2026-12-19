@@ -18,7 +18,7 @@ import type {
   RegisterMemberDocument,
   RegisterMemberDocumentRequest,
 } from '../types';
-import { downloadedFile, type FileDelivery } from '../utils/downloads';
+import { saveDownload, type FileDelivery } from '../utils/downloads';
 import { createUserFriendlyError, failureSentence, failureStatus } from '../utils/errors';
 import { readGuardedPages } from '../utils/pagination';
 import {
@@ -283,11 +283,7 @@ export function useMemberDocuments({
         ...(files.responseType ? { responseType: files.responseType } : {}),
       });
       check();
-      const file = downloadedFile(response);
-      if (!file) throw createUserFriendlyError(DOWNLOAD_FAILED);
-      await Promise.resolve(files.save(file.data, document.snapshot.name, file.type)).catch(() => {
-        throw createUserFriendlyError(DOWNLOAD_FAILED);
-      });
+      await saveDownload(response, files, document.snapshot.name, () => createUserFriendlyError(DOWNLOAD_FAILED));
     } catch (failure) {
       try {
         guard();

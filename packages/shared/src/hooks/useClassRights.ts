@@ -8,7 +8,7 @@ import type { ClassRightsDocument, ClassRightsRevision } from '../types';
 import { classRightsOpeningDraft, isRightsAttributes } from '../utils/class-rights';
 import { isDocument } from '../utils/class-rights-receipts';
 import { isCalendarDate } from '../utils/date';
-import { downloadedFile, type FileDelivery } from '../utils/downloads';
+import { saveDownload, type FileDelivery } from '../utils/downloads';
 import { createUserFriendlyError, failureSentence } from '../utils/errors';
 import { guardedCall } from '../utils/guarded';
 import { assertNextPageAdvances, getNextPageParam } from '../utils/pagination';
@@ -155,11 +155,7 @@ export function useClassRights(
         { ...config(actionGuard), ...(files.responseType ? { responseType: files.responseType } : {}) },
       );
       actionGuard();
-      const file = downloadedFile(response);
-      if (!file) throw createUserFriendlyError(DOWNLOAD_FAILED);
-      await Promise.resolve(files.save(file.data, document.name, file.type)).catch(() => {
-        throw createUserFriendlyError(DOWNLOAD_FAILED);
-      });
+      await saveDownload(response, files, document.name, () => createUserFriendlyError(DOWNLOAD_FAILED));
     } catch (failure) {
       try {
         guard();

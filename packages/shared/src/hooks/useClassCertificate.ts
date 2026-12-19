@@ -7,7 +7,7 @@ import type {
   RegisterEntry,
   TokenHoldersResponse,
 } from '../types';
-import { downloadedFile, type FileDelivery } from '../utils/downloads';
+import { saveDownload, type FileDelivery } from '../utils/downloads';
 import { useApiClient } from './useApiClient';
 import type { OrderSubmissionSession } from './useSubmissionOwner';
 
@@ -21,6 +21,7 @@ export type ClassCertificateSource = {
 type Target = { preview: RegisterCertificatePreview; request: Readonly<RegisterCertificateRequest> };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const INVALID = () => new Error('The certificate could not be confirmed.');
 
 export function useClassCertificate({
   register,
@@ -105,14 +106,8 @@ export function useClassCertificate({
         ledovaSubmissionGuard: () => assertCurrent(controller),
       });
       assertCurrent(controller);
-      const file = downloadedFile(response);
-      if (!file || !/^application\/pdf(?:;|$)/.test(file.type))
-        throw new Error('The certificate could not be confirmed.');
-      await files.save(
-        file.data,
-        `certificate-${register.token.symbol ?? register.token.uuid}-${entry.sequence}.pdf`,
-        file.type,
-      );
+      const name = `certificate-${register.token.symbol ?? register.token.uuid}-${entry.sequence}.pdf`;
+      await saveDownload(response, files, name, INVALID, (type) => /^application\/pdf(?:;|$)/.test(type));
       setTarget(null);
       setDownloaded(true);
     } catch {

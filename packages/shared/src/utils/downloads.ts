@@ -25,3 +25,18 @@ export function retainedName(snapshot: unknown, fallback: string) {
   const name = (snapshot as { name?: unknown } | null)?.name;
   return typeof name === 'string' && name ? name : fallback;
 }
+
+export function saveDownload(
+  response: { data?: unknown; headers?: unknown },
+  files: FileDelivery,
+  name: string,
+  invalid: () => Error,
+  verify: (type: string) => boolean = () => true,
+) {
+  const file = downloadedFile(response);
+  if (!file || !verify(file.type)) throw invalid();
+  return Promise.resolve(files.save(file.data, name, file.type)).catch((failure) => {
+    const error = invalid();
+    throw 'isUserFriendly' in error ? error : failure;
+  });
+}

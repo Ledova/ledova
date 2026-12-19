@@ -4,7 +4,7 @@ import { useAbortableRequest } from './useAbortableRequest';
 import { createRegisterInspectionCopy, getRegisterInspectionPreview } from '../services/company-tokens';
 import type { RegisterInspectionPreview, RegisterInspectionRequest, TokenHoldersResponse } from '../types';
 import { isCalendarDate, sydneyToday } from '../utils/date';
-import { downloadedFile, type FileDelivery } from '../utils/downloads';
+import { saveDownload, type FileDelivery } from '../utils/downloads';
 import { useApiClient } from './useApiClient';
 import { hasProblems, type Problems } from './useErrorSummary';
 import type { OrderSubmissionSession } from './useSubmissionOwner';
@@ -12,6 +12,7 @@ import type { OrderSubmissionSession } from './useSubmissionOwner';
 type Draft = { instruction: string; recipient: string; requestedOn: string };
 
 type Target = { preview: RegisterInspectionPreview; request: Readonly<RegisterInspectionRequest> };
+const INVALID = () => new Error('The inspection copy could not be confirmed.');
 
 export function useClassInspectionCopy({
   register,
@@ -131,13 +132,8 @@ export function useClassInspectionCopy({
         ledovaSubmissionGuard: () => assertCurrent(controller),
       });
       assertCurrent(controller);
-      const file = downloadedFile(response);
-      if (!file || !/^text\/csv(?:;|$)/.test(file.type)) throw new Error('The inspection copy could not be confirmed.');
-      await files.save(
-        file.data,
-        `register-${register.token.symbol ?? register.token.uuid}-inspection-copy.csv`,
-        file.type,
-      );
+      const name = `register-${register.token.symbol ?? register.token.uuid}-inspection-copy.csv`;
+      await saveDownload(response, files, name, INVALID, (type) => /^text\/csv(?:;|$)/.test(type));
       assertCurrent(controller);
       setTarget(null);
       setDownloaded(true);

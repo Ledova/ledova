@@ -1,10 +1,11 @@
 import { useMutation } from '@tanstack/react-query';
 import type { AxiosInstance, AxiosRequestConfig } from 'axios';
-import { downloadedFile, retainedName, type FileDelivery } from '../utils/downloads';
+import { retainedName, saveDownload, type FileDelivery } from '../utils/downloads';
 import { useApiClient } from './useApiClient';
 import type { OrderSubmissionSession } from './useSubmissionOwner';
 
 type DownloadResponse = { data?: unknown; headers?: unknown };
+const NOT_READABLE = () => new Error('The retained document could not be read.');
 
 export function useRecordFileDownload<Kind>({
   guard,
@@ -31,9 +32,7 @@ export function useRecordFileDownload<Kind>({
         ledovaSubmissionGuard: guard,
       });
       guard();
-      const file = downloadedFile(response);
-      if (!file) throw new Error('The retained document could not be read.');
-      await files.save(file.data, retainedName(snapshot(kind), fallback(kind)), file.type);
+      await saveDownload(response, files, retainedName(snapshot(kind), fallback(kind)), NOT_READABLE);
     },
   });
 }

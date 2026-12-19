@@ -4,7 +4,7 @@ import { useAbortableRequest } from './useAbortableRequest';
 import { useQueryClient } from '@tanstack/react-query';
 import { createCompanyPack } from '../services/companies';
 import type { CompanyPackRequest, OwnCompanyAppointment } from '../types';
-import { downloadedFile, downloadedText, type FileDelivery } from '../utils/downloads';
+import { downloadedFile, downloadedText, saveDownload, type FileDelivery } from '../utils/downloads';
 import { apiErrorSentence } from '../utils/errors';
 import { guardedCall } from '../utils/guarded';
 import { appointmentForRegisterStep } from '../utils/register-commands';
@@ -16,6 +16,8 @@ import { USER_PREFERENCES_QUERY_KEY } from './useUserPreferences';
 
 const FAILED =
   'The company pack could not be downloaded. Check your current company appointment and try again. A pack needs an opened, imported register for every share class.';
+const INVALID = () => new Error('The company pack response is not a ZIP archive.');
+const ZIP = (type: string) => (type.split(';')[0] ?? '').trim().toLowerCase() === 'application/zip';
 
 async function failureMessage(cause: unknown) {
   const response = (cause as { response?: { status?: number; data?: unknown; headers?: unknown } })?.response;
@@ -129,10 +131,7 @@ export function useCompanyPack({
           ledovaSubmissionGuard: check,
         }),
       );
-      const file = downloadedFile(response);
-      if (!file || (file.type.split(';')[0] ?? '').trim().toLowerCase() !== 'application/zip')
-        throw new Error('The company pack response is not a ZIP archive.');
-      await files.save(file.data, `company-pack-${company}.zip`, file.type);
+      await saveDownload(response, files, `company-pack-${company}.zip`, INVALID, ZIP);
       setDownloaded(true);
       onDownloaded?.();
     } catch (cause) {
