@@ -780,11 +780,20 @@ inconsistent.
 The pack is a zip written by Python's `zipfile`, in path order with `manifest.json` last, because
 its digests are known only once every stored file has been streamed. Each entry is deflated, dated
 1980-01-01 00:00 and mode 0644, so the same records, files, request and time give the same bytes.
-`manifest.json` names the format `ledova-company-pack` and version `3`, the company, the snapshot's
+`manifest.json` names the format `ledova-company-pack` and version `4`, the company, the snapshot's
 as-at time, the instruction and recipient, each class's head, and every other file's path, size
 and SHA-256, so the recorded digest of `manifest.json` fixes every file even when
 they are zipped again. The file list is open: adding a file keeps the version, and changing what an
-existing file means changes it. For earlier formats, see the
+existing file means changes it. Version 4 newly generated packs omit `source.legacy_owner` from
+appointments in `company_mandates.json`, the `corrections` collection from `company_mandates.json`
+and each class's `authority.json`, and the `decisions` key from particulars changes in
+`particulars_changes.json` and `company_mandates.json`. Those removals landed separately while
+version 3 was current, so a version 3 archive may contain any combination of them, and optionally
+`documents/evidence/registercorrection/` copies. Recognise a version 3 variant from the keys present
+in its files, not from its manifest version or a release date, and do not assume which variants were
+distributed. Versions 3 and 4 share the same manifest structure, path ordering, digest rules and
+register hash recipe, so the same checks verify either; already-produced packs keep their recorded
+version and digest and are never rewritten. For earlier formats, see the
 [pack format history](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/engineering/records.md#archive-and-manifest).
 
 JSON files are UTF-8 with sorted keys, a two-space indent and non-ASCII text as written; times are
@@ -820,7 +829,10 @@ The record kind in an evidence path is the lowercase model name (`registerimport
 replace each other's copy. The extension is that of the media type the snapshot recorded (`.pdf`,
 `.png` or `.jpeg`; none for another type). Internal ids (user, profile and account ids),
 verification fingerprints and a snapshot's company identity, storage path and owner id stay behind,
-except the platform account numbers that decision records and [preimages](#hash-preimages) carry.
+except platform account numbers in `company_mandates.json` decision and fact records
+(`prepared_by_id`, `decided_by_id`, `recorded_by`, `appointee_id`), `class_details_history.json`
+and `class_rights.json` (`recorded_by_id`), `member_documents.json` links (`recorded_by`) and
+register-entry [preimages](#hash-preimages).
 
 ### Company decision records
 
@@ -830,8 +842,9 @@ company decisions `imports`, `particulars_changes`, `grants`, `transfers` and
 `allotments`; the company-recorded facts `awards`, `vestings`, `award_ends`, `vesting_reversals`,
 `agreements` and `contributions`; and the `appointments` any of them used. A decision record
 carries its company and class, preparer and `prepared_at`, `status`, `approval_decision`, reviewer,
-`reviewed_at` and `rejection_reason`; except for a particulars change, `decisions` (each with kind, appointment, decider, time,
-digest and reason); `sources` (each with the upload id as `evidence` or, for a record made before
+`reviewed_at` and `rejection_reason`; except for a particulars change, a `decisions` list (each with
+kind, appointment, decider, time, digest and reason), while a particulars change has no `decisions`
+key; `sources` (each with the upload id as `evidence` or, for a record made before
 company documents were removed, the `company_document` it relied on, which Ledova no longer holds;
 fingerprint, `sha256`, name, `mime_type`, size and evidence `path`); `command` (authority, approving
 director, authority reference, reason and the family's own terms); and `result` (the register entry
@@ -839,7 +852,8 @@ it produced, or an import's register sequence). Its
 `provided_by` is `company`, or `legacy_staff_workflow` when no preparing appointment exists; a
 particulars change a linked member made in their profile is not a company decision and is left out.
 An appointment carries its appointee's name, capabilities, delegable capabilities, creation, expiry,
-source (request, invitation, declaration version and text) and any revocation. A fact
+source (`request`, `invitation`, `declaration_version`, `declaration_text`) and any revocation; it
+never carries `legacy_owner`. A fact
 carries `recorded_at`, `recorded_by_name`, its preparing appointment, `sources` and `data`, with
 `provided_by: company`; an award states `is_entitlement: true`, and a contribution
 `company_recorded: true` and `verified_by_ledova: false`. People are named with their platform
@@ -862,7 +876,8 @@ names no company document: its copy is of the company's own upload, and its `doc
 upload's kind. A particulars change carries `previous_particulars`, the database's snapshot of the
 member's particulars it replaced (null where none were recorded, and for a change made before the
 one-step edit, whose `evidence` names its supporting copy instead); one a linked member made in
-their profile carries `provided_by` `member`. `retain_until` is `FORMER_MEMBER_RETENTION_MONTHS`
+their profile carries `provided_by` `member`. A change with no decision list has no `decisions` key.
+`retain_until` is `FORMER_MEMBER_RETENTION_MONTHS`
 (84) after the member ceased
 ([s169(7)](../legal/positions.md#1-section-1697-members-who-ceased-in-the-last-seven-years)).
 

@@ -418,7 +418,9 @@ of a bank payment or a lodged ASIC filing.
 
 The README ends with the owner's statement of what the pack grants
 ([decision](../decisions.md#register-outputs)). The file layout is in
-[company pack format](../engineering/records.md#archive-and-manifest). The current format is version 3.
+[company pack format](../engineering/records.md#archive-and-manifest). The current format is version 4. Already-produced packs keep their recorded version and digest;
+version 3 packs vary in which later-removed fields they contain
+([archive compatibility](../engineering/records.md#archive-and-manifest)).
 
 ### What never leaves, and why
 
@@ -433,10 +435,12 @@ source.
 | Ledova's source code                                  | The software licence is noncommercial; the pack carries the owner's statement ([position 5](../legal/positions.md#5-software-licensing-and-commercial-permission))                                                 |
 
 No file is built from these areas except the register's own particulars, and the only stored files
-the pack opens are evidence copies. Platform account numbers leave in
-two places only, even where the account is a member's: decision records give the number of each
-person who prepared or recorded one, or made one of its decisions, and of each appointee they relied
-on; the fingerprint input of each register entry carries the number of the account that recorded
+the pack opens are evidence copies. Platform account numbers leave only in the retained audit
+fields: `company_mandates.json` decision and fact records carry the number of each person who
+prepared or recorded one, made one of its decisions, or held an appointment it relied on
+(`prepared_by_id`, `decided_by_id`, `recorded_by`, `appointee_id`); `class_details_history.json`
+and `class_rights.json` carry `recorded_by_id`; `member_documents.json` links carry `recorded_by`;
+and the fingerprint input of each register entry carries the number of the account that recorded
 it, without which it cannot be checked.
 
 ### Producing a core pack
@@ -488,8 +492,8 @@ share class and only once the archive is complete. Either route refuses, and rec
 Unzip the pack and compare the SHA-256 of `manifest.json` with the recorded digest; the manifest
 lists the SHA-256 of every other file. A reader then checks the register offline with a JSON parser
 and SHA-256, as the README describes: each entry against its fields, each link to the entry before
-it, the last fingerprint against the manifest, and the entries replayed into the current members. No
-offline checking tool ships with Ledova.
+it, the last fingerprint against the manifest, and the entries replayed into the current members.
+The same checks work for version 3 and version 4 packs. No offline checking tool ships with Ledova.
 
 ### Limits of the pack
 
