@@ -2,8 +2,6 @@ import { FIELD_LIMITS } from '../constants/business/field-limits';
 import type { ClassRightsAttributes, ClassRightsDocument, ClassRightsRevision, RegisterDocumentFile } from '../types';
 import { RIGHTS_GROUPS, UNKNOWN, type RightsGroup } from './class-rights-metadata';
 
-export { RIGHTS_GROUPS };
-
 function rightsGroupValues(attributes: ClassRightsAttributes, key: keyof ClassRightsAttributes) {
   return (attributes[key] ?? {}) as Record<string, unknown>;
 }
