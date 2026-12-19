@@ -63,13 +63,14 @@ export function companyProfileError(fullName: string): string | null {
     : 'Please ensure your full name (first and last) is set in your profile before registering a company.';
 }
 
-export function companyRegistrationDetails(form: CompanyFormData) {
+export function companyRegistrationDetails(form: CompanyFormData, includeCleared = false) {
+  const cleared = includeCleared ? '' : undefined;
   return {
     name: form.name,
-    tradingName: form.tradingName || undefined,
+    tradingName: form.tradingName || cleared,
     companyType: form.companyType as CompanyType,
     acn: companyNumberDigits(form.acn),
-    abn: form.abn ? companyNumberDigits(form.abn) : undefined,
+    abn: form.abn ? companyNumberDigits(form.abn) : cleared,
   };
 }
 
