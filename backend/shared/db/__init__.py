@@ -10,7 +10,13 @@ from .aliases import (
     use_migrate,
     use_operator,
 )
-from .principal import PRINCIPAL_SETTING, principal_of, reset_principal, set_principal
+from .principal import (
+    PRINCIPAL_SETTING,
+    principal_of,
+    requester_principal,
+    reset_principal,
+    set_principal,
+)
 from .query import scalar
 from .tasks import acting_for
 from .transactions import atomic, on_commit
@@ -28,6 +34,7 @@ __all__ = [
     "on_commit",
     "select_operator",
     "principal_of",
+    "requester_principal",
     "reset_principal",
     "scalar",
     "set_principal",

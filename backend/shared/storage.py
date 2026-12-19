@@ -12,7 +12,7 @@ PRIVATE_STORAGE_ALIAS = "private"
 
 SWEPT_STORAGE_PREFIXES = ("companies", "documents", "users")
 
-RETAINED_STORAGE_PATHS = re.compile(r"companies/[^/]+/publications/")
+RETAINED_STORAGE_PATHS = re.compile(r"companies/[^/]+/(?:publications|register-corrections)/")
 
 
 class PrivateMediaStorage(FileSystemStorage):
