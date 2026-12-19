@@ -14,8 +14,9 @@
 version: 2
 updates:
   # TypeScript 7 removed `baseUrl` and the "node"/"node10" module resolutions.
-  # dashboard/tsconfig.app.json uses baseUrl plus six non-relative path aliases that
-  # 240 imports depend on, and packages/shared/tsconfig.json sets moduleResolution
+  # dashboard/tsconfig.app.json uses baseUrl plus five non-relative path aliases
+  # that 721 module references depend on (686 static imports, 24 dynamic imports
+  # and 11 test mocks), and packages/shared/tsconfig.json sets moduleResolution
   # "node", so `tsc -b` fails on the first file and `npm run typecheck` on the second.
   # Drop this when both tsconfigs are migrated (aliases rewritten as ./src/... targets,
   # moduleResolution "bundler") - see #122, which is the pull request this blocks.
@@ -37,10 +38,12 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@eslint/js"
         update-types: ["version-update:semver-major"]
-      # @types/node follows the Node runtime, which CI pins at 22. Version 26 drops
-      # the Array `at()` declarations that dashboard and packages/shared compile
-      # against under their ES2020 lib: 15 TS2550 errors in `npm run typecheck`
-      # (#672). Drop this when the runtime moves past 22.
+      # @types/node follows the Node runtime, which CI pins at 22. This root entry
+      # covers dashboard and packages/shared, which compile against the Array
+      # `at()` declarations under their ES2020 lib: version 26 drops them and
+      # causes 15 TS2550 errors in `npm run typecheck` (#672). site is a separate
+      # entry with its own lockfile and ES2022 lib. Drop this when the runtime
+      # moves past 22.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
     groups:
@@ -84,7 +87,7 @@ updates:
       - dependency-name: test-renderer
       - dependency-name: "@types/react"
         versions: [">=19.4.0"]
-      # typescript-eslint 8.73 peers TypeScript <6.1.0, so TypeScript 7 makes
+      # typescript-eslint 8.75.0 peers TypeScript <6.1.0, so TypeScript 7 makes
       # npm ci fail before checks. Drop this when the supported compiler moves
       # with both the SDK and the ESLint toolchain.
       - dependency-name: typescript
