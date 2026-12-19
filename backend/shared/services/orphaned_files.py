@@ -14,14 +14,6 @@ from shared.storage import (
 GRACE = timedelta(hours=24)
 
 
-def referenced_names():
-    names = set()
-    with use_operator():
-        for model, field_name in private_file_fields():
-            names.update(stored_names(model, field_name))
-    return names
-
-
 def _walk(storage, prefix):
     try:
         directories, files = storage.listdir(prefix)
@@ -45,7 +37,10 @@ def _settled_before(storage, name, cutoff):
 def orphaned_files(moment=None, storage=None):
     storage = storage or private_storage()
     cutoff = (moment or timezone.now()) - GRACE
-    referenced = referenced_names()
+    referenced = set()
+    with use_operator():
+        for model, field_name in private_file_fields():
+            referenced.update(stored_names(model, field_name))
 
     found = [
         name
