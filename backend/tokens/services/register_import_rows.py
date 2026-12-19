@@ -15,13 +15,13 @@ from tokens.models import (
     RegisterEntryKind,
     RegisterImport,
     RegisterMember,
+    RegisterMemberDocumentCategory,
     RegisterMemberParticulars,
     RegisterParticularsChange,
     RegisterPosition,
     ShareRegister,
 )
 from tokens.services.former_holders import retention_cutoff
-from tokens.services.register_member_documents import document_rows
 
 MEMBER_FIELDS = {"member", "name", "residential_address", "shares", "entered_on", "allotments"}
 ALLOTMENT_FIELDS = {
@@ -110,6 +110,26 @@ def _allotments(rows, as_at):
     return sorted(
         result, key=lambda row: (row["allotted_on"], row["share_reference"] or "", row["certificate_reference"] or "")
     )
+
+
+def document_rows(value):
+    if not isinstance(value, list) or len(value) > 100:
+        raise ValidationError("Choose at most 100 supporting documents for each shareholder.")
+    rows = []
+    try:
+        for row in value:
+            if (
+                not isinstance(row, dict)
+                or set(row) - {"evidence", "category", "snapshot"}
+                or row["category"] not in RegisterMemberDocumentCategory.values
+            ):
+                raise ValueError
+            rows.append({"evidence": str(UUID(str(row["evidence"]))), "category": row["category"]})
+    except (ValueError, TypeError, KeyError, AttributeError):
+        raise ValidationError("Each shareholder document needs an uploaded file and a category.") from None
+    if len({row["evidence"] for row in rows}) != len(rows):
+        raise ValidationError("Attach each file only once for this shareholder and share class.")
+    return sorted(rows, key=lambda row: row["evidence"])
 
 
 def _rows(members, former_members, as_at):
