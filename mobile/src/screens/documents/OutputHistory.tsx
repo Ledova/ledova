@@ -30,6 +30,26 @@ function History<Row>({ history, render }: { history: OutputHistoryState<Row>; r
   );
 }
 
+function HistoryRow({
+  look,
+  recipient,
+  facts,
+  instruction,
+}: {
+  look: ReturnType<typeof useDocumentStyles>;
+  recipient: string;
+  facts: string;
+  instruction: string;
+}) {
+  return (
+    <View style={look.row}>
+      <Text style={look.title}>For {recipient}</Text>
+      <Text style={look.small}>{facts}</Text>
+      <Text style={look.small}>Instruction: {instruction}</Text>
+    </View>
+  );
+}
+
 export function InspectionCopyHistory({ owner, token, guard, enabled }: InspectionCopyHistoryProps) {
   const look = useDocumentStyles();
   const history = useInspectionCopyHistory(owner, token, guard, enabled, orderSubmissionSession);
@@ -37,11 +57,13 @@ export function InspectionCopyHistory({ owner, token, guard, enabled }: Inspecti
     <History
       history={history}
       render={(copy) => (
-        <View key={copy.uuid} style={look.row}>
-          <Text style={look.title}>For {copy.recipient}</Text>
-          <Text style={look.small}>{inspectionCopyFacts(copy)}</Text>
-          <Text style={look.small}>Instruction: {copy.instruction}</Text>
-        </View>
+        <HistoryRow
+          key={copy.uuid}
+          look={look}
+          recipient={copy.recipient}
+          facts={inspectionCopyFacts(copy)}
+          instruction={copy.instruction}
+        />
       )}
     />
   );
@@ -54,11 +76,13 @@ export function CompanyPackHistory({ owner, company, guard, enabled }: CompanyPa
     <History
       history={history}
       render={(pack) => (
-        <View key={pack.digest} style={look.row}>
-          <Text style={look.title}>For {pack.recipient}</Text>
-          <Text style={look.small}>{companyPackFacts(pack)}</Text>
-          <Text style={look.small}>Instruction: {pack.instruction}</Text>
-        </View>
+        <HistoryRow
+          key={pack.digest}
+          look={look}
+          recipient={pack.recipient}
+          facts={companyPackFacts(pack)}
+          instruction={pack.instruction}
+        />
       )}
     />
   );
