@@ -20,7 +20,6 @@ from tokens.services.register_imports import (
 from tokens.views.creation import created_schema
 from tokens.views.register_proposal import (
     RegisterDecisionProposalViewSet,
-    RegisterProposalViewSet,
     decision_schema,
     proposal_list_schema,
 )
@@ -40,7 +39,6 @@ class RegisterImportViewSet(RegisterDecisionProposalViewSet):
     preview_decision = staticmethod(preview_import_decision)
     decide_proposal = staticmethod(decide_import)
     decision_id_field = "import_id"
-    http_method_names = RegisterProposalViewSet.deletable_methods
     operator_actions = RegisterDecisionProposalViewSet.operator_actions | {"asic_file"}
     operator_actions_because = (
         "Retained import reads require a current appointment holding "

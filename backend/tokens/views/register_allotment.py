@@ -19,7 +19,6 @@ from tokens.services.register_allotments import (
 from tokens.views.creation import created_schema
 from tokens.views.register_proposal import (
     RegisterDecisionProposalViewSet,
-    RegisterProposalViewSet,
     decision_schema,
     proposal_list_schema,
 )
@@ -40,7 +39,6 @@ class RegisterAllotmentViewSet(RegisterDecisionProposalViewSet):
     decide_proposal = staticmethod(decide_allotment)
     decision_id_field = "allotment_id"
     related = ("agreement", "contribution", "register_entry")
-    http_method_names = RegisterProposalViewSet.deletable_methods
     operator_actions = RegisterDecisionProposalViewSet.operator_actions | {"agreement_file", "receipt_file"}
     operator_actions_because = (
         "Private external agreements, company receipt attestations and allotted capital are read only through "

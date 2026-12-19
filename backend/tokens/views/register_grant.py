@@ -20,7 +20,6 @@ from tokens.services.register_grants import (
 from tokens.views.creation import created_schema
 from tokens.views.register_proposal import (
     RegisterDecisionProposalViewSet,
-    RegisterProposalViewSet,
     decision_schema,
     proposal_list_schema,
 )
@@ -41,7 +40,6 @@ class RegisterGrantViewSet(RegisterDecisionProposalViewSet):
     decide_proposal = staticmethod(decide_grant)
     decision_id_field = "grant_id"
     related = ("register_entry",)
-    http_method_names = RegisterProposalViewSet.deletable_methods
     operator_actions = RegisterDecisionProposalViewSet.operator_actions | {"terms_file", "acceptance_file"}
     operator_actions_because = (
         "Retained non-paid grants and private files are read only through this request's exact-company register "

@@ -49,7 +49,6 @@ class RegisterProposalViewSet(AuthenticatedReadOnlyViewSet):
     operator_actions = frozenset({"list", "retrieve", "file"})
     ordering = ["-created_at", "-uuid"]
     http_method_names = ["get", "post", "head", "options"]
-    deletable_methods = ["get", "post", "delete", "head", "options"]
     filters = {}
     approved_function = ""
     related = ()
@@ -90,6 +89,8 @@ class RegisterProposalViewSet(AuthenticatedReadOnlyViewSet):
 
 class RegisterDecisionProposalViewSet(RegisterProposalViewSet):
     abstract = True
+    deletable_methods = ["get", "post", "delete", "head", "options"]
+    http_method_names = deletable_methods
     operator_actions = RegisterProposalViewSet.operator_actions | {
         "destroy",
         "create",

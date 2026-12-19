@@ -19,7 +19,6 @@ from tokens.services.register_transfers import (
 from tokens.views.creation import created_schema
 from tokens.views.register_proposal import (
     RegisterDecisionProposalViewSet,
-    RegisterProposalViewSet,
     decision_schema,
     proposal_list_schema,
 )
@@ -46,7 +45,6 @@ class RegisterTransferViewSet(RegisterDecisionProposalViewSet):
     decide_proposal = staticmethod(decide_transfer)
     decision_id_field = "transfer_id"
     related = ("register_entry",)
-    http_method_names = RegisterProposalViewSet.deletable_methods
     operator_actions = RegisterDecisionProposalViewSet.operator_actions | {"instrument_file"}
     operator_actions_because = (
         "Retained direct transfers and private files are read only through the exact-company register queryset. "

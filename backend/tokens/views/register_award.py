@@ -37,6 +37,7 @@ class _AwardScopedViewSet(AuthenticatedReadOnlyViewSet):
     filter_fields = {}
     file_snapshot = "evidence_snapshot"
     http_method_names = ["get", "post", "head", "options"]
+    operator_actions = frozenset({"list", "retrieve", "create", "file"})
 
     def narrow(self, queryset):
         return queryset.readable_by(self.request.user).select_related("preparing_appointment__appointee_profile")
@@ -66,7 +67,6 @@ class RegisterAwardViewSet(_AwardScopedViewSet):
     queryset = RegisterAward.objects.none()
     serializer_class = RegisterAwardSerializer
     scoped_model = RegisterAward
-    operator_actions = frozenset({"list", "retrieve", "create", "file"})
     operator_actions_because = (
         "Private promised employee agreements are read only through current exact-company register appointments. "
         "The bounded durable producer checks current personal preparation authority and retains immutable evidence."
@@ -90,7 +90,6 @@ class RegisterAwardVestingViewSet(_AwardScopedViewSet):
     queryset = RegisterAwardVesting.objects.none()
     serializer_class = RegisterAwardVestingSerializer
     scoped_model = RegisterAwardVesting
-    operator_actions = frozenset({"list", "retrieve", "create", "file"})
     operator_actions_because = (
         "Private company-confirmed vesting facts and files require current exact-company register appointments. "
         "The durable preparation producer serializes against the award and retains attributable evidence."
