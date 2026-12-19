@@ -171,7 +171,7 @@ def _correction(record):
 
 
 def _appointment_record(appointment):
-    for source in (appointment.request, appointment.invitation, appointment.legacy_owner):
+    for source in (appointment.request, appointment.invitation):
         _related(appointment, source)
     revocation = getattr(appointment, "revocation", None)
     return {
@@ -186,7 +186,6 @@ def _appointment_record(appointment):
         "source": {
             "request": appointment.request_id,
             "invitation": appointment.invitation_id,
-            "legacy_owner": appointment.legacy_owner_id,
             "declaration_version": appointment.declaration_version,
             "declaration_text": appointment.declaration_text,
         },

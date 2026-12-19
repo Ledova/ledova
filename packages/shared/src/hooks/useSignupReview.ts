@@ -1,4 +1,4 @@
-import { AUTH_QUERY_ROOT, useAuth } from './useAuth';
+import { AUTH_QUERY_KEY, AUTH_QUERY_ROOT, useAuth } from './useAuth';
 import { USER_PREFERENCES_QUERY_KEY, useUserPreferences } from './useUserPreferences';
 import { useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -113,6 +113,10 @@ export function useSignupReview(
     onSuccess: async () => {
       authority.guardCompletion();
       queryClient.invalidateQueries({ queryKey: USER_PREFERENCES_QUERY_KEY });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: USER_PROFILES_QUERY_KEY }, { throwOnError: true }),
+        queryClient.refetchQueries({ queryKey: AUTH_QUERY_KEY, exact: true }, { throwOnError: true }),
+      ]);
       await onComplete(authority.guardCompletion);
     },
     onError: async (error) => {

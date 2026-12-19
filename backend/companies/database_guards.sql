@@ -172,18 +172,6 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.companies_guard_legacy_owner_source()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-    IF TG_OP = 'DELETE' THEN
-        IF companies_disposal_allows(TG_TABLE_NAME, OLD.uuid) THEN RETURN OLD; END IF;
-    END IF;
-    RAISE EXCEPTION 'Retain immutable legacy owner sources' USING ERRCODE = '23514';
-END;
-$function$;
-
 CREATE OR REPLACE FUNCTION public.companies_valid_identifiers(acn text, abn text)
  RETURNS boolean
  LANGUAGE sql
@@ -219,7 +207,6 @@ BEGIN
         RETURN false;
     END IF;
     IF issuer.owner_id = actor.id AND issuer.status = 'draft'
-        AND NOT EXISTS (SELECT 1 FROM companies_companylegacyownersource WHERE company_id = issuer_id)
         AND NOT EXISTS (SELECT 1 FROM companies_companyappointment WHERE company_id = issuer_id AND request_id IS NOT NULL)
     THEN RETURN true; END IF;
     RETURN EXISTS (SELECT 1 FROM companies_companyappointment appointment
@@ -356,6 +343,5 @@ CREATE TRIGGER companies_appointment_revocation_identity BEFORE INSERT OR DELETE
 
 CREATE TRIGGER companies_team_invitation_identity BEFORE INSERT OR DELETE OR UPDATE ON companies_companyteaminvitation FOR EACH ROW EXECUTE FUNCTION companies_guard_team_invitation();
 
-CREATE TRIGGER companies_legacy_owner_source_identity BEFORE INSERT OR DELETE OR UPDATE ON companies_companylegacyownersource FOR EACH ROW EXECUTE FUNCTION companies_guard_legacy_owner_source();
 
 CREATE TRIGGER companies_administration BEFORE INSERT OR DELETE OR UPDATE ON companies_company FOR EACH ROW EXECUTE FUNCTION companies_guard_administration();

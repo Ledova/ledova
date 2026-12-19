@@ -44,10 +44,7 @@ export function AppointmentRecord({
   const [declarationShown, setDeclarationShown] = useState(false);
   const person = teamRecord && 'email' in appointment ? appointment : null;
   const title = person ? person.name || person.email : companyName;
-  const declaration =
-    !teamRecord && appointment.source !== 'legacy_owner' && 'declarationText' in appointment
-      ? appointment.declarationText
-      : '';
+  const declaration = !teamRecord && 'declarationText' in appointment ? appointment.declarationText : '';
   const scope = scopeLabels(appointment.capabilities);
   const revocable = appointment.status !== 'revoked';
   const blockedReason = revocable ? appointment.revocationBlockedReason : null;
@@ -133,7 +130,7 @@ export function RevokeAppointmentModal({
             : 'your appointment'}{' '}
           for {confirmation.companyName}? This appointment loses its company authority. Its history remains retained.
           {confirmation.appointment.source !== 'invitation' &&
-            ' Another initial self-declaration cannot restore it; revoking an initial or legacy-owner appointment does not reopen admission.'}
+            ' Another initial self-declaration cannot restore it; revoking an initial appointment does not reopen admission.'}
         </Text>
       )}
     </CustomModal>
