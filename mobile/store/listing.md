@@ -47,7 +47,7 @@ FOR COMPANIES
 
 FOR SHAREHOLDERS AND EMPLOYEES
 • See your shares and awards in each company that invites you.
-• Follow your vesting and download available certificates.
+• Follow your vesting and view your certificate history.
 • Keep your details up to date in your profile.
 
 CLEAR BOUNDARIES
