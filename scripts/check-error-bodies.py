@@ -17,6 +17,8 @@ import sys
 from functools import cache
 from pathlib import Path
 
+from gate_sources import backend_sources
+
 ROOT = Path(__file__).resolve().parent.parent
 BACKEND = ROOT / "backend"
 
@@ -49,9 +51,7 @@ def api_exception_names() -> set[str]:
     found: set[str] = set()
     edges: list[tuple[str, str]] = []
 
-    for path in sorted(BACKEND.rglob("*.py")):
-        if "migrations" in path.parts:
-            continue
+    for path in backend_sources(BACKEND, skip={"migrations"}):
         if (tree := _parse(path)) is None:
             continue
         for node in ast.walk(tree):
@@ -82,10 +82,7 @@ def helpers_that_build_an_exception(subclasses: set[str]) -> dict[str, list[tupl
     on a tainting parameter of any variant.
     """
     helpers: dict[str, list[tuple[list[str], set[str]]]] = {}
-    for path in sorted(BACKEND.rglob("*.py")):
-        parts = path.relative_to(BACKEND).parts
-        if "migrations" in parts or "tests" in parts:
-            continue
+    for path in backend_sources(BACKEND, skip={"migrations", "tests"}):
         if (tree := _parse(path)) is None:
             continue
         for node in ast.walk(tree):
@@ -290,10 +287,7 @@ def scan() -> tuple[list[str], int]:
     findings: list[str] = []
     checked = 0
 
-    for path in sorted(BACKEND.rglob("*.py")):
-        parts = path.relative_to(BACKEND).parts
-        if "migrations" in parts or "tests" in parts:
-            continue
+    for path in backend_sources(BACKEND, skip={"migrations", "tests"}):
         checked += 1
         if (tree := _parse(path)) is None:
             continue

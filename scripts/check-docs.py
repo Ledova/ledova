@@ -7,6 +7,8 @@ import re
 import sys
 from pathlib import Path
 
+from gate_sources import backend_sources
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 DOCUMENTS = ("README.md", "CONTRIBUTING.md", "SECURITY.md", "CODE_OF_CONDUCT.md", "site/README.md")
@@ -136,9 +138,7 @@ def cited_path_findings(files: list[Path]) -> list[str]:
 
 def periodic_tasks() -> dict[str, str]:
     tasks = {}
-    for path in sorted((REPO_ROOT / BACKEND).rglob("*.py")):
-        if "tests" in path.parts or "migrations" in path.parts:
-            continue
+    for path in backend_sources(REPO_ROOT / BACKEND, skip={"tests", "migrations"}):
         lines = path.read_text(encoding="utf-8").splitlines()
         for index, line in enumerate(lines):
             cron = PERIODIC.search(line)
