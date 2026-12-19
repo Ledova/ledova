@@ -15,10 +15,11 @@ import {
 import { Action, Fact, FormActions, LoadError, Loading, Rows, Section, ErrorText } from '../../components/Ledger';
 import { Page } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
+import { RetainedCompanyScopedPage } from '../../components/RetainedCompanyScopedPage';
 import { Field } from '../../components/Field';
 import { useFormGuard } from '../../hooks/useFormGuard';
 import { useOwnerGuard } from '../../hooks/useOwnerGuard';
-import { useRetainedCompanyScope, type RetainedCompanyScopeProps } from '../../hooks/useRetainedCompanyScope';
+import type { RetainedCompanyScopeProps } from '../../hooks/useRetainedCompanyScope';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { useShareholderStyles } from './useShareholderStyles';
@@ -28,23 +29,16 @@ const LEDE = "The change is recorded at once and kept in the register's history.
 
 export function ParticularsScreen({ route }: { route: RouteProp<SignedInStackParamList, 'ShareholderParticulars'> }) {
   const { company, member } = route.params;
-  const { owner, scope, accountOwner } = useRetainedCompanyScope(company, `${company}/${member}`);
-  if (owner && scope.scope !== undefined)
-    return (
-      <OwnParticulars
-        key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${scope.scope}`}
-        owner={owner}
-        currentOwner={scope.currentOwner}
-        accountOwner={accountOwner}
-        available={scope.available}
-        company={company}
-        member={member}
-      />
-    );
   return (
-    <Page testID="particulars-scroll" title={TITLE} lede={LEDE}>
-      <RegisterAccess owner={owner} />
-    </Page>
+    <RetainedCompanyScopedPage
+      company={company}
+      requested={`${company}/${member}`}
+      testID="particulars-scroll"
+      title={TITLE}
+      lede={LEDE}
+    >
+      {({ key, ...scope }) => <OwnParticulars key={key} {...scope} member={member} />}
+    </RetainedCompanyScopedPage>
   );
 }
 

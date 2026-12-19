@@ -32,11 +32,7 @@ from companies.services.authority import (
     SIGNUP_DECLARATION_VERSION,
 )
 from companies.services.authority_requests import submit_authority_request
-from companies.services.team import (
-    accept_team_invitation,
-    issue_team_invitation,
-    revoke_company_appointment,
-)
+from companies.services.team import revoke_company_appointment
 from shared.db import atomic, current_alias, use_migrate, use_operator
 from shared.tests.core_fixtures import (
     PASSWORD,
@@ -280,16 +276,7 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
             self.assertEqual(response.status_code, 201, response.content)
             pending.append(response.json()["uuid"])
         preparer, _ = person("class-deletion-preparer")
-        _, code, _ = issue_team_invitation(
-            requester=self.owner,
-            company_id=self.company.pk,
-            inviter_appointment_id=self.appointment.pk,
-            idempotency_key=uuid4(),
-            capabilities=[CompanyCapability.PREPARE],
-        )
-        preparation = accept_team_invitation(
-            requester=preparer, code=code, declaration_version=DECLARATION_VERSION, accept_declaration=True
-        )
+        preparation = self.appoint(preparer, [CompanyCapability.PREPARE])
         self.client.force_authenticate(preparer)
         self.assertTrue(self.client.get(automatic_path).json()["canDelete"])
         self.assertEqual(delete_version(automatic_path, "2000-01-01T00:00:00Z").status_code, 409)
@@ -518,19 +505,7 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
         stale = self.client.get(f"/api/v1/tokens/{self.token.pk}/ownership-holders/", {"sequence": 1})
         self.assertEqual(stale.status_code, 409, stale.content)
         reader, _ = person("ownership-reader")
-        _, code, _ = issue_team_invitation(
-            requester=self.owner,
-            company_id=self.company.pk,
-            inviter_appointment_id=self.appointment.pk,
-            idempotency_key=uuid4(),
-            capabilities=[CompanyCapability.READ_REGISTER],
-        )
-        appointment = accept_team_invitation(
-            requester=reader,
-            code=code,
-            declaration_version=DECLARATION_VERSION,
-            accept_declaration=True,
-        )
+        appointment = self.appoint(reader, [CompanyCapability.READ_REGISTER])
         self.client.force_authenticate(reader)
         self.assertEqual(self.client.get(overview, {"company": str(self.company.pk)}).status_code, 200)
         self.assertEqual(self.client.get(endpoint, {"sequence": 1}).status_code, 200)
@@ -1032,7 +1007,6 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
         self.assertEqual(owner_without_authority.status_code, 400, owner_without_authority.content)
 
     def test_transfer_preserves_issued_shares_and_records_the_recipient(self):
-        evidence = self.grant_payload()
         recipient = str(uuid4())
         people_endpoint = "/api/v1/tokens/register-people/"
         person_payload = {
@@ -1084,26 +1058,13 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
         with use_operator(), self.assertRaises(DatabaseError), atomic():
             RegisterPersonRegistration.objects.filter(pk=registered.json()["uuid"]).update(name="Forged")
         endpoint = "/api/v1/tokens/register-transfers/"
-        payload = {
-            "operation_id": str(uuid4()),
-            "appointment": str(self.appointment.pk),
-            "token_id": str(self.token.pk),
-            "from_member": str(self.member.pk),
-            "to_member": recipient,
-            "new_member": False,
-            "name": "Synthetic Recipient",
-            "residential_address": "3 Example Street, Sydney NSW 2000",
-            "shares": "25",
-            "company_event_on": timezone.now().date().isoformat(),
-            "signed_on": timezone.now().date().isoformat(),
-            "lodged_on": timezone.now().date().isoformat(),
-            "terms": "Non-paid transfer with a signed synthetic instrument",
-            "approving_director": "Synthetic Independent Director",
-            "authority_reference": "SYNTHETIC-CORE-TRANSFER",
-            "reason": "Record the company-approved transfer",
-            "authority_evidence": evidence["authority_evidence"],
-            "instrument_evidence": evidence["terms_evidence"],
-        }
+        payload = self.transfer_payload(
+            self.grant_payload(),
+            to_member=recipient,
+            name="Synthetic Recipient",
+            residential_address="3 Example Street, Sydney NSW 2000",
+            terms="Non-paid transfer with a signed synthetic instrument",
+        )
         from_db = RegisterMemberParticulars.from_db
 
         def company_particulars_only(cls, db, field_names, values):
@@ -1134,16 +1095,7 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
         response = self.client.post(endpoint, payload, format="json")
         self.assertEqual(response.status_code, 201, response.content)
         identifier = response.json()["uuid"]
-        _, code, _ = issue_team_invitation(
-            requester=self.owner,
-            company_id=self.company.pk,
-            inviter_appointment_id=self.appointment.pk,
-            idempotency_key=uuid4(),
-            capabilities=[CompanyCapability.APPROVE],
-        )
-        approver = accept_team_invitation(
-            requester=self.foreign, code=code, declaration_version=DECLARATION_VERSION, accept_declaration=True
-        )
+        approver = self.appoint(self.foreign, [CompanyCapability.APPROVE])
         self.client.force_authenticate(self.foreign)
         self.decision(endpoint, identifier, "approve", appointment=approver)
         self.client.force_authenticate(self.owner)
@@ -1269,16 +1221,7 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
         )
         self.assertEqual(wrong_actor.status_code, 404, wrong_actor.content)
         revoke_company_appointment(requester=self.owner, appointment_id=approver.pk)
-        _, code, _ = issue_team_invitation(
-            requester=self.owner,
-            company_id=self.company.pk,
-            inviter_appointment_id=self.appointment.pk,
-            idempotency_key=uuid4(),
-            capabilities=[CompanyCapability.APPROVE, CompanyCapability.APPLY],
-        )
-        application = accept_team_invitation(
-            requester=self.foreign, code=code, declaration_version=DECLARATION_VERSION, accept_declaration=True
-        )
+        application = self.appoint(self.foreign, [CompanyCapability.APPROVE, CompanyCapability.APPLY])
         split.update(appointment=str(application.pk), apply_appointment=str(application.pk))
         ready = self.client.post(f"{endpoint}{fresh_id}/decision-preview/", split, format="json")
         self.assertTrue(ready.json()["canDecide"], ready.content)

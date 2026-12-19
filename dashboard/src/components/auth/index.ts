@@ -5,7 +5,7 @@ export { AuthCard } from './AuthCard';
 export { AuthDivider } from './AuthDivider';
 export { AuthRecovery, AuthResendCode } from './AuthRecovery';
 export { AuthAlert } from './AuthAlert';
-export { AuthBack } from './AuthBack';
+export { AuthBack, AuthBackFooter } from './AuthBack';
 export { AuthField } from './AuthField';
 export { AuthInput } from './AuthInput';
 export { AuthSubmit } from './AuthSubmit';

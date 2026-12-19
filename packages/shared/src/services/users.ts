@@ -15,10 +15,7 @@ export const updateUserProfile = (
   uuid: string,
   data: UpdateUserProfile,
   config?: AxiosRequestConfig,
-) =>
-  config
-    ? apiClient.patch<UserProfile>(USER_PROFILE_ENDPOINTS.DETAIL(uuid), data, config)
-    : apiClient.patch<UserProfile>(USER_PROFILE_ENDPOINTS.DETAIL(uuid), data);
+) => apiClient.patch<UserProfile>(USER_PROFILE_ENDPOINTS.DETAIL(uuid), data, ...(config ? [config] : []));
 
 export const updateUserProfileCompletion = (
   apiClient: AxiosInstance,
@@ -28,9 +25,7 @@ export const updateUserProfileCompletion = (
 ) => apiClient.patch<UserProfile>(USER_PROFILE_ENDPOINTS.DETAIL(uuid), data, config);
 
 export const getUserProfiles = (apiClient: AxiosInstance, config?: AxiosRequestConfig) =>
-  config
-    ? apiClient.get<PaginatedResponse<UserProfile>>(USER_PROFILE_ENDPOINTS.BASE, config)
-    : apiClient.get<PaginatedResponse<UserProfile>>(USER_PROFILE_ENDPOINTS.BASE);
+  apiClient.get<PaginatedResponse<UserProfile>>(USER_PROFILE_ENDPOINTS.BASE, config);
 
 export const deleteAccount = (apiClient: AxiosInstance, data: ApiRequest<'api_user_profiles_delete_account_create'>) =>
   apiClient.post<ApiResponse<'api_user_profiles_delete_account_create'>>(USER_PROFILE_ENDPOINTS.DELETE_ACCOUNT, data);

@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Linking, RefreshControl, Text, View } from 'react-native';
 import { usePreventRemove, type RouteProp } from '@react-navigation/native';
-import * as Sharing from 'expo-sharing';
 import {
   APPOINTMENT_STATUS_LABELS,
   AUTHORITY_REQUEST_TONES,
@@ -14,9 +13,7 @@ import {
   useAuthorityRequests,
   useErrorSummary,
   useRevocationConfirmation,
-  useSubmissionOwner,
   type AuthorityRequestRecordProps,
-  type CompanyAuthorityRequest,
 } from '@ledova/shared';
 import {
   Action,
@@ -30,8 +27,8 @@ import {
   ShowMore,
   Status,
 } from '../../components/Ledger';
-import { AccountCheck } from '../../components/AccountCheck';
 import { CustomModal } from '../../components/modal';
+import { OwnerScopedPage } from '../../components/OwnerScopedPage';
 import { Page, useRefreshControl } from '../../components/Page';
 import { Checkbox } from '../../components/Field';
 import { PUBLIC_LINKS } from '../../config/publicLinks';
@@ -39,38 +36,17 @@ import { useThemedStyles } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import type { OwnerProps } from '../../hooks/useOwnerGuard';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
-import { shareDocumentCopy, shareFile } from '../../services/documentCopies';
+import { SHARE_SHEET_FILES } from '../../services/documentCopies';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
-import { getSessionEpoch } from '../../services/sessionScope';
 
 const TITLE = 'Authority request';
 
-async function shareEvidence(data: ArrayBuffer, request: CompanyAuthorityRequest) {
-  const sessionEpoch = getSessionEpoch();
-  if (!(await Sharing.isAvailableAsync())) throw new Error('Sharing is not available on this device.');
-  await shareDocumentCopy(
-    sessionEpoch,
-    async () => ({ name: request.originalFilename, type: request.mimeType, bytes: new Uint8Array(data) }),
-    shareFile,
-  );
-}
-
 export function AuthorityRequestScreen({ route }: { route: RouteProp<SignedInStackParamList, 'AuthorityRequest'> }) {
   const { uuid } = route.params;
-  const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
-  if (!owner)
-    return (
-      <Page testID="authority-request-scroll" title={TITLE}>
-        <AccountCheck />
-      </Page>
-    );
   return (
-    <OwnAuthorityRequest
-      key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${uuid}`}
-      owner={owner}
-      currentOwner={boundary.get}
-      uuid={uuid}
-    />
+    <OwnerScopedPage testID="authority-request-scroll" title={TITLE} keySuffix={uuid}>
+      {({ key, ...owner }) => <OwnAuthorityRequest key={key} {...owner} uuid={uuid} />}
+    </OwnerScopedPage>
   );
 }
 
@@ -81,7 +57,7 @@ function OwnAuthorityRequest({ owner, currentOwner, uuid }: OwnerProps & { uuid:
     currentOwner,
     readCompanies: false,
     session: orderSubmissionSession,
-    save: shareEvidence,
+    save: (data, request) => SHARE_SHEET_FILES.save(data, request.originalFilename, request.mimeType),
   });
   usePreventRemove(lifecycle.isPending, () => {});
   const request = history.data?.find((item) => item.uuid === uuid);

@@ -10,9 +10,9 @@ from companies.services.company_deletion import (
     NOT_SUPPORTED,
     discard,
     follow_ups,
+    refuse_unlisted_relations,
     related_rows,
     remove,
-    reverse_relations,
     stored_files,
 )
 from tokens.models import (
@@ -29,29 +29,24 @@ from tokens.models import (
     ShareToken,
 )
 from tokens.services.pending_deletion import (
-    ALLOTMENT_PARTS,
+    PROPOSAL_DECISIONS,
     RECORD_GONE,
-    _unnotified,
+    allotment_part_rows,
 )
 from tokens.services.register import member_identities
 from tokens.services.register_authority import preparer_appointment, register_command
 from tokens.services.register_events import with_company_event_dates
 
-DELETABLE_KINDS = (RegisterEntryKind.ISSUE, RegisterEntryKind.TRANSFER, RegisterEntryKind.CORRECTION)
+DELETABLE_KINDS = (RegisterEntryKind.ISSUE, RegisterEntryKind.TRANSFER)
 SOURCES = (
     (RegisterAllotment, "register_entry"),
     (RegisterGrant, "register_entry"),
     (RegisterTransfer, "register_entry"),
 )
-SOURCE_DECISIONS = {
-    RegisterAllotment: "RegisterAllotmentDecision",
-    RegisterGrant: "RegisterGrantDecision",
-    RegisterTransfer: "RegisterTransferDecision",
-}
 NO_ENTRY_PREPARER = "A current company administrator or preparer is required to delete this entry."
 OPENING_KEPT = "The opening can't be deleted. To start the class again, delete the share class."
 COPIED_OPENING_KEPT = "A copied opening correction can't be deleted. Correct the copied opening again instead."
-ENTRY_KEPT = "Only an issue, transfer or correction recorded here can be deleted."
+ENTRY_KEPT = "Only an issue or transfer recorded here can be deleted."
 
 
 def deletable_entries(token, actor, entries):
@@ -136,17 +131,13 @@ def _blocking(register, entry):
 
 def entry_rows(entry, source):
     model = type(source)
-    decision = apps.get_model("tokens", SOURCE_DECISIONS[model])
+    decision = apps.get_model("tokens", PROPOSAL_DECISIONS[model.__name__])
     rows = {
         RegisterEntry: list(RegisterEntry._base_manager.filter(pk=entry.pk).values()),
         model: list(model._base_manager.filter(pk=source.pk).select_for_update().values()),
     }
     if model is RegisterAllotment:
-        for field in ALLOTMENT_PARTS:
-            identifier = rows[model][0][f"{field}_id"]
-            target = model._meta.get_field(field).related_model
-            if identifier:
-                rows[target] = list(target._base_manager.filter(pk=identifier).select_for_update().values())
+        allotment_part_rows(rows, model)
     detached = defaultdict(set)
     related_rows(
         rows,
@@ -156,12 +147,7 @@ def entry_rows(entry, source):
         detached=detached,
         detached_target=RegisterMemberParticulars,
     )
-    handled = {RegisterPosition, RegisterMemberCessation, model}
-    for related in reverse_relations(RegisterEntry):
-        if related.related_model in handled:
-            continue
-        if related.related_model._base_manager.filter(**{related.field.attname: entry.pk}).exists():
-            raise ValidationError(NOT_SUPPORTED)
+    refuse_unlisted_relations(RegisterEntry, [entry.pk], {RegisterPosition, RegisterMemberCessation, model})
     rows[RegisterMemberCessation] = list(
         RegisterMemberCessation._base_manager.filter(entry_id=entry.pk).order_by("pk").select_for_update().values()
     )
@@ -196,7 +182,7 @@ def delete_register_entry(*, actor, token, entry_id):
             actor_id=current.pk,
             appointment_id=appointment,
             scope=DeletionScope.ENTRY,
-            rows=follow_ups(rows, _unnotified),
+            rows=follow_ups(rows),
             detached=detached,
             rechain=register.pk,
             expires_at=expires_at,

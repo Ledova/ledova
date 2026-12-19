@@ -1,5 +1,5 @@
 import { SITE_PATHS } from '@utils/paths';
-import { useOperatorName } from './useOperatorName';
+import { useAuth, useOperator } from '@ledova/shared';
 import { SITE_URL } from '@utils/siteUrl';
 
 const FOOTER_LINKS = [
@@ -10,7 +10,9 @@ const FOOTER_LINKS = [
 ];
 
 export default function Footer() {
-  const operatorName = useOperatorName();
+  const { isAuthenticated } = useAuth();
+  const query = useOperator({ enabled: isAuthenticated });
+  const operatorName = query.data?.data?.name || null;
 
   return (
     <footer className="relative mt-auto border-t border-border-subtle">

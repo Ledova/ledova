@@ -46,7 +46,7 @@ from tokens.services.register import (
     imported_membership_dates,
 )
 from tokens.services.register_authority import register_appointment, register_command
-from tokens.services.register_awards import award_quantities
+from tokens.services.register_awards import award_quantities_many
 from tokens.services.register_events import with_company_event_dates
 from tokens.services.register_particulars import apply_profile
 from users.models import UserAccount
@@ -173,14 +173,27 @@ def send_invitation_email(*, actor, **values):
     return invitation, created
 
 
+def invitation_status(invitation):
+    association = getattr(invitation, "association", None)
+    if association:
+        return "accepted" if association.current else "revoked"
+    if invitation.acceptance_deadline <= timezone.now():
+        return "expired"
+    return "pending" if _query("tokens_member_invitation_current", invitation.pk) else "unavailable"
+
+
+def _require_intended_recipient(invitation, recipient):
+    if normalize_email(recipient.email) != invitation.intended_email:
+        raise ValidationError("This invitation names a different recipient.")
+
+
 def preview_invitation(*, actor, code):
     _require_requester(actor)
     invitation = get_object_or_404(
         MemberInvitation.objects.select_related("company", "association"),
         code_sha256=hashlib.sha256(code.encode()).hexdigest(),
     )
-    if normalize_email(actor.email) != invitation.intended_email:
-        raise ValidationError("This invitation names a different recipient.")
+    _require_intended_recipient(invitation, actor)
     association = getattr(invitation, "association", None)
     if association:
         if not association.current or association.user_id != actor.pk:
@@ -219,8 +232,7 @@ def accept_invitation(*, actor, code, user_account, confirmation):
         account = get_object_or_404(
             UserAccount.objects.select_for_update(), pk=user_account, user_profile__user=current
         )
-        if normalize_email(current.email) != invitation.intended_email:
-            raise ValidationError("This invitation names a different recipient.")
+        _require_intended_recipient(invitation, current)
         existing = MemberAssociation.objects.filter(invitation=invitation).first()
         if existing is not None:
             RegisterChangeConflict.ensure(existing, {"user_id": current.pk, "user_account_id": account.pk})
@@ -285,90 +297,104 @@ def own_record(association, *, actor):
         return _own_record(result)
 
 
-def _own_record(association):
-    identity = _identity(association.company_id, association.member)
+def _member_class_row(association, position):
+    entered_on = position.entered_on
+    if position.shares == 0:
+        ceased_on = (
+            RegisterMemberCessation.objects.filter(member_id=association.member, entry_id=position.last_entry_id)
+            .values_list("ceased_on", flat=True)
+            .first()
+            or position.last_entry.effective_on
+        )
+        if ceased_on is None or ceased_on < retention_cutoff():
+            return None
+        paid = None
+        entered_on = imported_membership_dates(position.register.token).get(str(association.member), entered_on)
+    else:
+        ceased_on = None
+        register = _stored_register(position.register.token)
+        row = next((row for row in register["rows"] if row["member"] == str(association.member)), None)
+        paid = row["amount_paid"] if row else None
+        entered_on = row["entered_on"] if row else entered_on
+    return {
+        "uuid": position.register.token_id,
+        "name": position.register.token.name,
+        "symbol": position.register.token.symbol,
+        "shares": position.shares,
+        "entered_on": entered_on,
+        "ceased_on": ceased_on,
+        "amount_paid": paid,
+    }
+
+
+def _member_class_rows(association):
     classes = []
     for position in RegisterPosition.objects.filter(
         member_id=association.member, register__company=association.company
     ).select_related("register__token", "last_entry"):
-        entered_on = position.entered_on
-        if position.shares == 0:
-            ceased_on = (
-                RegisterMemberCessation.objects.filter(member_id=association.member, entry_id=position.last_entry_id)
-                .values_list("ceased_on", flat=True)
-                .first()
-                or position.last_entry.effective_on
-            )
-            if ceased_on is None or ceased_on < retention_cutoff():
-                continue
-            paid = None
-            entered_on = imported_membership_dates(position.register.token).get(str(association.member), entered_on)
-        else:
-            ceased_on = None
-            register = _stored_register(position.register.token)
-            row = next((row for row in register["rows"] if row["member"] == str(association.member)), None)
-            paid = row["amount_paid"] if row else None
-            entered_on = row["entered_on"] if row else entered_on
-        classes.append(
+        row = _member_class_row(association, position)
+        if row is not None:
+            classes.append(row)
+    return classes
+
+
+def _award_row(award, quantities):
+    return {
+        "uuid": award.pk,
+        "token": award.token_id,
+        "shares": award.shares,
+        "terms_on": award.terms_on,
+        "terms": award.terms,
+        "schedule": award.schedule,
+        **quantities,
+        "vestings": [
+            {"uuid": fact.pk, "shares": fact.shares, "vested_on": fact.vested_on} for fact in award.vestings.all()
+        ],
+        "ends": [
             {
-                "uuid": position.register.token_id,
-                "name": position.register.token.name,
-                "symbol": position.register.token.symbol,
-                "shares": position.shares,
-                "entered_on": entered_on,
-                "ceased_on": ceased_on,
-                "amount_paid": paid,
+                "uuid": fact.pk,
+                "unvested_shares": fact.unvested_shares,
+                "vested_shares": fact.vested_shares,
+                "company_event_on": fact.company_event_on,
+                "reason": fact.reason,
+                "created_at": fact.created_at,
             }
-        )
-    awards = []
-    for award in RegisterAward.objects.filter(company=association.company, member=association.member).prefetch_related(
-        "vestings", "ends", "vesting_reversals"
-    ):
-        awards.append(
+            for fact in award.ends.all()
+        ],
+        "vesting_reversals": [
             {
-                "uuid": award.pk,
-                "token": award.token_id,
-                "shares": award.shares,
-                "terms_on": award.terms_on,
-                "terms": award.terms,
-                "schedule": award.schedule,
-                **award_quantities(award),
-                "vestings": [
-                    {"uuid": fact.pk, "shares": fact.shares, "vested_on": fact.vested_on}
-                    for fact in award.vestings.all()
-                ],
-                "ends": [
-                    {
-                        "uuid": fact.pk,
-                        "unvested_shares": fact.unvested_shares,
-                        "vested_shares": fact.vested_shares,
-                        "company_event_on": fact.company_event_on,
-                        "reason": fact.reason,
-                        "created_at": fact.created_at,
-                    }
-                    for fact in award.ends.all()
-                ],
-                "vesting_reversals": [
-                    {
-                        "uuid": fact.pk,
-                        "vesting": fact.vesting_id,
-                        "reversed_shares": fact.reversed_shares,
-                        "company_event_on": fact.company_event_on,
-                        "reason": fact.reason,
-                        "created_at": fact.created_at,
-                    }
-                    for fact in award.vesting_reversals.all()
-                ],
+                "uuid": fact.pk,
+                "vesting": fact.vesting_id,
+                "reversed_shares": fact.reversed_shares,
+                "company_event_on": fact.company_event_on,
+                "reason": fact.reason,
+                "created_at": fact.created_at,
             }
+            for fact in award.vesting_reversals.all()
+        ],
+    }
+
+
+def _member_award_rows(association):
+    awards = list(
+        RegisterAward.objects.filter(company=association.company, member=association.member).prefetch_related(
+            "vestings", "ends", "vesting_reversals"
         )
+    )
+    quantities = award_quantities_many(awards)
+    return [_award_row(award, quantities[award.pk]) for award in awards]
+
+
+def _own_record(association):
+    identity = _identity(association.company_id, association.member)
     return {
         "uuid": association.pk,
         "member": association.member,
         "company": {"uuid": association.company_id, "name": association.company.name, "acn": association.company.acn},
         **identity,
         "identity_source": "company_recorded",
-        "classes": classes,
-        "awards": awards,
+        "classes": _member_class_rows(association),
+        "awards": _member_award_rows(association),
         "ownership": (
             _ownership_summary(association.company, member_id=association.member)
             if association.company.share_ownership_with_members

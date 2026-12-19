@@ -55,6 +55,27 @@ from users.tasks.notifications import send_push_notification
 class CompanyDeletionTest(CoreFixtures, APITransactionTestCase):
     databases = {"default", "app", "operator"}
 
+    def assert_disposal_refused(self, scope, manifest, operation, actor, appointment, expected_error=None):
+        with atomic(using=OPERATOR_ALIAS):
+            with connections[OPERATOR_ALIAS].cursor() as cursor:
+                cursor.execute(
+                    "SELECT set_config('app.company_id', %s, true), "
+                    f"set_config('app.company_operation', '{operation}', true), "
+                    "set_config('app.user_id', %s, true)",
+                    [str(self.company.pk), str(actor)],
+                )
+            refusal = self.assertRaises(DatabaseError)
+            if expected_error is not None:
+                refusal = self.assertRaisesMessage(DatabaseError, expected_error)
+            with refusal, atomic(using=OPERATOR_ALIAS):
+                with connections[OPERATOR_ALIAS].cursor() as cursor:
+                    cursor.execute(
+                        "INSERT INTO companies_companydisposal (uuid, created_at, updated_at, company_id, "
+                        "scope, actor_id, appointment_id, manifest, transaction_id) "
+                        f"VALUES (%s, now(), now(), %s, '{scope}', %s, %s, %s, txid_current())",
+                        [uuid4(), self.company.pk, actor, appointment, json.dumps(manifest)],
+                    )
+
     def test_admin_deletes_company_with_its_records_and_files_while_others_stay(self):
         retired = self.client.post(
             "/api/v1/tokens/",
@@ -107,33 +128,16 @@ class CompanyDeletionTest(CoreFixtures, APITransactionTestCase):
         self.decision(allotments, pending.json()["uuid"], "approve")
         with use_migrate():
             foreign = RegisterAllotmentDecision.objects.filter(register_allotment_id=allotment.json()["uuid"]).first()
-        with atomic(using=OPERATOR_ALIAS):
-            with connections[OPERATOR_ALIAS].cursor() as cursor:
-                cursor.execute(
-                    "SELECT set_config('app.company_id', %s, true), "
-                    "set_config('app.company_operation', 'register_proposal_delete', true), "
-                    "set_config('app.user_id', %s, true)",
-                    [str(self.company.pk), str(self.owner.pk)],
-                )
-            with self.assertRaises(DatabaseError), atomic(using=OPERATOR_ALIAS):
-                with connections[OPERATOR_ALIAS].cursor() as cursor:
-                    cursor.execute(
-                        "INSERT INTO companies_companydisposal (uuid, created_at, updated_at, company_id, "
-                        "scope, actor_id, appointment_id, manifest, transaction_id) "
-                        "VALUES (%s, now(), now(), %s, 'proposal', %s, %s, %s, txid_current())",
-                        [
-                            uuid4(),
-                            self.company.pk,
-                            self.owner.pk,
-                            self.appointment.pk,
-                            json.dumps(
-                                {
-                                    "tokens_registerallotment": [pending.json()["uuid"]],
-                                    "tokens_registerallotmentdecision": [str(foreign.pk)],
-                                }
-                            ),
-                        ],
-                    )
+        self.assert_disposal_refused(
+            "proposal",
+            {
+                "tokens_registerallotment": [pending.json()["uuid"]],
+                "tokens_registerallotmentdecision": [str(foreign.pk)],
+            },
+            "register_proposal_delete",
+            self.owner.pk,
+            self.appointment.pk,
+        )
         with use_migrate():
             parts = (RegisterAgreement.objects.count(), RegisterContribution.objects.count())
         self.assertEqual(self.client.delete(f"{allotments}{pending.json()['uuid']}/").status_code, 204)
@@ -148,29 +152,15 @@ class CompanyDeletionTest(CoreFixtures, APITransactionTestCase):
             self.assertTrue(RegisterAllotment.objects.filter(pk=allotment.json()["uuid"]).exists())
             investor = RegisterAllotment.objects.get(pk=allotment.json()["uuid"]).member
         transfers = "/api/v1/tokens/register-transfers/"
-        evidence = self.grant_payload()
         transfer = self.client.post(
             transfers,
-            {
-                "operation_id": str(uuid4()),
-                "appointment": str(self.appointment.pk),
-                "token_id": str(self.token.pk),
-                "from_member": str(investor),
-                "to_member": str(self.member.pk),
-                "new_member": False,
-                "name": "Synthetic Member",
-                "residential_address": "1 Example Street, Sydney NSW 2000",
-                "shares": "25",
-                "company_event_on": timezone.now().date().isoformat(),
-                "signed_on": timezone.now().date().isoformat(),
-                "lodged_on": timezone.now().date().isoformat(),
-                "terms": "Synthetic signed instrument",
-                "approving_director": "Synthetic Independent Director",
-                "authority_reference": "SYNTHETIC-DELETED-TRANSFER",
-                "reason": "Record the company-approved transfer",
-                "authority_evidence": evidence["authority_evidence"],
-                "instrument_evidence": evidence["terms_evidence"],
-            },
+            self.transfer_payload(
+                self.grant_payload(),
+                from_member=str(investor),
+                name="Synthetic Member",
+                residential_address="1 Example Street, Sydney NSW 2000",
+                authority_reference="SYNTHETIC-DELETED-TRANSFER",
+            ),
             format="json",
         )
         self.assertEqual(transfer.status_code, 201, transfer.content)
@@ -185,34 +175,18 @@ class CompanyDeletionTest(CoreFixtures, APITransactionTestCase):
         entries = f"/api/v1/tokens/{self.token.pk}/register/entries/"
         flags = {row["uuid"]: row["deletable"] for row in self.client.get(entries).json()["results"]}
         self.assertEqual((flags[str(opening)], flags[str(moved)], flags[str(issued)]), (False, True, True))
-        with atomic(using=OPERATOR_ALIAS):
-            with connections[OPERATOR_ALIAS].cursor() as cursor:
-                cursor.execute(
-                    "SELECT set_config('app.company_id', %s, true), "
-                    "set_config('app.company_operation', 'register_entry_delete', true), "
-                    "set_config('app.user_id', %s, true)",
-                    [str(self.company.pk), str(self.owner.pk)],
-                )
-            with self.assertRaisesMessage(DatabaseError, "lists only that entry"), atomic(using=OPERATOR_ALIAS):
-                with connections[OPERATOR_ALIAS].cursor() as cursor:
-                    cursor.execute(
-                        "INSERT INTO companies_companydisposal (uuid, created_at, updated_at, company_id, "
-                        "scope, actor_id, appointment_id, manifest, transaction_id) "
-                        "VALUES (%s, now(), now(), %s, 'entry', %s, %s, %s, txid_current())",
-                        [
-                            uuid4(),
-                            self.company.pk,
-                            self.owner.pk,
-                            self.appointment.pk,
-                            json.dumps(
-                                {
-                                    "tokens_registerentry": [str(granted)],
-                                    "tokens_registerallotment": [allotment.json()["uuid"]],
-                                    "tokens_shareregister#rechain": [str(self.token.stored_register.pk)],
-                                }
-                            ),
-                        ],
-                    )
+        self.assert_disposal_refused(
+            "entry",
+            {
+                "tokens_registerentry": [str(granted)],
+                "tokens_registerallotment": [allotment.json()["uuid"]],
+                "tokens_shareregister#rechain": [str(self.token.stored_register.pk)],
+            },
+            "register_entry_delete",
+            self.owner.pk,
+            self.appointment.pk,
+            "lists only that entry",
+        )
         dependent = self.client.delete(f"{entries}{issued}/")
         self.assertEqual(dependent.status_code, 400, dependent.content)
         self.assertIn("Delete the transfer of", dependent.content.decode())
@@ -325,28 +299,14 @@ class CompanyDeletionTest(CoreFixtures, APITransactionTestCase):
         held = self.client.delete(f"{people}{self.member.pk}/?company={self.company.pk}")
         self.assertEqual(held.status_code, 400, held.content)
         self.assertIn(PERSON_IN_USE, held.content.decode())
-        with atomic(using=OPERATOR_ALIAS):
-            with connections[OPERATOR_ALIAS].cursor() as cursor:
-                cursor.execute(
-                    "SELECT set_config('app.company_id', %s, true), "
-                    "set_config('app.company_operation', 'register_person_delete', true), "
-                    "set_config('app.user_id', %s, true)",
-                    [str(self.company.pk), str(self.owner.pk)],
-                )
-            with self.assertRaisesMessage(DatabaseError, "Only a deletable record"), atomic(using=OPERATOR_ALIAS):
-                with connections[OPERATOR_ALIAS].cursor() as cursor:
-                    cursor.execute(
-                        "INSERT INTO companies_companydisposal (uuid, created_at, updated_at, company_id, "
-                        "scope, actor_id, appointment_id, manifest, transaction_id) "
-                        "VALUES (%s, now(), now(), %s, 'person', %s, %s, %s, txid_current())",
-                        [
-                            uuid4(),
-                            self.company.pk,
-                            self.owner.pk,
-                            self.appointment.pk,
-                            json.dumps({"tokens_registermember": [award["member"]]}),
-                        ],
-                    )
+        self.assert_disposal_refused(
+            "person",
+            {"tokens_registermember": [award["member"]]},
+            "register_person_delete",
+            self.owner.pk,
+            self.appointment.pk,
+            "Only a deletable record",
+        )
         self.assertEqual(self.client.delete(f"{people}{person}/?company={self.company.pk}").status_code, 204)
         with use_migrate():
             self.assertFalse(RegisterMember.objects.filter(pk=person).exists())

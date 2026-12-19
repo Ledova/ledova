@@ -6,20 +6,13 @@ import { LeaveWarning } from '../../components/LeaveWarning';
 import { PageScroll } from '../../components/Page';
 import { Field } from '../../components/Field';
 import { useThemedStyles } from '../../contexts';
-import { useCompanyStyles } from '../../hooks/useCompanyStyles';
+import { ruledFormStyle, useCompanyStyles } from '../../hooks/useCompanyStyles';
 import type { useUserProfile } from '../../hooks/useUserProfile';
 
 export function PersonalProfile({ profile }: { profile: ReturnType<typeof useUserProfile> }) {
   const styles = useCompanyStyles();
   const reveal = useContext(PageScroll);
-  const look = useThemedStyles((theme) => ({
-    form: {
-      gap: theme.spacing.md,
-      paddingTop: theme.spacing.md,
-      borderTopWidth: 1,
-      borderTopColor: theme.colors.border.subtle,
-    },
-  }));
+  const look = useThemedStyles((theme) => ({ form: ruledFormStyle(theme) }));
   const { userProfile, profile: state, update, updateProfile, sourceKey, ownerKey } = profile;
   const [editing, setEditing] = useState<{ source: string | null; owner: string | null } | null>(null);
   const [savedFor, setSavedFor] = useState<string | null>(null);

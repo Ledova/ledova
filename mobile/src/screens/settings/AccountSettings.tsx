@@ -1,5 +1,5 @@
-import { useRef, useState, type ComponentProps, type ReactNode } from 'react';
-import { Alert, Keyboard, Text, View, type ScrollViewInstance } from 'react-native';
+import { useRef, useState } from 'react';
+import { Alert, Keyboard, Text, type ScrollViewInstance } from 'react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import {
   PASSWORD_PROBLEMS,
@@ -10,80 +10,15 @@ import {
 } from '@ledova/shared';
 import { Action, Outcome, Rows, Section, SwitchRow, ErrorText } from '../../components/Ledger';
 import { CustomModal } from '../../components/modal';
-import { useAppLock, useThemedStyles } from '../../contexts';
+import { useAppLock } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
-import { PasswordToggle } from '../../components/Input';
-import { Field } from '../../components/Field';
 import { useUserProfile } from '../../hooks/useUserProfile';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
+import { PasswordField, SettingRow } from './AccountControls';
 import { YourAppointments } from './Appointments';
 import { useSettings } from './useSettings';
 
-function useAccountStyles() {
-  return useThemedStyles((theme) => ({
-    setting: {
-      flexDirection: 'row' as const,
-      alignItems: 'center' as const,
-      gap: 16,
-      paddingVertical: theme.spacing.smd,
-    },
-    text: { flex: 1, gap: theme.spacing.xs },
-    label: { fontFamily: theme.fontFamily.medium, fontSize: 14, lineHeight: 21, color: theme.colors.text.primary },
-    value: { fontFamily: theme.fontFamily.regular, fontSize: 14, lineHeight: 21, color: theme.colors.text.muted },
-  }));
-}
-
-function SettingRow({
-  label,
-  detail,
-  value,
-  action,
-}: {
-  label?: string;
-  detail?: ReactNode;
-  value?: string;
-  action?: ReactNode;
-}) {
-  const look = useAccountStyles();
-  const spoken = value ? `${label}: ${value}` : undefined;
-  return (
-    <View style={look.setting}>
-      <View accessible={!!spoken} accessibilityLabel={spoken} style={look.text}>
-        {!!label && <Text style={look.label}>{label}</Text>}
-        {detail}
-      </View>
-      {!!value && (
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Text style={look.value}>{value}</Text>
-        </View>
-      )}
-      {!!action && <View>{action}</View>}
-    </View>
-  );
-}
-
-function PasswordField({ label, editable, ...props }: ComponentProps<typeof Field>) {
-  const [shown, setShown] = useState(false);
-  return (
-    <Field
-      {...props}
-      label={label}
-      editable={editable}
-      secureTextEntry={!shown}
-      autoCapitalize="none"
-      autoCorrect={false}
-      spellCheck={false}
-      trailing={
-        <PasswordToggle
-          field={label.toLowerCase()}
-          shown={shown}
-          disabled={!editable}
-          onPress={() => setShown(!shown)}
-        />
-      }
-    />
-  );
-}
+export { AccountData } from './AccountData';
 
 export function AccountSettings() {
   const styles = useCompanyStyles();
@@ -257,119 +192,6 @@ export function AccountSettings() {
             editable={!busy}
           />
         ))}
-      </CustomModal>
-    </>
-  );
-}
-
-export function AccountData() {
-  const styles = useCompanyStyles();
-  const settings = useSettings();
-  const [modal, setModal] = useState<'export' | 'delete' | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [currentPassword, setCurrentPassword] = useState('');
-  const busy = settings.isExporting || settings.isDeleting;
-  const open = (kind: typeof modal) => {
-    if (!busy) {
-      setError(null);
-      setCurrentPassword('');
-      setModal(kind);
-    }
-  };
-  const close = () => {
-    if (busy) return;
-    setModal(null);
-    setError(null);
-    setCurrentPassword('');
-  };
-  const exportData = async () => {
-    if (busy) return;
-    setError(null);
-    const failure = await settings.exportData();
-    if (failure) setError(failure);
-    else setModal(null);
-  };
-  const deleteAccount = async () => {
-    if (busy || !currentPassword) return;
-    setError(null);
-    const failure = await settings.deleteUserAccount(currentPassword);
-    if (failure) setError(failure);
-    else {
-      setCurrentPassword('');
-      setModal(null);
-    }
-  };
-  return (
-    <>
-      <Section title="Your data">
-        <Rows>
-          <SettingRow
-            label="Export data"
-            detail={<Text style={styles.muted}>Save or share your account summary. Company records are separate.</Text>}
-            action={<Action label="Export" accessibilityLabel="Export data" onPress={() => open('export')} />}
-          />
-          <SettingRow
-            label="Delete account"
-            detail={
-              <Text style={styles.muted}>
-                Deactivates your account and removes personal details. Some records are retained.
-              </Text>
-            }
-            action={
-              <Action destructive label="Delete" accessibilityLabel="Delete account" onPress={() => open('delete')} />
-            }
-          />
-        </Rows>
-      </Section>
-      <CustomModal
-        visible={modal === 'export'}
-        title="Export data"
-        busy={busy}
-        onClose={close}
-        actions={
-          <Action
-            label={settings.isExporting ? 'Exporting…' : 'Export'}
-            primary
-            disabled={busy}
-            onPress={() => void exportData()}
-          />
-        }
-      >
-        <Text style={styles.text}>
-          Save or share your account summary as a private JSON file. It does not include every record companies hold
-          about you. The share sheet opens when the export is ready.
-        </Text>
-        {error && <ErrorText>{error}</ErrorText>}
-      </CustomModal>
-      <CustomModal
-        visible={modal === 'delete'}
-        title="Delete account"
-        busy={busy}
-        onClose={close}
-        actions={
-          <Action
-            label={settings.isDeleting ? 'Deleting…' : 'Delete'}
-            destructive
-            disabled={busy || !currentPassword}
-            onPress={() => void deleteAccount()}
-          />
-        }
-      >
-        <Text style={styles.text}>This action cannot be undone.</Text>
-        <Text style={styles.text}>
-          This ends sign-in and removes your personal profile answers, preferences, device tokens and inbox
-          notifications. Company records and documents and session-security records remain. Contact hello@ledova.io for
-          other privacy requests.
-        </Text>
-        <PasswordField
-          label="Current password"
-          value={currentPassword}
-          onChange={setCurrentPassword}
-          editable={!busy}
-          autoComplete="current-password"
-          maxLength={255}
-        />
-        {error && <ErrorText>{error}</ErrorText>}
       </CustomModal>
     </>
   );

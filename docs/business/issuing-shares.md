@@ -145,7 +145,8 @@ whose register is not yet opened needs register setup first.
 | Investor agreement and receipt                    | None on their own; completing the approved allotment makes the issue                                                                                          |
 | Any issue: grant, award-linked grant or allotment | Increases the issued shares and the recipient's holding once                                                                                                  |
 | Transfer                                          | Moves shares between members; the class's issued shares stay the same ([transfers](register.md#non-paid-transfers-between-members))                           |
-| Correction                                        | Exactly reverses an earlier entry, or records an opening difference; a mistaken issue or transfer is [deleted](register.md#deleting-a-register-entry) instead |
+| Compensating correction (historical)              | Exactly reverses every change of one earlier entry; none is made or deleted any more |
+| Copied opening correction                         | Records the exact difference when the company corrects the copied opening's records |
 
 Investor and employee issues use the same register: one member, one set of holdings and one history
 serve both.

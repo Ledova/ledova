@@ -35,11 +35,17 @@ from companies.services.authority import (
 from companies.services.authority_requests import (
     _capabilities,
     _locked_requester,
-    _requester_principal,
     _require_requester,
 )
 from companies.services.company_deletion import current_appointment, follow_ups, remove
-from shared.db import atomic, current_alias, scalar, use_app, use_operator
+from shared.db import (
+    atomic,
+    current_alias,
+    requester_principal,
+    scalar,
+    use_app,
+    use_operator,
+)
 
 
 def _current(actor, company_id):
@@ -85,9 +91,9 @@ def issue_team_invitation(
     )
     if not personal and not delegatable:
         raise ValidationError({"capabilities": "Choose at least one personal or delegatable capability."})
-    with use_app(), _requester_principal(requester.pk):
+    with use_app(), requester_principal(requester.pk):
         get_object_or_404(CompanyAppointment, pk=inviter_appointment_id, appointee=requester, company_id=company_id)
-    with use_operator(), _requester_principal(requester.pk), atomic():
+    with use_operator(), requester_principal(requester.pk), atomic():
         company = get_object_or_404(Company.objects.select_for_update(), pk=company_id)
         actor, _profile = _locked_requester(requester)
         existing = (
@@ -139,7 +145,7 @@ def accept_team_invitation(*, requester, code, declaration_version, accept_decla
     if not isinstance(code, str) or re.fullmatch(r"[A-Za-z0-9_-]{43}", code) is None:
         raise ValidationError({"code": "Enter the invitation code supplied by the company."})
     digest = hashlib.sha256(code.encode()).hexdigest()
-    with use_operator(), _requester_principal(requester.pk), atomic():
+    with use_operator(), requester_principal(requester.pk), atomic():
         invitation = get_object_or_404(CompanyTeamInvitation, code_sha256=digest)
         company = get_object_or_404(Company.objects.select_for_update(), pk=invitation.company_id)
         list(
@@ -198,7 +204,7 @@ def accept_team_invitation(*, requester, code, declaration_version, accept_decla
 
 def company_team(*, requester, company_id):
     _require_requester(requester)
-    with use_operator(), _requester_principal(requester.pk), atomic():
+    with use_operator(), requester_principal(requester.pk), atomic():
         _require_admin(requester, company_id)
         get_object_or_404(Company.objects.select_for_update(), pk=company_id)
         actor, _profile = _locked_requester(requester)
@@ -212,7 +218,7 @@ def company_team(*, requester, company_id):
 
 def revoke_company_appointment(*, requester, appointment_id):
     _require_requester(requester)
-    with use_operator(), _requester_principal(requester.pk), atomic():
+    with use_operator(), requester_principal(requester.pk), atomic():
         administered = administered_companies(requester)
         target = get_object_or_404(
             CompanyAppointment.objects.filter(Q(appointee=requester) | Q(company_id__in=administered)),
@@ -235,7 +241,7 @@ RECORD_GONE = "This record no longer exists. Refresh first."
 
 def delete_team_invitation(*, requester, invitation_id):
     _require_requester(requester)
-    with use_operator(), _requester_principal(requester.pk):
+    with use_operator(), requester_principal(requester.pk):
         administered = administered_companies(requester)
         target = CompanyTeamInvitation.objects.filter(pk=invitation_id, company_id__in=administered).first()
         if target is None:
@@ -256,6 +262,6 @@ def delete_team_invitation(*, requester, invitation_id):
             actor_id=actor.pk,
             appointment_id=appointment,
             scope=DeletionScope.INVITATION,
-            rows=follow_ups(rows, lambda data: Q(pk__in=[])),
+            rows=follow_ups(rows),
             expires_at=expires_at,
         )

@@ -1,5 +1,3 @@
-// @vitest-environment jsdom
-
 import {
   addCalendarDays,
   utcToday,
@@ -9,11 +7,12 @@ import {
   ownAppointmentsKey,
 } from '@ledova/shared';
 import { QueryClient } from '@tanstack/react-query';
-import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { CompanyProfile } from '@pages/settings/CompanyProfile';
 import CompanyTeamPage from './team';
 import { APPOINTMENT, companyRecord, renderCompanyPage } from '../../testSupport/company';
+import { cleanupAndClear } from '../../testSupport/cleanup';
 
 const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() }));
 vi.mock('@services/apiClient', () => ({ default: api }));
@@ -48,8 +47,7 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   vi.restoreAllMocks();
   if (scrollIntoView) Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', scrollIntoView);
   else Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
@@ -78,8 +76,7 @@ it('shows focused company details and keeps team drafts', async () => {
   expect(screen.getByText('Shared with members')).toBeTruthy();
   expect(api.get.mock.calls.map(([url]) => url)).not.toContain(CLASSES);
 
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   const appointmentsUrl = '/api/v1/company-authority/appointments/';
   const invitationsUrl = '/api/v1/company-authority/invitations/';
   const teamUrl = `${appointmentsUrl}team/`;
@@ -144,8 +141,7 @@ it('shows focused company details and keeps team drafts', async () => {
   expect((screen.getByRole('button', { name: 'Invite (company user)' }) as HTMLButtonElement).disabled).toBe(true);
   expect(api.post).not.toHaveBeenCalled();
 
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   failed = null;
   renderCompanyPage(client, <CompanyTeamPage />, 'Company team', {
     entry: `/company/team?company=${company.uuid}#accept`,

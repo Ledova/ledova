@@ -11,26 +11,13 @@ import {
   type ScrollViewInstance,
 } from 'react-native';
 import { SafeAreaInsetsContext, initialWindowMetrics } from 'react-native-safe-area-context';
-import { overlayColors, useThemedStyles } from '../../contexts';
-import { Action, useCardStyles } from '../Ledger';
+import { useThemedStyles } from '../../contexts';
+import { Action, Actions, useCardStyles } from '../Ledger';
 
 const NO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
 
 export function useDialogInsets() {
   return useContext(SafeAreaInsetsContext) ?? initialWindowMetrics?.insets ?? NO_INSETS;
-}
-
-function ModalActions({ children }: { children: ReactNode }) {
-  const styles = useThemedStyles((theme) => ({
-    row: {
-      flexDirection: 'row' as const,
-      flexWrap: 'wrap' as const,
-      justifyContent: 'flex-end' as const,
-      alignItems: 'center' as const,
-      gap: theme.spacing.sm,
-    },
-  }));
-  return <View style={styles.row}>{children}</View>;
 }
 
 interface CustomModalProps {
@@ -57,7 +44,7 @@ export function CustomModal({
   const insets = useDialogInsets();
   const card = useCardStyles();
   const styles = useThemedStyles((theme) => ({
-    overlay: { flex: 1, backgroundColor: overlayColors.modal },
+    overlay: { flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.5)' },
     keyboard: { flex: 1 },
     position: {
       flex: 1,
@@ -115,10 +102,10 @@ export function CustomModal({
               >
                 {children}
               </ScrollView>
-              <ModalActions>
+              <Actions centered>
                 <Action label={cancelLabel} disabled={busy} onPress={close} />
                 {actions}
-              </ModalActions>
+              </Actions>
             </View>
           </View>
         </KeyboardAvoidingView>

@@ -41,9 +41,7 @@ export const resendVerificationCode = (apiClient: AxiosInstance, data: ResendVer
 };
 
 export const refreshToken = (apiClient: AxiosInstance, data: TokenRefreshRequest, config?: AxiosRequestConfig) => {
-  return config
-    ? apiClient.post<TokenRefreshResult>(AUTH_ENDPOINTS.TOKEN_REFRESH, data, config)
-    : apiClient.post<TokenRefreshResult>(AUTH_ENDPOINTS.TOKEN_REFRESH, data);
+  return apiClient.post<TokenRefreshResult>(AUTH_ENDPOINTS.TOKEN_REFRESH, data, config);
 };
 
 export const verifyAuth = (apiClient: AxiosInstance) => {
