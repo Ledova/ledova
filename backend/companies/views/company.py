@@ -7,11 +7,13 @@ from rest_framework.response import Response
 
 from companies.filters import CompanyFilter
 from companies.models import Company
-from companies.serializers import (
-    CompanyDetailSerializer,
-    CompanyListSerializer,
+from companies.serializers.company import (
     CompanyRegistrationSerializer,
     CompanyUpdateSerializer,
+)
+from companies.serializers.company_display import (
+    CompanyDetailSerializer,
+    CompanyListSerializer,
 )
 from companies.serializers.pack import (
     CompanyPackRequestSerializer,

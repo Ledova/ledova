@@ -84,7 +84,3 @@ export function useThemedStyles<T extends Record<string, ViewStyle | TextStyle |
   const theme = useContext(ThemeContext);
   return useMemo(() => StyleSheet.create(stylesFn(theme)), [stylesFn, theme]);
 }
-
-export const overlayColors = {
-  modal: 'rgba(0, 0, 0, 0.5)',
-} as const;

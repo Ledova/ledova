@@ -132,7 +132,8 @@ def related_rows(rows, allowed, error, *, exclude=(), detached=None, detached_ta
             queue.append(target)
 
 
-def follow_ups(rows, notified, alias=None):
+def follow_ups(rows, notified=None, alias=None):
+    notified = notified or (lambda data: Q(pk__in=[]))
     alias = alias or current_alias()
     notifications = apps.get_model("users.Notification")
     rows[notifications] = list(

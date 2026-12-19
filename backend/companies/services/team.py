@@ -262,6 +262,6 @@ def delete_team_invitation(*, requester, invitation_id):
             actor_id=actor.pk,
             appointment_id=appointment,
             scope=DeletionScope.INVITATION,
-            rows=follow_ups(rows, lambda data: Q(pk__in=[])),
+            rows=follow_ups(rows),
             expires_at=expires_at,
         )

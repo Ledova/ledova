@@ -38,7 +38,7 @@ users and separate contributor and third-party rights remain in force.
 The [9 October 2026 priority](https://github.com/Ledova/ledova/issues/860#issuecomment-6078277168)
 is accurate ownership and history, employee awards, external capital, member
 access and basic outputs. Follow the [register plan](plans/company-managed-registers/plan.md)
-and the [development rules](#minimum-tests-and-fresh-migrations).
+and the [development rules](#tests-within-a-ci-time-budget-and-fresh-migrations).
 
 Defer partly paid allotments, calls, splits, consolidations and integrated
 collection. Secondary sales and AUD settlement, advanced governance and
@@ -195,14 +195,16 @@ phone width. Reuse the [interaction patterns](engineering/frontend-ux.md) and
 remember the theme per device, defaulting to Paper. Keep register decision
 lists loaded so paging cannot lose a pending recovery. Revisit as lists grow.
 
-## Minimum tests and fresh migrations
+## Tests within a CI time budget and fresh migrations
 
-The 11 October 2026 [minimum-test policy](engineering/testing.md#minimum-test-policy)
-covers the worst failures and one happy path per delivered core journey. Suite
-caps count every executed row. At capacity, replace a case or obtain explicit
-owner approval to raise the cap in the same PR. Never exceed a cap temporarily
-or increase per-case time limits. Record before and after counts and
-replacements or approval for independent review.
+On 19 December 2026 the owner replaced the 11 October suite caps with a
+[CI time budget](engineering/gates.md#the-ci-time-budget-gate) that a script
+enforces ([#2936](https://github.com/Ledova/ledova/issues/2936)). The caps
+counted cases, not time, so suites stayed under them by growing very large
+cases. The [test policy](engineering/testing.md#test-policy) covers the worst
+failures and each delivered core journey with small, focused cases. Raising a
+budget needs the owner's approval in the same PR. Never increase per-case time
+limits.
 
 Keep the fresh PostgreSQL baseline and all database safeguards. Add only
 [forward migrations](engineering/backend.md#migrations). Never rewrite or delete
