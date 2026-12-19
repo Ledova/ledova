@@ -158,14 +158,10 @@ def export_account_data(user):
         "created_at": profile.created_at,
     }
 
-    account = UserAccount.objects.filter(user_profile=profile).first()
-
     data["account"] = (
-        UserAccount.objects.filter(pk=account.pk)
+        UserAccount.objects.filter(user_profile=profile)
         .values("uuid", "account_number", "account_type", "activation_date", "created_at")
         .first()
-        if account
-        else None
     )
 
     logger.info("Data export completed")
