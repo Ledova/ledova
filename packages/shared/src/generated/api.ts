@@ -1673,7 +1673,7 @@ export interface ApiPaths {
     get: ApiOperations['api_v1_tokens_register_particulars_changes_retrieve'];
     put?: never;
     post?: never;
-    delete: ApiOperations['api_v1_tokens_register_particulars_changes_destroy'];
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -3407,7 +3407,6 @@ export interface ApiComponents {
       asAt: string;
       company: string;
       createdAt: string;
-      decisions: ApiComponents['schemas']['RegisterParticularsChangeDecision'][];
       evidenceFingerprint: string;
       evidenceSnapshot: unknown;
       member: string;
@@ -3435,17 +3434,6 @@ export interface ApiComponents {
       operationId: string;
       reason?: string;
       residentialAddress: string;
-    };
-    RegisterParticularsChangeDecision: {
-      appointment: string;
-      decidedAt: string;
-      decidedBy: number;
-      decidedByName: string;
-      digest: string;
-      idempotencyKey: string;
-      kind: ApiComponents['schemas']['RegisterDecisionKindEnum'];
-      reason: string;
-      uuid: string;
     };
     RegisterParticularsExpectedRequest: {
       name: string;
@@ -6982,25 +6970,6 @@ export interface ApiOperations {
         content: {
           'application/json': ApiComponents['schemas']['RegisterParticularsChange'];
         };
-      };
-    };
-  };
-  api_v1_tokens_register_particulars_changes_destroy: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
       };
     };
   };

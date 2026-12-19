@@ -1,12 +1,11 @@
 from rest_framework import serializers
 
 from tokens.constants import REGISTER_IMPORT_ADDRESS_LENGTH
-from tokens.models import RegisterParticularsChange, RegisterParticularsChangeDecision
+from tokens.models import RegisterParticularsChange
 from tokens.serializers.register_decision import (
     DECIDED_HEAD_FIELDS,
     DECIDED_TAIL_FIELDS,
     RegisterDecidedSerializer,
-    RegisterDecisionSerializer,
     RegisterOperationSerializer,
 )
 from tokens.serializers.register_person import MEMBER_PARTICULARS_FIELDS
@@ -33,16 +32,13 @@ class RegisterParticularsHeldSerializer(serializers.Serializer):
     as_at = serializers.DateField()
 
 
-class RegisterParticularsChangeDecisionSerializer(RegisterDecisionSerializer):
-    class Meta(RegisterDecisionSerializer.Meta):
-        model = RegisterParticularsChangeDecision
-
-
 class RegisterParticularsChangeSerializer(RegisterDecidedSerializer):
-    decisions = RegisterParticularsChangeDecisionSerializer(many=True, read_only=True)
     previous_particulars = RegisterParticularsHeldSerializer(read_only=True, allow_null=True)
     submitted_by = serializers.SerializerMethodField()
     reviewed_by = serializers.SerializerMethodField()
+
+    def get_stage(self, obj) -> str:
+        return obj.status
 
     def get_provided_by(self, obj) -> str:
         return "member" if obj.member_association_id else super().get_provided_by(obj)
@@ -64,6 +60,6 @@ class RegisterParticularsChangeSerializer(RegisterDecidedSerializer):
             "evidence_snapshot",
             "supporting_evidence",
             *DECIDED_HEAD_FIELDS,
-            *DECIDED_TAIL_FIELDS,
+            *(field for field in DECIDED_TAIL_FIELDS if field != "decisions"),
         ]
         read_only_fields = fields

@@ -4,8 +4,7 @@ RETURNS boolean LANGUAGE sql IMMUTABLE SET search_path = pg_catalog, public, pg_
         'tokens_sharetoken', 'tokens_classdetailsrevision', 'tokens_classrightsrevision',
         'tokens_importedformermember', 'tokens_registerallotment', 'tokens_registerallotmentdecision',
         'tokens_registeraward', 'tokens_registerawardend', 'tokens_registerawardvesting',
-        'tokens_registerawardvestingreversal', 'tokens_registercorrection', 'tokens_registercorrectiondecision',
-        'tokens_registerentry', 'tokens_registerexport', 'tokens_registergrant', 'tokens_registergrantdecision',
+        'tokens_registerawardvestingreversal', 'tokens_registerentry', 'tokens_registerexport', 'tokens_registergrant', 'tokens_registergrantdecision',
         'tokens_registerimport', 'tokens_registerimportdecision', 'tokens_registermembercessation',
         'tokens_registermemberdocument', 'tokens_registerposition', 'tokens_registertransfer',
         'tokens_registertransferdecision', 'tokens_shareregister', 'notifications', 'django_admin_log',
@@ -19,11 +18,10 @@ DECLARE subjects text[]; allowed text[]; listed text; subject text; listed_rows 
 BEGIN
     IF scope = 'proposal' THEN
         subjects := ARRAY['tokens_registerallotment', 'tokens_registertransfer', 'tokens_registergrant',
-            'tokens_registerimport', 'tokens_registercorrection', 'tokens_registerparticularschange'];
+            'tokens_registerimport'];
         allowed := subjects || ARRAY['tokens_registerallotmentdecision', 'tokens_registeragreement',
             'tokens_registercontribution', 'tokens_registertransferdecision', 'tokens_registergrantdecision',
-            'tokens_registerimportdecision', 'tokens_registercorrectiondecision',
-            'tokens_registerparticularschangedecision'];
+            'tokens_registerimportdecision'];
     ELSIF scope = 'invitation' THEN
         subjects := ARRAY['tokens_memberinvitation', 'companies_companyteaminvitation'];
         allowed := subjects;
@@ -33,14 +31,14 @@ BEGIN
     ELSIF scope = 'person' THEN
         subjects := ARRAY['tokens_registermember'];
         allowed := subjects || ARRAY['tokens_registermemberparticulars', 'tokens_registerpersonregistration',
-            'tokens_registerparticularschange', 'tokens_registerparticularschangedecision', 'tokens_memberinvitation',
+            'tokens_registerparticularschange', 'tokens_memberinvitation',
             'tokens_memberassociation', 'tokens_memberassociationrevocation'];
     ELSIF scope = 'entry' THEN
         subjects := ARRAY['tokens_registerentry'];
         allowed := subjects || ARRAY['tokens_registerallotment', 'tokens_registerallotmentdecision',
             'tokens_registeragreement', 'tokens_registercontribution', 'tokens_registergrant',
             'tokens_registergrantdecision', 'tokens_registertransfer', 'tokens_registertransferdecision',
-            'tokens_registercorrection', 'tokens_registercorrectiondecision', 'tokens_registermembercessation',
+            'tokens_registermembercessation',
             'tokens_registermemberparticulars#detach', 'tokens_shareregister#rechain'];
     ELSE
         RETURN NULL;
@@ -172,10 +170,6 @@ BEGIN
                         WHERE NOT EXISTS (SELECT 1 FROM tokens_registerpersonregistration item WHERE item.uuid = listed.id::uuid AND item.member_id = target))
                     OR EXISTS (SELECT 1 FROM jsonb_array_elements_text(COALESCE(NEW.manifest->'tokens_registerparticularschange', '[]'::jsonb)) listed(id)
                         WHERE NOT EXISTS (SELECT 1 FROM tokens_registerparticularschange item WHERE item.uuid = listed.id::uuid AND item.member_id = target))
-                    OR EXISTS (SELECT 1 FROM jsonb_array_elements_text(COALESCE(NEW.manifest->'tokens_registerparticularschangedecision', '[]'::jsonb)) listed(id)
-                        WHERE NOT EXISTS (SELECT 1 FROM tokens_registerparticularschangedecision item
-                            WHERE item.uuid = listed.id::uuid AND COALESCE(NEW.manifest->'tokens_registerparticularschange', '[]'::jsonb)
-                                @> jsonb_build_array(item.register_particulars_change_id::text)))
                     OR EXISTS (SELECT 1 FROM jsonb_array_elements_text(COALESCE(NEW.manifest->'tokens_memberassociationrevocation', '[]'::jsonb)) listed(id)
                         WHERE NOT EXISTS (SELECT 1 FROM tokens_memberassociationrevocation item
                             WHERE item.uuid = listed.id::uuid AND COALESCE(NEW.manifest->'tokens_memberassociation', '[]'::jsonb)
@@ -207,13 +201,11 @@ BEGIN
                     (SELECT item.uuid FROM tokens_registergrant item WHERE item.register_entry_id = target
                         AND NEW.manifest->'tokens_registergrant' = jsonb_build_array(item.uuid::text)),
                     (SELECT item.uuid FROM tokens_registertransfer item WHERE item.register_entry_id = target
-                        AND NEW.manifest->'tokens_registertransfer' = jsonb_build_array(item.uuid::text)),
-                    (SELECT item.uuid FROM tokens_registercorrection item WHERE item.applied_entry_id = target
-                        AND NEW.manifest->'tokens_registercorrection' = jsonb_build_array(item.uuid::text)))
+                        AND NEW.manifest->'tokens_registertransfer' = jsonb_build_array(item.uuid::text)))
                     INTO source;
                 SELECT count(*) INTO stray FROM (
                     SELECT 1 FROM unnest(ARRAY['tokens_registerallotment', 'tokens_registergrant',
-                            'tokens_registertransfer', 'tokens_registercorrection']) AS kinds(name),
+                            'tokens_registertransfer']) AS kinds(name),
                         jsonb_array_elements_text(COALESCE(NEW.manifest->kinds.name, '[]'::jsonb)) AS listed(id)
                         WHERE listed.id::uuid IS DISTINCT FROM source
                     UNION ALL SELECT 1 FROM jsonb_array_elements_text(COALESCE(
@@ -228,10 +220,6 @@ BEGIN
                             NEW.manifest->'tokens_registertransferdecision', '[]'::jsonb)) AS listed(id)
                         WHERE NOT EXISTS (SELECT 1 FROM tokens_registertransferdecision item
                             WHERE item.uuid = listed.id::uuid AND item.register_transfer_id = source)
-                    UNION ALL SELECT 1 FROM jsonb_array_elements_text(COALESCE(
-                            NEW.manifest->'tokens_registercorrectiondecision', '[]'::jsonb)) AS listed(id)
-                        WHERE NOT EXISTS (SELECT 1 FROM tokens_registercorrectiondecision item
-                            WHERE item.uuid = listed.id::uuid AND item.register_correction_id = source)
                     UNION ALL SELECT 1 FROM jsonb_array_elements_text(COALESCE(
                             NEW.manifest->'tokens_registeragreement', '[]'::jsonb)) AS listed(id)
                         WHERE NOT EXISTS (SELECT 1 FROM tokens_registerallotment item
@@ -261,9 +249,7 @@ BEGIN
                     WHEN 'tokens_registerallotment' THEN 'register_allotment_id'
                     WHEN 'tokens_registertransfer' THEN 'register_transfer_id'
                     WHEN 'tokens_registergrant' THEN 'register_grant_id'
-                    WHEN 'tokens_registerimport' THEN 'register_import_id'
-                    WHEN 'tokens_registercorrection' THEN 'register_correction_id'
-                    WHEN 'tokens_registerparticularschange' THEN 'register_particulars_change_id' END;
+                    WHEN 'tokens_registerimport' THEN 'register_import_id' END;
                 FOR listed IN SELECT jsonb_object_keys(NEW.manifest) LOOP
                     IF (listed LIKE '%decision' AND listed <> subject || 'decision')
                         OR (listed IN ('tokens_registeragreement', 'tokens_registercontribution')
@@ -298,8 +284,7 @@ BEGIN
                         WHERE appointment.invitation_id = (NEW.manifest->subject->>0)::uuid)
                     THEN 'accepted' ELSE 'submitted' END;
             END IF;
-            IF owner IS DISTINCT FROM NEW.company_id OR (state IS DISTINCT FROM 'submitted'
-                AND NOT (migrating AND subject = 'tokens_registercorrection' AND state = 'rejected')) THEN
+            IF owner IS DISTINCT FROM NEW.company_id OR state IS DISTINCT FROM 'submitted' THEN
                 RAISE EXCEPTION 'Only a deletable record of this company can be deleted' USING ERRCODE = '23514';
             END IF;
         END IF;

@@ -20,7 +20,6 @@ PROPOSAL_DECISIONS = {
     "RegisterTransfer": "RegisterTransferDecision",
     "RegisterGrant": "RegisterGrantDecision",
     "RegisterImport": "RegisterImportDecision",
-    "RegisterParticularsChange": "RegisterParticularsChangeDecision",
 }
 ALLOTMENT_PARTS = ("agreement", "contribution")
 NOT_PENDING = "Only a proposal awaiting a decision can be deleted."

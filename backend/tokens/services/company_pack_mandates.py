@@ -10,7 +10,6 @@ from tokens.models import (
     RegisterAwardVesting,
     RegisterAwardVestingReversal,
     RegisterContribution,
-    RegisterCorrection,
     RegisterEntryKind,
     RegisterGrant,
     RegisterImport,
@@ -80,10 +79,10 @@ def _decisions(record):
     ]
 
 
-def _record(record, *, token=None, sources=None, command=None, result=None):
+def _record(record, *, token=None, sources=None, command=None, result=None, decided=True):
     if token is not None and token.company_id != record.company_id:
         _refuse(record)
-    decisions = _decisions(record)
+    decisions = _decisions(record) if decided else []
     approval = getattr(record, "approval_decision_id", None)
     if approval is not None and not any(
         decision["uuid"] == approval and decision["kind"] == "approve" for decision in decisions
@@ -103,7 +102,7 @@ def _record(record, *, token=None, sources=None, command=None, result=None):
         "reviewer": _name(record.reviewed_by),
         "reviewed_at": record.reviewed_at,
         "rejection_reason": record.rejection_reason,
-        "decisions": decisions,
+        **({"decisions": decisions} if decided else {}),
         "sources": sources or {},
         "command": {
             "authority": getattr(record, "authority", None),
@@ -153,21 +152,6 @@ def _member(record, member_id):
     if RegisterMember.objects.filter(pk=member_id).exclude(company_id=record.company_id).exists():
         _refuse(record)
     return member_id
-
-
-def _correction(record):
-    if record.corrects.register_id != record.register_id:
-        _refuse(record)
-    return _record(
-        record,
-        token=record.register.token,
-        sources={"authority": _authority(record)},
-        command={"base_sequence": record.base_sequence, "base_hash": record.base_hash},
-        result={
-            "entry": _entry(record, record.applied_entry, RegisterEntryKind.CORRECTION),
-            "corrects": record.corrects_id,
-        },
-    )
 
 
 def _appointment_record(appointment):
@@ -234,7 +218,6 @@ def section(company):
         )
         for record in _records(RegisterImport, company)
     ]
-    corrections = [_correction(record) for record in _records(RegisterCorrection, company)]
     particulars = [
         _record(
             record,
@@ -243,6 +226,7 @@ def section(company):
                 "member": _related(record, record.member),
                 "as_at": record.as_at,
             },
+            decided=False,
         )
         for record in _records(RegisterParticularsChange, company).filter(member_association__isnull=True)
     ]
@@ -407,7 +391,6 @@ def section(company):
         "contributions": contributions,
         "allotments": allotments,
         "imports": imports,
-        "corrections": corrections,
         "particulars_changes": particulars,
         "grants": grants,
         "transfers": transfers,

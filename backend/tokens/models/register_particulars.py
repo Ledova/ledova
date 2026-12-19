@@ -4,7 +4,6 @@ from django.db import models
 
 from shared.storage import private_storage
 from tokens.models.register_correction import RegisterProposal
-from tokens.models.register_decision import RegisterDecision, decision_constraints
 
 
 def particulars_evidence_path(instance, filename):
@@ -38,12 +37,3 @@ class RegisterParticularsChange(RegisterProposal):
                 name="register_particulars_change_one_source",
             )
         ]
-
-
-class RegisterParticularsChangeDecision(RegisterDecision):
-    register_particulars_change = models.ForeignKey(
-        RegisterParticularsChange, on_delete=models.PROTECT, related_name="decisions"
-    )
-
-    class Meta(RegisterDecision.Meta):
-        constraints = decision_constraints("register_particulars", "register_particulars_change")

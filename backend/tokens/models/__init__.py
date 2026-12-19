@@ -30,9 +30,7 @@ from .register_award import (
     RegisterAwardVestingReversal,
 )
 from .register_correction import (
-    RegisterCorrection,
     RegisterCorrectionAuthority,
-    RegisterCorrectionDecision,
     RegisterCorrectionStatus,
 )
 from .register_decision import RegisterDecisionKind
@@ -50,7 +48,6 @@ from .register_member_document import (
 )
 from .register_particulars import (
     RegisterParticularsChange,
-    RegisterParticularsChangeDecision,
 )
 from .register_person import RegisterPersonRegistration
 from .register_transfer import (
@@ -70,9 +67,7 @@ __all__ = [
     "RegisterAllotment",
     "RegisterAllotmentDecision",
     "RegisterContribution",
-    "RegisterCorrection",
     "RegisterCorrectionAuthority",
-    "RegisterCorrectionDecision",
     "RegisterCorrectionStatus",
     "RegisterDecisionKind",
     "RegisterEntry",
@@ -101,7 +96,6 @@ __all__ = [
     "RegisterMember",
     "RegisterOutput",
     "RegisterParticularsChange",
-    "RegisterParticularsChangeDecision",
     "RegisterPosition",
     "ShareRegister",
     "ShareToken",

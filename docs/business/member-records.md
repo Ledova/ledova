@@ -406,7 +406,7 @@ of a bank payment or a lodged ASIC filing.
 - Every share class with its register: the register CSV, every entry with the fingerprints that
   chain it, former members with the date s169(7) keeps each until, and the certificates and notice
   figures still due.
-- The company's decision records: imports, corrections, particulars changes, grants, transfers,
+- The company's decision records: imports, particulars changes, grants, transfers,
   employee awards, vesting, entitlement endings and vesting reversals, external agreements,
   contributions and allotments, each with who prepared and decided it, under which appointment,
   and any supporting file Ledova retained, with the appointments they relied on

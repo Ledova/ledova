@@ -13,15 +13,12 @@ class RegisterParticularsChangeViewSet(RegisterProposalViewSet):
     serializer_class = RegisterParticularsChangeSerializer
     scoped_model = RegisterParticularsChange
     filters = {"company": "company_id", "member": "member_id", "status": "status"}
-    approved_function = "tokens_register_particulars_approved"
-    http_method_names = RegisterProposalViewSet.deletable_methods
-    operator_actions = RegisterProposalViewSet.operator_actions | {"destroy", "create"}
+    operator_actions = RegisterProposalViewSet.operator_actions | {"create"}
     operator_actions_because = (
         "Retained particulars change reads require a current appointment holding "
         "administration or a register capability. The queryset binds every change and file to those companies. "
         "An edit runs the bounded company register command, which checks the caller's current appointment under the "
-        "company lock, and its response reads the operator-only decisions. "
-        "A delete of one still awaiting a decision runs the bounded delete command under current preparation authority."
+        "company lock."
     )
 
     @RegisterProposalViewSet.create_schema(

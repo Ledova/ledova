@@ -246,32 +246,6 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.tokens_guard_register_correction()
- RETURNS trigger
- LANGUAGE plpgsql
- SET search_path TO 'pg_catalog', 'public', 'pg_temp'
-AS $function$
-BEGIN
-    IF TG_OP = 'DELETE' THEN
-        IF companies_disposal_allows(TG_TABLE_NAME, OLD.uuid) THEN RETURN OLD; END IF;
-    END IF;
-    RAISE EXCEPTION 'Corrections are no longer recorded; delete the mistaken entry instead' USING ERRCODE = '23514';
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.tokens_guard_register_correction_decision()
- RETURNS trigger
- LANGUAGE plpgsql
- SET search_path TO 'pg_catalog', 'public', 'pg_temp'
-AS $function$
-BEGIN
-    IF TG_OP = 'DELETE' THEN
-        IF companies_disposal_allows(TG_TABLE_NAME, OLD.uuid) THEN RETURN OLD; END IF;
-    END IF;
-    RAISE EXCEPTION 'Corrections are no longer recorded; delete the mistaken entry instead' USING ERRCODE = '23514';
-END;
-$function$;
-
 CREATE OR REPLACE FUNCTION public.tokens_guard_register_entry()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -807,9 +781,6 @@ BEGIN
         OR NEW.member_id IS DISTINCT FROM proposal.member_id OR NEW.name IS DISTINCT FROM proposal.name
         OR NEW.residential_address IS DISTINCT FROM proposal.residential_address
         OR NEW.as_at IS DISTINCT FROM proposal.as_at
-        OR NOT EXISTS (SELECT 1 FROM tokens_registerparticularschangedecision decision
-            WHERE decision.register_particulars_change_id = proposal.uuid AND decision.kind = 'apply'
-                AND decision.decided_by_id = principal)
     THEN
         RAISE EXCEPTION 'Particulars from a change come only from the company''s application of that change'
             USING ERRCODE = '23514';
@@ -915,19 +886,6 @@ BEGIN
             USING ERRCODE = '23514';
     END IF;
     RETURN NULL;
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.tokens_guard_register_particulars_decision()
- RETURNS trigger
- LANGUAGE plpgsql
- SET search_path TO 'pg_catalog', 'public', 'pg_temp'
-AS $function$
-BEGIN
-    IF TG_OP = 'DELETE' THEN
-        IF companies_disposal_allows(TG_TABLE_NAME, OLD.uuid) THEN RETURN OLD; END IF;
-    END IF;
-    RAISE EXCEPTION 'Retain register particulars decisions exactly as recorded' USING ERRCODE = '23514';
 END;
 $function$;
 
@@ -1344,35 +1302,6 @@ AS $function$
     WHERE position.member_id = member_uuid AND position.shares = 0;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.tokens_register_particulars_approved(change_uuid uuid, at_time timestamp with time zone)
- RETURNS boolean
- LANGUAGE sql
- STABLE
- SET search_path TO 'pg_catalog', 'public', 'pg_temp'
-AS $function$
-    SELECT EXISTS (SELECT 1 FROM tokens_registerparticularschangedecision decision
-        JOIN tokens_registerparticularschange proposal ON proposal.uuid = decision.register_particulars_change_id
-        WHERE decision.register_particulars_change_id = change_uuid AND decision.kind = 'approve'
-            AND tokens_register_appointment_current(decision.appointment_id, proposal.company_id,
-                decision.decided_by_id, 'approve', at_time));
-$function$;
-
-CREATE OR REPLACE FUNCTION public.tokens_register_particulars_decision_digest(change_uuid uuid, decision_kind text, actor bigint, appointment_uuid uuid, decision_reason text)
- RETURNS text
- LANGUAGE sql
- STABLE
- SET search_path TO 'pg_catalog', 'public', 'pg_temp'
-AS $function$
-    SELECT encode(sha256(convert_to(jsonb_build_object('version', '1', 'change', change_uuid::text,
-        'kind', decision_kind, 'actor', actor, 'appointment', appointment_uuid::text, 'reason', decision_reason,
-        'particulars', CASE WHEN decision_kind = 'apply' THEN (SELECT jsonb_build_object('name', held.name,
-            'residential_address', held.residential_address, 'as_at', held.as_at,
-            'source_import', held.source_import_id, 'source_change', held.source_change_id)
-            FROM tokens_registermemberparticulars held
-            JOIN tokens_registerparticularschange proposal ON proposal.member_id = held.member_id
-            WHERE proposal.uuid = change_uuid) END)::text, 'UTF8')), 'hex');
-$function$;
-
 CREATE OR REPLACE FUNCTION public.tokens_register_particulars_snapshot(member_uuid uuid)
  RETURNS jsonb
  LANGUAGE sql
@@ -1464,10 +1393,6 @@ AS $function$
         AND (NOT proposal.new_particulars OR NOT EXISTS (SELECT 1 FROM tokens_registerposition position WHERE position.member_id = proposal.to_member AND position.shares > 0));
 $function$;
 
-CREATE TRIGGER tokens_register_correction_identity BEFORE INSERT OR DELETE OR UPDATE ON tokens_registercorrection FOR EACH ROW EXECUTE FUNCTION tokens_guard_register_correction();
-
-CREATE TRIGGER tokens_register_correction_decision_guard BEFORE INSERT OR DELETE OR UPDATE ON tokens_registercorrectiondecision FOR EACH ROW EXECUTE FUNCTION tokens_guard_register_correction_decision();
-
 CREATE TRIGGER tokens_register_entry_cessation AFTER INSERT ON tokens_registerentry FOR EACH ROW EXECUTE FUNCTION tokens_record_member_cessations();
 
 CREATE TRIGGER tokens_register_entry_identity BEFORE INSERT OR DELETE OR UPDATE ON tokens_registerentry FOR EACH ROW EXECUTE FUNCTION tokens_guard_register_entry();
@@ -1507,8 +1432,6 @@ CREATE TRIGGER tokens_register_member_particulars_source BEFORE INSERT OR DELETE
 CREATE TRIGGER tokens_register_particulars_change_identity BEFORE INSERT OR DELETE OR UPDATE ON tokens_registerparticularschange FOR EACH ROW EXECUTE FUNCTION tokens_guard_register_particulars_change();
 
 CREATE CONSTRAINT TRIGGER tokens_register_particulars_edit_commit AFTER INSERT ON tokens_registerparticularschange DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION tokens_check_register_particulars_edit();
-
-CREATE TRIGGER tokens_register_particulars_decision_guard BEFORE INSERT OR DELETE OR UPDATE ON tokens_registerparticularschangedecision FOR EACH ROW EXECUTE FUNCTION tokens_guard_register_particulars_decision();
 
 CREATE TRIGGER tokens_register_position_projection BEFORE INSERT OR DELETE OR UPDATE ON tokens_registerposition FOR EACH ROW EXECUTE FUNCTION tokens_guard_register_position();
 

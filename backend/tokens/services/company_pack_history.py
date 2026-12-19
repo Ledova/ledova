@@ -1,5 +1,5 @@
 from tokens.constants import FORMER_MEMBER_RETENTION_MONTHS
-from tokens.models import RegisterCorrection, RegisterImport, RegisterParticularsChange
+from tokens.models import RegisterImport, RegisterParticularsChange
 from tokens.services.company_pack_documents import asic_evidence_path, evidence_path
 from tokens.services.register import former_identity_label, months_after
 
@@ -70,7 +70,6 @@ def _decided(record, authority, **terms):
 def authority_records(company, token) -> dict:
     return {
         "imports": list(_ordered(RegisterImport.objects.filter(company=company, token=token))),
-        "corrections": list(_ordered(RegisterCorrection.objects.filter(company=company, register__token=token))),
     }
 
 
@@ -102,21 +101,6 @@ def authority(records) -> dict:
             )
             for record in records["imports"]
         ],
-        "corrections": [
-            _decided(
-                correction,
-                correction.authority,
-                corrects=correction.corrects_id,
-                effective_on=correction.effective_on,
-                changes=correction.changes,
-                base_sequence=correction.base_sequence,
-                base_hash=correction.base_hash,
-                provided_by=_provided_by(correction),
-                decisions=_decisions(correction),
-                entry=correction.applied_entry_id,
-            )
-            for correction in records["corrections"]
-        ],
     }
 
 
@@ -137,7 +121,6 @@ def particulars_changes(records) -> list:
             "previous_particulars": change.previous_particulars,
             "evidence": _evidence(change),
             "provided_by": "member" if change.member_association_id else _provided_by(change),
-            "decisions": _decisions(change),
             "status": change.status,
             "reviewer": None if change.member_association_id else _name(change.reviewed_by),
             "reviewed_at": change.reviewed_at,

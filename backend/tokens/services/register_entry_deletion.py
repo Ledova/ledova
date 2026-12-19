@@ -17,7 +17,6 @@ from companies.services.company_deletion import (
 )
 from tokens.models import (
     RegisterAllotment,
-    RegisterCorrection,
     RegisterEntry,
     RegisterEntryKind,
     RegisterGrant,
@@ -43,13 +42,11 @@ SOURCES = (
     (RegisterAllotment, "register_entry"),
     (RegisterGrant, "register_entry"),
     (RegisterTransfer, "register_entry"),
-    (RegisterCorrection, "applied_entry"),
 )
 SOURCE_DECISIONS = {
     RegisterAllotment: "RegisterAllotmentDecision",
     RegisterGrant: "RegisterGrantDecision",
     RegisterTransfer: "RegisterTransferDecision",
-    RegisterCorrection: "RegisterCorrectionDecision",
 }
 NO_ENTRY_PREPARER = "A current company administrator or preparer is required to delete this entry."
 OPENING_KEPT = "The opening can't be deleted. To start the class again, delete the share class."

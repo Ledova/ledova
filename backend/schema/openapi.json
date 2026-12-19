@@ -7976,13 +7976,6 @@
             "readOnly": true,
             "type": "string"
           },
-          "decisions": {
-            "items": {
-              "$ref": "#/components/schemas/RegisterParticularsChangeDecision"
-            },
-            "readOnly": true,
-            "type": "array"
-          },
           "evidenceFingerprint": {
             "readOnly": true,
             "type": "string"
@@ -8083,7 +8076,6 @@
           "asAt",
           "company",
           "createdAt",
-          "decisions",
           "evidenceFingerprint",
           "evidenceSnapshot",
           "member",
@@ -8145,68 +8137,6 @@
           "name",
           "operationId",
           "residentialAddress"
-        ],
-        "type": "object"
-      },
-      "RegisterParticularsChangeDecision": {
-        "properties": {
-          "appointment": {
-            "description": "Unique identifier (primary key)",
-            "format": "uuid",
-            "readOnly": true,
-            "type": "string"
-          },
-          "decidedAt": {
-            "format": "date-time",
-            "readOnly": true,
-            "type": "string"
-          },
-          "decidedBy": {
-            "readOnly": true,
-            "type": "integer"
-          },
-          "decidedByName": {
-            "readOnly": true,
-            "type": "string"
-          },
-          "digest": {
-            "readOnly": true,
-            "type": "string"
-          },
-          "idempotencyKey": {
-            "format": "uuid",
-            "readOnly": true,
-            "type": "string"
-          },
-          "kind": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/RegisterDecisionKindEnum"
-              }
-            ],
-            "readOnly": true
-          },
-          "reason": {
-            "readOnly": true,
-            "type": "string"
-          },
-          "uuid": {
-            "description": "Unique identifier (primary key)",
-            "format": "uuid",
-            "readOnly": true,
-            "type": "string"
-          }
-        },
-        "required": [
-          "appointment",
-          "decidedAt",
-          "decidedBy",
-          "decidedByName",
-          "digest",
-          "idempotencyKey",
-          "kind",
-          "reason",
-          "uuid"
         ],
         "type": "object"
       },
@@ -15748,39 +15678,6 @@
       }
     },
     "/api/v1/tokens/register-particulars-changes/{uuid}/": {
-      "delete": {
-        "operationId": "api_v1_tokens_register_particulars_changes_destroy",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "uuid",
-            "required": true,
-            "schema": {
-              "description": "Unique identifier (primary key)",
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No response body"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": [],
-            "csrfCookie": [],
-            "csrfHeader": []
-          }
-        ],
-        "tags": [
-          "api"
-        ]
-      },
       "get": {
         "operationId": "api_v1_tokens_register_particulars_changes_retrieve",
         "parameters": [

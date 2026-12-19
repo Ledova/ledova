@@ -508,7 +508,6 @@ const PARTICULARS_EDIT: RegisterParticularsChange = {
   providedBy: 'company',
   status: 'applied',
   stage: 'applied',
-  decisions: [],
   evidenceFingerprint: '',
   evidenceSnapshot: {},
   supportingEvidence: null,

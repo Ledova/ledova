@@ -159,9 +159,8 @@ An administrator may delete the company, as may its draft owner under the
 share class removes all its records. Individual deletions cover eligible people without
 shares, shareholder documents, unaccepted invitations and pending proposals.
 
-[Entry deletion](business/register.md#deleting-a-register-entry) covers issues,
-transfers and applied compensating corrections. Remove dependent corrections
-first. Refuse negative balances. An opening stays with its class. Correct a
+[Entry deletion](business/register.md#deleting-a-register-entry) covers issues and
+transfers. Refuse negative balances. An opening stays with its class. Correct a
 copied opening through its own workflow. The company remains responsible for
 keeping its legal records, including after deletion.
 
