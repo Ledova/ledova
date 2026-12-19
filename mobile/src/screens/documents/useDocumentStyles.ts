@@ -1,15 +1,11 @@
 import { useThemedStyles } from '../../contexts';
+import { ruledFormStyle } from '../../hooks/useCompanyStyles';
 
 export function useDocumentStyles() {
   return useThemedStyles((theme) => {
     const text = { fontFamily: theme.fontFamily.regular, fontSize: 14, lineHeight: 20 };
     return {
-      form: {
-        gap: theme.spacing.md,
-        paddingTop: theme.spacing.md,
-        borderTopWidth: 1,
-        borderTopColor: theme.colors.border.subtle,
-      },
+      form: ruledFormStyle(theme),
       heading: { ...text, fontFamily: theme.fontFamily.medium, color: theme.colors.text.primary },
       row: { gap: theme.spacing.xs, paddingVertical: theme.spacing.smd },
       record: { gap: theme.spacing.sm, paddingVertical: theme.spacing.md },
