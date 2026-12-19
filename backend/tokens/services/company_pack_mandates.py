@@ -203,8 +203,8 @@ def _facts(model, company):
     return model.objects.filter(company=company).select_related("preparing_appointment").order_by("created_at", "uuid")
 
 
-def section(company):
-    imports = [
+def _imports(company):
+    return [
         _record(
             record,
             token=record.token,
@@ -218,7 +218,10 @@ def section(company):
         )
         for record in _records(RegisterImport, company)
     ]
-    particulars = [
+
+
+def _particulars(company):
+    return [
         _record(
             record,
             sources={"supporting": _source(record, "supporting_evidence", "evidence_fingerprint", "evidence_snapshot")},
@@ -230,9 +233,10 @@ def section(company):
         )
         for record in _records(RegisterParticularsChange, company).filter(member_association__isnull=True)
     ]
-    files = {}
-    retained = partial(_source, copies=files)
-    grants = [
+
+
+def _grants(company, retained):
+    return [
         _record(
             record,
             token=record.token,
@@ -255,7 +259,10 @@ def section(company):
         )
         for record in _records(RegisterGrant, company)
     ]
-    transfers = [
+
+
+def _transfers(company, retained):
+    return [
         _record(
             record,
             token=record.token,
@@ -277,7 +284,10 @@ def section(company):
         )
         for record in _records(RegisterTransfer, company)
     ]
-    awards = [
+
+
+def _awards(company, retained):
+    return [
         _fact(
             record,
             record.submitted_by,
@@ -298,7 +308,10 @@ def section(company):
         )
         for record in _facts(RegisterAward, company)
     ]
-    vestings = [
+
+
+def _vestings(company, retained):
+    return [
         _fact(
             record,
             record.submitted_by,
@@ -307,7 +320,10 @@ def section(company):
         )
         for record in _facts(RegisterAwardVesting, company)
     ]
-    award_ends = [
+
+
+def _award_ends(company, retained):
+    return [
         _fact(
             record,
             record.submitted_by,
@@ -322,7 +338,10 @@ def section(company):
         )
         for record in _facts(RegisterAwardEnd, company)
     ]
-    vesting_reversals = [
+
+
+def _vesting_reversals(company, retained):
+    return [
         _fact(
             record,
             record.submitted_by,
@@ -337,7 +356,10 @@ def section(company):
         )
         for record in _facts(RegisterAwardVestingReversal, company)
     ]
-    agreements = [
+
+
+def _agreements(company, retained):
+    return [
         _fact(
             record,
             record.recorded_by,
@@ -346,7 +368,10 @@ def section(company):
         )
         for record in _facts(RegisterAgreement, company)
     ]
-    contributions = [
+
+
+def _contributions(company, retained):
+    return [
         _fact(
             record,
             record.recorded_by,
@@ -361,7 +386,10 @@ def section(company):
         )
         for record in _facts(RegisterContribution, company)
     ]
-    allotments = [
+
+
+def _allotments(company, retained):
+    return [
         _record(
             record,
             token=record.token,
@@ -382,6 +410,22 @@ def section(company):
         )
         for record in _records(RegisterAllotment, company)
     ]
+
+
+def section(company):
+    imports = _imports(company)
+    particulars = _particulars(company)
+    files = {}
+    retained = partial(_source, copies=files)
+    grants = _grants(company, retained)
+    transfers = _transfers(company, retained)
+    awards = _awards(company, retained)
+    vestings = _vestings(company, retained)
+    award_ends = _award_ends(company, retained)
+    vesting_reversals = _vesting_reversals(company, retained)
+    agreements = _agreements(company, retained)
+    contributions = _contributions(company, retained)
+    allotments = _allotments(company, retained)
     records = {
         "awards": awards,
         "vestings": vestings,

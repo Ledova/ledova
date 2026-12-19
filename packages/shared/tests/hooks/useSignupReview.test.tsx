@@ -55,6 +55,11 @@ it('accepts current company terms only on explicit completion, resumes setup wit
   });
   let failProfileCompletion = true;
   let refuseReads = false;
+  let holdAuthRefresh = false;
+  let holdProfileRefresh = false;
+  let failProfileRefresh = false;
+  let finishAuthRefresh: (() => void) | null = null;
+  let finishProfileRefresh: (() => void) | null = null;
   const appointment = () => ({
     uuid: 'appointment-a',
     company: appointmentCompany,
@@ -76,13 +81,26 @@ it('accepts current company terms only on explicit completion, resumes setup wit
         : retainedTerms,
   });
   vi.spyOn(api, 'get').mockImplementation(async (url) => {
-    if (url === '/api/auth/verify/') return { data: { valid: true } };
+    if (url === '/api/auth/verify/') {
+      if (holdAuthRefresh)
+        await new Promise<void>((resolve) => {
+          finishAuthRefresh = resolve;
+        });
+      return { data: { valid: true } };
+    }
     if (url === '/api/user-preferences/') {
       if (preferencesMode === 'failed') throw new Error('Preferences refused');
       if (preferencesMode === 'missing') return { data: { userProfile: null, userAccount: null } };
       return { data: { userProfile: profile.uuid, userAccount: { uuid: 'account-a', role: 'company' } } };
     }
-    if (url === '/api/user-profiles/') return { data: { results: [profile] } };
+    if (url === '/api/user-profiles/') {
+      if (holdProfileRefresh)
+        await new Promise<void>((resolve) => {
+          finishProfileRefresh = resolve;
+        });
+      if (failProfileRefresh) throw new Error('Profile refresh failed');
+      return { data: { results: [profile] } };
+    }
     if (url === '/api/v1/companies/') return { data: { results: companySaved ? [company] : [] } };
     if (url === '/api/v1/companies/company-a/') return { data: company };
     if (url === '/api/v1/company-authority/requests/') {
@@ -373,9 +391,54 @@ it('accepts current company terms only on explicit completion, resumes setup wit
   query.clear();
   mounted = renderHook(() => useSignupReview('investor', finished), { wrapper });
   await waitFor(() => expect(mounted.result.current.canCompleteSignup).toBe(true));
-  await act(async () => mounted.result.current.completeSignup());
+  holdAuthRefresh = true;
+  holdProfileRefresh = true;
+  let completion = Promise.resolve();
+  await act(async () => {
+    completion = mounted.result.current.completeSignup();
+  });
+  await waitFor(() => expect(finishAuthRefresh).not.toBeNull());
+  await waitFor(() => expect(finishProfileRefresh).not.toBeNull());
+  expect(finished).toHaveBeenCalledTimes(2);
+  await act(async () => {
+    holdProfileRefresh = false;
+    finishProfileRefresh?.();
+  });
+  expect(finished).toHaveBeenCalledTimes(2);
+  await act(async () => {
+    holdAuthRefresh = false;
+    finishAuthRefresh?.();
+    await completion;
+  });
   expect(completedProfiles()).toHaveLength(5);
   expect(finished).toHaveBeenCalledTimes(3);
+  mounted.unmount();
+  query.clear();
+  finishAuthRefresh = null;
+  finishProfileRefresh = null;
+  mounted = renderHook(() => useSignupReview('investor', finished), { wrapper });
+  await waitFor(() => expect(mounted.result.current.canCompleteSignup).toBe(true));
+  holdAuthRefresh = true;
+  holdProfileRefresh = true;
+  await act(async () => {
+    completion = mounted.result.current.completeSignup();
+  });
+  await waitFor(() => expect(finishAuthRefresh).not.toBeNull());
+  await waitFor(() => expect(finishProfileRefresh).not.toBeNull());
+  await act(async () => {
+    holdAuthRefresh = false;
+    finishAuthRefresh?.();
+  });
+  expect(finished).toHaveBeenCalledTimes(3);
+  failProfileRefresh = true;
+  await act(async () => {
+    holdProfileRefresh = false;
+    finishProfileRefresh?.();
+    await expect(completion).rejects.toThrow('Profile refresh failed');
+  });
+  expect(completedProfiles()).toHaveLength(6);
+  expect(finished).toHaveBeenCalledTimes(3);
+  failProfileRefresh = false;
   mounted.unmount();
   query.clear();
 });
