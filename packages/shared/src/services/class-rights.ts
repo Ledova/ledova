@@ -7,7 +7,7 @@ import type {
   ClassRightsRequest,
   ClassRightsRevision,
 } from '../types';
-import { arrayBufferConfig, blobConfig } from './files';
+import { binaryGet } from './files';
 
 export const getClassRights = (
   api: AxiosInstance,
@@ -28,7 +28,4 @@ export const downloadClassRightsFile = (
   uuid: string,
   params: ClassRightsFileQuery,
   config: AxiosRequestConfig = {},
-) =>
-  config.responseType === 'arraybuffer'
-    ? api.get<ArrayBuffer>(COMPANY_TOKEN_ENDPOINTS.CLASS_RIGHTS_FILE(uuid), arrayBufferConfig({ ...config, params }))
-    : api.get<Blob>(COMPANY_TOKEN_ENDPOINTS.CLASS_RIGHTS_FILE(uuid), blobConfig({ ...config, params }));
+) => binaryGet(api, COMPANY_TOKEN_ENDPOINTS.CLASS_RIGHTS_FILE(uuid), { ...config, params });

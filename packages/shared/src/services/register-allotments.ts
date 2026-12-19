@@ -12,7 +12,7 @@ import type {
   RegisterAllotmentDecideRequest,
   RegisterAllotmentQueryParams,
 } from '../types';
-import { arrayBufferConfig, blobConfig } from './files';
+import { binaryGet } from './files';
 
 export const getRegisterAllotments = (
   apiClient: AxiosInstance,
@@ -69,24 +69,10 @@ export const downloadRegisterAllotmentFile = (
   kind: 'authority' | 'agreement' | 'receipt',
   config: AxiosRequestConfig = {},
 ) => {
-  const bytes = config.responseType === 'arraybuffer';
-  if (kind === 'authority')
-    return bytes
-      ? apiClient.get<ArrayBuffer>(COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_FILE(uuid), arrayBufferConfig(config))
-      : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_FILE(uuid), blobConfig(config));
+  if (kind === 'authority') return binaryGet(apiClient, COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_FILE(uuid), config);
   if (kind === 'agreement')
-    return bytes
-      ? apiClient.get<ArrayBuffer>(
-          COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_AGREEMENT_FILE(uuid),
-          arrayBufferConfig(config),
-        )
-      : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_AGREEMENT_FILE(uuid), blobConfig(config));
-  return bytes
-    ? apiClient.get<ArrayBuffer>(
-        COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_RECEIPT_FILE(uuid),
-        arrayBufferConfig(config),
-      )
-    : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_RECEIPT_FILE(uuid), blobConfig(config));
+    return binaryGet(apiClient, COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_AGREEMENT_FILE(uuid), config);
+  return binaryGet(apiClient, COMPANY_TOKEN_ENDPOINTS.REGISTER_ALLOTMENT_RECEIPT_FILE(uuid), config);
 };
 
 export const deleteRegisterAllotment = (apiClient: AxiosInstance, uuid: string, config: AxiosRequestConfig = {}) =>

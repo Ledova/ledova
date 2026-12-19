@@ -8,7 +8,7 @@ import type {
   RegisterMemberDocumentRequest,
 } from '../types';
 import { isRegisterMemberDocument } from '../utils/register-member-documents';
-import { arrayBufferConfig, blobConfig } from './files';
+import { binaryGet } from './files';
 
 export const getRegisterMemberDocuments = (
   apiClient: AxiosInstance,
@@ -55,7 +55,4 @@ export const downloadRegisterMemberDocumentFile = (
   apiClient: AxiosInstance,
   uuid: string,
   config: AxiosRequestConfig = {},
-) =>
-  config.responseType === 'arraybuffer'
-    ? apiClient.get<ArrayBuffer>(COMPANY_TOKEN_ENDPOINTS.REGISTER_MEMBER_DOCUMENT_FILE(uuid), arrayBufferConfig(config))
-    : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_MEMBER_DOCUMENT_FILE(uuid), blobConfig(config));
+) => binaryGet(apiClient, COMPANY_TOKEN_ENDPOINTS.REGISTER_MEMBER_DOCUMENT_FILE(uuid), config);

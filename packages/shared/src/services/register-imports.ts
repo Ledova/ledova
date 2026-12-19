@@ -10,7 +10,7 @@ import type {
   RegisterImportRecord,
 } from '../types';
 import { registerImportOf } from '../utils/register-imports';
-import { arrayBufferConfig, blobConfig } from './files';
+import { binaryGet } from './files';
 
 const withRows = <Response extends { data: RegisterImportRecord }>(response: Response) => ({
   ...response,
@@ -58,14 +58,8 @@ export const downloadRegisterImportFile = (
   copy: 'register' | 'asic',
   config: AxiosRequestConfig = {},
 ) => {
-  const bytes = config.responseType === 'arraybuffer';
-  if (copy === 'asic')
-    return bytes
-      ? apiClient.get<ArrayBuffer>(COMPANY_TOKEN_ENDPOINTS.REGISTER_IMPORT_ASIC_FILE(uuid), arrayBufferConfig(config))
-      : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_IMPORT_ASIC_FILE(uuid), blobConfig(config));
-  return bytes
-    ? apiClient.get<ArrayBuffer>(COMPANY_TOKEN_ENDPOINTS.REGISTER_IMPORT_FILE(uuid), arrayBufferConfig(config))
-    : apiClient.get<Blob>(COMPANY_TOKEN_ENDPOINTS.REGISTER_IMPORT_FILE(uuid), blobConfig(config));
+  if (copy === 'asic') return binaryGet(apiClient, COMPANY_TOKEN_ENDPOINTS.REGISTER_IMPORT_ASIC_FILE(uuid), config);
+  return binaryGet(apiClient, COMPANY_TOKEN_ENDPOINTS.REGISTER_IMPORT_FILE(uuid), config);
 };
 
 export const deleteRegisterImport = (apiClient: AxiosInstance, uuid: string, config: AxiosRequestConfig = {}) =>
