@@ -12,6 +12,7 @@ import {
   formatShortDate,
   particularsChanged,
   particularsKey,
+  recordRow,
   registerMembers,
   useParticularsRecordDownload,
   usePeople,
@@ -204,14 +205,8 @@ export function ParticularsChanges({
   useLayoutEffect(() => {
     refreshRef.current = () => changes.refetch({ cancelRefetch: false });
   });
-  const rows: RecordRow<ReactNode>[] = (changes.data ?? []).map((change) => ({
-    uuid: change.uuid,
-    stage: change.stage,
-    companyEventOn: change.asAt,
-    createdAt: change.createdAt,
-    shown: privateReady,
-    held: false,
-    render: ({ collapsed, ruled }) => (
+  const rows: RecordRow<ReactNode>[] = (changes.data ?? []).map((change) =>
+    recordRow(change, privateReady, false, ({ collapsed, ruled }) => (
       <ParticularsRecord
         change={change}
         focusKey={record === change.uuid ? record : undefined}
@@ -222,8 +217,8 @@ export function ParticularsChanges({
         ruled={ruled}
         collapsed={collapsed}
       />
-    ),
-  }));
+    )),
+  );
   if (!readable || (changes.isSuccess && changes.data.length === 0)) return null;
   return (
     <View style={hidden && look.hidden}>
