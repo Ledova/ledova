@@ -1,10 +1,11 @@
 import { AuthLayout, AuthHeader, AuthCard, AuthInput, AuthSubmit, AuthAlert, AuthField } from '@components/auth';
+import { AuthEmailField } from '@components/auth';
 import { SIGNUP_PATHS } from '@utils/paths';
 import { clearSessionQueries } from '@utils/session';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Description } from '@headlessui/react';
-import { EnvelopeIcon, LockIcon, UserIcon } from '@phosphor-icons/react';
+import { LockIcon, UserIcon } from '@phosphor-icons/react';
 import { FIELD_LIMITS, useSignupRestart } from '@ledova/shared';
 import { useUserProfile } from '@hooks/useUserProfile';
 import { ICON_MD } from '@components/iconSizes';
@@ -56,10 +57,8 @@ export function YourAccount() {
           <ErrorSummary {...reported.summary} />
           {generalError && <AuthAlert>{generalError}</AuthAlert>}
 
-          <AuthField
+          <AuthEmailField
             id={emailField.id}
-            label="Email"
-            icon={<EnvelopeIcon size={ICON_MD} className="text-text-subtle" />}
             error={emailField.error}
             below={
               !emailField.error &&
@@ -69,19 +68,11 @@ export function YourAccount() {
                 </Description>
               )
             }
-          >
-            <AuthInput
-              type="email"
-              name="email"
-              maxLength={FIELD_LIMITS.EMAIL}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              required
-              invalid={!!emailField.error}
-              disabled={isSubmitting}
-            />
-          </AuthField>
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            disabled={isSubmitting}
+          />
 
           {changed && (
             <>
@@ -89,24 +80,16 @@ export function YourAccount() {
                 Changing your email starts signup again. We will send a code to the new address and clear your saved
                 signup answers and personal details. A company you have already saved stays with your account.
               </p>
-              <AuthField
+              <AuthEmailField
                 id={confirmField.id}
                 label="Confirm new email"
-                icon={<EnvelopeIcon size={ICON_MD} className="text-text-subtle" />}
+                name="confirmEmail"
                 error={confirmField.error}
-              >
-                <AuthInput
-                  type="email"
-                  name="confirmEmail"
-                  maxLength={FIELD_LIMITS.EMAIL}
-                  value={confirmEmail}
-                  onChange={(e) => setConfirmEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  required
-                  invalid={!!confirmField.error}
-                  disabled={isSubmitting}
-                />
-              </AuthField>
+                value={confirmEmail}
+                onChange={(e) => setConfirmEmail(e.target.value)}
+                placeholder="you@example.com"
+                disabled={isSubmitting}
+              />
               <AuthField
                 id={passwordField.id}
                 label="Current password"

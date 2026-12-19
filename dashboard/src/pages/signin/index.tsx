@@ -10,12 +10,13 @@ import {
   AuthSubmit,
   AuthAlert,
   AuthField,
+  AuthEmailField,
   AUTH_LINK_CLASS,
 } from '@components/auth';
 import { ROOT_PATH, SIGNUP_PATH } from '@utils/paths';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSignIn } from './useSignIn';
-import { EnvelopeIcon, LockIcon } from '@phosphor-icons/react';
+import { LockIcon } from '@phosphor-icons/react';
 import { PasswordToggle } from '@components/PasswordToggle';
 import { ICON_MD } from '@components/iconSizes';
 import { ErrorSummary } from '@components/ErrorSummary';
@@ -48,24 +49,14 @@ function SignInPage() {
           <ErrorSummary {...reported.summary} />
           {generalError && <AuthAlert>{generalError}</AuthAlert>}
 
-          <AuthField
+          <AuthEmailField
             id={email.id}
-            label="Email"
-            icon={<EnvelopeIcon size={ICON_MD} className="text-text-subtle" />}
             error={email.error}
-          >
-            <AuthInput
-              type="email"
-              name="email"
-              maxLength={FIELD_LIMITS.EMAIL}
-              value={form.email}
-              onChange={(e) => setFieldValue('email', e.target.value)}
-              placeholder="you@example.com"
-              required
-              invalid={!!email.error}
-              disabled={isLoading}
-            />
-          </AuthField>
+            value={form.email}
+            onChange={(e) => setFieldValue('email', e.target.value)}
+            placeholder="you@example.com"
+            disabled={isLoading}
+          />
 
           <AuthField
             id={password.id}

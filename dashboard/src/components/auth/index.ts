@@ -6,7 +6,7 @@ export { AuthDivider } from './AuthDivider';
 export { AuthRecovery, AuthResendCode } from './AuthRecovery';
 export { AuthAlert } from './AuthAlert';
 export { AuthBack, AuthBackFooter } from './AuthBack';
-export { AuthField } from './AuthField';
+export { AuthField, AuthEmailField } from './AuthField';
 export { AuthInput } from './AuthInput';
 export { AuthSubmit } from './AuthSubmit';
 export { AUTH_BUTTON_CLASS, AUTH_INPUT_CLASS, AUTH_LINK_CLASS, authFieldClass } from './classes';

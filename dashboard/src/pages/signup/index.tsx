@@ -8,11 +8,12 @@ import {
   AuthSubmit,
   AuthAlert,
   AuthField,
+  AuthEmailField,
   AUTH_LINK_CLASS,
 } from '@components/auth';
 import { SIGNIN_PATH, SIGNUP_PATHS } from '@utils/paths';
 import { Link, useNavigate } from 'react-router-dom';
-import { EnvelopeIcon, LockIcon, UserIcon } from '@phosphor-icons/react';
+import { LockIcon, UserIcon } from '@phosphor-icons/react';
 
 import { FIELD_LIMITS, useAuth, useSignupUser } from '@ledova/shared';
 import { YourAccount } from './YourAccount';
@@ -77,10 +78,8 @@ export default function SignupUser() {
           <ErrorSummary {...reported.summary} />
           {generalError && <AuthAlert>{generalError}</AuthAlert>}
 
-          <AuthField
+          <AuthEmailField
             id={email.id}
-            label="Email"
-            icon={<EnvelopeIcon size={ICON_MD} className="text-text-subtle" />}
             error={
               email.error && (
                 <>
@@ -93,19 +92,11 @@ export default function SignupUser() {
                 </>
               )
             }
-          >
-            <AuthInput
-              type="email"
-              name="email"
-              maxLength={FIELD_LIMITS.EMAIL}
-              value={form.email}
-              onChange={(e) => setFieldValue('email', e.target.value)}
-              placeholder="you@example.com"
-              required
-              invalid={!!email.error}
-              disabled={isLoading}
-            />
-          </AuthField>
+            value={form.email}
+            onChange={(e) => setFieldValue('email', e.target.value)}
+            placeholder="you@example.com"
+            disabled={isLoading}
+          />
 
           <AuthField
             id={password.id}

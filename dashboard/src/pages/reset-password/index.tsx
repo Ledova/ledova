@@ -1,11 +1,12 @@
 import { Actions, PageAction } from '@components/Page';
 import { Link, useLocation } from 'react-router-dom';
-import { EnvelopeIcon, LockIcon } from '@phosphor-icons/react';
+import { LockIcon } from '@phosphor-icons/react';
 import { FIELD_LIMITS } from '@ledova/shared';
 import {
   AUTH_LINK_CLASS,
   AuthAlert,
   AuthCard,
+  AuthEmailField,
   AuthField,
   AuthHeader,
   AuthInput,
@@ -87,24 +88,14 @@ function PasswordResetForm({ fragment }: { fragment: string }) {
                 );
               })
             ) : (
-              <AuthField
+              <AuthEmailField
                 id={email.id}
-                label="Email"
-                icon={<EnvelopeIcon size={ICON_MD} className="text-text-subtle" />}
+                autoComplete="email"
                 error={email.error}
-              >
-                <AuthInput
-                  type="email"
-                  name="email"
-                  autoComplete="email"
-                  maxLength={FIELD_LIMITS.EMAIL}
-                  value={reset.form.email}
-                  onChange={(event) => reset.setFieldValue('email', event.target.value)}
-                  required
-                  invalid={!!email.error}
-                  disabled={reset.isSubmitting}
-                />
-              </AuthField>
+                value={reset.form.email}
+                onChange={(event) => reset.setFieldValue('email', event.target.value)}
+                disabled={reset.isSubmitting}
+              />
             )}
             <AuthSubmit busy={reset.isSubmitting} busyLabel={reset.hasProof ? 'Resetting password…' : 'Sending link…'}>
               {reset.hasProof ? 'Reset password' : 'Send reset link'}
