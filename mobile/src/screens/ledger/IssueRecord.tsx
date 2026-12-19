@@ -94,29 +94,34 @@ export function decisionTrail(
 
 export function DocumentActions<Kind extends string>({
   kinds,
+  labels,
   context,
   download,
 }: {
   kinds: readonly Kind[];
+  labels?: Partial<Record<Kind, string>>;
   context: string;
   download: UseMutationResult<void, Error, Kind>;
 }) {
   return (
     <>
-      <Actions>
-        {kinds.map((kind) => {
-          const label = download.isPending && download.variables === kind ? 'Downloading…' : `Download ${kind}`;
-          return (
-            <Action
-              key={kind}
-              label={label}
-              accessibilityLabel={`${label} (${context})`}
-              disabled={download.isPending}
-              onPress={() => download.mutate(kind)}
-            />
-          );
-        })}
-      </Actions>
+      {!!kinds.length && (
+        <Actions>
+          {kinds.map((kind) => {
+            const text = labels?.[kind] ?? `Download ${kind}`;
+            const label = download.isPending && download.variables === kind ? 'Downloading…' : text;
+            return (
+              <Action
+                key={kind}
+                label={label}
+                accessibilityLabel={`${label} (${context})`}
+                disabled={download.isPending}
+                onPress={() => download.mutate(kind)}
+              />
+            );
+          })}
+        </Actions>
+      )}
       {download.isError && (
         <ErrorText>
           {apiErrorSentence(download.error, REGISTER_COPY.DOWNLOAD_FAILED, REGISTER_COPY.DOWNLOAD_FAILED)}

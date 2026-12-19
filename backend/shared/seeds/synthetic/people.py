@@ -15,7 +15,15 @@ User = get_user_model()
 def create_identity(person):
     user = User.objects.filter(email=person.email).first()
     if user is not None:
-        return _adopt_identity(person, user)
+        with atomic():
+            User.objects.filter(pk=user.pk).update(
+                date_joined=person.joined_at, email_verification_sent_at=person.joined_at + timedelta(seconds=6)
+            )
+            profile, account, preferences = ensure_defaults(user)
+            UserProfile.objects.filter(pk=profile.pk).update(created_at=person.joined_at)
+            UserAccount.objects.filter(pk=account.pk).update(created_at=person.joined_at)
+            UserPreferences.objects.filter(pk=preferences.pk).update(created_at=person.joined_at)
+        return user
     with atomic(), frozen(person.joined_at):
         user = User.objects.create_user(
             email=person.email,
@@ -34,25 +42,17 @@ def create_identity(person):
     return user
 
 
-def _adopt_identity(person, user):
-    with atomic():
-        User.objects.filter(pk=user.pk).update(
-            date_joined=person.joined_at, email_verification_sent_at=person.joined_at + timedelta(seconds=6)
-        )
-        profile, account, preferences = ensure_defaults(user)
-        UserProfile.objects.filter(pk=profile.pk).update(created_at=person.joined_at)
-        UserAccount.objects.filter(pk=account.pk).update(created_at=person.joined_at)
-        UserPreferences.objects.filter(pk=preferences.pk).update(created_at=person.joined_at)
-    return user
-
-
 def apply_person(person, user):
     with use_migrate(), atomic():
         profile = UserProfile.objects.get(user=user)
         account = profile.user_account
         _sign_up(person, profile, account)
         for device in person.devices:
-            _device(device, user)
+            with frozen(device.registered_at):
+                token = DeviceToken.objects.create(
+                    user=user, push_token=device.token, device_type=device.device_type, is_active=False
+                )
+            DeviceToken.objects.filter(pk=token.pk).update(last_used_at=device.last_used_at)
         if person.last_login:
             User.objects.filter(pk=user.pk).update(last_login=person.last_login)
         if person.status_changed_at:
@@ -76,11 +76,3 @@ def _sign_up(person, profile, account):
         profile.is_signup_completed = True
     with frozen(person.signup_completed_at or person.email_verified_at + timedelta(minutes=6)):
         profile.save()
-
-
-def _device(device, user):
-    with frozen(device.registered_at):
-        token = DeviceToken.objects.create(
-            user=user, push_token=device.token, device_type=device.device_type, is_active=False
-        )
-    DeviceToken.objects.filter(pk=token.pk).update(last_used_at=device.last_used_at)

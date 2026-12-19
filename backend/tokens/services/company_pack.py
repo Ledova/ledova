@@ -45,7 +45,7 @@ from users.models import UserProfile
 logger = logging.getLogger(__name__)
 
 PACK_FORMAT = "ledova-company-pack"
-PACK_VERSION = 3
+PACK_VERSION = 4
 MANIFEST = "manifest.json"
 README = "README.md"
 ARCHIVE_EPOCH = (1980, 1, 1, 0, 0, 0)

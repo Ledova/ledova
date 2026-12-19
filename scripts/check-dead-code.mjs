@@ -2,7 +2,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { sourceImports } from './source-imports.mjs';
+import { sourceFileImports } from './source-imports.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const require = createRequire(path.join(ROOT, 'package.json'));
@@ -126,7 +126,7 @@ export function checkDeadCode(root = ROOT) {
     if (source.parseDiagnostics.length) throw new Error(`Cannot parse ${relative(filename)}`);
     if (TEST.test(relative(filename)) || source.isDeclarationFile) roots.add(filename);
     const dependencies = [];
-    for (const { specifier, line } of sourceImports(ts, source.text, filename)) {
+    for (const { specifier, line } of sourceFileImports(ts, source)) {
       const targets = resolve(specifier, filename);
       dependencies.push(...targets.filter((target) => files.has(target)));
       if (
