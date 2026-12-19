@@ -3,14 +3,11 @@
 from __future__ import annotations
 
 import ast
-import importlib.util
 import unittest
-from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parent.parent / "check-test-shadowing.py"
-_spec = importlib.util.spec_from_file_location("check_test_shadowing", SCRIPT)
-gate = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(gate)
+from gate_loader import load_gate
+
+gate = load_gate("check-test-shadowing.py")
 
 
 def names(source: str):

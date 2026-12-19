@@ -1,4 +1,3 @@
-import importlib.util
 import json
 import tempfile
 import unittest
@@ -7,10 +6,9 @@ from copy import deepcopy
 from io import StringIO
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / "check-api-schema.py"
-SPEC = importlib.util.spec_from_file_location("check_api_schema", SCRIPT)
-gate = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(gate)
+from gate_loader import load_gate
+
+gate = load_gate("check-api-schema.py")
 
 
 class SchemaSnapshotTest(unittest.TestCase):
