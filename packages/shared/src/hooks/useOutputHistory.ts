@@ -50,7 +50,7 @@ function outputHistory<Row>(
   };
 }
 
-function useInspectionCopies(
+export function useInspectionCopyHistory(
   owner: OrderSubmissionOwner,
   token: string,
   guard: () => void,
@@ -58,7 +58,7 @@ function useInspectionCopies(
   session?: OrderSubmissionSession,
 ) {
   const apiClient = useApiClient();
-  return useQuery({
+  const copies = useQuery({
     queryKey: inspectionCopiesKey(owner, token),
     enabled,
     ...READ_TIMING,
@@ -73,9 +73,10 @@ function useInspectionCopies(
       return data.copies;
     },
   });
+  return outputHistory('Prepared copies', 'prepared copies', 'No inspection copies prepared yet.', copies);
 }
 
-function useCompanyPacks(
+export function useCompanyPackHistory(
   owner: OrderSubmissionOwner,
   company: string,
   guard: () => void,
@@ -83,7 +84,7 @@ function useCompanyPacks(
   session?: OrderSubmissionSession,
 ) {
   const apiClient = useApiClient();
-  return useQuery({
+  const packs = useQuery({
     queryKey: companyPacksKey(owner, company),
     enabled,
     ...READ_TIMING,
@@ -94,34 +95,5 @@ function useCompanyPacks(
       return data.packs;
     },
   });
-}
-
-export function useInspectionCopyHistory(
-  owner: OrderSubmissionOwner,
-  token: string,
-  guard: () => void,
-  enabled: boolean,
-  session?: OrderSubmissionSession,
-) {
-  return outputHistory(
-    'Prepared copies',
-    'prepared copies',
-    'No inspection copies prepared yet.',
-    useInspectionCopies(owner, token, guard, enabled, session),
-  );
-}
-
-export function useCompanyPackHistory(
-  owner: OrderSubmissionOwner,
-  company: string,
-  guard: () => void,
-  enabled: boolean,
-  session?: OrderSubmissionSession,
-) {
-  return outputHistory(
-    'Prepared packs',
-    'prepared packs',
-    'No company packs prepared yet.',
-    useCompanyPacks(owner, company, guard, enabled, session),
-  );
+  return outputHistory('Prepared packs', 'prepared packs', 'No company packs prepared yet.', packs);
 }
