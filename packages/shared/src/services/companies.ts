@@ -14,30 +14,23 @@ import type {
 import { arrayBufferConfig, blobConfig } from './files';
 
 export const getCompanies = (apiClient: AxiosInstance, page?: number, config?: AxiosRequestConfig) =>
-  page === undefined && config === undefined
-    ? apiClient.get<PaginatedResponse<CompanyListItem>>(COMPANY_ENDPOINTS.BASE)
-    : apiClient.get<PaginatedResponse<CompanyListItem>>(COMPANY_ENDPOINTS.BASE, {
-        ...config,
-        ...(page === undefined ? {} : { params: { page } }),
-      });
+  apiClient.get<PaginatedResponse<CompanyListItem>>(COMPANY_ENDPOINTS.BASE, {
+    ...config,
+    ...(page === undefined ? {} : { params: { page } }),
+  });
 
 export const registerCompany = (apiClient: AxiosInstance, data: CompanyRegistration, config?: AxiosRequestConfig) =>
   apiClient.post<CompanyRegistrationResponse>(COMPANY_ENDPOINTS.BASE, data, config);
 
 export const getCompany = (apiClient: AxiosInstance, uuid: string, config?: AxiosRequestConfig) =>
-  config === undefined
-    ? apiClient.get<Company>(COMPANY_ENDPOINTS.DETAIL(uuid))
-    : apiClient.get<Company>(COMPANY_ENDPOINTS.DETAIL(uuid), config);
+  apiClient.get<Company>(COMPANY_ENDPOINTS.DETAIL(uuid), config);
 
 export const updateCompany = (
   apiClient: AxiosInstance,
   uuid: string,
   data: CompanyUpdate,
   config?: AxiosRequestConfig,
-) =>
-  config === undefined
-    ? apiClient.patch<CompanyUpdateResponse>(COMPANY_ENDPOINTS.DETAIL(uuid), data)
-    : apiClient.patch<CompanyUpdateResponse>(COMPANY_ENDPOINTS.DETAIL(uuid), data, config);
+) => apiClient.patch<CompanyUpdateResponse>(COMPANY_ENDPOINTS.DETAIL(uuid), data, config);
 
 export const createCompanyPack = (
   apiClient: AxiosInstance,
