@@ -1,5 +1,3 @@
-// @vitest-environment jsdom
-
 import {
   CACHE_TIMING,
   COMPANY_TOKEN_ENDPOINTS,

@@ -1,5 +1,4 @@
 import contextlib
-import importlib.util
 import io
 import json
 import sys
@@ -9,10 +8,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-SCRIPT = Path(__file__).resolve().parents[1] / "test-backend.py"
-SPEC = importlib.util.spec_from_file_location("backend_command", SCRIPT)
-BACKEND = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(BACKEND)
+from gate_loader import load_gate
+
+BACKEND = load_gate("test-backend.py")
 
 
 class SQL:

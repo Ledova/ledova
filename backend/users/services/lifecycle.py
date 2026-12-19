@@ -7,13 +7,16 @@ from django.db.models import Q
 from django.db.models.deletion import Collector, ProtectedError, RestrictedError
 from django.utils import timezone
 from rest_framework import serializers
-from rest_framework.exceptions import AuthenticationFailed
 
 from authentication.email import normalize_email
 from authentication.managers.user import EmailLookupState
 from authentication.models import TermsAcceptance
 from authentication.services import TokenService
-from authentication.services.sessions import resolve_signup_email
+from authentication.services.sessions import (
+    require_current_password,
+    require_live_session,
+    resolve_signup_email,
+)
 from companies.models import CompanyAppointment, CompanyAuthorityRequest
 from shared.db import atomic, current_alias, use_operator
 from users.models import (
@@ -32,10 +35,8 @@ logger = logging.getLogger(__name__)
 def delete_account(user, *, current_password, session_jti):
     with atomic():
         user.refresh_from_db(from_queryset=user.__class__.objects.select_for_update(no_key=True))
-        if not user.is_active or not TokenService.is_session_live(session_jti):
-            raise AuthenticationFailed("Your session has expired. Sign in again.")
-        if not user.check_password(current_password):
-            raise serializers.ValidationError({"current_password": ["Current password is incorrect."]})
+        require_live_session(session_jti, user_active=user.is_active)
+        require_current_password(user, current_password)
         _erase_account(user)
 
 
@@ -88,8 +89,7 @@ def restart_signup(user, email, current_password):
             .first()
         )
         user.refresh_from_db(from_queryset=user.__class__.objects.select_for_update(no_key=True))
-        if not user.check_password(current_password):
-            raise serializers.ValidationError({"current_password": ["Current password is incorrect."]})
+        require_current_password(user, current_password)
         profile = UserProfile.objects.select_for_update(no_key=True).get(user=user)
         if profile.is_signup_completed:
             raise serializers.ValidationError(
