@@ -37,6 +37,7 @@ import ast
 import re
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parent.parent
 BACKEND = ROOT / "backend"
@@ -66,50 +67,41 @@ RULES = {
     ),
 }
 
-def decorator_names(node: ast.AST) -> list[str]:
-    names = []
-    for decorator in node.decorator_list:
-        target = decorator.func if isinstance(decorator, ast.Call) else decorator
-        names.append(ast.unparse(target))
-    return names
+
+class Summary(NamedTuple):
+    declared: bool
+    inert: bool
+    action: bool
+    serializers: frozenset[str]
+    builds_dict: bool
+    helpers: frozenset[str]
+
+
+def _decorator_flags(node: ast.AST) -> tuple[bool, bool, bool]:
+    names = [
+        ast.unparse(decorator.func if isinstance(decorator, ast.Call) else decorator)
+        for decorator in node.decorator_list
+    ]
+    schema = next((i for i, name in enumerate(names) if "extend_schema" in name), None)
+    action = next((i for i, name in enumerate(names) if name.endswith("action")), None)
+    declared = any(
+        isinstance(decorator, ast.Call)
+        and "extend_schema" in ast.unparse(decorator.func)
+        and any(keyword.arg in ("responses", "exclude") for keyword in decorator.keywords)
+        for decorator in node.decorator_list
+    )
+    return declared, schema is not None and action is not None and action < schema, action is not None
 
 
 def declares_schema(node: ast.AST) -> bool:
     """An @extend_schema that names neither responses nor exclude says nothing about the body."""
-    for decorator in node.decorator_list:
-        if not isinstance(decorator, ast.Call):
-            continue
-        target = ast.unparse(decorator.func)
-        if "extend_schema" not in target:
-            continue
-        if any(keyword.arg in ("responses", "exclude") for keyword in decorator.keywords):
-            return True
-    return False
+    return _decorator_flags(node)[0]
 
 
-def declaration_is_inert(node: ast.AST) -> bool:
-    """@extend_schema below @action is applied first and then wrapped away.
-
-    Decorators apply bottom-up, and drf-spectacular reads the annotation off the
-    outermost object. An @extend_schema under an @action is therefore silently
-    ignored: the schema keeps whatever get_serializer_class would have given it,
-    which is exactly the wrong shape this gate exists to refuse. It reads as a
-    declaration and is not one, so it is worse than no declaration at all.
-    """
-    names = decorator_names(node)
-    schema = next((i for i, name in enumerate(names) if "extend_schema" in name), None)
-    action = next((i for i, name in enumerate(names) if name.endswith("action")), None)
-    return schema is not None and action is not None and action < schema
-
-
-def is_action(node: ast.AST) -> bool:
-    return any(name.endswith("action") for name in decorator_names(node))
-
-
-def _locals_holding_serializers(node: ast.AST) -> dict[str, str]:
-    """Local names assigned a serializer instance, so `x = S(...)` then `Response(x.data)` is seen."""
+def _body_summary(node: ast.AST) -> tuple[frozenset[str], bool, frozenset[str]]:
+    nodes = list(ast.walk(node))
     held: dict[str, str] = {}
-    for statement in ast.walk(node):
+    for statement in nodes:
         if not isinstance(statement, ast.Assign) or not isinstance(statement.value, ast.Call):
             continue
         called = statement.value.func
@@ -118,7 +110,37 @@ def _locals_holding_serializers(node: ast.AST) -> dict[str, str]:
         for target in statement.targets:
             if isinstance(target, ast.Name):
                 held[target.id] = called.id
-    return held
+    serializers: set[str] = set()
+    helpers: set[str] = set()
+    builds_dict = False
+    for statement in nodes:
+        if not isinstance(statement, ast.Call):
+            continue
+        if isinstance(statement.func, ast.Name) and statement.func.id == "Response":
+            if (
+                not builds_dict
+                and statement.args
+                and _successful(statement)
+                and isinstance(statement.args[0], ast.Dict)
+                and statement.args[0].keys
+            ):
+                builds_dict = True
+            for inner in ast.walk(statement):
+                if isinstance(inner, ast.Call) and isinstance(inner.func, ast.Name):
+                    if inner.func.id.endswith("Serializer"):
+                        serializers.add(inner.func.id)
+                elif isinstance(inner, ast.Attribute) and isinstance(inner.value, ast.Name):
+                    serializer = held.get(inner.value.id)
+                    if serializer and inner.attr == "data":
+                        serializers.add(serializer)
+        elif (
+            isinstance(statement.func, ast.Attribute)
+            and isinstance(statement.func.value, ast.Name)
+            and statement.func.value.id == "self"
+            and statement.func.attr.startswith("_")
+        ):
+            helpers.add(statement.func.attr)
+    return frozenset(serializers), builds_dict, frozenset(helpers)
 
 
 def serializers_returned(node: ast.AST) -> set[str]:
@@ -129,23 +151,7 @@ def serializers_returned(node: ast.AST) -> set[str]:
     and a gate that only sees the first reports the tidier code and misses the
     other.
     """
-    found: set[str] = set()
-    held = _locals_holding_serializers(node)
-
-    for statement in ast.walk(node):
-        if not isinstance(statement, ast.Call):
-            continue
-        if not isinstance(statement.func, ast.Name) or statement.func.id != "Response":
-            continue
-        for inner in ast.walk(statement):
-            if isinstance(inner, ast.Call) and isinstance(inner.func, ast.Name):
-                if inner.func.id.endswith("Serializer"):
-                    found.add(inner.func.id)
-            elif isinstance(inner, ast.Attribute) and isinstance(inner.value, ast.Name):
-                serializer = held.get(inner.value.id)
-                if serializer and inner.attr == "data":
-                    found.add(serializer)
-    return found
+    return set(_body_summary(node)[0])
 
 
 def _successful(call: ast.Call) -> bool:
@@ -165,33 +171,10 @@ def _successful(call: ast.Call) -> bool:
     return True
 
 
-def builds_a_dict(node: ast.AST) -> bool:
-    """Returns a literal dict the generator cannot infer from a serializer."""
-    for statement in ast.walk(node):
-        if not isinstance(statement, ast.Call):
-            continue
-        if not isinstance(statement.func, ast.Name) or statement.func.id != "Response":
-            continue
-        if not statement.args or not _successful(statement):
-            continue
-        if isinstance(statement.args[0], ast.Dict) and statement.args[0].keys:
-            return True
-    return False
-
-
-def helpers_called(node: ast.AST) -> set[str]:
-    """Names of self._helper() calls made by this method."""
-    called = set()
-    for inner in ast.walk(node):
-        if (
-            isinstance(inner, ast.Call)
-            and isinstance(inner.func, ast.Attribute)
-            and isinstance(inner.func.value, ast.Name)
-            and inner.func.value.id == "self"
-            and inner.func.attr.startswith("_")
-        ):
-            called.add(inner.func.attr)
-    return called
+def summarize(node: ast.AST) -> Summary:
+    declared, inert, action = _decorator_flags(node)
+    serializers, builds_dict, helpers = _body_summary(node)
+    return Summary(declared, inert, action, serializers, builds_dict, helpers)
 
 
 def scan() -> tuple[list[str], int]:
@@ -211,9 +194,11 @@ def scan() -> tuple[list[str], int]:
 
         methods = [n for n in ast.walk(tree) if isinstance(n, DEFINITIONS)]
         by_name = {n.name: n for n in methods}
+        summaries = {n: summarize(n) for n in methods}
 
         for node in methods:
-            if declaration_is_inert(node):
+            summary = summaries[node]
+            if summary.inert:
                 findings.append(f"{relative}:{node.lineno} {node.name}: {INERT}")
                 continue
             if node.name.startswith("_"):
@@ -221,13 +206,13 @@ def scan() -> tuple[list[str], int]:
                 # to the routable methods that call it, which are what the schema
                 # documents.
                 continue
-            if declares_schema(node):
+            if summary.declared:
                 continue
-            returned = set(serializers_returned(node))
-            for helper in helpers_called(node):
+            returned = set(summary.serializers)
+            for helper in summary.helpers:
                 target = by_name.get(helper)
                 if target is not None:
-                    returned |= serializers_returned(target)
+                    returned |= summaries[target].serializers
             if returned:
                 findings.append(
                     f"{relative}:{node.lineno} {node.name} returns "
@@ -235,10 +220,10 @@ def scan() -> tuple[list[str], int]:
                 )
                 continue
 
-            builds = builds_a_dict(node) or any(
-                builds_a_dict(by_name[helper]) for helper in helpers_called(node) if helper in by_name
+            builds = summary.builds_dict or any(
+                summaries[by_name[helper]].builds_dict for helper in summary.helpers if helper in by_name
             )
-            if builds and is_action(node):
+            if builds and summary.action:
                 findings.append(
                     f"{relative}:{node.lineno} {node.name} returns a literal body: {UNDECLARED}"
                 )
