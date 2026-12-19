@@ -1,0 +1,315 @@
+import { useMemo, useState, type ReactNode } from 'react';
+import { generatePath } from 'react-router-dom';
+import {
+  DESTINATIONS,
+  HOLDER_TYPE_LABELS,
+  REGISTER_COPY,
+  REGISTER_ENTRY_COPY,
+  REGISTER_PARTICULARS_COPY,
+  formatDate,
+  formatDateTime,
+  awardSummary,
+  formatShortDate,
+  holdingFacts,
+  useCompanyMemberAccess,
+  useUserPreferences,
+  shareCount,
+  signedShares,
+  type ReadQuery,
+  useShareholder,
+} from '@ledova/shared';
+import { LinkRow, Section, LoadError, QueryLoadError, Loading, Failure } from '@components/Ledger';
+import { AddShareholder } from '@pages/company/ledger/shared/AddShareholder';
+import { Actions, Page, PageAction, PageLink } from '@components/Page';
+import { PageTitle } from '@components/PageTitle';
+import type { OwnerProps } from '@components/OwnerProps';
+import { ownerGuard } from '@pages/company/shared/ownerGuard';
+import { MemberDocuments } from './MemberDocuments';
+import { awardPath } from '@pages/company/ledger/shared/awards';
+
+const PRIVATE_NOTE =
+  'Particulars, history and awards show only to someone with a current company register appointment.';
+
+export function OwnShareholder({
+  owner,
+  currentOwner,
+  company,
+  member,
+}: OwnerProps & {
+  company: string;
+  member: string;
+}) {
+  const guard = useMemo(() => ownerGuard(owner, currentOwner), [owner, currentOwner]);
+  const data = useShareholder(owner, guard, company, member);
+  const preferenceRead = useUserPreferences();
+  const { appointments, sourceReady, authorised, settled, guardEdit } = data;
+  const access = useCompanyMemberAccess(company, () => crypto.randomUUID(), undefined, sourceReady);
+  const [changing, setChanging] = useState(false);
+  const [navigationError, setNavigationError] = useState(false);
+  const privately = (query: ReadQuery, noun: string, render: () => ReactNode) =>
+    appointments.isError ? (
+      <QueryLoadError query={appointments}>Your appointments could not be loaded.</QueryLoadError>
+    ) : !appointments.isSuccess || appointments.fetchStatus !== 'idle' ? (
+      <Loading>Loading your appointments…</Loading>
+    ) : !authorised ? (
+      <p className="text-sm text-text-muted">{PRIVATE_NOTE}</p>
+    ) : query.isError ? (
+      <LoadError retry={() => query.refetch()} busy={query.isFetching}>
+        {noun} could not be loaded.
+      </LoadError>
+    ) : !settled(query) ? (
+      <Loading>Loading {noun.toLowerCase()}…</Loading>
+    ) : (
+      render()
+    );
+
+  let title: string = DESTINATIONS.companyShareholder.title;
+  let content: ReactNode;
+  let details: ReactNode;
+  if (preferenceRead.isError)
+    content = <QueryLoadError query={preferenceRead}>Your account could not be loaded.</QueryLoadError>;
+  else if (data.classes.isPending) content = <Loading>Loading the register…</Loading>;
+  else if (data.classes.isError || data.registers.isError)
+    content = (
+      <LoadError
+        retry={() => {
+          void data.classes.refetch();
+          void data.registers.refetch();
+        }}
+        busy={data.classes.isFetching || data.registers.isFetching}
+      >
+        The register could not be loaded.
+      </LoadError>
+    );
+  else if (!data.company)
+    content = <p className="py-3 text-sm text-text-muted">This shareholder is not on a register you can read.</p>;
+  else if (!sourceReady) content = <Loading>Loading the register…</Loading>;
+  else {
+    const registers = data.registers.data ?? [];
+    const { holdings, former, recorded, canChange, canEdit } = data;
+    title = holdings.length
+      ? holdings[0].holder.name || HOLDER_TYPE_LABELS[holdings[0].holder.holderType]
+      : recorded?.name || former[0]?.row.name || REGISTER_PARTICULARS_COPY.UNNAMED_MEMBER;
+    const current = access.access?.associations.find((row) => row.member === member && row.current);
+    const invited = access.access?.invitations.find((row) => row.member === member && row.status === 'pending');
+    const className = (token: string) => {
+      const register = registers.find((item) => item.token.uuid === token);
+      return register ? `${register.token.name} · ${register.token.symbol}` : 'Share class';
+    };
+    const absent = (
+      <p className="py-3 text-sm text-text-muted">This shareholder is not on the register of {data.company.name}.</p>
+    );
+    if (!holdings.length && !former.length && !recorded) {
+      content =
+        appointments.isSuccess && appointments.fetchStatus === 'idle' && !authorised
+          ? absent
+          : privately(data.particulars, 'Their particulars', () => absent);
+    } else {
+      const label = holdings.length ? 'Change holdings' : 'Add shares';
+      content =
+        canChange && changing ? (
+          <AddShareholder
+            company={company}
+            classes={data.classes.data ?? []}
+            registers={registers}
+            member={member}
+            title={label}
+            hasRecipient
+            onClose={() => setChanging(false)}
+          />
+        ) : (
+          <Section title="Holdings">
+            {!holdings.length && <p className="text-sm text-text-muted">No current holding.</p>}
+            {holdings.length > 0 && (
+              <ul aria-label="Current holdings" className="divide-y divide-border-subtle">
+                {holdings.map(({ register, holder }) => (
+                  <li key={register.token.uuid} className="flex flex-col gap-1 py-3 text-sm first:pt-0 last:pb-0">
+                    <div className="flex items-baseline justify-between gap-3 font-medium text-text-primary">
+                      <h3 className="min-w-0 break-words">
+                        {register.token.name} · {register.token.symbol}
+                      </h3>
+                      <span className="shrink-0 whitespace-nowrap tabular-nums">{shareCount(holder.balance)}</span>
+                    </div>
+                    <p className="break-words text-xs text-text-muted">{holdingFacts({ register, holder })}</p>
+                    {holder.name && holder.name !== title && (
+                      <p className="break-words text-xs text-text-muted">Name for this class: {holder.name}</p>
+                    )}
+                    {holder.holderType === 'unidentified' && (
+                      <p className="text-sm text-text-muted">{REGISTER_COPY.UNIDENTIFIED_NOTE}</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {former.map(({ register, row }) => (
+              <p key={`${register.token.uuid}/${row.uuid}`} className="text-sm text-text-muted">
+                {register.token.name} · {shareCount(row.sharesAtCessation)}, ceased{' '}
+                {formatShortDate(row.ceasedOn, 'Not recorded')}
+                {row.returnedOn ? ` · returned ${formatShortDate(row.returnedOn)}` : ''}
+                {row.correctedBy ? ' · cessation corrected' : ''}
+              </p>
+            ))}
+            {canChange && (
+              <Actions>
+                <PageAction label={label} onClick={() => setChanging(true)} />
+              </Actions>
+            )}
+          </Section>
+        );
+      details = (
+        <>
+          {authorised && data.awards.isError && (
+            <Section title="Employee awards">
+              <QueryLoadError query={data.awards}>Employee awards could not be loaded.</QueryLoadError>
+            </Section>
+          )}
+          {settled(data.awards) && !!data.awards.data?.length && (
+            <Section title="Employee awards">
+              <ul aria-label="Employee awards" className="divide-y divide-border-subtle">
+                {data.awards.data.map((award) => (
+                  <li key={award.uuid}>
+                    <LinkRow
+                      to={awardPath(award.token, award.uuid, company)}
+                      state={{ registerCompany: company, registerToken: award.token }}
+                      label={className(award.token)}
+                      context={`employee award, agreement ${formatDate(award.termsOn)}`}
+                      figure={
+                        <span className="shrink-0 whitespace-nowrap font-medium tabular-nums text-text-primary">
+                          {awardSummary(award).figure}
+                        </span>
+                      }
+                    >
+                      <span className="block text-xs text-text-muted">{awardSummary(award).facts}</span>
+                    </LinkRow>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex justify-end">
+                <PageLink
+                  to={`${DESTINATIONS.companyRegister.path}?company=${company}#awards`}
+                  state={{ registerCompany: company }}
+                  label="All awards"
+                  context="employee share scheme"
+                />
+              </div>
+            </Section>
+          )}
+          <Section title="Shareholder details">
+            <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+              <div className="min-w-0 flex-1 basis-36 space-y-1">
+                {privately(data.particulars, 'Their particulars', () => (
+                  <>
+                    <p className="break-words font-medium text-text-primary">{recorded?.name || title}</p>
+                    <p className="whitespace-pre-line break-words text-text-muted">
+                      {recorded?.residentialAddress ? (
+                        <>
+                          <span className="sr-only">Residential address: </span>
+                          {recorded.residentialAddress}
+                        </>
+                      ) : (
+                        'Residential address not recorded'
+                      )}
+                    </p>
+                  </>
+                ))}
+                {recorded?.followsProfile && (
+                  <p className="text-text-muted">{REGISTER_PARTICULARS_COPY.FOLLOWS_PROFILE}</p>
+                )}
+              </div>
+              {canEdit && (
+                <PageLink
+                  to={generatePath(DESTINATIONS.companyRegisterParticulars.path, { member })}
+                  label="Edit"
+                  context="particulars"
+                  onClick={(event) => {
+                    try {
+                      guardEdit();
+                      setNavigationError(false);
+                    } catch {
+                      event.preventDefault();
+                      setNavigationError(true);
+                    }
+                  }}
+                />
+              )}
+            </div>
+            {navigationError && (
+              <Failure>Refresh the register and your current appointment before changing particulars.</Failure>
+            )}
+            {access.access && (
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-4 text-sm">
+                <div className="min-w-0 flex-1 basis-36 space-y-1">
+                  <p className="font-medium text-text-primary">Member access</p>
+                  <p className="text-text-muted">
+                    {current
+                      ? 'Can view their holdings and history.'
+                      : invited
+                        ? `Invitation pending until ${formatDateTime(invited.acceptanceDeadline)}.`
+                        : 'No access yet.'}
+                  </p>
+                </div>
+                {!current && !invited && (
+                  <PageLink
+                    to={`${DESTINATIONS.companyRegister.path}?company=${company}#member-access`}
+                    state={{ registerCompany: company, inviteMember: member }}
+                    label="Invite"
+                    context="to their records"
+                  />
+                )}
+              </div>
+            )}
+          </Section>
+          <Section title="History">
+            {privately(data.entries, 'Their history', () =>
+              data.entries.data?.length ? (
+                <ul className="divide-y divide-border-subtle">
+                  {data.entries.data.map(({ token, entry }) => (
+                    <li key={entry.uuid} className="flex flex-col gap-1 py-3 text-sm">
+                      <p className="flex items-baseline justify-between gap-3 font-medium text-text-primary">
+                        <span className="min-w-0 break-words">{REGISTER_ENTRY_COPY.ENTRY_KINDS[entry.kind]}</span>
+                        <span className="shrink-0 whitespace-nowrap tabular-nums">
+                          {signedShares(
+                            entry.changes
+                              .filter((change) => change.member === member)
+                              .reduce((sum, change) => sum + BigInt(change.shares), 0n),
+                          )}{' '}
+                          shares
+                        </span>
+                      </p>
+                      <p className="break-words text-xs text-text-muted">
+                        {formatShortDate(entry.effectiveOn)} · {className(token)}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-text-muted">No changes yet.</p>
+              ),
+            )}
+          </Section>
+        </>
+      );
+    }
+  }
+  return (
+    <PageTitle.Provider value={title}>
+      <Page
+        documentTitle={DESTINATIONS.companyShareholder.title}
+        back={{ state: company ? { registerCompany: company } : undefined }}
+      >
+        {content}
+        {data.company && (
+          <MemberDocuments
+            owner={owner}
+            guard={guard}
+            company={company}
+            member={member}
+            sourceReady={sourceReady}
+            holdings={data.documentHoldings}
+          />
+        )}
+        {details}
+      </Page>
+    </PageTitle.Provider>
+  );
+}
