@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Outcome, Row, Rows, Failure } from '@components/Ledger';
 import { FormActions, PageAction } from '@components/Page';
 import { RegisterChanges } from '@components/RegisterChanges';
+import { useReturnFocus } from '@hooks/useReturnFocus';
 import { BROWSER_FILES } from '@utils/saveFile';
 
 type Editing = { onEditingChange?: (entry: string, open: boolean) => void };
@@ -30,25 +31,13 @@ export function ClassCertificate({ sourceKey, onEditingChange, ...source }: Clas
 function CertificateRequest({ onEditingChange, ...source }: ClassCertificateSource & Editing) {
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
-  const returnFocus = useRef(false);
   useEffect(() => {
     onEditingChange?.(source.entry.uuid, open);
     return () => onEditingChange?.(source.entry.uuid, false);
   }, [onEditingChange, open, source.entry.uuid]);
-  useEffect(() => {
-    if (!open && returnFocus.current) {
-      returnFocus.current = false;
-      opener.current?.focus();
-    }
-  }, [open]);
+  useReturnFocus(open, true, opener);
   return open ? (
-    <CertificateForm
-      {...source}
-      close={() => {
-        returnFocus.current = true;
-        setOpen(false);
-      }}
-    />
+    <CertificateForm {...source} close={() => setOpen(false)} />
   ) : (
     <PageAction
       ref={opener}

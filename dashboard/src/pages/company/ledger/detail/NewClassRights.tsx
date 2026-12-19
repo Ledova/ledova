@@ -1,7 +1,8 @@
-import { useEffect, useRef, type Ref, type RefObject } from 'react';
+import type { Ref, RefObject } from 'react';
 import { classRightsOpeningDraft, rightsDetailsRecorded, type useNewClassRights } from '@ledova/shared';
 import { Failure, Outcome } from '@components/Ledger';
 import { PageAction } from '@components/Page';
+import { useReturnFocus } from '@hooks/useReturnFocus';
 import { RightsEditor } from './ClassRightsEditor';
 import { RightsSummary } from './ClassRightsSummary';
 
@@ -44,14 +45,7 @@ export function NewClassRights({
   editActionRef: RefObject<HTMLButtonElement | null>;
 }) {
   const revision = rights.saved;
-  const wasEditing = useRef(false);
-  useEffect(() => {
-    if (rights.editor) wasEditing.current = true;
-    else if (wasEditing.current && !rights.busy && !rights.pending && editActionRef.current) {
-      wasEditing.current = false;
-      editActionRef.current.focus();
-    }
-  }, [rights.editor, rights.busy, rights.pending, editActionRef]);
+  useReturnFocus(!!rights.editor, !rights.busy && !rights.pending, editActionRef);
   return (
     <div className="space-y-4">
       <div className="space-y-1">

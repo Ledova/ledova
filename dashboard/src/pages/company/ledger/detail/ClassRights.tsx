@@ -1,8 +1,9 @@
-import { useEffect, useRef, type Ref, type RefObject } from 'react';
+import { useRef, type Ref, type RefObject } from 'react';
 import { rightsDetailsRecorded, type useClassRights } from '@ledova/shared';
 import { Failure, LoadError, Loading, Outcome, Section, ShowMore } from '@components/Ledger';
 import { LoadMore } from '@components/List';
 import { FormActions, PageAction } from '@components/Page';
+import { useReturnFocus } from '@hooks/useReturnFocus';
 import { RightsEditor } from './ClassRightsEditor';
 import { RightsSummary } from './ClassRightsSummary';
 
@@ -41,14 +42,7 @@ export function ClassRights({
 }) {
   const ownEditAction = useRef<HTMLButtonElement>(null);
   const editAction = editActionRef ?? ownEditAction;
-  const wasEditing = useRef(false);
-  useEffect(() => {
-    if (rights.editor) wasEditing.current = true;
-    else if (wasEditing.current && rights.ready && !rights.busy && !rights.pending && editAction.current) {
-      wasEditing.current = false;
-      editAction.current.focus();
-    }
-  }, [rights.editor, rights.ready, rights.busy, rights.pending, editAction]);
+  useReturnFocus(!!rights.editor, rights.ready && !rights.busy && !rights.pending, editAction);
   if (!rights.tokenReady) return null;
   const content = (
     <>
