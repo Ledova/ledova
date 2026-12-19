@@ -47,7 +47,7 @@ import { ParticularsChanges } from './ParticularsChanges';
 import { RegisterTaskPage } from './RegisterTaskPage';
 import { useRecordFocus } from '../../hooks/useRecordFocus';
 import { useLedgerStyles } from './useLedgerStyles';
-import { useRegisterReadCheck } from './useRegisterReadCheck';
+import { settledQueryGuard, useRegisterReadCheck } from './useRegisterReadCheck';
 
 const TITLE = DESTINATIONS.companyRegister.tasks.corrections;
 const LEDE = REGISTER_INTRO.corrections;
@@ -199,13 +199,7 @@ function ClassChanges({
   const settled = sourceReady && readable && appointments.fetchStatus === 'idle';
   const entriesReady = settled && !history.isPending && !history.hasError && !history.isFetching;
   const importsReady = settled && imports.isSuccess && imports.fetchStatus === 'idle';
-  const settledGuard = (queryKey: readonly unknown[], noun: string) => () => {
-    check();
-    const state = client.getQueryState(queryKey);
-    if (state?.status !== 'success' || state.fetchStatus !== 'idle')
-      throw new Error(`Refresh the ${noun} before continuing.`);
-  };
-  const importGuard = settledGuard(importsKey(owner, token), 'opening records');
+  const importGuard = settledQueryGuard(check, client, importsKey(owner, token), 'opening records');
   const [openingReview, setOpeningReview] = useState<string | null>(null);
   const openingChanged = useCallback((uuid: string, open: boolean) => {
     setOpeningReview((current) => (open ? uuid : current === uuid ? null : current));
