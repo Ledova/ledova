@@ -114,15 +114,24 @@ export function checkHolders(
     data.token !== token.uuid ||
     data.sequence !== token.sequence ||
     data.issuedSupply !== token.issuedSupply ||
+    !wholeQuantity(data.issuedSupply) ||
     !ownershipCount(data.count) ||
-    data.results.length > PAGE_SIZE ||
-    data.results.length > data.count ||
-    (data.results.length > 0 && (page - 1) * PAGE_SIZE + data.results.length > data.count) ||
     data.count !== token.totalHolders ||
-    new Set(data.results.map(({ member }) => member)).size !== data.results.length ||
-    data.results.some(({ balance }) => !wholeQuantity(balance) || balance === '0') ||
-    data.results.reduce((total, { balance }) => total + BigInt(balance), 0n) > BigInt(data.issuedSupply)
+    !Number.isSafeInteger(page) ||
+    page < 1
   )
+    throw new Error('Shareholder quantities do not match this ownership snapshot.');
+  const pages = Math.max(1, Math.ceil(data.count / PAGE_SIZE));
+  if (
+    page > pages ||
+    data.results.length !== Math.min(PAGE_SIZE, data.count - (page - 1) * PAGE_SIZE) ||
+    new Set(data.results.map(({ member }) => member)).size !== data.results.length ||
+    data.results.some(({ balance }) => !wholeQuantity(balance) || balance === '0')
+  )
+    throw new Error('Shareholder quantities do not match this ownership snapshot.');
+  const holdings = data.results.reduce((total, { balance }) => total + BigInt(balance), 0n);
+  const issued = BigInt(data.issuedSupply);
+  if (holdings > issued || (pages === 1 && holdings !== issued))
     throw new Error('Shareholder quantities do not match this ownership snapshot.');
   return data;
 }
