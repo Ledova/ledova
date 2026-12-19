@@ -236,3 +236,35 @@ export function FormActions({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+export function OutputActions(props: {
+  target: unknown;
+  context: string;
+  busy: 'preview' | 'download' | null;
+  blocked: boolean;
+  download: () => Promise<void>;
+  previewRef?: Ref<HTMLButtonElement>;
+}) {
+  const { target, context, busy, blocked, download, previewRef } = props;
+  const common = { primary: true, context, disabled: blocked };
+  return target ? (
+    <PageAction
+      {...common}
+      key="download"
+      label="Download"
+      busy={busy === 'download'}
+      busyLabel="Downloading…"
+      onClick={() => void download()}
+    />
+  ) : (
+    <PageAction
+      {...common}
+      key="preview"
+      ref={previewRef}
+      type="submit"
+      label="Preview"
+      busy={busy === 'preview'}
+      busyLabel="Preparing preview…"
+    />
+  );
+}

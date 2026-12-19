@@ -10,7 +10,7 @@ import {
 } from '@ledova/shared';
 import { useEffect, useRef, useState } from 'react';
 import { Outcome, Row, Rows, Failure } from '@components/Ledger';
-import { FormActions, PageAction } from '@components/Page';
+import { FormActions, OutputActions, PageAction } from '@components/Page';
 import { RegisterChanges } from '@components/RegisterChanges';
 import { BROWSER_FILES } from '@utils/saveFile';
 
@@ -95,30 +95,14 @@ function CertificateForm({ register, entry, guard, sourceReady, close }: ClassCe
       <Outcome>{downloaded && 'The unsigned certificate was downloaded.'}</Outcome>
       <FormActions>
         <PageAction label="Cancel" context={context} disabled={!!busy} onClick={close} />
-        {target ? (
-          <PageAction
-            key="download"
-            primary
-            label="Download"
-            context={context}
-            busy={busy === 'download'}
-            busyLabel="Downloading…"
-            disabled={blocked}
-            onClick={() => void download()}
-          />
-        ) : (
-          <PageAction
-            key="preview"
-            ref={previewButton}
-            type="submit"
-            primary
-            label="Preview"
-            context={context}
-            busy={busy === 'preview'}
-            busyLabel="Preparing preview…"
-            disabled={blocked}
-          />
-        )}
+        <OutputActions
+          target={target}
+          context={context}
+          busy={busy}
+          blocked={blocked}
+          download={download}
+          previewRef={previewButton}
+        />
       </FormActions>
     </form>
   );

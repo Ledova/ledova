@@ -12,7 +12,7 @@ import {
 } from '@ledova/shared';
 import { type QueryKey, useQueryClient } from '@tanstack/react-query';
 import { LoadError, Outcome, Row, Rows, Section, Failure } from '@components/Ledger';
-import { Actions, FormActions, PageAction } from '@components/Page';
+import { Actions, FormActions, OutputActions, PageAction } from '@components/Page';
 import { ErrorSummary } from '@components/ErrorSummary';
 import { useErrorSummary } from '@hooks/useErrorSummary';
 import { BROWSER_FILES } from '@utils/saveFile';
@@ -173,29 +173,7 @@ function InspectionForm({ onPrepared, close, ...source }: InspectionSource & { c
         <FormActions>
           <PageAction label="Cancel" context="inspection copy" disabled={!!busy} onClick={close} />
           {target && <PageAction label="Edit" context="request" disabled={blocked} onClick={() => setTarget(null)} />}
-          {target ? (
-            <PageAction
-              key="download"
-              primary
-              label="Download"
-              context="inspection copy"
-              busy={busy === 'download'}
-              busyLabel="Downloading…"
-              disabled={blocked}
-              onClick={() => void download()}
-            />
-          ) : (
-            <PageAction
-              key="preview"
-              type="submit"
-              primary
-              label="Preview"
-              context="inspection copy"
-              busy={busy === 'preview'}
-              busyLabel="Preparing preview…"
-              disabled={blocked}
-            />
-          )}
+          <OutputActions target={target} context="inspection copy" busy={busy} blocked={blocked} download={download} />
         </FormActions>
       </form>
     </Section>
