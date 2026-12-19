@@ -135,10 +135,6 @@ def policy_findings(installed, rendered):
     return findings
 
 
-def classification_findings(tables):
-    return [UNCLASSIFIED_TABLE.format(table=table) for table in sorted(set(tables) - CLASSIFIED_TABLES)]
-
-
 def relation_findings(relations, tables):
     findings = []
     for table in tables:
@@ -189,7 +185,7 @@ class Command(BaseCommand):
         rendered, _, would_be = would_be_installed(owner, tables, helpers)
 
         findings = (
-            classification_findings(public_tables)
+            [UNCLASSIFIED_TABLE.format(table=table) for table in sorted(set(public_tables) - CLASSIFIED_TABLES)]
             + relation_findings(relations, tables)
             + policy_findings(installed, rendered)
             + helper_findings(functions, would_be)
