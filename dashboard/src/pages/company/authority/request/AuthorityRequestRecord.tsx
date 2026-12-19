@@ -1,5 +1,5 @@
 import { SITE_PATHS } from '@utils/paths';
-import { useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import {
   AUTHORITY_REQUEST_TONES,
   COMPANY_SIGNUP_DECLARATION,
@@ -7,6 +7,7 @@ import {
   authorityRequestStatus,
   formatDateTime,
   requestScopeLabels,
+  useRevocationConfirmation,
   type AuthorityRequestRecordProps,
   APPOINTMENT_STATUS_LABELS,
 } from '@ledova/shared';
@@ -34,13 +35,8 @@ export function AuthorityRequestRecord({
   const [declarationShown, setDeclarationShown] = useState(false);
   const declarationId = useId();
   const reasonId = useId();
-  const [confirmingRevocation, setConfirmingRevocation] = useState<symbol | null>(null);
-  const revocationConfirmation = useRef<symbol | null>(null);
   const appointment = request.appointment;
-  const closeRevocationConfirmation = () => {
-    revocationConfirmation.current = null;
-    setConfirmingRevocation(null);
-  };
+  const revocation = useRevocationConfirmation(blocked, appointment?.status === 'revoked', onRevoke);
   return (
     <>
       <Section title="Request">
@@ -171,26 +167,15 @@ export function AuthorityRequestRecord({
             another initial self-declaration. Its declaration and evidence remain retained.
           </p>
           <Modal
-            isOpen={!!confirmingRevocation}
-            onClose={closeRevocationConfirmation}
+            isOpen={revocation.open}
+            onClose={revocation.close}
             title="Revoke appointment permanently?"
             confirmLabel="Revoke"
             destructive
             busy={action === 'revoke'}
             busyLabel="Revoking…"
-            confirmDisabled={!confirmingRevocation || blocked || appointment.status === 'revoked'}
-            onConfirm={() => {
-              if (
-                !confirmingRevocation ||
-                revocationConfirmation.current !== confirmingRevocation ||
-                blocked ||
-                appointment.status === 'revoked'
-              )
-                return;
-              void onRevoke()
-                .catch(() => undefined)
-                .finally(closeRevocationConfirmation);
-            }}
+            confirmDisabled={revocation.disabled}
+            onConfirm={revocation.confirm}
           >
             <p className="text-sm text-text-primary">
               Permanently remove your appointment for {request.companyIdentityRaw.name}? You will lose this
@@ -241,12 +226,7 @@ export function AuthorityRequestRecord({
               context={`appointment for ${request.companyIdentityRaw.name}`}
               describedBy={appointment.revocationBlockedReason ? reasonId : undefined}
               disabled={blocked || !!appointment.revocationBlockedReason}
-              onClick={() => {
-                if (blocked || appointment.revocationBlockedReason || revocationConfirmation.current) return;
-                const confirmation = Symbol();
-                revocationConfirmation.current = confirmation;
-                setConfirmingRevocation(confirmation);
-              }}
+              onClick={() => revocation.begin(appointment.revocationBlockedReason)}
             />
           )}
           {appointment && appointment.status !== 'revoked' && appointment.revocationBlockedReason && (

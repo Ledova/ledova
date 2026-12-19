@@ -1,6 +1,31 @@
+import re
 from pathlib import Path
 
 from shared.db.roles import quoted_roles
+
+BACKEND = Path(__file__).resolve().parents[2]
+
+
+def guard_path(app, name):
+    return BACKEND / app / "db" / "guards" / f"{name}.sql"
+
+
+def guard_file(app, name, *, table=None, require_table=False):
+    return database_file_installer(guard_path(app, name), table=table, require_table=require_table)
+
+
+def function_source(source, name):
+    matches = list(
+        re.finditer(
+            rf"CREATE (?:OR REPLACE )?FUNCTION (?:public[.])?{re.escape(name)}\("
+            r".*?(?P<tag>\$[A-Za-z0-9_]*\$).*?(?P=tag);",
+            source,
+            re.DOTALL,
+        )
+    )
+    if not matches:
+        raise ValueError(f"Missing database guard function {name}")
+    return matches[-1].group().replace("CREATE FUNCTION", "CREATE OR REPLACE FUNCTION", 1)
 
 
 def install_database_file(path, schema_editor, table=None, require_table=False):

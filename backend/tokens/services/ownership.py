@@ -28,8 +28,14 @@ def _company_snapshot(actor, company_id):
         yield company
 
 
-def _registers(tokens):
-    return {
+def company_ownership(*, actor, company_id):
+    with _company_snapshot(actor, company_id) as company:
+        return _ownership_summary(company)
+
+
+def _ownership_summary(company, *, member_id=None):
+    tokens = list(ShareToken.objects.filter(company=company).order_by("name", "uuid"))
+    registers = {
         register.token_id: register
         for register in ShareRegister.objects.filter(token__in=tokens).annotate(
             recorded_at=Subquery(
@@ -39,16 +45,6 @@ def _registers(tokens):
             )
         )
     }
-
-
-def company_ownership(*, actor, company_id):
-    with _company_snapshot(actor, company_id) as company:
-        return _ownership_summary(company)
-
-
-def _ownership_summary(company, *, member_id=None):
-    tokens = list(ShareToken.objects.filter(company=company).order_by("name", "uuid"))
-    registers = _registers(tokens)
     positions = RegisterPosition.objects.filter(register__token__in=tokens, shares__gt=0)
     quantities = {
         row["register_id"]: row
