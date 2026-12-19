@@ -148,6 +148,15 @@ it('explores exact bounded company ownership and withholds incomplete, failed an
     holders: [],
     totalHolders: 0,
   };
+  const split = {
+    ...ordinary,
+    issuedSupply: '100',
+    totalHolders: 2,
+    holders: [
+      { ...ordinary.holders[0], member: 'split-a', name: 'Split holder A', balance: '65', percentage: 65 },
+      { ...ordinary.holders[0], member: 'split-b', name: 'Split holder B', balance: '35', percentage: 35 },
+    ],
+  };
   expect(ownershipSummary([ordinary, preference])).toEqual({
     issued: '9007199254741000',
     shareholders: 28,
@@ -194,7 +203,7 @@ it('explores exact bounded company ownership and withholds incomplete, failed an
         mode === 'many' || mode.startsWith('draft-')
           ? inventory()
           : [
-              mode === 'zero' ? empty : ordinary,
+              mode.startsWith('split-') ? split : mode === 'zero' ? empty : ordinary,
               mode === 'unopened' ? unopened : mode === 'issued' ? allottedPreference : preference,
             ],
         mode === 'issued' ? { preference: 2 } : {},
@@ -204,6 +213,18 @@ it('explores exact bounded company ownership and withholds incomplete, failed an
     if (url === COMPANY_TOKEN_ENDPOINTS.OWNERSHIP_HOLDERS('ordinary')) {
       if (mode === 'denied') throw { response: { status: 404 } };
       if (mode === 'pending-holders') return pendingHolders;
+      if (mode.startsWith('split-')) {
+        const page = holderPage(split, config?.params ?? {});
+        const results =
+          mode === 'split-empty'
+            ? []
+            : mode === 'split-single'
+              ? page.data.results.slice(0, 1)
+              : mode === 'split-short'
+                ? page.data.results.map((holder, index) => (index === 1 ? { ...holder, balance: '15' } : holder))
+                : page.data.results;
+        return { data: { ...page.data, results } };
+      }
       return holderPage(mode === 'zero' ? empty : ordinary, config?.params ?? {});
     }
     if (url === COMPANY_TOKEN_ENDPOINTS.OWNERSHIP_HOLDERS('preference'))
@@ -385,6 +406,23 @@ it('explores exact bounded company ownership and withholds incomplete, failed an
   await refresh();
   fireEvent.click(await screen.findByRole('button', { name: 'Explore ordinary shares (ORDINARY)' }));
   expect(await screen.findByText('No current shareholders yet.')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Back to overview' }));
+  for (const incomplete of ['split-empty', 'split-single', 'split-short']) {
+    mode = incomplete;
+    await refresh();
+    fireEvent.click(await screen.findByRole('button', { name: 'Explore ordinary shares (ORDINARY)' }));
+    expect(await screen.findByText('The class’s shareholders could not be confirmed.')).toBeTruthy();
+    expect(screen.queryByText('Split holder A')).toBeNull();
+    expect(screen.queryByText('Split holder B')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to overview' }));
+  }
+  mode = 'split-valid';
+  await refresh();
+  fireEvent.click(await screen.findByRole('button', { name: 'Explore ordinary shares (ORDINARY)' }));
+  expect(await screen.findByText('Split holder A')).toBeTruthy();
+  expect(screen.getByText('Split holder B')).toBeTruthy();
+  expect(screen.queryByText('The class’s shareholders could not be confirmed.')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Back to overview' }));
   mode = 'unopened';
   await refresh();
