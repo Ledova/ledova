@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Keyboard, Text, View } from 'react-native';
 import { useNavigation, type RouteProp, usePreventRemove } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -16,6 +16,7 @@ import { Action, Fact, FormActions, LoadError, Loading, Rows, Section, ErrorText
 import { Page } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
 import { Field } from '../../components/Field';
+import { useFormGuard } from '../../hooks/useFormGuard';
 import { useOwnerGuard } from '../../hooks/useOwnerGuard';
 import { useRetainedCompanyScope, type RetainedCompanyScopeProps } from '../../hooks/useRetainedCompanyScope';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
@@ -107,29 +108,18 @@ function OwnParticulars({
       label: found.label,
       particulars: found.particulars.data,
     });
-  const live = useRef({ ready: false, appointment: '' });
-  useLayoutEffect(() => {
-    live.current = {
-      ready:
-        available &&
-        classes.isSuccess &&
-        !classes.isFetching &&
-        appointments.isSuccess &&
-        !appointments.isFetching &&
-        found?.company.uuid === company &&
-        !stale &&
-        !recorded?.followsProfile,
-      appointment: found?.company.uuid === company ? found.company.appointment.uuid : '',
-    };
-  });
-  const expectedAppointment = context?.appointment.uuid;
-  const formGuard = useMemo(
-    () => () => {
-      guard();
-      if (!live.current.ready || live.current.appointment !== expectedAppointment)
-        throw new Error('Your preparation appointment changed. Reopen this form.');
-    },
-    [guard, expectedAppointment],
+  const formGuard = useFormGuard(
+    guard,
+    available &&
+      classes.isSuccess &&
+      !classes.isFetching &&
+      appointments.isSuccess &&
+      !appointments.isFetching &&
+      found?.company.uuid === company &&
+      !stale &&
+      !recorded?.followsProfile,
+    found?.company.uuid === company ? found.company.appointment.uuid : '',
+    context?.appointment.uuid,
   );
   const formReady = fresh && !recorded?.followsProfile && found?.company.appointment.uuid === context?.appointment.uuid;
   const retry = () => {
