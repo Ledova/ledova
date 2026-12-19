@@ -1,5 +1,4 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { AxiosInstance } from 'axios';
 import { READ_TIMING } from '../constants/api';
 import { getRegisterAwards } from '../services/register-awards';
 import { getRegisterEntries } from '../services/register-entries';
@@ -28,41 +27,6 @@ export function entriesKey(owner: OrderSubmissionOwner, token: string) {
   return [...registerEntriesKey(owner), token];
 }
 
-async function readMemberEntries(
-  apiClient: AxiosInstance,
-  tokens: string[],
-  member: string,
-  guard: () => void,
-  session?: OrderSubmissionSession,
-) {
-  const classes = await Promise.all(
-    tokens.map(async (token) => {
-      const rows = await readEveryPage((page) =>
-        guardedCall(guard, () =>
-          getRegisterEntries(
-            apiClient,
-            token,
-            { member, page },
-            { ...session?.requestConfig(), ledovaSubmissionGuard: guard },
-          ),
-        ),
-      );
-      if (rows.some((row) => !row.changes.some((change) => change.member === member)))
-        throw new Error('The register answered with entries for another member.');
-      if (rows.some((row) => row.changes.some((change) => !/^-?\d+$/.test(String(change.shares)))))
-        throw new Error('The register entries did not give whole share changes.');
-      return firstOfEach(rows, ({ uuid }) => uuid).map((entry) => ({ token, entry }));
-    }),
-  );
-  return classes
-    .flat()
-    .sort(
-      (left, right) =>
-        right.entry.effectiveOn.localeCompare(left.entry.effectiveOn) ||
-        Date.parse(right.entry.recordedAt) - Date.parse(left.entry.recordedAt),
-    );
-}
-
 export function useShareholder(
   owner: OrderSubmissionOwner,
   guard: () => void,
@@ -81,7 +45,34 @@ export function useShareholder(
   const entries = useQuery({
     queryKey: [...registerEntriesKey(owner), 'member', member, ...tokens],
     enabled: available && tokens.length > 0,
-    queryFn: () => readMemberEntries(apiClient, tokens, member, guard, session),
+    queryFn: async () => {
+      const classes = await Promise.all(
+        tokens.map(async (token) => {
+          const rows = await readEveryPage((page) =>
+            guardedCall(guard, () =>
+              getRegisterEntries(
+                apiClient,
+                token,
+                { member, page },
+                { ...session?.requestConfig(), ledovaSubmissionGuard: guard },
+              ),
+            ),
+          );
+          if (rows.some((row) => !row.changes.some((change) => change.member === member)))
+            throw new Error('The register answered with entries for another member.');
+          if (rows.some((row) => row.changes.some((change) => !/^-?\d+$/.test(String(change.shares)))))
+            throw new Error('The register entries did not give whole share changes.');
+          return firstOfEach(rows, ({ uuid }) => uuid).map((entry) => ({ token, entry }));
+        }),
+      );
+      return classes
+        .flat()
+        .sort(
+          (left, right) =>
+            right.entry.effectiveOn.localeCompare(left.entry.effectiveOn) ||
+            Date.parse(right.entry.recordedAt) - Date.parse(left.entry.recordedAt),
+        );
+    },
     ...READ_TIMING,
   });
   const awards = useQuery({
