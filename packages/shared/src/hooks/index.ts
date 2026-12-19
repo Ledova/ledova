@@ -107,7 +107,7 @@ export type { DocumentHolding } from './useMemberDocuments';
 export { allotmentsKey } from './useRegisterAllotments';
 export { useInvestorIssues } from './useInvestorIssues';
 export { useNonPaidIssues } from './useNonPaidIssues';
-export { useHeldRecords } from './useHeldRecords';
+export { updateHeldRecords, useHeldRecords } from './useHeldRecords';
 export { useHeldChange } from './useHeldChange';
 export { useLatestRef } from './useLatestRef';
 export { useRecordReviewChange } from './useRecordReviewChange';
