@@ -12,8 +12,7 @@ from companies.models import (
     CompanyCapability,
     CompanyStatus,
 )
-from companies.services.authority_requests import _requester_principal
-from shared.db import current_alias, use_operator
+from shared.db import current_alias, requester_principal, use_operator
 from users.models import UserProfile
 
 
@@ -21,7 +20,7 @@ from users.models import UserProfile
 def company_operation(actor, company_id, operation):
     if actor is None or not actor.is_authenticated:
         raise PermissionDenied("An authenticated company actor is required.")
-    with use_operator(), _requester_principal(actor.pk):
+    with use_operator(), requester_principal(actor.pk):
         command_connection = connections[current_alias()]
         with command_connection.cursor() as cursor:
             cursor.execute(
@@ -101,7 +100,7 @@ def require_another_administrator(appointment):
 def company_administrative_access(company, actor):
     if actor is None or not actor.is_authenticated:
         return {"capabilities": [], "draft_setup": False}
-    with use_operator(), _requester_principal(actor.pk):
+    with use_operator(), requester_principal(actor.pk):
         current_actor = get_user_model().objects.filter(pk=actor.pk, is_active=True, is_email_verified=True).first()
         if current_actor is None:
             return {"capabilities": [], "draft_setup": False}
@@ -118,7 +117,7 @@ def company_administrative_access(company, actor):
 
 
 def company_contact(company, actor):
-    with use_operator(), _requester_principal(actor.pk):
+    with use_operator(), requester_principal(actor.pk):
         contact = (
             Company.objects.administrable_by(actor)
             .filter(pk=company.pk)

@@ -1,11 +1,11 @@
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 
-const SOURCE_FILE = /\.(tsx?|jsx?|mjs|cjs)$/;
+export const SOURCE_FILE = /\.(tsx?|jsx?|mjs|cjs)$/;
 const TEST_FILE = /(?:\.(?:test|spec)\.[cm]?[jt]sx?$|^testSupport\.[jt]sx?$)/;
 const TEST_DIRECTORIES = new Set(['tests', '__tests__', '__fixtures__', 'testSupport']);
 
-export async function* sourceFiles(directory, ignore, skipTests = false) {
+export async function* sourceFiles(directory, ignore = new Set(), skipTests = false) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     if (ignore.has(entry.name) || (skipTests && TEST_DIRECTORIES.has(entry.name))) continue;
     const full = path.join(directory, entry.name);
@@ -16,7 +16,9 @@ export async function* sourceFiles(directory, ignore, skipTests = false) {
 
 export function sourceImports(ts, text, filename) {
   const kind = /\.[jt]sx$/.test(filename) ? ts.ScriptKind.TSX : undefined;
-  const source = ts.createSourceFile(filename, text, ts.ScriptTarget.Latest, true, kind);
+  return sourceFileImports(ts, ts.createSourceFile(filename, text, ts.ScriptTarget.Latest, true, kind));
+}
+export function sourceFileImports(ts, source) {
   const imports = [];
 
   function add(node) {
