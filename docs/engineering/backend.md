@@ -173,7 +173,10 @@ None is recorded.
   references a publication's stored files any more, so the
   [orphan sweep](../operations/jobs-and-storage.md#previewing-the-upload-sweep) never deletes files
   under `companies/<uuid>/publications/`, and a database the migration refused keeps them while
-  later code runs.
+  later code runs. The same retention protects files under
+  `companies/<uuid>/register-corrections/`:
+  [`tokens/0002_remove_correction_family`](../../backend/tokens/migrations/0002_remove_correction_family.py)
+  refuses while retained correction rows exist, and later code no longer defines their model.
 - Where anyone else is working, claim the migration number in a comment on the plan issue before
   pushing it. Where two migrations fork off one parent, the second to land re-points one
   dependency line in its rebase.
