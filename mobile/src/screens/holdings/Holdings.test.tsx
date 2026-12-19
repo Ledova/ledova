@@ -269,6 +269,10 @@ const HOLDERS = Array.from({ length: 26 }, (_, index) => ({
   balance: index === 0 ? '5' : '1',
   percentage: '0',
 }));
+const SPLIT_HOLDERS = [
+  { member: 'split-a', name: 'Synthetic Split A', balance: '65', percentage: '65' },
+  { member: 'split-b', name: 'Synthetic Split B', balance: '35', percentage: '35' },
+];
 const HOLDER_A = {
   member: '35353535-3535-4535-8535-353535353535',
   name: 'Synthetic Holder A',
@@ -554,6 +558,7 @@ let loseInvitationReply: boolean;
 let appointmentsWait: Promise<void> | null;
 let loseVestingReply: boolean;
 let classReadFailure: boolean;
+let ownershipMode: 'paged' | 'empty-class' | 'valid-split' | 'empty-page' | 'single-row' | 'short-page';
 const supportingDocuments: RegisterMemberDocument[] = [];
 let allotments: RegisterAllotment[];
 let grants: RegisterGrant[];
@@ -649,6 +654,7 @@ beforeEach(async () => {
   appointmentsWait = null;
   loseVestingReply = false;
   classReadFailure = false;
+  ownershipMode = 'paged';
   supportingDocuments.length = 0;
   allotments = [];
   grants = [];
@@ -856,14 +862,41 @@ beforeEach(async () => {
       };
     if (url === URLS.OWNERSHIP) {
       const founders = { ...FOUNDERS, tokenType: 'ordinary', initialized: true, recordedAt: '2026-11-01T00:00:00Z' };
-      const totals = { issuedSupply: '30', totalHolders: 26 };
+      const totals =
+        ownershipMode === 'paged'
+          ? { issuedSupply: '30', totalHolders: 26 }
+          : ownershipMode === 'empty-class'
+            ? { issuedSupply: '0', totalHolders: 0 }
+            : { issuedSupply: '100', totalHolders: 2 };
       const classes = [{ ...founders, ...totals, sequence: 1 }];
       return { data: { company: ADMINISTERED.uuid, asAt: '2026-11-01T00:00:00Z', complete: true, ...totals, classes } };
     }
     if (url === URLS.OWNERSHIP_HOLDERS(FOUNDERS.uuid)) {
-      const { page: shown, page_size: size } = config?.params as { page: number; page_size: number };
-      const results = HOLDERS.slice((shown - 1) * size, shown * size);
-      return { data: { count: 26, token: FOUNDERS.uuid, sequence: 1, issuedSupply: '30', results } };
+      if (ownershipMode === 'paged') {
+        const { page: shown, page_size: size } = config?.params as { page: number; page_size: number };
+        const results = HOLDERS.slice((shown - 1) * size, shown * size);
+        return { data: { count: 26, token: FOUNDERS.uuid, sequence: 1, issuedSupply: '30', results } };
+      }
+      const results =
+        ownershipMode === 'valid-split'
+          ? SPLIT_HOLDERS
+          : ownershipMode === 'empty-page'
+            ? []
+            : ownershipMode === 'single-row'
+              ? SPLIT_HOLDERS.slice(0, 1)
+              : ownershipMode === 'short-page'
+                ? SPLIT_HOLDERS.map((holder, index) => (index === 1 ? { ...holder, balance: '15' } : holder))
+                : [];
+      const empty = ownershipMode === 'empty-class';
+      return {
+        data: {
+          count: empty ? 0 : 2,
+          token: FOUNDERS.uuid,
+          sequence: 1,
+          issuedSupply: empty ? '0' : '100',
+          results,
+        },
+      };
     }
     if (url === URLS.MEMBER_ASSOCIATIONS)
       return page(LINKS.map((link) => ({ ...link, current: link.uuid !== revokedLink })));
@@ -1675,6 +1708,38 @@ it('associates a member by invitation code, switches to their company on Dashboa
   expect(await screen.findByText('11–20 of 26 shareholders')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Next (Class shareholders)' }));
   expect(await screen.findByText('21–26 of 26 shareholders')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Back to overview' }));
+  for (const incomplete of ['empty-page', 'single-row', 'short-page'] as const) {
+    ownershipMode = incomplete;
+    await act(async () => screen.getByTestId('dashboard-scroll').props.refreshControl.props.onRefresh());
+    await fireEvent.press(await screen.findByRole('button', { name: /^Explore Founders \(FND\),/ }));
+    expect(await screen.findByText('The class’s shareholders could not be confirmed.')).toBeTruthy();
+    expect(screen.queryByText('Synthetic Split A')).toBeNull();
+    expect(screen.queryByText('Synthetic Split B')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Back to overview' }));
+  }
+  ownershipMode = 'valid-split';
+  await act(async () => screen.getByTestId('dashboard-scroll').props.refreshControl.props.onRefresh());
+  await fireEvent.press(await screen.findByRole('button', { name: /^Explore Founders \(FND\),/ }));
+  expect(
+    await screen.findByRole('button', { name: 'Highlight Synthetic Split A’s holding, 65 shares, 65.00% of FND' }),
+  ).toBeTruthy();
+  expect(
+    screen.getByRole('button', { name: 'Highlight Synthetic Split B’s holding, 35 shares, 35.00% of FND' }),
+  ).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Back to overview' }));
+  ownershipMode = 'empty-class';
+  await act(async () => screen.getByTestId('dashboard-scroll').props.refreshControl.props.onRefresh());
+  await fireEvent.press(await screen.findByRole('button', { name: /^Explore Founders \(FND\),/ }));
+  expect(await screen.findByText('No current shareholders yet.')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Back to overview' }));
+  ownershipMode = 'paged';
+  await act(async () => screen.getByTestId('dashboard-scroll').props.refreshControl.props.onRefresh());
+  await fireEvent.press(await screen.findByRole('button', { name: /^Explore Founders \(FND\),/ }));
+  expect(
+    await screen.findByRole('button', { name: 'Highlight Synthetic Holder 1’s holding, 5 shares, 16.67% of FND' }),
+  ).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Class details (Founders)' }));
   expect(mockNavigate).toHaveBeenLastCalledWith('ShareClass', founders);
   expect(
