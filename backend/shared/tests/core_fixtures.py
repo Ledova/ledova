@@ -170,18 +170,27 @@ class CoreFixtures:
         self.token, self.member = populated_register(self.owner, self.company, self.appointment)
         self.client.force_authenticate(self.owner)
 
-    def appoint_admin(self, label="core-admin"):
-        user, _ = person(label)
+    def issue_team(self, capabilities):
         _, code, _ = issue_team_invitation(
             requester=self.owner,
             company_id=self.company.pk,
             inviter_appointment_id=self.appointment.pk,
             idempotency_key=uuid4(),
-            capabilities=[CompanyCapability.ADMIN],
+            capabilities=capabilities,
         )
+        return code
+
+    def appoint(self, user, capabilities):
         return accept_team_invitation(
-            requester=user, code=code, declaration_version=DECLARATION_VERSION, accept_declaration=True
+            requester=user,
+            code=self.issue_team(capabilities),
+            declaration_version=DECLARATION_VERSION,
+            accept_declaration=True,
         )
+
+    def appoint_admin(self, label="core-admin"):
+        user, _ = person(label)
+        return self.appoint(user, [CompanyCapability.ADMIN])
 
     def invitation_payload(self, **changes):
         return {

@@ -12,12 +12,7 @@ from pypdf import PdfReader
 from rest_framework.test import APITransactionTestCase
 
 from companies.models import CompanyCapability
-from companies.services.authority import DECLARATION_VERSION
-from companies.services.team import (
-    accept_team_invitation,
-    issue_team_invitation,
-    revoke_company_appointment,
-)
+from companies.services.team import revoke_company_appointment
 from shared.db import use_operator
 from shared.tests.core_fixtures import CoreFixtures, import_payload, retained_evidence
 from tokens.models import (
@@ -222,16 +217,7 @@ class RegisterOutputsTest(CoreFixtures, APITransactionTestCase):
         )
         self.assertEqual(accepted.status_code, 200, accepted.content)
         self.assertEqual(self.client.get(entries_endpoint, {"certificate_status": "all"}).status_code, 404)
-        _, team_code, _ = issue_team_invitation(
-            requester=self.owner,
-            company_id=self.company.pk,
-            inviter_appointment_id=self.appointment.pk,
-            idempotency_key=uuid4(),
-            capabilities=[CompanyCapability.READ_REGISTER],
-        )
-        reader = accept_team_invitation(
-            requester=self.foreign, code=team_code, declaration_version=DECLARATION_VERSION, accept_declaration=True
-        )
+        reader = self.appoint(self.foreign, [CompanyCapability.READ_REGISTER])
         self.assertEqual(self.client.get(entries_endpoint, {"certificate_status": "can_prepare"}).json()["count"], 3)
         for private in ("member-invitations", "member-associations"):
             listed = self.client.get(f"/api/v1/tokens/{private}/", {"company": str(self.company.pk)})

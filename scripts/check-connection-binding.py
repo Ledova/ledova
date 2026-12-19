@@ -20,9 +20,10 @@ import ast
 import sys
 from pathlib import Path
 
+from gate_sources import backend_sources
+
 ROOT = Path(__file__).resolve().parent.parent
 BACKEND = ROOT / "backend"
-SKIP_ANYWHERE = frozenset({"__pycache__", "migrations", "tests", ".git", "node_modules"})
 
 # Matching call sites alone leaves three evasions, all of which shadow the helper's own
 # name: `from django.db.transaction import atomic` then `atomic()`, `import django.db` then
@@ -151,18 +152,10 @@ def queue_findings_for(tree: ast.AST) -> list[tuple[int, str]]:
     return sorted(set(found))
 
 
-def files() -> list[Path]:
-    return sorted(
-        path
-        for path in BACKEND.rglob("*.py")
-        if not SKIP_ANYWHERE & set(path.relative_to(BACKEND).parts)
-    )
-
-
 def main() -> int:
     findings: list[str] = []
     checked = 0
-    for path in files():
+    for path in backend_sources(BACKEND):
         relative = str(path.relative_to(ROOT))
         tree = ast.parse(path.read_text())
         checked += 1

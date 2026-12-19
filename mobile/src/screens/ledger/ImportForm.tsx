@@ -10,9 +10,8 @@ import {
   useImportPreparation,
   type ImportPreparationOptions,
 } from '@ledova/shared';
-import { Action, Actions, FormActions, Section } from '../../components/Ledger';
+import { Action, Actions, ErrorText, FormActions, Section } from '../../components/Ledger';
 import { Field } from '../../components/Field';
-import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { ImportShareholders, Problems } from './ImportShareholders';
 import { ImportReview } from './ImportReview';
@@ -50,7 +49,6 @@ export function ImportForm({
   ...options
 }: ImportFormProps) {
   const look = useLedgerStyles();
-  const styles = useCompanyStyles();
   const { steps, blocked, correction, emptyOpeningAllowed = false, visible = true } = options;
   const [initialShareholder] = useState(() => {
     if (!fromShareholders || (!options.register && !openingMember) || options.saved) return;
@@ -136,9 +134,7 @@ export function ImportForm({
         </View>
       )}
       {model.errors.map((message, index) => (
-        <Text key={index} accessibilityRole="alert" style={styles.error}>
-          {message}
-        </Text>
+        <ErrorText key={index}>{message}</ErrorText>
       ))}
       {!visible && (
         <Text style={look.muted}>
