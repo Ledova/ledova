@@ -134,13 +134,6 @@ def company_people(*, actor, company_id):
         return {"company": company.pk, "members": members}
 
 
-def person_rows(member):
-    allowed = {apps.get_model("tokens", name) for name in PERSON_PARTS}
-    rows = {RegisterMember: list(RegisterMember._base_manager.filter(pk=member.pk).values())}
-    related_rows(rows, allowed, PERSON_IN_USE)
-    return rows
-
-
 def delete_person(*, actor, company_id, member_id):
     require_register_company(actor, company_id, [CompanyCapability.ADMIN, CompanyCapability.PREPARE])
     with register_command(actor, company_id, "register_person_delete") as (company, current, _profile):
@@ -158,7 +151,9 @@ def delete_person(*, actor, company_id, member_id):
                 raise PermissionDenied(NO_PERSON_ADMINISTRATOR)
         if member.pk in used_people(company.pk):
             raise ValidationError(PERSON_IN_USE)
-        rows = person_rows(member)
+        allowed = {apps.get_model("tokens", name) for name in PERSON_PARTS}
+        rows = {RegisterMember: list(RegisterMember._base_manager.filter(pk=member.pk).values())}
+        related_rows(rows, allowed, PERSON_IN_USE)
         linked = [row["uuid"] for row in associations]
         rows[MemberInvitation] = invitations
         rows[MemberAssociation] = associations

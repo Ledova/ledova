@@ -25,21 +25,18 @@ class Outcome:
     plan: Plan | None = None
 
 
-def population_state():
-    emails = User.objects.filter(email__in=[_staff_email(key) for key in ("compliance", SEALING_STAFF)])
-    found = set(emails.values_list("email", flat=True))
-    if _staff_email(SEALING_STAFF) in found:
-        return PRESENT
-    return PARTIAL if found else ABSENT
-
-
 def _staff_email(key):
     handle = next(handle for staff_key, handle, *_ in STAFF if staff_key == key)
     return f"{handle}@{EMAIL_DOMAIN}"
 
 
 def seed_population(now, investors):
-    state = population_state()
+    emails = User.objects.filter(email__in=[_staff_email(key) for key in ("compliance", SEALING_STAFF)])
+    found = set(emails.values_list("email", flat=True))
+    if _staff_email(SEALING_STAFF) in found:
+        state = PRESENT
+    else:
+        state = PARTIAL if found else ABSENT
     if state != ABSENT:
         return Outcome(state)
     plan = build_plan(now, investors)
