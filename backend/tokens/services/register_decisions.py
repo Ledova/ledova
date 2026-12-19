@@ -7,8 +7,7 @@ from rest_framework.exceptions import NotFound, ValidationError
 
 from companies.models import CompanyCapability
 from companies.services.administration import company_operation
-from companies.services.authority_requests import _requester_principal
-from shared.db import atomic, scalar, use_operator
+from shared.db import atomic, requester_principal, scalar, use_operator
 from tokens.exceptions import RegisterChangeConflict, conflict_on_integrity
 from tokens.models import RegisterDecisionKind
 from tokens.services.register_authority import (
@@ -98,7 +97,7 @@ def _requirements(family, proposal, kind, appointment, reason):
 
 
 def _readable(family, actor, proposal_id):
-    with use_operator(), _requester_principal(actor.pk):
+    with use_operator(), requester_principal(actor.pk):
         proposal = family.model.objects.register_readable_by(actor).filter(pk=proposal_id).first()
     if proposal is None:
         raise NotFound(f"Register {family.subject} not found.")
