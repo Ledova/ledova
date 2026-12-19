@@ -5,10 +5,6 @@ from shared.db.install import function_source, install_database_sql
 SQL = Path(__file__).with_suffix(".sql").read_text()
 
 
-def install_member_validation(apps, schema_editor):
-    install_database_sql(function_source(SQL, "tokens_mirror_members_valid"), schema_editor)
-
-
 def install(apps, schema_editor):
     source = Path(__file__).with_name("core.sql").read_text()
     guard = function_source(source, "tokens_guard_register_import")
