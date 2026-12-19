@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   REGISTER_MEMBER_DOCUMENT_CATEGORIES,
+  allotmentFacts,
   formatDate,
   formatShareCount,
   memberRecordFacts,
@@ -75,25 +76,7 @@ export function MemberRecords({ members }: { members: RegisterImportMemberRow[] 
                   <section key={index} className="space-y-3 border-t border-border-subtle pt-4">
                     <h3 className="text-sm font-medium text-text-primary">Allotment {index + 1}</h3>
                     <Rows>
-                      {[
-                        ['Allotment date', formatDate(allotment.allottedOn, '—')],
-                        ['Shares in allotment', formatShareCount(allotment.shares)],
-                        ['Amount paid', allotment.amountPaid],
-                        ['Amount unpaid', allotment.amountUnpaid],
-                        ['Payment status', allotment.fullyPaid ? 'Fully paid' : 'Not fully paid'],
-                        [
-                          'Held for someone else?',
-                          allotment.beneficiallyHeld === null
-                            ? 'Not recorded'
-                            : allotment.beneficiallyHeld
-                              ? 'No'
-                              : 'Yes',
-                        ],
-                        ...(allotment.shareReference ? [['Share reference', allotment.shareReference]] : []),
-                        ...(allotment.certificateReference
-                          ? [['Certificate reference', allotment.certificateReference]]
-                          : []),
-                      ].map(([label, value]) => (
+                      {allotmentFacts(allotment).map(([label, value]) => (
                         <Row key={label} label={label} inline>
                           {value}
                         </Row>
