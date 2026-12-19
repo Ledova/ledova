@@ -7,10 +7,6 @@ from django.db import models
 SINGLETON_PK = 1
 
 
-def _digits(value: str) -> str:
-    return re.sub(r"[\s-]", "", value or "")
-
-
 class Operator(models.Model):
 
     id = models.PositiveSmallIntegerField(primary_key=True, default=SINGLETON_PK, editable=False)
@@ -47,7 +43,7 @@ class Operator(models.Model):
 
     def clean(self):
         errors = {}
-        self.abn = _digits(self.abn)
+        self.abn = re.sub(r"[\s-]", "", self.abn or "")
         if self.abn and not re.fullmatch(r"\d{11}", self.abn):
             errors["abn"] = "ABN must be exactly 11 digits."
         if errors:
