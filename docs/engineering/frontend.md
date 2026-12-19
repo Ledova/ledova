@@ -229,8 +229,8 @@ rules, data access, query keys, paths, naming and test placement remain review c
 7. Describe the page in its business section and add its [Pages](#pages) row.
 8. Add a test only for a core journey and within the caps, then run `make preflight`.
 
-A feature inside an existing page follows steps 4 to 6 in that page's folder. A sign-up step is a
-folder under `pages/signup/`, added to `SIGNUP_STEPS` and to the step map in `routes/`.
+A feature inside an existing page follows steps 4 to 6 in that page's folder. A sign-up step is a folder under
+`pages/signup/`, added as a key to `SIGNUP_PATHS` (which derives `SIGNUP_STEPS`) and to the step map in `routes/`.
 
 ## Routes, audiences and guards
 
@@ -260,7 +260,7 @@ blocks the change.
 
 ### Sign-up routes
 
-`SIGNUP_PATHS` and `SIGNUP_STEPS` in `dashboard/src/utils/paths.ts` supply the step map.
+`SIGNUP_PATHS` and its derived `SIGNUP_STEPS` in `dashboard/src/utils/paths.ts` supply the step map.
 `SignupRoute` admits signed-out and unfinished accounts, forwarding completed accounts to the
 pending invitation or their dashboard. `/signup` shows account creation or `useSignupRestart`.
 Verified users skip email confirmation on Back. `PublicOnlyRoute` sends a signed-in visitor

@@ -26,13 +26,7 @@ export const SIGNUP_PATHS = {
   review: '/signup/review',
 } as const;
 
-export const SIGNUP_STEPS = [
-  SIGNUP_PATHS.emailConfirmation,
-  SIGNUP_PATHS.accountType,
-  SIGNUP_PATHS.userProfile,
-  SIGNUP_PATHS.companyRegistration,
-  SIGNUP_PATHS.review,
-] as const;
+export const SIGNUP_STEPS = Object.values(SIGNUP_PATHS);
 
 export type SignupStep = (typeof SIGNUP_STEPS)[number];
 
