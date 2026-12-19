@@ -9,7 +9,7 @@ import { guardedCall } from '../utils/guarded';
 import { isRegisterParticularsEditReceipt } from '../utils/register-particulars';
 import { useApiClient } from './useApiClient';
 import { registerHoldersKey, registerKey } from './useCompanyOwnership';
-import { hasProblems, type Problems } from './useErrorSummary';
+import { hasProblems } from './useErrorSummary';
 import { allPeopleKey } from './usePeople';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
 
@@ -23,13 +23,6 @@ const CLOSED = 'This particulars form is closed. Reopen it before continuing.';
 
 export function particularsKey(owner: OrderSubmissionOwner, company: string) {
   return [...registerKey(owner), 'particulars', company];
-}
-
-function problemsOf(draft: Draft): Problems<'name' | 'address'> {
-  return {
-    name: !draft.name.trim() && 'Give the name.',
-    address: !draft.address.trim() && 'Give the residential address.',
-  };
 }
 
 export function useParticularsEdit({
@@ -86,7 +79,10 @@ export function useParticularsEdit({
     setBaseline(recorded);
     setDraft((previous) => ({ ...previous, name: current.name, address: current.address }));
   };
-  const problems = problemsOf(draft);
+  const problems = {
+    name: !draft.name.trim() && 'Give the name.',
+    address: !draft.address.trim() && 'Give the residential address.',
+  };
 
   const submit = async () => {
     if (pending.current || busy || blocked || conflict || hasProblems(problems)) return;
