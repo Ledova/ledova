@@ -121,6 +121,7 @@ export {
   AWARD_REQUEST,
   REGISTER,
   awardFrom,
+  grantFrom,
   vestingFrom,
   endFrom,
   vestingReversalFrom,
