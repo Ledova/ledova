@@ -4,9 +4,9 @@ from shared.db.install import install_database_sql
 from shared.db.roles import quoted_roles
 
 SQL = Path(__file__).with_suffix(".sql").read_text()
-AWARD_SQL = Path(__file__).with_name("database_award_guards.sql").read_text()
-ALLOTMENT_SQL = Path(__file__).with_name("database_allotment_guards.sql").read_text()
-MEMBER_SQL = Path(__file__).with_name("database_member_guards.sql").read_text()
+AWARD_SQL = Path(__file__).with_name("award.sql").read_text()
+ALLOTMENT_SQL = Path(__file__).with_name("allotment.sql").read_text()
+MEMBER_SQL = Path(__file__).with_name("member.sql").read_text()
 MEMBER_TABLES = (
     "tokens_memberinvitation",
     "tokens_memberassociation",

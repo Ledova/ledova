@@ -111,15 +111,6 @@ def _require_fact_date(award, value):
         )
 
 
-def _lock_award(award_id, company):
-    initial = RegisterAward.objects.filter(pk=award_id, company=company).first()
-    if initial is None:
-        raise NotFound("Employee award not found.")
-    token = ShareToken.objects.select_for_update().get(pk=initial.token_id, company=company)
-    list(ShareRegister.objects.select_for_update().filter(token=token).values_list("uuid", flat=True))
-    return RegisterAward.objects.select_for_update().get(pk=initial.pk), token
-
-
 def record_award(
     *,
     actor,
@@ -226,7 +217,12 @@ def _award_fact_context(actor, award, appointment, operation):
         raise NotFound("Employee award not found.")
     with register_command(actor, initial.company_id, operation) as (company, current_actor, profile):
         source = register_appointment(company, current_actor, profile, appointment, CompanyCapability.PREPARE)
-        held, token = _lock_award(award, company)
+        initial = RegisterAward.objects.filter(pk=award, company=company).first()
+        if initial is None:
+            raise NotFound("Employee award not found.")
+        token = ShareToken.objects.select_for_update().get(pk=initial.token_id, company=company)
+        list(ShareRegister.objects.select_for_update().filter(token=token).values_list("uuid", flat=True))
+        held = RegisterAward.objects.select_for_update().get(pk=initial.pk)
         yield company, current_actor, source, held, token
 
 
