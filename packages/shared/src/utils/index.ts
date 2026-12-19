@@ -44,6 +44,7 @@ export {
 export {
   appointmentForRegisterStep,
   hasCurrentRegisterReadAuthority,
+  registerFocusKey,
   registerSteps,
   type RegisterSteps,
 } from './register-commands';
