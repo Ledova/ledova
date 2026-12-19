@@ -82,9 +82,8 @@ export {
 export { entryDate, entryLabel, entryName, entryWithPeople, formatRegisterChanges } from './register-entries';
 export { particularsChanged, registerMembers } from './register-particulars';
 export { grantStageSummary, isPreparedRegisterGrant } from './register-grants';
+export { awardSummary, awardStatus } from './register-awards';
 export {
-  awardSummary,
-  awardStatus,
   type RegisterAwardTotals,
   hasValidRegisterAwardTotals,
   isRecordedRegisterAward,
@@ -94,7 +93,7 @@ export {
   hasValidRegisterAwardEnd,
   hasValidRegisterAwardVestingReversal,
   remainingRegisterAwardVesting,
-} from './register-awards';
+} from './register-award-validation';
 export { transferHolding } from './register-transfers';
 export {
   ISSUE_GROUPS,
@@ -124,6 +123,7 @@ export {
   type OwnershipClass,
 } from './memberOwnership';
 export {
+  CERTIFICATE_FILTER_DEFAULTS,
   CERTIFICATE_NONE_DUE,
   CERTIFICATE_STATUSES,
   canPrepareCertificate,
@@ -133,6 +133,8 @@ export {
   memberCertificateHistory,
   certificateStatus,
   isCertificateEntry,
+  isCertificateStatus,
+  type CertificateFilterValues,
   type CertificateStatus,
 } from './certificateRecords';
 export type { FileDelivery } from './downloads';
@@ -150,8 +152,8 @@ export {
   isRegisterMemberDocumentReceipt,
   type DocumentDraft,
 } from './register-member-documents';
+export { RIGHTS_GROUPS } from './class-rights-metadata';
 export {
-  RIGHTS_GROUPS,
   classRightsTerms,
   rightsDetailsRecorded,
   classRightsOpeningDraft,

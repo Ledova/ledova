@@ -17,6 +17,14 @@ export const REGISTER_MEMBER_DOCUMENT_CATEGORIES: Record<
   other: 'Other supporting document',
 };
 
+export const REGISTER_MEMBER_DOCUMENT_CATEGORY_OPTIONS: readonly {
+  value: ApiComponents['schemas']['RegisterMemberDocumentCategoryEnum'];
+  label: string;
+}[] = Object.entries(REGISTER_MEMBER_DOCUMENT_CATEGORIES).map(([value, label]) => ({
+  value: value as ApiComponents['schemas']['RegisterMemberDocumentCategoryEnum'],
+  label,
+}));
+
 export const REGISTER_COMMON_UNMET_COPY = {
   appointment_capability_required: 'Your appointment does not include this step.',
   company_event_date_required:
