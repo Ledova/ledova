@@ -5,6 +5,7 @@ from django.core.cache import cache
 from django.test import Client, override_settings
 from django.urls import reverse
 from django.utils import timezone
+from rest_framework.exceptions import ValidationError
 from rest_framework.test import APIClient, APITransactionTestCase
 
 from authentication.admin.user import CustomUserAdmin
@@ -211,6 +212,29 @@ class AdminAuthorityTest(APITransactionTestCase):
                 (self.subject.email, self.subject.is_email_verified, self.subject.is_staff, self.subject.is_superuser),
                 ("allowed-admin@example.test", False, True, True),
             )
+
+    def test_direct_share_class_creation_rejects_fields_outside_the_creation_contract(self):
+        company, _ = company_for(self.subject, "Synthetic Contract Pty Ltd", "969696961")
+        with self.assertRaises(ValidationError) as refused:
+            create_share_token(
+                actor=self.subject,
+                company_id=company.pk,
+                data={
+                    "name": "Synthetic guarded",
+                    "symbol": "GRD",
+                    "is_transferable": False,
+                    "uuid": "unexpected",
+                },
+            )
+        self.assertIn("Only the validated share-class creation fields may be supplied.", str(refused.exception))
+        with use_operator():
+            self.assertFalse(ShareToken.objects.filter(company=company, symbol="GRD").exists())
+        token = create_share_token(
+            actor=self.subject,
+            company_id=company.pk,
+            data={"name": "Synthetic guarded", "symbol": "GRD", "is_transferable": False},
+        )
+        self.assertEqual(token.symbol, "GRD")
 
     def test_admin_password_change_and_deactivation_revoke_only_the_target_sessions(self):
         def session(user):
