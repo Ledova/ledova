@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import os from 'node:os';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
 import { checkApiTypes, generateApiTypes } from '../check-api-types.mjs';
+import { tempWorkspace } from './tempWorkspace.mjs';
 
 function schema() {
   return {
@@ -95,18 +95,12 @@ function schema() {
   };
 }
 
-async function directory(t) {
-  const folder = await mkdtemp(path.join(os.tmpdir(), 'ledova-api-types-'));
-  t.after(() => rm(folder, { recursive: true, force: true }));
-  return folder;
-}
-
 test('generation is repeatable and only an explicit update replaces stale output', async (t) => {
-  const folder = await directory(t);
+  const { root: folder, write } = await tempWorkspace(t, 'ledova-api-types-');
   const schemaPath = path.join(folder, 'schema.json');
   const outputPath = path.join(folder, 'api.ts');
   const document = schema();
-  await writeFile(schemaPath, JSON.stringify(document));
+  await write('schema.json', JSON.stringify(document));
   await checkApiTypes({ schemaPath, outputPath, update: true });
   const first = await readFile(outputPath, 'utf8');
   await checkApiTypes({ schemaPath, outputPath });
@@ -116,7 +110,7 @@ test('generation is repeatable and only an explicit update replaces stale output
   );
   assert.equal(first, await generateApiTypes(document));
   document.components.schemas.Result.properties.amount.type = 'number';
-  await writeFile(schemaPath, JSON.stringify(document));
+  await write('schema.json', JSON.stringify(document));
   await assert.rejects(checkApiTypes({ schemaPath, outputPath }), /stale/);
   assert.equal(await readFile(outputPath, 'utf8'), first);
   await checkApiTypes({ schemaPath, outputPath, update: true });
@@ -125,12 +119,12 @@ test('generation is repeatable and only an explicit update replaces stale output
 });
 
 test('missing inputs, missing output and invalid schema references fail closed', async (t) => {
-  const folder = await directory(t);
+  const { root: folder, write } = await tempWorkspace(t, 'ledova-api-types-');
   const schemaPath = path.join(folder, 'schema.json');
   const outputPath = path.join(folder, 'api.ts');
   await assert.rejects(checkApiTypes({ schemaPath, outputPath }), /ENOENT/);
   const document = schema();
-  await writeFile(schemaPath, JSON.stringify(document));
+  await write('schema.json', JSON.stringify(document));
   await assert.rejects(checkApiTypes({ schemaPath, outputPath }), /ENOENT/);
   document.paths['/things/'].get.responses[200].content['application/json'].schema.$ref =
     '#/components/schemas/Missing';
