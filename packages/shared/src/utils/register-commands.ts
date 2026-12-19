@@ -75,6 +75,10 @@ export function registerSteps(appointments: OwnCompanyAppointment[], company: st
   };
 }
 
+export function registerFocusKey(focus: { key: string; uuid: string } | undefined, uuid: string, prepared: string) {
+  return focus?.uuid === uuid ? focus.key : prepared === uuid ? prepared : undefined;
+}
+
 export function appointmentForParticularsEdit(appointments: OwnCompanyAppointment[], company: string) {
   return appointments
     .filter((appointment) =>

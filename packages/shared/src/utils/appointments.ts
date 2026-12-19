@@ -18,10 +18,6 @@ export function hasCurrentAdminAppointment(appointments: OwnCompanyAppointment[]
   );
 }
 
-function invitationOpen(invitation: { acceptedAt: string | null; acceptanceDeadline: string }) {
-  return !invitation.acceptedAt && Date.parse(invitation.acceptanceDeadline) > Date.now();
-}
-
 export function scopeLabels(values: CompanyCapability[]) {
   return (
     COMPANY_AUTHORITY_CAPABILITIES.filter(({ value }) => values.includes(value))
@@ -78,7 +74,11 @@ export function issuedInvitationDates(invitation: {
   return [
     invitation.acceptedAt
       ? `Accepted ${formatShortDate(invitation.acceptedAt)}`
-      : `Not accepted · ${invitationOpen(invitation) ? 'accept before' : 'deadline passed'} ${formatDateTime(invitation.acceptanceDeadline)}`,
+      : `Not accepted · ${
+          !invitation.acceptedAt && Date.parse(invitation.acceptanceDeadline) > Date.now()
+            ? 'accept before'
+            : 'deadline passed'
+        } ${formatDateTime(invitation.acceptanceDeadline)}`,
     invitation.appointmentExpiresAt
       ? `appointment expires ${formatDateTime(invitation.appointmentExpiresAt)}`
       : 'no appointment expiry',

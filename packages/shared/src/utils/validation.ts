@@ -1,12 +1,8 @@
 import type { PasswordValidation } from '../types';
 
-function isNumericOnly(str: string): boolean {
-  return /^\d+$/.test(str);
-}
-
 export function validatePassword(password: string): PasswordValidation {
   const lengthValid = password.length >= 8;
-  const notNumeric = !isNumericOnly(password);
+  const notNumeric = !/^\d+$/.test(password);
   return { isValid: lengthValid && notNumeric, lengthValid, notNumeric };
 }
 
