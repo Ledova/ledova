@@ -14,7 +14,6 @@ import {
   DashboardPage,
   SettingsPage,
   ShareClassPage,
-  UserProfilePage,
 } from './lazyPages';
 
 export const PAGES: Record<DestinationKey, ReactElement> = {
@@ -33,6 +32,6 @@ export const PAGES: Record<DestinationKey, ReactElement> = {
   companyAuthorityRequest: <CompanyAuthorityRequestPage />,
   companyTeam: <CompanyTeamPage />,
   certificates: <CertificatesPage />,
-  userProfile: <UserProfilePage />,
+  userProfile: <CompanyPage />,
   settings: <SettingsPage />,
 };

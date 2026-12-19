@@ -5,40 +5,26 @@ from __future__ import annotations
 import contextlib
 import unittest
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
-from gate_loader import load_gate
+from gate_loader import load_gate, patched_root, temporary_root, write_file, write_tree
 
 gate = load_gate("check-docs.py")
 
 
 @contextlib.contextmanager
 def a_tree(documents: dict[str, str], scripts: tuple[str, ...] = ()):
-    with TemporaryDirectory() as directory:
-        root = Path(directory)
-        (root / "docs").mkdir()
-        (root / "scripts").mkdir()
-        (root / "backend").mkdir()
-        for name, text in documents.items():
-            path = root / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
-        for name in scripts:
-            (root / "scripts" / name).write_text("", encoding="utf-8")
-        original = gate.REPO_ROOT
-        gate.REPO_ROOT = root
-        try:
-            yield root
-        finally:
-            gate.REPO_ROOT = original
+    with temporary_root() as root, patched_root(gate, "REPO_ROOT", root):
+        for name in ("docs", "scripts", "backend"):
+            (root / name).mkdir()
+        write_tree(root, documents | {f"scripts/{name}": "" for name in scripts})
+        yield root
 
 
 def a_backend_task(root: Path, module: str, cron: str, name: str, definition: str = "def") -> None:
-    path = root / "backend" / module
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
+    write_file(
+        root,
+        f"backend/{module}",
         f'@app.periodic(cron="{cron}")\n@app.task\n{definition} {name}(timestamp: int = 0):\n    return None\n',
-        encoding="utf-8",
     )
 
 
