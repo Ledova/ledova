@@ -247,8 +247,7 @@ remains responsible for its own legal records, so download the
 
 A company stays **Draft** until admission of its first administrator makes it
 **Active**. There is no separate activation or Ledova approval. Companies retain
-responsibility for their details, records and legal obligations. Earlier activation
-receipts remain on file.
+responsibility for their details, records and legal obligations.
 
 ### Staff company controls
 
