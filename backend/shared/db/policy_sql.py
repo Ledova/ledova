@@ -80,21 +80,3 @@ def install_tables(schema_editor, tables):
                 f"WITH CHECK ({ADMITTED} AND ({writable}))"
             )
             cursor.execute(f"CREATE POLICY {table}_delete ON {table} FOR DELETE USING ({ADMITTED} AND ({writable}))")
-
-
-def remove(schema_editor):
-    if schema_editor.connection.vendor != "postgresql":
-        return
-
-    with schema_editor.connection.cursor() as cursor:
-        for table in POLICIES:
-            cursor.execute("SELECT to_regclass(%s) IS NOT NULL", [table])
-            if not cursor.fetchone()[0]:
-                continue
-            for suffix in SUFFIXES:
-                cursor.execute(f"DROP POLICY IF EXISTS {table}_{suffix} ON {table}")
-            cursor.execute(f"ALTER TABLE {table} NO FORCE ROW LEVEL SECURITY")
-            cursor.execute(f"ALTER TABLE {table} DISABLE ROW LEVEL SECURITY")
-
-        for name in HELPERS:
-            cursor.execute(f"DROP FUNCTION IF EXISTS {name}()")

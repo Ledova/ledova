@@ -245,7 +245,8 @@ class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
     def signout(self, request, format=None):
         if request.user.is_authenticated:
             refresh_jti = request.auth.get("rjti") if request.auth else None
-            SessionService.logout(refresh_jti)
+            if refresh_jti:
+                TokenService.revoke_jti(refresh_jti)
 
         response = Response({"message": "Successfully signed out."}, status=status.HTTP_200_OK)
         return self.clear_token_cookies(response)

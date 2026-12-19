@@ -5,6 +5,8 @@ import {
   appointmentForRegisterStep,
   hasCurrentRegisterReadAuthority,
   ownershipSummary,
+  updateHeldRecords,
+  useHeldRecords,
   useUserPreferences,
   USER_PREFERENCES_QUERY_KEY,
   type TokenHoldersResponse,
@@ -61,16 +63,7 @@ export function OwnRegister({ owner, currentOwner }: OwnerProps) {
   }, [location, navigate]);
   const includeEmptyCompanies = ['#shareholders', '#member-access'].includes(hash) || documents === 'company-pack';
   const [heldClasses, setHeldClasses] = useState<ReadonlySet<string>>(() => new Set());
-  const [editingAwards, setEditingAwards] = useState<ReadonlySet<string>>(() => new Set());
-  const awardEditing = useCallback((token: string, editing: boolean) => {
-    setEditingAwards((current) => {
-      if (current.has(token) === editing) return current;
-      const next = new Set(current);
-      if (editing) next.add(token);
-      else next.delete(token);
-      return next;
-    });
-  }, []);
+  const { heldRecords: editingAwards, recordHeld: awardEditing } = useHeldRecords();
   const [retainedScope, setRetainedScope] = useState<{
     company: { uuid: string; name: string };
     registers: TokenHoldersResponse[];
@@ -179,13 +172,7 @@ export function OwnRegister({ owner, currentOwner }: OwnerProps) {
   )
     setRetainedScope(scope);
   const classHeld = useCallback((token: string, held: boolean) => {
-    setHeldClasses((current) => {
-      if (current.has(token) === held) return current;
-      const next = new Set(current);
-      if (held) next.add(token);
-      else next.delete(token);
-      return next;
-    });
+    setHeldClasses((current) => updateHeldRecords(current, token, held));
   }, []);
   const allotmentHeld = useCallback(
     (token: string, held: boolean) => classHeld(`allotments/${token}`, held),

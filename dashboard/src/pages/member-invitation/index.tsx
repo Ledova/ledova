@@ -72,26 +72,20 @@ export default function MemberInvitationPage() {
           Your session could not be checked.
         </LoadError>
       ) : !auth.isAuthenticated ? (
-        <>
-          <p className="text-sm text-text-muted">Sign in using the email address that received the invitation.</p>
-        </>
+        <p className="text-sm text-text-muted">Sign in using the email address that received the invitation.</p>
       ) : preferences.isError ? (
         <QueryLoadError query={preferences}>Your signed-in account could not be checked.</QueryLoadError>
       ) : profile.profile.isError ||
         (!profile.profile.isLoading && !profile.profile.isFetching && !profile.userProfile) ? (
         <QueryLoadError query={profile.profile}>Your account setup could not be checked.</QueryLoadError>
       ) : setupRequired && !preferences.isLoading && !preferences.isFetching ? (
-        <>
-          <p className="text-sm text-text-muted">Complete your account setup to review this invitation.</p>
-        </>
+        <p className="text-sm text-text-muted">Complete your account setup to review this invitation.</p>
       ) : !ready ? (
         <Loading>Checking your signed-in account…</Loading>
       ) : accepted ? (
-        <>
-          <p role="status" className="text-sm text-text-primary">
-            Invitation accepted. Your company records are available.
-          </p>
-        </>
+        <p role="status" className="text-sm text-text-primary">
+          Invitation accepted. Your company records are available.
+        </p>
       ) : preview.isError ? (
         <LoadError retry={() => preview.refetch()} busy={preview.isFetching}>
           {failureStatus((preview.error as UserFriendlyError).originalError ?? preview.error) === 404
@@ -108,17 +102,13 @@ export default function MemberInvitationPage() {
           </Rows>
           <Failure>{failure}</Failure>
           {shown.status === 'accepted' ? (
-            <>
-              <p role="status" className="text-sm text-text-primary">
-                This invitation has already been accepted.
-              </p>
-            </>
+            <p role="status" className="text-sm text-text-primary">
+              This invitation has already been accepted.
+            </p>
           ) : (
-            <>
-              <p className="text-sm text-text-muted">
-                Accept access to your own shares and employee awards with this company.
-              </p>
-            </>
+            <p className="text-sm text-text-muted">
+              Accept access to your own shares and employee awards with this company.
+            </p>
           )}
         </>
       ) : (

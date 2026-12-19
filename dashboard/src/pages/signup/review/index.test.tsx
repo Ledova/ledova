@@ -16,6 +16,12 @@ import { APPOINTMENT } from '../../../testSupport/company';
 
 vi.mock('./useReview', () => ({ useReview: vi.fn() }));
 
+const reviewView = () => (
+  <MemoryRouter>
+    <SignupReview />
+  </MemoryRouter>
+);
+
 it('reuses saved company details and clearly accepts authority and Terms through explicit completion without checkboxes or uploads', () => {
   const address = '17 Example Street,\nSydney NSW 2000, Australia';
   const state = {
@@ -36,11 +42,7 @@ it('reuses saved company details and clearly accepts authority and Terms through
     isResettingAuthority: false,
   };
   vi.mocked(useReview).mockReturnValue(state as never);
-  const view = render(
-    <MemoryRouter>
-      <SignupReview />
-    </MemoryRouter>,
-  );
+  const view = render(reviewView());
   expect(screen.getByRole('heading', { name: 'Complete company setup' })).toBeTruthy();
   expect(screen.getByText('Example Company')).toBeTruthy();
   expect(screen.getByText('Address')).toBeTruthy();
@@ -59,11 +61,7 @@ it('reuses saved company details and clearly accepts authority and Terms through
   expect(state.completeSignup).not.toHaveBeenCalled();
   expect(screen.getByText('Please ensure all information is complete to proceed.')).toBeTruthy();
   vi.mocked(useReview).mockReturnValue({ ...state, isSubmitting: true } as never);
-  view.rerender(
-    <MemoryRouter>
-      <SignupReview />
-    </MemoryRouter>,
-  );
+  view.rerender(reviewView());
   expect(screen.queryByText('Please ensure all information is complete to proceed.')).toBeNull();
 
   vi.mocked(useReview).mockReturnValue({
@@ -77,11 +75,7 @@ it('reuses saved company details and clearly accepts authority and Terms through
       requestedExpiresAt: '2020-10-14T00:00:00Z',
     },
   } as never);
-  view.rerender(
-    <MemoryRouter>
-      <SignupReview />
-    </MemoryRouter>,
-  );
+  view.rerender(reviewView());
   expect(screen.queryByLabelText('Supporting document')).toBeNull();
   expect(screen.getByRole('alert').textContent).toMatch(/saved setup has expired/);
   fireEvent.click(screen.getByRole('button', { name: 'Update saved setup' }));
@@ -96,11 +90,7 @@ it('reuses saved company details and clearly accepts authority and Terms through
       requestedExpiresAt: null,
     },
   } as never);
-  view.rerender(
-    <MemoryRouter>
-      <SignupReview />
-    </MemoryRouter>,
-  );
+  view.rerender(reviewView());
   expect(screen.getByRole('alert').textContent).toMatch(/previous permissions/);
   expect(screen.getByRole('button', { name: 'Complete company setup' }).hasAttribute('disabled')).toBe(true);
   fireEvent.click(screen.getByRole('button', { name: 'Update saved setup' }));
@@ -108,11 +98,7 @@ it('reuses saved company details and clearly accepts authority and Terms through
   expect(state.completeSignup).not.toHaveBeenCalled();
 
   vi.mocked(useReview).mockReturnValue({ ...state, authorityReady: true, canCompleteSignup: true } as never);
-  view.rerender(
-    <MemoryRouter>
-      <SignupReview />
-    </MemoryRouter>,
-  );
+  view.rerender(reviewView());
   expect(screen.queryByLabelText('Supporting document')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Complete company setup' }));
   expect(state.completeSignup).toHaveBeenCalledTimes(1);
@@ -122,11 +108,7 @@ it('reuses saved company details and clearly accepts authority and Terms through
     isCompany: false,
     canCompleteSignup: true,
   } as never);
-  const personalReview = render(
-    <MemoryRouter>
-      <SignupReview />
-    </MemoryRouter>,
-  );
+  const personalReview = render(reviewView());
   expect(screen.getByRole('heading', { name: 'Review & confirm' })).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Complete signup' }));
   expect(state.completeSignup).toHaveBeenCalledTimes(2);
