@@ -37,7 +37,7 @@ import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { GroupedRecords } from './GroupedRecords';
 import { RecordShell, RecordSummary, decisionTrail } from './IssueRecord';
 import { useLedgerStyles } from './useLedgerStyles';
-import { useRegisterReadCheck } from './useRegisterReadCheck';
+import { settledQueryGuard, useRegisterReadCheck } from './useRegisterReadCheck';
 
 type Held = { name: string; residentialAddress: string; asAt: string };
 
@@ -200,12 +200,7 @@ export function ParticularsChanges({
   );
   const nameOf = (member: string) =>
     names.get(member) || people.data?.members.find((row) => row.member === member)?.name || COPY.UNNAMED_MEMBER;
-  const recordGuard = () => {
-    check();
-    const state = client.getQueryState(particularsKey(owner, company));
-    if (state?.status !== 'success' || state.fetchStatus !== 'idle')
-      throw new Error('Refresh the particulars changes before continuing.');
-  };
+  const recordGuard = settledQueryGuard(check, client, particularsKey(owner, company), 'particulars changes');
   useLayoutEffect(() => {
     refreshRef.current = () => changes.refetch({ cancelRefetch: false });
   });

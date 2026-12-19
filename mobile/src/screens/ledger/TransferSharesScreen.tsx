@@ -30,7 +30,7 @@ import { RegisterTaskPage } from './RegisterTaskPage';
 import { TransferRecord } from './TransferRecord';
 import { useRecordFocus } from '../../hooks/useRecordFocus';
 import { useLedgerStyles } from './useLedgerStyles';
-import { useRegisterReadCheck } from './useRegisterReadCheck';
+import { settledQueryGuard, useRegisterReadCheck } from './useRegisterReadCheck';
 
 const TITLE = DESTINATIONS.companyRegister.tasks.transfer;
 const LEDE = REGISTER_INTRO.transfer;
@@ -162,12 +162,7 @@ function ClassTransfers({
     appointments.fetchStatus === 'idle' &&
     transfers.isSuccess &&
     transfers.fetchStatus === 'idle';
-  const privateGuard = () => {
-    check();
-    const state = client.getQueryState(transfersKey(owner, token));
-    if (state?.status !== 'success' || state.fetchStatus !== 'idle')
-      throw new Error('Refresh the share transfers before continuing.');
-  };
+  const privateGuard = settledQueryGuard(check, client, transfersKey(owner, token), 'share transfers');
   const [reviewing, setReviewing] = useState<string | null>(null);
   const reviewChanged = useCallback((uuid: string, open: boolean) => {
     setReviewing((current) => (open ? uuid : current === uuid ? null : current));
