@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Linking, RefreshControl, Text, View } from 'react-native';
 import { usePreventRemove, type RouteProp } from '@react-navigation/native';
 import * as Sharing from 'expo-sharing';
@@ -13,6 +13,7 @@ import {
   requestScopeLabels,
   useAuthorityRequests,
   useErrorSummary,
+  useRevocationConfirmation,
   useSubmissionOwner,
   type AuthorityRequestRecordProps,
   type CompanyAuthorityRequest,
@@ -153,14 +154,9 @@ function AuthorityRequestRecord({
   const acceptance = useErrorSummary({ accepted: !accepted && 'Accept the authority declaration and Terms.' });
   const acceptanceError = acceptance.field('accepted').error;
   const [confirmingWithdrawal, setConfirmingWithdrawal] = useState(false);
-  const [confirmingRevocation, setConfirmingRevocation] = useState<symbol | null>(null);
-  const revocationConfirmation = useRef<symbol | null>(null);
   const appointment = request.appointment;
   const name = request.companyIdentityRaw.name;
-  const closeRevocationConfirmation = () => {
-    revocationConfirmation.current = null;
-    setConfirmingRevocation(null);
-  };
+  const revocation = useRevocationConfirmation(blocked, appointment?.status === 'revoked', onRevoke);
   return (
     <>
       <Section title="Request">
@@ -286,28 +282,17 @@ function AuthorityRequestRecord({
             another initial self-declaration. Its declaration and evidence remain retained.
           </Text>
           <CustomModal
-            visible={!!confirmingRevocation}
+            visible={revocation.open}
             title="Revoke appointment permanently?"
             busy={action === 'revoke'}
-            onClose={closeRevocationConfirmation}
+            onClose={revocation.close}
             actions={
               <Action
                 label={action === 'revoke' ? 'Revoking…' : 'Revoke'}
                 accessibilityLabel={`${action === 'revoke' ? 'Revoking…' : 'Revoke'} (appointment)`}
                 destructive
-                disabled={!confirmingRevocation || blocked || appointment.status === 'revoked'}
-                onPress={() => {
-                  if (
-                    !confirmingRevocation ||
-                    revocationConfirmation.current !== confirmingRevocation ||
-                    blocked ||
-                    appointment.status === 'revoked'
-                  )
-                    return;
-                  void onRevoke()
-                    .catch(() => undefined)
-                    .finally(closeRevocationConfirmation);
-                }}
+                disabled={revocation.disabled}
+                onPress={revocation.confirm}
               />
             }
           >
@@ -355,12 +340,7 @@ function AuthorityRequestRecord({
               label="Revoke"
               accessibilityLabel={`Revoke appointment (${name})`}
               disabled={blocked || !!appointment.revocationBlockedReason}
-              onPress={() => {
-                if (blocked || appointment.revocationBlockedReason || revocationConfirmation.current) return;
-                const confirmation = Symbol();
-                revocationConfirmation.current = confirmation;
-                setConfirmingRevocation(confirmation);
-              }}
+              onPress={() => revocation.begin(appointment.revocationBlockedReason)}
             />
           )}
           {appointment && appointment.status !== 'revoked' && !!appointment.revocationBlockedReason && (
