@@ -152,8 +152,8 @@ Register-people reads and changes check the caller's current company capability 
 the company, then check it again under the lock. Team reads admit a current administrator before
 locking; appointment revocation first admits that administrator or the appointment's own appointee.
 Unavailable and missing targets have the same refusal within each of these routes.
-Triggers attached in `companies/database_guards.sql`, with functions there and in
-`companies/authority_guards.sql`, refuse any update or deletion of authority requests, withdrawals,
+Triggers attached in `companies/db/guards/core.sql`, with functions there and in
+`companies/db/guards/authority.sql`, refuse any update or deletion of authority requests, withdrawals,
 appointments, invitations and revocations, except when the whole company is
 deleted ([company deletion](#account-closure-and-export)) or an administrator deletes an invitation
 that was never accepted, and check admission, withdrawal,

@@ -1,5 +1,5 @@
 from shared.db.install import install_database_file
-from tokens.database_mirror_guards import install_member_validation
+from tokens.db.guards.mirror import install_member_validation
 
 
 def install(apps, schema_editor):

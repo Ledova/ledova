@@ -44,6 +44,7 @@ export { useCompanyTeam } from './useCompanyTeam';
 export { useTeamInvitationForm } from './useTeamInvitationForm';
 export { useAcceptInvitationForm } from './useAcceptInvitationForm';
 export { authorityRequestStatus, useAuthorityRequests } from './useAuthorityRequests';
+export { useRevocationConfirmation } from './useRevocationConfirmation';
 export { useAuthorityRequestForm } from './useAuthorityRequestForm';
 export { ownershipCompaniesKey, ownershipLabel, useOwnershipCompanies } from './useOwnershipCompanies';
 export type { OwnershipCompany } from './useOwnershipCompanies';

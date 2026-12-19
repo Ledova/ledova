@@ -1,5 +1,5 @@
 from shared.db.install import install_database_file
-from tokens.database_class_lifecycle import install as install_lifecycle
+from tokens.db.guards.class_lifecycle import install as install_lifecycle
 
 
 def install(apps, schema_editor):
