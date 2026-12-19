@@ -1,5 +1,3 @@
-// @vitest-environment jsdom
-
 import { AUTH_ENDPOINTS, AUTH_QUERY_KEY, USER_PREFERENCES_QUERY_KEY } from '@ledova/shared';
 import { AxiosError, CanceledError } from 'axios';
 import { afterEach, expect, it, vi } from 'vitest';
