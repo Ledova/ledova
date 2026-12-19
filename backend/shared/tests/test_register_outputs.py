@@ -115,29 +115,16 @@ class RegisterOutputsTest(CoreFixtures, APITransactionTestCase):
         self.assertEqual(allotment.status_code, 201, allotment.content)
         self.decision("/api/v1/tokens/register-allotments/", allotment.json()["uuid"], "approve")
         self.decision("/api/v1/tokens/register-allotments/", allotment.json()["uuid"], "apply")
-        evidence = self.grant_payload()
         transfer = self.client.post(
             "/api/v1/tokens/register-transfers/",
-            {
-                "operation_id": str(uuid4()),
-                "appointment": str(self.appointment.pk),
-                "token_id": str(self.token.pk),
-                "from_member": str(self.member.pk),
-                "to_member": award["member"],
-                "new_member": False,
-                "name": award["name"],
-                "residential_address": award["residential_address"],
-                "shares": "10",
-                "company_event_on": timezone.now().date().isoformat(),
-                "signed_on": timezone.now().date().isoformat(),
-                "lodged_on": timezone.now().date().isoformat(),
-                "terms": "Synthetic signed instrument",
-                "approving_director": "Synthetic Independent Director",
-                "authority_reference": "SYNTHETIC-OUTPUT-TRANSFER",
-                "reason": "Record the company-approved transfer",
-                "authority_evidence": evidence["authority_evidence"],
-                "instrument_evidence": evidence["terms_evidence"],
-            },
+            self.transfer_payload(
+                self.grant_payload(),
+                to_member=award["member"],
+                name=award["name"],
+                residential_address=award["residential_address"],
+                shares="10",
+                authority_reference="SYNTHETIC-OUTPUT-TRANSFER",
+            ),
             format="json",
         )
         self.assertEqual(transfer.status_code, 201, transfer.content)
@@ -261,16 +248,7 @@ class RegisterOutputsTest(CoreFixtures, APITransactionTestCase):
         ending_evidence = retained_evidence(self.owner, self.appointment, RegisterEvidenceKind.SUPPORTING)
         ending = self.client.post(
             "/api/v1/tokens/register-award-ends/",
-            {
-                "operation_id": str(uuid4()),
-                "appointment": str(self.appointment.pk),
-                "award": award["operation_id"],
-                "unvested_shares": "1",
-                "vested_shares": "0",
-                "company_event_on": timezone.now().date().isoformat(),
-                "reason": "Company ends unissued entitlement",
-                "evidence": str(ending_evidence.pk),
-            },
+            self.award_end_payload(award["operation_id"], ending_evidence),
             format="json",
         )
         self.assertEqual(ending.status_code, 201, ending.content)
