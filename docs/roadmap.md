@@ -14,8 +14,8 @@ The [Terms version](decisions.md#terms-and-software-rights) is 2026-12-10.
   TestFlight builds are available. Physical iPhone acceptance, external testing,
   App Review and the owner's release decision remain outstanding.
 
-Keep hosting procedures and operational evidence in private
-[Ledova/infra](https://github.com/Ledova/infra). The [recorded walkthroughs](operations/README.md#evidence)
+The [release decision](decisions.md#ledovaio-rebuild-and-release-authorisation)
+sets the hosting and operational-evidence policy. The [recorded walkthroughs](operations/README.md#evidence)
 show what was tested at particular revisions.
 
 ## Deferred
