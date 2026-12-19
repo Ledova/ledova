@@ -8,7 +8,7 @@ import { peopleFrom } from '../utils/people';
 import { appointmentForRegisterStep, hasCurrentRegisterReadAuthority, registerSteps } from '../utils/register-commands';
 import { allotmentsKey, useRegisterAllotments } from './useRegisterAllotments';
 import { registerHoldersKey } from './useCompanyOwnership';
-import { cachedAppointments, ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
+import { cachedAppointments, ownAppointmentsKey, queryReady, useOwnAppointments } from './useOwnAppointments';
 import { allPeopleKey, usePeople } from './usePeople';
 import { entriesKey } from './useShareholder';
 import { useMountedLayoutRef } from './useMountedLayoutRef';
@@ -43,8 +43,7 @@ export function useInvestorIssues({
     () => () => {
       guard();
       if (!live.current) throw new Error('This allotment section is no longer open.');
-      const state = client.getQueryState(ownAppointmentsKey(owner));
-      if (state?.status !== 'success' || state.fetchStatus !== 'idle')
+      if (!queryReady(client, ownAppointmentsKey(owner)))
         throw new Error('Refresh the register and current company appointments.');
       const current = cachedAppointments(client, owner);
       if (!hasCurrentRegisterReadAuthority(current, company))
@@ -63,8 +62,7 @@ export function useInvestorIssues({
   const allotments = useRegisterAllotments(owner, company, token, check, readable && sourceReady, session);
   const financialGuard = () => {
     check();
-    const current = client.getQueryState(allotmentsKey(owner, token));
-    if (!privateAvailable.current || current?.status !== 'success' || current.fetchStatus !== 'idle')
+    if (!privateAvailable.current || !queryReady(client, allotmentsKey(owner, token)))
       throw new Error('Refresh the external allotments before reading private sources.');
   };
   const appointment =

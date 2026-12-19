@@ -17,6 +17,7 @@ import { USER_PREFERENCES_QUERY_KEY } from './useUserPreferences';
 import type { OrderSubmissionSession } from './useSubmissionOwner';
 import type { MemberInvitationCreate, OwnCompanyAppointment } from '../types';
 import { useApiClient } from './useApiClient';
+import { queryReady } from './useOwnAppointments';
 
 type Command =
   | { kind: 'invite'; payload: MemberInvitationCreate }
@@ -80,9 +81,7 @@ export function useCompanyMemberAccess(
   });
   const currentAppointments = () => {
     guardOwner();
-    const state = client.getQueryState(appointmentKey);
-    if (state?.status !== 'success' || state.fetchStatus !== 'idle')
-      throw new Error('Refresh your current company appointments.');
+    if (!queryReady(client, appointmentKey)) throw new Error('Refresh your current company appointments.');
     return client.getQueryData<OwnCompanyAppointment[]>(appointmentKey) ?? [];
   };
   const guardRead = () => {
@@ -121,9 +120,7 @@ export function useCompanyMemberAccess(
   });
   const guardAccess = () => {
     guardAdmin();
-    const state = client.getQueryState(adminKey);
-    if (state?.status !== 'success' || state.fetchStatus !== 'idle')
-      throw new Error('Refresh current member access before continuing.');
+    if (!queryReady(client, adminKey)) throw new Error('Refresh current member access before continuing.');
   };
   const refresh = async () => {
     guardOwner();
