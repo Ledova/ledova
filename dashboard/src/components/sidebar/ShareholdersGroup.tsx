@@ -3,7 +3,7 @@ import { UsersThreeIcon } from '@phosphor-icons/react';
 import { DESTINATIONS } from '@ledova/shared';
 import { destinationAt, pageTitle } from '@utils/destinations';
 import { useCompanyContext } from '@hooks/useCompanyContext';
-import { useLedgerNavigation } from '../LedgerNavigation';
+import { useLedgerNavigation } from '@components/LedgerNavigation';
 import { NavGroup } from './NavGroup';
 import { ledgerContext } from './navigation';
 

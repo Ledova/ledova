@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { CaretDownIcon, CaretRightIcon } from '@phosphor-icons/react';
-import { ICON_MD } from '../iconSizes';
+import { ICON_MD } from '@components/iconSizes';
 import { GroupLink } from './GroupLink';
 import { IDLE_CLASS, ITEM_CLASS, type GroupItem, type Icon } from './navigation';
 

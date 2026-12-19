@@ -2,7 +2,7 @@ import { matchPath, type Location } from 'react-router-dom';
 import { HouseIcon, GearIcon, BookOpenIcon, FilesIcon, UsersThreeIcon } from '@phosphor-icons/react';
 import { DESTINATIONS, type DestinationKey } from '@ledova/shared';
 import { destinationAt, type LedgerTask } from '@utils/destinations';
-import type { LedgerNavigationState } from '../LedgerNavigation';
+import type { LedgerNavigationState } from '@components/LedgerNavigation';
 
 export type Icon = React.ComponentType<{ size?: number; weight?: 'regular' | 'fill' }>;
 

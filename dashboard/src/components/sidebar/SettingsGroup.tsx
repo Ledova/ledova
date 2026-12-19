@@ -3,7 +3,7 @@ import { GearIcon } from '@phosphor-icons/react';
 import { DESTINATIONS, workspaceViews } from '@ledova/shared';
 import { SETTINGS_VIEWS, settingsView } from '@utils/destinations';
 import { useCompanyContext } from '@hooks/useCompanyContext';
-import { useLedgerNavigation } from '../LedgerNavigation';
+import { useLedgerNavigation } from '@components/LedgerNavigation';
 import { NavGroup } from './NavGroup';
 import type { GroupItem } from './navigation';
 

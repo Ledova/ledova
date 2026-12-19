@@ -3,7 +3,7 @@ import { BookOpenIcon } from '@phosphor-icons/react';
 import { DESTINATIONS } from '@ledova/shared';
 import { destinationAt, LEDGER_TASKS, ledgerTask, pageTitle } from '@utils/destinations';
 import { useCompanyContext } from '@hooks/useCompanyContext';
-import { useLedgerNavigation } from '../LedgerNavigation';
+import { useLedgerNavigation } from '@components/LedgerNavigation';
 import { NavGroup } from './NavGroup';
 import { classParamsAt, LEDGER_TASK_PARENTS } from './navigation';
 

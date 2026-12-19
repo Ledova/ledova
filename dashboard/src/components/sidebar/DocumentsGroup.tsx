@@ -1,11 +1,11 @@
 import { useLocation } from 'react-router-dom';
 import { FilesIcon } from '@phosphor-icons/react';
 import { DESTINATIONS, workspaceViews } from '@ledova/shared';
-import { ICON_MD } from '../iconSizes';
+import { ICON_MD } from '@components/iconSizes';
 import { certificatesLocation } from '@utils/paths';
 import { documentView } from '@utils/destinations';
 import { useCompanyContext } from '@hooks/useCompanyContext';
-import { useLedgerNavigation } from '../LedgerNavigation';
+import { useLedgerNavigation } from '@components/LedgerNavigation';
 import { GroupLink } from './GroupLink';
 import { NavGroup } from './NavGroup';
 import { ledgerContext, type GroupItem } from './navigation';

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useCompanyContext } from '@hooks/useCompanyContext';
-import { ICON_MD } from '../iconSizes';
+import { ICON_MD } from '@components/iconSizes';
 import { pageTitle } from '@utils/destinations';
 import { CURRENT_CLASS, IDLE_CLASS, ITEM_CLASS, itemPath, type NavItem } from './navigation';
 
