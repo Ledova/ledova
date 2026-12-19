@@ -66,9 +66,9 @@ must remain consistent. How files are served and who may read them is in
 `sweep_private_uploads` deletes private files under `companies/`, `documents/` and `users/` that
 no row references and that have not changed for 24 hours
 ([why](../engineering/security.md#ordinary-deletion-and-orphans)), except under
-`companies/<uuid>/publications/`, which it never deletes. Each run logs how many
-files it found, deleted and failed to delete, and a file it failed to delete is tried again on the
-next run.
+`companies/<uuid>/publications/` and `companies/<uuid>/register-corrections/`, which it never
+deletes. Each run logs how many files it found, deleted and failed to delete, and a file it failed
+to delete is tried again on the next run.
 
 To see what it would delete now, run `python manage.py sweep_orphaned_files --dry-run` from
 `backend/`. The command runs the same sweep, prints each file it would delete and deletes nothing.

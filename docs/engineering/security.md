@@ -298,8 +298,11 @@ versions. It never deletes a file under `companies/<uuid>/publications/`
 (`RETAINED_STORAGE_PATHS` in [storage.py](../../backend/shared/storage.py)), where shareholder
 publications kept their documents and payment evidence: no model references them since publications
 were [removed](https://github.com/Ledova/ledova/blob/e277ce0881fc5bb5359d37f0e4257f9ef1bbb3c7/docs/decisions.md#shareholder-publications-removed), and a database on the earlier
-migration graph may still hold their rows. New private fields must be swept or explicitly
-classified as retained, with a reason.
+migration graph may still hold their rows. It also never deletes a file under
+`companies/<uuid>/register-corrections/`, where legacy correction attachments stay:
+[`tokens/0002_remove_correction_family`](../../backend/tokens/migrations/0002_remove_correction_family.py)
+refuses while any correction row remains, and no current model references those files while later
+code runs. New private fields must be swept or explicitly classified as retained, with a reason.
 
 ### Account closure and export
 
