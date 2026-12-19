@@ -45,23 +45,15 @@ REFUSED_CREDENTIALS = ("password authentication failed", "no password supplied",
 CANNOT_CONNECT = "{alias} cannot connect as {user}: {cause}"
 
 
-def _causal_line(error) -> str:
-    return str(error).strip().splitlines()[0]
-
-
-def _is_a_refused_credential(error) -> bool:
-    said = str(error).lower()
-    return any(phrase in said for phrase in REFUSED_CREDENTIALS)
-
-
 def _ask(alias, statement):
     connections[alias].close()
     try:
         return scalar(statement, using=alias)
     except OperationalError as error:
-        cause = _causal_line(error)
+        cause = str(error).strip().splitlines()[0]
         user = settings.DATABASES[alias]["USER"]
-        if not _is_a_refused_credential(error):
+        said = str(error).lower()
+        if not any(phrase in said for phrase in REFUSED_CREDENTIALS):
             raise CommandError(CANNOT_CONNECT.format(alias=alias, user=user, cause=cause)) from error
         raise CommandError(
             CANNOT_AUTHENTICATE.format(
