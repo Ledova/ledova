@@ -101,11 +101,9 @@ class OwnCompanyAppointmentSerializer(CompanyAppointmentSerializer):
         ]
         read_only_fields = fields
 
-    @extend_schema_field(serializers.ChoiceField(choices=["initial", "invitation", "legacy_owner"]))
+    @extend_schema_field(serializers.ChoiceField(choices=["initial", "invitation"]))
     def get_source(self, obj) -> str:
-        if obj.request_id:
-            return "initial"
-        return "legacy_owner" if obj.legacy_owner_id else "invitation"
+        return "initial" if obj.request_id else "invitation"
 
     @extend_schema_field(CompanySignupTermsReceiptSerializer(allow_null=True))
     def get_signup_terms(self, obj):

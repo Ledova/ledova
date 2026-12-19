@@ -15,8 +15,6 @@ HELPERS = {
         JOIN authentication_customuser actor ON actor.id = {PRINCIPAL}
         WHERE actor.is_active AND actor.is_email_verified AND (
             (issuer.owner_id = actor.id AND issuer.status = 'draft'
-                AND NOT EXISTS (SELECT 1 FROM companies_companylegacyownersource source
-                    WHERE source.company_id = issuer.uuid)
                 AND NOT EXISTS (SELECT 1 FROM companies_companyappointment root
                     WHERE root.company_id = issuer.uuid AND root.request_id IS NOT NULL))
             OR EXISTS (SELECT 1 FROM companies_companyappointment appointment
@@ -60,7 +58,6 @@ POLICIES = {
     "companies_companyauthorityrequest": (f"requester_id = {PRINCIPAL}", "false"),
     "companies_companyappointment": (f"appointee_id = {PRINCIPAL}", "false"),
     "companies_companyteaminvitation": (f"inviter_id = {PRINCIPAL}", "false"),
-    "companies_companylegacyownersource": ("false", "false"),
     "companies_companyappointmentrevocation": (
         "appointment_id IN (SELECT uuid FROM companies_companyappointment)",
         "false",
@@ -88,7 +85,7 @@ READS_WIDER_THAN_OWNERSHIP = {
     "Current personal company administration": (
         "companies/querysets/company.py administrable_by; companies/services/administration.py company_contact",
         "The principal-bound definer returns only company UUIDs for current personal admin appointments or genuine "
-        "unrooted owner drafts. It sees retained initial and legacy roots regardless of their RLS visibility. Basic "
+        "unrooted owner drafts. It sees retained initial roots regardless of their RLS visibility. Basic "
         "responses expose only the existing contact name and email, without admitting raw profiles or accounts.",
     ),
 }
