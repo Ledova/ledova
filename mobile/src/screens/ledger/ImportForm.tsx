@@ -10,10 +10,11 @@ import {
   useImportPreparation,
   type ImportPreparationOptions,
 } from '@ledova/shared';
-import { Action, Actions, FormActions, Section } from '../../components/Ledger';
+import { Section } from '../../components/Ledger';
 import { Field } from '../../components/Field';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
+import { ImportFooter } from './ImportFooter';
 import { ImportShareholders, Problems } from './ImportShareholders';
 import { ImportReview } from './ImportReview';
 import { FormSteps } from './FormSteps';
@@ -114,102 +115,46 @@ export function ImportForm({
     </View>
   );
   const footer = (addAction?: ReactNode) => (
-    <>
-      {uncertain && (
-        <View style={look.list}>
-          <Text style={look.muted}>
-            The save result is uncertain. Keep the original details and recover the same request.
-          </Text>
-          <Actions>
-            <Action label="Recover saved records" disabled={busy} onPress={() => void model.prepare(true)} />
-          </Actions>
-        </View>
-      )}
-      {retry && (
-        <View style={look.list}>
-          <Text style={look.muted}>
-            The confirmation result is uncertain. Recover the original request before continuing.
-          </Text>
-          <Actions>
-            <Action label="Recover confirmation" onPress={() => run(retry.recover())} />
-          </Actions>
-        </View>
-      )}
-      {model.errors.map((message, index) => (
-        <Text key={index} accessibilityRole="alert" style={styles.error}>
-          {message}
-        </Text>
-      ))}
-      {!visible && (
-        <Text style={look.muted}>
-          Refresh current company access before showing these records or starting another action.
-        </Text>
-      )}
-      {editable && phase === 'shareholders' && emptyOpeningAllowed && !correction && draft.members.length === 0 && (
-        <Text style={look.muted}>
-          If no shares have been issued, continue with no shareholders. Confirming records an empty opening; the first
-          share issue is a separate company decision.
-        </Text>
-      )}
-      <View style={(model.holderEditor || classHeld || classContentHeld) && look.hidden}>
-        <FormActions>
-          {editable && !uncertain && phase === 'details' && classActions}
-          {editable && !uncertain && (phase === 'shareholders' || phase === 'rights') && (
-            <Action
-              label="Back"
-              accessibilityLabel={phase === 'shareholders' ? 'Back (class rights)' : 'Back (share class)'}
-              disabled={locked}
-              onPress={() => goTo(phase === 'shareholders' ? 'rights' : 'details')}
-            />
-          )}
-          {editable && !uncertain && phase === 'rights' && rightsActions}
-          {addAction}
-          {reviewing && !!model.decision.error && !recovery && !pending && (
-            <Action
-              label="Load confirmation"
-              disabled={busy || deciding || blocked || !steps[kind]}
-              onPress={() => void model.loadPreview()}
-            />
-          )}
-          {!recorded && !(editable && !uncertain && (phase === 'shareholders' || phase === 'rights')) && (
-            <Action
-              label="Cancel"
-              accessibilityLabel="Cancel (ledger setup)"
-              disabled={preventLeave || pending || model.editing}
-              onPress={() => {
-                Keyboard.dismiss();
-                onCancel();
-              }}
-            />
-          )}
-          {editable && !uncertain && (
-            <Action
-              primary
-              label={phase === 'shareholders' && busy ? 'Saving draft…' : 'Continue'}
-              disabled={locked}
-              onPress={() => goTo(phase === 'details' ? 'rights' : phase === 'rights' ? 'shareholders' : 'review')}
-            />
-          )}
-          {reviewing && !retry && (
-            <Action
-              primary
-              label={pending ? 'Confirming…' : kind === 'approve' && !steps.apply ? 'Record review' : 'Confirm'}
-              disabled={!model.ready || deciding || pending}
-              onPress={() => run(model.decision.confirm())}
-            />
-          )}
-          {recorded && (
-            <Action
-              primary
-              label={pending ? 'Opening…' : 'View ownership'}
-              accessibilityLabel={pending ? 'Opening… (company ownership)' : 'View ownership (company)'}
-              disabled={pending}
-              onPress={() => run(model.finish())}
-            />
-          )}
-        </FormActions>
-      </View>
-    </>
+    <ImportFooter
+      look={look}
+      styles={styles}
+      uncertain={uncertain}
+      busy={busy}
+      onRecoverSaved={() => void model.prepare(true)}
+      retry={!!retry}
+      onRecoverConfirmation={() => {
+        if (retry) run(retry.recover());
+      }}
+      errors={model.errors}
+      visible={visible}
+      editable={editable}
+      phase={phase}
+      emptyOpeningAllowed={emptyOpeningAllowed}
+      correction={!!correction}
+      memberCount={draft.members.length}
+      actionsHidden={model.holderEditor || classHeld || classContentHeld}
+      classActions={classActions}
+      rightsActions={rightsActions}
+      addAction={addAction}
+      locked={locked}
+      goTo={goTo}
+      reviewing={reviewing}
+      decisionError={model.decision.error}
+      recovery={!!recovery}
+      pending={pending}
+      deciding={deciding}
+      blocked={blocked}
+      ready={model.ready}
+      steps={steps}
+      kind={kind}
+      onLoadConfirmation={() => void model.loadPreview()}
+      recorded={recorded}
+      preventLeave={preventLeave}
+      editing={model.editing}
+      onCancel={onCancel}
+      onConfirm={() => run(model.decision.confirm())}
+      onFinish={() => run(model.finish())}
+    />
   );
   return (
     <Section title={enteringPerson ? 'Opening holdings' : COPY.SETUP_TITLE}>
