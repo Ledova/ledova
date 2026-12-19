@@ -67,6 +67,28 @@ module spelled awkwardly: do not add one.
   or the shell).
 - A model, column or endpoint that records data nothing reads.
 
+### Database guards
+
+PostgreSQL triggers and functions that enforce a rule even if Python is wrong live in
+`<app>/db/guards/` (`authentication`, `companies`, `tokens`, `users`), never in an app's top folder or
+in `models/`: a guard often spans several models, and the model layer describes shape, not
+enforcement.
+
+- One `<family>.sql` per guard family, named for what it guards (`authority.sql`, `disposal.sql`,
+  `class_lifecycle.sql`); the app's base guards are `core.sql`.
+- A `.sql` file that installs as written needs no Python: `shared/database_setup.py` lists it with
+  `shared.db.install.guard_file(app, name, table=...)`. Add a `<family>.py` beside it only when the
+  install does more, such as grants, a conditional install or replaying functions from another
+  file with `shared.db.install.function_source`.
+- `shared/database_setup.py` holds the one ordered list of installers; a later family that
+  redefines a function must come after the file it overrides.
+- A guard change ships with a forward migration that replays each changed function from current
+  source (`function_source(guard_path(app, name).read_text(), function)`) and drops removed
+  triggers and functions ([migrations](#migrations)).
+- An applied migration keeps importing the module path it was written against.
+  `authentication/terms_guards.py` stays for that reason: `authentication/0002_terms_guards`
+  imports it.
+
 ## Backend rules
 
 - Services orchestrate, views adapt HTTP and querysets own reusable queries; new or touched
@@ -296,8 +318,8 @@ and the current `expectedUpdatedAt`; class deletion uses `DELETE` on that detail
 List responses include the same actor-scoped deletion eligibility, reasons and versions. The bounded commands in
 [class_lifecycle.py](../../backend/tokens/services/class_lifecycle.py) recheck personal preparation
 authority, lock the class and register, and refuse stale versions. The
-[SQL guard](../../backend/tokens/database_class_lifecycle.sql), installed by
-[database_class_lifecycle.py](../../backend/tokens/database_class_lifecycle.py), requires the exact
+[SQL guard](../../backend/tokens/db/guards/class_lifecycle.sql), installed by
+[class_lifecycle.py](../../backend/tokens/db/guards/class_lifecycle.py), requires the exact
 company command for detail edits and rechecks authority at commit.
 
 Deleting a class follows the [company deletion](security.md#account-closure-and-export) path with a
@@ -381,7 +403,7 @@ ACN and ABN check digits are checked on validated form and serializer write path
 the algorithms in [validators.py](../../backend/companies/validators.py) as `validators=[...]`, so
 the admin's `ModelForm.full_clean` and the serializers run them and the API answers 400. A direct
 ORM write skips field validators, but the `companies_administration` trigger
-(`companies_valid_identifiers` in `companies/database_guards.sql`) refuses a new company, or an edit
+(`companies_valid_identifiers` in `companies/db/guards/core.sql`) refuses a new company, or an edit
 changing the ACN or ABN, whose check digits fail or whose non-empty ABN is not the ACN with two
 check digits in front; only the migration role bypasses it. `Company.clean()` applies the one rule
 needing both fields, `abn_carries_acn`

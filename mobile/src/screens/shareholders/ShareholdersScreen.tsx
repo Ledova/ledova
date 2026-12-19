@@ -1,42 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Keyboard, RefreshControl, Text, View, type ScrollViewInstance, type ViewInstance } from 'react-native';
+import { RefreshControl, Text, View, type ScrollViewInstance, type ViewInstance } from 'react-native';
 import { useNavigation, usePreventRemove } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { randomUUID } from 'expo-crypto';
 import {
-  FIELD_LIMITS,
-  PAGE_SIZE,
-  REGISTER_COPY,
-  REGISTER_ENTRY_COPY,
-  formatDate,
   formatShareCount,
   shareholderList,
-  useErrorSummary,
   usePersonRegistration,
   type Person,
-  type RegisterEntryKind,
   type TokenHoldersResponse,
 } from '@ledova/shared';
 import { FilterPopover } from '../../components/FilterPopover';
 import { CustomModal } from '../../components/modal';
-import {
-  Action,
-  ErrorText,
-  Actions,
-  Fact,
-  FormActions,
-  LinkRow,
-  QueryLoadError,
-  LoadMore,
-  Loading,
-  Outcome,
-  Rows,
-  Section,
-  ShowMore,
-} from '../../components/Ledger';
+import { Action, Actions, LinkRow, QueryLoadError, Loading, Outcome, Rows, Section } from '../../components/Ledger';
 import { Page, useRefreshControl } from '../../components/Page';
 import { Pager } from '../../components/Pager';
-import { Field } from '../../components/Field';
 import { SelectField } from '../../components/SelectField';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
@@ -45,6 +23,8 @@ import { CompanyScopedPage, type CompanyPageProps } from '../../components/Compa
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { AddShareholder } from './AddShareholder';
+import { FormerShareholders } from './FormerShareholders';
+import { PersonForm } from './PersonForm';
 import { useShareholderStyles } from './useShareholderStyles';
 import { Input } from '../../components/Input';
 
@@ -373,147 +353,5 @@ function CompanyShareholders({ owner, currentOwner, available, company }: Compan
         </Text>
       </CustomModal>
     </Page>
-  );
-}
-
-function PersonForm({ person }: { person: ReturnType<typeof usePersonRegistration> }) {
-  const checks = useErrorSummary(person.problems);
-  const locked = person.busy || person.held || !person.canPrepare;
-  return (
-    <Section title="Add person" subtitle="Save their details first. You can issue or transfer shares separately.">
-      <Field
-        label="Name"
-        value={person.name}
-        maxLength={FIELD_LIMITS.NAME}
-        editable={!locked}
-        autoFocus
-        error={checks.field('name').error}
-        onChange={person.setName}
-      />
-      <Field
-        label="Residential address"
-        value={person.address}
-        maxLength={FIELD_LIMITS.RESIDENTIAL_ADDRESS}
-        multiline
-        editable={!locked}
-        error={checks.field('address').error}
-        onChange={person.setAddress}
-      />
-      {!!person.error && <ErrorText>{person.error}</ErrorText>}
-      <FormActions>
-        <Action
-          label="Cancel"
-          disabled={person.busy || person.held}
-          onPress={() => {
-            Keyboard.dismiss();
-            person.close();
-          }}
-        />
-        <Action
-          primary
-          label={person.busy ? 'Saving…' : person.held ? 'Retry original save' : 'Add'}
-          accessibilityLabel={person.busy || person.held ? undefined : 'Add person'}
-          disabled={person.busy || (!person.held && (!person.canPrepare || !person.peopleReady))}
-          onPress={() => {
-            if (!person.held && !checks.check()) return;
-            Keyboard.dismiss();
-            void person.save();
-          }}
-        />
-      </FormActions>
-    </Section>
-  );
-}
-
-function FormerShareholders({
-  registers,
-  blocked,
-  onOpen,
-}: {
-  registers: TokenHoldersResponse[];
-  blocked: boolean;
-  onOpen: (member: string) => void;
-}) {
-  const look = useShareholderStyles();
-  const classes = registers.filter((register) => register.initialized && register.formerMembers?.length);
-  if (!classes.length) return null;
-  return (
-    <Section title="Former shareholders">
-      {classes.map((register) => (
-        <View key={register.token.uuid} style={look.stack}>
-          <Text accessibilityRole="header" style={look.heading}>
-            {register.token.name} · {register.token.symbol}
-          </Text>
-          <FormerMembers register={register} blocked={blocked} onOpen={onOpen} />
-        </View>
-      ))}
-    </Section>
-  );
-}
-
-function FormerMembers({
-  register,
-  blocked,
-  onOpen,
-}: {
-  register: TokenHoldersResponse;
-  blocked: boolean;
-  onOpen: (member: string) => void;
-}) {
-  const look = useShareholderStyles();
-  const [shown, setShown] = useState(PAGE_SIZE);
-  const formers = register.formerMembers ?? [];
-  const title = REGISTER_COPY.FORMER_TITLE.toLowerCase();
-  return (
-    <View style={look.group}>
-      <ShowMore show={`Show ${title} (${formers.length})`} hide={`Hide ${title}`}>
-        <Text style={look.muted}>{REGISTER_COPY.FORMER_NOTE}</Text>
-        <Rows>
-          {formers.slice(0, shown).map((former) => {
-            const name = former.name || 'Name not recorded';
-            return (
-              <View key={former.uuid} style={look.row}>
-                <Text style={look.name}>{name}</Text>
-                <Rows>
-                  <Fact label="Shares at cessation">{formatShareCount(former.sharesAtCessation)}</Fact>
-                  <Fact label="Ceased on">{formatDate(former.ceasedOn)}</Fact>
-                  <Fact label="Identity source">{former.identitySourceDisplay}</Fact>
-                  {former.sourceEntrySequence !== null && (
-                    <Fact label="Cessation entry">{String(former.sourceEntrySequence)}</Fact>
-                  )}
-                  {!!former.sourceEntryKind && (
-                    <Fact label="Cessation entry kind">
-                      {REGISTER_ENTRY_COPY.ENTRY_KINDS[former.sourceEntryKind as RegisterEntryKind]}
-                    </Fact>
-                  )}
-                  {!!former.sourceEffectiveOn && (
-                    <Fact label="Source effective date">{formatDate(former.sourceEffectiveOn)}</Fact>
-                  )}
-                  {!!former.correctedBy && <Fact label="Correction">Cessation corrected by a later entry</Fact>}
-                  {!!former.returnedOn && <Fact label="Returned on">{formatDate(former.returnedOn)}</Fact>}
-                </Rows>
-                {!!former.member && (
-                  <Actions>
-                    <Action
-                      label="Details"
-                      accessibilityLabel={`Details (${name})`}
-                      disabled={blocked}
-                      onPress={() => onOpen(former.member!)}
-                    />
-                  </Actions>
-                )}
-              </View>
-            );
-          })}
-        </Rows>
-        <LoadMore
-          noun="former shareholders"
-          hasMore={formers.length > shown}
-          failed={false}
-          loading={false}
-          onLoad={() => setShown(shown + PAGE_SIZE)}
-        />
-      </ShowMore>
-    </View>
   );
 }
