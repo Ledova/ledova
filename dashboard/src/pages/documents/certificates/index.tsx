@@ -1,10 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  CERTIFICATE_STATUSES,
+  CERTIFICATE_FILTER_DEFAULTS,
   DESTINATIONS,
   SUPPORTING_DOCUMENTS,
   PERSONAL_OWNERSHIP,
+  isCertificateStatus,
   memberCertificateHistory,
   useCompanyCertificates,
   useSubmissionOwner,
@@ -41,8 +42,8 @@ export default function CertificatesPage() {
         }
       : undefined;
   const filters: CertificateFilterValues = {
-    search: (query.get('q') ?? '').slice(0, 100),
-    status: (query.get('certificate_status') ?? 'all') as CertificateStatus,
+    search: (query.get('q') ?? CERTIFICATE_FILTER_DEFAULTS.search).slice(0, 100),
+    status: (query.get('certificate_status') ?? CERTIFICATE_FILTER_DEFAULTS.status) as CertificateStatus,
   };
   const company = context?.company;
   const notice = state?.noticeRecord;
@@ -310,7 +311,7 @@ function CertificateWorkspace({
           />
         )}
         <Failure>{failure}</Failure>
-        {selected && filters && !CERTIFICATE_STATUSES.some(([value]) => value === filters.status) ? (
+        {selected && filters && !isCertificateStatus(filters.status) ? (
           <Failure>This certificate status is unavailable. Choose a status or Clear in Filters.</Failure>
         ) : !selected && !requested && classes.length > 1 ? null : (
           children
