@@ -1,7 +1,7 @@
 from uuid import UUID
 
 from django.apps import apps
-from django.db.models import Q
+from django.db.models import Q, Sum
 from django.utils import timezone
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 
@@ -30,7 +30,9 @@ from tokens.models import (
     RegisterPosition,
     RegisterTransfer,
 )
+from tokens.services.member_events import current_associations
 from tokens.services.pending_deletion import RECORD_GONE
+from tokens.services.register import _snapshot, imported_membership_dates
 from tokens.services.register_authority import (
     current_register_reader,
     preparer_appointment,
@@ -38,7 +40,6 @@ from tokens.services.register_authority import (
     register_command,
     require_register_company,
 )
-from tokens.services.register_transfers import register_people
 
 PERSON_IN_USE = "Only a person with no shares and no register records naming them can be deleted."
 NO_PERSON_PREPARER = "A current company administrator or preparer is required to delete this person."
@@ -48,6 +49,61 @@ PERSON_PARTS = (
     "RegisterPersonRegistration",
     "RegisterParticularsChange",
 )
+
+
+def register_members(token, actor):
+    return register_people(token.company_id, actor, token)
+
+
+def register_people(company_id, actor, token=None):
+    with _snapshot():
+        members = list(RegisterMember.objects.filter(company_id=company_id).order_by("uuid"))
+        held = {row.member_id: row for row in RegisterMemberParticulars.objects.filter(member__company_id=company_id)}
+        positions = RegisterPosition.objects.filter(register__company_id=company_id)
+        entered = {}
+        cessations = {}
+        if token:
+            balances = dict.fromkeys(positions.values_list("member_id", flat=True), 0)
+            imported_dates = imported_membership_dates(token)
+            for member, shares, start in positions.filter(register__token=token).values_list(
+                "member_id", "shares", "entered_on"
+            ):
+                balances[member] = shares
+                if shares > 0:
+                    entered[member] = imported_dates.get(str(member), start)
+            cessations = dict(
+                RegisterMemberCessation.objects.filter(register__token=token)
+                .order_by("entry__sequence")
+                .values_list("member_id", "ceased_on")
+            )
+        else:
+            balances = dict(
+                positions.values("member_id").annotate(total=Sum("shares")).values_list("member_id", "total")
+            )
+        awarded = set(RegisterAward.objects.filter(company_id=company_id).values_list("member", flat=True))
+        recipients = set(
+            RegisterAward.objects.readable_by(actor).filter(company_id=company_id).values_list("member", flat=True)
+        )
+        following = set(current_associations(company_id=company_id).values_list("member", flat=True))
+        return {
+            "award_recipients": [],
+            "members": [
+                {
+                    "member": member.pk,
+                    "name": held[member.pk].name if member.pk in held else None,
+                    "residential_address": held[member.pk].residential_address if member.pk in held else None,
+                    "current_shares": str(balances.get(member.pk, 0)),
+                    "entered_on": entered.get(member.pk),
+                    "last_ceased_on": cessations.get(member.pk),
+                    "particulars_retained": member.pk in held,
+                    "on_register": member.pk in balances,
+                    "has_awards": member.pk in recipients,
+                    "follows_profile": member.pk in following,
+                }
+                for member in members
+                if member.pk in balances or member.pk not in awarded or member.pk in recipients
+            ],
+        }
 
 
 def used_people(company_id):
