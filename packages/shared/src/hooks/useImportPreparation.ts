@@ -209,36 +209,33 @@ export function useImportPreparation({
     await guardedCall(check, () => client.invalidateQueries({ queryKey: registerKey(owner) }));
     onFinished();
   };
-  const approve = useRegisterDecision(REGISTER_IMPORT_DECISIONS, proposal, {
-    appointment: steps.approve?.uuid,
+  const decisionOptions = (
+    kind: 'approve' | 'apply' | 'reject',
+    onDecided: (proposal: RegisterImport) => Promise<unknown> | void,
+  ) => ({
+    appointment: steps[kind]?.uuid,
     newKey,
     guard: check,
-    newEffectGuard: () => checkDecision('approve'),
+    newEffectGuard: () => checkDecision(kind),
     requestConfig: () => config(check),
-    onDecided: (receipt) => {
+    onDecided,
+    onRefused: onConflict,
+  });
+  const approve = useRegisterDecision(
+    REGISTER_IMPORT_DECISIONS,
+    proposal,
+    decisionOptions('approve', (receipt) => {
       setProposal(receipt);
       applyOpened.current = false;
       setAutoPreviewFinished(false);
       setAutoApply(true);
-    },
-    onRefused: onConflict,
-  });
-  const apply = useRegisterDecision(REGISTER_IMPORT_DECISIONS, proposal, {
-    appointment: steps.apply?.uuid,
-    newKey,
-    guard: check,
-    newEffectGuard: () => checkDecision('apply'),
-    requestConfig: () => config(check),
-    onDecided: finish,
-    onRefused: onConflict,
-  });
-  const reject = useRegisterDecision(REGISTER_IMPORT_DECISIONS, proposal, {
-    appointment: steps.reject?.uuid,
-    newKey,
-    guard: check,
-    newEffectGuard: () => checkDecision('reject'),
-    requestConfig: () => config(check),
-    onDecided: async () => {
+    }),
+  );
+  const apply = useRegisterDecision(REGISTER_IMPORT_DECISIONS, proposal, decisionOptions('apply', finish));
+  const reject = useRegisterDecision(
+    REGISTER_IMPORT_DECISIONS,
+    proposal,
+    decisionOptions('reject', async () => {
       setProposal(undefined);
       preparation.current = null;
       setAutoApply(false);
@@ -247,9 +244,8 @@ export function useImportPreparation({
       setPhase(reopenTo.current);
       reopenTo.current = 'details';
       await client.invalidateQueries({ queryKey: importsKey(owner, activeRegister.current!.token.uuid) });
-    },
-    onRefused: onConflict,
-  });
+    }),
+  );
   useEffect(() => {
     if (!editing || reject.busy) return;
     if (!reject.target) {
