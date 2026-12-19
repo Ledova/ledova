@@ -3,7 +3,6 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { createPortal } from 'react-dom';
 import {
   FIELD_LIMITS,
-  failureSentence,
   useConfirmedDeletion,
   useHeldChange,
   useRegisterDecision,
@@ -18,6 +17,7 @@ import { Actions, FormActions, PageAction } from '@components/Page';
 import { Loading, Failure } from '@components/Ledger';
 import { ErrorSummary } from '@components/ErrorSummary';
 import { useErrorSummary } from '@hooks/useErrorSummary';
+import { DeleteProposalDialog, RecoveryPrompt } from './RegisterDecisionPrompts';
 
 type Proposal = { uuid: string; providedBy: string; status: string };
 type Preview = { previewDigest: string; canDecide: boolean; unmetRequirements: string[] };
@@ -232,19 +232,13 @@ export function RegisterDecisions<Shown extends Proposal, Previewed extends Prev
     <div className={pageReview ? 'flex flex-col gap-5' : 'flex flex-col gap-3'}>
       {!pageReview && <p className="text-sm text-text-primary">{copy.CONFIRMATIONS[active]}</p>}
       {decision.recovery && (
-        <>
-          <p className="text-sm text-text-muted">
-            Recovering the original request and its receipt. No new preview or decision key is created.
-          </p>
-          <Actions>
-            <PageAction
-              label="Recover receipt"
-              context="original decision"
-              disabled={busy}
-              onClick={() => void decision.recover()}
-            />
-          </Actions>
-        </>
+        <RecoveryPrompt
+          notice="Recovering the original request and its receipt. No new preview or decision key is created."
+          label="Recover receipt"
+          context="original decision"
+          disabled={busy}
+          onRecover={() => void decision.recover()}
+        />
       )}
       {active === 'reject' && (
         <>
@@ -352,41 +346,29 @@ export function RegisterDecisions<Shown extends Proposal, Previewed extends Prev
         (kind) =>
           decisions[kind].recovery && (
             <div key={`recover-${kind}`} className="flex flex-col gap-2">
-              <p className="text-sm text-text-muted">
-                The original decision receipt is uncertain. Recover it with the same request.
-              </p>
-              <Actions>
-                <PageAction
-                  label={`Recover ${copy.DECISIONS[kind].toLowerCase()} receipt`}
-                  context={context}
-                  disabled={busy}
-                  onClick={() => void decisions[kind].recover()}
-                />
-              </Actions>
+              <RecoveryPrompt
+                notice="The original decision receipt is uncertain. Recover it with the same request."
+                label={`Recover ${copy.DECISIONS[kind].toLowerCase()} receipt`}
+                context={context}
+                disabled={busy}
+                onRecover={() => void decisions[kind].recover()}
+              />
               {active !== kind && decisions[kind].error && <Failure>{decisions[kind].error}</Failure>}
             </div>
           ),
       )}
       {review}
-      <Modal
-        isOpen={deleting}
+      <DeleteProposalDialog
+        open={deleting}
+        noun={noun}
+        busy={removal.isPending}
+        failed={removal.isError}
+        error={removal.error}
         onClose={() => {
           if (!removal.isPending) setDeleting(false);
         }}
-        title={`Delete ${noun}?`}
-        confirmLabel="Delete"
-        destructive
-        busy={removal.isPending}
-        busyLabel="Deleting…"
         onConfirm={() => removal.mutate(proposal.uuid, { onSuccess: () => setDeleting(false) })}
-      >
-        <p className="text-sm text-text-primary">
-          This deletes the {noun} and its decisions for everyone. This can’t be undone.
-        </p>
-        {removal.isError && (
-          <Failure>{failureSentence(removal.error, `The ${noun} was not deleted. Try again.`)}</Failure>
-        )}
-      </Modal>
+      />
     </>
   );
 }
