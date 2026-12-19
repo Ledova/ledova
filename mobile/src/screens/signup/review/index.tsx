@@ -1,9 +1,10 @@
-import { View, Text, ScrollView, ActivityIndicator, Linking, Alert } from 'react-native';
+import { View, Text, ActivityIndicator, Linking, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GradientBackground } from '../../../components/GradientBackground';
 import { PrimaryButton } from '../../../components/buttons';
 import { AuthTopBar, ScreenHeader } from '../../../components/header';
 import { AuthDivider } from '../../../components/auth/AuthDivider';
+import { AuthFormLayout } from '../../../components/auth/AuthFormLayout';
 import { AuthSubmit } from '../../../components/auth/AuthSubmit';
 import { AuthFooter, AuthFooterText, AuthLink } from '../../../components/auth/AuthFooter';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
@@ -11,7 +12,7 @@ import type { RootStackParamList } from '../../../navigation/AppNavigator';
 import { ClipboardTextIcon } from 'phosphor-react-native';
 import { useAppTheme, useThemedStyles } from '../../../contexts';
 import { useReview } from './useReview';
-import { COMPANY_TYPES, DESIGN_TOKENS } from '@ledova/shared';
+import { COMPANY_TYPES } from '@ledova/shared';
 import { PUBLIC_LINKS } from '../../../config/publicLinks';
 import { Action, Actions, Fact, Rows, Section, useCardStyles } from '../../../components/Ledger';
 
@@ -21,13 +22,6 @@ export function ReviewScreen() {
   const styles = useThemedStyles((theme) => ({
     container: {
       flex: 1,
-    },
-    scrollContent: {
-      flexGrow: 1,
-      justifyContent: 'center',
-      paddingHorizontal: theme.spacing.md,
-      paddingTop: theme.spacing.xs,
-      paddingBottom: DESIGN_TOKENS.layout.screenBottomPadding,
     },
     sections: {
       gap: theme.spacing.md,
@@ -147,149 +141,138 @@ export function ReviewScreen() {
   const { userProfile } = data;
 
   return (
-    <GradientBackground>
-      <SafeAreaView style={styles.container}>
-        <AuthTopBar signOutDisabled={busy} />
-        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          <ScreenHeader
-            icon={
-              <ClipboardTextIcon
-                size={theme.icon.sizes.lg}
-                color={theme.colors.text.muted}
-                weight={theme.icon.weights.regular}
-              />
-            }
-            title={isCompany ? 'Complete company setup' : 'Review & confirm'}
-            subtitle={
-              isCompany
-                ? 'Review your saved details. Documents and team setup can wait until your dashboard.'
-                : 'Please review your information before completing signup'
-            }
-            review
+    <AuthFormLayout signOutDisabled={busy}>
+      <ScreenHeader
+        icon={
+          <ClipboardTextIcon
+            size={theme.icon.sizes.lg}
+            color={theme.colors.text.muted}
+            weight={theme.icon.weights.regular}
           />
+        }
+        title={isCompany ? 'Complete company setup' : 'Review & confirm'}
+        subtitle={
+          isCompany
+            ? 'Review your saved details. Documents and team setup can wait until your dashboard.'
+            : 'Please review your information before completing signup'
+        }
+        review
+      />
 
-          <View style={styles.sections}>
-            <Section title="Personal information" inFrame={false}>
-              {userProfile ? (
-                <Rows>
-                  <Fact label="Full name" inline>
-                    {userProfile.fullName ?? ''}
+      <View style={styles.sections}>
+        <Section title="Personal information" inFrame={false}>
+          {userProfile ? (
+            <Rows>
+              <Fact label="Full name" inline>
+                {userProfile.fullName ?? ''}
+              </Fact>
+              {userProfile.residentialAddress ? (
+                <Fact label="Address" inline>
+                  {userProfile.residentialAddress}
+                </Fact>
+              ) : null}
+            </Rows>
+          ) : (
+            <Text style={styles.errorText}>No personal information found.</Text>
+          )}
+        </Section>
+
+        {isCompany ? (
+          <Section title="Company information" inFrame={false}>
+            {company ? (
+              <Rows>
+                <Fact label="Company name" inline>
+                  {company.name}
+                </Fact>
+                <Fact label="ACN" inline>
+                  {company.acn}
+                </Fact>
+                {company.abn ? (
+                  <Fact label="ABN" inline>
+                    {company.abn}
                   </Fact>
-                  {userProfile.residentialAddress ? (
-                    <Fact label="Address" inline>
-                      {userProfile.residentialAddress}
-                    </Fact>
-                  ) : null}
-                </Rows>
-              ) : (
-                <Text style={styles.errorText}>No personal information found.</Text>
-              )}
-            </Section>
+                ) : null}
+                <Fact label="Type" inline>
+                  {COMPANY_TYPES.find((type) => type.value === company.companyType)?.label ?? company.companyType ?? ''}
+                </Fact>
+              </Rows>
+            ) : (
+              <Text style={styles.errorText}>No company information found.</Text>
+            )}
+          </Section>
+        ) : null}
 
-            {isCompany ? (
-              <Section title="Company information" inFrame={false}>
-                {company ? (
-                  <Rows>
-                    <Fact label="Company name" inline>
-                      {company.name}
-                    </Fact>
-                    <Fact label="ACN" inline>
-                      {company.acn}
-                    </Fact>
-                    {company.abn ? (
-                      <Fact label="ABN" inline>
-                        {company.abn}
-                      </Fact>
-                    ) : null}
-                    <Fact label="Type" inline>
-                      {COMPANY_TYPES.find((type) => type.value === company.companyType)?.label ??
-                        company.companyType ??
-                        ''}
-                    </Fact>
-                  </Rows>
-                ) : (
-                  <Text style={styles.errorText}>No company information found.</Text>
-                )}
-              </Section>
-            ) : null}
-
-            <View style={[card.card, styles.termsCard]}>
-              {isCompany && company ? (
+        <View style={[card.card, styles.termsCard]}>
+          {isCompany && company ? (
+            <View style={styles.infoList}>
+              <Text style={styles.termsText}>
+                By completing setup, you confirm that you are authorised to act for {company.name}, including
+                administering its workspace and users, and accept the{' '}
+                <Text style={styles.linkText} onPress={() => void openLink(PUBLIC_LINKS.termsOfService)}>
+                  Terms of Service
+                </Text>{' '}
+                on its behalf. The company stays responsible for its records, decisions and legal obligations; Ledova
+                does not review or approve them.
+              </Text>
+              {authorityError ? (
                 <View style={styles.infoList}>
-                  <Text style={styles.termsText}>
-                    By completing setup, you confirm that you are authorised to act for {company.name}, including
-                    administering its workspace and users, and accept the{' '}
-                    <Text style={styles.linkText} onPress={() => void openLink(PUBLIC_LINKS.termsOfService)}>
-                      Terms of Service
-                    </Text>{' '}
-                    on its behalf. The company stays responsible for its records, decisions and legal obligations;
-                    Ledova does not review or approve them.
+                  <Text accessibilityRole="alert" style={styles.errorText}>
+                    {authorityError}
                   </Text>
-                  {authorityError ? (
-                    <View style={styles.infoList}>
-                      <Text accessibilityRole="alert" style={styles.errorText}>
-                        {authorityError}
-                      </Text>
-                      <Actions>
-                        {authorityRequest?.status === 'pending' && (
-                          <Action
-                            label="Update saved setup"
-                            disabled={busy}
-                            onPress={() => void resetAuthorityRequest().catch(() => undefined)}
-                          />
-                        )}
-                        <Action
-                          label="Try again"
-                          disabled={busy}
-                          onPress={() => void retryLoad().catch(() => undefined)}
-                        />
-                      </Actions>
-                    </View>
-                  ) : null}
+                  <Actions>
+                    {authorityRequest?.status === 'pending' && (
+                      <Action
+                        label="Update saved setup"
+                        disabled={busy}
+                        onPress={() => void resetAuthorityRequest().catch(() => undefined)}
+                      />
+                    )}
+                    <Action label="Try again" disabled={busy} onPress={() => void retryLoad().catch(() => undefined)} />
+                  </Actions>
                 </View>
-              ) : (
-                <Text style={styles.termsText}>
-                  By completing signup, you accept the{' '}
-                  <Text style={styles.linkText} onPress={() => void openLink(PUBLIC_LINKS.termsOfService)}>
-                    Terms of Service
-                  </Text>{' '}
-                  and{' '}
-                  <Text style={styles.linkText} onPress={() => void openLink(PUBLIC_LINKS.privacyPolicy)}>
-                    Privacy Policy
-                  </Text>
-                  .
-                </Text>
-              )}
-              {!canCompleteSignup && !isSubmitting && (
-                <Text style={styles.errorText}>Please ensure all information is complete to proceed.</Text>
-              )}
-              {completionError && (
-                <Text accessibilityRole="alert" style={styles.errorText}>
-                  {completionError}
-                </Text>
-              )}
-              <AuthSubmit
-                busy={busy}
-                busyLabel="Completing…"
-                disabled={!canCompleteSignup || busy}
-                onPress={() => void completeSignup().catch(() => undefined)}
-              >
-                {isCompany ? 'Complete company setup' : 'Complete signup'}
-              </AuthSubmit>
+              ) : null}
             </View>
-          </View>
+          ) : (
+            <Text style={styles.termsText}>
+              By completing signup, you accept the{' '}
+              <Text style={styles.linkText} onPress={() => void openLink(PUBLIC_LINKS.termsOfService)}>
+                Terms of Service
+              </Text>{' '}
+              and{' '}
+              <Text style={styles.linkText} onPress={() => void openLink(PUBLIC_LINKS.privacyPolicy)}>
+                Privacy Policy
+              </Text>
+              .
+            </Text>
+          )}
+          {!canCompleteSignup && !isSubmitting && (
+            <Text style={styles.errorText}>Please ensure all information is complete to proceed.</Text>
+          )}
+          {completionError && (
+            <Text accessibilityRole="alert" style={styles.errorText}>
+              {completionError}
+            </Text>
+          )}
+          <AuthSubmit
+            busy={busy}
+            busyLabel="Completing…"
+            disabled={!canCompleteSignup || busy}
+            onPress={() => void completeSignup().catch(() => undefined)}
+          >
+            {isCompany ? 'Complete company setup' : 'Complete signup'}
+          </AuthSubmit>
+        </View>
+      </View>
 
-          <AuthDivider />
+      <AuthDivider />
 
-          <AuthFooter>
-            <AuthFooterText>
-              <AuthLink disabled={busy} onPress={handleBack}>
-                Go back
-              </AuthLink>
-            </AuthFooterText>
-          </AuthFooter>
-        </ScrollView>
-      </SafeAreaView>
-    </GradientBackground>
+      <AuthFooter>
+        <AuthFooterText>
+          <AuthLink disabled={busy} onPress={handleBack}>
+            Go back
+          </AuthLink>
+        </AuthFooterText>
+      </AuthFooter>
+    </AuthFormLayout>
   );
 }

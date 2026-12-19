@@ -6,9 +6,12 @@ import { DESIGN_TOKENS } from '@ledova/shared';
 import { GradientBackground } from '../GradientBackground';
 import { AuthTopBar } from '../header';
 
-type AuthFormProps = ComponentProps<typeof AuthTopBar> & { children: ReactNode };
+type AuthFormProps = ComponentProps<typeof AuthTopBar> & {
+  children: ReactNode;
+  showsVerticalScrollIndicator?: boolean;
+};
 
-export function AuthFormLayout({ children, ...topBar }: AuthFormProps) {
+export function AuthFormLayout({ children, showsVerticalScrollIndicator = false, ...topBar }: AuthFormProps) {
   const styles = useThemedStyles((theme) => ({
     container: { flex: 1 },
     scrollContent: {
@@ -27,7 +30,7 @@ export function AuthFormLayout({ children, ...topBar }: AuthFormProps) {
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container}>
           <ScrollView
             contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
+            showsVerticalScrollIndicator={showsVerticalScrollIndicator}
             keyboardShouldPersistTaps="handled"
           >
             {children}

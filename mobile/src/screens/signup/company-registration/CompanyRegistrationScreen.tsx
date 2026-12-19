@@ -1,14 +1,14 @@
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { BuildingsIcon } from 'phosphor-react-native';
 import { COMPANY_TYPES, FIELD_LIMITS, COMPANY_DRAFT_ACN_NOTICE, useSignupCompanyRegistration } from '@ledova/shared';
-import { DESIGN_TOKENS } from '@ledova/shared';
 import { Action } from '../../../components/Ledger';
 import { GradientBackground } from '../../../components/GradientBackground';
 import { PrimaryButton } from '../../../components/buttons';
 import { AuthTopBar, ScreenHeader } from '../../../components/header';
 import { AuthDivider } from '../../../components/auth/AuthDivider';
+import { AuthFormLayout } from '../../../components/auth/AuthFormLayout';
 import { AuthSubmit } from '../../../components/auth/AuthSubmit';
 import { AuthFooter, AuthFooterText, AuthLink } from '../../../components/auth/AuthFooter';
 import { Field } from '../../../components/Field';
@@ -23,13 +23,6 @@ export function CompanyRegistrationScreen() {
   const formStyles = useCompanyStyles();
   const styles = useThemedStyles((theme) => ({
     container: { flex: 1 },
-    content: {
-      flexGrow: 1,
-      justifyContent: 'center' as const,
-      paddingHorizontal: theme.spacing.md,
-      paddingTop: theme.spacing.xs,
-      paddingBottom: DESIGN_TOKENS.layout.screenBottomPadding,
-    },
     waiting: {
       flex: 1,
       justifyContent: 'center' as const,
@@ -94,109 +87,102 @@ export function CompanyRegistrationScreen() {
   }
 
   return (
-    <GradientBackground>
-      <SafeAreaView style={styles.container}>
-        <AuthTopBar signOutDisabled={isSubmitting} />
-        <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-            <ScreenHeader
-              icon={<BuildingsIcon size={theme.icon.sizes.md} color={theme.colors.text.muted} />}
-              title="Company details"
-              subtitle="Enter your company's basic information. Company information is provided by the company."
+    <AuthFormLayout showsVerticalScrollIndicator signOutDisabled={isSubmitting}>
+      <ScreenHeader
+        icon={<BuildingsIcon size={theme.icon.sizes.md} color={theme.colors.text.muted} />}
+        title="Company details"
+        subtitle="Enter your company's basic information. Company information is provided by the company."
+      />
+      {!!loadError && (
+        <View style={styles.problem}>
+          <Text accessibilityRole="alert" style={formStyles.error}>
+            {loadError}
+          </Text>
+          <Action label="Try again" disabled={isSubmitting} onPress={retry} />
+        </View>
+      )}
+      <View style={styles.card}>
+        {!!generalError && (
+          <Text accessibilityRole="alert" style={formStyles.error}>
+            {generalError}
+          </Text>
+        )}
+        <Field
+          filled
+          icon={<BuildingsIcon size={theme.icon.sizes.md} color={theme.colors.text.subtle} />}
+          label="Registered company name"
+          value={form.name}
+          maxLength={FIELD_LIMITS.COMPANY_NAME}
+          placeholder="Your Company Pty Ltd"
+          editable={!isSubmitting}
+          error={errors.name?.join(' ')}
+          onChange={(value) => setFieldValue('name', value)}
+        />
+        <Field
+          filled
+          label="Trading name (optional)"
+          value={form.tradingName}
+          maxLength={FIELD_LIMITS.COMPANY_NAME}
+          placeholder="Trading as…"
+          editable={!isSubmitting}
+          error={errors.tradingName?.join(' ')}
+          onChange={(value) => setFieldValue('tradingName', value)}
+        />
+        <SelectField
+          filled
+          label="Company type"
+          value={form.companyType}
+          options={COMPANY_TYPES}
+          disabled={isSubmitting}
+          error={errors.companyType?.join(' ')}
+          onChange={(value) => setFieldValue('companyType', value)}
+        />
+        <View style={styles.pair}>
+          <View style={styles.half}>
+            <Field
+              filled
+              label="ACN"
+              value={form.acn}
+              maxLength={FIELD_LIMITS.ACN}
+              placeholder="123 456 789"
+              keyboardType="number-pad"
+              editable={!isSubmitting}
+              error={errors.acn?.join(' ')}
+              onChange={(value) => setFieldValue('acn', value)}
             />
-            {!!loadError && (
-              <View style={styles.problem}>
-                <Text accessibilityRole="alert" style={formStyles.error}>
-                  {loadError}
-                </Text>
-                <Action label="Try again" disabled={isSubmitting} onPress={retry} />
-              </View>
-            )}
-            <View style={styles.card}>
-              {!!generalError && (
-                <Text accessibilityRole="alert" style={formStyles.error}>
-                  {generalError}
-                </Text>
-              )}
-              <Field
-                filled
-                icon={<BuildingsIcon size={theme.icon.sizes.md} color={theme.colors.text.subtle} />}
-                label="Registered company name"
-                value={form.name}
-                maxLength={FIELD_LIMITS.COMPANY_NAME}
-                placeholder="Your Company Pty Ltd"
-                editable={!isSubmitting}
-                error={errors.name?.join(' ')}
-                onChange={(value) => setFieldValue('name', value)}
-              />
-              <Field
-                filled
-                label="Trading name (optional)"
-                value={form.tradingName}
-                maxLength={FIELD_LIMITS.COMPANY_NAME}
-                placeholder="Trading as…"
-                editable={!isSubmitting}
-                error={errors.tradingName?.join(' ')}
-                onChange={(value) => setFieldValue('tradingName', value)}
-              />
-              <SelectField
-                filled
-                label="Company type"
-                value={form.companyType}
-                options={COMPANY_TYPES}
-                disabled={isSubmitting}
-                error={errors.companyType?.join(' ')}
-                onChange={(value) => setFieldValue('companyType', value)}
-              />
-              <View style={styles.pair}>
-                <View style={styles.half}>
-                  <Field
-                    filled
-                    label="ACN"
-                    value={form.acn}
-                    maxLength={FIELD_LIMITS.ACN}
-                    placeholder="123 456 789"
-                    keyboardType="number-pad"
-                    editable={!isSubmitting}
-                    error={errors.acn?.join(' ')}
-                    onChange={(value) => setFieldValue('acn', value)}
-                  />
-                </View>
-                <View style={styles.half}>
-                  <Field
-                    filled
-                    label="ABN (optional)"
-                    value={form.abn}
-                    maxLength={FIELD_LIMITS.ABN}
-                    placeholder="12 345 678 901"
-                    keyboardType="number-pad"
-                    editable={!isSubmitting}
-                    error={errors.abn?.join(' ')}
-                    onChange={(value) => setFieldValue('abn', value)}
-                  />
-                </View>
-              </View>
-              <Text style={formStyles.muted}>{COMPANY_DRAFT_ACN_NOTICE}</Text>
-              <AuthSubmit
-                busy={isSubmitting}
-                busyLabel="Saving…"
-                disabled={isSubmitting || !canSubmit}
-                onPress={() => void handleSubmit(() => navigation.navigate('Review'))}
-              >
-                Continue
-              </AuthSubmit>
-            </View>
-            <AuthDivider />
-            <AuthFooter>
-              <AuthFooterText>
-                <AuthLink disabled={isSubmitting} onPress={() => navigation.navigate('UserProfile')}>
-                  Go back
-                </AuthLink>
-              </AuthFooterText>
-            </AuthFooter>
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
-    </GradientBackground>
+          </View>
+          <View style={styles.half}>
+            <Field
+              filled
+              label="ABN (optional)"
+              value={form.abn}
+              maxLength={FIELD_LIMITS.ABN}
+              placeholder="12 345 678 901"
+              keyboardType="number-pad"
+              editable={!isSubmitting}
+              error={errors.abn?.join(' ')}
+              onChange={(value) => setFieldValue('abn', value)}
+            />
+          </View>
+        </View>
+        <Text style={formStyles.muted}>{COMPANY_DRAFT_ACN_NOTICE}</Text>
+        <AuthSubmit
+          busy={isSubmitting}
+          busyLabel="Saving…"
+          disabled={isSubmitting || !canSubmit}
+          onPress={() => void handleSubmit(() => navigation.navigate('Review'))}
+        >
+          Continue
+        </AuthSubmit>
+      </View>
+      <AuthDivider />
+      <AuthFooter>
+        <AuthFooterText>
+          <AuthLink disabled={isSubmitting} onPress={() => navigation.navigate('UserProfile')}>
+            Go back
+          </AuthLink>
+        </AuthFooterText>
+      </AuthFooter>
+    </AuthFormLayout>
   );
 }
