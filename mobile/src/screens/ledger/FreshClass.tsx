@@ -17,7 +17,7 @@ import {
 import { Choices, Field } from '../../components/Field';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { RightsSummary } from './ClassRightsSummary';
-import { useLinkStyle, type Flow } from './ClassSetupShared';
+import type { Flow } from './ClassSetupShared';
 import { ImportForm } from './ImportForm';
 import { NewClassRights, NewClassRightsAction } from './NewClassRights';
 import { useLedgerStyles } from './useLedgerStyles';
@@ -57,7 +57,6 @@ export function FreshClass({
   administrator?: string;
 }) {
   const look = useLedgerStyles();
-  const link = useLinkStyle();
   const started = useStartedClasses(owner, guard, company.uuid, classes, ready, orderSubmissionSession);
   const fresh = useNewShareClass({
     guard,
@@ -135,7 +134,7 @@ export function FreshClass({
               {started.map((token, index) => (
                 <Fragment key={token.uuid}>
                   {index > 0 && ', '}
-                  <Text accessibilityRole="link" style={link} onPress={() => onContinue(token.uuid)}>
+                  <Text accessibilityRole="link" style={look.link} onPress={() => onContinue(token.uuid)}>
                     {token.name} · {token.symbol}
                   </Text>
                 </Fragment>

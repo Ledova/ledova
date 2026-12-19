@@ -69,7 +69,7 @@ function CertificateForm({ register, entry, guard, sourceReady, close }: ClassCe
       : 'Preview';
   return (
     <View style={look.form}>
-      <Text accessibilityRole="header" style={look.heading}>
+      <Text accessibilityRole="header" style={look.title}>
         Unsigned certificate
       </Text>
       <Rows>

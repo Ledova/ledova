@@ -1,12 +1,12 @@
 import { useThemedStyles } from '../../contexts';
-import { ruledFormStyle } from '../../hooks/useCompanyStyles';
+import { ledgerBaseStyles, ruledFormStyle } from '../../hooks/useCompanyStyles';
 
 export function useDocumentStyles() {
   return useThemedStyles((theme) => {
     const text = { fontFamily: theme.fontFamily.regular, fontSize: 14, lineHeight: 20 };
     return {
+      ...ledgerBaseStyles(theme),
       form: ruledFormStyle(theme),
-      heading: { ...text, fontFamily: theme.fontFamily.medium, color: theme.colors.text.primary },
       row: { gap: theme.spacing.xs, paddingVertical: theme.spacing.smd },
       record: { gap: theme.spacing.sm, paddingVertical: theme.spacing.md },
       divided: { borderTopWidth: 1, borderTopColor: theme.colors.border.subtle },
@@ -20,10 +20,6 @@ export function useDocumentStyles() {
         textAlign: 'right' as const,
         color: theme.colors.text.primary,
       },
-      title: { ...text, fontFamily: theme.fontFamily.medium, color: theme.colors.text.primary },
-      muted: { ...text, color: theme.colors.text.muted },
-      small: { fontFamily: theme.fontFamily.regular, fontSize: 12, lineHeight: 16, color: theme.colors.text.muted },
-      hidden: { display: 'none' as const },
     };
   });
 }

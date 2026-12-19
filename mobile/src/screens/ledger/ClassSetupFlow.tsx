@@ -23,7 +23,7 @@ import {
 import { LoadError, Loading, Section } from '../../components/Ledger';
 import type { RetainedCompanyScopeProps } from '../../hooks/useRetainedCompanyScope';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
-import { Cancel, useLinkStyle, type Flow } from './ClassSetupShared';
+import { Cancel, type Flow } from './ClassSetupShared';
 import { ImportForm } from './ImportForm';
 import { useLedgerStyles } from './useLedgerStyles';
 
@@ -65,7 +65,6 @@ export function ClassSetup({
     onCannotOpen?: () => void;
   }) {
   const look = useLedgerStyles();
-  const link = useLinkStyle();
   const client = useQueryClient();
   const [held, setHeld] = useState(false);
   const [retained, setRetained] = useState<RegisterSetupRetained | null>(null);
@@ -192,7 +191,7 @@ export function ClassSetup({
           <Text style={look.muted}>
             This opening cannot be replaced safely. A correction needs the original opening and no later share or linked
             member activity. Review the records in{' '}
-            <Text accessibilityRole="link" style={link} onPress={() => flow.onOpen('Corrections')}>
+            <Text accessibilityRole="link" style={look.link} onPress={() => flow.onOpen('Corrections')}>
               Corrections
             </Text>
             .

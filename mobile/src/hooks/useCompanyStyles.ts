@@ -15,6 +15,7 @@ export const useCompanyStyles = () =>
       lineHeight: 21,
       color: theme.colors.status.error.text,
     },
+    link: { color: theme.colors.brand.light, textDecorationLine: 'underline' as const },
   }));
 
 const ruleSpacing = (theme: ThemeObject) => ({
@@ -58,6 +59,7 @@ export function ledgerBaseStyles(theme: ThemeObject) {
     text: { ...text, color: theme.colors.text.primary },
     muted: { ...text, color: theme.colors.text.muted },
     small: { fontFamily: theme.fontFamily.regular, fontSize: 12, lineHeight: 16, color: theme.colors.text.muted },
+    link: { color: theme.colors.brand.light, textDecorationLine: 'underline' as const },
     status: {
       ...text,
       flexShrink: 0,

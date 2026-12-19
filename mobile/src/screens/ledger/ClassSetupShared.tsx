@@ -1,6 +1,5 @@
 import { DESTINATIONS, type RegisterTransferMember } from '@ledova/shared';
 import { Action, FormActions } from '../../components/Ledger';
-import { useThemedStyles } from '../../contexts';
 
 export const TITLE = DESTINATIONS.companyRegisterSetup.title;
 export const NO_MEMBERS: RegisterTransferMember[] = [];
@@ -14,12 +13,6 @@ export type Flow = {
   onOpen: (place: Opener) => void;
   onFinished: () => void;
 };
-
-export function useLinkStyle() {
-  return useThemedStyles((theme) => ({
-    link: { color: theme.colors.brand.light, textDecorationLine: 'underline' as const },
-  })).link;
-}
 
 export function Cancel({ onCancel }: { onCancel: () => void }) {
   return (
