@@ -16,25 +16,8 @@ import {
 } from '@ledova/shared';
 import { Action, FormActions, Outcome, ErrorText } from '../../components/Ledger';
 import { Checkbox, Field } from '../../components/Field';
-import { useThemedStyles } from '../../contexts';
-import { useCompanyStyles } from '../../hooks/useCompanyStyles';
+import { useCompanyStyles, useFormStyles } from '../../hooks/useCompanyStyles';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
-
-export function useFormStyles() {
-  return useThemedStyles((theme) => ({
-    form: { gap: theme.spacing.md },
-    group: { gap: theme.spacing.sm },
-    legend: { fontFamily: theme.fontFamily.medium, fontSize: 14, lineHeight: 20, color: theme.colors.text.primary },
-    value: {
-      padding: theme.spacing.smd,
-      borderWidth: 1,
-      borderColor: theme.colors.border.default,
-      borderRadius: theme.borderRadius.md,
-      backgroundColor: theme.colors.surface.raised,
-    },
-    code: { fontFamily: theme.fontFamily.mono, fontSize: 16, lineHeight: 22, color: theme.colors.text.primary },
-  }));
-}
 
 export function AcceptInvitationForm({ disabled, guard, onRecorded, onBusy, onCancel }: TeamFormProps) {
   const styles = useCompanyStyles();

@@ -31,14 +31,23 @@ def reset_principal(alias: str | None = None) -> None:
         cursor.execute(f"RESET {PRINCIPAL_SETTING}")
 
 
+@contextmanager
+def requester_principal(requester_id):
+    previous = principal_of()
+    set_principal(requester_id)
+    try:
+        yield
+    finally:
+        if previous:
+            set_principal(previous)
+        else:
+            reset_principal()
+
+
 def principal_of(alias: str | None = None):
     if _postgres(alias) is None:
         return None
     return scalar("SELECT current_setting(%s, true)", [PRINCIPAL_SETTING], using=alias)
-
-
-def the_app_role_is_taken() -> bool:
-    return getattr(_role, "taken", False)
 
 
 def take_the_app_role(alias: str | None = None) -> None:
@@ -65,7 +74,7 @@ def give_the_role_back(alias: str | None = None) -> None:
 
 @contextmanager
 def the_owner_for_a_moment():
-    if not the_app_role_is_taken():
+    if not getattr(_role, "taken", False):
         yield
         return
     give_the_role_back()

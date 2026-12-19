@@ -1,0 +1,81 @@
+from drf_spectacular.utils import extend_schema
+from rest_framework import mixins
+from rest_framework.decorators import action
+from rest_framework.response import Response
+
+from companies.models import CompanyAppointment
+from companies.serializers.authority_request import (
+    CompanyAuthorityRequestAdmissionSerializer,
+)
+from companies.serializers.team import (
+    CompanyAppointmentRevokeSerializer,
+    CompanyTeamAppointmentSerializer,
+    CompanyTeamQuerySerializer,
+    OwnCompanyAppointmentSerializer,
+)
+from companies.services.authority_requests import _require_requester
+from companies.services.signup_terms import accept_signup_terms
+from companies.services.team import company_team, revoke_company_appointment
+from shared.api.validation import validated
+from shared.views import AuthenticatedGenericViewSet
+
+
+class CompanyAppointmentViewSet(mixins.ListModelMixin, AuthenticatedGenericViewSet):
+    queryset = CompanyAppointment.objects.none()
+    serializer_class = OwnCompanyAppointmentSerializer
+    scoped_model = CompanyAppointment
+    lookup_field = "uuid"
+    http_method_names = ["get", "post", "head", "options"]
+    operator_actions = frozenset({"list", "team", "revoke"})
+    operator_actions_because = (
+        "Own appointment lists bind the appointee before loading company names and status. Team reads and revocation "
+        "services require current administration of the exact company or the target's own appointee."
+    )
+
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        _require_requester(request.user)
+
+    def narrow(self, queryset):
+        return (
+            queryset.filter(appointee=self.request.user)
+            .select_related("appointee", "company", "revocation")
+            .order_by("-created_at", "-uuid")
+        )
+
+    def get_serializer_class(self):
+        if self.action == "signup_terms":
+            return CompanyAuthorityRequestAdmissionSerializer
+        if self.action == "revoke":
+            return CompanyAppointmentRevokeSerializer
+        if self.action == "team":
+            return CompanyTeamAppointmentSerializer
+        return self.serializer_class
+
+    @extend_schema(
+        filters=False,
+        parameters=[CompanyTeamQuerySerializer],
+        responses={200: CompanyTeamAppointmentSerializer(many=True)},
+    )
+    @action(detail=False, methods=["get"], pagination_class=None)
+    def team(self, request, format=None):
+        query = validated(CompanyTeamQuerySerializer(data=request.query_params))
+        appointments = company_team(requester=request.user, company_id=query.validated_data["company"])
+        return Response(self.get_serializer(appointments, many=True).data)
+
+    @extend_schema(request=CompanyAppointmentRevokeSerializer, responses={200: OwnCompanyAppointmentSerializer})
+    @action(detail=True, methods=["post"])
+    def revoke(self, request, uuid=None, format=None):
+        validated(self.get_serializer(data=request.data))
+        appointment = revoke_company_appointment(requester=request.user, appointment_id=uuid)
+        return Response(OwnCompanyAppointmentSerializer(appointment, context=self.get_serializer_context()).data)
+
+    @extend_schema(
+        request=CompanyAuthorityRequestAdmissionSerializer,
+        responses={200: OwnCompanyAppointmentSerializer},
+    )
+    @action(detail=True, methods=["post"], url_path="signup-terms")
+    def signup_terms(self, request, uuid=None, format=None):
+        serializer = validated(self.get_serializer(data=request.data))
+        appointment = accept_signup_terms(requester=request.user, appointment_id=uuid, **serializer.validated_data)
+        return Response(OwnCompanyAppointmentSerializer(appointment, context=self.get_serializer_context()).data)

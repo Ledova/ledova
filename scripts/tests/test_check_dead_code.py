@@ -1,18 +1,13 @@
-import importlib.util
 import unittest
-from pathlib import Path
-from tempfile import TemporaryDirectory
 
-SCRIPT = Path(__file__).resolve().parents[1] / "check-backend-modules.py"
-spec = importlib.util.spec_from_file_location("check_dead_code", SCRIPT)
-gate = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(gate)
+from gate_loader import load_gate, temporary_root, write_file, write_tree
+
+gate = load_gate("check-backend-modules.py")
 
 
 class BackendDeadCode(unittest.TestCase):
     def test_import_graph_and_framework_discovery_leave_only_unreachable_modules(self):
-        with TemporaryDirectory() as directory:
-            root = Path(directory)
+        with temporary_root() as root:
             files = {
                 "manage.py": "from demo.entry import run\n",
                 "demo/__init__.py": "",
@@ -39,10 +34,7 @@ class BackendDeadCode(unittest.TestCase):
                 "demo/orphan_a.py": "from .orphan_b import value\n",
                 "demo/orphan_b.py": "from .orphan_a import value\n",
             }
-            for file, text in files.items():
-                path = root / "backend" / file
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(text, encoding="utf-8")
+            write_tree(root / "backend", files)
             workers = {"demo.worker": ("demo/entry.py", "worker.py")}
             findings, scanned = gate.backend_findings(
                 root, workers=workers, documented={}
@@ -64,13 +56,9 @@ class BackendDeadCode(unittest.TestCase):
             )
 
     def test_documented_entry_point_exception_must_still_have_a_consumer(self):
-        with TemporaryDirectory() as directory:
-            root = Path(directory)
-            (root / "backend").mkdir()
-            (root / "backend/manage.py").write_text("pass\n", encoding="utf-8")
-            (root / "backend/runner.py").write_text("pass\n", encoding="utf-8")
-            consumer = root / "guide.md"
-            consumer.write_text("Run `runner.py`.\n", encoding="utf-8")
+        with temporary_root() as root:
+            write_tree(root, {"backend/manage.py": "pass\n", "backend/runner.py": "pass\n"})
+            consumer = write_file(root, "guide.md", "Run `runner.py`.\n")
             documented = {"runner": ("guide.md", "`runner.py`")}
             self.assertEqual(
                 gate.backend_findings(root, workers={}, documented=documented)[0], []
@@ -82,9 +70,9 @@ class BackendDeadCode(unittest.TestCase):
             )
 
     def test_an_empty_backend_is_refused(self):
-        with TemporaryDirectory() as directory:
+        with temporary_root() as root:
             self.assertEqual(
-                gate.backend_findings(Path(directory), workers={}, documented={}),
+                gate.backend_findings(root, workers={}, documented={}),
                 (["No backend Python files found; refusing an empty scan"], 0),
             )
 

@@ -4,8 +4,9 @@ import { FIELD_LIMITS, REGISTER_AWARD_COPY as COPY, useAwardForm, useErrorSummar
 import { Action, FormActions } from '../../components/Ledger';
 import { Field, FileField } from '../../components/Field';
 import { PersonSelect } from '../../components/PersonSelect';
+import { useFormStyles } from '../../hooks/useCompanyStyles';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
-import { FormFailure, useFormStyles, type AwardFormProps } from './AwardFormShared';
+import { FormFailure, type AwardFormProps } from './AwardFormShared';
 import { useShareholderStyles } from './useShareholderStyles';
 
 export function AwardForm({

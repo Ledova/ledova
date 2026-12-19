@@ -3,11 +3,10 @@ import type { CompanyFormData, FormErrors } from '@ledova/shared';
 import {
   AuthCard,
   AuthInput,
-  AuthDivider,
   authFieldClass,
   AuthSubmit,
   AuthAlert,
-  AuthBack,
+  AuthBackFooter,
   AuthField,
 } from '@components/auth';
 import { Select } from '@headlessui/react';
@@ -143,13 +142,7 @@ export function CompanyRegistrationForm({
         </form>
       </AuthCard>
 
-      <AuthDivider />
-
-      <div className="text-center">
-        <p className="text-sm text-text-subtle">
-          <AuthBack onClick={onBack} disabled={isSubmitting} />
-        </p>
-      </div>
+      <AuthBackFooter onClick={onBack} disabled={isSubmitting} />
     </>
   );
 }

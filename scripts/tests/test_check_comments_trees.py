@@ -2,16 +2,13 @@
 
 from __future__ import annotations
 
-import importlib.util
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent.parent
-SCRIPT = ROOT / "scripts" / "check-comments.py"
+from gate_loader import load_gate
 
-_spec = importlib.util.spec_from_file_location("check_comments", SCRIPT)
-gate = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(gate)
+ROOT = Path(__file__).resolve().parent.parent.parent
+gate = load_gate("check-comments.py")
 
 
 class EverySourceFileIsReachedByATree(unittest.TestCase):

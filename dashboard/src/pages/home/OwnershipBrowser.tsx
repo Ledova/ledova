@@ -1,12 +1,10 @@
 import { useContext, useMemo, useRef, useLayoutEffect } from 'react';
-import { generatePath, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { BuildingsIcon } from '@phosphor-icons/react';
 import {
   DESTINATIONS,
   failureStatus,
-  ownershipClassFacts,
   ownershipLabel,
-  PERSONAL_OWNERSHIP,
   ownershipView,
   pageWith,
   rankOwnershipClasses,
@@ -18,18 +16,17 @@ import {
 import { Actions, Page, PageAction, PageLink } from '@components/Page';
 import { MEMBER_INVITATION_PATH } from '@utils/paths';
 import { PhoneBar } from '@components/PhoneBar';
-import { Failure, LinkRow, LoadError, Loading, Row, Rows, Section } from '@components/Ledger';
-import { Pager } from '@components/List';
+import { Failure, LinkRow, LoadError, Section } from '@components/Ledger';
 import { CompanyPicker } from '@components/CompanyPicker';
 import { FilterPopover } from '@components/FilterPopover';
 import { ICON_MD } from '@components/iconSizes';
 import { OwnershipMetrics } from './OwnershipMetrics';
-import { ownershipColor } from './ownershipColors';
 import { useCompanyContext } from '@hooks/useCompanyContext';
 import { useListParams } from '@hooks/useListParams';
 import { useOwnershipMember } from './useOwnershipMember';
 import { OwnershipClasses } from './OwnershipClasses';
-import { OwnershipHolders } from './OwnershipHolders';
+import { OwnershipTrail } from './OwnershipTrail';
+import { OwnershipClassDetail } from './OwnershipClassDetail';
 import { OwnershipLoading } from './OwnershipLoading';
 import { MemberAwards } from './MemberAwards';
 import { GettingStarted } from './GettingStarted';
@@ -150,27 +147,7 @@ function SignedInOwnership({ owner, currentOwner }: OwnerProps) {
     (company?.canReadRegister && (ownership.classes.isError || ownership.overview.isError || ownership.scopeError)) ||
     (!!memberSummary && member.isError);
   const back = selected && !awaitingLedger && (
-    <nav
-      ref={trail}
-      aria-label="Ownership trail"
-      className="scroll-mt-4 flex min-w-0 flex-wrap items-center gap-3 text-sm"
-    >
-      <button
-        type="button"
-        onClick={() => select(null)}
-        className="max-w-full break-words py-3 text-text-muted hover:text-text-primary"
-      >
-        Back to overview
-      </button>
-      {selectedClass && (
-        <span className="flex min-w-0 max-w-full items-center gap-3 font-medium">
-          <span aria-hidden className="shrink-0 text-text-muted">
-            /
-          </span>
-          <span className="min-w-0 break-words">{selectedClass.symbol}</span>
-        </span>
-      )}
-    </nav>
+    <OwnershipTrail trail={trail} selectedClass={selectedClass} select={select} />
   );
   const retry = () =>
     Promise.all([
@@ -282,90 +259,16 @@ function SignedInOwnership({ owner, currentOwner }: OwnerProps) {
                     )}
                     {back}
                     {selected && (
-                      <Section title={selectedClass?.name ?? 'Class unavailable'} headingRef={details}>
-                        {!selectedClass ? (
-                          <p role="status" className="text-sm text-text-muted">
-                            This share class is no longer available in the company overview.
-                          </p>
-                        ) : (
-                          <>
-                            <Rows>
-                              {ownershipClassFacts(view, selectedClass, !!record).map(({ label, value }) => (
-                                <Row key={label} inline label={label}>
-                                  {value}
-                                </Row>
-                              ))}
-                            </Rows>
-                            {company.canReadRegister ? (
-                              <>
-                                {!selectedClass.initialized ? (
-                                  <p role="status" className="text-sm text-text-muted">
-                                    Current ownership is not available for this class. Its ledger must be opened and its
-                                    figures confirmed.
-                                  </p>
-                                ) : (
-                                  <>
-                                    <div className="min-h-48" aria-busy={ownership.holders.isFetching}>
-                                      {ownership.holders.isError && !ownership.holders.isFetching ? (
-                                        <LoadError retry={() => ownership.holders.refetch()}>
-                                          The class’s shareholders could not be confirmed.
-                                        </LoadError>
-                                      ) : !ownership.holders.data || ownership.holders.isFetching ? (
-                                        <Loading>Loading shareholders…</Loading>
-                                      ) : ownership.holders.data.count === 0 ? (
-                                        <p className="text-sm text-text-muted">No current shareholders yet.</p>
-                                      ) : (
-                                        <OwnershipHolders
-                                          holders={ownership.holders.data}
-                                          name={selectedClass.name}
-                                          symbol={selectedClass.symbol}
-                                          color={ownershipColor(view.classes, selectedClass.uuid)}
-                                        />
-                                      )}
-                                    </div>
-                                    {!!ownership.holders.data &&
-                                      !(ownership.holders.isError && !ownership.holders.isFetching) && (
-                                        <Pager
-                                          label="Class shareholders"
-                                          page={list.page}
-                                          onPage={list.setPage}
-                                          noun={['shareholder', 'shareholders']}
-                                          count={ownership.holders.data.count}
-                                        />
-                                      )}
-                                  </>
-                                )}
-                                <LinkRow
-                                  to={
-                                    context?.companyPath(
-                                      generatePath(DESTINATIONS.companyClass.path, { uuid: selectedClass.uuid }),
-                                    ) ?? generatePath(DESTINATIONS.companyClass.path, { uuid: selectedClass.uuid })
-                                  }
-                                  state={{ registerCompany: company.uuid }}
-                                  label="Class details"
-                                  context={selectedClass.name}
-                                />
-                              </>
-                            ) : (
-                              <>
-                                <p className="text-sm text-text-muted">{PERSONAL_OWNERSHIP.privacy}</p>
-                                {record?.classes.some(({ uuid }) => uuid === selectedClass.uuid) && (
-                                  <LinkRow
-                                    to={
-                                      context?.companyPath(
-                                        `${DESTINATIONS.certificates.path}?class=${selectedClass.uuid}`,
-                                      ) ?? `${DESTINATIONS.certificates.path}?class=${selectedClass.uuid}`
-                                    }
-                                    state={{ fromHolding: selectedClass.uuid }}
-                                    label="Certificates"
-                                    context={selectedClass.name}
-                                  />
-                                )}
-                              </>
-                            )}
-                          </>
-                        )}
-                      </Section>
+                      <OwnershipClassDetail
+                        details={details}
+                        view={view}
+                        selectedClass={selectedClass}
+                        record={record}
+                        company={company}
+                        context={context}
+                        ownership={ownership}
+                        list={list}
+                      />
                     )}
                   </>
                 ) : (

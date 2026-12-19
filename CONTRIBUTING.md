@@ -60,9 +60,9 @@ Follow [local setup](docs/getting-started.md), then the
 1. Branch from `main` (`fix/class-code`, `codex/quickstart`). Contributors
    without repository write access use a fork.
 2. Keep pull requests small and focused: one logical change each.
-3. Follow the [minimum-test policy and binding suite caps](docs/engineering/testing.md):
-   tests only for the worst failures and one happy path per delivered core
-   journey, replacing an existing case when a suite is full. There is no
+3. Follow the [test policy and CI time budget](docs/engineering/testing.md#test-policy):
+   small, focused tests for the worst failures and each delivered core
+   journey, within the CI time budget rather than a case count. There is no
    mandatory test for every change, and documentation-only changes need no
    tests mirroring their text.
 4. Follow the coding rules in
@@ -132,8 +132,7 @@ patch-ids), and turn it on again only after the delta's review passes.
 2. **The author records what they checked** in the description before asking for
    review: the commands run and their results, what could not be reproduced, and
    what was deliberately not checked. An unstated gap reads as a checked one.
-   For suite changes, include before/after executed-case counts and the replaced
-   cases or explicit owner approval for a cap increase.
+   For a change that raises a CI time budget, include the owner's approval.
 3. **One independent review, at the commit that will merge.** The reviewer is
    another human or agent, not the author. A PR comment recording the reviewer's
    identity, verdict and head SHA is sufficient; a separate GitHub account or
@@ -141,8 +140,8 @@ patch-ids), and turn it on again only after the delta's review passes.
    moves, either show the content is unchanged or have the delta read. The
    reviewer states the depth of the read and what it left out, because an
    approval must not imply a read that did not occur, and reads both intentions
-   behind any conflict. Review verifies suite counts and any replacement or
-   owner-approved cap change against the binding limits.
+   behind any conflict. Review checks that any raised CI time budget has the
+   owner's approval.
    Blocking is ordinary, and a block stands until its author clears it on that
    pull request; a later passing review from someone else does not lift it.
 4. **Required CI green, on a branch up to date with `main`.** Green on the branch

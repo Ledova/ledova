@@ -37,7 +37,7 @@ import { ownerGuard } from '@pages/company/shared/ownerGuard';
 import { ImportForm } from './ImportForm';
 import { LoadError, Loading } from '@components/Ledger';
 import { NewClassRights, NewClassRightsAction } from './NewClassRights';
-import { RightsSummary } from './ClassRights';
+import { RightsSummary } from './ClassRightsSummary';
 
 const NO_MEMBERS: RegisterTransferMember[] = [];
 

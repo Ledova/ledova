@@ -1,11 +1,10 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { REGISTER_CLASS_TYPES, type CompanyShareToken } from '@ledova/shared';
+import { REGISTER_CLASS_TYPES, type CompanyShareToken, type useClassDetails } from '@ledova/shared';
 import { Field, TextInput } from '@components/Field';
 import { SelectField } from '@components/SelectField';
 import { Fact, Failure, Outcome, Row, Rows, Section } from '@components/Ledger';
 import { FormActions, PageAction } from '@components/Page';
 import { Modal } from '@components/Modal';
-import type { useClassDetails } from './useClassDetails';
 
 type Details = ReturnType<typeof useClassDetails>;
 type ClassDetailsProps = { token: CompanyShareToken; details: Details; available: boolean };

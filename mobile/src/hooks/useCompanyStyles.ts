@@ -17,6 +17,35 @@ export const useCompanyStyles = () =>
     },
   }));
 
+const ruleSpacing = (theme: ThemeObject) => ({
+  paddingTop: theme.spacing.md,
+  borderTopWidth: 1,
+  borderTopColor: theme.colors.border.subtle,
+});
+
+export const ruledFormStyle = (theme: ThemeObject) => ({ gap: theme.spacing.md, ...ruleSpacing(theme) });
+
+export function useFormStyles() {
+  return useThemedStyles((theme) => {
+    const ruled = ruleSpacing(theme);
+    return {
+      form: { gap: theme.spacing.md },
+      group: { gap: theme.spacing.sm },
+      legend: { fontFamily: theme.fontFamily.medium, fontSize: 14, lineHeight: 20, color: theme.colors.text.primary },
+      value: {
+        padding: theme.spacing.smd,
+        borderWidth: 1,
+        borderColor: theme.colors.border.default,
+        borderRadius: theme.borderRadius.md,
+        backgroundColor: theme.colors.surface.raised,
+      },
+      code: { fontFamily: theme.fontFamily.mono, fontSize: 16, lineHeight: 22, color: theme.colors.text.primary },
+      ruled: { ...ruled, gap: theme.spacing.md },
+      fields: { gap: theme.spacing.md },
+    };
+  });
+}
+
 export function ledgerBaseStyles(theme: ThemeObject) {
   const text = { fontFamily: theme.fontFamily.regular, fontSize: 14, lineHeight: 20 };
   return {

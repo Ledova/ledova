@@ -1,4 +1,4 @@
-import { AuthLayout, AuthHeader, AuthDivider, AuthAlert, AuthBack } from '@components/auth';
+import { AuthLayout, AuthHeader, AuthAlert, AuthBackFooter } from '@components/auth';
 import { SIGNUP_PATH, SIGNUP_PATHS } from '@utils/paths';
 import { useNavigate } from 'react-router-dom';
 import { UserIcon, BuildingsIcon } from '@phosphor-icons/react';
@@ -54,13 +54,7 @@ export default function SignupAccountType() {
         })}
       </div>
 
-      <AuthDivider />
-
-      <div className="text-center">
-        <p className="text-sm text-text-subtle">
-          <AuthBack onClick={handleBack} disabled={isSubmitting} />
-        </p>
-      </div>
+      <AuthBackFooter onClick={handleBack} disabled={isSubmitting} />
     </AuthLayout>
   );
 }

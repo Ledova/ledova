@@ -8,7 +8,6 @@ import {
   formatDate,
   formatShortDate,
   useAuthorityRequests,
-  useSubmissionOwner,
 } from '@ledova/shared';
 import {
   Action,
@@ -22,8 +21,8 @@ import {
   Section,
   Status,
 } from '../../components/Ledger';
-import { AccountCheck } from '../../components/AccountCheck';
 import { CompanyContextNotice } from '../../components/CompanyContextNotice';
+import { OwnerScopedPage } from '../../components/OwnerScopedPage';
 import { Page, useRefreshControl } from '../../components/Page';
 import { useMemberRecordsState, useThemedStyles } from '../../contexts';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
@@ -35,19 +34,10 @@ import { AuthorityRequestForm } from './AuthorityRequestForm';
 const TITLE = 'Representative authority';
 
 export function AuthorityScreen() {
-  const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
-  if (!owner)
-    return (
-      <Page testID="authority-scroll" title={TITLE}>
-        <AccountCheck />
-      </Page>
-    );
   return (
-    <OwnAuthorityRequests
-      key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}`}
-      owner={owner}
-      currentOwner={boundary.get}
-    />
+    <OwnerScopedPage testID="authority-scroll" title={TITLE}>
+      {({ key, ...owner }) => <OwnAuthorityRequests key={key} {...owner} />}
+    </OwnerScopedPage>
   );
 }
 

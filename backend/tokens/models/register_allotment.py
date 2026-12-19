@@ -7,7 +7,7 @@ from shared.models import BaseModel
 from shared.storage import private_storage
 from tokens.models.register_correction import RegisterIssueProposal
 from tokens.models.register_decision import RegisterDecision, decision_constraints
-from tokens.querysets.register_allotment import RegisterAllotmentQuerySet
+from tokens.querysets.register_award import RegisterAwardQuerySet
 
 
 def allotment_evidence_path(instance, filename):
@@ -43,7 +43,7 @@ class RegisterContribution(RegisterCapitalSource):
 
 
 class RegisterAllotment(RegisterIssueProposal):
-    objects = RegisterAllotmentQuerySet.as_manager()
+    objects = RegisterAwardQuerySet.as_manager()
     company = models.ForeignKey("companies.Company", on_delete=models.PROTECT, related_name="register_allotments")
     token = models.ForeignKey("tokens.ShareToken", on_delete=models.PROTECT, related_name="register_allotments")
     agreement = models.OneToOneField(RegisterAgreement, on_delete=models.PROTECT, related_name="allotment")

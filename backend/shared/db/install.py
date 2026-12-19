@@ -41,7 +41,7 @@ def database_file_installer(path, *, table=None, require_table=False):
     return install
 
 
-def install_database_sql(source, schema_editor, table=None, require_table=False):
+def install_database_sql(source, schema_editor, table=None, require_table=False, extra_tables=()):
     if schema_editor.connection.vendor != "postgresql":
         return False
     with schema_editor.connection.cursor() as cursor:
@@ -62,9 +62,11 @@ def install_database_sql(source, schema_editor, table=None, require_table=False)
         }.items():
             source = source.replace(token, value)
         cursor.execute(source)
-        if table:
-            cursor.execute(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY")
-            cursor.execute(f"ALTER TABLE {table} FORCE ROW LEVEL SECURITY")
-            cursor.execute(f"REVOKE ALL ON {table} FROM {app_role}")
-            cursor.execute(f"GRANT SELECT, INSERT, UPDATE, DELETE ON {table} TO {operator_role}")
+        tables = ((table,) if table else ()) + tuple(extra_tables)
+        for name in tables:
+            cursor.execute(f"ALTER TABLE {name} ENABLE ROW LEVEL SECURITY")
+            cursor.execute(f"ALTER TABLE {name} FORCE ROW LEVEL SECURITY")
+        for name in tables:
+            cursor.execute(f"REVOKE ALL ON {name} FROM {app_role}")
+            cursor.execute(f"GRANT SELECT, INSERT, UPDATE, DELETE ON {name} TO {operator_role}")
     return True

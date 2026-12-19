@@ -5,7 +5,8 @@ import {
   getRegisterAwardVestings,
   getRegisterAwards,
 } from '../services/register-awards';
-import { useQuery, type QueryClient } from '@tanstack/react-query';
+import type { AxiosInstance, AxiosRequestConfig as Config } from 'axios';
+import { useQuery, type QueryClient, type QueryKey } from '@tanstack/react-query';
 import { useGuardedPagesQuery } from './useGuardedPagesQuery';
 import { READ_TIMING } from '../constants/api';
 import { useApiClient } from './useApiClient';
@@ -17,9 +18,10 @@ import {
   hasValidRegisterAwardEnd,
   hasValidRegisterAwardTotals,
   hasValidRegisterAwardVestingReversal,
-} from '../utils/register-awards';
+} from '../utils/register-award-validation';
 import { guardedCall } from '../utils/guarded';
 import { registerRows } from '../utils/register-rows';
+import type { PaginatedResponse } from '../types';
 
 export function awardsKey(owner: OrderSubmissionOwner, token: string) {
   return [...registerKey(owner), 'awards', token];
@@ -127,65 +129,43 @@ export function useRegisterAward(
   });
 }
 
-export function useRegisterAwardVestings(
-  owner: OrderSubmissionOwner,
-  company: string,
-  award: string,
-  guard: () => void,
-  session?: OrderSubmissionSession,
+type AwardQuery = { company: string; award: string; page: number };
+type AwardSession = OrderSubmissionSession;
+
+function createAwardEventHook<Row extends { uuid: string; createdAt: string; company: string; award: string }>(
+  key: (owner: OrderSubmissionOwner, award: string) => QueryKey,
+  read: (apiClient: AxiosInstance, params: AwardQuery, config: Config) => Promise<{ data: PaginatedResponse<Row> }>,
+  valid: (row: Row) => boolean,
+  message: string,
 ) {
-  return useGuardedPagesQuery({
-    queryKey: awardVestingsKey(owner, award),
-    guard,
-    session,
-    read: (apiClient, page, config) => getRegisterAwardVestings(apiClient, { company, award, page }, config),
-    transform: (rows) =>
-      registerRows(
-        rows,
-        (row) => row.company === company && row.award === award && /^[1-9]\d*$/.test(row.shares),
-        'The vesting events do not belong to this award.',
-      ),
-  });
+  return (owner: OrderSubmissionOwner, company: string, award: string, guard: () => void, session?: AwardSession) =>
+    useGuardedPagesQuery({
+      queryKey: key(owner, award),
+      guard,
+      session,
+      read: (apiClient, page, config) => read(apiClient, { company, award, page }, config),
+      transform: (rows) =>
+        registerRows(rows, (row) => row.company === company && row.award === award && valid(row), message),
+    });
 }
 
-export function useRegisterAwardEnds(
-  owner: OrderSubmissionOwner,
-  company: string,
-  award: string,
-  guard: () => void,
-  session?: OrderSubmissionSession,
-) {
-  return useGuardedPagesQuery({
-    queryKey: awardEndsKey(owner, award),
-    guard,
-    session,
-    read: (apiClient, page, config) => getRegisterAwardEnds(apiClient, { company, award, page }, config),
-    transform: (rows) =>
-      registerRows(
-        rows,
-        (row) => row.company === company && row.award === award && hasValidRegisterAwardEnd(row),
-        'The entitlement changes do not belong to this award.',
-      ),
-  });
-}
+export const useRegisterAwardVestings = createAwardEventHook(
+  awardVestingsKey,
+  getRegisterAwardVestings,
+  (row) => /^[1-9]\d*$/.test(row.shares),
+  'The vesting events do not belong to this award.',
+);
 
-export function useRegisterAwardVestingReversals(
-  owner: OrderSubmissionOwner,
-  company: string,
-  award: string,
-  guard: () => void,
-  session?: OrderSubmissionSession,
-) {
-  return useGuardedPagesQuery({
-    queryKey: awardVestingReversalsKey(owner, award),
-    guard,
-    session,
-    read: (apiClient, page, config) => getRegisterAwardVestingReversals(apiClient, { company, award, page }, config),
-    transform: (rows) =>
-      registerRows(
-        rows,
-        (row) => row.company === company && row.award === award && hasValidRegisterAwardVestingReversal(row),
-        'The vesting corrections do not belong to this award.',
-      ),
-  });
-}
+export const useRegisterAwardEnds = createAwardEventHook(
+  awardEndsKey,
+  getRegisterAwardEnds,
+  hasValidRegisterAwardEnd,
+  'The entitlement changes do not belong to this award.',
+);
+
+export const useRegisterAwardVestingReversals = createAwardEventHook(
+  awardVestingReversalsKey,
+  getRegisterAwardVestingReversals,
+  hasValidRegisterAwardVestingReversal,
+  'The vesting corrections do not belong to this award.',
+);

@@ -38,11 +38,11 @@ when starting or resuming work, including after context compaction.
   [migration rules](docs/engineering/backend.md#migrations).
 - Update documentation to describe what is actually delivered, keeping planned
   capabilities distinct from current behaviour.
-- Keep only tests guarding the worst failures, within the binding suite caps of
-  the [minimum-test policy](docs/engineering/testing.md). At capacity, a new
-  core test replaces an existing case or needs an explicit owner-approved cap
-  increase in the same PR; record before/after counts and the replacement or
-  approval for review. Never exceed a cap temporarily.
+- Test the worst failures and each delivered core journey with small, focused
+  cases under the [test policy](docs/engineering/testing.md#test-policy). There
+  are no case caps: CI time is the limit, enforced by the
+  [CI time budget gate](docs/engineering/gates.md#the-ci-time-budget-gate).
+  Raising a budget needs the owner's approval in the same PR.
 - Run `make preflight` before pushing. Every PR runs the same lean checks on
   GitHub's runners; native Android/iOS builds are manual before a mobile
   release ([CI](docs/engineering/testing.md#ci)).

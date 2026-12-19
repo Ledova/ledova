@@ -7,7 +7,7 @@ import type {
   RegisterMemberDocumentSnapshot,
 } from '../types';
 import { REGISTER_MEMBER_DOCUMENT_CATEGORIES } from '../constants/business/register';
-import { isUuid } from './validation';
+import { isRetainedDocument, isUuid } from './validation';
 
 export type DocumentDraft = {
   id: string;
@@ -22,21 +22,7 @@ const CATEGORIES = Object.keys(REGISTER_MEMBER_DOCUMENT_CATEGORIES) as RegisterM
 function isSnapshot(value: unknown, evidence: string, company: string): value is RegisterMemberDocumentSnapshot {
   if (!value || typeof value !== 'object') return false;
   const snapshot = value as Partial<RegisterMemberDocumentSnapshot>;
-  return (
-    snapshot.evidence === evidence &&
-    snapshot.company === company &&
-    snapshot.documentType === 'supporting' &&
-    snapshot.providedBy === 'company' &&
-    typeof snapshot.name === 'string' &&
-    !!snapshot.name.trim() &&
-    typeof snapshot.fileSize === 'number' &&
-    Number.isSafeInteger(snapshot.fileSize) &&
-    snapshot.fileSize > 0 &&
-    typeof snapshot.mimeType === 'string' &&
-    !!snapshot.mimeType.trim() &&
-    typeof snapshot.sha256 === 'string' &&
-    /^[0-9a-f]{64}$/.test(snapshot.sha256)
-  );
+  return snapshot.evidence === evidence && isRetainedDocument(snapshot, company, 'supporting');
 }
 
 export function isRegisterImportMemberDocuments(

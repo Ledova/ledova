@@ -66,7 +66,7 @@ These apply to every area. Each area document adds only its own conventions.
   bindings; whole-share arithmetic and quantity limits, and member identity; and payment evidence,
   idempotency, locks, append-only corrections and retention.
 
-Testing follows the [minimum-test policy](testing.md); every mechanical check
+Testing follows the [test policy](testing.md#test-policy); every mechanical check
 is listed in [gates](gates.md).
 
 ## Company authority boundaries
@@ -137,8 +137,9 @@ has a `sha-<full commit>` tag and an `org.opencontainers.image.revision` label. 
 `image-<component>-<full commit>` run artifact or job summary to record the immutable
 `ghcr.io/<owner>/<repository>-<component>@sha256:<digest>` reference; a rebuild can move the tag.
 
-Before publishing frontends, set the non-secret repository variables `IMAGE_API_URL`,
-`IMAGE_MARKETING_URL` and `IMAGE_DASHBOARD_URL` to their public origins. They become bundle content,
+Before running the image publishing workflow, set the non-secret repository variables `IMAGE_API_URL`,
+`IMAGE_MARKETING_URL` and `IMAGE_DASHBOARD_URL` to their public origins. The workflow requires all
+three for every image dispatch, including backend-only builds. They become bundle content,
 so never put credentials or private endpoints in them. Node and npm come from the selected source's
 exact package pins. Frontend builds use the workflow revision's production Dockerfiles with that
 source's code and server configuration; backend uses the selected source's Dockerfile.
@@ -167,7 +168,7 @@ Hosting and release procedures belong in private [Ledova/infra](https://github.c
 | Records      | [Register and records engine](records.md)                         | Register ledger and event chain, register commands, exports and output formats, the company pack format, account-data export                                                                                |
 | Frontend     | [Frontend](frontend.md) · [Frontend UX standards](frontend-ux.md) | Dashboard, shared package and public site: layout, layers and rules, adding a page, routing, design tokens and themes, the pages table; signed-in page conventions and the standard way to make each choice |
 | Mobile       | [Mobile](mobile.md) · [Mobile releases](mobile-releases.md)       | Mobile architecture in the frontend layers, native transport, secrets and lifetimes; native builds, iOS distribution configuration, the App Store listing, probes and device checks                         |
-| Verification | [Testing](testing.md) · [Gates](gates.md)                         | Minimum-test policy, commands, CI and preflight; every mechanical check                                                                                                                                     |
+| Verification | [Testing](testing.md) · [Gates](gates.md)                         | Test policy, commands, CI and preflight; every mechanical check                                                                                                                                     |
 
 For an incident, start with the [operator recovery guide](../operations/recovery.md).
 

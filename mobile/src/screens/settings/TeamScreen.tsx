@@ -1,22 +1,15 @@
 import { WorkspaceLinks } from '../../components/WorkspaceLinks';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Keyboard, RefreshControl, Text, View, type ScrollViewInstance } from 'react-native';
-import { useNavigation, type NavigationProp, type RouteProp, usePreventRemove } from '@react-navigation/native';
-import { useQueryClient } from '@tanstack/react-query';
+import { useNavigation, type NavigationProp, type RouteProp } from '@react-navigation/native';
 import {
   formatDate,
   formatDateTime,
-  issuedInvitationDates,
-  scopeFacts,
   scopeLabels,
-  ownAppointmentsKey,
-  USER_PREFERENCES_QUERY_KEY,
   useCompanyTeam,
   useSubmissionOwner,
-  useUserPreferences,
   type OwnCompanyAppointment,
 } from '@ledova/shared';
-import { AccountCheck } from '../../components/AccountCheck';
 import { CustomModal } from '../../components/modal';
 import { CompanyContextNotice } from '../../components/CompanyContextNotice';
 import {
@@ -39,7 +32,9 @@ import type { SignedInStackParamList } from '../../navigation/SignedInNavigator'
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { useRetainedScope } from '../../hooks/useRetainedScope';
 import { AppointmentRecord, RevokeAppointmentModal, useTeamStyles } from './Appointments';
-import { AcceptInvitationForm, TeamInvitationForm } from './TeamForms';
+import { InvitationTask } from './InvitationTask';
+import { IssuedInvitations } from './IssuedInvitations';
+import { TeamInvitationForm } from './TeamForms';
 
 const LEDE = 'Manage company appointments and invitations.';
 
@@ -48,55 +43,6 @@ export function TeamScreen({ route }: { route?: RouteProp<SignedInStackParamList
     <InvitationTask fromAccount={route.params.fromAccount} />
   ) : (
     <CompanyTeam autoAccept={route?.params?.accept !== false} />
-  );
-}
-
-function InvitationTask({ fromAccount }: { fromAccount?: boolean }) {
-  const navigation = useNavigation<NavigationProp<SignedInStackParamList, 'Team'>>();
-  const { owner, boundary } = useSubmissionOwner(orderSubmissionSession);
-  return owner ? (
-    <OwnInvitationTask
-      key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}`}
-      owner={owner}
-      currentOwner={boundary.get}
-      onClose={() => (fromAccount ? navigation.goBack() : navigation.setParams({ accept: false }))}
-    />
-  ) : (
-    <Page testID="team-scroll" title="Officer invitation">
-      <AccountCheck />
-    </Page>
-  );
-}
-
-function OwnInvitationTask({ owner, currentOwner, onClose }: OwnerProps & { onClose: () => void }) {
-  const preferences = useUserPreferences();
-  const client = useQueryClient();
-  const [busy, setBusy] = useState(false);
-  usePreventRemove(busy, () => {});
-  const available = !preferences.isError && !preferences.isFetching;
-  const guard = useCallback(() => {
-    const current = client.getQueryState(USER_PREFERENCES_QUERY_KEY);
-    if (currentOwner() !== owner || current?.status !== 'success' || current.fetchStatus !== 'idle')
-      throw new Error('Your signed-in account changed. Reopen company team.');
-  }, [client, currentOwner, owner]);
-  return (
-    <Page
-      testID="team-scroll"
-      title="Officer invitation"
-      held={busy}
-      available={available}
-      unavailable={<AccountCheck />}
-    >
-      <Section title="Accept a company invitation">
-        <AcceptInvitationForm
-          disabled={!available}
-          guard={guard}
-          onBusy={setBusy}
-          onCancel={onClose}
-          onRecorded={() => void client.invalidateQueries({ queryKey: ownAppointmentsKey(owner) })}
-        />
-      </Section>
-    </Page>
   );
 }
 
@@ -272,36 +218,14 @@ function OwnTeam({
               </Text>
             ))}
         </Section>
-        <Section title="Invitations you issued">
-          {invitations.isPending ? (
-            <Loading>Loading your invitations…</Loading>
-          ) : invitations.isError ? (
-            <QueryLoadError query={invitations}>Your invitations could not be loaded.</QueryLoadError>
-          ) : (invitations.data ?? []).length === 0 ? (
-            <Text style={styles.muted}>No invitations yet.</Text>
-          ) : (
-            <Rows>
-              {(invitations.data ?? []).map((item) => (
-                <View key={item.uuid} style={look.row}>
-                  <Text style={look.title}>{item.companyName}</Text>
-                  <Text style={look.small}>{scopeFacts(item.capabilities, item.delegatableCapabilities)}</Text>
-                  <Text style={look.small}>{issuedInvitationDates(item)}</Text>
-                  {!item.acceptedAt && canDeleteInvitation(item.company) && (
-                    <Actions>
-                      <Action
-                        destructive
-                        label="Delete"
-                        accessibilityLabel={`Delete invitation (${item.companyName} · ${scopeLabels(item.capabilities)} · ${issuedInvitationDates(item)})`}
-                        disabled={disabled}
-                        onPress={() => setWithdrawn(item.uuid)}
-                      />
-                    </Actions>
-                  )}
-                </View>
-              ))}
-            </Rows>
-          )}
-        </Section>
+        <IssuedInvitations
+          invitations={invitations}
+          styles={styles}
+          look={look}
+          canDeleteInvitation={canDeleteInvitation}
+          disabled={disabled}
+          onDelete={(uuid) => setWithdrawn(uuid)}
+        />
         <Actions>
           <Action
             label="Invite"
