@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { Keyboard, RefreshControl, Text, View } from 'react-native';
 import {
+  CERTIFICATE_FILTER_DEFAULTS,
   CERTIFICATE_NONE_DUE,
   CERTIFICATE_STATUSES,
   SUPPORTING_DOCUMENTS,
@@ -28,8 +29,6 @@ import { DocumentClass } from './DocumentClass';
 import { ClassCertificate } from './ClassCertificate';
 import { useDocumentStyles } from './useDocumentStyles';
 
-const UNFILTERED: CertificateFilterValues = { search: '', status: 'all' };
-
 export function CompanyCertificates({
   owner,
   currentOwner,
@@ -39,7 +38,7 @@ export function CompanyCertificates({
 }: OwnerProps & { company: string; chosen: string | null; onChoose: (token: string) => void }) {
   const navigation = useNavigation<NavigationProp<SignedInStackParamList>>();
   const styles = useCompanyStyles();
-  const [filters, setFilters] = useState(UNFILTERED);
+  const [filters, setFilters] = useState(CERTIFICATE_FILTER_DEFAULTS);
   const [editing, setEditing] = useState(false);
   const source = useCompanyCertificates(owner, currentOwner, company, chosen, filters, orderSubmissionSession);
   const selected = source.options.find((item) => item.uuid === source.token);
@@ -229,7 +228,7 @@ function CertificateFilters({
               label="Clear"
               accessibilityLabel="Clear (certificate filters)"
               disabled={disabled}
-              onPress={() => update(UNFILTERED, close)}
+              onPress={() => update(CERTIFICATE_FILTER_DEFAULTS, close)}
             />
             <Action
               label="Apply"
