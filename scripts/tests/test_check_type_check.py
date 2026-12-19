@@ -2,16 +2,14 @@
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parent.parent / "check-type-check.py"
-_spec = importlib.util.spec_from_file_location("check_type_check", SCRIPT)
-gate = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(gate)
+from gate_loader import load_gate
+
+gate = load_gate("check-type-check.py")
 
 REFERENCES = [{"path": "./nowhere"}]
 

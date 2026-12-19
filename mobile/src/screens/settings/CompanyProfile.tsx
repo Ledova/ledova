@@ -29,8 +29,8 @@ import {
   Section,
 } from '../../components/Ledger';
 import { CustomModal } from '../../components/modal';
-import { useMemberRecordsState, useThemedStyles } from '../../contexts';
-import { useCompanyStyles } from '../../hooks/useCompanyStyles';
+import { useMemberRecordsState } from '../../contexts';
+import { useCompanyStyles, useFormStyles } from '../../hooks/useCompanyStyles';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 
@@ -209,7 +209,7 @@ function DeleteCompany({ company, data, onClose }: DeleteCompanyProps) {
 
 function EditCompanyForm(props: EditCompanyFormProps) {
   const styles = useCompanyStyles();
-  const look = useThemedStyles((theme) => ({ form: { gap: theme.spacing.md } }));
+  const look = useFormStyles();
   const { company, target, read, onClose, draft, setDraft, pendingRef, available, problems, save, reading } =
     useEditCompanyForm(props);
   const [checked, setChecked] = useState(false);

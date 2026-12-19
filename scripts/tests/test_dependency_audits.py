@@ -1,6 +1,5 @@
 import contextlib
 import copy
-import importlib.util
 import io
 import json
 import subprocess
@@ -8,10 +7,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from gate_loader import load_gate
+
 SCRIPT = Path(__file__).resolve().parents[1] / "audit-dependencies.py"
-SPEC = importlib.util.spec_from_file_location("dependency_audits", SCRIPT)
-AUDIT = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(AUDIT)
+AUDIT = load_gate(SCRIPT)
 
 
 class DependencyAuditTest(unittest.TestCase):
