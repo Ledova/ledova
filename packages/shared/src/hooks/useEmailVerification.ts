@@ -1,10 +1,9 @@
 import { useState } from 'react';
 
 import { FIELD_LIMITS } from '../constants/business/field-limits';
-import { SIGNUP_NETWORK_ERROR } from '../constants/business/signup';
 import { resendVerificationCode, verifyEmail } from '../services/auth';
 import type { FormErrors } from '../types';
-import { describeFailure, readApiError } from '../utils/errors';
+import { describeFailure, readSignupError } from '../utils/errors';
 import { formatVerificationToken } from '../utils/validation';
 import { useApiClient } from './useApiClient';
 
@@ -61,11 +60,11 @@ export function useEmailVerification(email: string, onVerified: (verification: V
       onSuccess();
     } catch (error: unknown) {
       console.error(`Email verification failed: ${describeFailure(error)}`);
-      const reading = readApiError(error, {
-        fallback: 'We could not check your code. Please try again.',
-        displayedFields: EMAIL_VERIFICATION_FIELDS,
-        unanswered: SIGNUP_NETWORK_ERROR,
-      });
+      const reading = readSignupError(
+        error,
+        'We could not check your code. Please try again.',
+        EMAIL_VERIFICATION_FIELDS,
+      );
       if (reading.fieldErrors?.password) heldSignup = null;
       const fieldErrors =
         held && reading.fieldErrors?.token ? { ...reading.fieldErrors, token: [WRONG_CODE] } : reading.fieldErrors;
