@@ -5,26 +5,17 @@ import { randomUUID } from 'expo-crypto';
 import {
   FIELD_LIMITS,
   REGISTER_IMPORT_COPY as COPY,
-  REGISTER_IMPORT_DECISIONS,
   REGISTER_SETUP_STEPS,
   openingMemberDraft,
-  formatDate,
-  formatShareCount,
-  formatShortDate,
-  hasSupportingRecords,
-  importSourceRecord,
-  refusalSentences,
-  registerImportTotals,
-  shareCount,
   useImportPreparation,
   type ImportPreparationOptions,
 } from '@ledova/shared';
-import { Action, Actions, Fact, FormActions, Rows, Section, ShowMore, Status } from '../../components/Ledger';
+import { Action, Actions, FormActions, Section } from '../../components/Ledger';
 import { Field } from '../../components/Field';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { ImportShareholders, Problems } from './ImportShareholders';
-import { MemberRecords, MemberRow } from './ImportRecord';
+import { ImportReview } from './ImportReview';
 import { FormSteps } from './FormSteps';
 import { useLedgerStyles } from './useLedgerStyles';
 
@@ -94,8 +85,6 @@ export function ImportForm({
     Keyboard.dismiss();
     model.goTo(step);
   };
-  const total = proposal ? formatShareCount(registerImportTotals(proposal.members).total) : '';
-  const source = proposal ? importSourceRecord(proposal) : null;
   const withShareholders = !!initialShareholder && phase === 'shareholders';
   const enteringPerson = withShareholders && model.holderEditor;
   const recordFields = (
@@ -270,122 +259,16 @@ export function ImportForm({
       </View>
       {visible && mutable && !canPrepare && <Text style={look.muted}>{COPY.READ_ONLY_NOTE}</Text>}
       {visible && !mutable && proposal && (
-        <View
-          accessibilityLabel={proposal.status === 'applied' ? 'Recorded ledger' : 'Review ledger'}
-          style={look.fields}
-        >
-          {proposal.status === 'applied' && <Status tone="done">Recorded</Status>}
-          <Rows>
-            <Fact label="Class name" inline>
-              {shareClass.name}
-            </Fact>
-            <Fact label="Class code" inline>
-              {shareClass.symbol}
-            </Fact>
-            <Fact label="Class type" inline>
-              {shareClass.type || 'Not recorded'}
-            </Fact>
-            <Fact label="Record date" inline>
-              {formatShortDate(proposal.asAt)}
-            </Fact>
-            <Fact label="Shares held" inline>
-              {total}
-            </Fact>
-            <Fact label="Shareholders" inline>
-              {String(proposal.members.length)}
-            </Fact>
-          </Rows>
-          {!!proposal.correctionOf && <Text style={look.muted}>Correction: {proposal.reason}</Text>}
-          {classReview}
-          {hasSupportingRecords(proposal) && (
-            <ShowMore show="Show supporting records" hide="Hide supporting records">
-              <Rows>
-                {!!source && (
-                  <Fact label="Source record" inline>
-                    {source}
-                  </Fact>
-                )}
-                {proposal.asicIssuedTotal !== null && (
-                  <Fact label="ASIC issued shares cross-check" inline>
-                    {formatShareCount(proposal.asicIssuedTotal)}
-                  </Fact>
-                )}
-                {proposal.asicMemberCount !== null && (
-                  <Fact label="Shareholders listed by ASIC" inline>
-                    {String(proposal.asicMemberCount)}
-                  </Fact>
-                )}
-                {!!proposal.registerEvidence && (
-                  <Fact label="Source copy" inline>
-                    Retained company-provided register copy
-                  </Fact>
-                )}
-                {!!proposal.asicEvidence && (
-                  <Fact label="ASIC copy" inline>
-                    Retained company-provided extract
-                  </Fact>
-                )}
-              </Rows>
-            </ShowMore>
-          )}
-          <MemberRecords members={proposal.members} />
-          {proposal.formerMembers.length > 0 && (
-            <Rows>
-              {proposal.formerMembers.map((member, index) => (
-                <View key={index} style={look.row}>
-                  <MemberRow
-                    name={member.name}
-                    shares={shareCount(member.shares)}
-                    address={member.residentialAddress}
-                    facts={`Former shareholder · Ceased ${formatShortDate(member.ceasedOn)}`}
-                  />
-                </View>
-              ))}
-            </Rows>
-          )}
-          {proposal.status === 'submitted' && canPrepare && !!steps.reject && (
-            <Text style={look.small}>{COPY.EDIT_NOTE}</Text>
-          )}
-          {model.editing && (
-            <Text accessibilityLiveRegion="polite" style={look.muted}>
-              {COPY.REOPENING}
-            </Text>
-          )}
-          {proposal.status === 'submitted' && !steps[kind] && (
-            <Text style={look.muted}>
-              {kind === 'apply'
-                ? 'These records are reviewed. A company appointee with confirmation access must confirm the mirror before ownership is recorded.'
-                : 'These records are saved. A company appointee with review access must review them before confirmation.'}
-            </Text>
-          )}
-          {proposal.status === 'submitted' && !!proposal.correctionOf && !!model.preview && (
-            <View accessibilityLabel="Correction compared with the current mirror" style={look.fields}>
-              <Text style={look.muted}>Correction compared with the current mirror</Text>
-              <Rows>
-                {model.preview.comparison.map((row) => (
-                  <View key={row.member} style={look.summary}>
-                    <Text style={look.title}>{row.name ?? 'Earlier shareholder'}</Text>
-                    <Fact label="Before">
-                      {`${row.stored === null ? 'Not held' : formatShareCount(row.stored)} · ${formatDate(row.enteredOn, 'Not recorded')}`}
-                    </Fact>
-                    <Fact label="After">
-                      {`${row.imported === null ? 'Not held' : formatShareCount(row.imported)} · ${formatDate(row.importedEnteredOn, 'Not recorded')}`}
-                    </Fact>
-                  </View>
-                ))}
-              </Rows>
-            </View>
-          )}
-          {proposal.status === 'submitted' && !!model.preview?.unmetRequirements.length && (
-            <View accessibilityRole="alert" style={look.terms}>
-              {refusalSentences(model.preview.unmetRequirements, REGISTER_IMPORT_DECISIONS.unmet).map((sentence) => (
-                <Text key={sentence} style={styles.error}>
-                  {sentence}
-                </Text>
-              ))}
-            </View>
-          )}
-        </View>
+        <ImportReview
+          proposal={proposal}
+          shareClass={shareClass}
+          classReview={classReview}
+          steps={steps}
+          kind={kind}
+          canPrepare={canPrepare}
+          editing={model.editing}
+          preview={model.preview}
+        />
       )}
       {(!editable || phase !== 'shareholders') && footer()}
     </Section>
