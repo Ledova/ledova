@@ -1,18 +1,17 @@
 from pathlib import Path
 
-from shared.db.install import install_database_sql
-from tokens.database_mirror_guards import _function
+from shared.db.install import function_source, install_database_sql
 
 FUNCTIONS = {
-    "database_allotment_guards.sql": (
+    "allotment.sql": (
         "tokens_guard_register_member_particulars",
         "tokens_register_particulars_snapshot",
         "tokens_register_allotment_decision_digest",
         "tokens_register_grant_decision_digest",
     ),
-    "database_member_guards.sql": ("tokens_member_identity",),
-    "database_mirror_guards.sql": ("tokens_mirror_award_identities_valid",),
-    "database_award_guards.sql": ("tokens_guard_award_member", "tokens_check_award_person_record"),
+    "member.sql": ("tokens_member_identity",),
+    "mirror.sql": ("tokens_mirror_award_identities_valid",),
+    "award.sql": ("tokens_guard_award_member", "tokens_check_award_person_record"),
 }
 
 PERSON_RECORDS = """
@@ -37,7 +36,7 @@ def install(apps, schema_editor):
     statements = []
     for filename, names in FUNCTIONS.items():
         source = Path(__file__).with_name(filename).read_text()
-        statements.extend(_function(source, name) for name in names)
+        statements.extend(function_source(source, name) for name in names)
     if not install_database_sql("\n".join(statements), schema_editor):
         return
     with schema_editor.connection.cursor() as cursor:
