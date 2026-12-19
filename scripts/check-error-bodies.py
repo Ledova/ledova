@@ -45,15 +45,19 @@ def _parse(path: Path) -> ast.Module | None:
         return None
 
 
+def _backend_trees(pattern: str = "*.py", skipped: tuple[str, ...] = (), *, include_unparsed: bool = False):
+    for path in sorted(BACKEND.rglob(pattern)):
+        if not set(skipped) & set(path.relative_to(BACKEND).parts):
+            tree = _parse(path)
+            if include_unparsed or tree is not None:
+                yield path, tree
+
+
 def api_exception_names() -> set[str]:
     found: set[str] = set()
     edges: list[tuple[str, str]] = []
 
-    for path in sorted(BACKEND.rglob("*.py")):
-        if "migrations" in path.parts:
-            continue
-        if (tree := _parse(path)) is None:
-            continue
+    for _, tree in _backend_trees(skipped=("migrations",)):
         for node in ast.walk(tree):
             if not isinstance(node, ast.ClassDef):
                 continue
@@ -82,12 +86,7 @@ def helpers_that_build_an_exception(subclasses: set[str]) -> dict[str, list[tupl
     on a tainting parameter of any variant.
     """
     helpers: dict[str, list[tuple[list[str], set[str]]]] = {}
-    for path in sorted(BACKEND.rglob("*.py")):
-        parts = path.relative_to(BACKEND).parts
-        if "migrations" in parts or "tests" in parts:
-            continue
-        if (tree := _parse(path)) is None:
-            continue
+    for _, tree in _backend_trees(skipped=("migrations", "tests")):
         for node in ast.walk(tree):
             if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 continue
@@ -127,9 +126,7 @@ def _lands_on_a_tainting_parameter(statement: ast.Call, variants, caught: str, t
 
 def fields_each_model_exposes() -> dict[str, set[str]]:
     exposed: dict[str, set[str]] = {}
-    for path in sorted(BACKEND.rglob("serializers/*.py")):
-        if (tree := _parse(path)) is None:
-            continue
+    for _, tree in _backend_trees("serializers/*.py"):
         for outer in ast.walk(tree):
             if not isinstance(outer, ast.ClassDef):
                 continue
@@ -158,9 +155,7 @@ def fields_each_model_exposes() -> dict[str, set[str]]:
 def note_methods_a_client_reads() -> set[str]:
     served = fields_each_model_exposes()
     models: dict[str, ast.ClassDef] = {}
-    for path in sorted(BACKEND.rglob("models/*.py")):
-        if (tree := _parse(path)) is None:
-            continue
+    for _, tree in _backend_trees("models/*.py"):
         models.update({node.name: node for node in ast.walk(tree) if isinstance(node, ast.ClassDef)})
 
     changed = True
@@ -290,14 +285,10 @@ def scan() -> tuple[list[str], int]:
     findings: list[str] = []
     checked = 0
 
-    for path in sorted(BACKEND.rglob("*.py")):
-        parts = path.relative_to(BACKEND).parts
-        if "migrations" in parts or "tests" in parts:
-            continue
+    for path, tree in _backend_trees(skipped=("migrations", "tests"), include_unparsed=True):
         checked += 1
-        if (tree := _parse(path)) is None:
-            continue
-        findings += findings_in(tree, subclasses, notes, helpers, path.relative_to(ROOT))
+        if tree is not None:
+            findings += findings_in(tree, subclasses, notes, helpers, path.relative_to(ROOT))
 
     return findings, checked
 
