@@ -6,6 +6,7 @@ import { getCompanyTokenHolders } from '../services/company-tokens';
 import type { CompanyShareTokenListItem, OwnCompanyAppointment } from '../types';
 import { guardedCall } from '../utils/guarded';
 import { hasCurrentRegisterReadAuthority } from '../utils/register-commands';
+import { queryStateReady } from './queryReadiness';
 import { useApiClient } from './useApiClient';
 import { registerClassesKey, registerHoldersKey } from './useCompanyOwnership';
 import { confirmedRegisterRead, ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
@@ -29,7 +30,7 @@ export function useClassRegister(
   const accountGuard = useMemo(
     () => () => {
       const preferences = client.getQueryState(USER_PREFERENCES_QUERY_KEY);
-      if (currentOwner() !== owner || preferences?.status !== 'success' || preferences.fetchStatus !== 'idle')
+      if (currentOwner() !== owner || !queryStateReady(preferences))
         throw new Error(`Your signed-in account changed. Reopen ${PAGES[purpose]}.`);
     },
     [client, currentOwner, owner, purpose],
@@ -53,17 +54,16 @@ export function useClassRegister(
       const source = client.getQueryState<CompanyShareTokenListItem[]>(registerClassesKey(owner));
       if (
         !confirmedRegisterRead(authority, company) ||
-        source?.status !== 'success' ||
-        source.fetchStatus !== 'idle' ||
-        !source.data?.some((item) => item.uuid === token && item.companyUuid === company)
+        !queryStateReady(source) ||
+        !source?.data?.some((item) => item.uuid === token && item.companyUuid === company)
       )
         throw new Error('Your current company and share class access could not be confirmed.');
     },
     [sourceGuard, client, company, owner, token],
   );
-  const authorityChecked = appointments.isSuccess && appointments.fetchStatus === 'idle';
-  const authorised = authorityChecked && hasCurrentRegisterReadAuthority(appointments.data, company);
-  const sourceReady = available && classes.isSuccess && classes.fetchStatus === 'idle' && authorised;
+  const authorityChecked = queryStateReady(appointments);
+  const authorised = authorityChecked && hasCurrentRegisterReadAuthority(appointments.data!, company);
+  const sourceReady = available && queryStateReady(classes) && authorised;
   const registerQueryKey = [...registerHoldersKey(owner), purpose, token];
   const register = useQuery({
     queryKey: registerQueryKey,
@@ -85,11 +85,7 @@ export function useClassRegister(
     registerQueryKey,
     sourceReady,
     unauthorised: available && authorityChecked && !authorised,
-    ready:
-      sourceReady &&
-      options.some((item) => item.uuid === token) &&
-      register.isSuccess &&
-      register.fetchStatus === 'idle',
+    ready: sourceReady && options.some((item) => item.uuid === token) && queryStateReady(register),
     hasError: classes.isError || appointments.isError || register.isError,
     isRefreshing: [classes, appointments, register].some((read) => read.fetchStatus !== 'idle'),
     retry: async () => {

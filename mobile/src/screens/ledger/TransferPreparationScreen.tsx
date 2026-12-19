@@ -15,9 +15,10 @@ import {
 import { LoadError, Loading, Section } from '../../components/Ledger';
 import { Page } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
+import { RetainedCompanyScopedPage } from '../../components/RetainedCompanyScopedPage';
 import { useFormGuard } from '../../hooks/useFormGuard';
 import { useOwnerGuard } from '../../hooks/useOwnerGuard';
-import { useRetainedCompanyScope, type RetainedCompanyScopeProps } from '../../hooks/useRetainedCompanyScope';
+import type { RetainedCompanyScopeProps } from '../../hooks/useRetainedCompanyScope';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { TransferForm } from './TransferForm';
@@ -31,28 +32,17 @@ export function TransferPreparationScreen({
   route: RouteProp<SignedInStackParamList, 'TransferPreparation'>;
 }) {
   const { company, token, fromMember, toMember } = route.params;
-  const { owner, scope, accountOwner } = useRetainedCompanyScope(
-    company,
-    `${company}/${token}/${fromMember ?? ''}/${toMember ?? ''}`,
-  );
-  if (owner && scope.scope !== undefined)
-    return (
-      <OwnTransfer
-        key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${scope.scope}`}
-        owner={owner}
-        currentOwner={scope.currentOwner}
-        accountOwner={accountOwner}
-        available={scope.available}
-        company={company}
-        token={token}
-        fromMember={fromMember ?? ''}
-        toMember={toMember ?? ''}
-      />
-    );
   return (
-    <Page testID="transfer-preparation-scroll" title={TITLE}>
-      <RegisterAccess owner={owner} />
-    </Page>
+    <RetainedCompanyScopedPage
+      company={company}
+      requested={`${company}/${token}/${fromMember ?? ''}/${toMember ?? ''}`}
+      testID="transfer-preparation-scroll"
+      title={TITLE}
+    >
+      {({ key, ...scope }) => (
+        <OwnTransfer key={key} {...scope} token={token} fromMember={fromMember ?? ''} toMember={toMember ?? ''} />
+      )}
+    </RetainedCompanyScopedPage>
   );
 }
 
