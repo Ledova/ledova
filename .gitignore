@@ -63,10 +63,7 @@ __pycache__/
 # Database exports and secret-transfer archives
 **/*.dump
 **/*.sql
-!backend/companies/disposal_guards.sql
-!backend/tokens/database_people.sql
-!backend/tokens/database_class_lifecycle.sql
-!backend/tokens/database_entry_deletion.sql
+!backend/*/db/guards/*.sql
 **/*.sql.gz
 **/*secret*.zip
 **/*secret*.tar
