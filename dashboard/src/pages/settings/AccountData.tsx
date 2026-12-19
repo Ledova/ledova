@@ -3,7 +3,7 @@ import { useSettings } from './useSettings';
 import { Modal } from '@components/Modal';
 import { PageAction } from '@components/Page';
 import { Section } from '@components/Ledger';
-import { SettingRow, PasswordInput } from './AccountSettings';
+import { SettingRow, PasswordInput } from './SettingsFields';
 
 export function AccountData() {
   const { modal, setModal, deleteMutation, exportMutation, closurePassword, setClosurePassword } = useSettings();

@@ -9,16 +9,14 @@ export function AuthBack({ onClick, disabled = false }: { onClick: () => void; d
   );
 }
 
-export function AuthBackFooter({ onClick, disabled = false }: { onClick?: () => void; disabled?: boolean }) {
+export function AuthBackFooter({ onClick, disabled = false }: { onClick: () => void; disabled?: boolean }) {
   return (
     <>
       <AuthDivider />
       <div className="text-center">
-        {onClick && (
-          <p className="text-sm text-text-subtle">
-            <AuthBack onClick={onClick} disabled={disabled} />
-          </p>
-        )}
+        <p className="text-sm text-text-subtle">
+          <AuthBack onClick={onClick} disabled={disabled} />
+        </p>
       </div>
     </>
   );

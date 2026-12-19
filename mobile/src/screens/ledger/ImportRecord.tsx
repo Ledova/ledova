@@ -1,12 +1,10 @@
 import { Text, View, type ViewInstance } from 'react-native';
 import {
-  REGISTER_COPY,
   REGISTER_IMPORT_COPY as COPY,
   REGISTER_IMPORT_DECISIONS,
   REGISTER_MEMBER_DOCUMENT_CATEGORIES,
   STAGE_TONES,
   allotmentFacts,
-  apiErrorSentence,
   formatDate,
   formatDateTime,
   formatShareCount,
@@ -25,10 +23,10 @@ import {
   type RegisterImportMemberRow,
   type RegisterSteps,
 } from '@ledova/shared';
-import { Action, Actions, Fact, Rows, ShowMore, Status, ErrorText } from '../../components/Ledger';
+import { Actions, Fact, Rows, ShowMore, Status } from '../../components/Ledger';
 import { SHARE_SHEET_FILES } from '../../services/documentCopies';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
-import { RecordShell, RecordSummary, decisionTrail } from './IssueRecord';
+import { DocumentActions, RecordShell, RecordSummary, decisionTrail } from './IssueRecord';
 import { RegisterDecisions } from './RegisterDecisions';
 import { useLedgerStyles } from './useLedgerStyles';
 
@@ -179,9 +177,10 @@ export function ImportRecord({
   const reviewChanged = useRecordReviewChange(proposal.uuid, onReviewChange);
   const inReview = reviewing === proposal.uuid;
   const copies = [
-    ...(proposal.registerEvidence || proposal.sourceDocument ? [['register', COPY.DOWNLOAD_REGISTER] as const] : []),
-    ...(proposal.asicEvidence !== null ? [['asic', COPY.DOWNLOAD_ASIC] as const] : []),
+    ...(proposal.registerEvidence || proposal.sourceDocument ? ['register' as const] : []),
+    ...(proposal.asicEvidence !== null ? ['asic' as const] : []),
   ];
+  const labels = { register: COPY.DOWNLOAD_REGISTER, asic: COPY.DOWNLOAD_ASIC };
   return (
     <RecordShell
       focusKey={focusKey}
@@ -226,27 +225,7 @@ export function ImportRecord({
                 <MemberRecords members={proposal.members} />
               </ShowMore>
             )}
-            {copies.length > 0 && (
-              <Actions>
-                {copies.map(([copy, label]) => {
-                  const shown = download.isPending && download.variables === copy ? 'Downloading…' : label;
-                  return (
-                    <Action
-                      key={copy}
-                      label={shown}
-                      accessibilityLabel={`${shown} (${context})`}
-                      disabled={download.isPending}
-                      onPress={() => download.mutate(copy)}
-                    />
-                  );
-                })}
-              </Actions>
-            )}
-            {download.isError && (
-              <ErrorText>
-                {apiErrorSentence(download.error, REGISTER_COPY.DOWNLOAD_FAILED, REGISTER_COPY.DOWNLOAD_FAILED)}
-              </ErrorText>
-            )}
+            <DocumentActions kinds={copies} labels={labels} context={context} download={download} />
           </RecordSummary>
         </View>
       )}
