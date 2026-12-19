@@ -1,12 +1,7 @@
-import { WorkspaceLinks } from '@components/WorkspaceLinks';
-import { SelectField } from '@components/SelectField';
-import { FilterPopover } from '@components/FilterPopover';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
-  DESTINATIONS,
-  REGISTER_INTRO,
   appointmentForRegisterStep,
   hasCurrentRegisterReadAuthority,
   ownershipSummary,
@@ -18,10 +13,8 @@ import {
   useRegisterClasses,
 } from '@ledova/shared';
 import { LoadError, Loading, Section } from '@components/Ledger';
-import { PageTitle } from '@components/PageTitle';
-import { documentView, ledgerTask, pageTitle, type LedgerTask } from '@utils/destinations';
+import { documentView, ledgerTask } from '@utils/destinations';
 import type { Landed } from '@pages/company/ledger/shared/registerPlace';
-import { Actions, Page, PageActions, PageLink } from '@components/Page';
 import { CompanyContextNotice } from '@components/CompanyContextNotice';
 import { useCompanyContext } from '@hooks/useCompanyContext';
 import { certificatesLocation } from '@utils/paths';
@@ -32,11 +25,13 @@ import { ClassImports } from './ClassImports';
 import { ClassIssues } from './ClassIssues';
 import { ClassAwards } from './ClassAwards';
 import { ClassTransfers } from './ClassTransfers';
-import { classOption } from './shared/shareholders';
 import { CompanyPeople } from './CompanyPeople';
 import { ClassInspectionCopy } from './ClassInspectionCopy';
 import { CompanyMemberAccess } from './CompanyMemberAccess';
 import { CompanyPack } from './CompanyPack';
+import { RegisterClassPicker } from './RegisterClassPicker';
+import { RegisterHeldNotices } from './RegisterHeldNotices';
+import { RegisterPage } from './RegisterPage';
 import { RegisterParticulars } from './RegisterParticulars';
 import { RegisterSetup } from './RegisterSetup';
 import { ShareClasses } from './ShareClasses';
@@ -45,72 +40,7 @@ import type { OwnerProps } from '@components/OwnerProps';
 import { ownerGuard } from '@pages/company/shared/ownerGuard';
 import { useLedgerNavigation } from '@components/LedgerNavigation';
 import { AccountCheck } from '@components/AccountCheck';
-
-function RegisterPage({
-  sections,
-  task,
-  hideLinks,
-  held,
-  children,
-}: {
-  sections?: ReactNode;
-  hideLinks?: boolean;
-  held?: boolean;
-  task?: LedgerTask;
-  children: ReactNode;
-}) {
-  const { hash } = useLocation();
-  const context = useCompanyContext();
-  const hashTask = hash.slice(1);
-  const documents = documentView(hashTask);
-  const shownTask = task ?? ledgerTask(hashTask);
-  const title = pageTitle('companyRegister', shownTask ?? hashTask);
-  const activity = `${DESTINATIONS.companyRegister.path}#activity`;
-  return (
-    <PageTitle.Provider value={title}>
-      <Page
-        back={
-          shownTask && !held
-            ? {
-                to: context?.companyPath(activity) ?? activity,
-                label: 'Back to Activity',
-                state: { workspaceSwitch: true },
-              }
-            : undefined
-        }
-        links={
-          hideLinks ? undefined : documents === 'inspection-copies' ? (
-            <WorkspaceLinks current="InspectionCopies" />
-          ) : documents === 'company-pack' ? (
-            <WorkspaceLinks current="CompanyPack" />
-          ) : hash === '#member-access' ? (
-            <WorkspaceLinks current="MemberAccess" />
-          ) : undefined
-        }
-        lede={
-          shownTask
-            ? REGISTER_INTRO[shownTask]
-            : hash === '#activity'
-              ? REGISTER_INTRO.activity
-              : hash === '#awards'
-                ? REGISTER_INTRO.awards
-                : documents === 'inspection-copies'
-                  ? 'Prepare a copy of the register for someone who requests one.'
-                  : documents === 'company-pack'
-                    ? 'Prepare a package of the company’s records.'
-                    : hash === '#shareholders'
-                      ? 'Who holds shares and what they hold in each class.'
-                      : hash === '#member-access'
-                        ? 'Invite people to their records and manage their access.'
-                        : 'Share classes and current ownership.'
-        }
-      >
-        {children}
-        {sections}
-      </Page>
-    </PageTitle.Provider>
-  );
-}
+import { heldShareholderView as heldShareholderViewFor, registerView } from './registerView';
 
 export default function CompanyRegisterPage() {
   const location = useLocation();
@@ -313,24 +243,8 @@ function OwnRegister({ owner, currentOwner }: OwnerProps) {
   const landed: Landed | undefined = registerRecord
     ? { record: registerRecord, key: location.key, outcome: registerOutcome }
     : undefined;
-  const view = activity
-    ? 'activity'
-    : hash === '#awards'
-      ? 'awards'
-      : documents
-        ? 'documents'
-        : hash === '#shareholders'
-          ? 'shareholders'
-          : hash === '#member-access'
-            ? 'member-access'
-            : 'register';
-  const heldShareholderView = personHeld
-    ? 'shareholders'
-    : memberHeld
-      ? 'member-access'
-      : [...heldClasses].some((key) => key.startsWith('awards/'))
-        ? 'awards'
-        : undefined;
+  const view = registerView(activity, hash, documents);
+  const heldShareholderView = heldShareholderViewFor(personHeld, memberHeld, heldClasses);
   const requestedToken =
     scope && scope.company.uuid === registerCompany && scope.registers.some(({ token }) => token.uuid === registerToken)
       ? registerToken
@@ -505,49 +419,18 @@ function OwnRegister({ owner, currentOwner }: OwnerProps) {
       {scope && sourceReady && missingClass && (
         <p className="text-sm text-text-muted">This share class is unavailable for the selected company.</p>
       )}
-      {scope &&
-        sourceReady &&
-        scope.registers.length > 0 &&
-        (scope.registers.length > 1 || missingClass) &&
-        (documents === 'inspection-copies' ? (
-          <SelectField
-            label="Share class"
-            options={[
-              { value: '', label: 'Choose a share class', disabled: true },
-              ...scope.registers.map(classOption),
-            ]}
-            value={selectedToken ?? ''}
-            disabled={classLocked}
-            onChange={chooseClass}
-          />
-        ) : (view === 'register' && selectedTask) || view === 'awards' ? (
-          <PageActions>
-            <FilterPopover
-              resetKey={`${scope.company.uuid}/${view === 'awards' ? 'awards' : selectedTask}`}
-              active={view === 'awards' && !!selectedToken}
-            >
-              {(close) => (
-                <SelectField
-                  label="Share class"
-                  options={[
-                    ...(missingClass
-                      ? [{ value: '', label: 'Choose a share class', disabled: true }]
-                      : view === 'awards'
-                        ? [{ value: '', label: 'All share classes' }]
-                        : []),
-                    ...scope.registers.map(classOption),
-                  ]}
-                  value={selectedToken ?? ''}
-                  disabled={classLocked}
-                  onChange={(token) => {
-                    close();
-                    chooseClass(token);
-                  }}
-                />
-              )}
-            </FilterPopover>
-          </PageActions>
-        ) : null)}
+      {scope && sourceReady && scope.registers.length > 0 && (scope.registers.length > 1 || missingClass) && (
+        <RegisterClassPicker
+          scope={scope}
+          missingClass={missingClass}
+          documents={documents}
+          selectedToken={selectedToken}
+          classLocked={classLocked}
+          chooseClass={chooseClass}
+          view={view}
+          selectedTask={selectedTask}
+        />
+      )}
       {scope && view === 'awards' && !selectedToken && !missingClass && scope.registers.length > 1 && (
         <ClassAwards
           key={`awards/${scope.company.uuid}`}
@@ -612,34 +495,13 @@ function OwnRegister({ owner, currentOwner }: OwnerProps) {
           The register could not be loaded.
         </LoadError>
       )}
-      {scope && personHeld && view !== 'shareholders' && (
-        <div className="space-y-3">
-          <p role="status" className="text-sm text-text-muted">
-            A person save is unfinished. Return to its original form to finish it.
-          </p>
-          <Actions>
-            <PageLink
-              to={`${DESTINATIONS.companyRegister.path}?company=${scope.company.uuid}#shareholders`}
-              state={{ registerCompany: scope.company.uuid }}
-              label="Return to person form"
-            />
-          </Actions>
-        </div>
-      )}
-      {scope && memberHeld && view !== heldShareholderView && (
-        <div className="space-y-3">
-          <p role="status" className="text-sm text-text-muted">
-            A member action is unfinished. Return to its original form to finish it.
-          </p>
-          <Actions>
-            <PageLink
-              to={`${DESTINATIONS.companyRegister.path}?company=${scope.company.uuid}#${heldShareholderView}`}
-              state={{ registerCompany: scope.company.uuid }}
-              label="Return to member action"
-            />
-          </Actions>
-        </div>
-      )}
+      <RegisterHeldNotices
+        scope={scope}
+        personHeld={personHeld}
+        memberHeld={memberHeld}
+        view={view}
+        heldShareholderView={heldShareholderView}
+      />
       {scope && (includeEmptyCompanies || personHeld) && (
         <div hidden={view !== 'shareholders' || !ownershipReady} className="flex flex-col gap-4 sm:gap-5 md:gap-6">
           <CompanyPeople
