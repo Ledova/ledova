@@ -144,12 +144,8 @@ export function readSignupError(error: unknown, fallback: string, displayedField
 }
 
 export function apiErrorSentence(error: unknown, fallback: string, unanswered?: string): string {
-  const reading = readApiError(error, { fallback, unanswered });
-  const everythingItSaid: string[] = [];
-  if (reading.generalError) everythingItSaid.push(reading.generalError);
-  if (reading.fieldErrors)
-    for (const sentences of Object.values(reading.fieldErrors)) everythingItSaid.push(...sentences);
-  return everythingItSaid.length > 0 ? everythingItSaid.join(' ') : fallback;
+  const { generalError, fieldErrors } = readApiError(error, { fallback, unanswered });
+  return [generalError, ...Object.values(fieldErrors ?? {}).flat()].filter(Boolean).join(' ') || fallback;
 }
 
 export function failureSentence(error: unknown, fallback: string): string {
@@ -180,8 +176,6 @@ export function refusalSentence(
     ?.unmetRequirements;
   return Array.isArray(codes) && codes.length > 0 ? refusalSentences(codes, copy, otherwise).join(' ') : null;
 }
-
-type SignInErrorReading = ApiErrorReading;
 
 const THROTTLED_WITHOUT_A_WINDOW = 'Too many sign-in attempts. Please wait before trying again.';
 const UNRECOGNISED = 'Unable to sign in at the moment. Please try again later.';
@@ -214,7 +208,7 @@ function retryAfterOf(response: { headers?: unknown; data?: unknown }): number |
   return null;
 }
 
-export function readSignInError(error: unknown): SignInErrorReading {
+export function readSignInError(error: unknown): ApiErrorReading {
   const response = (error as { response?: { status?: number; headers?: unknown; data?: unknown } })?.response;
   if (!response || !('data' in response)) return { generalError: UNRECOGNISED };
 

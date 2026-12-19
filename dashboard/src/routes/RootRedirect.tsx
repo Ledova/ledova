@@ -2,13 +2,11 @@ import { Navigate } from 'react-router-dom';
 import { DESTINATIONS, canOpen, useAuth, useUserPreferences } from '@ledova/shared';
 import { Page } from '@components/Page';
 import { PageTitle } from '@components/PageTitle';
-import { SIGNIN_PATH, SIGNUP_PATHS } from '@utils/paths';
+import { MEMBER_INVITATION_PATH, SIGNIN_PATH, SIGNUP_PATHS, SIGNUP_RESUMES_AT } from '@utils/paths';
 import { useUserProfile } from '@hooks/useUserProfile';
 import { AccountUnavailable, SessionUnavailable } from './AccountUnavailable';
-import { SIGNUP_RESUMES_AT } from '@utils/paths';
 import { QueryLoadError, Loading } from '@components/Ledger';
 import { pendingMemberInvitation } from '@utils/memberInvitation';
-import { MEMBER_INVITATION_PATH } from '@utils/paths';
 
 export function RootRedirect() {
   const { isAuthenticated, isUnavailable, isLoading, isFetching, refetch } = useAuth();

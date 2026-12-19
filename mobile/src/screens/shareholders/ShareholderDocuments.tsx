@@ -3,12 +3,11 @@ import { usePreventRemove } from '@react-navigation/native';
 import { Keyboard, Text, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import {
-  REGISTER_MEMBER_DOCUMENT_CATEGORIES,
+  REGISTER_MEMBER_DOCUMENT_CATEGORY_OPTIONS,
   UPLOAD_RULE,
   useHeldChange,
   useMemberDocuments,
   type RegisterMemberDocument,
-  type RegisterMemberDocumentCategory,
 } from '@ledova/shared';
 import {
   Action,
@@ -32,11 +31,6 @@ import { orderSubmissionSession } from '../../services/orderSubmissions';
 type Props = Omit<Parameters<typeof useMemberDocuments>[0], 'files' | 'newKey' | 'session'> & {
   onHeldChange: (held: boolean) => void;
 };
-
-const CATEGORIES = Object.entries(REGISTER_MEMBER_DOCUMENT_CATEGORIES).map(([value, label]) => ({
-  value: value as RegisterMemberDocumentCategory,
-  label,
-}));
 
 export function ShareholderDocuments(props: Props) {
   return (
@@ -155,7 +149,7 @@ function OwnShareholderDocuments({ onHeldChange, ...props }: Props) {
               <View key={document.id} style={look.row}>
                 <SelectField
                   label="Category"
-                  options={CATEGORIES}
+                  options={REGISTER_MEMBER_DOCUMENT_CATEGORY_OPTIONS}
                   value={document.category}
                   disabled={locked}
                   onChange={(category) =>

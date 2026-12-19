@@ -35,36 +35,29 @@ if _storage_backend == "local":
     }
 else:
     if _storage_backend == "s3":
-
-        STORAGES = {
-            "default": {
-                "BACKEND": "storages.backends.s3.S3Storage",
-                "OPTIONS": {
-                    "bucket_name": os.environ["AWS_STORAGE_BUCKET_NAME"],
-                    "region_name": os.environ.get("AWS_S3_REGION_NAME", "ap-southeast-2"),
-                    "default_acl": None,
-                    "querystring_auth": True,
-                    "querystring_expire": 300,
-                    "file_overwrite": False,
-                    "signature_version": "s3v4",
-                },
-            },
-            "staticfiles": _STATICFILES_STORAGE,
+        _backend = "storages.backends.s3.S3Storage"
+        _options = {
+            "bucket_name": os.environ["AWS_STORAGE_BUCKET_NAME"],
+            "region_name": os.environ.get("AWS_S3_REGION_NAME", "ap-southeast-2"),
+            "default_acl": None,
+            "querystring_auth": True,
+            "querystring_expire": 300,
+            "file_overwrite": False,
+            "signature_version": "s3v4",
         }
     elif _storage_backend == "gcs":
-
-        STORAGES = {
-            "default": {
-                "BACKEND": "storages.backends.gcloud.GoogleCloudStorage",
-                "OPTIONS": {
-                    "bucket_name": os.environ["GS_BUCKET_NAME"],
-                    "default_acl": None,
-                    "querystring_auth": True,
-                    "expiration": 300,
-                    "file_overwrite": False,
-                },
-            },
-            "staticfiles": _STATICFILES_STORAGE,
+        _backend = "storages.backends.gcloud.GoogleCloudStorage"
+        _options = {
+            "bucket_name": os.environ["GS_BUCKET_NAME"],
+            "default_acl": None,
+            "querystring_auth": True,
+            "expiration": 300,
+            "file_overwrite": False,
         }
 
-    STORAGES["private"] = STORAGES["default"]
+    _default_storage = {"BACKEND": _backend, "OPTIONS": _options}
+    STORAGES = {
+        "default": _default_storage,
+        "staticfiles": _STATICFILES_STORAGE,
+        "private": _default_storage,
+    }

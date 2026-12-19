@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useThemedStyles } from '../../contexts';
-import { layout } from '../../styles';
+import { DESIGN_TOKENS } from '@ledova/shared';
 import { GradientBackground } from '../GradientBackground';
 import { AuthTopBar } from '../header';
 
@@ -16,7 +16,7 @@ export function AuthFormLayout({ children, ...topBar }: AuthFormProps) {
       justifyContent: 'center',
       paddingHorizontal: theme.spacing.md,
       paddingTop: theme.spacing.xs,
-      paddingBottom: layout.screenBottomPadding,
+      paddingBottom: DESIGN_TOKENS.layout.screenBottomPadding,
     },
   }));
 
