@@ -37,10 +37,6 @@ def principal_of(alias: str | None = None):
     return scalar("SELECT current_setting(%s, true)", [PRINCIPAL_SETTING], using=alias)
 
 
-def the_app_role_is_taken() -> bool:
-    return getattr(_role, "taken", False)
-
-
 def take_the_app_role(alias: str | None = None) -> None:
     if not getattr(settings, "RLS_ROLE_PER_REQUEST", False):
         return
@@ -65,7 +61,7 @@ def give_the_role_back(alias: str | None = None) -> None:
 
 @contextmanager
 def the_owner_for_a_moment():
-    if not the_app_role_is_taken():
+    if not getattr(_role, "taken", False):
         yield
         return
     give_the_role_back()
