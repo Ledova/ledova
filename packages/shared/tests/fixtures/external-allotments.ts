@@ -4,7 +4,7 @@ import type {
   RegisterAllotmentDecisionPreview,
   RegisterAllotmentDecideRequest,
 } from '../../src';
-import { APPOINTMENT } from './employee-awards';
+import { APPOINTMENT, PROVENANCE } from './employee-awards';
 
 export const ALLOTMENT_REQUEST: RegisterAllotmentPreparation = {
   operationId: 'allotment-a',
@@ -74,9 +74,7 @@ export function allotmentFrom(body: RegisterAllotmentPreparation): RegisterAllot
     evidenceFingerprint: 'a'.repeat(64),
     evidenceSnapshot: {},
     preparingAppointment: body.appointment,
-    preparedByName: 'Synthetic Preparer',
-    providedBy: 'company',
-    submittedBy: 1,
+    ...PROVENANCE,
     status: 'submitted',
     stage: 'submitted',
     registerEntry: null,

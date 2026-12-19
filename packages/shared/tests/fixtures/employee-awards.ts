@@ -13,6 +13,8 @@ import type {
   TokenHoldersResponse,
 } from '../../src';
 
+export const PROVENANCE = { preparedByName: 'Synthetic Preparer', submittedBy: 1, providedBy: 'company' };
+
 export const APPOINTMENT: OwnCompanyAppointment = {
   signupTerms: null,
   uuid: 'appointment-a',
@@ -65,9 +67,7 @@ export function awardFrom(body: RegisterAwardPreparation): RegisterAward {
     agreementFingerprint: 'a'.repeat(64),
     agreementSnapshot: {},
     preparingAppointment: body.appointment,
-    preparedByName: 'Synthetic Preparer',
-    submittedBy: 1,
-    providedBy: 'company',
+    ...PROVENANCE,
     createdAt: '2026-10-07T00:00:00Z',
     vestedShares: '0',
     issuedShares: '0',
@@ -99,9 +99,7 @@ export function grantFrom(body: RegisterGrantPreparation, overrides: Partial<Reg
     evidenceFingerprint: 'a'.repeat(64),
     evidenceSnapshot: {},
     preparingAppointment: appointment,
-    preparedByName: 'Synthetic Preparer',
-    submittedBy: 1,
-    providedBy: 'company',
+    ...PROVENANCE,
     status: 'submitted',
     stage: 'submitted',
     registerEntry: null,
@@ -128,9 +126,7 @@ export function endFrom(body: RegisterAwardEndPreparation): RegisterAwardEnd {
     evidenceFingerprint: 'a'.repeat(64),
     evidenceSnapshot: {},
     preparingAppointment: body.appointment,
-    preparedByName: 'Synthetic Preparer',
-    submittedBy: 1,
-    providedBy: 'company',
+    ...PROVENANCE,
     createdAt: '2026-10-18T00:00:00Z',
   };
 }
@@ -151,9 +147,7 @@ export function vestingReversalFrom(
     evidenceFingerprint: 'a'.repeat(64),
     evidenceSnapshot: {},
     preparingAppointment: body.appointment,
-    preparedByName: 'Synthetic Preparer',
-    submittedBy: 1,
-    providedBy: 'company',
+    ...PROVENANCE,
     createdAt: '2026-10-18T00:00:00Z',
   };
 }
@@ -169,9 +163,7 @@ export function vestingFrom(body: RegisterAwardVestingPreparation): RegisterAwar
     evidenceFingerprint: 'a'.repeat(64),
     evidenceSnapshot: {},
     preparingAppointment: body.appointment,
-    preparedByName: 'Synthetic Preparer',
-    submittedBy: 1,
-    providedBy: 'company',
+    ...PROVENANCE,
     createdAt: '2026-10-07T00:00:00Z',
   };
 }

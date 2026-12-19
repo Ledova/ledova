@@ -1,5 +1,5 @@
 import type { RegisterTransfer, RegisterTransferDecisionPreview, RegisterTransferDecideRequest } from '../../src';
-import { APPOINTMENT } from './employee-awards';
+import { APPOINTMENT, PROVENANCE } from './employee-awards';
 
 export const TRANSFER: RegisterTransfer = {
   uuid: 'transfer-a',
@@ -31,9 +31,7 @@ export const TRANSFER: RegisterTransfer = {
   instrumentFingerprint: 'b'.repeat(64),
   instrumentSnapshot: {},
   preparingAppointment: APPOINTMENT.uuid,
-  preparedByName: 'Synthetic Preparer',
-  providedBy: 'company',
-  submittedBy: 1,
+  ...PROVENANCE,
   status: 'submitted',
   stage: 'submitted',
   registerEntry: null,
