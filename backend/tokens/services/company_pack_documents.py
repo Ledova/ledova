@@ -36,6 +36,14 @@ def _stored_unknown_size(file, snapshot, of):
     return {"file": file, "size": None, "recorded": recorded, "of": of}
 
 
+def _copy(folder, record, snapshot, mime_type, label, copies, *, field="file", unknown_size=False):
+    path = _path(f"{EVIDENCE_FOLDER}/{folder}", record.pk, mime_type)
+    if copies is not None:
+        stored = _stored_unknown_size if unknown_size else _stored
+        copies[path] = stored(getattr(record, field), snapshot, f"{label} {record.pk}")
+    return path
+
+
 def evidence_path(record):
     if not record.file:
         return None
@@ -54,7 +62,7 @@ def member_documents(company):
         RegisterMemberDocument.objects.filter(company=company).select_related("evidence").order_by("created_at", "uuid")
     ):
         evidence = document.evidence
-        path = _path(f"{EVIDENCE_FOLDER}/shareholders", evidence.pk, evidence.mime_type)
+        path = _copy("shareholders", evidence, document.snapshot, evidence.mime_type, "shareholder evidence", stored)
         listed.append(
             {
                 "uuid": document.pk,
@@ -71,13 +79,12 @@ def member_documents(company):
                 "path": path,
             }
         )
-        stored[path] = _stored(evidence.file, document.snapshot, f"shareholder evidence {evidence.pk}")
     for opening in RegisterImport.objects.filter(company=company).order_by("created_at", "uuid"):
         for member in opening.members:
             for document in member.get("documents", []):
                 evidence = RegisterEvidence.objects.get(pk=document["evidence"], company=company)
                 snapshot = document["snapshot"]
-                path = _path(f"{EVIDENCE_FOLDER}/shareholders", evidence.pk, snapshot["mime_type"])
+                path = _copy("shareholders", evidence, snapshot, snapshot["mime_type"], "shareholder evidence", stored)
                 openings.append(
                     {
                         "company": company.pk,
@@ -91,7 +98,6 @@ def member_documents(company):
                         "path": path,
                     }
                 )
-                stored[path] = _stored(evidence.file, snapshot, f"shareholder evidence {evidence.pk}")
     return {"links": listed, "openings": openings}, stored
 
 
@@ -116,7 +122,7 @@ def class_documents(company):
     for revision in ClassRightsRevision.objects.filter(token__company=company).order_by("token_id", "revision"):
         for snapshot in revision.documents:
             evidence = RegisterEvidence.objects.get(pk=snapshot["evidence"], company=company)
-            path = _path(f"{EVIDENCE_FOLDER}/class-rights", evidence.pk, snapshot["mime_type"])
+            path = _copy("class-rights", evidence, snapshot, snapshot["mime_type"], "class document", stored)
             listed.append(
                 {
                     "company": company.pk,
@@ -126,7 +132,6 @@ def class_documents(company):
                     "path": path,
                 }
             )
-            stored[path] = _stored(evidence.file, snapshot, f"class document {evidence.pk}")
     return listed, stored
 
 
@@ -200,11 +205,7 @@ def retained_evidence(record, snapshot_field, snapshot, copies):
         if snapshot_field in {"evidence_snapshot", "agreement_snapshot"}
         else "-" + snapshot_field.removesuffix("_snapshot")
     )
-    path = _path(f"{EVIDENCE_FOLDER}/{record._meta.model_name}{suffix}", record.pk, snapshot.get("mime_type"))
-    if copies is not None:
-        copies[path] = _stored_unknown_size(
-            getattr(record, RETAINED_SOURCES[snapshot_field]),
-            snapshot,
-            f"the retained {snapshot_field.removesuffix('_snapshot')} of {record._meta.verbose_name} {record.pk}",
-        )
-    return path
+    folder = f"{record._meta.model_name}{suffix}"
+    label = f"the retained {snapshot_field.removesuffix('_snapshot')} of {record._meta.verbose_name}"
+    field = RETAINED_SOURCES[snapshot_field] if copies is not None else None
+    return _copy(folder, record, snapshot, snapshot.get("mime_type"), label, copies, field=field, unknown_size=True)
