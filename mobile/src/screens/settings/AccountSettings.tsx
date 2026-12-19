@@ -357,9 +357,9 @@ export function AccountData() {
       >
         <Text style={styles.text}>This action cannot be undone.</Text>
         <Text style={styles.text}>
-          This ends sign-in and removes your personal profile answers, financial answers, preferences, device tokens and
-          inbox notifications. Company records and documents and session-security records remain. Contact
-          hello@ledova.io for other privacy requests.
+          This ends sign-in and removes your personal profile answers, preferences, device tokens and inbox
+          notifications. Company records and documents and session-security records remain. Contact hello@ledova.io for
+          other privacy requests.
         </Text>
         <PasswordField
           label="Current password"

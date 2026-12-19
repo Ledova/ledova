@@ -129,7 +129,6 @@ it('reuses saved company details and clearly accepts authority and Terms through
     </MemoryRouter>,
   );
   expect(screen.getByRole('heading', { name: 'Review & confirm' })).toBeTruthy();
-  expect(screen.queryByText('Financial profile')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Complete signup' }));
   expect(state.completeSignup).toHaveBeenCalledTimes(2);
   personalReview.unmount();
