@@ -10,7 +10,7 @@ import { awardsKey, companyAwardsKey, useRegisterAward } from './useRegisterAwar
 import { grantsKey, usePreparedGrant, useRegisterGrants } from './useRegisterGrants';
 import { useHeldRecords } from './useHeldRecords';
 import { allPeopleKey, usePeople } from './usePeople';
-import { confirmedRegisterRead, ownAppointmentsKey, useOwnAppointments } from './useOwnAppointments';
+import { confirmedRegisterRead, ownAppointmentsKey, queryReady, useOwnAppointments } from './useOwnAppointments';
 import { registerHoldersKey } from './useCompanyOwnership';
 import { entriesKey } from './useShareholder';
 
@@ -55,9 +55,7 @@ export function useNonPaidIssues({
   const privateReady = sourceReady && readable && grants.isSuccess && !grants.isFetching && !appointments.isFetching;
   const privateGuard = () => {
     check();
-    const state = client.getQueryState(grantsKey(owner, token));
-    if (state?.status !== 'success' || state.fetchStatus !== 'idle')
-      throw new Error('Refresh the non-paid issues before continuing.');
+    if (!queryReady(client, grantsKey(owner, token))) throw new Error('Refresh the non-paid issues before continuing.');
   };
   const { heldRecords, recordHeld } = useHeldRecords();
   const [formAppointment, setFormAppointment] = useState<OwnCompanyAppointment | null>(null);

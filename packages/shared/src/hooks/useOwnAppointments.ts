@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
-import { useQuery, type QueryClient, type QueryState } from '@tanstack/react-query';
+import { useQuery, type QueryClient, type QueryKey, type QueryState } from '@tanstack/react-query';
 import type { AxiosInstance } from 'axios';
 import { READ_TIMING } from '../constants/api';
 import { getOwnCompanyAppointments } from '../services/company-authority';
@@ -18,6 +18,11 @@ export function ownAppointmentsKey(owner: OrderSubmissionOwner) {
 
 export function cachedAppointments(client: QueryClient, owner: OrderSubmissionOwner) {
   return client.getQueryData<OwnCompanyAppointment[]>(ownAppointmentsKey(owner)) ?? [];
+}
+
+export function queryReady(client: QueryClient, key: QueryKey) {
+  const state = client.getQueryState(key);
+  return state?.status === 'success' && state.fetchStatus === 'idle';
 }
 
 export function readOwnAppointments(apiClient: AxiosInstance, guard: () => void, session?: OrderSubmissionSession) {
