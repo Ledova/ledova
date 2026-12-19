@@ -4,14 +4,9 @@ import { ErrorSummary } from '@components/ErrorSummary';
 import { useErrorSummary } from '@hooks/useErrorSummary';
 import { useIncompleteDates } from '@hooks/useIncompleteDates';
 import { FormActions, PageAction } from '@components/Page';
-import {
-  COMPANY_AUTHORITY_CAPABILITIES,
-  type AuthorityRequestFormProps,
-  failureSentence,
-  useAuthorityRequestForm,
-  utcToday,
-} from '@ledova/shared';
+import { type AuthorityRequestFormProps, failureSentence, useAuthorityRequestForm, utcToday } from '@ledova/shared';
 import { Failure } from '@components/Ledger';
+import { AuthorityCapabilityFields } from '@pages/company/shared/AuthorityCapabilityFields';
 
 export function AuthorityRequestForm({ company, disabled, guard, onSuccess, onCancel }: AuthorityRequestFormProps) {
   const dates = useIncompleteDates<'expiry'>();
@@ -59,41 +54,21 @@ export function AuthorityRequestForm({ company, disabled, guard, onSuccess, onCa
         Initial admission requires Manage company information and team in your own requested actions. Your evidence and
         request history remain private to your account; no ASIC extract is required.
       </p>
-      <div id={actions.id}>
-        <div className="grid gap-5 sm:grid-cols-2">
-          {(['requested', 'delegatable'] as const).map((scope) => {
-            const values = scope === 'requested' ? requested : delegatable;
-            const set = scope === 'requested' ? setRequested : setDelegatable;
-            return (
-              <fieldset key={scope} disabled={disabled || busy} className="space-y-2">
-                <legend className="text-sm font-medium text-text-primary">
-                  {scope === 'requested'
-                    ? 'Actions you request for yourself'
-                    : 'Actions you request permission to delegate'}
-                </legend>
-                {COMPANY_AUTHORITY_CAPABILITIES.map(({ value, label }) => (
-                  <label key={value} className="flex items-start gap-2 text-sm text-text-primary">
-                    <input
-                      type="checkbox"
-                      className="mt-1 shrink-0"
-                      aria-invalid={actions.error ? true : undefined}
-                      aria-describedby={actions.error ? actionsError : undefined}
-                      checked={values.includes(value)}
-                      onChange={() => change(() => set(toggle(values, value)))}
-                    />
-                    {label}
-                  </label>
-                ))}
-              </fieldset>
-            );
-          })}
-        </div>
-        {actions.error && (
-          <p id={actionsError} className="mt-1 text-sm text-error-light">
-            {actions.error}
-          </p>
-        )}
-      </div>
+      <AuthorityCapabilityFields
+        actions={actions}
+        errorId={actionsError}
+        disabled={disabled || busy}
+        legends={{
+          requested: 'Actions you request for yourself',
+          delegatable: 'Actions you request permission to delegate',
+        }}
+        scopes={[
+          { scope: 'requested', values: requested, set: setRequested },
+          { scope: 'delegatable', values: delegatable, set: setDelegatable },
+        ]}
+        change={change}
+        toggle={toggle}
+      />
       <Field {...checks.field('expiry')} label="Expiry date (UTC)">
         <TextInput
           type="date"

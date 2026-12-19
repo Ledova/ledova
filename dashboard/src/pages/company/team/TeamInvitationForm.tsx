@@ -5,13 +5,8 @@ import { useErrorSummary } from '@hooks/useErrorSummary';
 import { useIncompleteDates } from '@hooks/useIncompleteDates';
 import { FormActions, PageAction } from '@components/Page';
 import { Outcome, Failure } from '@components/Ledger';
-import {
-  COMPANY_AUTHORITY_CAPABILITIES,
-  type TeamInvitationFormProps,
-  addCalendarDays,
-  utcToday,
-  useTeamInvitationForm,
-} from '@ledova/shared';
+import { type TeamInvitationFormProps, addCalendarDays, utcToday, useTeamInvitationForm } from '@ledova/shared';
+import { AuthorityCapabilityFields } from '@pages/company/shared/AuthorityCapabilityFields';
 
 export function TeamInvitationForm({
   source,
@@ -108,41 +103,19 @@ export function TeamInvitationForm({
           Personal actions and permission to delegate are separate. Choose only actions your selected appointment may
           delegate.
         </p>
-        <div id={actions.id}>
-          <div className="grid gap-5 sm:grid-cols-2">
-            {(['personal', 'delegatable'] as const).map((scope) => {
-              const values = scope === 'personal' ? personal : delegatable;
-              const set = scope === 'personal' ? setPersonal : setDelegatable;
-              return (
-                <fieldset key={scope} disabled={disabled || busy} className="space-y-2">
-                  <legend className="text-sm font-medium text-text-primary">
-                    {scope === 'personal' ? 'Actions for the appointee' : 'Actions the appointee may delegate'}
-                  </legend>
-                  {COMPANY_AUTHORITY_CAPABILITIES.filter(({ value }) => available.includes(value)).map(
-                    ({ value, label }) => (
-                      <label key={value} className="flex items-start gap-2 text-sm text-text-primary">
-                        <input
-                          type="checkbox"
-                          className="mt-1 shrink-0"
-                          aria-invalid={actions.error ? true : undefined}
-                          aria-describedby={actions.error ? actionsError : undefined}
-                          checked={values.includes(value)}
-                          onChange={() => change(() => set(toggle(values, value)))}
-                        />
-                        {label}
-                      </label>
-                    ),
-                  )}
-                </fieldset>
-              );
-            })}
-          </div>
-          {actions.error && (
-            <p id={actionsError} className="mt-1 text-sm text-error-light">
-              {actions.error}
-            </p>
-          )}
-        </div>
+        <AuthorityCapabilityFields
+          actions={actions}
+          errorId={actionsError}
+          disabled={disabled || busy}
+          legends={{ personal: 'Actions for the appointee', delegatable: 'Actions the appointee may delegate' }}
+          scopes={[
+            { scope: 'personal', values: personal, set: setPersonal },
+            { scope: 'delegatable', values: delegatable, set: setDelegatable },
+          ]}
+          filter={({ value }) => available.includes(value)}
+          change={change}
+          toggle={toggle}
+        />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field {...checks.field('deadline')} label="Invitation deadline (UTC)">
             <TextInput
