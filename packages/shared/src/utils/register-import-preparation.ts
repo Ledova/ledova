@@ -16,23 +16,6 @@ type OpeningMembersOptions = {
   newKey: () => string;
 };
 
-function openingMembers({
-  register,
-  saved,
-  correction,
-  initialShareholder,
-  addition,
-  emptyOpeningAllowed = false,
-  newKey,
-}: OpeningMembersOptions): MemberDraft[] {
-  if (!register) return initialShareholder ? [initialShareholder] : [];
-  const rows =
-    !saved && !correction && (emptyOpeningAllowed || (addition && !register.initialized))
-      ? []
-      : initialMembers(register, saved ?? correction, newKey);
-  return addition ? [...rows, addition] : rows;
-}
-
 type InitialPreparationDraftOptions = OpeningMembersOptions & {
   appointment?: OwnCompanyAppointment;
 };
@@ -51,6 +34,10 @@ export function initialPreparationDraft(
   today: string,
 ): PreparationDraft {
   const reuseSavedCopies = !!saved?.preparingAppointment && saved.preparingAppointment === appointment?.uuid;
+  const rows =
+    register && (saved || correction || !(emptyOpeningAllowed || (addition && !register.initialized)))
+      ? initialMembers(register, saved ?? correction, newKey)
+      : [];
   return {
     registerFile: null,
     asicFile: null,
@@ -64,15 +51,7 @@ export function initialPreparationDraft(
         ? correction.sourceReference
         : REGISTER_IMPORT_SOURCE,
     reason: saved?.reason ?? (correction ? '' : 'Mirror the company’s existing share records.'),
-    members: openingMembers({
-      register,
-      saved,
-      correction,
-      initialShareholder,
-      addition,
-      emptyOpeningAllowed,
-      newKey,
-    }),
+    members: !register ? (initialShareholder ? [initialShareholder] : []) : addition ? [...rows, addition] : rows,
     former: (saved ?? correction)?.formerMembers.map((row) => ({ ...row, id: newKey() })) ?? [],
     statedTotal: saved?.asicIssuedTotal ?? '',
     statedCount: saved?.asicMemberCount?.toString() ?? '',

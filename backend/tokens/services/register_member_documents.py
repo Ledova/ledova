@@ -1,6 +1,5 @@
 from uuid import UUID, uuid5
 
-from django.db.models import Q
 from rest_framework.exceptions import NotFound, ValidationError
 
 from companies.models import CompanyCapability, DeletionScope
@@ -203,7 +202,7 @@ def delete_member_document(*, actor, document):
             actor_id=current.pk,
             appointment_id=appointment,
             scope=DeletionScope.DOCUMENT,
-            rows=follow_ups(rows, lambda data: Q(pk__in=[])),
+            rows=follow_ups(rows),
             expires_at=expires_at,
         )
     discard(files)
