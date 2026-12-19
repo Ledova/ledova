@@ -68,8 +68,10 @@ jest.mock('../../../hooks/useUserProfile', () => ({
 }));
 jest.mock('@ledova/shared', () => {
   const { useState } = jest.requireActual<typeof import('react')>('react');
+  const { useQueryClient } = jest.requireActual<typeof import('@tanstack/react-query')>('@tanstack/react-query');
+  const shared = jest.requireActual<typeof import('@ledova/shared')>('@ledova/shared');
   return {
-    ...jest.requireActual('@ledova/shared'),
+    ...shared,
     useAuth: () => ({ isAuthenticated: true, isLoading: false, isFetching: mockRereading, refetch: jest.fn() }),
     useUserPreferences: () => ({ isFetching: mockRereading, isError: mockPreferencesError, refetch: jest.fn() }),
     useSignupUserProfile: () => {
@@ -109,7 +111,8 @@ jest.mock('@ledova/shared', () => {
         retryLoad: jest.fn(),
       };
     },
-    useSignupReview: (_role: string, onComplete: (guard: () => void) => Promise<void>) => {
+    useSignupReview: (_role: string, onComplete: (guard: () => void) => Promise<void> | void) => {
+      const queryClient = useQueryClient();
       const [error, setError] = useState<string | null>(null);
       return {
         data: {
@@ -135,6 +138,10 @@ jest.mock('@ledova/shared', () => {
             throw new Error('Interrupted');
           }
           setError(null);
+          await Promise.all([
+            queryClient.invalidateQueries({ queryKey: shared.USER_PROFILES_QUERY_KEY }, { throwOnError: true }),
+            queryClient.refetchQueries({ queryKey: shared.AUTH_QUERY_KEY, exact: true }, { throwOnError: true }),
+          ]);
           await onComplete(mockCompletionGuard);
         },
       };

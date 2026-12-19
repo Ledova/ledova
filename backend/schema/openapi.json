@@ -1260,11 +1260,10 @@
         "type": "object"
       },
       "CompanyAppointmentSourceEnum": {
-        "description": "* `initial` - initial\n* `invitation` - invitation\n* `legacy_owner` - legacy_owner",
+        "description": "* `initial` - initial\n* `invitation` - invitation",
         "enum": [
           "initial",
-          "invitation",
-          "legacy_owner"
+          "invitation"
         ],
         "type": "string"
       },

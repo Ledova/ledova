@@ -51,7 +51,7 @@ SPECTACULAR_SETTINGS = {
         "ClassRightsRedemptionTypeEnum": ["not_recorded", "redeemable", "not_redeemable", "custom"],
         "MemberInvitationStatusEnum": ["pending", "expired", "unavailable", "accepted", "revoked"],
         "CompanyAppointmentStatusEnum": ["active", "expired", "revoked"],
-        "CompanyAppointmentSourceEnum": ["initial", "invitation", "legacy_owner"],
+        "CompanyAppointmentSourceEnum": ["initial", "invitation"],
         "CompanyCapabilityEnum": "companies.models.authority_request.CompanyCapability.choices",
         "CompanyStatusEnum": "companies.models.company.CompanyStatus",
         "RegisterCorrectionStatusEnum": "tokens.models.register_correction.RegisterCorrectionStatus",
