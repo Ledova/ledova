@@ -13,11 +13,6 @@ LOGGING = {
             "class": "logging.StreamHandler",
             "formatter": "verbose",
         },
-        "procrastinate_console": {
-            "level": "WARNING",
-            "class": "logging.StreamHandler",
-            "formatter": "verbose",
-        },
     },
     "root": {"handlers": ["console"], "level": "INFO"},
     "loggers": {
@@ -27,7 +22,7 @@ LOGGING = {
             "propagate": False,
         },
         "procrastinate": {
-            "handlers": ["procrastinate_console"],
+            "handlers": ["console"],
             "level": "WARNING",
             "propagate": False,
         },
