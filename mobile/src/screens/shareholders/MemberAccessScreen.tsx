@@ -1,43 +1,25 @@
 import { WorkspaceLinks } from '../../components/WorkspaceLinks';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Keyboard, RefreshControl, Text, View, type ScrollViewInstance } from 'react-native';
+import { Keyboard, RefreshControl, View, type ScrollViewInstance } from 'react-native';
 import { usePreventRemove, type RouteProp } from '@react-navigation/native';
 import { randomUUID } from 'expo-crypto';
 import {
-  FIELD_LIMITS,
-  INVITATION_FIELDS,
-  MEMBER_INVITATION_STATUS_LABELS,
-  formatDateTime,
-  formatShortDate,
   useErrorSummary,
   useMemberAccessForm,
   useMemberAccessView,
-  type MemberInvitation,
   type OrderSubmissionOwner,
   type TokenHoldersResponse,
 } from '@ledova/shared';
-import {
-  Action,
-  ErrorText,
-  Actions,
-  FormActions,
-  LoadError,
-  QueryLoadError,
-  Loading,
-  Outcome,
-  Rows,
-  Section,
-} from '../../components/Ledger';
-import { CustomModal } from '../../components/modal';
+import { Action, Actions, ErrorText, LoadError, Outcome } from '../../components/Ledger';
 import { Page, useRefreshControl } from '../../components/Page';
-import { Field } from '../../components/Field';
-import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
 import { RegisterLoadState, RegisterUnavailable } from '../../components/RegisterAccess';
 import { CompanyScopedPage, type CompanyPageProps } from '../../components/CompanyScopedPage';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
-import { PersonSelect } from '../../components/PersonSelect';
+import { MemberAccessLists } from './MemberAccessLists';
+import { MemberAccessModals } from './MemberAccessModals';
+import { MemberInviteForm } from './MemberInviteForm';
 import { useShareholderStyles } from './useShareholderStyles';
 
 const TITLE = 'Member access';
@@ -122,7 +104,6 @@ function MemberAccess({
   onOpenChange: (open: boolean) => void;
   toTop: () => void;
 }) {
-  const styles = useCompanyStyles();
   const look = useShareholderStyles();
   const {
     access,
@@ -150,10 +131,8 @@ function MemberAccess({
     session: orderSubmissionSession,
   });
   const checks = useErrorSummary(problems);
-  const candidateOf = new Map(candidates.map((candidate) => [candidate.uuid, candidate]));
   const [running, setRunning] = useState(false);
   const view = useMemberAccessView(company, inviteMember, member, access.invitationReceipt);
-  const { revoking, withdrawing } = view;
   usePreventRemove(held, () => {});
   const busy = held || refreshing;
   useEffect(() => {
@@ -163,14 +142,6 @@ function MemberAccess({
   useEffect(() => {
     if (view.inviting || retryReady) toTop();
   }, [view.inviting, retryReady, toTop]);
-  const invitations = access.access?.invitations ?? [];
-  const associations = access.access?.associations ?? [];
-  const deadline = (item: MemberInvitation) =>
-    item.status === 'pending'
-      ? `Accept before ${formatDateTime(item.acceptanceDeadline)}`
-      : item.status === 'expired'
-        ? `Deadline ${formatDateTime(item.acceptanceDeadline)}`
-        : '';
   const error = access.readFailed ? access.failure : access.error;
   const closeInvitation = () => {
     Keyboard.dismiss();
@@ -203,126 +174,16 @@ function MemberAccess({
         </Actions>
       )}
       <View style={[look.stack, view.inviting && look.hidden]}>
-        {!access.readFailed && (!access.access || associations.length === 0) && (
-          <Section title="People">
-            {!access.access ? (
-              access.checked && !access.canAdminister ? (
-                <Text style={look.muted}>A company administrator manages member access.</Text>
-              ) : (
-                <Loading>Loading member access…</Loading>
-              )
-            ) : (
-              <Text style={look.muted}>No member access yet.</Text>
-            )}
-          </Section>
-        )}
-        {associations.length > 0 && (
-          <Section title="People">
-            <View accessibilityLabel="Member access records">
-              <Rows>
-                {associations.map((association) => {
-                  const name = memberName(association.member);
-                  return (
-                    <View key={association.uuid} style={look.row}>
-                      <View style={look.line}>
-                        <Text style={[look.title, look.fill]}>{name}</Text>
-                        <Text style={look.status}>{association.current ? 'Current access' : 'Revoked access'}</Text>
-                      </View>
-                      <Text style={look.small}>
-                        {`${association.acceptedEmail} · linked ${formatShortDate(association.createdAt)}`}
-                      </Text>
-                      {association.current && view.revokeMember !== association.uuid && (
-                        <Actions>
-                          <Action
-                            label="Revoke"
-                            accessibilityLabel={`Revoke access (${name}, ${association.acceptedEmail})`}
-                            disabled={busy}
-                            onPress={() => {
-                              checks.reset();
-                              setReason('');
-                              view.setRevokeMember(association.uuid);
-                            }}
-                          />
-                        </Actions>
-                      )}
-                      {association.current && view.revokeMember === association.uuid && (
-                        <View style={look.group}>
-                          <Field
-                            label="Company action reason"
-                            value={reason}
-                            maxLength={FIELD_LIMITS.REASON}
-                            multiline
-                            editable={!held}
-                            error={checks.field('reason').error}
-                            onChange={setReason}
-                          />
-                          <FormActions>
-                            <Action
-                              label="Cancel"
-                              accessibilityLabel={`Cancel (revoke access for ${name})`}
-                              disabled={held}
-                              onPress={() => {
-                                Keyboard.dismiss();
-                                checks.reset();
-                                view.setRevokeMember('');
-                              }}
-                            />
-                            <Action
-                              label="Revoke"
-                              accessibilityLabel={`Revoke access for ${name}`}
-                              disabled={held}
-                              onPress={() => {
-                                if (held || !checks.check(['reason'])) return;
-                                Keyboard.dismiss();
-                                view.setRevoking({ uuid: association.uuid, name });
-                              }}
-                            />
-                          </FormActions>
-                        </View>
-                      )}
-                    </View>
-                  );
-                })}
-              </Rows>
-            </View>
-          </Section>
-        )}
-        {!access.readFailed && access.access && invitations.length === 0 && (
-          <Section title="Invitations">
-            <Text style={look.muted}>No invitations yet.</Text>
-          </Section>
-        )}
-        {invitations.length > 0 && (
-          <Section title="Invitations">
-            <View accessibilityLabel="Member invitations">
-              <Rows>
-                {invitations.map((item) => (
-                  <View key={item.uuid} style={look.row}>
-                    <View style={look.line}>
-                      <Text style={[look.title, look.fill]}>{memberName(item.member)}</Text>
-                      <Text style={look.status}>{MEMBER_INVITATION_STATUS_LABELS[item.status]}</Text>
-                    </View>
-                    <Text style={look.small}>
-                      {`${item.intendedEmail} · invited ${formatShortDate(item.createdAt)}`}
-                    </Text>
-                    {!!deadline(item) && <Text style={look.small}>{deadline(item)}</Text>}
-                    {item.status !== 'accepted' && item.status !== 'revoked' && (
-                      <Actions>
-                        <Action
-                          destructive
-                          label="Delete"
-                          accessibilityLabel={`Delete invitation (${memberName(item.member)}, ${item.intendedEmail})`}
-                          disabled={busy}
-                          onPress={() => view.setWithdrawing({ uuid: item.uuid, name: memberName(item.member) })}
-                        />
-                      </Actions>
-                    )}
-                  </View>
-                ))}
-              </Rows>
-            </View>
-          </Section>
-        )}
+        <MemberAccessLists
+          access={access}
+          view={view}
+          checks={checks}
+          memberName={memberName}
+          reason={reason}
+          setReason={setReason}
+          held={held}
+          busy={busy}
+        />
         {access.admin && (
           <Actions>
             <Action
@@ -339,111 +200,22 @@ function MemberAccess({
         )}
       </View>
       {view.inviting && access.admin && (
-        <Section title="Invite a member">
-          <PersonSelect
-            label="Member or award recipient"
-            people={candidates.map((candidate) => ({
-              member: candidate.uuid,
-              name: candidate.name,
-              residentialAddress: '',
-              particularsRetained: true,
-              currentShares: '0',
-              lastCeasedOn: null,
-              awardOnly: candidate.sources.length === 1 && candidate.sources[0] === 'Award recipient',
-            }))}
-            value={member?.uuid ?? ''}
-            onChange={(value) => setInvitation({ company, member: value, email })}
-            disabled={held || !recipientsReady}
-            error={checks.field('member').error}
-            context={(person) => {
-              const candidate = candidateOf.get(person.member);
-              return candidate
-                ? [candidate.classes.join(', '), ...(person.awardOnly ? [] : [candidate.sources.join(', ')])].join(
-                    ' · ',
-                  )
-                : '';
-            }}
-          />
-          <Field
-            label="Intended recipient email"
-            value={email}
-            maxLength={FIELD_LIMITS.EMAIL}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-            editable={!held}
-            error={checks.field('email').error}
-            onChange={(value) => setInvitation({ company, member: member?.uuid ?? '', email: value })}
-          />
-          {awards.isPending && <Loading>Loading company recipients…</Loading>}
-          {awards.isError ? (
-            <QueryLoadError query={awards}>The company recipients could not be loaded.</QueryLoadError>
-          ) : (
-            !!recipientsError && <ErrorText>{recipientsError}</ErrorText>
-          )}
-          {recipientsReady && candidates.length === 0 && (
-            <Text style={look.muted}>Record a member or employee award before inviting its recipient.</Text>
-          )}
-          <Text style={look.muted}>
-            Emails this person a link to accept access to their own shares and employee awards.
-          </Text>
-          <FormActions>
-            <Action label="Cancel" disabled={held} onPress={closeInvitation} />
-            <Action
-              label={access.busy ? 'Sending…' : 'Send'}
-              accessibilityLabel={`${access.busy ? 'Sending…' : 'Send'} (invitation)`}
-              primary
-              disabled={held || !recipientsReady}
-              onPress={() => {
-                if (held || !recipientsReady || !checks.check(INVITATION_FIELDS) || !member) return;
-                Keyboard.dismiss();
-                void access.invite(member.uuid, email.trim());
-              }}
-            />
-          </FormActions>
-        </Section>
+        <MemberInviteForm
+          company={company}
+          access={access}
+          awards={awards}
+          candidates={candidates}
+          recipientsError={recipientsError}
+          recipientsReady={recipientsReady}
+          member={member}
+          email={email}
+          setInvitation={setInvitation}
+          checks={checks}
+          held={held}
+          onClose={closeInvitation}
+        />
       )}
-      <CustomModal
-        visible={available && !!revoking}
-        title={revoking ? `Revoke access for ${revoking.name}?` : 'Revoke access'}
-        busy={access.busy}
-        onClose={() => view.setRevoking(null)}
-        actions={
-          <Action
-            label={access.busy ? 'Revoking…' : 'Revoke'}
-            destructive
-            disabled={held || !reason.trim() || !access.admin}
-            onPress={() => {
-              if (!revoking || held || !reason.trim() || !access.admin) return;
-              void Promise.resolve(access.revoke(revoking.uuid, reason.trim())).finally(() => {
-                view.setRevoking(null);
-                view.setRevokeMember('');
-              });
-            }}
-          />
-        }
-      >
-        <Text style={styles.text}>They lose access to their own records. Relinking needs a new invitation.</Text>
-      </CustomModal>
-      <CustomModal
-        visible={available && !!withdrawing}
-        title={withdrawing ? `Delete the invitation for ${withdrawing.name}?` : 'Delete the invitation'}
-        busy={access.busy}
-        onClose={() => view.setWithdrawing(null)}
-        actions={
-          <Action
-            label={access.busy ? 'Deleting…' : 'Delete'}
-            destructive
-            disabled={held || !access.admin}
-            onPress={() => {
-              if (!withdrawing || held || !access.admin) return;
-              void Promise.resolve(access.remove(withdrawing.uuid)).finally(() => view.setWithdrawing(null));
-            }}
-          />
-        }
-      >
-        <Text style={styles.text}>The invitation is deleted for everyone. This can’t be undone.</Text>
-      </CustomModal>
+      <MemberAccessModals available={available} access={access} view={view} held={held} reason={reason} />
     </>
   );
 }

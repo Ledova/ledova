@@ -7,5 +7,11 @@ class UploadUnavailable(APIException):
     default_code = "upload_unavailable"
 
 
+class UploadRequestTooLarge(APIException):
+    status_code = 413
+    default_detail = "The upload request is too large."
+    default_code = "upload_request_too_large"
+
+
 class UploadRejected(Exception):
     pass
