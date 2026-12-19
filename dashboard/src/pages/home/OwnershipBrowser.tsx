@@ -30,7 +30,7 @@ import { OwnershipClassDetail } from './OwnershipClassDetail';
 import { OwnershipLoading } from './OwnershipLoading';
 import { MemberAwards } from './MemberAwards';
 import { GettingStarted } from './GettingStarted';
-import { AccountCheck } from '@components/AccountCheck';
+import { AccountPage } from '@components/AccountCheck';
 import type { OwnerProps } from '@components/OwnerProps';
 
 export function OwnershipBrowser() {
@@ -38,9 +38,7 @@ export function OwnershipBrowser() {
   return owner ? (
     <SignedInOwnership key={`${owner.userUuid}/${owner.ownerAccountUuid}`} owner={owner} currentOwner={boundary.get} />
   ) : (
-    <Page>
-      <AccountCheck />
-    </Page>
+    <AccountPage />
   );
 }
 

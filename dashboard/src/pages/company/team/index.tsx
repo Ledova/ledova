@@ -22,17 +22,12 @@ import { InvitationsIssued } from './InvitationsIssued';
 import { AppointmentRecord } from '@components/AppointmentRecord';
 import { RevokeAppointmentDialog } from '@components/RevokeAppointmentDialog';
 import { TeamInvitationForm } from './TeamInvitationForm';
-import { AccountCheck } from '@components/AccountCheck';
+import { AccountPage } from '@components/AccountCheck';
 import type { OwnerProps } from '@components/OwnerProps';
 
 export default function CompanyTeamPage() {
   const { owner, boundary, preferences } = useSubmissionOwner();
-  if (!owner || preferences.isError)
-    return (
-      <Page>
-        <AccountCheck />
-      </Page>
-    );
+  if (!owner || preferences.isError) return <AccountPage />;
   return <OwnTeam key={`${owner.userUuid}/${owner.ownerAccountUuid}`} owner={owner} currentOwner={boundary.get} />;
 }
 

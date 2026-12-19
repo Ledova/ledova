@@ -6,19 +6,14 @@ import { Page } from '@components/Page';
 import { PageTitle } from '@components/PageTitle';
 import { useCompanyContext } from '@hooks/useCompanyContext';
 import { AuthorityRequestRecord } from './AuthorityRequestRecord';
-import { AccountCheck } from '@components/AccountCheck';
+import { AccountPage } from '@components/AccountCheck';
 import { saveFile } from '@utils/saveFile';
 import type { OwnerProps } from '@components/OwnerProps';
 
 export default function CompanyAuthorityRequestPage() {
   const { uuid = '' } = useParams();
   const { owner, boundary } = useSubmissionOwner();
-  if (!owner)
-    return (
-      <Page>
-        <AccountCheck />
-      </Page>
-    );
+  if (!owner) return <AccountPage />;
   return (
     <OwnAuthorityRequest
       key={`${owner.userUuid}/${owner.ownerAccountUuid}/${uuid}`}

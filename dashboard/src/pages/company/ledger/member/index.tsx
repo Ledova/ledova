@@ -1,7 +1,6 @@
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useSubmissionOwner } from '@ledova/shared';
-import { Page } from '@components/Page';
-import { AccountCheck } from '@components/AccountCheck';
+import { AccountPage } from '@components/AccountCheck';
 import { OwnShareholder } from './OwnShareholder';
 
 export default function CompanyShareholderPage() {
@@ -19,9 +18,5 @@ export default function CompanyShareholderPage() {
         member={member}
       />
     );
-  return (
-    <Page back={{ state: company ? { registerCompany: company } : undefined }}>
-      <AccountCheck />
-    </Page>
-  );
+  return <AccountPage back={{ state: company ? { registerCompany: company } : undefined }} />;
 }

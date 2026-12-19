@@ -26,7 +26,7 @@ import { useRecordCompany } from '@pages/company/ledger/shared/useRecordCompany'
 import { PreparationNotice } from '@pages/company/ledger/shared/PreparationShell';
 import { shareholderPath } from '@pages/company/ledger/shared/shareholders';
 import { AwardRecord } from './AwardRecord';
-import { AccountCheck } from '@components/AccountCheck';
+import { AccountPage } from '@components/AccountCheck';
 
 export default function CompanyRegisterAwardPage() {
   const { uuid: token = '', award = '' } = useParams();
@@ -41,11 +41,7 @@ export default function CompanyRegisterAwardPage() {
         uuid={award}
       />
     );
-  return (
-    <Page>
-      <AccountCheck />
-    </Page>
-  );
+  return <AccountPage />;
 }
 
 function OwnAward({

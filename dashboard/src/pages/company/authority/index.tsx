@@ -14,17 +14,12 @@ import {
   useSubmissionOwner,
 } from '@ledova/shared';
 import { AuthorityRequestForm } from './AuthorityRequestForm';
-import { AccountCheck } from '@components/AccountCheck';
+import { AccountPage } from '@components/AccountCheck';
 import type { OwnerProps } from '@components/OwnerProps';
 
 export default function CompanyAuthorityPage() {
   const { owner, boundary } = useSubmissionOwner();
-  if (!owner)
-    return (
-      <Page>
-        <AccountCheck />
-      </Page>
-    );
+  if (!owner) return <AccountPage />;
   return (
     <OwnAuthorityRequests
       key={`${owner.userUuid}/${owner.ownerAccountUuid}`}

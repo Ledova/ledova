@@ -1,6 +1,6 @@
 import { useRecordCompany } from '@pages/company/ledger/shared/useRecordCompany';
 import { PreparationNotice } from '@pages/company/ledger/shared/PreparationShell';
-import { AccountCheck } from '@components/AccountCheck';
+import { AccountPage } from '@components/AccountCheck';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
@@ -36,9 +36,7 @@ export default function CompanyRegisterTransferPage() {
           currentOwner={boundary.get}
         />
       ) : (
-        <Page>
-          <AccountCheck />
-        </Page>
+        <AccountPage />
       )}
     </PageTitle.Provider>
   );

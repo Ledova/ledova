@@ -1,13 +1,8 @@
 import type { ReactNode } from 'react';
-import { Page } from '@components/Page';
-import { AccountCheck } from '@components/AccountCheck';
+import { AccountPage } from '@components/AccountCheck';
 
 export function PreparationShell({ lede }: { lede: string }) {
-  return (
-    <Page narrow lede={lede}>
-      <AccountCheck />
-    </Page>
-  );
+  return <AccountPage narrow lede={lede} />;
 }
 
 export function PreparationNotice({
