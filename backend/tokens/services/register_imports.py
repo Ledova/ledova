@@ -457,27 +457,17 @@ def _holdings(token_id):
 def _comparison(proposal):
     stored = _holdings(proposal.token_id)
     member_dates = imported_membership_dates(proposal.token)
-    imported = {row["member"]: int(row["shares"]) for row in proposal.members}
+    members = {row["member"]: row for row in proposal.members}
     return [
         {
             "member": member,
-            "imported": imported.get(member),
+            "imported": int(members[member]["shares"]) if member in members else None,
             "stored": int(stored[member].shares) if member in stored else None,
             "entered_on": member_dates.get(member, stored[member].entered_on) if member in stored else None,
+            "name": members.get(member, {}).get("name"),
+            "imported_entered_on": members.get(member, {}).get("entered_on"),
         }
-        for member in sorted(set(stored) | set(imported))
-    ]
-
-
-def _review_rows(proposal, comparison):
-    imported = {row["member"]: row for row in proposal.members}
-    return [
-        {
-            **row,
-            "name": imported.get(row["member"], {}).get("name"),
-            "imported_entered_on": imported.get(row["member"], {}).get("entered_on"),
-        }
-        for row in comparison
+        for member in sorted(set(stored) | set(members))
     ]
 
 
@@ -546,7 +536,7 @@ def _details(proposal):
         ),
         "source_reference": proposal.source_reference,
         "register_sequence": register.sequence if register is not None else 0,
-        "comparison": _review_rows(proposal, _comparison(proposal)),
+        "comparison": _comparison(proposal),
         "stated_total": None if proposal.asic_issued_total is None else str(proposal.asic_issued_total),
         "stated_member_count": proposal.asic_member_count,
         "imported_total": str(imported_total),
