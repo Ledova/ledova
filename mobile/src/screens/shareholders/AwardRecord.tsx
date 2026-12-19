@@ -111,6 +111,14 @@ export function AwardRecord({
     setFormHeld(held);
     onHeldChange(held);
   };
+  const evidenceDownload = (kind: 'vesting' | 'end' | 'reversal', uuid: string, detail: string) => (
+    <Action
+      label={busy(kind, uuid) ? 'Downloading…' : 'Download'}
+      accessibilityLabel={`${busy(kind, uuid) ? 'Downloading…' : 'Download evidence'} (${detail})`}
+      disabled={blocked || download.isPending || !eventReady}
+      onPress={() => download.mutate({ kind, uuid })}
+    />
+  );
   return (
     <>
       {(visible || formOpen) && (
@@ -246,12 +254,7 @@ export function AwardRecord({
                           <Text style={[look.figure, look.title]}>{formatShortDate(event.vestedOn)}</Text>
                         </View>
                         <Actions>
-                          <Action
-                            label={busy('vesting', event.uuid) ? 'Downloading…' : 'Download'}
-                            accessibilityLabel={`${busy('vesting', event.uuid) ? 'Downloading…' : 'Download evidence'} (${name})`}
-                            disabled={blocked || download.isPending || !eventReady}
-                            onPress={() => download.mutate({ kind: 'vesting', uuid: event.uuid })}
-                          />
+                          {evidenceDownload('vesting', event.uuid, name)}
                           {correctable && (
                             <Action
                               label="Correct"
@@ -301,12 +304,7 @@ export function AwardRecord({
                         <Text style={look.small}>{event.reason}</Text>
                       </View>
                       <Actions>
-                        <Action
-                          label={busy('end', event.uuid) ? 'Downloading…' : 'Download'}
-                          accessibilityLabel={`${busy('end', event.uuid) ? 'Downloading…' : 'Download evidence'} (rights ended ${formatDate(event.companyEventOn)})`}
-                          disabled={blocked || download.isPending || !eventReady}
-                          onPress={() => download.mutate({ kind: 'end', uuid: event.uuid })}
-                        />
+                        {evidenceDownload('end', event.uuid, `rights ended ${formatDate(event.companyEventOn)}`)}
                       </Actions>
                     </View>
                   ))}
@@ -322,12 +320,7 @@ export function AwardRecord({
                         </Text>
                       </View>
                       <Actions>
-                        <Action
-                          label={busy('reversal', event.uuid) ? 'Downloading…' : 'Download'}
-                          accessibilityLabel={`${busy('reversal', event.uuid) ? 'Downloading…' : 'Download evidence'} (correction ${formatDate(event.companyEventOn)})`}
-                          disabled={blocked || download.isPending || !eventReady}
-                          onPress={() => download.mutate({ kind: 'reversal', uuid: event.uuid })}
-                        />
+                        {evidenceDownload('reversal', event.uuid, `correction ${formatDate(event.companyEventOn)}`)}
                       </Actions>
                     </View>
                   ))}

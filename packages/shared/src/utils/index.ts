@@ -121,6 +121,7 @@ export {
   type OwnershipClass,
 } from './memberOwnership';
 export {
+  CERTIFICATE_FILTER_DEFAULTS,
   CERTIFICATE_NONE_DUE,
   CERTIFICATE_STATUSES,
   canPrepareCertificate,
@@ -130,6 +131,8 @@ export {
   memberCertificateHistory,
   certificateStatus,
   isCertificateEntry,
+  isCertificateStatus,
+  type CertificateFilterValues,
   type CertificateStatus,
 } from './certificateRecords';
 export type { FileDelivery } from './downloads';
