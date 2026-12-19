@@ -382,6 +382,20 @@ class EmployeeAwardTest(CoreFixtures, APITransactionTestCase):
             self.token.stored_register.refresh_from_db()
             self.assertEqual(int(self.token.stored_register.issued_supply), 106)
         extra_vesting = self.vesting_payload(award["operation_id"], shares="2")
+        with use_operator(), promised.file.storage.open(promised.file.name, "wb") as target:
+            target.write(bytes([agreement_bytes[0] ^ 1]) + agreement_bytes[1:])
+        corrupt = self.client.post("/api/v1/tokens/register-award-vestings/", extra_vesting, format="json")
+        self.assertEqual(corrupt.status_code, 400, corrupt.content)
+        with use_operator():
+            promised.file.storage.delete(promised.file.name)
+        missing = self.client.post("/api/v1/tokens/register-award-vestings/", extra_vesting, format="json")
+        self.assertEqual(missing.status_code, 400, missing.content)
+        self.assertEqual(RegisterAwardVesting.objects.filter(award_id=award["operation_id"]).count(), 1)
+        self.assertEqual(
+            self.client.post("/api/v1/tokens/register-award-vestings/", vesting, format="json").status_code, 200
+        )
+        with use_operator(), promised.file.storage.open(promised.file.name, "wb") as target:
+            target.write(agreement_bytes)
         vested = self.client.post("/api/v1/tokens/register-award-vestings/", extra_vesting, format="json")
         self.assertEqual(vested.status_code, 201, vested.content)
         pending = self.client.post(endpoint, self.linked_grant_payload(award, shares="2"), format="json")
@@ -413,6 +427,17 @@ class EmployeeAwardTest(CoreFixtures, APITransactionTestCase):
         ):
             refused = self.client.post(ends, {**end_payload, **changes}, format="json")
             self.assertEqual(refused.status_code, 400, refused.content)
+        with use_operator(), promised.file.storage.open(promised.file.name, "wb") as target:
+            target.write(bytes([agreement_bytes[0] ^ 1]) + agreement_bytes[1:])
+        corrupt = self.client.post(ends, end_payload, format="json")
+        self.assertEqual(corrupt.status_code, 400, corrupt.content)
+        with use_operator():
+            promised.file.storage.delete(promised.file.name)
+        missing = self.client.post(ends, end_payload, format="json")
+        self.assertEqual(missing.status_code, 400, missing.content)
+        self.assertFalse(RegisterAwardEnd.objects.filter(pk=end_payload["operation_id"]).exists())
+        with use_operator(), promised.file.storage.open(promised.file.name, "wb") as target:
+            target.write(agreement_bytes)
         ended = self.client.post(ends, end_payload, format="json")
         self.assertEqual(ended.status_code, 201, ended.content)
         self.assertEqual(self.client.post(ends, end_payload, format="json").status_code, 200)

@@ -17,7 +17,6 @@ from tokens.models import (
     RegisterEvidenceKind,
     RegisterImport,
     RegisterMemberDocument,
-    RegisterMemberDocumentCategory,
     RegisterPosition,
 )
 from tokens.services.pending_deletion import RECORD_GONE
@@ -27,26 +26,6 @@ from tokens.services.register_authority import (
     register_command,
 )
 from tokens.services.register_evidence import evidence_snapshot, matching_bytes
-
-
-def document_rows(value):
-    if not isinstance(value, list) or len(value) > 100:
-        raise ValidationError("Choose at most 100 supporting documents for each shareholder.")
-    rows = []
-    try:
-        for row in value:
-            if (
-                not isinstance(row, dict)
-                or set(row) - {"evidence", "category", "snapshot"}
-                or row["category"] not in RegisterMemberDocumentCategory.values
-            ):
-                raise ValueError
-            rows.append({"evidence": str(UUID(str(row["evidence"]))), "category": row["category"]})
-    except (ValueError, TypeError, KeyError, AttributeError):
-        raise ValidationError("Each shareholder document needs an uploaded file and a category.") from None
-    if len({row["evidence"] for row in rows}) != len(rows):
-        raise ValidationError("Attach each file only once for this shareholder and share class.")
-    return sorted(rows, key=lambda row: row["evidence"])
 
 
 def member_document_evidence(*, company, member, token, actor, evidence_id, category):
