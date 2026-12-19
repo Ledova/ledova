@@ -349,20 +349,23 @@ which then removes nothing. Sign-ins and other companies stay.
 The command builds the manifest from company-scoped queries, or for a share class from that class's
 foreign-key dependants; the database checks the receipt's company, person, transaction and
 authority, and does not re-derive each listed row's company, so keeping companies apart there rests
-on those queries. Deleting a pending proposal or an unaccepted invitation uses the same path with a
-`proposal` or `invitation` receipt: the database admits only that one record of the company, still
-pending, with its decisions (and an allotment's agreement and contribution), and requires current
-preparation authority for a proposal and administration for an invitation. Deleting a
+on those queries. Deleting a pending decision proposal (allotment, transfer, grant or import) or an
+unaccepted invitation uses the same path with a `proposal` or `invitation` receipt: the database
+admits only that one record of the company, still pending, with its decisions (and an allotment's
+agreement and contribution), and requires current preparation authority for a proposal and
+administration for an invitation. A legacy submitted particulars change has no delete route or
+proposal receipt. Deleting a
 shareholder document uses a `document` receipt: one document of the company, and at most that
 document's own evidence, under current preparation authority. Foreign keys refuse evidence another
 row still uses; the delete command also keeps evidence that an opening record's shareholder rows
 name. Deleting a person uses a `person` receipt: the database refuses a person with any holding,
 cessation, award, grant, allotment, transfer or opening record naming them, binds each listed row
 to that person, requires every invitation and access record of the person to be listed, and needs
-administration when any are. Deleting a register entry uses an `entry` receipt: one issue, transfer
-or correction of the company, not corrected by a later entry, under current preparation authority.
-The receipt names the entry's register, and every listed allotment, grant, transfer or correction,
-approval, agreement, receipt, cessation and detached particulars row must belong to that entry. Only
+administration when any are. Deleting a register entry uses an `entry` receipt: one issue or
+transfer of the company with its allotment, grant or transfer record, not reversed by a retained
+compensating correction, under current preparation authority. The receipt names the entry's register,
+and every listed allotment, grant or transfer, approval, agreement, receipt, cessation and detached
+particulars row must belong to that entry. Only
 the register's own triggers may then renumber and re-hash the later entries, recalculate positions
 and the head, and clear a cessation return the entry recorded.
 
@@ -413,8 +416,8 @@ the recorded name and residential address and, when made in one step or from a l
 Profile, of the particulars it replaced; and a staff-era proposal keeps its copy of the
 staff-verified company document, which was itself deleted when company documents were [removed](https://github.com/Ledova/ledova/blob/e277ce0881fc5bb5359d37f0e4257f9ef1bbb3c7/docs/decisions.md#company-documents-removed). The
 database refuses ordinary deletion of these rows. A current preparer or administrator can delete a
-proposal still awaiting a decision, with its decisions and its document copies, through a `proposal`
-receipt; the evidence uploads stay. Only copies left by a rolled-back or interrupted preparation fall
+pending decision proposal (allotment, transfer, grant or import), with its decisions and its document
+copies, through a `proposal` receipt; the evidence uploads stay. Only copies left by a rolled-back or interrupted preparation fall
 under the orphan sweep.
 
 The account periods and service Terms were accepted by the owner on 9 November under

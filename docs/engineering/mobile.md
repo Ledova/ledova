@@ -27,7 +27,7 @@ folder names, with relative imports and no path aliases:
 | `components/`         | `components/`           | `Page`, `Ledger` and groups such as `modal/`, `header/` and `auth/`            |
 | `hooks/`, `contexts/` | `hooks/`                | App-wide hooks; the app-lock, theme and member records contexts               |
 | `services/`           | `services/`             | `apiClient`, the session scope, token storage, document copies, notifications |
-| `config/`, `styles/`  |                         | Network policy and public links; the theme                                    |
+| `config/`             |                         | Network policy and public links                                               |
 
 The form kit (`Field`, `Checkbox`, `Choices` and the file picker's `FileField`) is
 `components/Field.tsx`, beside `Input.tsx`, with its styles and picked-file hook

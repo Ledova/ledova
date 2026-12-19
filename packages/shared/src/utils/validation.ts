@@ -1,4 +1,4 @@
-import type { PasswordValidation } from '../types';
+import type { ClassRightsDocument, PasswordValidation } from '../types';
 
 export function validatePassword(password: string): PasswordValidation {
   const lengthValid = password.length >= 8;
@@ -36,4 +36,21 @@ export function isValidFullName(fullName: string): boolean {
 
 export function isUuid(value: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
+
+export function isRetainedDocument(document: Partial<ClassRightsDocument>, company: string, documentType: string) {
+  return (
+    document.company === company &&
+    document.documentType === documentType &&
+    document.providedBy === 'company' &&
+    typeof document.name === 'string' &&
+    !!document.name.trim() &&
+    typeof document.fileSize === 'number' &&
+    Number.isSafeInteger(document.fileSize) &&
+    document.fileSize > 0 &&
+    typeof document.mimeType === 'string' &&
+    !!document.mimeType.trim() &&
+    typeof document.sha256 === 'string' &&
+    /^[0-9a-f]{64}$/.test(document.sha256)
+  );
 }

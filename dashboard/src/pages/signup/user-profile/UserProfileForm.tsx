@@ -8,8 +8,7 @@ import {
   AuthField,
 } from '@components/auth';
 import { UserIcon } from '@phosphor-icons/react';
-import { FIELD_LIMITS } from '@ledova/shared';
-import type { FormErrors, UserProfileFormData } from '@ledova/shared';
+import { FIELD_LIMITS, type FormErrors, type UserProfileFormData } from '@ledova/shared';
 import { ICON_MD } from '@components/iconSizes';
 import { ErrorSummary } from '@components/ErrorSummary';
 import { useFieldErrorSummary } from '@hooks/useErrorSummary';

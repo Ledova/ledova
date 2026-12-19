@@ -70,7 +70,15 @@ rewrites the whole history and every hash.
 A register starts empty (sequence 0, supply 0, head 64 zeros) for its own company and class; its
 first entry is the opening, which may be explicitly empty. The kinds are `opening`, `issue`,
 `transfer`, `cessation`, `correction` and `mirror_correction` ([what each
-means](../business/register.md#register-entries)).
+means](../business/register.md#register-entries)). `correction` is retained historical only:
+current write guards accept neither a new `correction` entry nor any new `corrects` link, and the
+former correction proposal tables were removed by `tokens/0002_remove_correction_family`. Its `kind`
+and `corrects_id` remain in the entry hash and preimage, so verification, company pack `entries.json`,
+notice figures, certificate/output-due reversal checks, register/member history responses and the
+web/mobile history labels must keep recognising it. `mirror_correction` is the current copied-opening
+correction: it has no `corrects` link, is never deletable, certified or listed in notice figures, and
+is written only by an applied import correction. `RegisterAwardVestingReversal` is a separate
+award-entitlement fact recorded through `register-award-vesting-reversals/`, not a register entry.
 
 `record_entry` in register_events.py runs only on the operator connection. It locks the head,
 returns the existing entry when an operation UUID repeats with identical values, conflicts when any
@@ -179,12 +187,12 @@ removal of test data still respects. The database guards refuse ordinary deletes
 commands are the exceptions, each through a receipt whose exact-row manifest the guards check: an
 administrator [deletes the company](security.md#account-closure-and-export) or an invitation never
 accepted, and a preparer deletes a share class with all its records
-([class lifecycle](backend.md#company-workflow-api)), a proposal still awaiting a decision, a
-shareholder document, a person nothing on the register names (administration when it removes
-their access) or an issue, transfer or correction entry with the record behind it. Each
-needs current company authority, and a class delete also needs an unchanged version. They keep guards and
-foreign-key checks, grant no delete access to the admin and do not erase an account or another
-company.
+([class lifecycle](backend.md#company-workflow-api)), a pending decision proposal (allotment,
+transfer, grant or import), a shareholder document, a person nothing on the register names
+(administration when it removes their access) or an issue or transfer entry with the record behind
+it. Each needs current company authority, and a class delete also needs an unchanged version. They
+keep guards and foreign-key checks, grant no delete access to the admin and do not erase an account
+or another company.
 
 ## Register commands
 
@@ -227,6 +235,7 @@ attachment and takes the shared decision routes (what admin shows of them is in 
 what](../business/register.md#who-runs-what)); the subject of the shared `<subject>_decided` code is
 `import`, `grant`, `transfer` or `allotment`. A particulars change
 is a one-step edit with no decision routes ([particulars changes API](#particulars-changes-api)).
+A legacy particulars change has no `DELETE` route and stays readable if never applied.
 Beyond the
 shared bindings, each preview digest binds the state named below, and each family adds its own
 requirement codes:
@@ -704,8 +713,9 @@ date, showing Not recorded when that company fact is unknown. Retained earlier f
 
 ### Notice figures format
 
-`prepare_notice_figures` reads the stored register and every issue, transfer and correction entry
-effective on or after the period's first day, up to the head; the opening is never listed. The CSV
+`prepare_notice_figures` reads the stored register and every issue, transfer and retained
+compensating-correction (`correction`) entry effective on or after the period's first day, up to the
+head; the opening and `mirror_correction` copied-opening corrections are never listed. The CSV
 has four sections, each after a heading row:
 
 1. "Figures for the company's notices of share issues and of changes to members and share
@@ -721,14 +731,16 @@ Unknown company dates read `not recorded`; their retained ledger dates remain th
 not an inferred legal-event date. The report does not reconstruct missing history.
 
 An issue row's amount paid is the consideration of the fully paid external allotment that recorded
-it, when `_fully_paid_issues` returns its entry, even after a correction reverses it; any other
+it, when `_fully_paid_issues` returns its entry, even after a retained compensating correction reverses
+it; any other
 issue row reads the literal `not recorded`. A member's amount paid is the register's own and reads
 `not recorded` where not established exactly ([what the figures
 contain](../business/member-records.md#what-the-figures-contain)).
 
 ### Outputs due computation
 
-`outputs_due` reads, in one snapshot, the issue and transfer entries no correction has reversed. An
+`outputs_due` reads, in one snapshot, the issue and transfer entries no retained compensating
+correction has reversed. An
 entry is `certified` when a `certificate` export of its class has the entry's sequence as its
 `register_sequence`, and `noticed` when a `notice_figures` export of its class has `period_from` on
 or before the entry's `effective_on` and `register_sequence` at or after the entry's. A
@@ -787,11 +799,20 @@ inconsistent.
 The pack is a zip written by Python's `zipfile`, in path order with `manifest.json` last, because
 its digests are known only once every stored file has been streamed. Each entry is deflated, dated
 1980-01-01 00:00 and mode 0644, so the same records, files, request and time give the same bytes.
-`manifest.json` names the format `ledova-company-pack` and version `3`, the company, the snapshot's
+`manifest.json` names the format `ledova-company-pack` and version `4`, the company, the snapshot's
 as-at time, the instruction and recipient, each class's head, and every other file's path, size
 and SHA-256, so the recorded digest of `manifest.json` fixes every file even when
 they are zipped again. The file list is open: adding a file keeps the version, and changing what an
-existing file means changes it. For earlier formats, see the
+existing file means changes it. Version 4 newly generated packs omit `source.legacy_owner` from
+appointments in `company_mandates.json`, the `corrections` collection from `company_mandates.json`
+and each class's `authority.json`, and the `decisions` key from particulars changes in
+`particulars_changes.json` and `company_mandates.json`. Those removals landed separately while
+version 3 was current, so a version 3 archive may contain any combination of them, and optionally
+`documents/evidence/registercorrection/` copies. Recognise a version 3 variant from the keys present
+in its files, not from its manifest version or a release date, and do not assume which variants were
+distributed. Versions 3 and 4 share the same manifest structure, path ordering, digest rules and
+register hash recipe, so the same checks verify either; already-produced packs keep their recorded
+version and digest and are never rewritten. For earlier formats, see the
 [pack format history](https://github.com/Ledova/ledova/blob/63a3da7cd91950ca151da9a861d779080d7aa2a9/docs/engineering/records.md#archive-and-manifest).
 
 JSON files are UTF-8 with sorted keys, a two-space indent and non-ASCII text as written; times are
@@ -827,7 +848,10 @@ The record kind in an evidence path is the lowercase model name (`registerimport
 replace each other's copy. The extension is that of the media type the snapshot recorded (`.pdf`,
 `.png` or `.jpeg`; none for another type). Internal ids (user, profile and account ids),
 verification fingerprints and a snapshot's company identity, storage path and owner id stay behind,
-except the platform account numbers that decision records and [preimages](#hash-preimages) carry.
+except platform account numbers in `company_mandates.json` decision and fact records
+(`prepared_by_id`, `decided_by_id`, `recorded_by`, `appointee_id`), `class_details_history.json`
+and `class_rights.json` (`recorded_by_id`), `member_documents.json` links (`recorded_by`) and
+register-entry [preimages](#hash-preimages).
 
 ### Company decision records
 
@@ -837,8 +861,9 @@ company decisions `imports`, `particulars_changes`, `grants`, `transfers` and
 `allotments`; the company-recorded facts `awards`, `vestings`, `award_ends`, `vesting_reversals`,
 `agreements` and `contributions`; and the `appointments` any of them used. A decision record
 carries its company and class, preparer and `prepared_at`, `status`, `approval_decision`, reviewer,
-`reviewed_at` and `rejection_reason`; except for a particulars change, `decisions` (each with kind, appointment, decider, time,
-digest and reason); `sources` (each with the upload id as `evidence` or, for a record made before
+`reviewed_at` and `rejection_reason`; except for a particulars change, a `decisions` list (each with
+kind, appointment, decider, time, digest and reason), while a particulars change has no `decisions`
+key; `sources` (each with the upload id as `evidence` or, for a record made before
 company documents were removed, the `company_document` it relied on, which Ledova no longer holds;
 fingerprint, `sha256`, name, `mime_type`, size and evidence `path`); `command` (authority, approving
 director, authority reference, reason and the family's own terms); and `result` (the register entry
@@ -846,7 +871,8 @@ it produced, or an import's register sequence). Its
 `provided_by` is `company`, or `legacy_staff_workflow` when no preparing appointment exists; a
 particulars change a linked member made in their profile is not a company decision and is left out.
 An appointment carries its appointee's name, capabilities, delegable capabilities, creation, expiry,
-source (request, invitation, declaration version and text) and any revocation. A fact
+source (`request`, `invitation`, `declaration_version`, `declaration_text`) and any revocation; it
+never carries `legacy_owner`. A fact
 carries `recorded_at`, `recorded_by_name`, its preparing appointment, `sources` and `data`, with
 `provided_by: company`; an award states `is_entitlement: true`, and a contribution
 `company_recorded: true` and `verified_by_ledova: false`. People are named with their platform
@@ -863,13 +889,14 @@ It uses the same sections to identify the appointments to include.
 that record who approved what. Every query reaches the company through a foreign key or stored id,
 its own or that of a class the pack read from the company, and names the company wherever the table
 carries it: on the operator connection no policy narrows a read, so those joins are the pack's only
-tenancy guard. An import, correction or particulars change carries `provided_by` (`company`, or
+tenancy guard. An import or particulars change carries `provided_by` (`company`, or
 `staff_verified` for one made before the family was company-run). A company-run record's `evidence`
 names no company document: its copy is of the company's own upload, and its `document_type` is the
 upload's kind. A particulars change carries `previous_particulars`, the database's snapshot of the
 member's particulars it replaced (null where none were recorded, and for a change made before the
 one-step edit, whose `evidence` names its supporting copy instead); one a linked member made in
-their profile carries `provided_by` `member`. `retain_until` is `FORMER_MEMBER_RETENTION_MONTHS`
+their profile carries `provided_by` `member`. A change with no decision list has no `decisions` key.
+`retain_until` is `FORMER_MEMBER_RETENTION_MONTHS`
 (84) after the member ceased
 ([s169(7)](../legal/positions.md#1-section-1697-members-who-ceased-in-the-last-seven-years)).
 

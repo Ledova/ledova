@@ -12,7 +12,7 @@ import {
   type UserPreferences,
 } from '@ledova/shared';
 import { QueryClient } from '@tanstack/react-query';
-import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { OUTPUT_APPOINTMENT, OUTPUT_ENTRY, OUTPUT_PREVIEW, OUTPUT_REGISTER } from '../../../testSupport/company';
@@ -23,6 +23,7 @@ import {
   prepareCompanyClient,
   renderCompanyPage,
 } from '../../../testSupport/company';
+import { cleanupAndClear } from '../../../testSupport/cleanup';
 import { ClassCertificate } from '../../documents/certificates/ClassCertificate';
 import { CompanyPack } from './CompanyPack';
 import CertificatesPage from '../../documents/certificates';
@@ -36,8 +37,7 @@ let release: (() => void) | undefined;
 afterEach(async () => {
   await act(async () => release?.());
   release = undefined;
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -187,8 +187,7 @@ it('downloads exact unsigned outputs and refuses late files after source or curr
   await act(async () => release!());
   await screen.findByRole('alert');
   expect(createObjectURL).toHaveBeenCalledTimes(2);
-  cleanup();
-  client.clear();
+  cleanupAndClear(client);
   vi.unstubAllGlobals();
   prepareCompanyClient(client);
   let refusedHistory = false;

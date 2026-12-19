@@ -6,6 +6,7 @@ import { getOwnCompanyAppointments } from '../services/company-authority';
 import type { OwnCompanyAppointment } from '../types';
 import { readGuardedPages } from '../utils/pagination';
 import { hasCurrentRegisterReadAuthority } from '../utils/register-commands';
+import { queryStateReady } from './queryReadiness';
 import { useApiClient } from './useApiClient';
 import { useMountedLayoutRef } from './useMountedLayoutRef';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
@@ -21,8 +22,7 @@ export function cachedAppointments(client: QueryClient, owner: OrderSubmissionOw
 }
 
 export function queryReady(client: QueryClient, key: QueryKey) {
-  const state = client.getQueryState(key);
-  return state?.status === 'success' && state.fetchStatus === 'idle';
+  return queryStateReady(client.getQueryState(key));
 }
 
 export function readOwnAppointments(apiClient: AxiosInstance, guard: () => void, session?: OrderSubmissionSession) {
@@ -30,11 +30,7 @@ export function readOwnAppointments(apiClient: AxiosInstance, guard: () => void,
 }
 
 export function confirmedRegisterRead(state: QueryState<OwnCompanyAppointment[]> | undefined, company: string) {
-  return (
-    state?.status === 'success' &&
-    state.fetchStatus === 'idle' &&
-    hasCurrentRegisterReadAuthority(state.data ?? [], company)
-  );
+  return queryStateReady(state) && hasCurrentRegisterReadAuthority(state?.data ?? [], company);
 }
 
 export async function refetchCurrentRegisterRead(client: QueryClient, owner: OrderSubmissionOwner, company: string) {

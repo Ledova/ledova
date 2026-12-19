@@ -1,17 +1,20 @@
 import { AuthLayout, AuthHeader } from '@components/auth';
 import { ROOT_PATH, SIGNUP_PATHS, SIGNUP_PATH } from '@utils/paths';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { useAuth } from '@ledova/shared';
+import { useAuth, useEmailVerification } from '@ledova/shared';
 import { EnvelopeIcon } from '@phosphor-icons/react';
 import { EmailConfirmationForm } from './EmailConfirmationForm';
-import { useSignupEmailConfirmation } from './useSignupEmailConfirmation';
 import { ICON_MD } from '@components/iconSizes';
+import { resetSessionQueries } from '@utils/session';
+import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 
 export default function SignupEmailConfirmation() {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
+  const queryClient = useQueryClient();
+  const [email] = useState(() => localStorage.getItem('signup_email') || '');
   const {
-    email,
     verificationCode,
     password,
     needsPassword,
@@ -24,7 +27,11 @@ export default function SignupEmailConfirmation() {
     setPassword,
     handleVerify,
     handleResend,
-  } = useSignupEmailConfirmation();
+  } = useEmailVerification(email, async () => {
+    localStorage.removeItem('signup_email');
+
+    await resetSessionQueries(queryClient);
+  });
 
   const handleSubmitVerification = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -1,6 +1,6 @@
 import type { ClassRightsDocument, ClassRightsRequest, ClassRightsRevision } from '../types';
 import { isRightsAttributes, sameRightsAttributes } from './class-rights';
-import { isUuid } from './validation';
+import { isRetainedDocument, isUuid } from './validation';
 
 export type ClassRightsTarget = {
   token: string;
@@ -16,20 +16,7 @@ export type ClassRightsPending = {
 };
 
 export function isDocument(document: ClassRightsDocument, company: string) {
-  return (
-    !!document &&
-    document.company === company &&
-    isUuid(document.evidence) &&
-    document.providedBy === 'company' &&
-    document.documentType === 'class_rights' &&
-    typeof document.name === 'string' &&
-    !!document.name.trim() &&
-    Number.isSafeInteger(document.fileSize) &&
-    document.fileSize > 0 &&
-    typeof document.mimeType === 'string' &&
-    !!document.mimeType.trim() &&
-    /^[0-9a-f]{64}$/.test(document.sha256)
-  );
+  return !!document && isUuid(document.evidence) && isRetainedDocument(document, company, 'class_rights');
 }
 
 function matchesDocument(actual: ClassRightsDocument, expected: ClassRightsDocument) {

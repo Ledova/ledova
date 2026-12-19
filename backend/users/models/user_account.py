@@ -2,15 +2,20 @@ from django.db import models
 from django.utils import timezone
 
 from shared.models import BaseModel
-from users.constants import (
-    ACCOUNT_STATUS_ACTIVE,
-    ACCOUNT_STATUS_CHOICES,
-    ACCOUNT_STATUS_PENDING,
-    USER_ACCOUNT_TYPE_CHOICES,
-    USER_ACCOUNT_TYPE_INDIVIDUAL,
-)
 from users.models.user_profile import UserProfile
 from users.querysets.user_account import UserAccountQuerySet
+
+
+class UserAccountType(models.TextChoices):
+    INDIVIDUAL = "individual", "Individual"
+
+
+class AccountStatus(models.TextChoices):
+    PENDING = "pending", "Pending"
+    ACTIVE = "active", "Active"
+    REJECTED = "rejected", "Rejected"
+    SUSPENDED = "suspended", "Suspended"
+    TERMINATED = "terminated", "Terminated"
 
 
 class AccountRole(models.TextChoices):
@@ -21,11 +26,9 @@ class AccountRole(models.TextChoices):
 
 class UserAccount(BaseModel):
     user_profile = models.OneToOneField(UserProfile, on_delete=models.CASCADE, related_name="user_account")
-    account_number = models.CharField(max_length=20, default=USER_ACCOUNT_TYPE_INDIVIDUAL)
-    account_type = models.CharField(
-        max_length=20, choices=USER_ACCOUNT_TYPE_CHOICES, default=USER_ACCOUNT_TYPE_INDIVIDUAL
-    )
-    account_status = models.CharField(max_length=20, choices=ACCOUNT_STATUS_CHOICES, default=ACCOUNT_STATUS_PENDING)
+    account_number = models.CharField(max_length=20, default=UserAccountType.INDIVIDUAL)
+    account_type = models.CharField(max_length=20, choices=UserAccountType.choices, default=UserAccountType.INDIVIDUAL)
+    account_status = models.CharField(max_length=20, choices=AccountStatus.choices, default=AccountStatus.PENDING)
     role = models.CharField(max_length=10, choices=AccountRole.choices, default=AccountRole.INVESTOR)
     activation_date = models.DateTimeField(blank=True, null=True)
     rejection_reason = models.CharField(max_length=100, blank=True)
@@ -41,7 +44,7 @@ class UserAccount(BaseModel):
         return f"User Account {self.account_number}"
 
     def save(self, *args, **kwargs):
-        if self.account_status == ACCOUNT_STATUS_ACTIVE and self.activation_date is None:
+        if self.account_status == AccountStatus.ACTIVE and self.activation_date is None:
             self.activation_date = self._recorded_activation_date() or timezone.now()
             if kwargs.get("update_fields") is not None:
                 kwargs["update_fields"] = {*kwargs["update_fields"], "activation_date"}
