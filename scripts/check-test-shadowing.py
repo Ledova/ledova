@@ -33,6 +33,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from gate_sources import backend_sources
+
 ROOT = Path(__file__).resolve().parent.parent
 BACKEND = ROOT / "backend"
 
@@ -60,11 +62,6 @@ RESERVED = (
 ALLOWED: dict[str, str] = {}
 
 
-def is_test_file(path: Path) -> bool:
-    parts = path.relative_to(BACKEND).parts
-    return "tests" in parts or path.name.startswith("test_")
-
-
 def shadowing(tree: ast.Module) -> list[tuple[int, str, str]]:
     found = []
     for node in ast.walk(tree):
@@ -83,9 +80,7 @@ def scan() -> tuple[list[str], int]:
     findings = []
     checked = 0
 
-    for path in sorted(BACKEND.rglob("*.py")):
-        if not is_test_file(path):
-            continue
+    for path in backend_sources(BACKEND, (), lambda p: "tests" in p.parts or p.name.startswith("test_")):
         checked += 1
         relative = path.relative_to(ROOT)
         for lineno, class_name, method in shadowing(ast.parse(path.read_text())):

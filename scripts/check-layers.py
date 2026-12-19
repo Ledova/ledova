@@ -12,10 +12,10 @@ import ast
 import sys
 from pathlib import Path
 
+from gate_sources import backend_sources
+
 ROOT = Path(__file__).resolve().parent.parent
 BACKEND = ROOT / "backend"
-
-SKIP_ANYWHERE = frozenset({"__pycache__", "migrations", "tests", ".git", "node_modules"})
 
 # The helpers a rule points at are not subject to it: `shared/utils/admin_actions.py`
 # is the only correct place for the `admin_view` call that `bare-admin-view` flags
@@ -112,13 +112,6 @@ def signal_findings(tree: ast.AST):
             for alias in node.names:
                 if is_signal_module(alias.name):
                     yield node.lineno, SIGNAL_IMPORT
-
-
-def backend_files():
-    for path in sorted(BACKEND.rglob("*.py")):
-        if any(part in SKIP_ANYWHERE for part in path.relative_to(BACKEND).parts):
-            continue
-        yield path
 
 
 def attribute_chain(node: ast.AST) -> str:
@@ -344,7 +337,7 @@ def main() -> int:
     checked = 0
     scanned = 0
 
-    for path in backend_files():
+    for path in backend_sources(BACKEND):
         scanned += 1
         relative = path.relative_to(ROOT)
         try:
