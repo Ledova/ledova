@@ -9,7 +9,7 @@ import {
 import { Action, Actions, LoadError, QueryLoadError, Loading } from '../../components/Ledger';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { AllotmentRecord } from './AllotmentRecord';
-import { AllotmentForm } from './IssueForms';
+import { AllotmentForm } from './AllotmentForm';
 import { useLedgerStyles } from './useLedgerStyles';
 
 export type IssueSectionProps = RegisterIssueSectionProps & {
