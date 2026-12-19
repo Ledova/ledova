@@ -58,16 +58,6 @@ def _text(value, label, optional=False):
     return text
 
 
-def _company_of(actor, member_id):
-    appointments = CompanyAppointment.objects.current_of(actor, at=timezone.now())
-    return _company_id(
-        actor,
-        RegisterMember.objects.filter(company_id__in=appointments.values("company_id")),
-        member_id,
-        MEMBER_NOT_FOUND,
-    )
-
-
 def _beyond_retention(member_id):
     positions = RegisterPosition.objects.filter(member_id=member_id)
     if positions.filter(shares__gt=0).exists() or RegisterAward.objects.filter(member=member_id).exists():
@@ -95,7 +85,14 @@ def edit_particulars(*, actor, operation_id, appointment, member, name, resident
         "reason": _text(reason, "reason", optional=True),
     }
     seen = _seen(expected)
-    with register_command(actor, _company_of(actor, member), "register_particulars_edit") as (
+    appointments = CompanyAppointment.objects.current_of(actor, at=timezone.now())
+    company_id = _company_id(
+        actor,
+        RegisterMember.objects.filter(company_id__in=appointments.values("company_id")),
+        member,
+        MEMBER_NOT_FOUND,
+    )
+    with register_command(actor, company_id, "register_particulars_edit") as (
         company,
         current_actor,
         profile,
