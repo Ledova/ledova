@@ -31,6 +31,7 @@ import {
   AWARD_REQUEST,
   REGISTER,
   awardFrom,
+  grantFrom,
   vestingFrom,
   endFrom,
   vestingReversalFrom,
@@ -463,34 +464,10 @@ it('retains original award, vesting and linked issue preparations through interr
       return { data: retainedGrant };
     }
     if (url !== URLS.REGISTER_GRANTS) return post(url, body);
-    retainedGrant = {
-      ...body,
+    retainedGrant = grantFrom(body, {
       name: awards[0].recipientName,
       residentialAddress: awards[0].recipientResidentialAddress,
-      uuid: body.operationId,
-      company: APPOINTMENT.company,
-      token: body.tokenId,
-      preparingAppointment: body.appointment,
-      providedBy: 'company',
-      status: 'submitted',
-      stage: 'submitted',
-      acceptanceEvidence: null,
-      acceptanceFingerprint: '',
-      acceptanceSnapshot: {},
-      evidenceFingerprint: 'a'.repeat(64),
-      evidenceSnapshot: {},
-      termsFingerprint: 'a'.repeat(64),
-      termsSnapshot: {},
-      preparedByName: 'Synthetic Preparer',
-      submittedBy: 1,
-      registerEntry: null,
-      effectiveOn: null,
-      reviewedBy: null,
-      reviewedAt: null,
-      rejectionReason: '',
-      decisions: [],
-      createdAt: '2026-10-07T00:00:00Z',
-    };
+    });
     return { data: { ...retainedGrant, termsFingerprint: 'c'.repeat(64) } };
   });
   prepareCompanyClient(client);

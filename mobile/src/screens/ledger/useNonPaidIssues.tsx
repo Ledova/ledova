@@ -1,6 +1,11 @@
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
-import { appointmentForRegisterStep, useNonPaidIssues as useNonPaidIssueModel, type RecordRow } from '@ledova/shared';
+import {
+  appointmentForRegisterStep,
+  registerFocusKey,
+  useNonPaidIssues as useNonPaidIssueModel,
+  type RecordRow,
+} from '@ledova/shared';
 import { LoadError, Loading } from '../../components/Ledger';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { GrantRecord } from './GrantRecord';
@@ -117,13 +122,7 @@ export function useNonPaidIssues({
         newEffectGuard={model.newEffectGuard}
         visible={model.listed}
         collapsed={collapsed}
-        focusKey={
-          focusRecord?.uuid === grant.uuid
-            ? focusRecord.key
-            : model.prepared === grant.uuid
-              ? model.prepared
-              : undefined
-        }
+        focusKey={registerFocusKey(focusRecord, grant.uuid, model.prepared)}
         onFocus={onFocusRecord}
         onHeldChange={model.recordHeld}
         onSettled={model.refresh}
