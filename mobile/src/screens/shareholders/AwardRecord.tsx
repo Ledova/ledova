@@ -38,7 +38,8 @@ import { useThemedStyles } from '../../contexts';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { SHARE_SHEET_FILES } from '../../services/documentCopies';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
-import { AwardAdjustmentForm, AwardVestingForm } from './AwardForms';
+import { AwardAdjustmentForm } from './AwardAdjustmentForm';
+import { AwardVestingForm } from './AwardVestingForm';
 import { useShareholderStyles } from './useShareholderStyles';
 
 export function AwardRecord({
