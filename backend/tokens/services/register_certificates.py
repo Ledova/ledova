@@ -39,20 +39,16 @@ def _holdings_after(entry, members) -> dict:
     return held
 
 
-def _certificate_amounts(entry) -> dict:
-    allotment = _fully_paid_issues(entry.register).get(entry.pk)
-    if allotment is None:
-        return {"amount_paid": None, "amount_unpaid": None}
-    return {"amount_paid": f"{allotment.consideration:.2f}", "amount_unpaid": f"{ZERO:.2f}"}
-
-
 def _certificate_pages(entry) -> list[dict]:
     moved = {UUID(change["member"]): int(change["shares"]) for change in entry.changes}
     held = _holdings_after(entry, moved)
     parties = [(member, shares, False) for member, shares in moved.items() if shares > 0]
     parties += [(member, held[member], True) for member, shares in moved.items() if shares < 0 and held[member]]
     people = member_identities([member for member, _, _ in parties])
-    amounts = _certificate_amounts(entry)
+    allotment = _fully_paid_issues(entry.register).get(entry.pk)
+    amounts = {"amount_paid": None, "amount_unpaid": None}
+    if allotment is not None:
+        amounts = {"amount_paid": f"{allotment.consideration:.2f}", "amount_unpaid": f"{ZERO:.2f}"}
     pages = []
     for index, (member, shares, balance) in enumerate(parties, 1):
         number = f"{entry.sequence}-{index}"

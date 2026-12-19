@@ -82,13 +82,6 @@ def own_associations(queryset, actor):
     ).filter(access_current=True)
 
 
-def _own(association, actor):
-    result = own_associations(MemberAssociation.objects.all(), actor).filter(pk=association).first()
-    if result is None:
-        raise NotFound(NOT_FOUND)
-    return result
-
-
 def issue_invitation(
     *, actor, operation_id, company, appointment, member, intended_email, acceptance_deadline=None, _code=None
 ):
@@ -127,23 +120,15 @@ def issue_invitation(
         return invitation, code, True
 
 
-def _email_invitation_code(operation_id):
-    proof = salted_hmac("tokens.member_email_invitation", str(operation_id), algorithm="sha256").digest()
-    return urlsafe_base64_encode(proof)
-
-
-def _invitation_url(code):
+def send_invitation_email(*, actor, **values):
+    proof = salted_hmac("tokens.member_email_invitation", str(values["operation_id"]), algorithm="sha256").digest()
+    code = urlsafe_base64_encode(proof)
     origin = dashboard_origin(
         InvitationEmailUnavailable("The configured dashboard URL is invalid."),
         InvitationEmailUnavailable("Invitation email is unavailable. Ask the operator to configure the dashboard URL."),
         strip=True,
     )
-    return f"{origin}/member-invitation#{code}"
-
-
-def send_invitation_email(*, actor, **values):
-    code = _email_invitation_code(values["operation_id"])
-    invitation_url = _invitation_url(code)
+    invitation_url = f"{origin}/member-invitation#{code}"
     invitation, _, created = issue_invitation(actor=actor, _code=code, **values)
     with register_command(actor, invitation.company_id, "member_invitation_issue") as (
         company,
@@ -294,7 +279,10 @@ def revoke_association(*, actor, association_id, appointment, idempotency_key, r
 
 def own_record(association, *, actor):
     with company_operation(actor, association.company_id, "member_record_read"), _snapshot():
-        return _own_record(_own(association.pk, actor))
+        result = own_associations(MemberAssociation.objects.all(), actor).filter(pk=association.pk).first()
+        if result is None:
+            raise NotFound(NOT_FOUND)
+        return _own_record(result)
 
 
 def _own_record(association):

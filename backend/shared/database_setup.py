@@ -1,34 +1,25 @@
 from django.conf import settings
 
-from companies import (
-    authority_guards,
-    database_workflow_guards,
-    disposal_guards,
-    signup_terms_guards,
-)
-from companies.database_guards import install as install_companies
+from companies.db.guards import authority, disposal, workflow
+from companies.db.guards.core import install as install_companies
 from shared.db import atomic
+from shared.db.install import guard_file
 from shared.db.policy_sql import grant_reachable_tables
 from shared.db.policy_sql import install as install_policies
-from tokens import (
-    database_allotment_completion,
-    database_award_agreement_guards,
-    database_award_entitlement_guards,
-    database_award_person_guards,
-    database_class_details,
-    database_class_documents,
-    database_class_lifecycle,
-    database_class_rights,
-    database_entry_deletion,
-    database_event_date_guards,
-    database_member_documents,
-    database_mirror_guards,
-    database_people,
-    database_transfer_completion,
-    database_transfer_guards,
+from tokens.db.guards import (
+    award_agreement,
+    award_entitlement,
+    award_person,
+    class_details,
+    class_lifecycle,
+    entry_deletion,
+    event_date,
+    member_documents,
+    mirror,
+    people,
+    transfer,
 )
-from tokens.database_guards import install as install_tokens
-from users.database_guards import install as install_participants
+from tokens.db.guards.core import install as install_tokens
 
 UNBOUNDED_NUMERIC_COLUMNS = (
     ("tokens_registeraward", "shares"),
@@ -42,25 +33,25 @@ UNBOUNDED_NUMERIC_COLUMNS = (
 )
 
 FAMILY_GUARDS = (
-    authority_guards.install,
-    signup_terms_guards.install,
-    database_transfer_guards.install,
-    database_mirror_guards.install,
-    database_event_date_guards.install,
-    database_award_agreement_guards.install,
-    database_award_entitlement_guards.install,
-    database_workflow_guards.install,
-    database_class_rights.install,
-    database_award_person_guards.install,
-    database_member_documents.install,
-    database_mirror_guards.install_member_validation,
-    database_class_documents.install,
-    database_allotment_completion.install,
-    database_people.install,
-    database_transfer_completion.install,
-    database_class_lifecycle.install,
-    database_class_details.install,
-    database_entry_deletion.install,
+    authority.install,
+    guard_file("companies", "signup_terms", table="companies_companysignuptermsacceptance"),
+    transfer.install,
+    mirror.install,
+    event_date.install,
+    award_agreement.install,
+    award_entitlement.install,
+    workflow.install,
+    guard_file("tokens", "class_rights", table="tokens_classrightsrevision"),
+    award_person.install,
+    member_documents.install,
+    mirror.install_member_validation,
+    guard_file("tokens", "class_documents"),
+    guard_file("tokens", "allotment_completion"),
+    people.install,
+    guard_file("tokens", "transfer_completion"),
+    class_lifecycle.install,
+    class_details.install,
+    entry_deletion.install,
 )
 
 CREATE_ROLES = """
@@ -115,9 +106,9 @@ def install(apps, schema_editor):
             install_policies(schema_editor)
             grant_reachable_tables(schema_editor)
             for installer in (
-                disposal_guards.install,
+                disposal.install,
                 install_companies,
-                install_participants,
+                guard_file("users", "core"),
                 install_tokens,
                 *FAMILY_GUARDS,
             ):

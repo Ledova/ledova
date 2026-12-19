@@ -18,38 +18,31 @@ def _walk(patterns, prefix=""):
             yield prefix + raw, entry.callback
 
 
-def _normalise(path):
-    path = PARAMETER.sub("{}", path)
-    path = path.replace("^", "").replace("$", "").replace("\\.", ".")
-    path = re.sub(r"<[^:>]+:[^>]+>", "{}", path)
-    path = re.sub(r"<[^>]+>", "{}", path)
-    path = "/" + path.lstrip("/")
-    return path if path.endswith("/") else path + "/"
-
-
-def _methods(callback):
-    view = getattr(callback, "cls", None) or getattr(callback, "view_class", None)
-    allowed = set(getattr(view, "http_method_names", []) or []) if view else set()
-    actions = getattr(callback, "actions", None)
-    if actions:
-        methods = (set(actions) & allowed) if allowed else set(actions)
-    elif view:
-        methods = {name for name in allowed if hasattr(view, name)}
-    else:
-        methods = {"get"}
-    return methods - BODYLESS
-
-
 def registered_routes():
     routes = set()
     for path, callback in _walk(get_resolver().url_patterns):
-        normalised = _normalise(path)
+        normalised = PARAMETER.sub("{}", path)
+        normalised = normalised.replace("^", "").replace("$", "").replace("\\.", ".")
+        normalised = re.sub(r"<[^:>]+:[^>]+>", "{}", normalised)
+        normalised = re.sub(r"<[^>]+>", "{}", normalised)
+        normalised = "/" + normalised.lstrip("/")
+        if not normalised.endswith("/"):
+            normalised += "/"
         if normalised.startswith(IGNORED_PREFIXES) or ".{}" in normalised:
             continue
         view = getattr(callback, "cls", None)
         if getattr(view, "__name__", "") == "APIRootView":
             continue
-        for method in _methods(callback):
+        view = view or getattr(callback, "view_class", None)
+        allowed = set(getattr(view, "http_method_names", []) or []) if view else set()
+        actions = getattr(callback, "actions", None)
+        if actions:
+            methods = (set(actions) & allowed) if allowed else set(actions)
+        elif view:
+            methods = {name for name in allowed if hasattr(view, name)}
+        else:
+            methods = {"get"}
+        for method in methods - BODYLESS:
             routes.add((method, normalised))
     return routes
 
