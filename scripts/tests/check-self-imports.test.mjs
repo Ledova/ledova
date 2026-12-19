@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
-import os from 'node:os';
-import path from 'node:path';
 import test from 'node:test';
 import ts from 'typescript';
 import { frontendFindings, RULES } from '../check-frontend-imports.mjs';
 import { sourceImports } from '../source-imports.mjs';
+import { tempWorkspace } from './tempWorkspace.mjs';
 
-test('source references retain their syntax and frontend import boundaries', async () => {
+test('source references retain their syntax and frontend import boundaries', async (t) => {
   const source = [
     'import "@sample/own";',
     'import { value } from "@sample/own/subpath";',
@@ -21,61 +19,53 @@ test('source references retain their syntax and frontend import boundaries', asy
     sourceImports(ts, source, 'test.ts').map(({ line }) => line),
     [1, 2, 3, 4, 5, 6, 7],
   );
-  const root = await mkdtemp(path.join(os.tmpdir(), 'ledova-frontend-imports-'));
-  try {
-    const files = {
-      'dashboard/tsconfig.app.json': JSON.stringify({
-        compilerOptions: {
-          baseUrl: './src',
-          paths: {
-            '@pages/*': ['pages/*'],
-            '@routes/*': ['routes/*'],
-            '@services/*': ['services/*'],
-          },
+  const { root, write } = await tempWorkspace(t, 'ledova-frontend-imports-');
+  const files = {
+    'dashboard/tsconfig.app.json': JSON.stringify({
+      compilerOptions: {
+        baseUrl: './src',
+        paths: {
+          '@pages/*': ['pages/*'],
+          '@routes/*': ['routes/*'],
+          '@services/*': ['services/*'],
         },
-      }),
-      'dashboard/src/App.tsx': 'import "@routes/guard";',
-      'dashboard/src/main.tsx': 'import "@services/apiClient";',
-      'dashboard/src/routes/guard.tsx': 'import "./other"; import "@pages/first/local";',
-      'dashboard/src/routes/other.tsx': 'export {};',
-      'dashboard/src/components/Bad.tsx':
-        'import "@routes/guard"; import "@pages/first/local"; import "@services/apiClient";',
-      'dashboard/src/services/apiClient.ts': 'export {};',
-      'dashboard/src/pages/first/index.tsx':
-        'import "./local";\nimport "../second/local";\nimport "@services/apiClient";',
-      'dashboard/src/pages/first/local.ts': 'export {};',
-      'dashboard/src/pages/first/useLocal.ts': 'import "@services/apiClient";',
-      'dashboard/src/pages/first/child/index.tsx':
-        'import "@pages/first/shared/helper"; import "@pages/second/shared/helper";',
-      'dashboard/src/pages/first/shared/helper.ts': 'export {};',
-      'dashboard/src/pages/second/index.tsx': 'export {};',
-      'dashboard/src/pages/second/local.ts': 'export {};',
-      'dashboard/src/pages/second/shared/helper.ts': 'export {};',
-      'dashboard/src/pages/first/ignored.test.tsx': 'import "../second/local";',
-      'dashboard/src/testSupport/helper.ts': 'import "../pages/second/local";',
-    };
-    for (const [file, text] of Object.entries(files)) {
-      await mkdir(path.dirname(path.join(root, file)), { recursive: true });
-      await writeFile(path.join(root, file), text);
-    }
-    const { findings, scanned } = await frontendFindings(root);
-    assert.equal(scanned, 14);
-    assert.deepEqual(new Set(findings.map(({ rule }) => rule)), new Set(Object.keys(RULES)));
-    assert.equal(findings.length, 8);
-    assert.deepEqual(
-      findings.filter(({ rule }) => rule === 'relative-parent'),
-      [{ file: 'dashboard/src/pages/first/index.tsx', line: 2, rule: 'relative-parent', specifier: '../second/local' }],
-    );
-
-    await writeFile(path.join(root, 'dashboard/src/components/Bad.tsx'), 'export {};');
-    await writeFile(path.join(root, 'dashboard/src/routes/guard.tsx'), 'import "./other"; import "@pages/first";');
-    await writeFile(path.join(root, 'dashboard/src/pages/first/index.tsx'), 'import "./local"; import "./useLocal";');
-    await writeFile(
-      path.join(root, 'dashboard/src/pages/first/child/index.tsx'),
-      'import "@pages/first/shared/helper";',
-    );
-    assert.deepEqual(await frontendFindings(root), { findings: [], scanned: 14 });
-  } finally {
-    await rm(root, { recursive: true, force: true });
+      },
+    }),
+    'dashboard/src/App.tsx': 'import "@routes/guard";',
+    'dashboard/src/main.tsx': 'import "@services/apiClient";',
+    'dashboard/src/routes/guard.tsx': 'import "./other"; import "@pages/first/local";',
+    'dashboard/src/routes/other.tsx': 'export {};',
+    'dashboard/src/components/Bad.tsx':
+      'import "@routes/guard"; import "@pages/first/local"; import "@services/apiClient";',
+    'dashboard/src/services/apiClient.ts': 'export {};',
+    'dashboard/src/pages/first/index.tsx':
+      'import "./local";\nimport "../second/local";\nimport "@services/apiClient";',
+    'dashboard/src/pages/first/local.ts': 'export {};',
+    'dashboard/src/pages/first/useLocal.ts': 'import "@services/apiClient";',
+    'dashboard/src/pages/first/child/index.tsx':
+      'import "@pages/first/shared/helper"; import "@pages/second/shared/helper";',
+    'dashboard/src/pages/first/shared/helper.ts': 'export {};',
+    'dashboard/src/pages/second/index.tsx': 'export {};',
+    'dashboard/src/pages/second/local.ts': 'export {};',
+    'dashboard/src/pages/second/shared/helper.ts': 'export {};',
+    'dashboard/src/pages/first/ignored.test.tsx': 'import "../second/local";',
+    'dashboard/src/testSupport/helper.ts': 'import "../pages/second/local";',
+  };
+  for (const [file, text] of Object.entries(files)) {
+    await write(file, text);
   }
+  const { findings, scanned } = await frontendFindings(root);
+  assert.equal(scanned, 14);
+  assert.deepEqual(new Set(findings.map(({ rule }) => rule)), new Set(Object.keys(RULES)));
+  assert.equal(findings.length, 8);
+  assert.deepEqual(
+    findings.filter(({ rule }) => rule === 'relative-parent'),
+    [{ file: 'dashboard/src/pages/first/index.tsx', line: 2, rule: 'relative-parent', specifier: '../second/local' }],
+  );
+
+  await write('dashboard/src/components/Bad.tsx', 'export {};');
+  await write('dashboard/src/routes/guard.tsx', 'import "./other"; import "@pages/first";');
+  await write('dashboard/src/pages/first/index.tsx', 'import "./local"; import "./useLocal";');
+  await write('dashboard/src/pages/first/child/index.tsx', 'import "@pages/first/shared/helper";');
+  assert.deepEqual(await frontendFindings(root), { findings: [], scanned: 14 });
 });

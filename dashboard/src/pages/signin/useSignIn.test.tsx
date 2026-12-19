@@ -1,5 +1,3 @@
-// @vitest-environment jsdom
-
 import { AUTH_QUERY_KEY, signin } from '@ledova/shared';
 import apiClient from '@services/apiClient';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
