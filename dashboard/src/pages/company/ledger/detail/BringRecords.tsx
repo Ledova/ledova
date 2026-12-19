@@ -1,7 +1,8 @@
 import { FileField } from '@components/Field';
 import { useLayoutEffect, useState, type ReactNode } from 'react';
 import {
-  blankMember,
+  addedMemberDraft,
+  editedRows,
   formatShareCount,
   memberAddedOn,
   memberStarted,
@@ -62,15 +63,8 @@ export function BringRecords({
   const count = editorOpen ? 0 : draft.members.filter(memberStarted).length;
   const add = () => {
     if (busy || editorOpen) return;
-    const blank = draft.members.find((row) => !memberStarted(row));
-    const row = {
-      ...(blank ?? blankMember()),
-      ...(companyMembers.length === 0 ? { identityChoice: 'new' as const } : {}),
-    };
-    update((current) => ({
-      ...current,
-      members: blank ? current.members.map((member) => (member === blank ? row : member)) : [...current.members, row],
-    }));
+    const { row, apply } = addedMemberDraft(draft.members, companyMembers);
+    update(apply);
     forget();
     setEditor({ member: row.member, original: null });
   };
@@ -114,12 +108,7 @@ export function BringRecords({
                     label="Remove"
                     context={`shareholder ${index + 1}`}
                     disabled={busy}
-                    onClick={() =>
-                      update((current) => ({
-                        ...current,
-                        members: current.members.filter((_, at) => at !== index),
-                      }))
-                    }
+                    onClick={() => update((current) => ({ ...current, members: editedRows(current.members, index) }))}
                   />
                 </MemberRow>
               ) : null,
@@ -159,12 +148,7 @@ export function BringRecords({
                 onClick={() => {
                   if (editor?.initial && onCancelInitial) return onCancelInitial();
                   const original = editor?.original;
-                  update((current) => ({
-                    ...current,
-                    members: original
-                      ? current.members.map((row, index) => (index === editingIndex ? original : row))
-                      : current.members.filter((_, index) => index !== editingIndex),
-                  }));
+                  update((current) => ({ ...current, members: editedRows(current.members, editingIndex, original) }));
                   setEditor(null);
                   forget();
                 }}
