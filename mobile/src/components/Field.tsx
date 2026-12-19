@@ -1,13 +1,12 @@
-import type { ReactNode, Ref } from 'react';
+import { useRef, useState, type ReactNode, type Ref } from 'react';
 import { Pressable, Text, View, type PressableProps, type ViewInstance } from 'react-native';
 import { CheckIcon, MinusIcon } from 'phosphor-react-native';
-import type { ChoicesProps, UploadFile } from '@ledova/shared';
+import { uploadRefusal, useMountedRef, type ChoicesProps, type UploadFile } from '@ledova/shared';
 import { useAppTheme, useThemedStyles } from '../contexts';
 import { useCompanyStyles } from '../hooks/useCompanyStyles';
 import { Input, type InputProps } from './Input';
 import { ErrorText } from './Ledger';
-import { usePickedDocument } from '../hooks/usePickedDocument';
-import type { PickedDocument } from '../services/documentCopies';
+import { discardDocument, pickDocument, type PickedDocument } from '../services/documentCopies';
 
 type FieldProps = Omit<InputProps, 'onChange' | 'onChangeText' | 'invalid' | 'leading' | 'style'> & {
   label: string;
@@ -197,33 +196,61 @@ export function FileField({
     filename: { flex: 1, fontFamily: theme.fontFamily.regular, fontSize: 16, color: theme.colors.text.muted },
     off: { opacity: 0.5 },
   }));
-  const picked = usePickedDocument(value, onFile);
-  const unavailable = disabled || picked.isPicking;
-  const problem = picked.refusal ?? error;
+  const file = value && 'uri' in value ? value : null;
+  const [refusal, setRefusal] = useState<string | null>(null);
+  const [isPicking, setIsPicking] = useState(false);
+  const picking = useRef(false);
+  const mounted = useMountedRef();
+  const choose = async () => {
+    if (picking.current) return;
+    picking.current = true;
+    setIsPicking(true);
+    try {
+      const candidate = await pickDocument();
+      if (!candidate) return;
+      if (!mounted.current) {
+        if (candidate.uri !== file?.uri) discardDocument(candidate.uri);
+        return;
+      }
+      const problem = uploadRefusal(candidate);
+      if (problem) discardDocument(candidate.uri);
+      setRefusal(problem);
+      const next = problem ? null : candidate;
+      if (file && file.uri !== next?.uri) discardDocument(file.uri);
+      onFile(next);
+    } catch {
+      if (mounted.current) setRefusal('The file could not be opened. Choose it again.');
+    } finally {
+      picking.current = false;
+      if (mounted.current) setIsPicking(false);
+    }
+  };
+  const unavailable = disabled || isPicking;
+  const problem = refusal ?? error;
   return (
     <View ref={errorRef} style={styles.group}>
       <Text style={styles.text}>{label}</Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={
-          picked.file ? `${accessibilityLabel}, ${picked.file.name}. Choose file` : `${accessibilityLabel}. Choose file`
+          file ? `${accessibilityLabel}, ${file.name}. Choose file` : `${accessibilityLabel}. Choose file`
         }
         accessibilityState={{ disabled: unavailable }}
         accessibilityHint={problem ?? undefined}
         disabled={unavailable}
-        onPress={() => void picked.choose()}
+        onPress={() => void choose()}
         style={[look.file, unavailable && look.off]}
       >
         <Text style={look.choose}>Choose file</Text>
-        {!!picked.file && (
+        {!!file && (
           <Text numberOfLines={1} style={look.filename}>
-            {picked.file.name}
+            {file.name}
           </Text>
         )}
       </Pressable>
       {!!hint && <Text style={styles.muted}>{hint}</Text>}
       {!!problem && (
-        <Text accessibilityRole={picked.refusal ? 'alert' : undefined} style={styles.error}>
+        <Text accessibilityRole={refusal ? 'alert' : undefined} style={styles.error}>
           {problem}
         </Text>
       )}

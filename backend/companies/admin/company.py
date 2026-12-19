@@ -2,6 +2,7 @@ from django.contrib import admin, messages
 from django.http import HttpResponseRedirect
 from django.shortcuts import render
 from django.urls import reverse
+from django.utils.html import format_html
 from rest_framework.exceptions import APIException
 
 from companies.admin.company_transitions import (
@@ -22,7 +23,8 @@ from companies.services.editing import EDITABLE_FIELDS, update_company
 from shared.utils.admin_actions import admin_action_re_path
 from shared.utils.admin_display import action_buttons
 from shared.utils.admin_readonly import NoAddDeleteAdmin
-from tokens.admin._helpers import status_badge
+
+BADGE_STYLE = "padding: 3px 8px; border-radius: 3px; font-size: 11px;"
 
 
 @admin.register(Company)
@@ -140,7 +142,17 @@ class CompanyAdmin(NoAddDeleteAdmin, admin.ModelAdmin):
 
     actions = []
 
-    status_badge = status_badge(STATUS_COLORS)
+    @admin.display(description="Status", ordering="status")
+    def status_badge(self, obj):
+        color = STATUS_COLORS.get(obj.status, "#777777")
+        background, text = color if isinstance(color, tuple) else (color, "white")
+        return format_html(
+            '<span style="background-color: {}; color: {}; {}">{}</span>',
+            background,
+            text,
+            BADGE_STYLE,
+            obj.get_status_display(),
+        )
 
     def get_urls(self):
         custom_urls = [
