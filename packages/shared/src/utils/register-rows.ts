@@ -7,8 +7,9 @@ export function registerRows<Row extends { uuid: string; createdAt: string }>(
   keep: 'first' | 'last' | 'none' = 'last',
 ) {
   if (rows.some((row) => !valid(row))) throw new Error(message);
-  let values = rows;
+  let values: Row[];
   if (keep === 'first') values = firstOfEach(rows, ({ uuid }) => uuid);
-  if (keep === 'last') values = [...new Map(rows.map((row) => [row.uuid, row])).values()];
-  return [...values].sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt));
+  else if (keep === 'last') values = [...new Map(rows.map((row) => [row.uuid, row])).values()];
+  else values = [...rows];
+  return values.sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt));
 }

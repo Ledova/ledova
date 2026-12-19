@@ -248,7 +248,7 @@ export function useSignupCompanyRegistration(session?: OrderSubmissionSession) {
         if (existingCompany) {
           await updateMutation.mutateAsync({
             uuid: existingCompany.uuid,
-            update: companyRegistrationDetails(form),
+            update: companyRegistrationDetails(form, true),
           });
         } else {
           const data = companyRegistrationRequest(form, userProfile?.fullName || '');

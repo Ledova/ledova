@@ -7,7 +7,7 @@ from tokens.models import (
     MemberAssociation,
     MemberInvitation,
 )
-from tokens.services.member_access import _query
+from tokens.services.member_access import invitation_status
 
 
 class MemberInvitationCreateSerializer(StrictObjectSerializer):
@@ -62,14 +62,7 @@ class MemberInvitationSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(serializers.ChoiceField(choices=["pending", "expired", "unavailable", "accepted", "revoked"]))
     def get_status(self, obj):
-        from django.utils import timezone
-
-        association = getattr(obj, "association", None)
-        if association:
-            return "accepted" if association.current else "revoked"
-        if obj.acceptance_deadline <= timezone.now():
-            return "expired"
-        return "pending" if _query("tokens_member_invitation_current", obj.pk) else "unavailable"
+        return invitation_status(obj)
 
 
 class MemberInvitationIssuedSerializer(MemberInvitationSerializer):
