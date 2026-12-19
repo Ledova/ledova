@@ -1,5 +1,3 @@
-// @vitest-environment jsdom
-
 import { TestRouter } from '../../testSupport/TestRouter';
 
 import { NotificationBell } from '@components/NotificationBell';

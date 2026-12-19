@@ -37,12 +37,13 @@ import {
 } from '../../components/Ledger';
 import { Page, useRefreshControl } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
+import { RetainedCompanyScopedPage } from '../../components/RetainedCompanyScopedPage';
 import { AddShareholder } from './AddShareholder';
 import { ShareholderDocuments } from './ShareholderDocuments';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { useOwnerGuard } from '../../hooks/useOwnerGuard';
-import { useRetainedCompanyScope, type RetainedCompanyScopeProps } from '../../hooks/useRetainedCompanyScope';
+import type { RetainedCompanyScopeProps } from '../../hooks/useRetainedCompanyScope';
 import { useShareholderStyles } from './useShareholderStyles';
 
 const PRIVATE_NOTE =
@@ -50,24 +51,17 @@ const PRIVATE_NOTE =
 
 export function ShareholderScreen({ route }: { route: RouteProp<SignedInStackParamList, 'Shareholder'> }) {
   const { company, member, outcome } = route.params;
-  const { owner, scope, accountOwner } = useRetainedCompanyScope(company, `${company}/${member}`);
-  if (owner && scope.scope !== undefined)
-    return (
-      <OwnShareholder
-        key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${company}/${member}`}
-        owner={owner}
-        currentOwner={scope.currentOwner}
-        accountOwner={accountOwner}
-        available={scope.available}
-        company={company}
-        member={member}
-        outcome={outcome}
-      />
-    );
+  const requested = `${company}/${member}`;
   return (
-    <Page testID="shareholder-scroll" title={DESTINATIONS.companyShareholder.title}>
-      <RegisterAccess owner={owner} />
-    </Page>
+    <RetainedCompanyScopedPage
+      company={company}
+      requested={requested}
+      keySuffix={requested}
+      testID="shareholder-scroll"
+      title={DESTINATIONS.companyShareholder.title}
+    >
+      {({ key, ...scope }) => <OwnShareholder key={key} {...scope} member={member} outcome={outcome} />}
+    </RetainedCompanyScopedPage>
   );
 }
 

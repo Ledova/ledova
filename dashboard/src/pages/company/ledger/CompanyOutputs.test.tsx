@@ -1,5 +1,3 @@
-// @vitest-environment jsdom
-
 import {
   certificateContext as entryContext,
   COMPANY_ENDPOINTS,

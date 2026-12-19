@@ -3,16 +3,12 @@
 from __future__ import annotations
 
 import ast
-import importlib.util
 import unittest
-from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-SCRIPT = REPO_ROOT / "scripts" / "check-connection-binding.py"
+from gate_loader import load_gate
+
 TASK_IMPORT = "from authentication.tasks import send_password_reset_email"
-_spec = importlib.util.spec_from_file_location("check_connection_binding", SCRIPT)
-gate = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(gate)
+gate = load_gate("check-connection-binding.py")
 
 
 def findings(source: str) -> list[str]:

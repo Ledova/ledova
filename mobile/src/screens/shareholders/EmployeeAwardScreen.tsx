@@ -23,10 +23,11 @@ import {
 import { Action, Actions, QueryLoadError, Loading } from '../../components/Ledger';
 import { Page, useRefreshControl } from '../../components/Page';
 import { RegisterAccess } from '../../components/RegisterAccess';
+import { RetainedCompanyScopedPage } from '../../components/RetainedCompanyScopedPage';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { useOwnerGuard } from '../../hooks/useOwnerGuard';
-import { useRetainedCompanyScope, type RetainedCompanyScopeProps } from '../../hooks/useRetainedCompanyScope';
+import type { RetainedCompanyScopeProps } from '../../hooks/useRetainedCompanyScope';
 import { AwardRecord } from './AwardRecord';
 import { useShareholderStyles } from './useShareholderStyles';
 
@@ -34,24 +35,17 @@ const TITLE = DESTINATIONS.companyRegisterAward.title;
 
 export function EmployeeAwardScreen({ route }: { route: RouteProp<SignedInStackParamList, 'EmployeeAward'> }) {
   const { company, token, award } = route.params;
-  const { owner, scope, accountOwner } = useRetainedCompanyScope(company, `${company}/${token}/${award}`);
-  if (owner && scope.scope !== undefined)
-    return (
-      <OwnAward
-        key={`${owner.userUuid}/${owner.ownerAccountUuid}/${orderSubmissionSession.getEpoch()}/${company}/${token}/${award}`}
-        owner={owner}
-        currentOwner={scope.currentOwner}
-        accountOwner={accountOwner}
-        available={scope.available}
-        company={company}
-        token={token}
-        uuid={award}
-      />
-    );
+  const requested = `${company}/${token}/${award}`;
   return (
-    <Page testID="employee-award-scroll" title={TITLE}>
-      <RegisterAccess owner={owner} />
-    </Page>
+    <RetainedCompanyScopedPage
+      company={company}
+      requested={requested}
+      keySuffix={requested}
+      testID="employee-award-scroll"
+      title={TITLE}
+    >
+      {({ key, ...scope }) => <OwnAward key={key} {...scope} token={token} uuid={award} />}
+    </RetainedCompanyScopedPage>
   );
 }
 
