@@ -4,8 +4,8 @@ from tokens import views
 from tokens.views.member_access import (
     MemberAssociationViewSet,
     MemberInvitationViewSet,
-    MemberRecordViewSet,
 )
+from tokens.views.member_record import MemberRecordViewSet
 from tokens.views.register_allotment import RegisterAllotmentViewSet
 from tokens.views.register_award import (
     RegisterAwardEndViewSet,
