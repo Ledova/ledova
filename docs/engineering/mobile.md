@@ -30,10 +30,10 @@ folder names, with relative imports and no path aliases:
 | `config/`             |                         | Network policy and public links                                               |
 
 The form kit (`Field`, `Checkbox`, `Choices` and the file picker's `FileField`) is
-`components/Field.tsx`, beside `Input.tsx`, with its styles and picked-file hook
-(`usePickedDocument.ts`) in `hooks/`; the award chart that Dashboard and an award's page share is
-`components/AwardStatus.tsx`, and the searchable list that a person or a shareholder is chosen from
-is `components/SearchSelect.tsx`, which `components/PersonSelect.tsx` wraps.
+`components/Field.tsx`, beside `Input.tsx`, with its styles in `hooks/`; the award chart that
+Dashboard and an award's page share is `components/AwardStatus.tsx`, and the searchable list that a
+person or a shareholder is chosen from is `components/SearchSelect.tsx`, which
+`components/PersonSelect.tsx` wraps.
 
 Every text field goes through `components/Input.tsx`, and a lint rule keeps React Native's
 `TextInput` there. `Input` draws the frame, the text, a leading slot (an icon) and a trailing slot
