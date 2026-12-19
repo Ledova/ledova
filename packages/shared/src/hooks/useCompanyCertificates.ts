@@ -1,7 +1,7 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { READ_TIMING } from '../constants/api';
 import { getRegisterEntries } from '../services/register-entries';
-import { CERTIFICATE_STATUSES, type CertificateStatus } from '../utils/certificateRecords';
+import { isCertificateStatus, type CertificateFilterValues } from '../utils/certificateRecords';
 import { guardedCall } from '../utils/guarded';
 import { assertNextPageAdvances, getNextPageParam } from '../utils/pagination';
 import { useApiClient } from './useApiClient';
@@ -9,8 +9,6 @@ import { useClassRegister } from './useClassRegister';
 import { entriesKey } from './useShareholder';
 import { useLaterPages } from './useLaterPages';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
-
-export type CertificateFilterValues = { search: string; status: CertificateStatus };
 
 export function useCompanyCertificates(
   owner: OrderSubmissionOwner,
@@ -27,7 +25,7 @@ export function useCompanyCertificates(
   const queryKey = [...entriesKey(owner, token), 'certificates', filters.search, filters.status];
   const history = useInfiniteQuery({
     queryKey,
-    enabled: source.ready && CERTIFICATE_STATUSES.some(([value]) => value === filters.status),
+    enabled: source.ready && isCertificateStatus(filters.status),
     queryFn: async ({ pageParam }) => {
       const { data } = await guardedCall(guard, () =>
         getRegisterEntries(

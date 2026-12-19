@@ -261,6 +261,10 @@ without the change permission.
 
 Suspension records a status and reason. It does not freeze register work or revoke company
 appointments for this launch ([decision](../decisions.md#company-representative-verification)).
+Delisting records the terminal Delisted status, time and reason. It cannot be undone and there is no
+reinstate action. The company record remains and its ACN stays reserved; delisting does not delete
+the company or its records, and like suspension it does not freeze register work or revoke company
+appointments for this launch.
 
 ## The Company page
 
