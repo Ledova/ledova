@@ -121,7 +121,7 @@ class RegisterImportSerializer(RegisterDecidedSerializer):
     correction_allowed = serializers.SerializerMethodField()
 
     def get_correction_allowed(self, obj) -> bool:
-        from tokens.services.register_imports import correction_allowed
+        from tokens.services.register_import_rows import correction_allowed
 
         return correction_allowed(obj)
 
