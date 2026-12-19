@@ -26,13 +26,18 @@ let mockPreferencesError = false;
 let mockInterrupted = true;
 let mockFullName = 'Alex Member';
 let mockAuthorityError: string | null = null;
-let mockCompanyDetails = {
+const initialCompanyDetails = {
   name: 'Example Company Pty Ltd',
   tradingName: '',
   companyType: 'pty',
   acn: '929000000',
   abn: '',
 };
+let mockCompanyDetails = { ...initialCompanyDetails };
+const createQueryClient = () =>
+  new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false, gcTime: Infinity } },
+  });
 
 jest.mock('../../../../../packages/shared/src/services/userAccount', () => ({
   getUserAccount: jest.fn(async () => ({ data: { uuid: 'account-one', role: mockStoredRole } })),
@@ -145,13 +150,7 @@ beforeEach(() => {
   mockInterrupted = true;
   mockFullName = 'Alex Member';
   mockAuthorityError = null;
-  mockCompanyDetails = {
-    name: 'Example Company Pty Ltd',
-    tradingName: '',
-    companyType: 'pty',
-    acn: '929000000',
-    abn: '',
-  };
+  mockCompanyDetails = { ...initialCompanyDetails };
 });
 
 afterEach(async () => {
@@ -160,9 +159,7 @@ afterEach(async () => {
 });
 
 it('completes individual signup only through explicit Terms acceptance, resumes after an interrupted response, keeps unfinished profiles outside the account, waits for a readable role and resumes unfinished company accounts at their saved step', async () => {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false, gcTime: Infinity } },
-  });
+  const client = createQueryClient();
   const wrapper = ({ children }: { children: React.ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
@@ -229,9 +226,7 @@ it('completes individual signup only through explicit Terms acceptance, resumes 
 });
 
 it('takes a company representative through personal and company details, then requires explicit authority and Terms completion after saved-setup checks', async () => {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false, gcTime: Infinity } },
-  });
+  const client = createQueryClient();
   const apiClient = axios.create();
   const wrapper = ({ children }: { children: React.ReactNode }) => (
     <QueryClientProvider client={client}>
