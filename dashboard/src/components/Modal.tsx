@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { Description, Dialog, DialogPanel, DialogTitle, Transition, TransitionChild } from '@headlessui/react';
-import { PageAction } from './Page';
+import { Actions, PageAction } from './Page';
 
 interface ModalProps {
   isOpen: boolean;
@@ -64,10 +64,6 @@ export function Confirmation({
   );
 }
 
-function ModalActions({ children }: { children: ReactNode }) {
-  return <div className="flex flex-wrap items-center justify-end gap-2">{children}</div>;
-}
-
 export function Modal({
   isOpen,
   onClose,
@@ -120,7 +116,7 @@ export function Modal({
 
                 <div>{children}</div>
 
-                <ModalActions>
+                <Actions>
                   <PageAction label={cancelLabel} onClick={onClose} disabled={busy || cancelDisabled} />
                   {confirm && (
                     <PageAction
@@ -133,7 +129,7 @@ export function Modal({
                       disabled={confirmDisabled}
                     />
                   )}
-                </ModalActions>
+                </Actions>
               </DialogPanel>
             </TransitionChild>
           </div>
