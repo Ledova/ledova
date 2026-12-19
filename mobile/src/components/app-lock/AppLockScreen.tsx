@@ -85,10 +85,6 @@ export function AppLockScreen() {
     return null;
   }
 
-  const handleUnlock = async () => {
-    await unlock();
-  };
-
   return (
     <View style={StyleSheet.absoluteFill}>
       <GradientBackground>
@@ -105,7 +101,7 @@ export function AppLockScreen() {
             <Text style={styles.title}>App Locked</Text>
             <Text style={styles.subtitle}>Use {biometricType} to unlock Ledova</Text>
 
-            <TouchableOpacity style={styles.unlockButton} onPress={handleUnlock} activeOpacity={0.8}>
+            <TouchableOpacity style={styles.unlockButton} onPress={unlock} activeOpacity={0.8}>
               <Text style={styles.unlockButtonText}>Unlock with {biometricType}</Text>
             </TouchableOpacity>
           </View>
