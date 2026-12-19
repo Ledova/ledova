@@ -6,9 +6,8 @@ from rest_framework.exceptions import NotFound, PermissionDenied
 
 from companies.models import REGISTER_READERS, CompanyAppointment, CompanyCapability
 from companies.services.administration import company_operation, lock_company_actor
-from companies.services.authority_requests import _requester_principal
 from companies.services.company_deletion import current_appointment
-from shared.db import atomic, use_operator
+from shared.db import atomic, requester_principal, use_operator
 from tokens.models import ShareRegister, ShareToken
 
 APPOINTMENT_NOT_FOUND = "Company appointment not found or no longer effective."
@@ -24,7 +23,7 @@ def preparer_appointment(current, company_id, refusal):
 
 
 def _company_id(actor, queryset, value, detail):
-    with use_operator(), _requester_principal(actor.pk):
+    with use_operator(), requester_principal(actor.pk):
         company_id = queryset.filter(pk=value).values_list("company_id", flat=True).first()
     if company_id is None:
         raise NotFound(detail)
@@ -34,7 +33,7 @@ def _company_id(actor, queryset, value, detail):
 def require_register_company(actor, company_id, capabilities=REGISTER_READERS):
     if actor is None or not actor.is_authenticated:
         raise PermissionDenied("An authenticated company actor is required.")
-    with use_operator(), _requester_principal(actor.pk):
+    with use_operator(), requester_principal(actor.pk):
         if not (
             CompanyAppointment.objects.current_for(actor, company_id, at=timezone.now())
             .holding_any(capabilities)

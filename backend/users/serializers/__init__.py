@@ -3,17 +3,11 @@ from users.serializers.device_token import (
     RegisterDeviceTokenSerializer,
     UnregisterDeviceTokenSerializer,
 )
-from users.serializers.notification import NotificationSerializer
-from users.serializers.user_account import UserAccountSerializer
-from users.serializers.user_preferences import UserPreferencesSerializer
 from users.serializers.user_profile import UserProfileSerializer
 
 __all__ = [
     "DeviceTokenSerializer",
-    "NotificationSerializer",
     "RegisterDeviceTokenSerializer",
     "UnregisterDeviceTokenSerializer",
-    "UserAccountSerializer",
-    "UserPreferencesSerializer",
     "UserProfileSerializer",
 ]

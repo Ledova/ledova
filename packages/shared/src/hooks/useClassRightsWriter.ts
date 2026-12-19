@@ -74,7 +74,6 @@ export function useClassRightsWriter({
     setError('');
     setOutcome('');
     try {
-      check();
       let operation = pending.current;
       let receipt: ClassRightsRevision | undefined;
       if (operation) {
@@ -96,6 +95,7 @@ export function useClassRightsWriter({
           );
         }
       } else {
+        check();
         if (!preparation.current) {
           preparation.current = {
             source: { ...editor, documents: editor.documents.filter((row) => row.file || row.snapshot) },
