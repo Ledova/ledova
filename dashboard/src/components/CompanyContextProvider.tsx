@@ -136,9 +136,11 @@ export function CompanyContextProvider({ children }: { children: ReactNode }) {
     dirtyForms.current = new WeakSet();
     requested.current = false;
   }, [owner]);
-  if (blockedAt && (blockedAt.owner !== owner || blockedAt.location !== location.key)) setBlockedAt(null);
+  const blockedHere = !!blockedAt && blockedAt.owner === owner && blockedAt.location === location.key;
+  const leaving = blocker.state === 'blocked' && !held && !!blockedAt;
+  if (blockedAt && !blockedHere) setBlockedAt(null);
   useEffect(() => {
-    if (blocker.state === 'blocked' && (held || !blockedAt)) blocker.reset();
+    if (blocker.state === 'blocked' && !leaving) blocker.reset();
   }, [blocker, blockedAt, held]);
   useEffect(() => {
     const companyPage =
@@ -211,24 +213,16 @@ export function CompanyContextProvider({ children }: { children: ReactNode }) {
     >
       {children}
       <Confirmation
-        isOpen={
-          blocker.state === 'blocked' && !held && blockedAt?.owner === owner && blockedAt.location === location.key
-        }
+        isOpen={leaving && blockedHere}
         title="Leave this page?"
         confirmLabel="Leave"
-        confirmDisabled={held || blockedAt?.owner !== owner || blockedAt?.location !== location.key}
+        confirmDisabled={held || !blockedHere}
         onClose={() => {
           if (blocker.state === 'blocked') blocker.reset();
           setBlockedAt(null);
         }}
         onConfirm={() => {
-          if (
-            blocker.state === 'blocked' &&
-            !held &&
-            blockedAt &&
-            boundary.get() === blockedAt.owner &&
-            location.key === blockedAt.location
-          ) {
+          if (leaving && boundary.get() === blockedAt?.owner && blockedAt?.location === location.key) {
             dirtyForms.current = new WeakSet();
             blocker.proceed();
           }
