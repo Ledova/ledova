@@ -1,5 +1,3 @@
-// @vitest-environment jsdom
-
 import { Sidebar } from '@components/Sidebar';
 import { LedgerNavigationProvider } from '@components/LedgerNavigationProvider';
 import { CompanyContextProvider } from '@components/CompanyContextProvider';
