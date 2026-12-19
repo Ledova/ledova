@@ -354,18 +354,13 @@ def python_findings(text: str) -> list[tuple[int, str, bool]]:
         findings.append((0, f"could not parse: {error}", False))
         return findings
 
-    for node in ast.walk(tree):
-        for field in ("body", "orelse", "finalbody"):
-            statements = getattr(node, field, None)
-            if not isinstance(statements, list):
-                continue
-            for statement in statements:
-                if (
-                    isinstance(statement, ast.Expr)
-                    and isinstance(statement.value, ast.Constant)
-                    and isinstance(statement.value.value, str)
-                ):
-                    findings.append((statement.lineno, DOCSTRING, False))
+    for statement in ast.walk(tree):
+        if (
+            isinstance(statement, ast.Expr)
+            and isinstance(statement.value, ast.Constant)
+            and isinstance(statement.value.value, str)
+        ):
+            findings.append((statement.lineno, DOCSTRING, False))
 
     return sorted(set(findings))
 
