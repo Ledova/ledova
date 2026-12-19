@@ -1,3 +1,3 @@
-from shared.db.install import database_file_installer
+from shared.db.install import guard_file
 
-install = database_file_installer(__file__, table="authentication_termsacceptance")
+install = guard_file("authentication", "terms", table="authentication_termsacceptance")
