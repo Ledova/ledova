@@ -5,6 +5,7 @@ import {
   REGISTER_IMPORT_DECISIONS,
   REGISTER_MEMBER_DOCUMENT_CATEGORIES,
   STAGE_TONES,
+  allotmentFacts,
   apiErrorSentence,
   formatDate,
   formatDateTime,
@@ -75,38 +76,11 @@ export function MemberRecords({ members }: { members: RegisterImportMemberRow[] 
                       {`Allotment ${number + 1}`}
                     </Text>
                     <Rows>
-                      <Fact label="Allotment date" inline>
-                        {formatDate(allotment.allottedOn, '—')}
-                      </Fact>
-                      <Fact label="Shares in allotment" inline>
-                        {formatShareCount(allotment.shares)}
-                      </Fact>
-                      <Fact label="Amount paid" inline>
-                        {allotment.amountPaid}
-                      </Fact>
-                      <Fact label="Amount unpaid" inline>
-                        {allotment.amountUnpaid}
-                      </Fact>
-                      <Fact label="Payment status" inline>
-                        {allotment.fullyPaid ? 'Fully paid' : 'Not fully paid'}
-                      </Fact>
-                      <Fact label="Held for someone else?" inline>
-                        {allotment.beneficiallyHeld === null
-                          ? 'Not recorded'
-                          : allotment.beneficiallyHeld
-                            ? 'No'
-                            : 'Yes'}
-                      </Fact>
-                      {!!allotment.shareReference && (
-                        <Fact label="Share reference" inline>
-                          {allotment.shareReference}
+                      {allotmentFacts(allotment).map(([label, value]) => (
+                        <Fact key={label} label={label} inline>
+                          {value}
                         </Fact>
-                      )}
-                      {!!allotment.certificateReference && (
-                        <Fact label="Certificate reference" inline>
-                          {allotment.certificateReference}
-                        </Fact>
-                      )}
+                      ))}
                     </Rows>
                   </View>
                 ))
