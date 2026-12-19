@@ -23,63 +23,6 @@ import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissi
 
 type AwardEvent = { kind: 'vesting' | 'end' | 'reversal'; uuid: string };
 
-function useAwardRecordDownload(
-  owner: OrderSubmissionOwner,
-  award: RegisterAward,
-  guard: () => void,
-  blocked: boolean,
-  visible: boolean,
-  events: ReturnType<typeof useRegisterAwardVestings>,
-  ends: ReturnType<typeof useRegisterAwardEnds>,
-  reversals: ReturnType<typeof useRegisterAwardVestingReversals>,
-  files: FileDelivery,
-  session?: OrderSubmissionSession,
-) {
-  const client = useQueryClient();
-  const latestReady = useLatestRef({ blocked, visible }, [blocked, visible]);
-  const check = () => {
-    guard();
-    const keys = [
-      [...awardsKey(owner, award.token), award.uuid],
-      ownAppointmentsKey(owner),
-      awardVestingsKey(owner, award.uuid),
-      awardEndsKey(owner, award.uuid),
-      awardVestingReversalsKey(owner, award.uuid),
-    ];
-    if (
-      latestReady.current.blocked ||
-      !latestReady.current.visible ||
-      keys.some((key) => {
-        const state = client.getQueryState(key);
-        return state?.status !== 'success' || state.fetchStatus !== 'idle';
-      })
-    )
-      throw new Error('Refresh the current award and its events before downloading evidence.');
-  };
-  return useRecordFileDownload<AwardEvent | undefined>({
-    guard: check,
-    files,
-    session,
-    download: (apiClient, event, config) =>
-      event?.kind === 'vesting'
-        ? downloadRegisterAwardVestingFile(apiClient, event.uuid, config)
-        : event?.kind === 'end'
-          ? downloadRegisterAwardEndFile(apiClient, event.uuid, config)
-          : event?.kind === 'reversal'
-            ? downloadRegisterAwardVestingReversalFile(apiClient, event.uuid, config)
-            : downloadRegisterAwardFile(apiClient, award.uuid, config),
-    snapshot: (event) =>
-      event?.kind === 'vesting'
-        ? events.data?.find((row) => row.uuid === event.uuid)?.evidenceSnapshot
-        : event?.kind === 'end'
-          ? ends.data?.find((row) => row.uuid === event.uuid)?.evidenceSnapshot
-          : event?.kind === 'reversal'
-            ? reversals.data?.find((row) => row.uuid === event.uuid)?.evidenceSnapshot
-            : award.agreementSnapshot,
-    fallback: (event) => `award-${event?.uuid || award.uuid}`,
-  });
-}
-
 export function useAwardRecord({
   owner,
   award,
@@ -121,18 +64,46 @@ export function useAwardRecord({
     )
       throw new Error('Refresh this award and its current records before continuing.');
   };
-  const download = useAwardRecordDownload(
-    owner,
-    award,
-    guard,
-    blocked,
-    visible,
-    events,
-    ends,
-    reversals,
+  const check = () => {
+    guard();
+    const keys = [
+      [...awardsKey(owner, award.token), award.uuid],
+      ownAppointmentsKey(owner),
+      awardVestingsKey(owner, award.uuid),
+      awardEndsKey(owner, award.uuid),
+      awardVestingReversalsKey(owner, award.uuid),
+    ];
+    if (
+      !available.current ||
+      keys.some((key) => {
+        const state = client.getQueryState(key);
+        return state?.status !== 'success' || state.fetchStatus !== 'idle';
+      })
+    )
+      throw new Error('Refresh the current award and its events before downloading evidence.');
+  };
+  const download = useRecordFileDownload<AwardEvent | undefined>({
+    guard: check,
     files,
     session,
-  );
+    download: (apiClient, event, config) =>
+      event?.kind === 'vesting'
+        ? downloadRegisterAwardVestingFile(apiClient, event.uuid, config)
+        : event?.kind === 'end'
+          ? downloadRegisterAwardEndFile(apiClient, event.uuid, config)
+          : event?.kind === 'reversal'
+            ? downloadRegisterAwardVestingReversalFile(apiClient, event.uuid, config)
+            : downloadRegisterAwardFile(apiClient, award.uuid, config),
+    snapshot: (event) =>
+      event?.kind === 'vesting'
+        ? events.data?.find((row) => row.uuid === event.uuid)?.evidenceSnapshot
+        : event?.kind === 'end'
+          ? ends.data?.find((row) => row.uuid === event.uuid)?.evidenceSnapshot
+          : event?.kind === 'reversal'
+            ? reversals.data?.find((row) => row.uuid === event.uuid)?.evidenceSnapshot
+            : award.agreementSnapshot,
+    fallback: (event) => `award-${event?.uuid || award.uuid}`,
+  });
   const settle = async () => {
     guard();
     await Promise.all([
