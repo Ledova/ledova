@@ -343,7 +343,7 @@ class CoreFixtures:
             "vested_shares": "0",
             "company_event_on": timezone.now().date().isoformat(),
             "reason": "Company ends unissued entitlement",
-            "evidence": str(evidence),
+            "evidence": str(getattr(evidence, "pk", evidence)),
             **changes,
         }
 
@@ -355,7 +355,7 @@ class CoreFixtures:
             "reversed_shares": "1",
             "company_event_on": timezone.now().date().isoformat(),
             "reason": "Correct vesting",
-            "evidence": str(evidence),
+            "evidence": str(getattr(evidence, "pk", evidence)),
             **changes,
         }
 
