@@ -83,10 +83,6 @@ def _existing_admission(company, proposal):
     return appointment
 
 
-def _database_now():
-    return scalar("SELECT clock_timestamp()")
-
-
 def _retained_request(request_id):
     return CompanyAuthorityRequest.objects.select_related("withdrawal", "appointment__revocation").get(pk=request_id)
 
@@ -113,7 +109,7 @@ def admit_authority_request(*, requester, request_id, declaration_version, accep
             declaration_text=SIGNUP_DECLARATION_TEXT,
         )
         company.status = CompanyStatus.ACTIVE
-        company.activated_at = _database_now()
+        company.activated_at = scalar("SELECT clock_timestamp()")
         company.lifecycle_revision += 1
         company.save(update_fields=["status", "activated_at", "lifecycle_revision", "updated_at"])
         return _retained_request(proposal.pk)

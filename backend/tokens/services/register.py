@@ -327,18 +327,14 @@ def api_holders(rows) -> list[dict]:
     return [{field: row[field] for field in API_FIELDS} for row in rows]
 
 
-def _summary_rows(register) -> list[list]:
-    return [
-        [ISSUED_SUPPLY_ROW, str(register["issued_supply"])],
-        [LISTED_TOTAL_ROW, str(sum(int(row["balance"]) for row in register["rows"]))],
-    ]
-
-
 def _sheet(register) -> list[list]:
     return (
         [_csv_row(row) for row in register["rows"]]
         + [[]]
-        + _summary_rows(register)
+        + [
+            [ISSUED_SUPPLY_ROW, str(register["issued_supply"])],
+            [LISTED_TOTAL_ROW, str(sum(int(row["balance"]) for row in register["rows"]))],
+        ]
         + former_member_rows(register["former_members"])
     )
 

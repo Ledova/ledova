@@ -73,13 +73,6 @@ ACTIVE_METHODS = {
 }
 
 
-def _require_workflow_actor(actor):
-    if not actor.is_active or not actor.is_staff:
-        raise PermissionDenied("A current active staff account is required for technical company recovery.")
-    if not actor.has_perm("companies.change_company"):
-        raise PermissionDenied("Company recovery requires the current model change permission.")
-
-
 def transition_company(company: Company, method: str, *, actor=None, declaration=None, **kwargs) -> Company:
     if actor is None:
         raise PermissionDenied("An authenticated company actor is required.")
@@ -87,7 +80,10 @@ def transition_company(company: Company, method: str, *, actor=None, declaration
         raise PermissionDenied("Staff can only warn, suspend, delist or recover a company.")
     with company_operation(actor, company.pk, "admin_workflow"), atomic():
         current, actor, _profile = lock_company_actor(actor, company.pk)
-        _require_workflow_actor(actor)
+        if not actor.is_active or not actor.is_staff:
+            raise PermissionDenied("A current active staff account is required for technical company recovery.")
+        if not actor.has_perm("companies.change_company"):
+            raise PermissionDenied("Company recovery requires the current model change permission.")
         if declaration and method in ACTIVE_METHODS.values():
             current._require_status(
                 [state for state, transition in ACTIVE_METHODS.items() if method == transition], CompanyStatus.ACTIVE

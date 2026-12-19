@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from companies.authority_guards import install as install_authority
+from companies.db.guards.authority import install as install_authority
 from shared.db.install import install_database_file
 
 
