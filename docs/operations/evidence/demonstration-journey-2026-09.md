@@ -9,7 +9,7 @@ changes the fixture needs and apply the transfer instruction. It is not the
 company-managed register journey evidence that
 [#873](https://github.com/Ledova/ledova/issues/873) owns. Preserve this evidence;
 the original suite is retired under the
-[11 October policy](../../decisions.md#minimum-tests-and-fresh-migrations).
+[11 October policy](../../decisions.md#tests-within-a-ci-time-budget-and-fresh-migrations).
 
 The original product definition, carried out in
 [#645](https://github.com/Ledova/ledova/issues/645), asked for an incremental
