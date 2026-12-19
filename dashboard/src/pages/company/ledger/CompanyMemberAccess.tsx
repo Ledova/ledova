@@ -3,11 +3,8 @@ import { useEffect, useRef } from 'react';
 import { useRunningAction } from '@hooks/useRunningAction';
 import {
   FIELD_LIMITS,
-  formatDateTime,
-  formatShortDate,
   type OrderSubmissionOwner,
   type TokenHoldersResponse,
-  MEMBER_INVITATION_STATUS_LABELS,
   INVITATION_FIELDS,
   useMemberAccessForm,
   useMemberAccessView,
@@ -19,7 +16,7 @@ import { Actions, FormActions, PageAction } from '@components/Page';
 import { Confirmation } from '@components/Modal';
 import { ErrorSummary } from '@components/ErrorSummary';
 import { useErrorSummary } from '@hooks/useErrorSummary';
-import { MemberAccessHeader, MemberAccessRow } from './MemberAccessRow';
+import { MemberAccessCells, MemberAccessHeader, MemberAccessRow } from './MemberAccessRow';
 
 export function CompanyMemberAccess({
   company,
@@ -94,13 +91,6 @@ export function CompanyMemberAccess({
   }, [view.inviting]);
   const invitations = access.access?.invitations ?? [];
   const associations = access.access?.associations ?? [];
-  const deadline = (item: (typeof invitations)[number]) =>
-    item.status === 'pending' || item.status === 'expired' ? (
-      <>
-        {item.status === 'pending' ? 'Accept before' : 'Deadline'}{' '}
-        <span className="whitespace-nowrap">{formatDateTime(item.acceptanceDeadline)}</span>
-      </>
-    ) : null;
   return (
     <>
       <div className="space-y-4">
@@ -145,20 +135,7 @@ export function CompanyMemberAccess({
               <ul aria-label="Member access records" className="divide-y divide-border-subtle">
                 {associations.map((association) => (
                   <MemberAccessRow key={association.uuid}>
-                    <span className="min-w-0 break-words font-medium">
-                      {memberName(association.member)}
-                      <span className="hidden font-normal text-text-muted md:block">{association.acceptedEmail}</span>
-                    </span>
-                    <span className="hidden tabular-nums text-text-muted md:block">
-                      <span className="sr-only">Linked: </span>
-                      {formatShortDate(association.createdAt)}
-                    </span>
-                    <span className="col-start-2 row-start-1 min-w-0 break-words text-text-muted md:col-auto md:row-auto">
-                      {association.current ? 'Current access' : 'Revoked access'}
-                    </span>
-                    <span className="col-span-2 break-words text-xs text-text-muted md:hidden">
-                      {association.acceptedEmail} · linked {formatShortDate(association.createdAt)}
-                    </span>
+                    <MemberAccessCells name={memberName(association.member)} record={association} />
                     {association.current && view.revokeMember !== association.uuid && (
                       <div className="col-span-2 flex items-start justify-end md:col-span-3 xl:col-span-1">
                         <PageAction
@@ -228,22 +205,7 @@ export function CompanyMemberAccess({
               <ul aria-label="Member invitations" className="divide-y divide-border-subtle">
                 {invitations.map((item) => (
                   <MemberAccessRow key={item.uuid}>
-                    <span className="min-w-0 break-words font-medium">
-                      {memberName(item.member)}
-                      <span className="hidden font-normal text-text-muted md:block">{item.intendedEmail}</span>
-                    </span>
-                    <span className="hidden tabular-nums text-text-muted md:block">
-                      <span className="sr-only">Invited: </span>
-                      {formatShortDate(item.createdAt)}
-                    </span>
-                    <span className="col-start-2 row-start-1 min-w-0 break-words text-text-muted md:col-auto md:row-auto">
-                      {MEMBER_INVITATION_STATUS_LABELS[item.status]}
-                      {deadline(item) && <span className="hidden md:block">{deadline(item)}</span>}
-                    </span>
-                    <span className="col-span-2 break-words text-xs text-text-muted md:hidden">
-                      {item.intendedEmail} · invited {formatShortDate(item.createdAt)}
-                      {deadline(item) && <span className="block">{deadline(item)}</span>}
-                    </span>
+                    <MemberAccessCells name={memberName(item.member)} record={item} />
                     {item.status !== 'accepted' && item.status !== 'revoked' && (
                       <div className="col-span-2 flex items-start justify-end md:col-span-3 xl:col-span-1">
                         <PageAction
