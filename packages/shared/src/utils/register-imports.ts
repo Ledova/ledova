@@ -14,7 +14,7 @@ import { REGISTER_IMPORT_COPY, REGISTER_IMPORT_SOURCE } from '../constants/busin
 import { formatShareCount, sharePercentage } from './formatting';
 import { rowsOf } from './register-commands';
 import { isRegisterImportMemberDocuments } from './register-member-documents';
-import { formatShortDate, isCalendarDate } from './date';
+import { formatDate, formatShortDate, isCalendarDate } from './date';
 
 const MEMBER_TEXT = ['member', 'name', 'residentialAddress', 'shares', 'enteredOn'];
 const FORMER_TEXT = ['name', 'residentialAddress', 'shares', 'ceasedOn'];
@@ -129,6 +129,23 @@ export function memberRecordFacts(member: Pick<RegisterImportMemberRow, 'shares'
     share === 'Not recorded' ? '% of class not recorded' : `${share} of class`,
     member.enteredOn ? `added ${formatShortDate(member.enteredOn)}` : 'date added not recorded',
   ].join(' · ');
+}
+
+export function allotmentFacts(allotment: RegisterImportAllotment) {
+  const rows: [label: string, value: string][] = [
+    ['Allotment date', formatDate(allotment.allottedOn, '—')],
+    ['Shares in allotment', formatShareCount(allotment.shares)],
+    ['Amount paid', allotment.amountPaid],
+    ['Amount unpaid', allotment.amountUnpaid],
+    ['Payment status', allotment.fullyPaid ? 'Fully paid' : 'Not fully paid'],
+    [
+      'Held for someone else?',
+      allotment.beneficiallyHeld === null ? 'Not recorded' : allotment.beneficiallyHeld ? 'No' : 'Yes',
+    ],
+  ];
+  if (allotment.shareReference) rows.push(['Share reference', allotment.shareReference]);
+  if (allotment.certificateReference) rows.push(['Certificate reference', allotment.certificateReference]);
+  return rows;
 }
 
 function allotmentRows(rows: RegisterImportAllotment[] | undefined) {
