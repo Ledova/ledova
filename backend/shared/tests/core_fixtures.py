@@ -312,3 +312,60 @@ class CoreFixtures:
             "authority_evidence": str(authority.pk),
             **changes,
         }
+
+    def transfer_payload(self, evidence, instrument_evidence=None, **changes):
+        return {
+            "operation_id": str(uuid4()),
+            "appointment": str(self.appointment.pk),
+            "token_id": str(self.token.pk),
+            "from_member": str(self.member.pk),
+            "to_member": str(self.member.pk),
+            "new_member": False,
+            "shares": "25",
+            "company_event_on": timezone.now().date().isoformat(),
+            "signed_on": timezone.now().date().isoformat(),
+            "lodged_on": timezone.now().date().isoformat(),
+            "terms": "Synthetic signed instrument",
+            "approving_director": "Synthetic Independent Director",
+            "authority_reference": "SYNTHETIC-CORE-TRANSFER",
+            "reason": "Record the company-approved transfer",
+            "authority_evidence": str(evidence["authority_evidence"]),
+            "instrument_evidence": str(instrument_evidence or evidence["terms_evidence"]),
+            **changes,
+        }
+
+    def award_end_payload(self, award, evidence, **changes):
+        return {
+            "operation_id": str(uuid4()),
+            "appointment": str(self.appointment.pk),
+            "award": award,
+            "unvested_shares": "1",
+            "vested_shares": "0",
+            "company_event_on": timezone.now().date().isoformat(),
+            "reason": "Company ends unissued entitlement",
+            "evidence": str(evidence),
+            **changes,
+        }
+
+    def vesting_reversal_payload(self, vesting, evidence, **changes):
+        return {
+            "operation_id": str(uuid4()),
+            "appointment": str(self.appointment.pk),
+            "vesting": vesting,
+            "reversed_shares": "1",
+            "company_event_on": timezone.now().date().isoformat(),
+            "reason": "Correct vesting",
+            "evidence": str(evidence),
+            **changes,
+        }
+
+    def particulars_change_payload(self, member, **changes):
+        return {
+            "operation_id": str(uuid4()),
+            "appointment": str(self.appointment.pk),
+            "member": str(member),
+            "name": "Synthetic Member",
+            "residential_address": "1 Example Street, Sydney NSW 2000",
+            "expected": {"name": "Synthetic Member", "residential_address": "1 Example Street, Sydney NSW 2000"},
+            **changes,
+        }
