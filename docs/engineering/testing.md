@@ -199,7 +199,7 @@ CI. Check native behaviour separately on a simulator or device.
 
 ## CI
 
-Every pull request, main and manual CI run uses the same lean checks on GitHub's Ubuntu 24.04 runners:
+Every pull request, merge-queue group, main and manual CI run uses the same lean checks on GitHub's Ubuntu 24.04 runners:
 `Source and client checks` runs `make ci-checks` and `Backend verification` runs
 `make backend-test`. These execution jobs use an explicit OS release so a floating runner-label
 upgrade cannot change their system dependency environment. There is no file-based routing and no self-hosted pool
@@ -207,7 +207,8 @@ upgrade cannot change their system dependency environment. There is no file-base
 failed, cancelled or missing required job is a failure, and no rerun is automatic. The
 [PR metadata gate](gates.md#the-pr-metadata-gate) runs as its own workflow. The `main` ruleset
 requires `Django verdict` and the gate's `PR type and issue` check
-([review and merge](../../CONTRIBUTING.md#review-and-merge)).
+([review and merge](../../CONTRIBUTING.md#review-and-merge)). Both checks also report for merge-queue groups,
+so the ruleset can require GitHub's merge queue, which tests each queued PR on top of the latest `main`.
 
 Each job's main step runs under the [CI time budget gate](gates.md#the-ci-time-budget-gate): 7
 minutes for `make ci-checks` and 5 minutes for `make backend-test`, inside the jobs' 10-minute

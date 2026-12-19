@@ -99,7 +99,8 @@ commits read. It matches only GitHub's documented spellings and the issue-URL fo
 `Closes#N` pass, and a message edited at merge time is not checked. The `PR metadata` workflow runs
 on creation, edits, new commits, reopening and readiness changes, including bot PRs, under
 `pull_request_target` with read-only permissions: it checks out only the default branch and fetches
-titles, bodies and commits as data. The check needs GitHub access and is not part of `make check`;
+titles, bodies and commits as data. For a merge-queue group the workflow also runs, but passes
+without checking, because each queued PR passed it before it was queued. The check needs GitHub access and is not part of `make check`;
 locally, run `python scripts/check-pr-metadata.py --repository OWNER/REPO --pr NUMBER` with an
 authenticated `gh`. It verifies traceability, not whether the issue is a sensible match; review owns
 that.
