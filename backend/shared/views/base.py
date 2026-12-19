@@ -1,4 +1,4 @@
-from rest_framework import mixins, viewsets
+from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated
 
 from shared.views.principal import SetsThePrincipalOnTheConnection
@@ -8,10 +8,6 @@ from shared.views.scope import PolicyQuerysets
 class AuthenticatedGenericViewSet(PolicyQuerysets, SetsThePrincipalOnTheConnection, viewsets.GenericViewSet):
     abstract = True
     permission_classes = [IsAuthenticated]
-
-
-class AuthenticatedListViewSet(mixins.ListModelMixin, AuthenticatedGenericViewSet):
-    abstract = True
 
 
 class AuthenticatedModelViewSet(PolicyQuerysets, SetsThePrincipalOnTheConnection, viewsets.ModelViewSet):
