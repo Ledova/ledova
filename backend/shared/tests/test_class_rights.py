@@ -30,17 +30,21 @@ class ClassRightsTest(CoreFixtures, APITransactionTestCase):
         self.assertEqual(initial.json()["results"], [])
         self.assertEqual(initial.json()["administrationAppointment"], str(self.appointment.pk))
         raw = pdf_bytes()
-        upload = self.client.post(
-            "/api/v1/tokens/register-evidence/",
-            {
-                "company_id": str(self.company.pk),
-                "appointment": str(self.appointment.pk),
-                "kind": "class_rights",
-                "idempotency_key": str(uuid4()),
-                "file": SimpleUploadedFile("Synthetic constitution.pdf", raw, content_type="application/pdf"),
-            },
-            format="multipart",
-        )
+
+        def upload_evidence(filename, appointment):
+            return self.client.post(
+                "/api/v1/tokens/register-evidence/",
+                {
+                    "company_id": str(self.company.pk),
+                    "appointment": str(appointment),
+                    "kind": "class_rights",
+                    "idempotency_key": str(uuid4()),
+                    "file": SimpleUploadedFile(filename, raw, content_type="application/pdf"),
+                },
+                format="multipart",
+            )
+
+        upload = upload_evidence("Synthetic constitution.pdf", self.appointment.pk)
         self.assertEqual(upload.status_code, 201, upload.content)
         self.scanner.assert_called()
         document_id = upload.json()["uuid"]
@@ -284,17 +288,7 @@ class ClassRightsTest(CoreFixtures, APITransactionTestCase):
         readable_file = self.client.get(file_endpoint, file_query)
         self.assertEqual(readable_file.status_code, 200)
         self.assertEqual(b"".join(readable_file.streaming_content), raw)
-        refused_upload = self.client.post(
-            "/api/v1/tokens/register-evidence/",
-            {
-                "company_id": str(self.company.pk),
-                "appointment": accepted.json()["uuid"],
-                "kind": "class_rights",
-                "idempotency_key": str(uuid4()),
-                "file": SimpleUploadedFile("Not authorised.pdf", raw, content_type="application/pdf"),
-            },
-            format="multipart",
-        )
+        refused_upload = upload_evidence("Not authorised.pdf", accepted.json()["uuid"])
         self.assertEqual(refused_upload.status_code, 404, refused_upload.content)
         refused = self.client.post(
             endpoint,

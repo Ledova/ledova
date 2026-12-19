@@ -1,6 +1,5 @@
 from rest_framework.routers import DefaultRouter
 
-from tokens import views
 from tokens.views.member_access import (
     MemberAssociationViewSet,
     MemberInvitationViewSet,
@@ -20,6 +19,7 @@ from tokens.views.register_member_document import RegisterMemberDocumentViewSet
 from tokens.views.register_particulars import RegisterParticularsChangeViewSet
 from tokens.views.register_person import RegisterPersonViewSet
 from tokens.views.register_transfer import RegisterTransferViewSet
+from tokens.views.share_token import ShareTokenViewSet
 
 app_name = "tokens"
 
@@ -45,6 +45,6 @@ router.register(r"register-member-documents", RegisterMemberDocumentViewSet, bas
 router.register(
     r"register-particulars-changes", RegisterParticularsChangeViewSet, basename="register-particulars-changes"
 )
-router.register(r"", views.ShareTokenViewSet, basename="tokens")
+router.register(r"", ShareTokenViewSet, basename="tokens")
 
 urlpatterns = router.urls

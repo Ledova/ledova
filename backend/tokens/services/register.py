@@ -33,12 +33,6 @@ from tokens.services.register_events import with_company_event_dates
 
 ZERO = Decimal("0.00")
 
-SOURCE_STORED = "stored"
-
-SOURCE_LABELS = {
-    SOURCE_STORED: "Stored register",
-}
-
 ISSUED_SUPPLY_ROW = "Issued supply"
 LISTED_TOTAL_ROW = "Held by listed members"
 FORMER_MEMBERS_HEADING = "Former members (retained under s169(7) of the Corporations Act)"
@@ -222,7 +216,7 @@ def _stored_register(token):
                 "name": person.name or None,
                 "balance": str(shares),
                 "percentage": round(shares / issued * 100, 2) if issued else 0,
-                "source": SOURCE_STORED,
+                "source": "stored",
                 "holder_type": person.holder_type,
                 "holder_type_display": HolderType(person.holder_type).label,
                 "identity_source": IDENTITY_LABELS[person.source],
@@ -374,7 +368,7 @@ def _csv_row(row) -> list:
             row["share_class"],
             row["balance"],
             f"{row['percentage']}%",
-            SOURCE_LABELS[row["source"]],
+            "Stored register",
             row["identity_source"],
             row["entered_on"].isoformat(),
             "" if row["amount_paid"] is None else f"{row['amount_paid']:.2f}",

@@ -1,5 +1,20 @@
 import { TestRouter } from '../../../testSupport/TestRouter';
 import { cleanupAndClear } from '../../../testSupport/cleanup';
+import {
+  APPOINTMENTS,
+  CompanyContextLinks,
+  IMPORTS,
+  LedgerLocation,
+  NO_REGISTER,
+  PARTICULARS,
+  PROFILES,
+  REGISTER,
+  harbour,
+  inland,
+  noCommands,
+  page,
+  register,
+} from '../../../testSupport/ledger';
 
 import {
   COMPANY_TOKEN_ENDPOINTS,
@@ -45,7 +60,7 @@ import apiClient from '@services/apiClient';
 import { QueryClient, QueryClientProvider, focusManager, onlineManager } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { Link, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import CompanyRegisterPage from '.';
 import CompanyShareholderPage from './member';
@@ -67,78 +82,7 @@ import {
 
 const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() }));
 vi.mock('@services/apiClient', () => ({ default: api }));
-const REGISTER = COMPANY_TOKEN_ENDPOINTS.REGISTER;
-const IMPORTS = COMPANY_TOKEN_ENDPOINTS.REGISTER_IMPORTS;
-const GRANTS = COMPANY_TOKEN_ENDPOINTS.REGISTER_GRANTS;
-const TRANSFERS = COMPANY_TOKEN_ENDPOINTS.REGISTER_TRANSFERS;
-const PARTICULARS = COMPANY_TOKEN_ENDPOINTS.REGISTER_PARTICULARS_CHANGES;
-const APPOINTMENTS = '/api/v1/company-authority/appointments/';
-const PROFILES = '/api/user-profiles/';
-const NO_REGISTER = REGISTER_COPY.NO_REGISTER;
 let client: QueryClient;
-
-interface Listed {
-  uuid: string;
-  companyUuid: string;
-  companyName: string;
-}
-
-const harbour = (uuid: string): Listed => ({ uuid, companyUuid: 'harbour', companyName: 'Harbour Example Pty Ltd' });
-const inland = (uuid: string): Listed => ({ uuid, companyUuid: 'inland', companyName: 'Inland Example Pty Ltd' });
-
-function register(uuid = 'ordinary', overrides: Partial<TokenHoldersResponse> = {}): TokenHoldersResponse {
-  return {
-    token: {
-      uuid,
-      name: uuid === 'ordinary' ? 'Ordinary shares' : 'Preference shares',
-      symbol: uuid.toUpperCase(),
-    },
-    initialized: true,
-    issuedSupply: '9007199254740993',
-    holders: [
-      {
-        member: 'member-one',
-        name: 'Example Member',
-        holderType: 'member',
-        balance: '9007199254740993',
-        shareClass: 'Ordinary shares',
-        source: 'register',
-        identitySource: 'particulars',
-        enteredOn: '2026-09-01',
-        percentage: 100,
-      },
-    ],
-    totalHolders: 1,
-    formerMembers: [],
-    formerMembersAsAt: null,
-    ...overrides,
-  };
-}
-
-function page(classes: Listed[] = [harbour('ordinary')], next: string | null = null) {
-  return { data: { results: classes, count: classes.length, next, previous: null } };
-}
-
-function noCommands(url: string) {
-  return [IMPORTS, GRANTS, TRANSFERS, PARTICULARS, APPOINTMENTS].includes(url) || url.endsWith('/register/entries/')
-    ? { data: { results: [], count: 0, next: null, previous: null } }
-    : null;
-}
-
-function LedgerLocation() {
-  const location = useLocation();
-  return <output aria-label="Ledger location">{JSON.stringify(location)}</output>;
-}
-
-function CompanyContextLinks() {
-  const location = useLocation();
-  return (
-    <>
-      <Link to={{ search: '?company=harbour', hash: location.hash }}>Use Harbour company</Link>
-      <Link to={{ search: '?company=inland', hash: location.hash }}>Use Inland company</Link>
-    </>
-  );
-}
 
 function show(
   role: AccountRole = 'company',
