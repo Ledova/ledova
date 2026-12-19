@@ -4,13 +4,18 @@ import { CaretDownIcon, CaretUpIcon } from 'phosphor-react-native';
 import type { UseMutationResult } from '@tanstack/react-query';
 import {
   REGISTER_COPY,
+  STAGE_TONES,
   decisionTrailRows,
   apiErrorSentence,
+  formatDateTime,
   type RecordSummaryProps,
+  type RegisterAllotment,
   type RegisterDecisionKind,
+  type RegisterGrant,
   type RegisterProposal,
+  type RegisterTransfer,
 } from '@ledova/shared';
-import { Action, Actions, Fact, Status, ErrorText } from '../../components/Ledger';
+import { Action, Actions, Fact, Rows, Status, ErrorText } from '../../components/Ledger';
 import { useAppTheme } from '../../contexts';
 import { useLedgerStyles } from './useLedgerStyles';
 
@@ -90,6 +95,25 @@ export function decisionTrail(
       {row.text}
     </Fact>
   ));
+}
+
+export function ProposalMeta(
+  proposal: RegisterAllotment | RegisterGrant | RegisterTransfer,
+  copy: { STAGES: Record<string, string>; AUTHORITY_REFERENCE: string; REASON: string },
+  labels: Record<RegisterDecisionKind, string>,
+) {
+  return (
+    <Rows>
+      <Fact label="Stage">
+        <Status tone={STAGE_TONES[proposal.stage] ?? 'waiting'}>{copy.STAGES[proposal.stage] ?? proposal.stage}</Status>
+      </Fact>
+      <Fact label="Prepared by">{proposal.preparedByName || 'Name not recorded'}</Fact>
+      <Fact label="Prepared on">{formatDateTime(proposal.createdAt)}</Fact>
+      <Fact label={copy.AUTHORITY_REFERENCE}>{proposal.authorityReference}</Fact>
+      <Fact label={copy.REASON}>{proposal.reason}</Fact>
+      {decisionTrail(proposal, labels)}
+    </Rows>
+  );
 }
 
 export function DocumentActions<Kind extends string>({

@@ -3,7 +3,6 @@ import { Text, View, type ViewInstance } from 'react-native';
 import {
   REGISTER_TRANSFER_COPY as COPY,
   transferDecisions,
-  STAGE_TONES,
   TRANSFER_GROUPS,
   formatDate,
   formatDateTime,
@@ -16,10 +15,10 @@ import {
   type RegisterTransfer,
   type RegisterTransferDecisionPreview,
 } from '@ledova/shared';
-import { Fact, ledgerDateFact, Outcome, Rows, Section, Status } from '../../components/Ledger';
+import { Fact, ledgerDateFact, Outcome, Rows, Section } from '../../components/Ledger';
 import { SHARE_SHEET_FILES } from '../../services/documentCopies';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
-import { DocumentActions, RecordShell, RecordSummary, decisionTrail } from './IssueRecord';
+import { DocumentActions, ProposalMeta, RecordShell, RecordSummary } from './IssueRecord';
 import { Details, Group } from './IssueReviews';
 import { RegisterDecisions } from './RegisterDecisions';
 import { useLedgerStyles } from './useLedgerStyles';
@@ -145,18 +144,7 @@ export function TransferRecord({
             facts={`Non-paid transfer · ${formatShortDate(transfer.companyEventOn, 'Date not recorded')}`}
             status={decisionStatus(transfer.stage, TRANSFER_GROUPS, COPY.STAGES, 'Ready to complete')}
           >
-            <Rows>
-              <Fact label="Stage">
-                <Status tone={STAGE_TONES[transfer.stage] ?? 'waiting'}>
-                  {COPY.STAGES[transfer.stage] ?? transfer.stage}
-                </Status>
-              </Fact>
-              <Fact label="Prepared by">{transfer.preparedByName || 'Name not recorded'}</Fact>
-              <Fact label="Prepared on">{formatDateTime(transfer.createdAt)}</Fact>
-              <Fact label={COPY.AUTHORITY_REFERENCE}>{transfer.authorityReference}</Fact>
-              <Fact label={COPY.REASON}>{transfer.reason}</Fact>
-              {decisionTrail(transfer, DECISION_COPY.DECISIONS)}
-            </Rows>
+            {ProposalMeta(transfer, COPY, DECISION_COPY.DECISIONS)}
             <Rows>
               <Fact label={COPY.FROM}>{transfer.fromName || 'Name not recorded'}</Fact>
               <Fact label="Transferor residential address">{transfer.fromResidentialAddress}</Fact>

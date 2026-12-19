@@ -4,7 +4,6 @@ import {
   REGISTER_ALLOTMENT_COPY as COPY,
   allotmentDecisions,
   allotmentStageSummary,
-  STAGE_TONES,
   formatDate,
   formatDateTime,
   formatMoney,
@@ -17,10 +16,10 @@ import {
   type RegisterDecisionKind,
   type RegisterSteps,
 } from '@ledova/shared';
-import { Fact, ledgerDateFact, Rows, Status } from '../../components/Ledger';
+import { Fact, ledgerDateFact, Rows } from '../../components/Ledger';
 import { SHARE_SHEET_FILES } from '../../services/documentCopies';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
-import { DocumentActions, RecordShell, RecordSummary, decisionTrail } from './IssueRecord';
+import { DocumentActions, ProposalMeta, RecordShell, RecordSummary } from './IssueRecord';
 import { AllotmentReview } from './IssueReviews';
 import { RegisterDecisions } from './RegisterDecisions';
 import { useLedgerStyles } from './useLedgerStyles';
@@ -63,7 +62,6 @@ export function AllotmentRecord({
   const { family, steps: decisionSteps, guard: decisionGuard } = allotmentDecisions(steps, newEffectGuard);
   const reviewChanged = useRecordReviewChange(allotment.uuid, onReviewChange);
   const inReview = reviewing === allotment.uuid;
-  const stage = COPY.STAGES[allotment.stage] ?? allotment.stage;
   const documentsView = <DocumentActions kinds={DOCUMENTS} context={context} download={download} />;
   return (
     <RecordShell
@@ -82,16 +80,7 @@ export function AllotmentRecord({
             status={decisionStatus(allotment.stage, ISSUE_GROUPS, COPY.STAGES, 'Ready to complete')}
           >
             <Text style={look.muted}>{allotmentStageSummary(allotment)}</Text>
-            <Rows>
-              <Fact label="Stage">
-                <Status tone={STAGE_TONES[allotment.stage] ?? 'waiting'}>{stage}</Status>
-              </Fact>
-              <Fact label="Prepared by">{allotment.preparedByName || 'Name not recorded'}</Fact>
-              <Fact label="Prepared on">{formatDateTime(allotment.createdAt)}</Fact>
-              <Fact label={COPY.AUTHORITY_REFERENCE}>{allotment.authorityReference}</Fact>
-              <Fact label={COPY.REASON}>{allotment.reason}</Fact>
-              {decisionTrail(allotment, DECISION_COPY.DECISIONS)}
-            </Rows>
+            {ProposalMeta(allotment, COPY, DECISION_COPY.DECISIONS)}
             <Rows>
               <Fact label="Investor/member">{allotment.name}</Fact>
               <Fact label="Residential address">{allotment.residentialAddress}</Fact>

@@ -4,7 +4,6 @@ import {
   REGISTER_GRANT_COPY as COPY,
   grantDecisions,
   grantStageSummary,
-  STAGE_TONES,
   formatDate,
   formatDateTime,
   formatShortDate,
@@ -16,10 +15,10 @@ import {
   type RegisterGrant,
   type RegisterSteps,
 } from '@ledova/shared';
-import { Fact, ledgerDateFact, Rows, Status } from '../../components/Ledger';
+import { Fact, ledgerDateFact, Rows } from '../../components/Ledger';
 import { SHARE_SHEET_FILES } from '../../services/documentCopies';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
-import { DocumentActions, RecordShell, RecordSummary, decisionTrail } from './IssueRecord';
+import { DocumentActions, ProposalMeta, RecordShell, RecordSummary } from './IssueRecord';
 import { GrantReview } from './IssueReviews';
 import { RegisterDecisions } from './RegisterDecisions';
 import { useLedgerStyles } from './useLedgerStyles';
@@ -68,7 +67,6 @@ export function GrantRecord({
     : (['authority', 'terms'] as const);
   const reviewChanged = useRecordReviewChange(grant.uuid, onReviewChange);
   const inReview = reviewing === grant.uuid;
-  const stage = COPY.STAGES[grant.stage] ?? grant.stage;
   const documentsView = <DocumentActions kinds={documents} context={context} download={download} />;
   return (
     <RecordShell
@@ -86,16 +84,7 @@ export function GrantRecord({
             status={decisionStatus(grant.stage, ISSUE_GROUPS, COPY.STAGES)}
           >
             <Text style={look.muted}>{grantStageSummary(grant)}</Text>
-            <Rows>
-              <Fact label="Stage">
-                <Status tone={STAGE_TONES[grant.stage] ?? 'waiting'}>{stage}</Status>
-              </Fact>
-              <Fact label="Prepared by">{grant.preparedByName || 'Name not recorded'}</Fact>
-              <Fact label="Prepared on">{formatDateTime(grant.createdAt)}</Fact>
-              <Fact label={COPY.AUTHORITY_REFERENCE}>{grant.authorityReference}</Fact>
-              <Fact label={COPY.REASON}>{grant.reason}</Fact>
-              {decisionTrail(grant, DECISION_COPY.DECISIONS)}
-            </Rows>
+            {ProposalMeta(grant, COPY, DECISION_COPY.DECISIONS)}
             <Rows>
               {!!grant.award && <Fact label="Source">Employee award</Fact>}
               <Fact label="Member">{grant.name}</Fact>
