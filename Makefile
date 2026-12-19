@@ -57,7 +57,7 @@ help:
 	@echo "  make dev-up                   Start the local Docker Compose stack"
 	@echo "  make dev-down                 Stop the local Docker Compose stack"
 	@echo "  make dev-logs                 Follow local stack logs"
-	@echo "  make dev-seed                 Pause the worker, create or refresh the synthetic demo data, restart the worker"
+	@echo "  make dev-seed                 Stop the worker, create or refresh the synthetic demo data, restart the worker"
 	@echo "  make dev-clean                Stop the local stack and delete its volumes and built images (asks first)"
 	@echo "  make docker-prune             Remove dangling images, unused unnamed volumes and build cache machine-wide (asks first)"
 
