@@ -20,12 +20,11 @@ from companies.services.administration import (
 )
 from companies.services.authority_requests import (
     _locked_requester,
-    _requester_principal,
     _require_requester,
     _snapshots,
 )
 from companies.validators import registered_acn_conflicts
-from shared.db import atomic, scalar, use_app, use_operator
+from shared.db import atomic, requester_principal, scalar, use_app, use_operator
 
 DECLARATION_VERSION = "2026-10-04"
 DECLARATION_TEXT = (
@@ -90,7 +89,7 @@ def _retained_request(request_id):
 def admit_authority_request(*, requester, request_id, declaration_version, accept_declaration):
     _require_requester(requester)
     _require_declaration(declaration_version, accept_declaration, version=SIGNUP_DECLARATION_VERSION)
-    with use_app(), _requester_principal(requester.pk):
+    with use_app(), requester_principal(requester.pk):
         requested = get_object_or_404(CompanyAuthorityRequest.objects.filter(requester=requester), pk=request_id)
     with company_operation(requester, requested.company_id, "admission"), registered_acn_conflicts(), atomic():
         actor, profile, company, proposal = _locked_request(requester, request_id)
@@ -116,7 +115,7 @@ def admit_authority_request(*, requester, request_id, declaration_version, accep
 
 
 def is_company_appointment_effective(appointment):
-    with use_app(), _requester_principal(appointment.appointee_id):
+    with use_app(), requester_principal(appointment.appointee_id):
         return (
             CompanyAppointment.objects.current_for(appointment.appointee, appointment.company_id, at=timezone.now())
             .filter(pk=appointment.pk)
@@ -126,9 +125,9 @@ def is_company_appointment_effective(appointment):
 
 def revoke_authority_request(*, requester, request_id):
     _require_requester(requester)
-    with use_app(), _requester_principal(requester.pk):
+    with use_app(), requester_principal(requester.pk):
         get_object_or_404(CompanyAuthorityRequest.objects.filter(requester=requester), pk=request_id)
-    with use_operator(), _requester_principal(requester.pk), atomic():
+    with use_operator(), requester_principal(requester.pk), atomic():
         actor, profile, company, proposal = _locked_request(requester, request_id)
         appointment = CompanyAppointment.objects.select_for_update().filter(request=proposal).first()
         if appointment is None:
