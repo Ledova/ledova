@@ -59,19 +59,6 @@ def discard(*files):
             stored.storage.delete(stored.name)
 
 
-def _retained(prior, company, kind, appointment, size, mime_type, digest):
-    if (prior.company_id, prior.kind, prior.appointment_id, prior.file_size, prior.mime_type, prior.sha256) != (
-        company.pk,
-        kind,
-        appointment.pk,
-        size,
-        mime_type,
-        digest,
-    ):
-        raise RegisterChangeConflict()
-    return prior
-
-
 def retain_register_evidence(*, actor, company_id, appointment, kind, idempotency_key, name, raw, mime_type):
     if kind not in RegisterEvidenceKind.values:
         raise ValidationError(
@@ -91,7 +78,23 @@ def retain_register_evidence(*, actor, company_id, appointment, kind, idempotenc
             )
             prior = RegisterEvidence.objects.filter(uploaded_by=current_actor, idempotency_key=idempotency_key).first()
             if prior is not None:
-                return _retained(prior, company, kind, source, len(raw), mime_type, digest), False
+                if (
+                    prior.company_id,
+                    prior.kind,
+                    prior.appointment_id,
+                    prior.file_size,
+                    prior.mime_type,
+                    prior.sha256,
+                ) != (
+                    company.pk,
+                    kind,
+                    source.pk,
+                    len(raw),
+                    mime_type,
+                    digest,
+                ):
+                    raise RegisterChangeConflict()
+                return prior, False
             evidence = RegisterEvidence(
                 company=company,
                 kind=kind,
