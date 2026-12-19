@@ -20,6 +20,16 @@ User = get_user_model()
 logger = logging.getLogger(__name__)
 
 
+def require_live_session(session_jti, *, user_active=True):
+    if not user_active or not TokenService.is_session_live(session_jti):
+        raise AuthenticationFailed("Your session has expired. Sign in again.")
+
+
+def require_current_password(user, current_password):
+    if not user.check_password(current_password):
+        raise serializers.ValidationError({"current_password": ["Current password is incorrect."]})
+
+
 def resolve_signup_email(email):
     try:
         destination_key = normalize_email(email)
@@ -93,10 +103,8 @@ class SessionService:
     @atomic()
     def change_password(*, user_id, session_jti, current_password, new_password):
         user = User.objects.select_for_update().filter(pk=user_id, is_active=True).first()
-        if user is None or not TokenService.is_session_live(session_jti):
-            raise AuthenticationFailed("Your session has expired. Sign in again.")
-        if not user.check_password(current_password):
-            raise serializers.ValidationError({"current_password": ["Current password is incorrect."]})
+        require_live_session(session_jti, user_active=user is not None)
+        require_current_password(user, current_password)
         validate_new_password(new_password, user=user, field="new_password")
         user.set_password(new_password)
         user.save(update_fields=["password"])
