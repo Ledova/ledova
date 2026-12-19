@@ -581,6 +581,32 @@ class RegisterMirrorTest(CoreFixtures, APITransactionTestCase):
         payload["members"] = [
             {key: value for key, value in row.items() if key != "amount_paid"} for row in original.members
         ]
+
+        def raw_import(members, reference, reason):
+            with self.assertRaises(DatabaseError), register_command(
+                self.owner, self.company.pk, "register_import_prepare"
+            ):
+                RegisterImport.objects.create(
+                    company=self.company,
+                    token=self.token,
+                    as_at=timezone.now().date(),
+                    members=members,
+                    former_members=[],
+                    source_reference=reference,
+                    source_confirmed=True,
+                    authority="company_records",
+                    authority_reference=reference,
+                    reason=reason,
+                    preparing_appointment=self.appointment,
+                    correction_of=original,
+                    base_sequence=self.token.stored_register.sequence,
+                    base_hash=self.token.stored_register.head_hash,
+                    submitted_by=self.owner,
+                    evidence_fingerprint="",
+                    asic_fingerprint="",
+                    evidence_snapshot=None,
+                )
+
         invalid_members = []
         for field, value in (
             ("amount_unpaid", None),
@@ -594,56 +620,14 @@ class RegisterMirrorTest(CoreFixtures, APITransactionTestCase):
         del missing_status[0]["allotments"][0]["beneficially_held"]
         invalid_members.append(missing_status)
         for raw_members in invalid_members:
-            with self.assertRaises(DatabaseError), register_command(
-                self.owner, self.company.pk, "register_import_prepare"
-            ):
-                RegisterImport.objects.create(
-                    company=self.company,
-                    token=self.token,
-                    as_at=timezone.now().date(),
-                    members=raw_members,
-                    former_members=[],
-                    source_reference="SYNTHETIC-RAW-MIRROR",
-                    source_confirmed=True,
-                    authority="company_records",
-                    authority_reference="SYNTHETIC-RAW-MIRROR",
-                    reason="Malformed copied records",
-                    preparing_appointment=self.appointment,
-                    correction_of=original,
-                    base_sequence=self.token.stored_register.sequence,
-                    base_hash=self.token.stored_register.head_hash,
-                    submitted_by=self.owner,
-                    evidence_fingerprint="",
-                    asic_fingerprint="",
-                    evidence_snapshot=None,
-                )
+            raw_import(raw_members, "SYNTHETIC-RAW-MIRROR", "Malformed copied records")
             invalid = deepcopy(payload)
             invalid["members"] = [
                 {key: value for key, value in row.items() if key != "amount_paid"} for row in raw_members
             ]
             refused = self.client.post(endpoint, invalid, format="json")
             self.assertEqual(refused.status_code, 400, refused.content)
-        with self.assertRaises(DatabaseError), register_command(self.owner, self.company.pk, "register_import_prepare"):
-            RegisterImport.objects.create(
-                company=self.company,
-                token=self.token,
-                as_at=timezone.now().date(),
-                members=[],
-                former_members=[],
-                source_reference="SYNTHETIC-EMPTY-CORRECTION",
-                source_confirmed=True,
-                authority="company_records",
-                authority_reference="SYNTHETIC-EMPTY-CORRECTION",
-                reason="Refuse erasing a populated opening",
-                preparing_appointment=self.appointment,
-                correction_of=original,
-                base_sequence=self.token.stored_register.sequence,
-                base_hash=self.token.stored_register.head_hash,
-                submitted_by=self.owner,
-                evidence_fingerprint="",
-                asic_fingerprint="",
-                evidence_snapshot=None,
-            )
+        raw_import([], "SYNTHETIC-EMPTY-CORRECTION", "Refuse erasing a populated opening")
         too_many = deepcopy(payload)
         too_many["members"][0]["shares"] = str(MAX_UINT256 + 1)
         refused = self.client.post(endpoint, too_many, format="json")
