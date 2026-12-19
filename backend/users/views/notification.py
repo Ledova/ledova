@@ -1,10 +1,10 @@
 from drf_spectacular.utils import extend_schema
-from rest_framework import status
+from rest_framework import mixins, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from shared.api.validation import validated
-from shared.views.base import AuthenticatedListViewSet
+from shared.views.base import AuthenticatedGenericViewSet
 from users.filters import NotificationFilter
 from users.models.notification import Notification
 from users.serializers.notification import (
@@ -14,7 +14,7 @@ from users.serializers.notification import (
 )
 
 
-class NotificationViewSet(AuthenticatedListViewSet):
+class NotificationViewSet(mixins.ListModelMixin, AuthenticatedGenericViewSet):
     serializer_class = NotificationSerializer
     filterset_class = NotificationFilter
     http_method_names = ["get", "patch", "post", "head", "options"]
