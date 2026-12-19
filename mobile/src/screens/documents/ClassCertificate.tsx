@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Text, View } from 'react-native';
 import {
   canPrepareCertificate,
@@ -7,6 +7,7 @@ import {
   formatDateTime,
   formatRegisterChanges,
   useClassCertificate,
+  useHeldChange,
   type ClassCertificateFormProps,
   type ClassCertificateProps,
   type ClassCertificateSource,
@@ -32,10 +33,7 @@ export function ClassCertificate({ sourceKey, onEditingChange, ...source }: Clas
 
 function CertificateRequest({ onEditingChange, ...source }: ClassCertificateSource & Editing) {
   const [open, setOpen] = useState(false);
-  useEffect(() => {
-    onEditingChange(source.entry.uuid, open);
-    return () => onEditingChange(source.entry.uuid, false);
-  }, [onEditingChange, open, source.entry.uuid]);
+  useHeldChange(open, (value) => onEditingChange(source.entry.uuid, value), [onEditingChange, open, source.entry.uuid]);
   return open ? (
     <CertificateForm {...source} close={() => setOpen(false)} />
   ) : (

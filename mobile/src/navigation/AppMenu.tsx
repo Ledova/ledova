@@ -1,103 +1,16 @@
-import { workspaceGroup, workspaceViews } from '@ledova/shared';
-import { useEffect, useState, type ComponentType } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, Easing, Modal, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import {
-  BookOpenIcon,
-  CaretDownIcon,
-  CaretRightIcon,
-  FilesIcon,
-  GearIcon,
-  HouseIcon,
-  ListIcon,
-  SignOutIcon,
-  UsersThreeIcon,
-  XIcon,
-  type IconProps,
-} from 'phosphor-react-native';
+import { ListIcon, SignOutIcon, XIcon } from 'phosphor-react-native';
 import { useAppTheme, useMemberRecordsState } from '../contexts';
 import { SignOutModal } from '../components/auth/SignOutModal';
 import { AppearanceButton, Wordmark } from '../components/header';
 import { useSignOut } from '../hooks/useSignOut';
 import { useUserProfile } from '../hooks/useUserProfile';
+import { MenuEntries } from './MenuEntries';
+import { activeMenuRoute, menuAccess, type MenuRoute, type Section } from './menuModel';
 
-export type Section = 'Dashboard' | 'Ledger' | 'Shareholders' | 'Documents' | 'Settings';
-
-export type MenuRoute =
-  | 'Dashboard'
-  | 'Ledger'
-  | 'Activity'
-  | 'Shareholders'
-  | 'EmployeeScheme'
-  | 'MemberAccess'
-  | 'Certificates'
-  | 'InspectionCopies'
-  | 'CompanyPack'
-  | 'Settings'
-  | 'Account'
-  | 'DataPrivacy'
-  | 'Team';
-
-type MenuChild = {
-  route: MenuRoute;
-  label: string;
-  hint?: string;
-  overview?: boolean;
-};
-
-type MenuItem = { name: Section; label: string; icon: ComponentType<IconProps> } & (
-  { route: MenuRoute; items?: never } | { route?: never; items: MenuChild[] }
-);
-
-const sections = (canReadRegister: boolean): MenuItem[] => [
-  { name: 'Dashboard', label: 'Dashboard', icon: HouseIcon, route: 'Dashboard' },
-  ...(canReadRegister
-    ? [
-        {
-          name: 'Ledger' as const,
-          label: 'Ledger',
-          icon: BookOpenIcon,
-          items: [
-            { route: 'Ledger' as const, label: 'Share classes', overview: true },
-            { route: 'Activity' as const, label: 'Activity' },
-          ],
-        },
-        {
-          name: 'Shareholders' as const,
-          label: 'Shareholders',
-          icon: UsersThreeIcon,
-          items: [
-            { route: 'Shareholders' as const, label: 'All shareholders', overview: true },
-            { route: 'EmployeeScheme' as const, label: 'Employee awards', hint: 'Employee share scheme' },
-          ],
-        },
-      ]
-    : []),
-  canReadRegister
-    ? {
-        name: 'Documents',
-        label: 'Documents',
-        icon: FilesIcon,
-        items: [
-          { route: 'Certificates', label: 'Certificates' },
-          { route: 'InspectionCopies', label: 'Reports' },
-        ],
-      }
-    : { name: 'Documents', label: 'Documents', icon: FilesIcon, route: 'Certificates' },
-];
-
-const yours = (access: 'Team' | 'MemberAccess' | undefined): MenuItem[] => [
-  {
-    name: 'Settings',
-    label: 'Settings',
-    icon: GearIcon,
-    items: [
-      { route: 'Settings', label: 'Profile' },
-      ...(access ? [{ route: access, label: 'Access' }] : []),
-      { route: 'DataPrivacy', label: 'Data and privacy' },
-    ],
-  },
-];
+export type { MenuRoute, Section } from './menuModel';
 
 const MENU_WIDTH = 208;
 
@@ -150,93 +63,10 @@ export function AppMenu({
       if (finished && !visible) setShown(false);
     });
   }, [progress, visible]);
-  const access = workspaceViews(company).Access[0]?.route;
-  const activeRoute = workspaceGroup(company, route)?.[1][0]?.route ?? route;
+  const access = menuAccess(company);
+  const activeRoute = activeMenuRoute(company, route);
   const person = userProfile?.fullName?.trim() || userProfile?.email;
-  const currentBackground = theme.mode === 'dark' ? theme.colors.brand.tint : `${theme.colors.brand.mid}1a`;
-  const row = (here: boolean) => ({
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    gap: theme.spacing.smd,
-    paddingHorizontal: theme.spacing.smd,
-    paddingVertical: 10,
-    borderRadius: theme.borderRadius.md,
-    backgroundColor: here ? currentBackground : theme.colors.utility.transparent,
-  });
-  const label = (active: boolean) => ({
-    fontFamily: theme.fontFamily.medium,
-    fontSize: theme.fontSize.sm,
-    color: active ? theme.colors.brand.light : theme.colors.text.secondary,
-  });
-  const item = (section: MenuItem) => {
-    const active = section.name === current;
-    const Icon = section.icon;
-    if (!section.items) {
-      const here = active;
-      return (
-        <TouchableOpacity
-          key={section.name}
-          accessibilityRole="button"
-          accessibilityState={{ selected: here }}
-          onPress={() => onSelect(section.route)}
-          style={row(here)}
-        >
-          <Icon
-            size={theme.icon.sizes.md}
-            color={here ? theme.colors.brand.light : theme.colors.text.secondary}
-            weight={active ? 'fill' : 'regular'}
-          />
-          <Text style={label(here)}>{section.label}</Text>
-        </TouchableOpacity>
-      );
-    }
-    const children = section.items;
-    const listed = children.some((child) => child.route === activeRoute);
-    const expanded = toggled[section.name] ?? active;
-    const Caret = expanded ? CaretDownIcon : CaretRightIcon;
-    return (
-      <View key={section.name}>
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityState={{ expanded }}
-          onPress={() => setToggled((shown) => ({ ...shown, [section.name]: !expanded }))}
-          style={row(false)}
-        >
-          <Icon size={theme.icon.sizes.md} color={theme.colors.text.secondary} weight={active ? 'fill' : 'regular'} />
-          <Text style={[label(false), { flex: 1 }]}>{section.label}</Text>
-          <Caret size={theme.icon.sizes.sm} color={theme.colors.text.secondary} />
-        </TouchableOpacity>
-        {expanded && (
-          <View
-            style={{
-              marginLeft: 20,
-              marginTop: 4,
-              gap: 4,
-              paddingLeft: 12,
-              borderLeftWidth: 1,
-              borderLeftColor: theme.colors.border.subtle,
-            }}
-          >
-            {children.map((child) => {
-              const here = child.route === activeRoute || (!!child.overview && active && !listed);
-              return (
-                <TouchableOpacity
-                  key={child.route}
-                  accessibilityRole="button"
-                  accessibilityHint={child.hint}
-                  accessibilityState={{ selected: here }}
-                  onPress={() => onSelect(child.route)}
-                  style={row(here)}
-                >
-                  <Text style={label(here)}>{child.label}</Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        )}
-      </View>
-    );
-  };
+  const toggle = (name: Section, expanded: boolean) => setToggled((shown) => ({ ...shown, [name]: !expanded }));
   return (
     <Modal visible={shown} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
       <View
@@ -295,8 +125,16 @@ export function AppMenu({
             style={{ flex: 1 }}
             contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: theme.spacing.md, gap: theme.spacing.lg }}
           >
-            <View style={{ gap: 4 }}>{sections(!!company?.canReadRegister).map(item)}</View>
-            <View style={{ gap: 4 }}>{yours(access).map(item)}</View>
+            <MenuEntries
+              theme={theme}
+              canReadRegister={!!company?.canReadRegister}
+              access={access}
+              current={current}
+              activeRoute={activeRoute}
+              toggled={toggled}
+              onToggle={toggle}
+              onSelect={onSelect}
+            />
           </ScrollView>
           <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border.subtle, padding: 12, gap: 4 }}>
             {person && (
