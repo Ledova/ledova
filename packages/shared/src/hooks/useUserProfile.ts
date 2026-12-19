@@ -117,5 +117,14 @@ export function useUserProfile({ session }: { session?: OrderSubmissionSession }
     isError: preferences?.status === 'error' || profile.isError,
     isFetching: preferences?.fetchStatus === 'fetching' || profile.isFetching,
   };
-  return { userProfile, profile: state, update, updateProfile, acceptTerms, sourceKey, ownerKey };
+  const flat = {
+    isLoading: state.isLoading,
+    isError: state.isError,
+    isFetching: state.isFetching,
+    refreshProfile: () => profile.refetch(),
+    isUpdating: update.isPending,
+    updateError: update.error,
+    resetUpdate: update.reset,
+  };
+  return { userProfile, profile: state, update, updateProfile, acceptTerms, sourceKey, ownerKey, ...flat };
 }
