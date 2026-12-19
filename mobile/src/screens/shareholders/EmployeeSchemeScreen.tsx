@@ -31,7 +31,7 @@ import { RegisterLoadState, RegisterUnavailable } from '../../components/Registe
 import { CompanyScopedPage, type CompanyPageProps } from '../../components/CompanyScopedPage';
 import type { SignedInStackParamList } from '../../navigation/SignedInNavigator';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
-import { AwardForm } from './AwardForms';
+import { AwardForm } from './AwardForm';
 import { useShareholderStyles } from './useShareholderStyles';
 
 const TITLE = DESTINATIONS.companyRegister.views.awards;
