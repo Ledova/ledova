@@ -16,6 +16,7 @@ export default defineConfig(({ mode }) => {
       allowedHosts: env.VITE_ALLOWED_HOSTS?.split(','),
     },
     test: {
+      environment: 'jsdom',
       testTimeout: 15_000,
     },
   };

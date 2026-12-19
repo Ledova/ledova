@@ -1,5 +1,3 @@
-// @vitest-environment jsdom
-
 import {
   allotmentsKey,
   COMPANY_TOKEN_ENDPOINTS as URLS,
