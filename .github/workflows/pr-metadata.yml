@@ -3,6 +3,7 @@ name: PR metadata
 on:
   pull_request_target:
     types: [opened, edited, synchronize, reopened, ready_for_review]
+  merge_group:
 
 permissions:
   contents: read
@@ -10,7 +11,7 @@ permissions:
   issues: read
 
 concurrency:
-  group: pr-metadata-${{ github.event.pull_request.number }}
+  group: pr-metadata-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -26,7 +27,11 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
+      - name: Queued group already checked
+        if: github.event_name == 'merge_group'
+        run: echo "Each pull request in this merge group passed this check before it was queued."
       - name: Verify current title and owning issue
+        if: github.event_name != 'merge_group'
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
