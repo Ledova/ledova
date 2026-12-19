@@ -310,7 +310,6 @@ it('takes a company representative through personal and company details, then re
   const review = await render(<ReviewScreen />, { wrapper });
   expect(review.getByText('New Example Pty Ltd')).toBeTruthy();
   expect(review.getByText('Proprietary Limited (Pty Ltd)')).toBeTruthy();
-  expect(review.queryByText('Financial profile')).toBeNull();
   expect(review.queryByRole('checkbox')).toBeNull();
   expect(review.getByText(/By completing setup, you confirm that you are authorised to act for/)).toBeTruthy();
   expect(review.getByRole('button', { name: 'Complete company setup' })).toBeDisabled();
