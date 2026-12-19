@@ -80,7 +80,7 @@ from tokens.services.register_inspection_copies import (
     prepare_company_inspection_copy,
     preview_company_inspection_copy,
 )
-from tokens.services.register_transfers import register_members
+from tokens.services.register_people import register_members
 
 REGISTER_READ_ACTIONS = (
     "register",
