@@ -1,8 +1,10 @@
 from companies.serializers.company import (
-    CompanyDetailSerializer,
-    CompanyListSerializer,
     CompanyRegistrationSerializer,
     CompanyUpdateSerializer,
+)
+from companies.serializers.company_display import (
+    CompanyDetailSerializer,
+    CompanyListSerializer,
 )
 
 __all__ = [

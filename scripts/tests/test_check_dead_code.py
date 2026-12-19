@@ -1,12 +1,10 @@
-import importlib.util
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-SCRIPT = Path(__file__).resolve().parents[1] / "check-backend-modules.py"
-spec = importlib.util.spec_from_file_location("check_dead_code", SCRIPT)
-gate = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(gate)
+from gate_loader import load_gate
+
+gate = load_gate("check-backend-modules.py")
 
 
 class BackendDeadCode(unittest.TestCase):

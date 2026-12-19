@@ -49,6 +49,7 @@ export {
   type RegisterSteps,
 } from './register-commands';
 export {
+  allotmentFacts,
   hasSupportingRecords,
   importFigures,
   importSourceRecord,

@@ -4,6 +4,7 @@ from tokens.serializers.register_particulars import (
     RegisterParticularsChangeSerializer,
 )
 from tokens.services.register_particulars import edit_particulars
+from tokens.views.creation import created_schema
 from tokens.views.register_proposal import RegisterProposalViewSet, proposal_list_schema
 
 
@@ -21,8 +22,6 @@ class RegisterParticularsChangeViewSet(RegisterProposalViewSet):
         "company lock."
     )
 
-    @RegisterProposalViewSet.create_schema(
-        RegisterParticularsChangeCreateSerializer, RegisterParticularsChangeSerializer
-    )
+    @created_schema(RegisterParticularsChangeCreateSerializer, RegisterParticularsChangeSerializer)
     def create(self, request):
         return self._create(request, RegisterParticularsChangeCreateSerializer, edit_particulars)
