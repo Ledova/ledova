@@ -7,15 +7,15 @@ from rest_framework.test import APIClient, APITransactionTestCase
 
 from authentication.models import TermsAcceptance
 from authentication.services.terms import TERMS_STATEMENT, TERMS_VERSION
-from companies import authority_guards
+from companies.db.guards import authority
 from companies.models import CompanyAppointment
 from companies.services.authority import (
     SIGNUP_DECLARATION_TEXT,
     is_company_appointment_effective,
 )
 from shared.db import atomic, use_operator
+from shared.db.install import function_source
 from shared.tests.core_fixtures import company_for, person
-from tokens.database_mirror_guards import _function
 from users.services.profile import _mark
 
 
@@ -102,7 +102,7 @@ class TermsAcceptanceTest(APITransactionTestCase):
             )
             operator, migrate, app = cursor.fetchone()
             current = (
-                _function(authority_guards.SQL, "companies_guard_initial_appointment")
+                function_source(authority.SQL, "companies_guard_initial_appointment")
                 .replace("@OPERATOR_ROLE@", operator)
                 .replace("@MIGRATE_ROLE@", migrate)
                 .replace("@APP_ROLE@", app)

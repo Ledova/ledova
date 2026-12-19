@@ -25,6 +25,10 @@ export function useSignupRestart(verifiedEmail: string, rememberEmail: (email: s
     setErrors({});
     setGeneralError('');
   };
+  const edit = (update: (value: string) => void) => (value: string) => {
+    update(value);
+    clearErrors();
+  };
 
   const handleSubmit = async (onKept: () => void, onRestarted: () => Promise<void> | void) => {
     if (!changed) {
@@ -78,18 +82,9 @@ export function useSignupRestart(verifiedEmail: string, rememberEmail: (email: s
     errors,
     generalError,
     isSubmitting,
-    setEmail: (value: string) => {
-      setEditedEmail(value);
-      clearErrors();
-    },
-    setConfirmEmail: (value: string) => {
-      setConfirmEmail(value);
-      clearErrors();
-    },
-    setCurrentPassword: (value: string) => {
-      setCurrentPassword(value);
-      clearErrors();
-    },
+    setEmail: edit(setEditedEmail),
+    setConfirmEmail: edit(setConfirmEmail),
+    setCurrentPassword: edit(setCurrentPassword),
     handleSubmit,
   };
 }

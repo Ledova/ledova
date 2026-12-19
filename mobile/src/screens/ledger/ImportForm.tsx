@@ -25,7 +25,7 @@ import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { ImportShareholders, Problems } from './ImportShareholders';
 import { MemberRecords, MemberRow } from './ImportRecord';
-import { FormSteps } from './IssueForms';
+import { FormSteps } from './FormSteps';
 import { useLedgerStyles } from './useLedgerStyles';
 
 type ImportFormProps = Omit<ImportPreparationOptions, 'newKey' | 'session' | 'initialShareholder'> & {

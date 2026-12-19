@@ -1,0 +1,43 @@
+from pathlib import Path
+
+from shared.db.install import function_source, install_database_sql
+from shared.db.roles import quoted_roles
+
+
+def install(apps, schema_editor):
+    source = Path(__file__).with_name("award.sql").read_text()
+    names = (
+        "tokens_employee_award_reversed",
+        "tokens_employee_award_ended",
+        "tokens_employee_award_latest_on",
+        "tokens_employee_award_adjustments",
+        "tokens_employee_award_adjusted_at",
+        "tokens_register_grant_approved",
+        "tokens_employee_award_vested_on",
+        "tokens_employee_award_vested",
+        "tokens_guard_employee_award_vesting",
+        "tokens_employee_award_grant_matches",
+        "tokens_check_employee_award_allocation",
+        "tokens_guard_employee_award_adjustment",
+    )
+    statements = [function_source(source, name) for name in names]
+    for filename in ("award.sql", "allotment.sql"):
+        digest_source = Path(__file__).with_name(filename).read_text()
+        statements.append(function_source(digest_source, "tokens_register_grant_decision_digest"))
+    if not install_database_sql("\n".join(statements), schema_editor):
+        return
+    with schema_editor.connection.cursor() as cursor:
+        app, operator = quoted_roles(cursor, (), ("app", "operator"))
+        for table in ("tokens_registerawardend", "tokens_registerawardvestingreversal"):
+            cursor.execute(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY")
+            cursor.execute(f"ALTER TABLE {table} FORCE ROW LEVEL SECURITY")
+            cursor.execute(f"REVOKE ALL ON {table} FROM {app}")
+            cursor.execute(f"GRANT SELECT, INSERT, UPDATE, DELETE ON {table} TO {operator}")
+            cursor.execute(
+                f"CREATE TRIGGER {table}_identity BEFORE INSERT OR UPDATE OR DELETE ON {table} "
+                "FOR EACH ROW EXECUTE FUNCTION tokens_guard_employee_award_adjustment()"
+            )
+            cursor.execute(
+                f"CREATE CONSTRAINT TRIGGER {table}_commit_authority AFTER INSERT ON {table} "
+                "DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION tokens_check_employee_award_authority()"
+            )
