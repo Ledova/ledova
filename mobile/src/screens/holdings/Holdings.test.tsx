@@ -76,7 +76,12 @@ import { getSessionEpoch, invalidateSessionScope } from '../../services/sessionS
 import { FileField } from '../../components/Field';
 import { useRetainedScope } from '../../hooks/useRetainedScope';
 import type { PickedDocument } from '../../services/documentCopies';
-import { REGISTER, awardFrom, vestingFrom } from '../../../../packages/shared/tests/fixtures/employee-awards';
+import {
+  REGISTER,
+  awardFrom,
+  grantFrom,
+  vestingFrom,
+} from '../../../../packages/shared/tests/fixtures/employee-awards';
 import {
   allotmentDecision,
   allotmentFrom,
@@ -1056,37 +1061,13 @@ beforeEach(async () => {
       return { data: allotments[0] };
     }
     if (url === URLS.REGISTER_GRANTS) {
-      const { operationId, tokenId, ...request } = value as RegisterGrantPreparation;
       grants = [
-        {
-          ...request,
-          uuid: operationId,
+        grantFrom(value as RegisterGrantPreparation, {
           company: ADMINISTERED.uuid,
-          token: tokenId,
-          award: request.award ?? null,
           name: HOLDER_B.name,
           residentialAddress: `${HOLDER_B.name} address`,
-          acceptanceEvidence: request.acceptanceEvidence ?? null,
-          preparingAppointment: request.appointment,
-          providedBy: 'company',
-          status: 'submitted',
-          stage: 'submitted',
-          acceptanceFingerprint: '',
-          acceptanceSnapshot: {},
-          evidenceFingerprint: 'a'.repeat(64),
-          evidenceSnapshot: {},
-          termsFingerprint: 'a'.repeat(64),
-          termsSnapshot: {},
-          preparedByName: 'Synthetic Preparer',
-          submittedBy: 1,
-          registerEntry: null,
-          effectiveOn: null,
-          reviewedBy: null,
-          reviewedAt: null,
-          rejectionReason: '',
-          decisions: [],
           createdAt: '2026-11-04T01:00:00Z',
-        },
+        }),
       ];
       return { data: grants[0] };
     }

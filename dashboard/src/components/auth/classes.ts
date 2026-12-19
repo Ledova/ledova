@@ -14,21 +14,16 @@ export const ERROR_BANNER_CLASS = 'bg-error-subtle border border-error-dark roun
 export const AUTH_LINK_CLASS =
   'font-semibold text-brand-light hover:text-brand-subtle transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
 
-const authFieldBorder = (error: unknown, background = true, focus = 'focus:ring-border-focus') =>
-  error
-    ? background
-      ? 'border-error bg-error-subtle focus:ring-error'
-      : 'border-error focus:ring-error'
-    : `border-border ${focus}`;
-
 export const authFieldClass = (
   error: unknown,
   padding = 'px-3',
   background = true,
   focus = 'focus:ring-border-focus',
 ) =>
-  `w-full bg-surface-tertiary border ${authFieldBorder(
-    error,
-    background,
-    focus,
-  )} rounded-lg ${padding} py-3 text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:border-transparent transition-colors`;
+  `w-full bg-surface-tertiary border ${
+    error
+      ? background
+        ? 'border-error bg-error-subtle focus:ring-error'
+        : 'border-error focus:ring-error'
+      : `border-border ${focus}`
+  } rounded-lg ${padding} py-3 text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:border-transparent transition-colors`;
