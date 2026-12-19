@@ -11,6 +11,7 @@ import {
   formatShortDate,
   useErrorSummary,
   useMemberAccessForm,
+  useMemberAccessView,
   type MemberInvitation,
   type OrderSubmissionOwner,
   type TokenHoldersResponse,
@@ -151,30 +152,17 @@ function MemberAccess({
   const checks = useErrorSummary(problems);
   const candidateOf = new Map(candidates.map((candidate) => [candidate.uuid, candidate]));
   const [running, setRunning] = useState(false);
-  const [invitationView, setInvitationView] = useState({
-    open: false,
-    target: '',
-    receipt: access.invitationReceipt,
-  });
-  const inviting = invitationView.open && invitationView.receipt === access.invitationReceipt;
-  const setInviting = (next: boolean) =>
-    setInvitationView((current) => ({ ...current, open: next, receipt: access.invitationReceipt }));
-  const [revokeMember, setRevokeMember] = useState('');
-  const [revoking, setRevoking] = useState<{ uuid: string; name: string } | null>(null);
-  const [withdrawing, setWithdrawing] = useState<{ uuid: string; name: string } | null>(null);
-  const shown = !!inviteMember && member?.uuid === inviteMember;
-  const target = `${company}:${inviteMember}`;
-  if (shown && invitationView.target !== target)
-    setInvitationView({ open: true, target, receipt: access.invitationReceipt });
+  const view = useMemberAccessView(company, inviteMember, member, access.invitationReceipt);
+  const { revoking, withdrawing } = view;
   usePreventRemove(held, () => {});
   const busy = held || refreshing;
   useEffect(() => {
-    onOpenChange(inviting || !!revokeMember || held);
-  }, [onOpenChange, inviting, revokeMember, held]);
+    onOpenChange(view.inviting || !!view.revokeMember || held);
+  }, [onOpenChange, view.inviting, view.revokeMember, held]);
   const retryReady = !!access.retry && !access.busy;
   useEffect(() => {
-    if (inviting || retryReady) toTop();
-  }, [inviting, retryReady, toTop]);
+    if (view.inviting || retryReady) toTop();
+  }, [view.inviting, retryReady, toTop]);
   const invitations = access.access?.invitations ?? [];
   const associations = access.access?.associations ?? [];
   const deadline = (item: MemberInvitation) =>
@@ -187,7 +175,7 @@ function MemberAccess({
   const closeInvitation = () => {
     Keyboard.dismiss();
     checks.reset();
-    setInviting(false);
+    view.setInviting(false);
   };
   return (
     <>
@@ -214,7 +202,7 @@ function MemberAccess({
           />
         </Actions>
       )}
-      <View style={[look.stack, inviting && look.hidden]}>
+      <View style={[look.stack, view.inviting && look.hidden]}>
         {!access.readFailed && (!access.access || associations.length === 0) && (
           <Section title="People">
             {!access.access ? (
@@ -243,7 +231,7 @@ function MemberAccess({
                       <Text style={look.small}>
                         {`${association.acceptedEmail} · linked ${formatShortDate(association.createdAt)}`}
                       </Text>
-                      {association.current && revokeMember !== association.uuid && (
+                      {association.current && view.revokeMember !== association.uuid && (
                         <Actions>
                           <Action
                             label="Revoke"
@@ -252,12 +240,12 @@ function MemberAccess({
                             onPress={() => {
                               checks.reset();
                               setReason('');
-                              setRevokeMember(association.uuid);
+                              view.setRevokeMember(association.uuid);
                             }}
                           />
                         </Actions>
                       )}
-                      {association.current && revokeMember === association.uuid && (
+                      {association.current && view.revokeMember === association.uuid && (
                         <View style={look.group}>
                           <Field
                             label="Company action reason"
@@ -276,7 +264,7 @@ function MemberAccess({
                               onPress={() => {
                                 Keyboard.dismiss();
                                 checks.reset();
-                                setRevokeMember('');
+                                view.setRevokeMember('');
                               }}
                             />
                             <Action
@@ -286,7 +274,7 @@ function MemberAccess({
                               onPress={() => {
                                 if (held || !checks.check(['reason'])) return;
                                 Keyboard.dismiss();
-                                setRevoking({ uuid: association.uuid, name });
+                                view.setRevoking({ uuid: association.uuid, name });
                               }}
                             />
                           </FormActions>
@@ -325,7 +313,7 @@ function MemberAccess({
                           label="Delete"
                           accessibilityLabel={`Delete invitation (${memberName(item.member)}, ${item.intendedEmail})`}
                           disabled={busy}
-                          onPress={() => setWithdrawing({ uuid: item.uuid, name: memberName(item.member) })}
+                          onPress={() => view.setWithdrawing({ uuid: item.uuid, name: memberName(item.member) })}
                         />
                       </Actions>
                     )}
@@ -344,13 +332,13 @@ function MemberAccess({
               disabled={busy}
               onPress={() => {
                 checks.reset();
-                setInviting(true);
+                view.setInviting(true);
               }}
             />
           </Actions>
         )}
       </View>
-      {inviting && access.admin && (
+      {view.inviting && access.admin && (
         <Section title="Invite a member">
           <PersonSelect
             label="Member or award recipient"
@@ -419,7 +407,7 @@ function MemberAccess({
         visible={available && !!revoking}
         title={revoking ? `Revoke access for ${revoking.name}?` : 'Revoke access'}
         busy={access.busy}
-        onClose={() => setRevoking(null)}
+        onClose={() => view.setRevoking(null)}
         actions={
           <Action
             label={access.busy ? 'Revoking…' : 'Revoke'}
@@ -428,8 +416,8 @@ function MemberAccess({
             onPress={() => {
               if (!revoking || held || !reason.trim() || !access.admin) return;
               void Promise.resolve(access.revoke(revoking.uuid, reason.trim())).finally(() => {
-                setRevoking(null);
-                setRevokeMember('');
+                view.setRevoking(null);
+                view.setRevokeMember('');
               });
             }}
           />
@@ -441,7 +429,7 @@ function MemberAccess({
         visible={available && !!withdrawing}
         title={withdrawing ? `Delete the invitation for ${withdrawing.name}?` : 'Delete the invitation'}
         busy={access.busy}
-        onClose={() => setWithdrawing(null)}
+        onClose={() => view.setWithdrawing(null)}
         actions={
           <Action
             label={access.busy ? 'Deleting…' : 'Delete'}
@@ -449,7 +437,7 @@ function MemberAccess({
             disabled={held || !access.admin}
             onPress={() => {
               if (!withdrawing || held || !access.admin) return;
-              void Promise.resolve(access.remove(withdrawing.uuid)).finally(() => setWithdrawing(null));
+              void Promise.resolve(access.remove(withdrawing.uuid)).finally(() => view.setWithdrawing(null));
             }}
           />
         }

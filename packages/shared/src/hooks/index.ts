@@ -78,7 +78,7 @@ export { registersQuery, useRegisters } from './useRegisters';
 export { allPeopleKey, companyPeopleKey, peopleKey, readPeople, useCompanyPeople, usePeople } from './usePeople';
 export { entriesKey, useShareholder } from './useShareholder';
 export { usePersonRegistration } from './usePersonRegistration';
-export { INVITATION_FIELDS, useMemberAccessForm } from './useMemberAccessForm';
+export { INVITATION_FIELDS, useMemberAccessForm, useMemberAccessView } from './useMemberAccessForm';
 export { particularsKey, useParticularsEdit } from './useParticularsEdit';
 export { useParticularsMember } from './useParticularsMember';
 export {
