@@ -15,7 +15,7 @@ import type {
 } from '../types';
 import { utcToday } from '../utils/date';
 import { createUserFriendlyError } from '../utils/errors';
-import { isRecordedRegisterAwardEnd, isRecordedRegisterAwardVestingReversal } from '../utils/register-awards';
+import { isRecordedRegisterAwardEnd, isRecordedRegisterAwardVestingReversal } from '../utils/register-award-validation';
 import { useApiClient } from './useApiClient';
 import { lookupRecorded, useAwardSubmission, type AwardFormOptions } from './useAwardSubmission';
 import type { Problems } from './useErrorSummary';

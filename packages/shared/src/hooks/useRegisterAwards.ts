@@ -17,7 +17,7 @@ import {
   hasValidRegisterAwardEnd,
   hasValidRegisterAwardTotals,
   hasValidRegisterAwardVestingReversal,
-} from '../utils/register-awards';
+} from '../utils/register-award-validation';
 import { guardedCall } from '../utils/guarded';
 import { registerRows } from '../utils/register-rows';
 

@@ -40,8 +40,7 @@ class CompanyQuerySet(QuerySet):
     def _appointed(self, user, capabilities):
         from companies.models import CompanyAppointment
 
-        appointments = CompanyAppointment.objects.current_of(user, at=timezone.now())
-        return appointments.holding_any(capabilities).values("company_id")
+        return CompanyAppointment.objects.current_company_ids(user, capabilities, at=timezone.now())
 
     def administrable_by(self, user):
         if user is None or not user.is_authenticated:

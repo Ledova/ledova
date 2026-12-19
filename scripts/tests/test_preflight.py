@@ -1,13 +1,11 @@
-import importlib.util
 import os
 import subprocess
 import unittest
-from pathlib import Path
 from unittest.mock import patch
 
-SPEC = importlib.util.spec_from_file_location("preflight", Path(__file__).parents[1] / "preflight.py")
-PREFLIGHT = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(PREFLIGHT)
+from gate_loader import load_gate
+
+PREFLIGHT = load_gate("preflight.py")
 
 
 class PreflightTest(unittest.TestCase):
