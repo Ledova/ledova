@@ -31,6 +31,19 @@ def reset_principal(alias: str | None = None) -> None:
         cursor.execute(f"RESET {PRINCIPAL_SETTING}")
 
 
+@contextmanager
+def requester_principal(requester_id):
+    previous = principal_of()
+    set_principal(requester_id)
+    try:
+        yield
+    finally:
+        if previous:
+            set_principal(previous)
+        else:
+            reset_principal()
+
+
 def principal_of(alias: str | None = None):
     if _postgres(alias) is None:
         return None

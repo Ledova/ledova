@@ -6,14 +6,12 @@ import process from 'node:process';
 import ts from 'typescript';
 import { borrowedModule } from './relative-imports.mjs';
 import { checkSharedPeers } from './shared-peer-resolution.mjs';
-import { sourceImports } from '../../scripts/source-imports.mjs';
+import { SOURCE_FILE, sourceFiles, sourceImports } from '../../scripts/source-imports.mjs';
 
 const MOBILE = path.resolve(process.argv[2] ?? path.join(import.meta.dirname, '..'));
 const REPO = path.resolve(MOBILE, '..');
 const WORKSPACE = path.join(REPO, 'packages');
 const resolver = createRequire(path.join(MOBILE, 'index.ts'));
-
-const SOURCE_FILE = /\.(tsx?|jsx?|mjs|cjs)$/;
 
 const manifest = JSON.parse(await readFile(path.join(MOBILE, 'package.json'), 'utf8'));
 const runtime = new Set(Object.keys(manifest.dependencies ?? {}));
@@ -45,14 +43,6 @@ const TEST_FILE = new RegExp(
     .map((pattern) => `^${pattern}$`)
     .join('|'),
 );
-
-async function* sourceFiles(dir) {
-  for (const entry of await readdir(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) yield* sourceFiles(full);
-    else if (SOURCE_FILE.test(entry.name)) yield full;
-  }
-}
 
 async function* workspaceFiles() {
   for (const entry of await readdir(WORKSPACE, { withFileTypes: true })) {
