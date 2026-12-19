@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import ast
 import sys
+from functools import cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,6 +37,14 @@ RULES = {
 }
 
 
+@cache
+def _parse(path: Path) -> ast.Module | None:
+    try:
+        return ast.parse(path.read_text())
+    except SyntaxError:
+        return None
+
+
 def api_exception_names() -> set[str]:
     found: set[str] = set()
     edges: list[tuple[str, str]] = []
@@ -43,9 +52,7 @@ def api_exception_names() -> set[str]:
     for path in sorted(BACKEND.rglob("*.py")):
         if "migrations" in path.parts:
             continue
-        try:
-            tree = ast.parse(path.read_text())
-        except SyntaxError:
+        if (tree := _parse(path)) is None:
             continue
         for node in ast.walk(tree):
             if not isinstance(node, ast.ClassDef):
@@ -79,9 +86,7 @@ def helpers_that_build_an_exception(subclasses: set[str]) -> dict[str, list[tupl
         parts = path.relative_to(BACKEND).parts
         if "migrations" in parts or "tests" in parts:
             continue
-        try:
-            tree = ast.parse(path.read_text())
-        except SyntaxError:
+        if (tree := _parse(path)) is None:
             continue
         for node in ast.walk(tree):
             if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -123,9 +128,7 @@ def _lands_on_a_tainting_parameter(statement: ast.Call, variants, caught: str, t
 def fields_each_model_exposes() -> dict[str, set[str]]:
     exposed: dict[str, set[str]] = {}
     for path in sorted(BACKEND.rglob("serializers/*.py")):
-        try:
-            tree = ast.parse(path.read_text())
-        except SyntaxError:
+        if (tree := _parse(path)) is None:
             continue
         for outer in ast.walk(tree):
             if not isinstance(outer, ast.ClassDef):
@@ -156,9 +159,7 @@ def note_methods_a_client_reads() -> set[str]:
     served = fields_each_model_exposes()
     models: dict[str, ast.ClassDef] = {}
     for path in sorted(BACKEND.rglob("models/*.py")):
-        try:
-            tree = ast.parse(path.read_text())
-        except SyntaxError:
+        if (tree := _parse(path)) is None:
             continue
         models.update({node.name: node for node in ast.walk(tree) if isinstance(node, ast.ClassDef)})
 
@@ -294,9 +295,7 @@ def scan() -> tuple[list[str], int]:
         if "migrations" in parts or "tests" in parts:
             continue
         checked += 1
-        try:
-            tree = ast.parse(path.read_text())
-        except SyntaxError:
+        if (tree := _parse(path)) is None:
             continue
         findings += findings_in(tree, subclasses, notes, helpers, path.relative_to(ROOT))
 

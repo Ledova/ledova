@@ -1032,7 +1032,6 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
         self.assertEqual(owner_without_authority.status_code, 400, owner_without_authority.content)
 
     def test_transfer_preserves_issued_shares_and_records_the_recipient(self):
-        evidence = self.grant_payload()
         recipient = str(uuid4())
         people_endpoint = "/api/v1/tokens/register-people/"
         person_payload = {
@@ -1084,26 +1083,13 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
         with use_operator(), self.assertRaises(DatabaseError), atomic():
             RegisterPersonRegistration.objects.filter(pk=registered.json()["uuid"]).update(name="Forged")
         endpoint = "/api/v1/tokens/register-transfers/"
-        payload = {
-            "operation_id": str(uuid4()),
-            "appointment": str(self.appointment.pk),
-            "token_id": str(self.token.pk),
-            "from_member": str(self.member.pk),
-            "to_member": recipient,
-            "new_member": False,
-            "name": "Synthetic Recipient",
-            "residential_address": "3 Example Street, Sydney NSW 2000",
-            "shares": "25",
-            "company_event_on": timezone.now().date().isoformat(),
-            "signed_on": timezone.now().date().isoformat(),
-            "lodged_on": timezone.now().date().isoformat(),
-            "terms": "Non-paid transfer with a signed synthetic instrument",
-            "approving_director": "Synthetic Independent Director",
-            "authority_reference": "SYNTHETIC-CORE-TRANSFER",
-            "reason": "Record the company-approved transfer",
-            "authority_evidence": evidence["authority_evidence"],
-            "instrument_evidence": evidence["terms_evidence"],
-        }
+        payload = self.transfer_payload(
+            self.grant_payload(),
+            to_member=recipient,
+            name="Synthetic Recipient",
+            residential_address="3 Example Street, Sydney NSW 2000",
+            terms="Non-paid transfer with a signed synthetic instrument",
+        )
         from_db = RegisterMemberParticulars.from_db
 
         def company_particulars_only(cls, db, field_names, values):
