@@ -38,14 +38,6 @@ def declared_size_is_allowed(value, limit):
         return False
 
 
-def asgi_path_info(scope):
-    path = scope["path"]
-    prefix = get_script_prefix(scope).rstrip("/")
-    if prefix and (path == prefix or path.startswith(prefix + "/")):
-        return path[len(prefix) :]
-    return path
-
-
 class BoundedRequestASGI:
     def __init__(self, application):
         self.application = application
@@ -53,7 +45,11 @@ class BoundedRequestASGI:
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
             return await self.application(scope, receive, send)
-        upload = is_upload_request(asgi_path_info(scope), scope["method"])
+        path = scope["path"]
+        prefix = get_script_prefix(scope).rstrip("/")
+        if prefix and (path == prefix or path.startswith(prefix + "/")):
+            path = path[len(prefix) :]
+        upload = is_upload_request(path, scope["method"])
         limit = settings.UPLOAD_MAX_REQUEST_BYTES if upload else settings.DATA_UPLOAD_MAX_MEMORY_SIZE
         headers = dict(scope.get("headers", []))
         rejected = None if declared_size_is_allowed(headers.get(b"content-length"), limit) else 413
