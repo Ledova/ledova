@@ -1,11 +1,10 @@
 import {
   AuthCard,
   AuthInput,
-  AuthDivider,
   authFieldClass,
   AuthSubmit,
   AuthAlert,
-  AuthBack,
+  AuthBackFooter,
   AuthField,
 } from '@components/auth';
 import { UserIcon } from '@phosphor-icons/react';
@@ -72,15 +71,7 @@ export function UserProfileForm({
         </form>
       </AuthCard>
 
-      <AuthDivider />
-
-      <div className="text-center">
-        {onBack && (
-          <p className="text-sm text-text-subtle">
-            <AuthBack onClick={onBack} disabled={isSubmitting} />
-          </p>
-        )}
-      </div>
+      <AuthBackFooter onClick={onBack} disabled={isSubmitting} />
     </>
   );
 }
