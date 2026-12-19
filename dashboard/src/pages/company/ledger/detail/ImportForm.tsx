@@ -7,8 +7,6 @@ import {
   REGISTER_IMPORT_DECISIONS,
   REGISTER_SETUP_STEPS,
   openingMemberDraft,
-  formatDate,
-  formatShareCount,
   formatShortDate,
   hasSupportingRecords,
   importSourceRecord,
@@ -18,8 +16,7 @@ import {
   useImportPreparation,
   type ImportPreparationOptions,
 } from '@ledova/shared';
-import { Row, Rows, ShowMore, Section, Status, Failure } from '@components/Ledger';
-import { Table } from '@components/List';
+import { Section, Status, Failure } from '@components/Ledger';
 import { Actions, FormActions, PageAction } from '@components/Page';
 import { FormSteps } from '@components/FormSteps';
 import { ErrorSummary } from '@components/ErrorSummary';
@@ -27,6 +24,9 @@ import { Field, TextArea, TextInput } from '@components/Field';
 import { useId, useRef, useState, type ReactNode } from 'react';
 
 import { BringRecords } from './BringRecords';
+import { ImportCorrectionComparison } from './ImportCorrectionComparison';
+import { ImportSummaryRows } from './ImportSummaryRows';
+import { ImportSupportingRecords } from './ImportSupportingRecords';
 import { useShareholderReturn } from '@pages/company/ledger/shared/shareholders';
 import { registerPlace } from '@pages/company/ledger/shared/registerPlace';
 import { MemberRecords, MemberRow } from '@pages/company/ledger/shared/MemberRecords';
@@ -336,62 +336,26 @@ export function ImportForm({
                     <Status tone="done">Recorded</Status>
                   </p>
                 )}
-                <Rows>
-                  <Row label="Class name" inline>
-                    {shareClass?.name ?? register?.token.name ?? 'Not recorded'}
-                  </Row>
-                  <Row label="Class code" inline>
-                    {shareClass?.symbol ?? register?.token.symbol ?? 'Not recorded'}
-                  </Row>
-                  {shareClass?.type && (
-                    <Row label="Class type" inline>
-                      {shareClass.type}
-                    </Row>
-                  )}
-                  <Row label="Record date" inline>
-                    <time dateTime={proposal.asAt}>{formatShortDate(proposal.asAt)}</time>
-                  </Row>
-                  <Row label="Shares held" inline>
-                    {formatShareCount(registerImportTotals(proposal.members).total)}
-                  </Row>
-                  <Row label="Shareholders" inline>
-                    {proposal.members.length}
-                  </Row>
-                </Rows>
+                <ImportSummaryRows
+                  className={shareClass?.name ?? register?.token.name ?? 'Not recorded'}
+                  classCode={shareClass?.symbol ?? register?.token.symbol ?? 'Not recorded'}
+                  classType={shareClass?.type}
+                  asAt={proposal.asAt}
+                  total={registerImportTotals(proposal.members).total}
+                  shareholders={proposal.members.length}
+                />
                 <fieldset disabled={pending} className="min-w-0">
                   {classReview}
                 </fieldset>
                 {proposal.correctionOf && <p className="text-sm text-text-muted">Correction: {proposal.reason}</p>}
                 {hasSupportingRecords(proposal) && (
-                  <ShowMore show="Show supporting records" hide="Hide supporting records">
-                    <Rows>
-                      {source && (
-                        <Row label="Source record" inline>
-                          {source}
-                        </Row>
-                      )}
-                      {proposal.asicIssuedTotal !== null && (
-                        <Row label="ASIC issued shares cross-check" inline>
-                          {formatShareCount(proposal.asicIssuedTotal)}
-                        </Row>
-                      )}
-                      {proposal.asicMemberCount !== null && (
-                        <Row label="Shareholders listed by ASIC" inline>
-                          {proposal.asicMemberCount}
-                        </Row>
-                      )}
-                      {proposal.registerEvidence && (
-                        <Row label="Source copy" inline>
-                          Retained company-provided register copy
-                        </Row>
-                      )}
-                      {proposal.asicEvidence && (
-                        <Row label="ASIC copy" inline>
-                          Retained company-provided extract
-                        </Row>
-                      )}
-                    </Rows>
-                  </ShowMore>
+                  <ImportSupportingRecords
+                    source={source}
+                    asicIssuedTotal={proposal.asicIssuedTotal}
+                    asicMemberCount={proposal.asicMemberCount}
+                    registerEvidence={proposal.registerEvidence}
+                    asicEvidence={proposal.asicEvidence}
+                  />
                 )}
                 <MemberRecords members={proposal.members} />
                 {!!proposal.formerMembers.length && (
@@ -424,39 +388,7 @@ export function ImportForm({
                 )}
                 {proposal.status === 'submitted' && (
                   <>
-                    {proposal.correctionOf && preview && (
-                      <>
-                        <p aria-hidden="true" className="text-sm text-text-muted">
-                          Correction compared with the current mirror
-                        </p>
-                        <Table
-                          caption="Correction compared with the current mirror"
-                          columns={[
-                            { label: 'Shareholder' },
-                            { label: 'Before', align: 'right' },
-                            { label: 'After', align: 'right' },
-                          ]}
-                        >
-                          {preview.comparison.map((row) => (
-                            <tr key={row.member}>
-                              <th scope="row" className="px-4 py-3 text-left font-normal">
-                                {row.name ?? 'Earlier shareholder'}
-                              </th>
-                              <td className="px-4 py-3 text-right tabular-nums">
-                                {row.stored === null ? 'Not held' : formatShareCount(row.stored)}
-                                <p className="text-xs text-text-muted">{formatDate(row.enteredOn, 'Not recorded')}</p>
-                              </td>
-                              <td className="px-4 py-3 text-right tabular-nums">
-                                {row.imported === null ? 'Not held' : formatShareCount(row.imported)}
-                                <p className="text-xs text-text-muted">
-                                  {formatDate(row.importedEnteredOn, 'Not recorded')}
-                                </p>
-                              </td>
-                            </tr>
-                          ))}
-                        </Table>
-                      </>
-                    )}
+                    {proposal.correctionOf && preview && <ImportCorrectionComparison comparison={preview.comparison} />}
                     {preview?.unmetRequirements.length ? (
                       <ul role="alert" className="space-y-1 text-sm text-error-light">
                         {refusalSentences(preview.unmetRequirements, REGISTER_IMPORT_DECISIONS.unmet).map(
