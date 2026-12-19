@@ -1,6 +1,6 @@
-import { useContext, useLayoutEffect, useRef } from 'react';
+import { useContext, useLayoutEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Keyboard, Text, TouchableOpacity, View, type ViewInstance } from 'react-native';
-import { type FormStepsProps, useErrorSummary } from '@ledova/shared';
+import { type FormStepsProps, type Problems, useErrorSummary } from '@ledova/shared';
 import { ErrorText } from '../../components/Ledger';
 import { PageScroll } from '../../components/Page';
 import { useThemedStyles } from '../../contexts';
@@ -31,6 +31,51 @@ export function useStepFields<K extends string>(checks: ReturnType<typeof useErr
     const { id, error } = checks.field(key);
     return { error, errorRef: first?.id === id ? target : undefined };
   };
+}
+
+type LocalStepsOptions<K extends string, Id extends string> = {
+  steps: readonly { readonly id: Id; readonly fields: readonly K[] }[];
+  initial: Id;
+  problems: Problems<K>;
+  blocked: boolean;
+  retry: boolean;
+  submit: () => Promise<void>;
+};
+
+export function useLocalSteps<K extends string, Id extends string>(options: LocalStepsOptions<K, Id>) {
+  const { steps, initial, problems, blocked, retry, submit } = options;
+  const checks = useErrorSummary(problems);
+  const validation = useStepFields(checks);
+  const [step, setStep] = useState<Id>(initial);
+  const stepIndex = steps.findIndex((item) => item.id === step);
+  const next = () => {
+    if (blocked) return;
+    if (retry) {
+      Keyboard.dismiss();
+      void submit();
+      return;
+    }
+    if ((step as string) !== 'review') {
+      if (!checks.check(steps[stepIndex].fields)) return;
+      Keyboard.dismiss();
+      setStep(steps[stepIndex + 1].id);
+      return;
+    }
+    const invalid = steps.find((item) => item.fields.some((key) => problems[key]));
+    if (invalid) {
+      setStep(invalid.id);
+      checks.check(invalid.fields);
+    } else if (checks.check()) {
+      Keyboard.dismiss();
+      void submit();
+    }
+  };
+  const back = () => {
+    checks.reset();
+    Keyboard.dismiss();
+    setStep(steps[stepIndex - 1].id);
+  };
+  return { step, stepIndex, validation, submit: next, back };
 }
 
 export function FormSteps({ label, steps, current, onSelect, reachable }: FormStepsProps) {

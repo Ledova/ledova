@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { usePreventRemove } from '@react-navigation/native';
 import { Keyboard, Text, View, type KeyboardTypeOptions } from 'react-native';
 import { randomUUID } from 'expo-crypto';
@@ -12,7 +11,6 @@ import {
   formatMoney,
   shareCount,
   useAllotmentForm,
-  useErrorSummary,
   type AllotmentDocumentKind,
   type AllotmentFormOptions,
 } from '@ledova/shared';
@@ -20,7 +18,7 @@ import { Action, Fact, FormActions, Rows } from '../../components/Ledger';
 import { PersonSelect } from '../../components/PersonSelect';
 import { Field, FileField } from '../../components/Field';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
-import { FormNote, FormSteps, useStepFields } from './FormSteps';
+import { FormNote, FormSteps, useLocalSteps } from './FormSteps';
 import { useLedgerStyles } from './useLedgerStyles';
 
 type Fields = ReturnType<typeof useAllotmentForm>['fields'];
@@ -70,10 +68,14 @@ export function AllotmentForm({
     newKey: randomUUID,
     session: orderSubmissionSession,
   });
-  const checks = useErrorSummary(form.problems);
-  const validation = useStepFields(checks);
-  const [step, setStep] = useState<(typeof STEPS)[number]['id']>('person');
-  const stepIndex = STEPS.findIndex((item) => item.id === step);
+  const { validation, step, stepIndex, submit, back } = useLocalSteps({
+    steps: STEPS,
+    initial: 'person',
+    problems: form.problems,
+    blocked: form.busy || blocked,
+    retry: form.held,
+    submit: form.submit,
+  });
   const recipient = people.find((person) => person.member === form.member);
   const locked = form.busy || blocked || form.held;
   usePreventRemove(form.busy || form.held, () => {});
@@ -109,28 +111,6 @@ export function AllotmentForm({
       onFile={(file) => form.setFiles((current) => ({ ...current, [kind]: file ?? undefined }))}
     />
   );
-  const submit = () => {
-    if (form.busy || blocked) return;
-    if (form.held) {
-      Keyboard.dismiss();
-      void form.submit();
-      return;
-    }
-    if (step !== 'review') {
-      if (!checks.check(STEPS[stepIndex].fields)) return;
-      Keyboard.dismiss();
-      setStep(STEPS[stepIndex + 1].id);
-      return;
-    }
-    const invalid = STEPS.find((item) => item.fields.some((key) => form.problems[key]));
-    if (invalid) {
-      setStep(invalid.id);
-      checks.check(invalid.fields);
-    } else if (checks.check()) {
-      Keyboard.dismiss();
-      void form.submit();
-    }
-  };
   return (
     <View style={[look.form, !visible && look.hidden]}>
       <FormSteps label="Investor issue steps" steps={STEPS} current={step} />
@@ -222,17 +202,7 @@ export function AllotmentForm({
       </View>
       <FormNote error={form.error} note={form.held ? COPY.RECOVERY_NOTE : undefined} />
       <FormActions>
-        {stepIndex > 0 && (
-          <Action
-            label="Back"
-            disabled={locked}
-            onPress={() => {
-              checks.reset();
-              Keyboard.dismiss();
-              setStep(STEPS[stepIndex - 1].id);
-            }}
-          />
-        )}
+        {stepIndex > 0 && <Action label="Back" disabled={locked} onPress={back} />}
         <Action
           label="Cancel"
           accessibilityLabel="Cancel (investor issue)"

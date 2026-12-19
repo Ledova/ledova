@@ -1,12 +1,10 @@
-import { useState } from 'react';
-import { Keyboard, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import {
   FIELD_LIMITS,
   REGISTER_TRANSFER_COPY as COPY,
   formatDate,
   shareCount,
-  useErrorSummary,
   useTransferPreparation,
   REGISTER_TRANSFER_STEPS as STEPS,
   transferHolding,
@@ -18,7 +16,7 @@ import { Action, Fact, FormActions, Rows } from '../../components/Ledger';
 import { PersonSelect } from '../../components/PersonSelect';
 import { Field, FileField } from '../../components/Field';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
-import { FormNote, FormSteps, useStepFields } from './FormSteps';
+import { FormNote, FormSteps, useLocalSteps } from './FormSteps';
 import { LeaveWarning } from '../../components/LeaveWarning';
 import { useLedgerStyles } from './useLedgerStyles';
 
@@ -48,10 +46,14 @@ export function TransferForm({
   const look = useLedgerStyles();
   const { blocked } = options;
   const model = useTransferPreparation({ ...options, newKey: randomUUID, session: orderSubmissionSession });
-  const checks = useErrorSummary(model.problems);
-  const validation = useStepFields(checks);
-  const [step, setStep] = useState<(typeof STEPS)[number]['id']>('people');
-  const stepIndex = STEPS.findIndex((item) => item.id === step);
+  const { validation, step, stepIndex, submit, back } = useLocalSteps({
+    steps: STEPS,
+    initial: 'people',
+    problems: model.problems,
+    blocked: model.busy || blocked || prepared,
+    retry: model.retry,
+    submit: model.submit,
+  });
   const locked = model.held || blocked || prepared;
   useHeldChange(model.held, onHeldChange);
   const field = (key: FieldKey, label: string, accessibilityLabel?: string) => {
@@ -82,28 +84,6 @@ export function TransferForm({
       onFile={(file) => model.changeFile(kind, file)}
     />
   );
-  const submit = () => {
-    if (model.busy || blocked || prepared) return;
-    if (model.retry) {
-      Keyboard.dismiss();
-      void model.submit();
-      return;
-    }
-    if (step !== 'review') {
-      if (!checks.check(STEPS[stepIndex].fields)) return;
-      Keyboard.dismiss();
-      setStep(STEPS[stepIndex + 1].id);
-      return;
-    }
-    const invalid = STEPS.find((item) => item.fields.some((key) => model.problems[key]));
-    if (invalid) {
-      setStep(invalid.id);
-      checks.check(invalid.fields);
-    } else if (checks.check()) {
-      Keyboard.dismiss();
-      void model.submit();
-    }
-  };
   return (
     <View style={look.form}>
       {model.edited && !prepared && <LeaveWarning held={model.held} />}
@@ -193,17 +173,7 @@ export function TransferForm({
       </View>
       <FormNote error={model.error} />
       <FormActions>
-        {stepIndex > 0 && (
-          <Action
-            label="Back"
-            disabled={locked}
-            onPress={() => {
-              checks.reset();
-              Keyboard.dismiss();
-              setStep(STEPS[stepIndex - 1].id);
-            }}
-          />
-        )}
+        {stepIndex > 0 && <Action label="Back" disabled={locked} onPress={back} />}
         <Action label="Cancel" accessibilityLabel="Cancel (non-paid transfer)" disabled={locked} onPress={onCancel} />
         <Action
           primary
