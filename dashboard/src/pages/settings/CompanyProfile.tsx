@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
+  COMPANY_STATUS_TONES,
   type Company,
   type DeleteCompanyProps,
   DESTINATIONS,
@@ -14,8 +15,8 @@ import {
 } from '@ledova/shared';
 import { Modal } from '@components/Modal';
 import { Actions, PageAction } from '@components/Page';
-import { Row, Rows, Section, Loading } from '@components/Ledger';
-import { CompanyReadNotice, CompanyStatusMark } from '@components/CompanyState';
+import { Row, Rows, Section, Loading, Status } from '@components/Ledger';
+import { CompanyReadNotice } from '@components/CompanyState';
 import { EditCompanyForm } from './CompanyForms';
 import { CompanyContextNotice } from '@components/CompanyContextNotice';
 
@@ -64,7 +65,7 @@ function CompanyDetails({ data }: { data: ReturnType<typeof useCompanySelection>
                   <span className="break-words">{company.name}</span>
                 </Row>
                 <Row label="Status" inline>
-                  <CompanyStatusMark status={company.status} label={company.statusDisplay} />
+                  <Status tone={COMPANY_STATUS_TONES.get(company.status) ?? 'closed'}>{company.statusDisplay}</Status>
                 </Row>
                 {company.tradingName && (
                   <Row label="Trading name" inline>
