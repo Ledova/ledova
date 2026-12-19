@@ -50,7 +50,7 @@ from tokens.serializers.register_inspection_copy import (
     RegisterInspectionPreviewSerializer,
     RegisterInspectionRequestSerializer,
 )
-from tokens.serializers.register_transfer import RegisterMembersSerializer
+from tokens.serializers.register_person import RegisterMembersSerializer
 from tokens.serializers.share_token import (
     ShareTokenEditSerializer,
     ShareTokenVersionSerializer,
