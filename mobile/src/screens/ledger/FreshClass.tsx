@@ -16,7 +16,7 @@ import {
 } from '@ledova/shared';
 import { Choices, Field } from '../../components/Field';
 import { orderSubmissionSession } from '../../services/orderSubmissions';
-import { RightsSummary } from './ClassRights';
+import { RightsSummary } from './ClassRightsSummary';
 import { useLinkStyle, type Flow } from './ClassSetupShared';
 import { ImportForm } from './ImportForm';
 import { NewClassRights, NewClassRightsAction } from './NewClassRights';
