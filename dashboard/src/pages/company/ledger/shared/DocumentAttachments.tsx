@@ -2,7 +2,7 @@ import { FileField } from '@components/Field';
 import { SelectField } from '@components/SelectField';
 import { Actions, PageAction } from '@components/Page';
 import {
-  REGISTER_MEMBER_DOCUMENT_CATEGORIES,
+  REGISTER_MEMBER_DOCUMENT_CATEGORY_OPTIONS,
   type DocumentDraft,
   type RegisterMemberDocumentCategory,
 } from '@ledova/shared';
@@ -38,10 +38,7 @@ export function DocumentAttachments({
               <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
                 <SelectField
                   label="Category"
-                  options={Object.entries(REGISTER_MEMBER_DOCUMENT_CATEGORIES).map(([value, label]) => ({
-                    value,
-                    label,
-                  }))}
+                  options={REGISTER_MEMBER_DOCUMENT_CATEGORY_OPTIONS}
                   value={document.category}
                   disabled={!!document.evidence}
                   onChange={(value) =>

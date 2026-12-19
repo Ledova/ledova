@@ -10,12 +10,10 @@ import {
   type Person,
   type TokenHoldersResponse,
 } from '@ledova/shared';
-import { FilterPopover } from '../../components/FilterPopover';
 import { CustomModal } from '../../components/modal';
-import { Action, Actions, LinkRow, QueryLoadError, Loading, Outcome, Rows, Section } from '../../components/Ledger';
+import { Action, Actions, QueryLoadError, Loading, Outcome, Section } from '../../components/Ledger';
 import { Page, useRefreshControl } from '../../components/Page';
 import { Pager } from '../../components/Pager';
-import { SelectField } from '../../components/SelectField';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { useCompanyRegisters } from '../../hooks/useCompanyRegisters';
 import { RegisterLoadState, RegisterUnavailable } from '../../components/RegisterAccess';
@@ -24,9 +22,11 @@ import type { SignedInStackParamList } from '../../navigation/SignedInNavigator'
 import { orderSubmissionSession } from '../../services/orderSubmissions';
 import { AddShareholder } from './AddShareholder';
 import { FormerShareholders } from './FormerShareholders';
+import { PeopleWithoutShares } from './PeopleWithoutShares';
 import { PersonForm } from './PersonForm';
+import { ShareholderFilters } from './ShareholderFilters';
+import { ShownShareholders } from './ShownShareholders';
 import { useShareholderStyles } from './useShareholderStyles';
-import { Input } from '../../components/Input';
 
 const TITLE = 'Shareholders';
 const LEDE = 'Who holds shares and what they hold in each class.';
@@ -115,48 +115,20 @@ function CompanyShareholders({ owner, currentOwner, available, company }: Compan
       unavailable={<RegisterUnavailable owner={owner} available={available} source={source} />}
       titleAction={
         adding === null && available && source.ownershipReady && (shareholders.length > 0 || people.length > 0) ? (
-          <FilterPopover active={filtered || !!search}>
-            {(close) => (
-              <>
-                <View style={form.group}>
-                  <Text style={form.text}>Search people</Text>
-                  <View style={look.line}>
-                    <Input
-                      accessibilityLabel="Search people"
-                      value={typed}
-                      maxLength={100}
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                      onChangeText={setTyped}
-                      style={look.fill}
-                    />
-                    {(!!typed || !!search) && (
-                      <Action label="Clear" accessibilityLabel="Clear (Search people)" onPress={clear} />
-                    )}
-                  </View>
-                  {!!status && (
-                    <Text accessibilityLiveRegion="polite" style={look.muted}>
-                      {status}
-                    </Text>
-                  )}
-                </View>
-                <SelectField
-                  label="Share class"
-                  options={[
-                    { value: '', label: 'All classes' },
-                    ...registers.map(({ token }) => ({ value: token.uuid, label: `${token.name} · ${token.symbol}` })),
-                  ]}
-                  value={list.classFilter}
-                  onChange={(value) => {
-                    close();
-                    if (value === list.classFilter) return;
-                    setClassFilter(value);
-                    setPage(1);
-                  }}
-                />
-              </>
-            )}
-          </FilterPopover>
+          <ShareholderFilters
+            active={filtered || !!search}
+            typed={typed}
+            search={search}
+            status={status}
+            registers={registers}
+            classFilter={list.classFilter}
+            onTypedChange={setTyped}
+            onClear={clear}
+            onClassChange={(value) => {
+              setClassFilter(value);
+              setPage(1);
+            }}
+          />
         ) : undefined
       }
       refreshControl={
@@ -228,79 +200,19 @@ function CompanyShareholders({ owner, currentOwner, available, company }: Compan
                       their details before relying on these records.
                     </Text>
                   )}
-                  {shownShareholders.length > 0 && (
-                    <View accessibilityLabel="Company shareholders">
-                      <Rows>
-                        {shownShareholders.map((member) => {
-                          const details = (
-                            <>
-                              {member.lines.map(({ key, text }) => (
-                                <Text key={key} style={look.muted}>
-                                  {text}
-                                </Text>
-                              ))}
-                              {!!member.warning && <Text style={look.small}>{member.warning}</Text>}
-                            </>
-                          );
-                          return held ? (
-                            <View key={member.member} style={look.row}>
-                              <Text style={look.title}>{member.name}</Text>
-                              {details}
-                            </View>
-                          ) : (
-                            <LinkRow
-                              key={member.member}
-                              label={member.name}
-                              accessibilityLabel={[member.name, member.summary].filter(Boolean).join(', ')}
-                              onPress={() => open(member.member)}
-                            >
-                              {details}
-                            </LinkRow>
-                          );
-                        })}
-                      </Rows>
-                    </View>
-                  )}
+                  <ShownShareholders shareholders={shownShareholders} held={held} onOpen={open} />
                   {shareholders.length === 0 && <Text style={look.muted}>No current shareholders yet.</Text>}
-                  {shownPeople.length > 0 && (
-                    <View style={look.stack}>
-                      <Text accessibilityRole="header" style={look.heading}>
-                        People without shares
-                      </Text>
-                      <Rows>
-                        {shownPeople.map((row) => (
-                          <View key={row.member} style={look.row}>
-                            <Text style={look.text}>{row.name}</Text>
-                            <Text style={look.muted}>{row.residentialAddress}</Text>
-                            {person.canPrepare && (
-                              <Actions>
-                                {row.particularsRetained && (
-                                  <Action
-                                    label="Add shares"
-                                    accessibilityLabel={'Add shares (' + row.name + ')'}
-                                    disabled={held || person.busy}
-                                    onPress={() => {
-                                      person.clearOutcome();
-                                      setAdding({ member: row.member });
-                                    }}
-                                  />
-                                )}
-                                {row.deletable && (
-                                  <Action
-                                    destructive
-                                    label="Delete"
-                                    accessibilityLabel={`Delete (${row.name})`}
-                                    disabled={held || person.busy}
-                                    onPress={() => setDeleting(row)}
-                                  />
-                                )}
-                              </Actions>
-                            )}
-                          </View>
-                        ))}
-                      </Rows>
-                    </View>
-                  )}
+                  <PeopleWithoutShares
+                    people={shownPeople}
+                    canPrepare={person.canPrepare}
+                    held={held}
+                    busy={person.busy}
+                    onAddShares={(member) => {
+                      person.clearOutcome();
+                      setAdding({ member });
+                    }}
+                    onDelete={setDeleting}
+                  />
                   <Pager
                     label="Shareholder pages"
                     page={page}

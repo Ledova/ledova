@@ -16,6 +16,7 @@ import { firstOfEach, readEveryPage } from '../utils/pagination';
 import { hasCurrentRegisterReadAuthority, registerSteps } from '../utils/register-commands';
 import { registerImportTotals } from '../utils/register-imports';
 import { particularsChanged } from '../utils/register-particulars';
+import { queryStateReady } from './queryReadiness';
 import { useApiClient } from './useApiClient';
 import { registerKey } from './useCompanyOwnership';
 import { guardedCall } from '../utils/guarded';
@@ -129,13 +130,8 @@ export function useRegisterActivity(
   const client = useQueryClient();
   const appointments = useOwnAppointments(owner, guard, { enabled: available, session });
   const preferences = client.getQueryState(USER_PREFERENCES_QUERY_KEY);
-  const settled =
-    available &&
-    preferences?.status === 'success' &&
-    preferences.fetchStatus === 'idle' &&
-    appointments.isSuccess &&
-    appointments.fetchStatus === 'idle';
-  const current = settled ? appointments.data.filter((item) => item.company === company && !item.revokedAt) : [];
+  const settled = available && queryStateReady(preferences) && queryStateReady(appointments);
+  const current = settled ? appointments.data!.filter((item) => item.company === company && !item.revokedAt) : [];
   const readable = settled && hasCurrentRegisterReadAuthority(current, company);
   const steps = registerSteps(current, company);
   const canDecide = !!(steps.approve || steps.apply);
@@ -155,7 +151,7 @@ export function useRegisterActivity(
         guard();
         const account = client.getQueryState(USER_PREFERENCES_QUERY_KEY);
         const state = client.getQueryState<OwnCompanyAppointment[]>(ownAppointmentsKey(owner));
-        if (account?.status !== 'success' || account.fetchStatus !== 'idle' || !confirmedRegisterRead(state, company))
+        if (!queryStateReady(account) || !confirmedRegisterRead(state, company))
           throw new Error('Your company register access could not be confirmed.');
       };
       const config = { ...session?.requestConfig(), signal, ledovaSubmissionGuard: check };
@@ -189,9 +185,9 @@ export function useRegisterActivity(
     ...READ_TIMING,
     staleTime: 0,
   });
-  const ready = enabled && query.isSuccess && query.fetchStatus === 'idle';
+  const ready = enabled && queryStateReady(query);
   const rows = ready
-    ? query.data.filter(
+    ? query.data!.filter(
         ({ decision }) =>
           !attention || (decision === 'both' ? steps.approve && steps.apply : decision && steps[decision]),
       )

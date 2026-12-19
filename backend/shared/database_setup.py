@@ -1,6 +1,6 @@
 from django.conf import settings
 
-from companies.db.guards import authority, disposal, workflow
+from companies.db.guards import disposal
 from companies.db.guards.core import install as install_companies
 from shared.db import atomic
 from shared.db.install import guard_file
@@ -33,14 +33,12 @@ UNBOUNDED_NUMERIC_COLUMNS = (
 )
 
 FAMILY_GUARDS = (
-    authority.install,
     guard_file("companies", "signup_terms", table="companies_companysignuptermsacceptance"),
     transfer.install,
     mirror.install,
     event_date.install,
     award_agreement.install,
     award_entitlement.install,
-    workflow.install,
     guard_file("tokens", "class_rights", table="tokens_classrightsrevision"),
     award_person.install,
     member_documents.install,
