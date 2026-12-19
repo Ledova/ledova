@@ -16,6 +16,7 @@ import { useSubmissionOwner } from './useSubmissionOwner';
 import { USER_PREFERENCES_QUERY_KEY } from './useUserPreferences';
 import type { OrderSubmissionOwner, OrderSubmissionSession } from './useSubmissionOwner';
 import { useApiClient } from './useApiClient';
+import { queryReady } from './useOwnAppointments';
 
 type Command = { code: string; userAccount: string; confirmation: true };
 
@@ -77,9 +78,7 @@ export function useMemberRecords(
   });
   const guardList = () => {
     guard();
-    const state = client.getQueryState(key);
-    if (state?.status !== 'success' || state.fetchStatus !== 'idle')
-      throw new Error('Refresh your current member associations before continuing.');
+    if (!queryReady(client, key)) throw new Error('Refresh your current member associations before continuing.');
   };
   const guardSelection = () => {
     guardList();
@@ -110,9 +109,7 @@ export function useMemberRecords(
   });
   const guardRecord = () => {
     guardSelection();
-    const state = client.getQueryState(detailKey);
-    if (state?.status !== 'success' || state.fetchStatus !== 'idle')
-      throw new Error('Refresh the selected member record before continuing.');
+    if (!queryReady(client, detailKey)) throw new Error('Refresh the selected member record before continuing.');
   };
   const entries = useQuery({
     ...refreshOptions,
