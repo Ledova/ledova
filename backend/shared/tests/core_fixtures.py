@@ -202,6 +202,16 @@ class CoreFixtures:
             **changes,
         }
 
+    def invite(self, payload):
+        with override_settings(DASHBOARD_BASE_URL="https://dashboard.example.test"), patch(
+            "tokens.services.member_access.sendgrid_client.send_email", return_value={"success": True}
+        ) as delivery:
+            response = self.client.post("/api/v1/tokens/member-invitations/send-email/", payload, format="json")
+        code = None
+        if delivery.called:
+            code = delivery.call_args.kwargs["text_content"].split("/member-invitation#", 1)[1].split()[0]
+        return response, code
+
     def decision(self, endpoint, identifier, kind, appointment=None, reason="", **changes):
         appointment = appointment or self.appointment
         fields = {"appointment": str(appointment.pk), "kind": kind, **({"reason": reason} if reason else {})}

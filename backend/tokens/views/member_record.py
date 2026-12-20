@@ -16,6 +16,7 @@ class MemberRecordViewSet(MemberAccessViewSet):
     scoped_model = MemberAssociation
     queryset = MemberAssociation.objects.none()
     serializer_class = schema.MemberRecordSerializer
+    operator_actions = MemberAccessViewSet.operator_actions | {"retrieve"}
     operator_actions_because = (
         "A current explicit member association binds this signed-in user and actual owned account to one company "
         "and member. The operator projects that member's own retained balances, deltas, awards and vesting. "

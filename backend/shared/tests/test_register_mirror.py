@@ -130,7 +130,8 @@ class RegisterMirrorTest(CoreFixtures, APITransactionTestCase):
         self.assertEqual(prepared.status_code, 201, prepared.content)
         identifier = prepared.json()["uuid"]
         self.assertEqual(prepared.json()["members"][0]["identityChoice"], "new")
-        self.assertEqual(self.client.get(f"{endpoint}{identifier}/").json()["members"][0]["identityChoice"], "new")
+        stored = next(row for row in self.client.get(endpoint).json()["results"] if row["uuid"] == identifier)
+        self.assertEqual(stored["members"][0]["identityChoice"], "new")
         forged = RegisterImport.objects.get(pk=identifier)
         forged.pk = uuid4()
         forged.members = deepcopy(forged.members)
@@ -258,7 +259,7 @@ class RegisterMirrorTest(CoreFixtures, APITransactionTestCase):
                 )
         opening = RegisterEntry.objects.get(register__token=token, kind="opening")
         original_changes, original_hash = deepcopy(opening.changes), opening.entry_hash
-        confirmed = self.client.get(f"{endpoint}{identifier}/").json()
+        confirmed = next(row for row in self.client.get(endpoint).json()["results"] if row["uuid"] == identifier)
         self.assertTrue(confirmed["correctionAllowed"])
         self.assertIs(confirmed["members"][0]["documents"][0]["attached"], True)
         self.assertIsNone(confirmed["asicEvidence"])
@@ -293,7 +294,9 @@ class RegisterMirrorTest(CoreFixtures, APITransactionTestCase):
         self.assertEqual(refused.status_code, 409, refused.content)
         self.decision(endpoint, corrected_id, "approve")
         applied, decision = self.decision(endpoint, corrected_id, "apply")
-        corrected_member = self.client.get(f"{endpoint}{corrected_id}/").json()["members"][0]
+        corrected_member = next(
+            row for row in self.client.get(endpoint).json()["results"] if row["uuid"] == corrected_id
+        )["members"][0]
         corrected = corrected_member["allotments"]
         self.assertEqual([row["beneficiallyHeld"] for row in corrected], [True, False, None])
         self.assertEqual(sum(int(row["shares"]) for row in corrected), 100)
@@ -326,7 +329,9 @@ class RegisterMirrorTest(CoreFixtures, APITransactionTestCase):
         waiting = self.client.post(endpoint, {**metadata, "operation_id": str(uuid4())}, format="json")
         self.assertEqual(waiting.status_code, 201, waiting.content)
         self.assertEqual(self.client.delete(f"{documents_endpoint}{document['uuid']}/").status_code, 204)
-        deleted = self.client.get(f"{endpoint}{corrected_id}/").json()["members"][0]["documents"][0]
+        deleted = next(row for row in self.client.get(endpoint).json()["results"] if row["uuid"] == corrected_id)[
+            "members"
+        ][0]["documents"][0]
         self.assertIs(deleted["attached"], False)
         stale = self.client.post(
             f"{endpoint}{waiting.json()['uuid']}/decision-preview/",
@@ -399,19 +404,17 @@ class RegisterMirrorTest(CoreFixtures, APITransactionTestCase):
         selected = next(row for row in picker.json()["members"] if row["member"] == payload["members"][0]["member"])
         self.assertEqual(selected["enteredOn"], "2018-01-01")
         self.assertEqual(RegisterPosition.objects.get(register__token=token).entered_on, opening.effective_on)
-        invitation = self.client.post(
-            "/api/v1/tokens/member-invitations/",
+        invitation, invitation_code = self.invite(
             self.invitation_payload(
                 member=payload["members"][0]["member"],
-            ),
-            format="json",
+            )
         )
         self.assertEqual(invitation.status_code, 201, invitation.content)
         self.client.force_authenticate(self.foreign)
         accepted = self.client.post(
             "/api/v1/tokens/member-invitations/accept/",
             {
-                "code": invitation.json()["code"],
+                "code": invitation_code,
                 "user_account": str(self.foreign_profile.user_account.pk),
                 "confirmation": True,
             },
@@ -428,7 +431,11 @@ class RegisterMirrorTest(CoreFixtures, APITransactionTestCase):
             [row["name"] for row in holders.json()["formerMembers"]], ["Corrected synthetic former member"]
         )
         self.assertEqual(RegisterImport.objects.get(pk=identifier).former_members[0]["name"], "Synthetic former member")
-        self.assertFalse(self.client.get(f"{endpoint}{identifier}/").json()["correctionAllowed"])
+        self.assertFalse(
+            next(row for row in self.client.get(endpoint).json()["results"] if row["uuid"] == identifier)[
+                "correctionAllowed"
+            ]
+        )
         grant_endpoint = "/api/v1/tokens/register-grants/"
         grant = self.client.post(grant_endpoint, self.grant_payload(token_id=str(token.pk)), format="json")
         self.assertEqual(grant.status_code, 201, grant.content)
@@ -650,10 +657,12 @@ class RegisterMirrorTest(CoreFixtures, APITransactionTestCase):
         )
         self.assertFalse(stale.json()["canDecide"])
         self.assertIn("mirror_snapshot_changed", stale.json()["unmetRequirements"])
-        invite = self.client.post("/api/v1/tokens/member-invitations/", self.invitation_payload(), format="json")
+        invite, _ = self.invite(self.invitation_payload())
         self.assertEqual(invite.status_code, 201, invite.content)
-        current = self.client.get(f"{endpoint}{first.json()['uuid']}/")
-        self.assertFalse(current.json()["correctionAllowed"])
+        current = next(
+            row for row in self.client.get(endpoint).json()["results"] if row["uuid"] == first.json()["uuid"]
+        )
+        self.assertFalse(current["correctionAllowed"])
         correction = deepcopy(payload)
         correction.update(operation_id=str(uuid4()), correction_of=first.json()["uuid"])
         refused = self.client.post(endpoint, correction, format="json")

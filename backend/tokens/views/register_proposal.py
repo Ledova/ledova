@@ -11,7 +11,7 @@ from rest_framework.exceptions import NotFound
 from rest_framework.response import Response
 
 from shared.api.validation import validated
-from shared.views import AuthenticatedReadOnlyViewSet, stream_stored_file
+from shared.views import AuthenticatedListViewSet, stream_stored_file
 from tokens.services.pending_deletion import delete_proposal
 
 
@@ -44,9 +44,9 @@ def with_decisions(queryset, approved_function):
     )
 
 
-class RegisterProposalViewSet(AuthenticatedReadOnlyViewSet):
+class RegisterProposalViewSet(AuthenticatedListViewSet):
     abstract = True
-    operator_actions = frozenset({"list", "retrieve", "file"})
+    operator_actions = frozenset({"list", "file"})
     ordering = ["-created_at", "-uuid"]
     http_method_names = ["get", "post", "head", "options"]
     deletable_methods = ["get", "post", "delete", "head", "options"]

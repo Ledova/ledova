@@ -223,7 +223,7 @@ class CompanyDeletionTest(CoreFixtures, APITransactionTestCase):
         )
         self.assertEqual(rights.status_code, 201, rights.content)
         invitations = "/api/v1/tokens/member-invitations/"
-        withdrawn = self.client.post(invitations, self.invitation_payload(), format="json")
+        withdrawn, _ = self.invite(self.invitation_payload())
         self.assertEqual(withdrawn.status_code, 201, withdrawn.content)
         self.assertEqual(self.client.delete(f"{invitations}{withdrawn.json()['uuid']}/").status_code, 204)
         team_invitation, _, _ = issue_team_invitation(
@@ -235,14 +235,14 @@ class CompanyDeletionTest(CoreFixtures, APITransactionTestCase):
         )
         team = self.client.delete(f"/api/v1/company-authority/invitations/{team_invitation.pk}/")
         self.assertEqual(team.status_code, 204, team.content)
-        invitation = self.client.post(invitations, self.invitation_payload(), format="json")
+        invitation, invitation_code = self.invite(self.invitation_payload())
         self.assertEqual(invitation.status_code, 201, invitation.content)
         member_client = APIClient()
         member_client.force_authenticate(self.foreign)
         accepted = member_client.post(
             "/api/v1/tokens/member-invitations/accept/",
             {
-                "code": invitation.json()["code"],
+                "code": invitation_code,
                 "user_account": str(self.foreign_profile.user_account.pk),
                 "confirmation": True,
             },

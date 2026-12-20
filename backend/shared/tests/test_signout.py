@@ -12,8 +12,7 @@ from rest_framework_simplejwt.tokens import AccessToken
 
 from authentication.services.tokens import TokenService
 from shared.db import OPERATOR_ALIAS, configured, use_operator
-from shared.tests.core_fixtures import person
-from users.models import DeviceToken
+from shared.tests.core_fixtures import PASSWORD, person
 
 
 class SignoutTest(APITransactionTestCase):
@@ -70,32 +69,34 @@ class SignoutTest(APITransactionTestCase):
         self.assertEqual(self.refresh(retained_refresh).status_code, 200)
         self.assertEqual(self.refresh(other_refresh).status_code, 200)
 
-    def test_signout_everywhere_serializes_with_refresh_and_preserves_other_accounts(self):
+    def test_password_change_revocation_serializes_with_refresh_and_device_registration(self):
+        kept_access, _ = self.session(self.owner)
         access, refresh = self.session(self.owner)
         second_access, second_refresh = self.session(self.owner)
         other_access, other_refresh = self.session(self.other)
-        with use_operator():
-            own_device = DeviceToken.objects.create(
-                user=self.owner, push_token="ExponentPushToken[signout-owner]", device_type="ios"
-            )
-            other_device = DeviceToken.objects.create(
-                user=self.other, push_token="ExponentPushToken[signout-other]", device_type="ios"
-            )
         snapshot_ready, release_snapshot, refresh_attempted, refresh_finished = (Event() for _ in range(4))
         registration_attempted, registration_finished = Event(), Event()
-        registration = {"pushToken": own_device.push_token, "deviceType": "ios"}
+        registration = {"pushToken": "ExponentPushToken[signout-owner]", "deviceType": "ios"}
         original_bulk_create = BlacklistedToken.objects.bulk_create
         pids = {}
 
         def pause_snapshot(*args, **kwargs):
             snapshot_ready.set()
             if not release_snapshot.wait(5):
-                raise AssertionError("Sign-out snapshot was not released")
+                raise AssertionError("Password change snapshot was not released")
             return original_bulk_create(*args, **kwargs)
 
-        def signout():
+        def change_password():
             try:
-                return self.authenticated(access).post("/api/signout-all/", {}, format="json")
+                return self.authenticated(kept_access).post(
+                    "/api/change-password/",
+                    {
+                        "current_password": PASSWORD,
+                        "new_password": "fresh-synthetic-password-456",
+                        "new_password_confirm": "fresh-synthetic-password-456",
+                    },
+                    format="json",
+                )
             finally:
                 connections.close_all()
 
@@ -131,9 +132,9 @@ class SignoutTest(APITransactionTestCase):
 
         with patch.object(BlacklistedToken.objects, "bulk_create", side_effect=pause_snapshot):
             with ThreadPoolExecutor(max_workers=3) as executor:
-                signing_out = executor.submit(signout)
+                changing = executor.submit(change_password)
                 try:
-                    self.assertTrue(snapshot_ready.wait(5), "Sign-out did not reach its revocation snapshot")
+                    self.assertTrue(snapshot_ready.wait(5), "Password change did not reach its revocation snapshot")
                     single = self.authenticated(second_access).post("/api/signout/", {}, format="json")
                     self.assertEqual(single.status_code, 200, single.content)
                     rotating = executor.submit(rotate)
@@ -156,14 +157,14 @@ class SignoutTest(APITransactionTestCase):
                         refresh_finished.wait(0.01)
                 finally:
                     release_snapshot.set()
-                signed_out = signing_out.result(timeout=5)
+                changed = changing.result(timeout=5)
                 rotated = rotating.result(timeout=5)
                 registered = registering.result(timeout=5)
 
-        self.assertEqual(signed_out.status_code, 200, signed_out.content)
+        self.assertEqual(changed.status_code, 200, changed.content)
         self.assertEqual(rotated.status_code, 401, rotated.content)
-        self.assertTrue(blocked, "Refresh did not wait for global sign-out's account lock")
-        self.assertTrue(registration_blocked, "Device registration did not wait for global sign-out's account lock")
+        self.assertTrue(blocked, "Refresh did not wait for the password change's account lock")
+        self.assertTrue(registration_blocked, "Device registration did not wait for the password change's account lock")
         self.assertEqual(registered.status_code, 401, registered.content)
         self.assertFalse(self.authenticated(access).get("/api/auth/verify/").json()["valid"])
         self.assertFalse(self.authenticated(second_access).get("/api/auth/verify/").json()["valid"])
@@ -171,16 +172,7 @@ class SignoutTest(APITransactionTestCase):
         self.assertTrue(self.authenticated(other_access).get("/api/auth/verify/").json()["valid"])
         self.assertEqual(self.refresh(other_refresh).status_code, 200)
 
-        with use_operator():
-            own_device.refresh_from_db()
-            other_device.refresh_from_db()
-        self.assertFalse(own_device.is_active)
-        self.assertTrue(other_device.is_active)
+        self.assertTrue(self.authenticated(kept_access).get("/api/auth/verify/").json()["valid"])
         fresh_access, _ = self.session(self.owner)
         restored = self.authenticated(fresh_access).post("/api/device-tokens/register/", registration, format="json")
-        self.assertEqual(restored.status_code, 200, restored.content)
-        with use_operator():
-            own_device.refresh_from_db()
-            other_device.refresh_from_db()
-        self.assertTrue(own_device.is_active)
-        self.assertTrue(other_device.is_active)
+        self.assertEqual(restored.status_code, 201, restored.content)

@@ -1,7 +1,6 @@
 import hashlib
 import json
 import re
-import secrets
 from datetime import timedelta
 from smtplib import SMTPException
 
@@ -83,7 +82,7 @@ def own_associations(queryset, actor):
 
 
 def issue_invitation(
-    *, actor, operation_id, company, appointment, member, intended_email, acceptance_deadline=None, _code=None
+    *, actor, operation_id, company, appointment, member, intended_email, code, acceptance_deadline=None
 ):
     intended_email = normalize_email(intended_email)
     with register_command(actor, company, "member_invitation_issue") as (issuer, current, profile):
@@ -100,7 +99,7 @@ def issue_invitation(
             RegisterChangeConflict.ensure(existing, values)
             if acceptance_deadline is not None and existing.acceptance_deadline != acceptance_deadline:
                 raise RegisterChangeConflict()
-            return existing, None, False
+            return existing, False
         snapshot = _identity(issuer.pk, member)
         if MemberAssociation.objects.filter(company=issuer, member=member, current=True).exists():
             raise ValidationError("Revoke the existing member association before issuing another invitation.")
@@ -108,7 +107,6 @@ def issue_invitation(
         deadline = acceptance_deadline or now + timedelta(days=TEAM_INVITATION_DEFAULT_DAYS)
         if not now < deadline <= now + timedelta(days=TEAM_INVITATION_MAX_DAYS):
             raise ValidationError({"acceptance_deadline": "Choose a future deadline within 30 days."})
-        code = _code or secrets.token_urlsafe(32)
         with conflict_on_integrity():
             invitation = MemberInvitation.objects.create(
                 uuid=operation_id,
@@ -117,7 +115,7 @@ def issue_invitation(
                 code_sha256=hashlib.sha256(code.encode()).hexdigest(),
                 **values,
             )
-        return invitation, code, True
+        return invitation, True
 
 
 def send_invitation_email(*, actor, **values):
@@ -129,7 +127,7 @@ def send_invitation_email(*, actor, **values):
         strip=True,
     )
     invitation_url = f"{origin}/member-invitation#{code}"
-    invitation, _, created = issue_invitation(actor=actor, _code=code, **values)
+    invitation, created = issue_invitation(actor=actor, code=code, **values)
     with register_command(actor, invitation.company_id, "member_invitation_issue") as (
         company,
         current,

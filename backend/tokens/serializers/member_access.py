@@ -65,14 +65,6 @@ class MemberInvitationSerializer(serializers.ModelSerializer):
         return invitation_status(obj)
 
 
-class MemberInvitationIssuedSerializer(MemberInvitationSerializer):
-    code = serializers.CharField(read_only=True, allow_null=True)
-
-    class Meta(MemberInvitationSerializer.Meta):
-        fields = [*MemberInvitationSerializer.Meta.fields, "code"]
-        read_only_fields = fields
-
-
 class MemberInvitationEmailSerializer(MemberInvitationSerializer):
     email_delivery = serializers.ChoiceField(choices=["accepted"], read_only=True)
 

@@ -8,7 +8,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from shared.api.validation import validated
-from shared.views import AuthenticatedReadOnlyViewSet
+from shared.views import AuthenticatedListViewSet
 from tokens.models import MemberAssociation, MemberInvitation
 from tokens.serializers import member_access as schema
 from tokens.services import member_access as service
@@ -21,13 +21,11 @@ FILTERS = [
 ]
 
 
-class MemberAccessViewSet(AuthenticatedReadOnlyViewSet):
+class MemberAccessViewSet(AuthenticatedListViewSet):
     abstract = True
     operator_actions = frozenset(
         {
             "list",
-            "retrieve",
-            "create",
             "accept",
             "send_email",
             "preview",
@@ -66,14 +64,6 @@ class MemberInvitationViewSet(MemberAccessViewSet):
 
     def narrow(self, queryset):
         return service.company_administered(queryset.select_related("association"), self.request.user)
-
-    @created_schema(schema.MemberInvitationCreateSerializer, schema.MemberInvitationIssuedSerializer)
-    def create(self, request):
-        invitation, code, created = service.issue_invitation(
-            actor=request.user, **self.body(schema.MemberInvitationCreateSerializer)
-        )
-        invitation.code = code
-        return Response(schema.MemberInvitationIssuedSerializer(invitation).data, status=201 if created else 200)
 
     def destroy(self, request, *args, **kwargs):
         delete_member_invitation(actor=request.user, invitation=self.get_object())

@@ -415,7 +415,6 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
         self.assertEqual(removed.status_code, 204, removed.content)
         self.assertEqual(self.client.get(empty_path).status_code, 404)
         retained_path = f"/api/v1/tokens/register-imports/{empty_proposal.json()['uuid']}/"
-        self.assertEqual(self.client.get(retained_path).status_code, 404)
         self.assertEqual(self.client.post(f"{retained_path}decide/", empty_decision, format="json").status_code, 404)
         with use_operator():
             self.assertFalse(ClassDetailsRevision.objects.filter(token_id=empty_token.pk).exists())
@@ -529,9 +528,6 @@ class RegistryCoreTest(CoreFixtures, APITransactionTestCase):
         listed = self.client.get("/api/v1/tokens/register/").json()["results"]
         self.assertEqual(listed, [])
         self.assertEqual(self.client.get(f"/api/v1/companies/{self.company.pk}/").status_code, 200)
-        basic_classes = self.client.get("/api/v1/tokens/").json()["results"]
-        self.assertIn(str(self.token.pk), [row["uuid"] for row in basic_classes])
-        self.assertTrue(all(not row["canDelete"] and row["deletionBlockedReason"] is None for row in basic_classes))
         self.assertEqual(self.client.get(f"/api/v1/tokens/{self.token.pk}/").status_code, 404)
 
     def import_payload_for_ownership(self, token):

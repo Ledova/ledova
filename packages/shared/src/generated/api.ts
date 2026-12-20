@@ -239,22 +239,6 @@ export interface ApiPaths {
     patch?: never;
     trace?: never;
   };
-  '/api/signout-all/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: ApiOperations['api_signout_all_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/signout/': {
     parameters: {
       query?: never;
@@ -607,22 +591,6 @@ export interface ApiPaths {
     patch?: never;
     trace?: never;
   };
-  '/api/v1/company-authority/requests/{uuid}/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_company_authority_requests_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/v1/company-authority/requests/{uuid}/admit/': {
     parameters: {
       query?: never;
@@ -694,7 +662,7 @@ export interface ApiPaths {
       path?: never;
       cookie?: never;
     };
-    get: ApiOperations['api_v1_tokens_list'];
+    get?: never;
     put?: never;
     post: ApiOperations['api_v1_tokens_create'];
     delete?: never;
@@ -895,22 +863,6 @@ export interface ApiPaths {
     patch?: never;
     trace?: never;
   };
-  '/api/v1/tokens/member-associations/{uuid}/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_member_associations_retrieve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/v1/tokens/member-associations/{uuid}/revoke/': {
     parameters: {
       query?: never;
@@ -936,7 +888,7 @@ export interface ApiPaths {
     };
     get: ApiOperations['api_v1_tokens_member_invitations_list'];
     put?: never;
-    post: ApiOperations['api_v1_tokens_member_invitations_create'];
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -950,7 +902,7 @@ export interface ApiPaths {
       path?: never;
       cookie?: never;
     };
-    get: ApiOperations['api_v1_tokens_member_invitations_retrieve'];
+    get?: never;
     put?: never;
     post?: never;
     delete: ApiOperations['api_v1_tokens_member_invitations_destroy'];
@@ -1414,7 +1366,7 @@ export interface ApiPaths {
       path?: never;
       cookie?: never;
     };
-    get: ApiOperations['api_v1_tokens_register_grants_retrieve'];
+    get?: never;
     put?: never;
     post?: never;
     delete: ApiOperations['api_v1_tokens_register_grants_destroy'];
@@ -1526,7 +1478,7 @@ export interface ApiPaths {
       path?: never;
       cookie?: never;
     };
-    get: ApiOperations['api_v1_tokens_register_imports_retrieve'];
+    get?: never;
     put?: never;
     post?: never;
     delete: ApiOperations['api_v1_tokens_register_imports_destroy'];
@@ -1622,7 +1574,7 @@ export interface ApiPaths {
       path?: never;
       cookie?: never;
     };
-    get: ApiOperations['api_v1_tokens_register_member_documents_retrieve'];
+    get?: never;
     put?: never;
     post?: never;
     delete: ApiOperations['api_v1_tokens_register_member_documents_destroy'];
@@ -1657,22 +1609,6 @@ export interface ApiPaths {
     get: ApiOperations['api_v1_tokens_register_particulars_changes_list'];
     put?: never;
     post: ApiOperations['api_v1_tokens_register_particulars_changes_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/tokens/register-particulars-changes/{uuid}/': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: ApiOperations['api_v1_tokens_register_particulars_changes_retrieve'];
-    put?: never;
-    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -1750,7 +1686,7 @@ export interface ApiPaths {
       path?: never;
       cookie?: never;
     };
-    get: ApiOperations['api_v1_tokens_register_transfers_retrieve'];
+    get?: never;
     put?: never;
     post?: never;
     delete: ApiOperations['api_v1_tokens_register_transfers_destroy'];
@@ -1913,9 +1849,6 @@ export interface ApiComponents {
       valid: boolean;
     };
     AuthSignedOut: {
-      message: string;
-    };
-    AuthSignedOutEverywhere: {
       message: string;
     };
     AuthSignoutRequestRequest: {
@@ -2427,18 +2360,6 @@ export interface ApiComponents {
       company: string;
       createdAt: string;
       emailDelivery: ApiComponents['schemas']['EmailDeliveryEnum'];
-      intendedEmail: string;
-      issuedBy: number;
-      member: string;
-      status: ApiComponents['schemas']['MemberInvitationStatusEnum'];
-      uuid: string;
-    };
-    MemberInvitationIssued: {
-      acceptanceDeadline: string;
-      appointment: string;
-      code: string | null;
-      company: string;
-      createdAt: string;
       intendedEmail: string;
       issuedBy: number;
       member: string;
@@ -4118,25 +4039,6 @@ export interface ApiOperations {
       };
     };
   };
-  api_signout_all_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['AuthSignedOutEverywhere'];
-        };
-      };
-    };
-  };
   api_signout_create: {
     parameters: {
       query?: never;
@@ -4810,27 +4712,6 @@ export interface ApiOperations {
       };
     };
   };
-  api_v1_company_authority_requests_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['CompanyAuthorityRequest'];
-        };
-      };
-    };
-  };
   api_v1_company_authority_requests_admit_create: {
     parameters: {
       query?: never;
@@ -4917,32 +4798,6 @@ export interface ApiOperations {
         };
         content: {
           'application/json': ApiComponents['schemas']['CompanyAuthorityRequest'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_list: {
-    parameters: {
-      query?: {
-        company_uuid?: string;
-        ordering?: string;
-        page?: number;
-        page_size?: number;
-        search?: string;
-        token_type?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['PaginatedShareTokenListList'];
         };
       };
     };
@@ -5394,27 +5249,6 @@ export interface ApiOperations {
       };
     };
   };
-  api_v1_tokens_member_associations_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['MemberAssociation'];
-        };
-      };
-    };
-  };
   api_v1_tokens_member_associations_revoke_create: {
     parameters: {
       query?: never;
@@ -5463,60 +5297,6 @@ export interface ApiOperations {
         };
         content: {
           'application/json': ApiComponents['schemas']['PaginatedMemberInvitationList'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_member_invitations_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': ApiComponents['schemas']['MemberInvitationCreateRequest'];
-        'application/x-www-form-urlencoded': ApiComponents['schemas']['MemberInvitationCreateRequest'];
-        'multipart/form-data': ApiComponents['schemas']['MemberInvitationCreateRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['MemberInvitationIssued'];
-        };
-      };
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['MemberInvitationIssued'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_member_invitations_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['MemberInvitation'];
         };
       };
     };
@@ -6420,27 +6200,6 @@ export interface ApiOperations {
       };
     };
   };
-  api_v1_tokens_register_grants_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterGrant'];
-        };
-      };
-    };
-  };
   api_v1_tokens_register_grants_destroy: {
     parameters: {
       query?: never;
@@ -6636,27 +6395,6 @@ export interface ApiOperations {
       };
     };
   };
-  api_v1_tokens_register_imports_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterImport'];
-        };
-      };
-    };
-  };
   api_v1_tokens_register_imports_destroy: {
     parameters: {
       query?: never;
@@ -6832,27 +6570,6 @@ export interface ApiOperations {
       };
     };
   };
-  api_v1_tokens_register_member_documents_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterMemberDocument'];
-        };
-      };
-    };
-  };
   api_v1_tokens_register_member_documents_destroy: {
     parameters: {
       query?: never;
@@ -6943,27 +6660,6 @@ export interface ApiOperations {
         };
       };
       201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterParticularsChange'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_particulars_changes_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
         headers: {
           [name: string]: unknown;
         };
@@ -7124,27 +6820,6 @@ export interface ApiOperations {
         };
       };
       201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': ApiComponents['schemas']['RegisterTransfer'];
-        };
-      };
-    };
-  };
-  api_v1_tokens_register_transfers_retrieve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        uuid: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
         headers: {
           [name: string]: unknown;
         };
