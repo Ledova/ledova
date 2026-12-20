@@ -1,10 +1,18 @@
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
+from time import monotonic
+from unittest.mock import patch
+
 from django.conf import settings
 from django.core.cache import cache
+from django.db import connections
 from rest_framework.test import APIClient, APITransactionTestCase
+from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken
+from rest_framework_simplejwt.tokens import AccessToken
 
 from authentication.services.tokens import TokenService
-from shared.db import use_operator
-from shared.tests.core_fixtures import person
+from shared.db import OPERATOR_ALIAS, configured, use_operator
+from shared.tests.core_fixtures import PASSWORD, person
 
 
 class SignoutTest(APITransactionTestCase):
@@ -60,3 +68,111 @@ class SignoutTest(APITransactionTestCase):
         self.assertTrue(self.authenticated(retained_access).get("/api/auth/verify/").json()["valid"])
         self.assertEqual(self.refresh(retained_refresh).status_code, 200)
         self.assertEqual(self.refresh(other_refresh).status_code, 200)
+
+    def test_password_change_revocation_serializes_with_refresh_and_device_registration(self):
+        kept_access, _ = self.session(self.owner)
+        access, refresh = self.session(self.owner)
+        second_access, second_refresh = self.session(self.owner)
+        other_access, other_refresh = self.session(self.other)
+        snapshot_ready, release_snapshot, refresh_attempted, refresh_finished = (Event() for _ in range(4))
+        registration_attempted, registration_finished = Event(), Event()
+        registration = {"pushToken": "ExponentPushToken[signout-owner]", "deviceType": "ios"}
+        original_bulk_create = BlacklistedToken.objects.bulk_create
+        pids = {}
+
+        def pause_snapshot(*args, **kwargs):
+            snapshot_ready.set()
+            if not release_snapshot.wait(5):
+                raise AssertionError("Password change snapshot was not released")
+            return original_bulk_create(*args, **kwargs)
+
+        def change_password():
+            try:
+                return self.authenticated(kept_access).post(
+                    "/api/change-password/",
+                    {
+                        "current_password": PASSWORD,
+                        "new_password": "fresh-synthetic-password-456",
+                        "new_password_confirm": "fresh-synthetic-password-456",
+                    },
+                    format="json",
+                )
+            finally:
+                connections.close_all()
+
+        def observe_refresh(execute, sql, params, many, context):
+            if '"authentication_customuser"' in sql and "FOR UPDATE" in sql:
+                pids["refresh"] = context["connection"].connection.info.backend_pid
+                refresh_attempted.set()
+            return execute(sql, params, many, context)
+
+        def rotate():
+            try:
+                with connections["default"].execute_wrapper(observe_refresh):
+                    return self.refresh(refresh)
+            finally:
+                refresh_finished.set()
+                connections.close_all()
+
+        def observe_registration(execute, sql, params, many, context):
+            if '"authentication_customuser"' in sql and "FOR NO KEY UPDATE" in sql:
+                pids["registration"] = context["connection"].connection.info.backend_pid
+                registration_attempted.set()
+            return execute(sql, params, many, context)
+
+        def register():
+            try:
+                stale = APIClient()
+                stale.force_authenticate(user=self.owner, token=AccessToken(access))
+                with connections[configured(OPERATOR_ALIAS)].execute_wrapper(observe_registration):
+                    return stale.post("/api/device-tokens/register/", registration, format="json")
+            finally:
+                registration_finished.set()
+                connections.close_all()
+
+        with patch.object(BlacklistedToken.objects, "bulk_create", side_effect=pause_snapshot):
+            with ThreadPoolExecutor(max_workers=3) as executor:
+                changing = executor.submit(change_password)
+                try:
+                    self.assertTrue(snapshot_ready.wait(5), "Password change did not reach its revocation snapshot")
+                    single = self.authenticated(second_access).post("/api/signout/", {}, format="json")
+                    self.assertEqual(single.status_code, 200, single.content)
+                    rotating = executor.submit(rotate)
+                    registering = executor.submit(register)
+                    self.assertTrue(refresh_attempted.wait(5), "Refresh did not reach its account lock")
+                    self.assertTrue(
+                        registration_attempted.wait(5), "Device registration did not reach its account lock"
+                    )
+                    blocked = False
+                    registration_blocked = False
+                    deadline = monotonic() + 5
+                    while not (refresh_finished.is_set() or registration_finished.is_set()) and monotonic() < deadline:
+                        with connections["default"].cursor() as cursor:
+                            cursor.execute("SELECT cardinality(pg_blocking_pids(%s)) > 0", [pids["refresh"]])
+                            blocked = cursor.fetchone()[0]
+                            cursor.execute("SELECT cardinality(pg_blocking_pids(%s)) > 0", [pids["registration"]])
+                            registration_blocked = cursor.fetchone()[0]
+                        if blocked and registration_blocked:
+                            break
+                        refresh_finished.wait(0.01)
+                finally:
+                    release_snapshot.set()
+                changed = changing.result(timeout=5)
+                rotated = rotating.result(timeout=5)
+                registered = registering.result(timeout=5)
+
+        self.assertEqual(changed.status_code, 200, changed.content)
+        self.assertEqual(rotated.status_code, 401, rotated.content)
+        self.assertTrue(blocked, "Refresh did not wait for the password change's account lock")
+        self.assertTrue(registration_blocked, "Device registration did not wait for the password change's account lock")
+        self.assertEqual(registered.status_code, 401, registered.content)
+        self.assertFalse(self.authenticated(access).get("/api/auth/verify/").json()["valid"])
+        self.assertFalse(self.authenticated(second_access).get("/api/auth/verify/").json()["valid"])
+        self.assertEqual(self.refresh(second_refresh).status_code, 401)
+        self.assertTrue(self.authenticated(other_access).get("/api/auth/verify/").json()["valid"])
+        self.assertEqual(self.refresh(other_refresh).status_code, 200)
+
+        self.assertTrue(self.authenticated(kept_access).get("/api/auth/verify/").json()["valid"])
+        fresh_access, _ = self.session(self.owner)
+        restored = self.authenticated(fresh_access).post("/api/device-tokens/register/", registration, format="json")
+        self.assertEqual(restored.status_code, 201, restored.content)

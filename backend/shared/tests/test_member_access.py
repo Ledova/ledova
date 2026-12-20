@@ -1,6 +1,6 @@
 from datetime import timedelta
 from unittest.mock import patch
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from django.db import IntegrityError
 from django.test import override_settings
@@ -29,6 +29,7 @@ from tokens.services.company_pack_history import (
     particulars_change_records,
     particulars_changes,
 )
+from tokens.services.member_access import issue_invitation
 
 
 class MemberAccessTest(CoreFixtures, APITransactionTestCase):
@@ -315,10 +316,17 @@ class MemberAccessTest(CoreFixtures, APITransactionTestCase):
         copied_award = self.award_payload(name="Synthetic Copied Employee")
         recorded = self.client.post("/api/v1/tokens/register-awards/", copied_award, format="json")
         self.assertEqual(recorded.status_code, 201, recorded.content)
-        invitation, invitation_code = self.invite(
-            self.invitation_payload(member=copied_award["member"], intended_email=copied_user.email)
-        )
-        self.assertEqual(invitation.status_code, 201, invitation.content)
+        copied_invitation = self.invitation_payload(member=copied_award["member"], intended_email=copied_user.email)
+        invitation_code = "C" * 43
+        with use_operator():
+            issue_invitation(
+                actor=self.owner,
+                code=invitation_code,
+                **{key: UUID(value) if key != "intended_email" else value for key, value in copied_invitation.items()},
+            )
+        mismatched, emailed_code = self.invite(copied_invitation)
+        self.assertEqual(mismatched.status_code, 409, mismatched.content)
+        self.assertIsNone(emailed_code)
         self.client.force_authenticate(copied_user)
         accepted = self.client.post(
             "/api/v1/tokens/member-invitations/accept/",
