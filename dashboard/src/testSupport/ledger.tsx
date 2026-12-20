@@ -80,3 +80,55 @@ export function CompanyContextLinks() {
     </>
   );
 }
+
+export function shareholderRegisters() {
+  const original = register();
+  const shared = original.holders[0];
+  const ordinary = register('ordinary', {
+    issuedSupply: '9007199254741018',
+    totalHolders: 26,
+    formerMembers: [
+      {
+        uuid: 'former-record',
+        member: 'former-member-private',
+        name: 'Departed Shareholder',
+        residentialAddress: '2 Former Street, Sydney NSW 2000',
+        sharesAtCessation: '7',
+        ceasedOn: '2026-08-01',
+        identitySource: 'recorded',
+        identitySourceDisplay: 'Company records',
+        identityRecordedAt: '2026-08-01T00:00:00Z',
+        sourceEntry: 'former-entry',
+        sourceEntrySequence: 1,
+        sourceEntryKind: 'transfer',
+        sourceEffectiveOn: '2026-08-01',
+        corrects: null,
+        correctedBy: null,
+        returnedOn: null,
+        returnedEntry: null,
+      },
+    ],
+    holders: [
+      shared,
+      {
+        ...shared,
+        member: 'member-two',
+        holderType: 'unidentified',
+        balance: '1',
+        percentage: 0,
+      },
+      ...Array.from({ length: 24 }, (_, index) => ({
+        ...shared,
+        member: `member-${index + 3}`,
+        name: `Zed Member${String(index + 1).padStart(2, '0')}`,
+        balance: '1',
+        percentage: 0,
+      })),
+    ],
+  });
+  const former = ordinary.formerMembers[0];
+  const preference = register('preference', {
+    holders: [{ ...shared, name: 'Preference Member Name', shareClass: 'Preference shares', enteredOn: '2026-09-03' }],
+  });
+  return { original, shared, ordinary, former, preference };
+}
