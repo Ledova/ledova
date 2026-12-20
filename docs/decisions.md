@@ -222,8 +222,9 @@ fail CI. Run native builds manually before mobile release.
 
 Use focused PRs and independent review at the merging commit. Only the reviewer
 who blocked a PR can clear that block. Require green `Django verdict` and
-`PR type and issue` on a branch current with `main`, with no bypass or direct
-push. Enable auto-merge only after review passes. Disable it before further
+`PR type and issue`, and land PRs through GitHub's merge queue, which runs them
+on top of the latest `main`, with no bypass or direct push. The owner approved the
+merge queue on 20 December 2026 ([#2949](https://github.com/Ledova/ledova/issues/2949)). Enable auto-merge only after review passes. Disable it before further
 pushes and review the delta, except for a merge of `main` proven to leave the
 PR's changes unchanged. Re-enable it only after the changes pass review.
 
