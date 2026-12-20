@@ -6,7 +6,7 @@ djangorestframework>=3.18.3
 djangorestframework-camel-case>=1.4.2
 djangorestframework-simplejwt>=5.5.1
 drf-spectacular>=0.28.0
-uvicorn[standard]>=0.57.0
+uvicorn[standard]>=0.58.0
 psycopg[binary]>=3.3.10
 redis>=8.2.1
 procrastinate[django]==3.12.0
