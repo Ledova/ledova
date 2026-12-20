@@ -1659,6 +1659,9 @@ describe('member and administered company journey (steps share one fake server a
     await view.rerender(certificatesPage);
     await act(async () => screen.getByTestId('certificates-scroll').props.refreshControl.props.onRefresh());
     expect(await screen.findByText('Transfer')).toBeTruthy();
+    expect(awardPosts()).toHaveLength(0);
+    expect(issuePosts()).toHaveLength(0);
+    expect(transferPosts()).toHaveLength(0);
   });
 
   it("opens a member's certificate records and none from another company for an ended association", async () => {
@@ -1818,6 +1821,9 @@ describe('member and administered company journey (steps share one fake server a
           Object.values((config as { params: object }).params).includes(ADMINISTERED.uuid),
       ),
     ).toBe(true);
+    expect(awardPosts()).toHaveLength(0);
+    expect(issuePosts()).toHaveLength(0);
+    expect(transferPosts()).toHaveLength(0);
   });
 
   it('reads the team only with current administration and revokes only the confirmed appointment or request', async () => {
@@ -1895,6 +1901,9 @@ describe('member and administered company journey (steps share one fake server a
     await view.rerender(menu);
     expect(await screen.findByRole('button', { name: 'Reports' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Company pack' })).toBeNull();
+    expect(awardPosts()).toHaveLength(0);
+    expect(issuePosts()).toHaveLength(0);
+    expect(transferPosts()).toHaveLength(0);
   });
 
   it("opens an administered company's Ledger and paged shareholders and deletes only a confirmed unused class", async () => {
@@ -2012,6 +2021,9 @@ describe('member and administered company journey (steps share one fake server a
       finishAccessRead();
       await accessRead;
     });
+    expect(awardPosts()).toHaveLength(0);
+    expect(issuePosts()).toHaveLength(0);
+    expect(transferPosts()).toHaveLength(0);
   });
 
   it('revokes member access only after confirmation and retries an interrupted invitation', async () => {
@@ -2096,6 +2108,9 @@ describe('member and administered company journey (steps share one fake server a
     expect((await screen.findByLabelText('Intended recipient email')).props.value).toBe('');
     expect(screen.getByRole('button', { name: 'Member or award recipient: Synthetic Holder B' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Retry original company member action' })).toBeNull();
+    expect(awardPosts()).toHaveLength(0);
+    expect(issuePosts()).toHaveLength(0);
+    expect(transferPosts()).toHaveLength(0);
   });
 
   it('records an employee award and its vesting only for the chosen class and person', async () => {
@@ -2270,6 +2285,8 @@ describe('member and administered company journey (steps share one fake server a
       preview,
       [URLS.REGISTER_GRANT_DECIDE(grant.uuid), { ...decided('approve'), ...combined }, expect.anything()],
     ]);
+    expect(awardPosts()).toHaveLength(2);
+    expect(transferPosts()).toHaveLength(0);
   });
 
   it('prepares share issues and a transfer only for the chosen class and people', async () => {
@@ -2448,6 +2465,7 @@ describe('member and administered company journey (steps share one fake server a
       [URLS.REGISTER_TRANSFER_DECIDE(transfer.uuid), { ...decided('approve'), ...completed }, expect.anything()],
     ]);
     expect(awardPosts()).toHaveLength(0);
+    expect(issuePosts()).toHaveLength(3);
   });
 
   it('deletes a register entry only after confirmation and brings copied records for the chosen class', async () => {
