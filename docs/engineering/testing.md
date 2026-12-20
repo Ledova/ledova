@@ -208,7 +208,7 @@ failed, cancelled or missing required job is a failure, and no rerun is automati
 [PR metadata gate](gates.md#the-pr-metadata-gate) runs as its own workflow. The `main` ruleset
 requires `Django verdict` and the gate's `PR type and issue` check
 ([review and merge](../../CONTRIBUTING.md#review-and-merge)). Both checks also report for merge-queue groups,
-so the ruleset can require GitHub's merge queue, which tests each queued PR on top of the latest `main`.
+and the ruleset requires GitHub's merge queue, which tests each queued PR on top of the latest `main`.
 
 Each job's main step runs under the [CI time budget gate](gates.md#the-ci-time-budget-gate): 7
 minutes for `make ci-checks` and 5 minutes for `make backend-test`, inside the jobs' 10-minute
@@ -219,7 +219,7 @@ a focused subset.
 
 `make preflight` runs the same ordinary checks as CI, except native builds. There is no change
 preview or test-selection policy. Run a focused case during development when useful, then preflight
-once before publication; applicable CI must still pass on the final head, up to date with main.
+once before publication; applicable CI must still pass on the final head and again in the merge queue.
 
 Preflight also checks local wording and the commits since `BASE` (default `origin/main`) through
 the local mode of the [PR metadata gate](gates.md#the-pr-metadata-gate). Supply

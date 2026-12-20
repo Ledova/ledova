@@ -119,13 +119,15 @@ carry changes through testing, pull requests and merge without repeated owner
 permission. This applies to all engineering paths, including authentication.
 
 Reviews are recorded on the PR rather than enforced by GitHub. A ruleset on `main`
-requires the `Django verdict` and `PR type and issue` checks to pass on a branch up
-to date with `main`, so a pull request whose independent review has passed can be
-left to GitHub's auto-merge, which lands it once that CI is green
-([decision](docs/decisions.md#required-ci-and-auto-merge-on-main)). Auto-merge
-stays on across later pushes, so turn it off before pushing anything other than a
-merge of `main` whose own changes are shown unchanged (for example, by matching
-patch-ids), and turn it on again only after the delta's review passes.
+requires the `Django verdict` and `PR type and issue` checks and GitHub's merge
+queue, so a pull request whose independent review has passed can be left to
+GitHub's auto-merge: once those checks are green on the branch it joins the queue,
+which runs them again on top of the latest `main` and lands it
+([decision](docs/decisions.md#required-ci-and-auto-merge-on-main)). Merge `main`
+into a branch only to resolve a conflict. Auto-merge stays on across later pushes,
+so turn it off before pushing anything other than a merge of `main` whose own
+changes are shown unchanged (for example, by matching patch-ids), and turn it on
+again only after the delta's review passes.
 
 1. **Everything lands through a pull request.** Nothing is pushed to `main`
    directly, documentation included.
@@ -144,10 +146,11 @@ patch-ids), and turn it on again only after the delta's review passes.
    owner's approval.
    Blocking is ordinary, and a block stands until its author clears it on that
    pull request; a later passing review from someone else does not lift it.
-4. **Required CI green, on a branch up to date with `main`.** Green on the branch
+4. **Required CI green, together with the latest `main`.** Green on the branch
    and green on `main` separately do not establish that the two are green
-   together. The ruleset enforces this: a branch that falls behind waits until
-   `main` is merged into it.
+   together. The merge queue enforces this: it runs the required checks on the
+   branch merged onto the latest `main` and the PRs ahead of it, and removes a PR
+   whose group fails.
 5. **Product and legal decisions remain the repository owner's.** Live
    deployment, live database migrations, and any chain signing or use of real
    funds also require the owner's explicit direction. The current operational

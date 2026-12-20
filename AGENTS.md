@@ -47,7 +47,8 @@ when starting or resuming work, including after context compaction.
   GitHub's runners; native Android/iOS builds are manual before a mobile
   release ([CI](docs/engineering/testing.md#ci)).
 - Use focused pull requests, independent review at the merging commit, and green
-  required CI on a branch up to date with main. Do not push directly to main.
+  required CI; the merge queue lands a reviewed PR once its checks pass on top of
+  the latest main. Do not push directly to main.
 
 The owner has authorised implementation, routine cleanup, and the repository's
 review-and-merge workflow without repeated permission requests. Live deployment,
