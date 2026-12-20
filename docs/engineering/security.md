@@ -16,12 +16,10 @@ files, retains and purges them, and validates uploads. For engineers; the settin
   session-login route is not mounted.
 - Sessions are simplejwt refresh tokens with the `token_blacklist` app. A refresh rotates and
   blacklists the token presented; `signout` revokes the authenticated access token's session,
-  ignoring any supplied refresh value. Anonymous sign-out only clears cookies. `signout-all`
-  revokes every session and deactivates the account's push registrations under the same account lock
-  as refresh, so a refresh that races it either completes first and is revoked or waits and is refused.
-  Device registration rechecks its session under that lock, preventing a request admitted before
-  global sign-out from reactivating a registration afterwards. Signing in again can register the
-  device again. Push delivery already in flight cannot be recalled. The
+  ignoring any supplied refresh value. Anonymous sign-out only clears cookies. There is no
+  sign-out-everywhere route. Refresh and device registration recheck their session under the
+  account lock, so a request admitted before a revocation cannot outlive it. Signing in again can
+  register the device again. Push delivery already in flight cannot be recalled. The
   access token carries its refresh's jti (`rjti`), and every request checks that session is live,
   so revocation takes effect on the next request. An admin email or password change or account deactivation
   (`authentication/admin/user.py`), an account deletion and a signup email change (`restart-signup`;

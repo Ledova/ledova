@@ -97,9 +97,7 @@ REGISTER_READ_ACTIONS = (
 )
 
 
-class ShareTokenViewSet(
-    mixins.CreateModelMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin, AuthenticatedGenericViewSet
-):
+class ShareTokenViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin, AuthenticatedGenericViewSet):
     lookup_field = "uuid"
     filterset_class = ShareTokenFilter
     ordering = ["-created_at"]
@@ -110,7 +108,6 @@ class ShareTokenViewSet(
     operator_actions = frozenset(
         {
             "create",
-            "list",
             "retrieve",
             "partial_update",
             "destroy",
@@ -148,7 +145,7 @@ class ShareTokenViewSet(
     def get_serializer_class(self):
         if self.action == "create":
             return ShareTokenCreateSerializer
-        if self.action in {"list", "register"}:
+        if self.action == "register":
             return ShareTokenListSerializer
         if self.action == "partial_update":
             return ShareTokenEditSerializer
@@ -163,12 +160,12 @@ class ShareTokenViewSet(
             queryset = queryset.register_readable_by(self.request.user)
         else:
             queryset = queryset.issued_by(self.request.user)
-        if self.action in {"list", "register"}:
+        if self.action == "register":
             queryset = queryset.with_class_deletion_access(self.request.user)
         return queryset.with_company()
 
     def filter_queryset(self, queryset):
-        if self.action in {"list", "register"}:
+        if self.action == "register":
             return super().filter_queryset(queryset)
         return queryset
 

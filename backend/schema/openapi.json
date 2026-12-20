@@ -276,17 +276,6 @@
         ],
         "type": "object"
       },
-      "AuthSignedOutEverywhere": {
-        "properties": {
-          "message": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "message"
-        ],
-        "type": "object"
-      },
       "AuthSignoutRequestRequest": {
         "properties": {
           "refresh": {
@@ -3009,77 +2998,6 @@
           "company",
           "createdAt",
           "emailDelivery",
-          "intendedEmail",
-          "issuedBy",
-          "member",
-          "status",
-          "uuid"
-        ],
-        "type": "object"
-      },
-      "MemberInvitationIssued": {
-        "properties": {
-          "acceptanceDeadline": {
-            "format": "date-time",
-            "readOnly": true,
-            "type": "string"
-          },
-          "appointment": {
-            "description": "Unique identifier (primary key)",
-            "format": "uuid",
-            "readOnly": true,
-            "type": "string"
-          },
-          "code": {
-            "nullable": true,
-            "readOnly": true,
-            "type": "string"
-          },
-          "company": {
-            "description": "Unique identifier (primary key)",
-            "format": "uuid",
-            "readOnly": true,
-            "type": "string"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "readOnly": true,
-            "type": "string"
-          },
-          "intendedEmail": {
-            "readOnly": true,
-            "type": "string"
-          },
-          "issuedBy": {
-            "readOnly": true,
-            "type": "integer"
-          },
-          "member": {
-            "format": "uuid",
-            "readOnly": true,
-            "type": "string"
-          },
-          "status": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/MemberInvitationStatusEnum"
-              }
-            ],
-            "readOnly": true
-          },
-          "uuid": {
-            "description": "Unique identifier (primary key)",
-            "format": "uuid",
-            "readOnly": true,
-            "type": "string"
-          }
-        },
-        "required": [
-          "acceptanceDeadline",
-          "appointment",
-          "code",
-          "company",
-          "createdAt",
           "intendedEmail",
           "issuedBy",
           "member",
@@ -10460,36 +10378,6 @@
         ]
       }
     },
-    "/api/signout-all/": {
-      "post": {
-        "operationId": "api_signout_all_create",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthSignedOutEverywhere"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": [],
-            "csrfCookie": [],
-            "csrfHeader": []
-          }
-        ],
-        "tags": [
-          "api"
-        ]
-      }
-    },
     "/api/signout/": {
       "post": {
         "description": "Clears authentication cookies. Server-side session revocation requires a live access token. Anonymous requests still clear cookies but do not revoke refresh sessions.",
@@ -11925,46 +11813,6 @@
         ]
       }
     },
-    "/api/v1/company-authority/requests/{uuid}/": {
-      "get": {
-        "operationId": "api_v1_company_authority_requests_retrieve",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "uuid",
-            "required": true,
-            "schema": {
-              "description": "Unique identifier (primary key)",
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CompanyAuthorityRequest"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "tags": [
-          "api"
-        ]
-      }
-    },
     "/api/v1/company-authority/requests/{uuid}/admit/": {
       "post": {
         "operationId": "api_v1_company_authority_requests_admit_create",
@@ -12153,83 +12001,6 @@
       }
     },
     "/api/v1/tokens/": {
-      "get": {
-        "operationId": "api_v1_tokens_list",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "company_uuid",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Which field to use when ordering the results.",
-            "in": "query",
-            "name": "ordering",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "A page number within the paginated result set.",
-            "in": "query",
-            "name": "page",
-            "required": false,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Number of results to return per page.",
-            "in": "query",
-            "name": "page_size",
-            "required": false,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "search",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "token_type",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedShareTokenListList"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "tags": [
-          "api"
-        ]
-      },
       "post": {
         "operationId": "api_v1_tokens_create",
         "requestBody": {
@@ -12333,46 +12104,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PaginatedMemberAssociationList"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "tags": [
-          "api"
-        ]
-      }
-    },
-    "/api/v1/tokens/member-associations/{uuid}/": {
-      "get": {
-        "operationId": "api_v1_tokens_member_associations_retrieve",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "uuid",
-            "required": true,
-            "schema": {
-              "description": "Unique identifier (primary key)",
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MemberAssociation"
                 }
               }
             },
@@ -12520,64 +12251,6 @@
           },
           {
             "cookieAuth": []
-          }
-        ],
-        "tags": [
-          "api"
-        ]
-      },
-      "post": {
-        "operationId": "api_v1_tokens_member_invitations_create",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MemberInvitationCreateRequest"
-              }
-            },
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "$ref": "#/components/schemas/MemberInvitationCreateRequest"
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "$ref": "#/components/schemas/MemberInvitationCreateRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MemberInvitationIssued"
-                }
-              }
-            },
-            "description": ""
-          },
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MemberInvitationIssued"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": [],
-            "csrfCookie": [],
-            "csrfHeader": []
           }
         ],
         "tags": [
@@ -12773,44 +12446,6 @@
             "cookieAuth": [],
             "csrfCookie": [],
             "csrfHeader": []
-          }
-        ],
-        "tags": [
-          "api"
-        ]
-      },
-      "get": {
-        "operationId": "api_v1_tokens_member_invitations_retrieve",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "uuid",
-            "required": true,
-            "schema": {
-              "description": "Unique identifier (primary key)",
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MemberInvitation"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
         "tags": [
@@ -14564,44 +14199,6 @@
         "tags": [
           "api"
         ]
-      },
-      "get": {
-        "operationId": "api_v1_tokens_register_grants_retrieve",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "uuid",
-            "required": true,
-            "schema": {
-              "description": "Unique identifier (primary key)",
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RegisterGrant"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "tags": [
-          "api"
-        ]
       }
     },
     "/api/v1/tokens/register-grants/{uuid}/acceptance-file/": {
@@ -15027,44 +14624,6 @@
         "tags": [
           "api"
         ]
-      },
-      "get": {
-        "operationId": "api_v1_tokens_register_imports_retrieve",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "uuid",
-            "required": true,
-            "schema": {
-              "description": "Unique identifier (primary key)",
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RegisterImport"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "tags": [
-          "api"
-        ]
       }
     },
     "/api/v1/tokens/register-imports/{uuid}/asic-file/": {
@@ -15453,44 +15012,6 @@
         "tags": [
           "api"
         ]
-      },
-      "get": {
-        "operationId": "api_v1_tokens_register_member_documents_retrieve",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "uuid",
-            "required": true,
-            "schema": {
-              "description": "Unique identifier (primary key)",
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RegisterMemberDocument"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "tags": [
-          "api"
-        ]
       }
     },
     "/api/v1/tokens/register-member-documents/{uuid}/file/": {
@@ -15670,46 +15191,6 @@
             "cookieAuth": [],
             "csrfCookie": [],
             "csrfHeader": []
-          }
-        ],
-        "tags": [
-          "api"
-        ]
-      }
-    },
-    "/api/v1/tokens/register-particulars-changes/{uuid}/": {
-      "get": {
-        "operationId": "api_v1_tokens_register_particulars_changes_retrieve",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "uuid",
-            "required": true,
-            "schema": {
-              "description": "Unique identifier (primary key)",
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RegisterParticularsChange"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
         "tags": [
@@ -16113,44 +15594,6 @@
             "cookieAuth": [],
             "csrfCookie": [],
             "csrfHeader": []
-          }
-        ],
-        "tags": [
-          "api"
-        ]
-      },
-      "get": {
-        "operationId": "api_v1_tokens_register_transfers_retrieve",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "uuid",
-            "required": true,
-            "schema": {
-              "description": "Unique identifier (primary key)",
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RegisterTransfer"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
         "tags": [

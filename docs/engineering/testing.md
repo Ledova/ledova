@@ -125,11 +125,8 @@ account. The mobile and browser closure cases check cancellation, password refus
 the session and successful confirmation with the exact password supplied. Both also check that
 a revealed password is cleared and masked again when the user cancels and reopens the form.
 
-Two sign-out cases guard current-session revocation, unrelated-session preservation, anonymous
-cookie-only logout and real PostgreSQL serialization of sign-out everywhere with refresh, including
-an overlapping single-session revocation. Global sign-out deactivates only its account's devices,
-refuses stale registration and permits registration after a fresh sign-in. They establish the
-controlled overlap, not load behavior or recall of a push already in flight.
+One sign-out case guards current-session revocation, unrelated-session preservation and anonymous
+cookie-only logout.
 
 Two password-recovery cases cover the queued neutral request, one-use proof, password validation,
 expiry and cross-account refusal, active-account eligibility and verification on reset, quota refusal and all-session

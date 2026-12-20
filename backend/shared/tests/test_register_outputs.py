@@ -201,15 +201,13 @@ class RegisterOutputsTest(CoreFixtures, APITransactionTestCase):
         self.assertEqual(len(document.pages), 1)
         issue_text = "\n".join(page.extract_text() for page in document.pages)
         self.assertIn("Amount paid on these shares: 250.00\nAmount unpaid on these shares: 0.00", issue_text)
-        invitation = self.client.post(
-            "/api/v1/tokens/member-invitations/", self.invitation_payload(member=award["member"]), format="json"
-        )
+        invitation, invitation_code = self.invite(self.invitation_payload(member=award["member"]))
         self.assertEqual(invitation.status_code, 201, invitation.content)
         self.client.force_authenticate(self.foreign)
         accepted = self.client.post(
             "/api/v1/tokens/member-invitations/accept/",
             {
-                "code": invitation.json()["code"],
+                "code": invitation_code,
                 "user_account": str(self.foreign_profile.user_account.pk),
                 "confirmation": True,
             },

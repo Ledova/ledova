@@ -160,7 +160,7 @@ class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
         return throttles
 
     def get_permissions(self):
-        if self.action in ["change_password", "signout_all", "restart_signup"]:
+        if self.action in ["change_password", "restart_signup"]:
             return [IsAuthenticated()]
         return [AllowAny()]
 
@@ -247,17 +247,6 @@ class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
             refresh_jti = request.auth.get("rjti") if request.auth else None
             if refresh_jti:
                 TokenService.revoke_jti(refresh_jti)
-
-        response = Response({"message": "Successfully signed out."}, status=status.HTTP_200_OK)
-        return self.clear_token_cookies(response)
-
-    @extend_schema(
-        request=None,
-        responses=_message_schema("AuthSignedOutEverywhere"),
-    )
-    @action(detail=False, methods=["post"], url_path="signout-all")
-    def signout_all(self, request, format=None):
-        SessionService.logout_all(request.user.pk)
 
         response = Response({"message": "Successfully signed out."}, status=status.HTTP_200_OK)
         return self.clear_token_cookies(response)

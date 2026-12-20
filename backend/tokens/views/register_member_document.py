@@ -7,7 +7,7 @@ from drf_spectacular.utils import (
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from shared.views import AuthenticatedReadOnlyViewSet, stream_stored_file
+from shared.views import AuthenticatedListViewSet, stream_stored_file
 from tokens.models import RegisterMemberDocument
 from tokens.serializers.register_member_document import (
     RegisterMemberDocumentCreateSerializer,
@@ -31,11 +31,11 @@ from tokens.views.creation import created_response
         ]
     )
 )
-class RegisterMemberDocumentViewSet(AuthenticatedReadOnlyViewSet):
+class RegisterMemberDocumentViewSet(AuthenticatedListViewSet):
     queryset = RegisterMemberDocument.objects.none()
     serializer_class = RegisterMemberDocumentSerializer
     scoped_model = RegisterMemberDocument
-    operator_actions = frozenset({"list", "retrieve", "create", "destroy", "file"})
+    operator_actions = frozenset({"list", "create", "destroy", "file"})
     operator_actions_because = (
         "Private retained shareholder attachments are read only through current exact-company register authority. "
         "Each write uses the actor-bound company command and validates the member, class and immutable evidence."

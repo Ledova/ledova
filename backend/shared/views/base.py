@@ -1,4 +1,4 @@
-from rest_framework import viewsets
+from rest_framework import mixins, viewsets
 from rest_framework.permissions import IsAuthenticated
 
 from shared.views.principal import SetsThePrincipalOnTheConnection
@@ -16,7 +16,13 @@ class AuthenticatedModelViewSet(PolicyQuerysets, SetsThePrincipalOnTheConnection
     lookup_field = "uuid"
 
 
-class AuthenticatedReadOnlyViewSet(PolicyQuerysets, SetsThePrincipalOnTheConnection, viewsets.ReadOnlyModelViewSet):
+class AuthenticatedListViewSet(
+    PolicyQuerysets, SetsThePrincipalOnTheConnection, mixins.ListModelMixin, viewsets.GenericViewSet
+):
     abstract = True
     permission_classes = [IsAuthenticated]
     lookup_field = "uuid"
+
+
+class AuthenticatedReadOnlyViewSet(mixins.RetrieveModelMixin, AuthenticatedListViewSet):
+    abstract = True

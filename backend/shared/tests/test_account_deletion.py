@@ -91,18 +91,14 @@ class AccountDeletionTest(CoreFixtures, APITransactionTestCase):
             format="json",
         )
         self.assertEqual(certificate.status_code, 200, certificate.content)
-        invitation = self.client.post(
-            "/api/v1/tokens/member-invitations/",
-            self.invitation_payload(intended_email=subject.email),
-            format="json",
-        )
+        invitation, invitation_code = self.invite(self.invitation_payload(intended_email=subject.email))
         self.assertEqual(invitation.status_code, 201, invitation.content)
         member_client = APIClient()
         member_client.credentials(HTTP_AUTHORIZATION=f"Bearer {access}")
         accepted = member_client.post(
             "/api/v1/tokens/member-invitations/accept/",
             {
-                "code": invitation.json()["code"],
+                "code": invitation_code,
                 "user_account": str(profile.user_account.pk),
                 "confirmation": True,
             },

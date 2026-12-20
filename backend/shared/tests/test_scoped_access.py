@@ -94,7 +94,7 @@ class ScopedAccessTest(CoreFixtures, APITransactionTestCase):
             self.assertEqual(multipart.status_code, 415, multipart.content)
             signout = APIClient().post("/api/signout/", {"refresh": "synthetic"}, format="multipart")
             self.assertEqual(signout.status_code, 415, signout.content)
-            protected = APIClient().post("/api/signout-all/", {}, format="multipart", HTTP_ACCEPT="text/html")
+            protected = APIClient().post("/api/change-password/", {}, format="multipart", HTTP_ACCEPT="text/html")
             self.assertEqual(protected.status_code, 415, protected.content)
             unsupported_accept = APIClient().post(
                 "/api/signin/", credentials, format="multipart", HTTP_ACCEPT="application/xml"
@@ -465,13 +465,13 @@ class ScopedAccessTest(CoreFixtures, APITransactionTestCase):
         with company_operation(self.owner, self.company.pk, "edit"), self.assertRaises(IntegrityError), atomic():
             Company.objects.filter(pk=self.company.pk).update(ownership_sharing_changed_by=self.foreign)
         invitation_payload = self.invitation_payload()
-        invitation = self.client.post("/api/v1/tokens/member-invitations/", invitation_payload, format="json")
+        invitation, invitation_code = self.invite(invitation_payload)
         self.assertEqual(invitation.status_code, 201, invitation.content)
         with use_operator():
             foreign_account_id = str(self.foreign_profile.user_account.pk)
             own_account_id = str(self.profile.user_account.pk)
         acceptance = {
-            "code": invitation.json()["code"],
+            "code": invitation_code,
             "user_account": foreign_account_id,
             "confirmation": True,
         }
@@ -507,9 +507,6 @@ class ScopedAccessTest(CoreFixtures, APITransactionTestCase):
         )
         reset_principal(APP_ALIAS)
         self.assertEqual(self.client.get("/api/v1/tokens/member-invitations/").json()["count"], 0)
-        self.assertEqual(
-            self.client.get(f"/api/v1/tokens/member-invitations/{invitation_payload['operation_id']}/").status_code, 404
-        )
         with use_operator(), self.assertRaises(IntegrityError), atomic():
             MemberAssociation.objects.filter(pk=association_id).update(member=uuid4())
         set_principal(self.foreign.pk, APP_ALIAS)

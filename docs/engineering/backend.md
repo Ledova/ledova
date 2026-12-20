@@ -253,7 +253,7 @@ through the bounded services. The exceptions are `DELETE` on a proposal still aw
 (allotments, transfers, grants and imports): the
 `register_proposal_delete` command, under a `proposal` receipt and current preparation authority,
 removes it with its decisions, and an allotment's agreement and contribution. A particulars change
-has no `DELETE` route or pending deletion: `register-particulars-changes/` serves `GET` list, detail
+has no `DELETE` route or pending deletion: `register-particulars-changes/` serves the `GET` list
 and `file/`, and `POST` for the one-step edit; the deletion service accepts only those four
 decision families, and a legacy particulars change left `submitted` is readable only. `DELETE` on a member
 invitation or a team invitation that was never accepted runs `invitation_delete` under an

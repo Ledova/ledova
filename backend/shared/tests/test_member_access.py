@@ -94,9 +94,6 @@ class MemberAccessTest(CoreFixtures, APITransactionTestCase):
         self.assertEqual(issued.json()["intendedEmail"], self.foreign.email)
         self.assertEqual(issued.json()["emailDelivery"], "accepted")
         self.assertNotIn("code", issued.json())
-        self.assertNotIn(
-            "code", self.client.get(f"/api/v1/tokens/member-invitations/{payload['operation_id']}/").json()
-        )
         preview_endpoint = "/api/v1/tokens/member-invitations/preview/"
         self.assertEqual(self.client.post(preview_endpoint, {"code": invitation_code}, format="json").status_code, 400)
         self.client.force_authenticate(self.foreign)
@@ -318,29 +315,15 @@ class MemberAccessTest(CoreFixtures, APITransactionTestCase):
         copied_award = self.award_payload(name="Synthetic Copied Employee")
         recorded = self.client.post("/api/v1/tokens/register-awards/", copied_award, format="json")
         self.assertEqual(recorded.status_code, 201, recorded.content)
-        invitation = self.client.post(
-            "/api/v1/tokens/member-invitations/",
-            self.invitation_payload(member=copied_award["member"], intended_email=copied_user.email),
-            format="json",
+        invitation, invitation_code = self.invite(
+            self.invitation_payload(member=copied_award["member"], intended_email=copied_user.email)
         )
         self.assertEqual(invitation.status_code, 201, invitation.content)
-        with patch("tokens.services.member_access.sendgrid_client.send_email") as delivery:
-            legacy_retry = self.client.post(
-                email_endpoint,
-                self.invitation_payload(
-                    operation_id=invitation.json()["uuid"],
-                    member=copied_award["member"],
-                    intended_email=copied_user.email,
-                ),
-                format="json",
-            )
-            self.assertEqual(legacy_retry.status_code, 409, legacy_retry.content)
-            delivery.assert_not_called()
         self.client.force_authenticate(copied_user)
         accepted = self.client.post(
             "/api/v1/tokens/member-invitations/accept/",
             {
-                "code": invitation.json()["code"],
+                "code": invitation_code,
                 "user_account": str(copied_profile.user_account.pk),
                 "confirmation": True,
             },

@@ -24,9 +24,7 @@ from shared.views import AuthenticatedGenericViewSet, stream_stored_file
 from shared.views.uploads import UploadProtectedView
 
 
-class CompanyAuthorityRequestViewSet(
-    UploadProtectedView, mixins.ListModelMixin, mixins.RetrieveModelMixin, AuthenticatedGenericViewSet
-):
+class CompanyAuthorityRequestViewSet(UploadProtectedView, mixins.ListModelMixin, AuthenticatedGenericViewSet):
     protect_json_requests = False
     queryset = CompanyAuthorityRequest.objects.none()
     serializer_class = CompanyAuthorityRequestSerializer

@@ -1,4 +1,5 @@
 from drf_spectacular.utils import OpenApiTypes, extend_schema
+from rest_framework import mixins
 from rest_framework.decorators import action
 
 from shared.views import stream_rechecked_file
@@ -27,7 +28,7 @@ from tokens.views.register_proposal import (
 
 @decision_schema
 @proposal_list_schema("company", "token", "member")
-class RegisterAllotmentViewSet(RegisterDecisionProposalViewSet):
+class RegisterAllotmentViewSet(mixins.RetrieveModelMixin, RegisterDecisionProposalViewSet):
     queryset = RegisterAllotment.objects.none()
     serializer_class = RegisterAllotmentSerializer
     scoped_model = RegisterAllotment
@@ -41,7 +42,7 @@ class RegisterAllotmentViewSet(RegisterDecisionProposalViewSet):
     decision_id_field = "allotment_id"
     related = ("agreement", "contribution", "register_entry")
     http_method_names = RegisterProposalViewSet.deletable_methods
-    operator_actions = RegisterDecisionProposalViewSet.operator_actions | {"agreement_file", "receipt_file"}
+    operator_actions = RegisterDecisionProposalViewSet.operator_actions | {"retrieve", "agreement_file", "receipt_file"}
     operator_actions_because = (
         "Private external agreements, company receipt attestations and allotted capital are read only through "
         "current personal appointments for this exact company. Preparation and exact decisions lock the company; "

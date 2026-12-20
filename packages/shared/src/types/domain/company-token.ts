@@ -8,7 +8,7 @@ export type TokenCreate = ApiRequest<'api_v1_tokens_create'>;
 export type CompanyShareTokenUpdate = Required<ApiRequest<'api_v1_tokens_partial_update'>>;
 export type CompanyShareTokenDeleteQueryParams = ApiQuery<'api_v1_tokens_destroy'>;
 
-export type CompanyShareTokenListItem = ApiResponse<'api_v1_tokens_list'>['results'][number];
+export type CompanyShareTokenListItem = ApiResponse<'api_v1_tokens_register_list'>['results'][number];
 
 export type TokenHoldersResponse = ApiResponse<'api_v1_tokens_holders_retrieve'>;
 export type CompanyOwnershipSummary = ApiResponse<'api_v1_tokens_ownership_retrieve'>;

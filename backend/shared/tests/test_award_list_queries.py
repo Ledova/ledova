@@ -12,17 +12,15 @@ from tokens.serializers.register_award import RegisterAwardSerializer
 
 class AwardListQueryTest(CoreFixtures, APITransactionTestCase):
     def test_award_lists_batch_quantities_and_recipient_particulars(self):
-        invitation = self.client.post(
-            "/api/v1/tokens/member-invitations/",
-            self.invitation_payload(member=str(self.member.pk), intended_email=self.foreign.email),
-            format="json",
+        invitation, invitation_code = self.invite(
+            self.invitation_payload(member=str(self.member.pk), intended_email=self.foreign.email)
         )
         self.assertEqual(invitation.status_code, 201, invitation.content)
         self.client.force_authenticate(self.foreign)
         accepted = self.client.post(
             "/api/v1/tokens/member-invitations/accept/",
             {
-                "code": invitation.json()["code"],
+                "code": invitation_code,
                 "user_account": str(self.foreign_profile.user_account.pk),
                 "confirmation": True,
             },
