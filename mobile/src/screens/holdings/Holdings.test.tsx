@@ -2447,6 +2447,7 @@ describe('member and administered company journey (steps share one fake server a
       [URLS.REGISTER_TRANSFER_PREVIEW(transfer.uuid), { ...decision('approve'), ...completed }, expect.anything()],
       [URLS.REGISTER_TRANSFER_DECIDE(transfer.uuid), { ...decided('approve'), ...completed }, expect.anything()],
     ]);
+    expect(awardPosts()).toHaveLength(0);
   });
 
   it('deletes a register entry only after confirmation and brings copied records for the chosen class', async () => {
@@ -2531,6 +2532,9 @@ describe('member and administered company journey (steps share one fake server a
     await fireEvent.press(await screen.findByRole('button', { name: 'Cancel (ledger setup)', disabled: false }));
     expect(mockNavigate).toHaveBeenLastCalledWith('Corrections', { company: ADMINISTERED.uuid, token: FOUNDERS.uuid });
     await settled();
+    expect(awardPosts()).toHaveLength(0);
+    expect(issuePosts()).toHaveLength(0);
+    expect(transferPosts()).toHaveLength(0);
   });
 
   it('offers no register action under a read-only appointment', async () => {
