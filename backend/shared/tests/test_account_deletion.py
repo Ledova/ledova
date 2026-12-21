@@ -195,7 +195,7 @@ class AccountDeletionTest(CoreFixtures, APITransactionTestCase):
             "/api/user-profiles/delete-account/", {"currentPassword": current_password}, format="json"
         )
         self.assertEqual(closed.status_code, 200, closed.content)
-        self.assertEqual(member_client.get("/api/auth/verify/").json(), {"valid": False})
+        self.assertEqual(member_client.get("/api/auth/verify/").json(), {"valid": False, "signupInviteOnly": False})
         self.assertEqual(member_client.get(member_path).status_code, 401)
         self.assertEqual(
             member_client.post("/api/token/refresh/", {"refresh": refresh}, format="json").status_code, 401
