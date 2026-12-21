@@ -137,6 +137,9 @@ OPERATOR_ONLY = {
     "authentication_termsacceptance": "Immutable versioned account Terms receipts, written only by the own-profile "
     "acceptance command and read only in that account's profile projection on the operator connection. The app "
     "role has no grants, and forced row-level security admits no direct rows.",
+    "authentication_signupinvitation": "Email addresses the operator invites to sign up, written in platform admin "
+    "and read by the sign-up and company registration checks on the operator connection. Account closure removes "
+    "the person's own row.",
     "companies_companysignuptermsacceptance": "Immutable current signup Terms receipts bound to one company, "
     "appointment and appointee. The bounded acceptance command writes them on the operator connection, and own "
     "appointment serialization reads only that appointee's exact receipt on that connection. The app role has "

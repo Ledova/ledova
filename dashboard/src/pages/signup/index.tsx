@@ -14,7 +14,7 @@ import { SIGNIN_PATH, SIGNUP_PATHS } from '@utils/paths';
 import { Link, useNavigate } from 'react-router-dom';
 import { EnvelopeIcon, LockIcon, UserIcon } from '@phosphor-icons/react';
 
-import { FIELD_LIMITS, useAuth, useSignupUser } from '@ledova/shared';
+import { FIELD_LIMITS, SIGNUP_INVITE_ONLY_NOTICE, useAuth, useSignupUser } from '@ledova/shared';
 import { YourAccount } from './YourAccount';
 import { PasswordToggle } from '@components/PasswordToggle';
 import { ICON_MD } from '@components/iconSizes';
@@ -53,7 +53,7 @@ export default function SignupUser() {
     handleSubmit,
   } = useSignupUser((email) => localStorage.setItem('signup_email', email));
 
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isSignupInviteOnly } = useAuth();
   const reported = useFieldErrorSummary(generalError ? {} : errors, ['email', 'password']);
   const email = reported.field('email');
   const password = reported.field('password');
@@ -70,7 +70,9 @@ export default function SignupUser() {
 
   return (
     <AuthLayout>
-      <AuthHeader title="Create your account" icon={<UserIcon size={ICON_MD} className="text-text-muted" />} />
+      <AuthHeader title="Create your account" icon={<UserIcon size={ICON_MD} className="text-text-muted" />}>
+        {isSignupInviteOnly && <p className="text-sm text-text-muted mt-2">{SIGNUP_INVITE_ONLY_NOTICE}</p>}
+      </AuthHeader>
 
       <AuthCard>
         <form noValidate onSubmit={handleSignUp} className="space-y-6">

@@ -23,6 +23,10 @@ enter the same email and password on signup to request a new code. Existing pass
 usable for sign-in and resuming signup; new and replacement passwords must pass the configured
 length, common-password, numeric-only and account-similarity checks.
 
+An installation can make [sign-up invite-only](../operations/configuration.md#invite-only-sign-up).
+The signup page then says so, and accepts only the address a company or the operator invited.
+**Company representative** appears only for someone the operator has invited to register a company.
+
 ### Going back and changing your email
 
 Once your email is verified, **Go back** never returns to the code screen. From Choose account

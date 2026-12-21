@@ -256,11 +256,15 @@
             "format": "date-time",
             "type": "string"
           },
+          "signupInviteOnly": {
+            "type": "boolean"
+          },
           "valid": {
             "type": "boolean"
           }
         },
         "required": [
+          "signupInviteOnly",
           "valid"
         ],
         "type": "object"
@@ -9461,6 +9465,10 @@
             "readOnly": true,
             "type": "string"
           },
+          "canRegisterCompany": {
+            "readOnly": true,
+            "type": "boolean"
+          },
           "role": {
             "$ref": "#/components/schemas/RoleEnum"
           },
@@ -9472,6 +9480,7 @@
         "required": [
           "accountNumber",
           "activationDate",
+          "canRegisterCompany",
           "uuid"
         ],
         "type": "object"

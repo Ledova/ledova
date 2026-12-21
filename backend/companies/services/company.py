@@ -4,6 +4,10 @@ from django.contrib.auth import get_user_model
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
+from authentication.services.signup_access import (
+    COMPANY_NOT_INVITED,
+    may_register_company,
+)
 from companies.constants import OFFICEHOLDER_FIELDS
 from companies.exceptions import OfficeholderAttestationRequiredException
 from companies.identity import officeholder_declaration
@@ -25,6 +29,8 @@ logger = logging.getLogger(__name__)
 def register_company(owner, name: str, acn: str, primary_contact_data: dict, **kwargs) -> Company:
     if kwargs.keys() - (EDITABLE_FIELDS - {"declarant_name", "board_resolution_reference"}):
         raise PermissionDenied("Registration records an owner draft without review or provider results.")
+    if not may_register_company(owner):
+        raise PermissionDenied(COMPANY_NOT_INVITED)
     acn = checked_acn(acn)
     abn = checked_abn(kwargs.get("abn", ""))
     if abn and not abn_carries_acn(abn, acn):

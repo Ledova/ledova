@@ -21,6 +21,7 @@ export function useAuth() {
 
   return {
     isAuthenticated: query.isSuccess && (query.data?.data?.valid ?? false),
+    isSignupInviteOnly: query.data?.data?.signupInviteOnly ?? false,
     isUnavailable: query.isError && failureStatus(query.error) !== 401,
     isLoading: query.isPending && !query.isFetched,
     isFetching: query.fetchStatus !== 'idle',

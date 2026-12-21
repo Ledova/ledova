@@ -13,6 +13,14 @@ continuous customer onboarding. The [iOS release](roadmap.md#remaining-work)
 needs separate approval and physical device acceptance. Use fictional data
 for development, tests and demonstrations.
 
+### Who can use ledova.io
+
+On 21 December 2026 the owner limited ledova.io to Blueberry Money's employees and
+investors, replacing open customer onboarding there. Other installations choose for
+themselves: [sign-up is open by default](operations/configuration.md#invite-only-sign-up)
+and one setting makes it invite-only. Turning it on for ledova.io is a deployment step
+that needs the owner's direction.
+
 ### Terms and software rights
 
 The owner [approved Terms version 2026-12-10](https://github.com/Ledova/ledova/issues/1586#issuecomment-7578931673)

@@ -2,7 +2,7 @@ import { View, Text, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 import { UserIcon, BuildingsIcon } from 'phosphor-react-native';
-import { SIGNUP_ACCOUNT_TYPES, useSignupAccountType } from '@ledova/shared';
+import { useSignupAccountType } from '@ledova/shared';
 import { GradientBackground } from '../../../components/GradientBackground';
 import { AuthTopBar, ScreenHeader } from '../../../components/header';
 import { AuthDivider } from '../../../components/auth/AuthDivider';
@@ -66,7 +66,7 @@ export function AccountTypeScreen() {
     },
   }));
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
-  const { account, isSubmitting, error, chooseRole } = useSignupAccountType();
+  const { account, options, isSubmitting, error, chooseRole } = useSignupAccountType();
 
   return (
     <GradientBackground>
@@ -78,7 +78,7 @@ export function AccountTypeScreen() {
           {error ? <AuthError message={error} errorMargin="md" /> : null}
 
           <View style={styles.choices}>
-            {SIGNUP_ACCOUNT_TYPES.map((option) => {
+            {options.map((option) => {
               const Icon = ACCOUNT_ICONS[option.role];
               return (
                 <Pressable

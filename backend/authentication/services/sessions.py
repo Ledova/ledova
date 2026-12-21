@@ -11,6 +11,7 @@ from authentication.managers.user import EmailLookupState
 from authentication.services.email_codes import EmailCodeService
 from authentication.services.email_lookup import find_unique_user
 from authentication.services.passwords import validate_new_password
+from authentication.services.signup_access import require_signup_invitation
 from authentication.services.tokens import TokenService
 from shared.db import atomic
 from shared.db.principal import set_principal
@@ -130,6 +131,8 @@ class SessionService:
         if existing_user and hasattr(existing_user, "userprofile") and existing_user.userprofile.is_signup_completed:
             raise serializers.ValidationError({"email": ["Email already registered"]})
 
+        if existing_user is None:
+            require_signup_invitation(email)
         user = existing_user or _create_signup_user(email, password)
         set_principal(user.pk)
 

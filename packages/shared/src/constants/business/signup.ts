@@ -4,6 +4,9 @@ export const SIGNUP_COMPLETION_FAILED = 'Your sign-up could not be finished. Ple
 
 export const SIGNUP_NETWORK_ERROR = 'Network error. Please check your connection.';
 
+export const SIGNUP_INVITE_ONLY_NOTICE =
+  'Sign-up here is by invitation. Use the email address your invitation was sent to.';
+
 export const COMPANY_DRAFT_ACN_NOTICE =
   'Saving these details does not reserve the ACN. It must be available when you complete signup.';
 

@@ -17,6 +17,10 @@ from authentication.services.sessions import (
     require_live_session,
     resolve_signup_email,
 )
+from authentication.services.signup_access import (
+    forget_signup_invitation,
+    require_signup_invitation,
+)
 from authentication.services.tokens import TokenService
 from companies.models import CompanyAppointment, CompanyAuthorityRequest
 from shared.db import atomic, current_alias, use_operator
@@ -37,7 +41,9 @@ def delete_account(user, *, current_password, session_jti):
         user.refresh_from_db(from_queryset=user.__class__.objects.select_for_update(no_key=True))
         require_live_session(session_jti, user_active=user.is_active)
         require_current_password(user, current_password)
+        email = user.email
         _erase_account(user)
+    forget_signup_invitation(email)
 
 
 def _erase_account(user):
@@ -107,6 +113,7 @@ def restart_signup(user, email, current_password):
             raise serializers.ValidationError({"email": ["This is already your email address."]})
         if lookup.state is not EmailLookupState.ABSENT:
             raise serializers.ValidationError({"email": ["Email already registered"]})
+        require_signup_invitation(destination)
         user.email = destination
         user.is_email_verified = False
         verification = user.clear_email_verification(sent_at=False)

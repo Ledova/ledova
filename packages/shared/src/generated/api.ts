@@ -1846,6 +1846,7 @@ export interface ApiComponents {
     };
     AuthSessionValidity: {
       expiresAt?: string;
+      signupInviteOnly: boolean;
       valid: boolean;
     };
     AuthSignedOut: {
@@ -3635,6 +3636,7 @@ export interface ApiComponents {
       accountNumber: string;
       accountType?: ApiComponents['schemas']['AccountTypeEnum'];
       activationDate: string | null;
+      canRegisterCompany: boolean;
       role?: ApiComponents['schemas']['RoleEnum'];
       uuid: string;
     };

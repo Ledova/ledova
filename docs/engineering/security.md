@@ -68,7 +68,9 @@ files, retains and purges them, and validates uploads. For engineers; the settin
   validators with the account's email context. Existing credentials used for sign-in, verification
   or resuming signup are checked against their stored password without applying a new strength
   policy. Signup continues to disclose an already registered address as accepted by the owner
-  ([decision](../decisions.md#accounts-and-sessions)).
+  ([decision](../decisions.md#accounts-and-sessions)). Where sign-up is
+  [invite-only](../operations/configuration.md#invite-only-sign-up), its answer also shows whether an
+  address is invited; opening the account still needs the emailed code.
 - The Django admin uses ordinary Django sessions, not the JWT stack; company users use the client
   transport. Its session cookie uses the same Secure setting as the token and CSRF cookies.
   Authentication confers no company mandate
@@ -309,7 +311,8 @@ current password and rechecks it, the active user and the session under the acco
 confirmation leaves the account and session intact. The web and mobile confirmation forms clear
 their password when dismissed and clear account data after successful closure.
 
-Closure replaces the sign-in email, disables the account and password, clears unused email-verification
+Closure deletes the operator's [sign-up invitation](../operations/configuration.md#invite-only-sign-up)
+for that address, replaces the sign-in email, disables the account and password, clears unused email-verification
 codes and revokes sessions. It erases the personal profile, preferences, device
 tokens and inbox notifications. Profile and account writers recheck the fresh active user under
 account locks, so a late write cannot repopulate erased details. Company-first profile locking is

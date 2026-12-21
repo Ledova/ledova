@@ -65,10 +65,24 @@ healthcheck. The upload quotas are in
 | `COOKIE_SECURE`          | the opposite of `DEBUG` | No                                                                                                                                             |
 | `ACCESS_TOKEN_LIFETIME`  | `604800` seconds        | No                                                                                                                                             |
 | `REFRESH_TOKEN_LIFETIME` | `604800` seconds        | No                                                                                                                                             |
+| `SIGNUP_INVITE_ONLY`     | `false`                 | No; `true` limits new accounts and company registration to [invited people](#invite-only-sign-up)                                              |
 
 Both token lifetimes are capped at 30 days from the original session start, across refreshes.
 Session transport, checks and revocation, and how the per-address sign-in limit (`auth_email`)
 counts, are in [authentication and sessions](../engineering/security.md#authentication-and-sessions).
+
+### Invite-only sign-up
+
+With `SIGNUP_INVITE_ONLY=true`, an address can open an account only while it has a pending
+[member invitation](../business/member-records.md#inviting-a-member) or an entry under
+**Signup invitations** in platform admin. Add an entry there for anyone else, such as a company
+officer invited with a code. **May register company** also lets that person register a new company;
+without it, nobody can, whether or not they already have an account. Adding an entry sends no
+email, so tell the person to sign up with that address.
+
+Existing accounts are unaffected: they sign in, reset passwords, resume a signup and keep their
+companies. A signup email change needs an invited address. Deleting an entry stops later use and
+does not close an account.
 
 ## Database
 
