@@ -61,7 +61,7 @@ const QUESTIONS = [
   {
     question: 'Is ledova.io the official share register?',
     answer:
-      'No. Blueberry Money keeps its official register of members separately. ledova.io shows a copy so people can see their own shares and awards.',
+      'No. It mirrors Blueberry Money’s company records, including what the company has told ASIC, so people can see their own shares and awards. It does not replace the company’s own register of members.',
   },
 ];
 

@@ -26,7 +26,7 @@ const TERMS = [
   [
     'What the records mean',
     [
-      'ledova.io is not our official register of members. We keep that separately, as the law requires. If ledova.io shows something different from our official register or a signed agreement, don’t rely on ledova.io. Tell us and we will look into it.',
+      'ledova.io is a mirror. It copies share details from our company records, including what we have told ASIC, the company regulator. It is not our register of members under the Corporations Act, and it is not ASIC’s record. If ledova.io shows something different from either of those, or from a signed agreement, don’t rely on ledova.io. Tell us and we will look into it.',
       'An award shown on ledova.io is a promise under its own agreement. It is not issued shares. Adding, changing or deleting a record here does not by itself issue, transfer or cancel shares.',
       'These terms don’t reduce your rights as a shareholder or employee, or under any agreement you have with us.',
     ],
