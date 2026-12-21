@@ -13,136 +13,167 @@ const LABEL = 'font-medium text-text-primary';
 
 export function PrivacyPolicy() {
   return (
-    <LegalPage
-      title="Privacy policy"
-      lead="For ledova.io and the public source code · Updated 13&nbsp;December&nbsp;2026"
-    >
-      <LegalSection title="Who runs ledova.io">
+    <LegalPage title="Privacy policy" lead="For people invited to ledova.io · Updated 22&nbsp;December&nbsp;2026">
+      <LegalSection title="Who we are">
         <p>
-          Blueberry Money Pty Ltd (&ldquo;we&rdquo;) operates the experimental ledova.io service. Questions and privacy
-          requests go to {CONTACT}.
+          Blueberry Money Pty Ltd (ACN 691 391 214) (“we”, “us”) runs ledova.io and its app for the employees, investors
+          and other people we invite. This policy explains what we do with personal information there. We follow the
+          Australian Privacy Principles as our standard. For any privacy question or request, email {CONTACT}.
         </p>
       </LegalSection>
       <LegalSection title="What we collect">
         <ul className={LIST}>
           <li>
-            <strong className={LABEL}>When you register:</strong> your email address, a password (kept only as a one-way
-            hash), and your full name. Signup, on the web or in the app, doesn&apos;t ask for a birth date, phone
-            number, address, occupation, source of funds or intended use. You can add or update an address in Profile
-            for linked shareholder particulars. The account profile no longer stores phone numbers, birth dates,
-            citizenship or residence country. Ledova no longer stores financial-profile answers; answers given during
-            the earlier preview were deleted on 19 December 2026. Ledova does not check your identity.
+            <strong className={LABEL}>Your account:</strong> your email address, name and password, which we keep only
+            in a scrambled form we can’t read. You can also add an address. We record which version of the Terms you
+            accepted and when.
           </li>
           <li>
-            <strong className={LABEL}>What you record:</strong> company details, share classes, holdings and awards, the
-            names, addresses and email addresses of people you add or invite, and documents you upload. Do not upload
-            identity documents or private keys.
+            <strong className={LABEL}>Your shares and awards:</strong> your name, address and email address, the shares
+            you hold or held, what was paid for them, your awards and vesting, and the agreements, approvals and other
+            documents behind them.
           </li>
           <li>
-            <strong className={LABEL}>When you use the site:</strong> the server&apos;s logs record requests to the app
-            and can include network addresses. Your network address and email address are also used for a short time to
-            limit repeated sign-in and password-recovery attempts. Recovery also processes a temporary reset link and
-            your replacement password; passwords are kept only as one-way hashes.
+            <strong className={LABEL}>Your use of ledova.io:</strong> our server logs record requests and can include
+            your internet (IP) address. We also use your email and IP address for a short time to limit repeated sign-in
+            and password-reset attempts.
           </li>
           <li>
-            <strong className={LABEL}>In your browser:</strong> cookies that keep you signed in and protect forms. Your
-            browser also keeps your theme, the last company you opened, your email address while you sign up, and any
-            invitation link you followed. There are no analytics, advertising or tracking cookies.
+            <strong className={LABEL}>On your device:</strong> cookies that keep you signed in and protect forms. Your
+            browser can also keep your theme, the last company you opened, your email address while you sign up and an
+            invitation link you followed. The app keeps your sign-in in your device’s secure storage. There are no
+            advertising or tracking cookies.
           </li>
         </ul>
-      </LegalSection>
-      <LegalSection title="How we use it">
         <p>
-          To provide, secure and support Ledova: creating and securing accounts, showing each person the records their
-          role allows, keeping each company&apos;s records, and finding and fixing problems. We don&apos;t sell personal
-          information or use it for marketing. We don&apos;t collect tax file numbers.
+          We don’t ask for tax file numbers, identity documents, bank details or dates of birth. Please don’t upload
+          them.
         </p>
       </LegalSection>
-      <LegalSection title="Where it's kept and who can see it">
+      <LegalSection title="Where it comes from">
+        <p>
+          You give us some of it. We add the rest from our own company records, such as signed agreements and director
+          approvals. This means we can hold a record about you before you have an account, or if you never open one.
+        </p>
+      </LegalSection>
+      <LegalSection title="Why we use it">
+        <p>
+          We use it to keep our share and award records, show you your own record, contact you about them, keep
+          ledova.io secure, fix problems and meet our legal duties. Company law requires us to record each shareholder’s
+          name and address. Without the details we ask for, we may not be able to give you an account or keep your
+          record correctly.
+        </p>
+        <p>
+          We don’t sell personal information, use it for advertising or use it to train AI. ledova.io doesn’t make
+          automated decisions about your shares, awards or employment. People make those decisions.
+        </p>
+      </LegalSection>
+      <LegalSection title="Who can see it">
         <ul className={LIST}>
           <li>
-            The service is configured to store application records and files with Amazon Web Services in Sydney,
-            Australia. Uploaded files are checked by an operator-controlled malware scanner. Email you send to
-            hello@ledova.io is handled by Google Workspace and may be processed outside Australia.
+            <strong className={LABEL}>You</strong> can see your own record.
           </li>
           <li>
-            Company users see the records their company permissions allow; members see their own records. A company can
-            also share ownership totals and share-class figures with its members, without revealing other holders&apos;
-            names or private records.
+            <strong className={LABEL}>People we authorise</strong> can see the records they need to manage our shares
+            and awards or to run and support ledova.io.
           </li>
           <li>
-            Authorised operators can access private records only as needed for support, security or a lawful
-            requirement.
+            <strong className={LABEL}>Other shareholders and employees</strong> can’t see your record on ledova.io. We
+            may show them totals for each share class, without names. If a class has very few holders, someone might
+            work out who holds the rest.
           </li>
           <li>
-            Sign-up codes, member invitations and password-reset links are delivered through Twilio SendGrid. It
-            processes recipient addresses and message content and may process them outside Australia, including in the
-            United States. Its retention, recovery, security and legal requirements apply separately; deleting a Ledova
-            account does not automatically erase those provider copies.
-          </li>
-          <li>
-            Native push can send information to Expo. Its purposes, processing locations and retention must be confirmed
-            before real information is sent. Investment payments and trading are unavailable.
+            <strong className={LABEL}>People with a legal right.</strong> The law lets anyone ask to inspect or copy a
+            company’s register of members, which includes names, addresses and shareholdings. We must also give some of
+            these details to ASIC, and other laws can require us to share information.
           </li>
         </ul>
       </LegalSection>
-      <LegalSection title="Retention and deletion">
+      <LegalSection title="Companies that help us">
+        <ul className={LIST}>
+          <li>
+            <strong className={LABEL}>Amazon Web Services</strong> stores ledova.io’s records and files in Sydney.
+          </li>
+          <li>
+            <strong className={LABEL}>Twilio SendGrid</strong> sends sign-up codes, invitations and password-reset
+            links. It receives your email address and the message, and may handle them in the United States and other
+            countries.
+          </li>
+          <li>
+            <strong className={LABEL}>Google Workspace</strong> handles email sent to {CONTACT}, and may do so outside
+            Australia.
+          </li>
+        </ul>
         <p>
-          Delete account in Settings ends sign-in immediately and erases unnecessary account details, including personal
-          answers, preferences, device tokens and inbox notifications. Minimal account references and Terms receipts
-          remain where needed to explain genuine history. Expired session records are removed by daily maintenance.
-          Uncompleted signup information without protected history is erased after 30 days without activity. Successful
-          jobs are eligible for cleanup after seven days and unsuccessful jobs after 30 days. Server logs rotate at
-          their configured size limit.
-        </p>
-        <p>
-          If an interrupted upload leaves a file without a record, the file can be cleaned up after 24 hours without
-          changes. Evidence saved to a company’s records has no automatic expiry, even if the company never uses it in a
-          proposal.
-        </p>
-        <p>
-          Support correspondence can also be kept in group history and recipient mailboxes, with no automatic expiry.
-          Those copies need separate review and deletion when their support, security or specific legal purpose ends,
-          subject to identified holds and recovery periods. Deleting a Ledova account does not delete them
-          automatically.
-        </p>
-        <p>
-          Company records are separate from your sign-in. Their particulars, documents, decisions and copied history
-          remain until the company deletes them, or for a specific legal requirement or claim. The company is
-          responsible for its legal register. Seven-year former-member retention is not a universal period for every
-          copy Ledova holds. Authorised companies can obtain ledger exports and a company pack, and a company’s
-          administrator can delete the company with all its records and stored files in Settings. Each deletion leaves a
-          short record of its kind, the company, who made it and when, but not the deleted contents, and we keep it
-          indefinitely. Supplier copies, support correspondence, logs and archives need separate review and treatment;
-          this is not immediate erasure of every copy.
+          We check uploaded files for viruses with a scanner we run ourselves in Australia. The app does not send phone
+          notifications. If that changes, we will update this policy first.
         </p>
       </LegalSection>
-      <LegalSection title="Access, correction and complaints">
+      <LegalSection title="How we protect it">
         <p>
-          Settings lets you update your personal details, download an account summary and initiate account deletion. The
-          summary does not contain every record a company holds about you. A name or address change linked to a company
-          register also updates that company’s particulars and retains the change history. Contact {CONTACT} for other
-          access, correction, deletion or privacy requests. We will explain any retained records, reason or limit, and
-          respond within 30 days or tell you why more time is needed. You can also raise a privacy complaint with the{' '}
+          We limit access by role, encrypt connections to ledova.io and check uploads. No system is completely safe. If
+          a data breach is likely to cause you serious harm, we will tell you as soon as we can, and tell the regulator
+          when the law requires it.
+        </p>
+      </LegalSection>
+      <LegalSection title="How long we keep it">
+        <ul className={LIST}>
+          <li>
+            <strong className={LABEL}>Your account:</strong> until you delete it. We then erase your sign-in email,
+            password, name, address, preferences and notifications. We keep an account number that no longer shows your
+            name, and a record of the Terms you accepted.
+          </li>
+          <li>
+            <strong className={LABEL}>Unfinished sign-ups:</strong> erased after 30 days without activity.
+          </li>
+          <li>
+            <strong className={LABEL}>Your share and award records:</strong> kept while you hold shares or awards.
+            Company law requires a register to show former shareholders for seven years, so we keep those entries for at
+            least that long.
+          </li>
+          <li>
+            <strong className={LABEL}>Agreements, approvals and history:</strong> no automatic end date. They can
+            include your name and address, and we keep them while we need them to show how our shares changed hands.
+          </li>
+          <li>
+            <strong className={LABEL}>Emails to us:</strong> kept while we need them for support, security or a legal
+            reason.
+          </li>
+          <li>
+            <strong className={LABEL}>Server logs:</strong> replaced as they fill up, so there is no fixed period.
+          </li>
+        </ul>
+        <p>
+          Deleting your account doesn’t delete our share and award records about you, or copies held by the companies
+          that help us. If we delete a record or a whole company from ledova.io, we keep a short note of what was
+          deleted, who did it and when.
+        </p>
+      </LegalSection>
+      <LegalSection title="See, correct or complain">
+        <p>
+          In Settings you can change your name and address and download a summary of your account. The summary doesn’t
+          include everything we hold about you. Email {CONTACT} to ask for the rest, to correct something, or to ask us
+          to delete something.
+        </p>
+        <p>
+          If you are unhappy with how we handled your information, email us and tell us what happened. We will reply
+          within 30 days, or tell you why we need longer. You can also contact the{' '}
           <a href="https://www.oaic.gov.au/privacy/privacy-complaints" className={INLINE_LINK}>
             Office of the Australian Information Commissioner
           </a>
-          .
+          , which can tell you whether it can look into your complaint.
         </p>
       </LegalSection>
-      <LegalSection title="Running Ledova yourself">
+      <LegalSection title="Other copies of Ledova">
         <p>
-          Ledova&apos;s source code is public. The project doesn&apos;t collect personal information because you
-          download or run it, and this policy doesn&apos;t cover other deployments. If you deploy or modify the
-          software, you&apos;re responsible for your own data practices, provider agreements, security controls,
-          notices, retention rules and the law that applies to you. Use synthetic data and disposable credentials while
-          testing.
+          Ledova’s source code is public. This policy covers only the copy we run at ledova.io. Anyone who runs another
+          copy is responsible for the information in it and needs their own privacy policy.
         </p>
       </LegalSection>
-      <LegalSection title="Changes">
+      <LegalSection title="Changes to this policy">
         <p>
-          We&apos;ll update this policy when the service changes what it collects or how it&apos;s run, and change the
-          date at the top. This policy explains how the service works and isn&apos;t legal advice.
+          When what we do changes, we will update this policy and the date at the top. If a change is important, we will
+          also tell people with an account.
         </p>
       </LegalSection>
     </LegalPage>

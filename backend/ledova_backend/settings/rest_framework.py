@@ -41,7 +41,7 @@ SPECTACULAR_SETTINGS = {
     "SCHEMA_PATH_PREFIX": "/",
     "COMPONENT_SPLIT_REQUEST": True,
     "ENUM_NAME_OVERRIDES": {
-        "ServiceTermsVersionEnum": ["2026-12-10"],
+        "ServiceTermsVersionEnum": ["2026-12-22"],
         "CompanyAuthorityDeclarationVersionEnum": ["2026-10-04"],
         "ClassRightsVotingTypeEnum": ["not_recorded", "general", "conditional", "no_general_vote", "custom"],
         "ClassRightsDividendsTypeEnum": ["not_recorded", "participating", "preferential", "none", "custom"],

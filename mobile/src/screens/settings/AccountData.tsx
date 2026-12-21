@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Linking, Text } from 'react-native';
 import { Action, Rows, Section, ErrorText } from '../../components/Ledger';
 import { CustomModal } from '../../components/modal';
+import { PUBLIC_LINKS } from '../../config/publicLinks';
 import { useCompanyStyles } from '../../hooks/useCompanyStyles';
 import { PasswordField, SettingRow } from './AccountControls';
 import { useSettings } from './useSettings';
@@ -56,13 +57,35 @@ export function AccountData() {
             label="Delete account"
             detail={
               <Text style={styles.muted}>
-                Deactivates your account and removes personal details. Some records are retained.
+                Erases your account and personal details. Share and award records are kept.
               </Text>
             }
             action={
               <Action destructive label="Delete" accessibilityLabel="Delete account" onPress={() => open('delete')} />
             }
           />
+        </Rows>
+      </Section>
+      <Section title="Policies">
+        <Rows>
+          {(
+            [
+              ['Privacy policy', PUBLIC_LINKS.privacyPolicy],
+              ['Terms of Service', PUBLIC_LINKS.termsOfService],
+            ] as const
+          ).map(([label, url]) => (
+            <SettingRow
+              key={label}
+              label={label}
+              action={
+                <Action
+                  label="Read"
+                  accessibilityLabel={`Read ${label}`}
+                  onPress={() => void Linking.openURL(url).catch(() => undefined)}
+                />
+              }
+            />
+          ))}
         </Rows>
       </Section>
       <CustomModal
@@ -101,9 +124,11 @@ export function AccountData() {
       >
         <Text style={styles.text}>This action cannot be undone.</Text>
         <Text style={styles.text}>
-          This ends sign-in and removes your personal profile answers, preferences, device tokens and inbox
-          notifications. Company records and documents and session-security records remain. Contact hello@ledova.io for
-          other privacy requests.
+          Erased now: your sign-in email, password, name, address, preferences and notifications.
+        </Text>
+        <Text style={styles.text}>
+          Kept: records companies hold about your shares and awards, including your name and address in them, the
+          documents behind them, and which Terms you accepted. Questions? Email hello@ledova.io.
         </Text>
         <PasswordField
           label="Current password"
