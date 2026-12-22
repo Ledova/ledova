@@ -13,12 +13,12 @@ export const COMPANY_DRAFT_ACN_NOTICE =
 export const SIGNUP_ACCOUNT_TYPES = [
   {
     role: 'investor',
-    title: 'Individual investor',
-    description: 'Invest in private-company shares and track your holdings.',
+    title: 'Shareholder or employee',
+    description: 'See the shares and awards a company has recorded for you.',
   },
   {
     role: 'company',
     title: 'Company representative',
-    description: 'Register your company and manage its share register.',
+    description: 'Add your company and keep its share records.',
   },
 ] as const;

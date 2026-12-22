@@ -12,7 +12,7 @@ It does not verify identity, collect payslips or decide investor eligibility.
 ### Investor signup
 
 1. Create your account and enter the code sent to your email. Re-enter your password if prompted,
-   for example after reloading the page. Choose **Individual investor** as the account type.
+   for example after reloading the page. Choose **Shareholder or employee** as the account type.
    Company representatives follow [company signup](companies.md#company-signup).
 2. Complete your personal profile, review it and choose **Complete signup**, which accepts the
    Terms of Service and Privacy Policy. Signup asks no eligibility or financial questions, on the
