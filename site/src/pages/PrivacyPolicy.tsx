@@ -100,9 +100,9 @@ export function PrivacyPolicy() {
             <strong className={LABEL}>Amazon Web Services</strong> stores ledova.io’s records and files in Sydney.
           </li>
           <li>
-            <strong className={LABEL}>Twilio SendGrid</strong> sends sign-up codes, invitations and password-reset
-            links. It receives your email address and the message, and may handle them in the United States and other
-            countries.
+            <strong className={LABEL}>Twilio SendGrid</strong> sends sign-up codes, invitations, password-reset links
+            and notices about your account. It receives your email address and the message, and may handle them in the
+            United States and other countries.
           </li>
           <li>
             <strong className={LABEL}>Google Workspace</strong> handles email sent to {CONTACT}, and may do so outside
