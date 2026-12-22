@@ -11,9 +11,7 @@ Blueberry Money Pty Ltd operates ledova.io, free of charge, for
 [its own share records](#who-can-use-ledovaio). On 11 December 2026 the owner
 authorised the website launch and continuous customer onboarding for Australian
 private companies. The 22 December decision below narrows that to people connected
-with Blueberry Money. The [iOS release](roadmap.md#remaining-work)
-needs separate approval and physical device acceptance. Use fictional data
-for development, tests and demonstrations.
+with Blueberry Money. Use fictional data for development, tests and demonstrations.
 
 ### Who can use ledova.io
 
@@ -22,6 +20,13 @@ checks afterwards who is connected with Blueberry Money. Only approved accounts 
 [register a company](operations/configuration.md#approving-company-accounts) there, and an account that
 does not belong is [emailed first, then erased](operations/configuration.md#closing-an-account-that-does-not-belong)
 with any company it added. Other installations leave company registration open by default.
+
+### iOS testing and distribution
+
+On 22 December 2026 the owner decided to keep TestFlight internal and skip
+the external beta for the [planned unlisted App Store release](../mobile/store/listing.md).
+The manual release still requires the owner's approval and
+[physical iPhone acceptance](engineering/mobile-releases.md#pre-release-device-checks).
 
 ### Terms and software rights
 

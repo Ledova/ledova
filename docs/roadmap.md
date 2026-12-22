@@ -10,9 +10,13 @@ The [Terms version](decisions.md#terms-and-software-rights) is 2026-12-22.
 
 - [#1586](https://github.com/Ledova/ledova/issues/1586) tracks outstanding website
   acceptance checks and the overall release, including iOS.
-- [#1590](https://github.com/Ledova/ledova/issues/1590) tracks the iOS app. Internal
-  TestFlight builds are available. Physical iPhone acceptance, external testing,
-  App Review and the owner's release decision remain outstanding.
+- [#1590](https://github.com/Ledova/ledova/issues/1590) tracks the iOS app.
+  [Version 1.0.4 (127) was submitted to App Review](https://github.com/Ledova/ledova/issues/1590#issuecomment-7934478630)
+  on 22 December 2026. The owner reported installing that build through
+  [internal TestFlight](decisions.md#ios-testing-and-distribution) and completing the
+  [physical iPhone checklist](engineering/mobile-releases.md#pre-release-device-checks).
+  The App Review outcome, confirmation of unlisted distribution and the owner's
+  release decision remain open.
 
 The [release decision](decisions.md#ledovaio-rebuild-and-release-authorisation)
 sets the hosting and operational-evidence policy. The [recorded walkthroughs](operations/README.md#evidence)
