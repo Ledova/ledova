@@ -86,16 +86,19 @@ operator to new accounts, so check the list, newest first.
 
 ### Closing an account that does not belong
 
-Use this when a person turns out to have no connection with the installation. Both steps are
-actions in **User Accounts**.
+Use this when a person turns out to have no connection with the installation. The steps are
+actions in **User Accounts**, for one account at a time.
 
 1. **Email a closure notice (14 days)** tells the person when the account closes and how to download
    or delete what they added. It is refused for a staff, approved or blocked account.
 2. After 14 days, a superuser runs **Erase account and any company it added**. The next page lists
    what goes, and warns if another company gave the person access. Confirming cannot be undone.
 
+If the person turns out to belong, run **Withdraw a closure notice** and tell them; approving the
+account also withdraws it.
+
 To block someone at once, untick **Active** for them in **Custom users**. Unblock them before sending
-the notice, so that they can sign in. [What is erased](../engineering/security.md#account-closure-and-export)
+the notice and keep them unblocked until the erase, so that they can sign in. [What is erased](../engineering/security.md#account-closure-and-export)
 is the same as when a person deletes their own account, plus every company they own.
 
 ## Database

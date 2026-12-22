@@ -58,6 +58,13 @@ class AccountApprovalAndClosureTest(CoreFixtures, APITransactionTestCase):
                 closure_notice_sent_at=timezone.now() - timedelta(days=days, minutes=minutes)
             )
 
+    def assert_database_refuses(self, actor):
+        with use_operator(), self.assertRaisesMessage(DatabaseError, "requires its current administrator"):
+            delete_closed_account_company(
+                staff=actor, owner=self.owner, company_id=self.company.pk, recheck=lambda: None
+            )
+        self.assert_company_kept(self.company)
+
     def assert_company_kept(self, company):
         with use_operator():
             self.assertTrue(Company.objects.filter(pk=company.pk).exists())
@@ -99,16 +106,18 @@ class AccountApprovalAndClosureTest(CoreFixtures, APITransactionTestCase):
 
     def test_erasure_waits_for_the_notice_and_removes_the_account_with_its_company(self):
         self.assertTrue([path for path in self.root.rglob("*") if path.is_file()])
+        preferences = self.profile.preferences
         with use_operator():
             LogEntry.objects.create(
                 user=self.staff,
-                content_type=ContentType.objects.get_for_model(self.owner),
-                object_id=str(self.owner.pk),
-                object_repr=self.owner.email,
+                content_type=ContentType.objects.get_for_model(preferences),
+                object_id=str(preferences.pk),
+                object_repr=str(preferences),
                 action_flag=CHANGE,
             )
+            self.assertTrue(LogEntry.objects.filter(object_repr__contains=self.owner.email).exists())
         self.assertContains(self.act("erase", self.owner, confirm="yes"), "Email the closure notice first.")
-        self.assertContains(self.act("email_closure_notice", self.owner), "notice sent.")
+        self.assertContains(self.act("email_closure_notice", self.owner), "Closure notice sent to")
         sent = self.email.call_args.kwargs
         self.assertEqual(sent["to_email"], self.owner.email)
         for body in (sent["text_content"], sent["html_content"]):
@@ -116,9 +125,15 @@ class AccountApprovalAndClosureTest(CoreFixtures, APITransactionTestCase):
             self.assertIn(f"{timezone.now() + timedelta(days=14):%B %Y}", body)
         self.notice_given(self.owner, days=13)
         self.assertContains(self.act("erase", self.owner, confirm="yes"), "The notice gives this person until")
-        with use_operator(), self.assertRaises(DatabaseError):
-            delete_closed_account_company(staff=self.staff, owner=self.owner, company_id=self.company.pk)
-        self.assert_company_kept(self.company)
+        self.assert_database_refuses(self.staff)
+        self.notice_given(self.owner)
+        with use_operator():
+            UserAccount.objects.filter(user_profile__user=self.owner).update(account_status=AccountStatus.ACTIVE)
+        self.assert_database_refuses(self.staff)
+        with use_operator():
+            UserAccount.objects.filter(user_profile__user=self.owner).update(account_status=AccountStatus.PENDING)
+        self.assertContains(self.act("withdraw_notice", self.owner), "Closure notice withdrawn")
+        self.assertContains(self.act("erase", self.owner, confirm="yes"), "Email the closure notice first.")
 
         self.notice_given(self.owner)
         page = self.act("erase", self.owner)
@@ -158,7 +173,9 @@ class AccountApprovalAndClosureTest(CoreFixtures, APITransactionTestCase):
             with self.assertRaises(PermissionDenied):
                 erase_unconnected_account(staff=self.foreign, account_id=self.account(self.owner).pk)
             with self.assertRaises(PermissionDenied):
-                delete_closed_account_company(staff=self.foreign, owner=self.owner, company_id=self.company.pk)
+                delete_closed_account_company(
+                    staff=self.foreign, owner=self.owner, company_id=self.company.pk, recheck=lambda: None
+                )
             with self.assertRaises(ValidationError):
                 send_closure_notice(self.account(self.staff))
             self.owner.is_active = False
@@ -173,6 +190,20 @@ class AccountApprovalAndClosureTest(CoreFixtures, APITransactionTestCase):
         self.act("erase", self.owner, confirm="yes")
         with use_operator():
             self.assertFalse(Company.objects.filter(pk=self.company.pk).exists())
+
+    def test_an_approval_during_the_erase_keeps_the_company(self):
+        self.notice_given(self.owner)
+
+        def approved_meanwhile(**options):
+            UserAccount.objects.filter(user_profile__user=self.owner).update(account_status=AccountStatus.ACTIVE)
+            return delete_closed_account_company(**options)
+
+        with patch("users.services.closure.delete_closed_account_company", side_effect=approved_meanwhile):
+            self.assertContains(self.act("erase", self.owner, confirm="yes"), "This account is approved")
+        self.assert_company_kept(self.company)
+        with use_operator():
+            self.owner.refresh_from_db()
+            self.assertTrue(self.owner.is_active)
 
     def test_a_failed_email_records_no_notice(self):
         self.email.return_value = {"success": False, "error": "synthetic"}

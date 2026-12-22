@@ -299,11 +299,12 @@ def other_administrators(company):
     )
 
 
-def delete_closed_account_company(*, staff, owner, company_id):
+def delete_closed_account_company(*, staff, owner, company_id, recheck):
     with company_operation(staff, company_id, "company_delete"), atomic(durable=True):
         company, current_staff, _profile = lock_company_actor(staff, company_id)
         if not current_staff.is_active or not current_staff.is_superuser or company.owner_id != owner.pk:
             raise PermissionDenied(STAFF_ONLY)
+        recheck()
         if other_administrators(company).exists():
             raise ValidationError(SHARED.format(company=company.name))
         receipt, files = _remove_company(company, current_staff)

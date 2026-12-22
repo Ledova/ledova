@@ -10,6 +10,7 @@ from users.services.closure import (
     erase_unconnected_account,
     require_erasable,
     send_closure_notice,
+    withdraw_closure_notice,
 )
 
 
@@ -32,7 +33,7 @@ class UserAccountAdmin(admin.ModelAdmin):
     readonly_fields = ("uuid", "activation_date", "closure_notice_sent_at", "created_at", "updated_at")
     list_select_related = ("user_profile__user",)
     ordering = ("-created_at",)
-    actions = ("approve", "email_closure_notice", "erase")
+    actions = ("approve", "email_closure_notice", "withdraw_notice", "erase")
 
     @admin.display(description="Email", ordering="user_profile__user__email")
     def email(self, obj):
@@ -45,6 +46,13 @@ class UserAccountAdmin(admin.ModelAdmin):
     def has_erase_permission(self, request):
         return request.user.is_superuser
 
+    def only_account(self, request, queryset):
+        accounts = list(queryset.select_related("user_profile__user")[:2])
+        if len(accounts) == 1:
+            return accounts[0]
+        self.message_user(request, "Choose one account at a time.", messages.ERROR)
+        return None
+
     @admin.action(description="Approve to register a company", permissions=["change"])
     def approve(self, request, queryset):
         accounts = queryset.exclude(account_status=AccountStatus.ACTIVE)
@@ -56,23 +64,35 @@ class UserAccountAdmin(admin.ModelAdmin):
 
     @admin.action(description="Email a closure notice (14 days)", permissions=["change"])
     def email_closure_notice(self, request, queryset):
-        for account in queryset.select_related("user_profile__user"):
-            email = account.user_profile.user.email
-            try:
-                send_closure_notice(account)
-            except APIException as error:
-                self.message_user(request, f"{email}: {refusal(error)}", messages.ERROR)
-            else:
-                self.log_change(request, account, "Emailed a closure notice.")
-                self.message_user(request, f"{email}: notice sent.")
+        account = self.only_account(request, queryset)
+        if account is None:
+            return
+        try:
+            send_closure_notice(account)
+        except APIException as error:
+            self.message_user(request, refusal(error), messages.ERROR)
+        else:
+            self.log_change(request, account, "Emailed a closure notice.")
+            self.message_user(request, f"Closure notice sent to {account.user_profile.user.email}.")
+
+    @admin.action(description="Withdraw a closure notice", permissions=["change"])
+    def withdraw_notice(self, request, queryset):
+        account = self.only_account(request, queryset)
+        if account is None:
+            return
+        try:
+            withdraw_closure_notice(account)
+        except APIException as error:
+            self.message_user(request, refusal(error), messages.ERROR)
+        else:
+            self.log_change(request, account, "Withdrew the closure notice.")
+            self.message_user(request, "Closure notice withdrawn. Tell the person that their account stays open.")
 
     @admin.action(description="Erase account and any company it added", permissions=["erase"])
     def erase(self, request, queryset):
-        accounts = list(queryset.select_related("user_profile__user")[:2])
-        if len(accounts) != 1:
-            self.message_user(request, "Choose one account to erase.", messages.ERROR)
+        account = self.only_account(request, queryset)
+        if account is None:
             return None
-        account = accounts[0]
         try:
             require_erasable(account)
             if "confirm" in request.POST:
