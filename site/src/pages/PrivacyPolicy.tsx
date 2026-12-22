@@ -132,7 +132,8 @@ export function PrivacyPolicy() {
           </li>
           <li>
             <strong className={LABEL}>If you aren’t connected with us:</strong> until we check and close your account.
-            We then erase it in the same way and delete any company or records you added.
+            We then erase it in the same way and delete any company you own here, with its records. Records you added to
+            someone else’s company stay with that company.
           </li>
           <li>
             <strong className={LABEL}>Unfinished sign-ups:</strong> erased after 30 days without activity, unless you
