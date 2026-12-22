@@ -23,6 +23,11 @@ export const notificationsService = {
 
   async getToken(): Promise<string | null> {
     try {
+      const projectId = Constants.expoConfig?.extra?.eas?.projectId;
+      if (!projectId) {
+        return null;
+      }
+
       const { status: existingStatus } = await Notifications.getPermissionsAsync();
       let finalStatus = existingStatus;
 
@@ -32,11 +37,6 @@ export const notificationsService = {
       }
 
       if (finalStatus !== 'granted') {
-        return null;
-      }
-
-      const projectId = Constants.expoConfig?.extra?.eas?.projectId;
-      if (!projectId) {
         return null;
       }
 
