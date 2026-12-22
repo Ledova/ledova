@@ -341,11 +341,7 @@ class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
     @extend_schema(
         responses=inline_serializer(
             name="AuthSessionValidity",
-            fields={
-                "valid": serializers.BooleanField(),
-                "expiresAt": serializers.DateTimeField(required=False),
-                "signupInviteOnly": serializers.BooleanField(),
-            },
+            fields={"valid": serializers.BooleanField(), "expiresAt": serializers.DateTimeField(required=False)},
         ),
     )
     @action(detail=False, methods=["get"], url_path="auth/verify")
@@ -355,11 +351,10 @@ class AuthViewSet(SetsThePrincipalOnTheConnection, TokenCookieMixin, ViewSet):
             return Response(
                 {
                     "valid": True,
-                    "signupInviteOnly": settings.SIGNUP_INVITE_ONLY,
                     "expiresAt": datetime.fromtimestamp(request.auth["exp"]).isoformat(),
                 }
             )
-        return Response({"valid": False, "signupInviteOnly": settings.SIGNUP_INVITE_ONLY}, status=status.HTTP_200_OK)
+        return Response({"valid": False}, status=status.HTTP_200_OK)
 
     @extend_schema(
         request=ChangePasswordSerializer,

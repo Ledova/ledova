@@ -4,7 +4,7 @@ import { useNavigation, NavigationProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../../navigation/AppNavigator';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useQueryClient } from '@tanstack/react-query';
-import { SIGNUP_INVITE_ONLY_NOTICE, useAuth, useSignupRestart, useSignupUser } from '@ledova/shared';
+import { useAuth, useSignupRestart, useSignupUser } from '@ledova/shared';
 import { useUserProfile } from '../../../hooks/useUserProfile';
 import { clearTokens } from '../../../services/tokenStorage';
 import { UserIcon, EnvelopeSimpleIcon, LockIcon } from 'phosphor-react-native';
@@ -85,7 +85,7 @@ export function SignUpScreen() {
     handleSubmit,
   } = useSignupUser((email) => AsyncStorage.setItem('signup_email', email));
   const queryClient = useQueryClient();
-  const { isAuthenticated, isSignupInviteOnly } = useAuth();
+  const { isAuthenticated } = useAuth();
   const { userProfile } = useUserProfile();
   const account = useSignupRestart(userProfile?.email ?? '', (email) => AsyncStorage.setItem('signup_email', email));
 
@@ -129,7 +129,6 @@ export function SignUpScreen() {
           <UserIcon size={theme.icon.sizes.md} color={theme.colors.text.muted} weight={theme.icon.weights.regular} />
         }
         title={isAuthenticated ? 'Your account' : 'Create your account'}
-        subtitle={!isAuthenticated && isSignupInviteOnly ? SIGNUP_INVITE_ONLY_NOTICE : undefined}
       />
 
       <View style={styles.formContainer}>

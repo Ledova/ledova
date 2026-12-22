@@ -180,13 +180,6 @@ def invitation_status(invitation):
     return "pending" if _query("tokens_member_invitation_current", invitation.pk) else "unavailable"
 
 
-def has_pending_invitation(email):
-    candidates = MemberInvitation.objects.filter(
-        intended_email=email, association__isnull=True, acceptance_deadline__gt=timezone.now()
-    )
-    return any(invitation_status(invitation) == "pending" for invitation in candidates)
-
-
 def _require_intended_recipient(invitation, recipient):
     if normalize_email(recipient.email) != invitation.intended_email:
         raise ValidationError("This invitation names a different recipient.")

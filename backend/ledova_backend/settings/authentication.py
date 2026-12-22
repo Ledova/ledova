@@ -9,7 +9,6 @@ AUTH_USER_MODEL = "authentication.CustomUser"
 
 AUTHENTICATION_BACKENDS = ("django.contrib.auth.backends.ModelBackend",)
 PASSWORD_RESET_TIMEOUT = 10 * 60
-SIGNUP_INVITE_ONLY = read_bool("SIGNUP_INVITE_ONLY", default=False)
 
 AUTH_PASSWORD_VALIDATORS = [
     {

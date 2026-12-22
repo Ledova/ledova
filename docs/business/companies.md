@@ -18,9 +18,7 @@ The representative [declares their authority](../decisions.md#company-representa
 ## Company signup
 
 Signup establishes the representative's initial authority. Ledova relies on the
-company's information without an ABR lookup or independent identity check. Where
-[sign-up is invite-only](../operations/configuration.md#invite-only-sign-up), the operator must first
-invite the representative to register a company.
+company's information without an ABR lookup or independent identity check.
 
 1. Create your account, verify your email and choose **Company representative** as the account
    type.
@@ -118,9 +116,7 @@ be managed, and the same Account rows and card; there you type the invitation's 
 2. Create the invitation and share its one-time code privately with the intended person. The code
    is shown once, in the current form only; it disappears when the form is replaced or your account
    or selected appointment changes, and it is not available from history. If you did not keep it,
-   create another invitation. The code does not open an account where
-   [sign-up is invite-only](../operations/configuration.md#invite-only-sign-up): ask the operator to
-   invite a person who has none.
+   create another invitation.
 3. To accept, enter the code and agree to the displayed authorisation and company responsibility
    declaration. Your own account and verified email apply. Editing the
    code clears your agreement; a failed acceptance keeps the input for a deliberate retry.

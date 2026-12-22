@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { CACHE_TIMING } from '../constants/api';
-import { SIGNUP_ACCOUNT_TYPES, SIGNUP_NETWORK_ERROR } from '../constants/business/signup';
+import { SIGNUP_NETWORK_ERROR } from '../constants/business/signup';
 import { getUserAccount, setAccountRole } from '../services/userAccount';
 import type { AccountRole } from '../types';
 import { apiErrorSentence, describeFailure } from '../utils/errors';
@@ -26,9 +26,6 @@ export function useSignupAccountType() {
   });
 
   const account = accountResponse?.data ?? null;
-  const options = SIGNUP_ACCOUNT_TYPES.filter(
-    (option) => option.role !== 'company' || account?.canRegisterCompany !== false,
-  );
 
   const updateRoleMutation = useMutation({
     mutationFn: (role: SignupRole) => setAccountRole(apiClient, account!.uuid, role),
@@ -61,5 +58,5 @@ export function useSignupAccountType() {
     }
   };
 
-  return { account, options, isSubmitting, error, chooseRole };
+  return { account, isSubmitting, error, chooseRole };
 }

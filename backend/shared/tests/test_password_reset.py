@@ -101,7 +101,7 @@ class PasswordResetTest(APITransactionTestCase):
         self.assertEqual(result.cookies[settings.AUTH_COOKIE["access"]].value, "")
         self.assertEqual(result.cookies[settings.AUTH_COOKIE["refresh"]].value, "")
         self.assertEqual(result["Cache-Control"], "no-store")
-        self.assertEqual(browser.get("/api/auth/verify/").json(), {"valid": False, "signupInviteOnly": False})
+        self.assertEqual(browser.get("/api/auth/verify/").json(), {"valid": False})
         stale_change = admitted_change.post(
             "/api/change-password/",
             {
@@ -116,7 +116,7 @@ class PasswordResetTest(APITransactionTestCase):
         self.assertEqual(replay.status_code, 400, replay.content)
         self.assertEqual(replay.json(), {"detail": INVALID_RESET})
         owner_client.credentials(HTTP_AUTHORIZATION=f"Bearer {old['accessToken']}")
-        self.assertEqual(owner_client.get("/api/auth/verify/").json(), {"valid": False, "signupInviteOnly": False})
+        self.assertEqual(owner_client.get("/api/auth/verify/").json(), {"valid": False})
         refreshed = APIClient().post(
             "/api/token/refresh/",
             {"refresh": old["refreshToken"]},
@@ -164,9 +164,7 @@ class PasswordResetTest(APITransactionTestCase):
         self.assertTrue(current_client.get("/api/auth/verify/").json()["valid"])
         old_successor_client = APIClient()
         old_successor_client.credentials(HTTP_AUTHORIZATION=f"Bearer {old_successor}")
-        self.assertEqual(
-            old_successor_client.get("/api/auth/verify/").json(), {"valid": False, "signupInviteOnly": False}
-        )
+        self.assertEqual(old_successor_client.get("/api/auth/verify/").json(), {"valid": False})
         other_client = APIClient()
         other_client.credentials(HTTP_AUTHORIZATION=f"Bearer {other_access}")
         self.assertTrue(other_client.get("/api/auth/verify/").json()["valid"])
@@ -326,7 +324,7 @@ class PasswordResetTest(APITransactionTestCase):
             self.assertEqual(company.name, "Saved draft")
         stale = APIClient()
         stale.credentials(HTTP_AUTHORIZATION=f"Bearer {old_access}")
-        self.assertEqual(stale.get("/api/auth/verify/").json(), {"valid": False, "signupInviteOnly": False})
+        self.assertEqual(stale.get("/api/auth/verify/").json(), {"valid": False})
         rotated = APIClient().post(
             "/api/token/refresh/", {"refresh": old_refresh}, format="json", HTTP_X_AUTH_TRANSPORT="bearer"
         )
