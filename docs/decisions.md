@@ -9,7 +9,9 @@ for superseded choices, original wording and implementation history.
 
 Blueberry Money Pty Ltd operates ledova.io, free of charge, for
 [its own share records](#who-can-use-ledovaio). On 11 December 2026 the owner
-authorised the website launch. The [iOS release](roadmap.md#remaining-work)
+authorised the website launch and continuous customer onboarding for Australian
+private companies. The 22 December decision below narrows that to people connected
+with Blueberry Money. The [iOS release](roadmap.md#remaining-work)
 needs separate approval and physical device acceptance. Use fictional data
 for development, tests and demonstrations.
 
