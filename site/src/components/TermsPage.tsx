@@ -7,7 +7,7 @@ export function TermsPage({
   footer,
 }: {
   lead: string;
-  terms: readonly (readonly [string, string])[];
+  terms: readonly (readonly [string, string | readonly string[]])[];
   footer: ReactNode;
 }) {
   return (
@@ -18,7 +18,11 @@ export function TermsPage({
       {terms.map(([title, text]) => (
         <div key={title}>
           <h2 className="font-display text-2xl text-text-primary">{title}</h2>
-          <p className="mt-2">{text}</p>
+          {(typeof text === 'string' ? [text] : text).map((paragraph) => (
+            <p key={paragraph} className="mt-2">
+              {paragraph}
+            </p>
+          ))}
         </div>
       ))}
       <p>{footer}</p>

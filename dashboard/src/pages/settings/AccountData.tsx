@@ -32,7 +32,7 @@ export function AccountData() {
           />
           <SettingRow
             label="Delete account"
-            detail="Ends sign-in and erases unnecessary personal details. Company records remain separate."
+            detail="Erases your account and personal details. Share and award records are kept."
             action={
               <PageAction
                 destructive
@@ -81,8 +81,11 @@ export function AccountData() {
       >
         <p className="mb-3 text-sm font-medium">This action cannot be undone.</p>
         <p className="mb-3 text-sm text-text-muted">
-          This ends sign-in and erases unnecessary account details. Company records, required security receipts and
-          specific legal holds remain separate. Contact hello@ledova.io for privacy questions.
+          Erased now: your sign-in email, password, name, address, preferences and notifications.
+        </p>
+        <p className="mb-3 text-sm text-text-muted">
+          Kept: records companies hold about your shares and awards, including your name, address and email address in
+          them, the documents behind them, and which Terms you accepted. Questions? Email hello@ledova.io.
         </p>
         <PasswordInput
           id="closure-password"

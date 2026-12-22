@@ -53,10 +53,11 @@ export function About() {
 
       <section className="border-t border-border-subtle">
         <div className={`${PAGE_SECTION} flex flex-col gap-4`}>
-          <h2 className={SECTION_HEADING}>Free</h2>
+          <h2 className={SECTION_HEADING}>Who ledova.io is for</h2>
           <p className="text-base leading-relaxed text-text-muted lg:text-lg">
-            Ledova is free, experimental and unaudited. It records company-supplied information; it does not accept
-            investment money, hold assets or execute trades. Do not upload identity documents or private keys.
+            Blueberry Money Pty Ltd runs ledova.io for its own share records. It is for employees, investors and other
+            people connected with the company, and they pay nothing. It does not accept investment money, hold assets or
+            execute trades, and the software has not been independently audited.
           </p>
           <p className="text-base leading-relaxed text-text-muted lg:text-lg">
             Ledova&apos;s source code is published on{' '}
@@ -67,7 +68,8 @@ export function About() {
             <a href={`${GITHUB_URL}/blob/main/LICENSE`} className={INLINE_LINK}>
               Ledova Noncommercial License 1.0
             </a>
-            .
+            . It is separate from ledova.io: anyone who runs their own copy needs to follow the licence and is
+            responsible for that copy and the information in it.
           </p>
         </div>
       </section>

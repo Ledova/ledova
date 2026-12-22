@@ -48,11 +48,20 @@ const STEPS = [
 ];
 
 const QUESTIONS = [
-  { question: 'Is Ledova free?', answer: 'Ledova is free. It is experimental.' },
   {
-    question: 'Does it replace our legal register?',
+    question: 'Who can use ledova.io?',
     answer:
-      'Ledova mirrors company-supplied ownership records. Your company remains responsible for its legal register, approvals, historical records, lawful access arrangements and filings. Ledova does not review or approve them.',
+      'People connected with Blueberry Money, such as its employees and investors. You can open your own account, and Blueberry Money checks afterwards that you are connected with it. It is not a service for other companies.',
+  },
+  {
+    question: 'Can I run my own copy?',
+    answer:
+      'The source code is public. The Ledova Noncommercial License 1.0 allows personal study and noncommercial testing; business use needs written permission. Whoever runs a copy is responsible for it.',
+  },
+  {
+    question: 'Is ledova.io the official share register?',
+    answer:
+      'No. It mirrors Blueberry Money’s company records, including what the company has told ASIC, so people can see their own shares and awards. It does not replace the company’s own register of members.',
   },
 ];
 

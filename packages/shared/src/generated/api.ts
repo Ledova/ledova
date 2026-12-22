@@ -3524,7 +3524,7 @@ export interface ApiComponents {
       email?: string;
     };
     RoleEnum: 'investor' | 'company' | 'both';
-    ServiceTermsVersionEnum: '2026-12-10';
+    ServiceTermsVersionEnum: '2026-12-22';
     ShareRegister: {
       formerMembers: ApiComponents['schemas']['FormerMember'][];
       formerMembersAsAt: string | null;

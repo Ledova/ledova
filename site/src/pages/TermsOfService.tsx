@@ -3,51 +3,94 @@ import { TermsPage } from '../components/TermsPage';
 
 const TERMS = [
   [
-    'The service',
-    'Blueberry Money Pty Ltd (ACN 691 391 214) provides Ledova, software that Australian private companies use to record and mirror their share ownership and related records. Ledova is technology infrastructure: we host the software and keep it running, and each company directs its own records and changes. We do not act as agent for a company, its shareholders or investors. We do not check anyone’s identity. We do not collect investment money, arrange or execute trades, hold assets or provide legal, financial, investment or tax advice.',
+    'What these terms cover',
+    [
+      'Blueberry Money Pty Ltd (ACN 691 391 214) (“we”, “us”) runs ledova.io and its app. We use them to keep a record of who holds our shares and awards, and to show each person their own record.',
+      'ledova.io is for people connected with us: our directors, employees and investors, and people who help us run it. Anyone can open an account (“you”), and we check afterwards who is connected with us. It is not a service for other companies. You pay nothing to use it.',
+      'These terms are an agreement between you and us. If you use ledova.io for a company or trust that holds our shares, you confirm that you are allowed to act for it.',
+    ],
   ],
   [
-    'Your account and authority',
-    'Use your own account and keep its credentials secure. When you set up or administer a company workspace, you confirm that you are authorised to act for the company, manage its users and accept these terms on its behalf. We do not check that authority, and accepting these terms does not create it. Give access only to people entitled to the permissions you assign; the company is responsible for what its users do in its workspace.',
+    'ledova.io and the Ledova software are separate',
+    [
+      'Ledova is also the name of the software behind ledova.io. Its source code is public, and its software licence says who may use it and how. These terms don’t change that licence or give you extra rights to the code.',
+      'Someone else may run their own copy. Whoever runs a copy is responsible for it, for the information in it and for the people who use it. We don’t run other copies and can’t see what is in them.',
+    ],
   ],
   [
-    'What the company is responsible for',
-    'The company is responsible for the accuracy, completeness and lawfulness of everything it records, and for keeping its register of members and other records as the law requires, whether or not it uses Ledova to do so and including any record it deletes from Ledova; using Ledova does not make us its agent or register keeper. The company is responsible for its decisions and approvals and the authority behind every change it records; for complying with the laws that apply to it, including corporations, fundraising and disclosure, employee share scheme, tax, anti-money laundering and privacy laws, and for its notices and filings with ASIC and other regulators; for deciding who may acquire or hold its shares or awards, including any investor eligibility or transfer restriction; and for any identity, eligibility or background checks it needs on its officers, members, investors or employees. Ledova’s features do not carry out these responsibilities for the company. Recording something in Ledova does not verify or approve it or establish legal ownership. Registration does not incorporate a company, appoint a director or issue shares, and an award is an entitlement, not issued shares.',
+    'Your account',
+    [
+      'Use your own account, keep your password private, and tell us straight away if you think someone else has used it. If we give you access to manage our records, use it only for the work we have asked you to do.',
+      'Opening an account doesn’t make you a shareholder or employee, and it doesn’t show you our records. You see your own record only after we give you access to it. Please don’t add another company or its records.',
+    ],
   ],
   [
-    'Documents and privacy',
-    'You keep your rights in the information and documents you provide. You authorise us and our service providers to store, process and deliver them only to provide, secure and support Ledova and meet applicable legal requirements. The company must be entitled to record the personal information it enters about other people and must tell them how it is used. We handle personal information as our Privacy policy describes and remain responsible for our own obligations under privacy law. We restrict access by role and do not sell personal information or use your documents for advertising or AI training.',
+    'What the records mean',
+    [
+      'ledova.io is a mirror. It copies share details from our company records, including what we have told ASIC, the company regulator. It is not our register of members under the Corporations Act, and it is not ASIC’s record. If ledova.io shows something different from either of those, or from a signed agreement, don’t rely on ledova.io. Tell us and we will look into it.',
+      'An award shown on ledova.io is a promise under its own agreement. It is not issued shares. Adding, changing or deleting a record here does not by itself issue, transfer or cancel shares.',
+      'These terms don’t reduce your rights as a shareholder or employee, or under any agreement you have with us.',
+    ],
   ],
   [
-    'Availability and support',
-    'Keep the company’s own legal records and copies of important documents. We take reasonable care in providing Ledova, but we do not promise uninterrupted access, that the software suits a particular company or that it meets every legal requirement that applies to a company. Contact hello@ledova.io about faults, access or privacy. We access private records only as needed for authorised support, security or a lawful requirement.',
+    'No advice and no offers',
+    [
+      'Nothing on ledova.io is legal, financial, investment or tax advice. Nothing on it is an offer or invitation to buy or sell shares, and you can’t buy, sell or pay for shares here. Please get your own advice before you make a decision.',
+    ],
   ],
   [
-    'Liability',
-    'To the extent the law allows, Ledova is provided as is; we are not liable for loss arising from the records, decisions or instructions a company or its authorised users enter or delete, or from a company not meeting its own obligations, except to the extent we caused the loss; and we are not liable for indirect or consequential loss. Where a guarantee that cannot be excluded applies but our liability for breaching it may be limited, our liability is limited to supplying the service again or paying the cost of having it supplied again. The company indemnifies Blueberry Money against claims by others arising from the records, decisions or instructions the company or its authorised users enter or delete, or from its breach of the law or these terms, except to the extent we caused the claim or loss.',
+    'Information you add',
+    [
+      'What you add stays yours. You let us, and the providers that help us run ledova.io, store and use it to run, protect and support ledova.io and to meet our legal duties.',
+      'Only add information you are allowed to share. Please don’t upload identity documents, tax file numbers, bank details or passwords. Our Privacy policy explains how we handle personal information.',
+    ],
   ],
   [
-    'Leaving Ledova',
-    'You can download your account summary and delete your sign-in from Settings. Deleting a sign-in does not delete the company’s separate records. Authorised company users can download the available ledger exports and company pack. People with the right authority in a company can delete its records in the service, and a company administrator can delete the company, with all its records and stored files, in Settings. Each deletion asks for confirmation and cannot be undone, so download what the company needs first. Deleting records from Ledova does not end the company’s duty to keep the records the law requires, such as its register of members and former members’ details. Deleting a company does not delete people’s own accounts or their Terms acceptances, and we keep a short record of each deletion. Our Privacy policy explains the periods and limits; we do not promise that every copy is erased immediately.',
+    'Fair use',
+    [
+      'Don’t try to see records you haven’t been given access to, upload anything unlawful or harmful, or try to break or overload ledova.io. If you find a security problem, tell us privately at hello@ledova.io.',
+    ],
   ],
   [
-    'Misuse and suspension',
-    'Do not access another person’s private records without permission, upload unlawful or malicious material, or misuse the service. We may warn a company or restrict access when reasonably necessary to protect people, records or the service, or comply with law. We will explain the reason and provide notice and an opportunity to export where reasonably practical; urgent security or legal restrictions may prevent this.',
+    'Faults and interruptions',
+    [
+      'We take reasonable care of ledova.io, but it can have faults, be unavailable or lose information. The software has not been independently audited. Keep your own copies of documents that matter to you.',
+      'We may change ledova.io or close it. If we plan to close it, we will give you reasonable notice and time to download your information, unless the law or an urgent security problem prevents that.',
+    ],
   ],
   [
-    'Changes and your rights',
-    'Material changes to these terms will have a new version and require explicit acceptance. Earlier versions remain available. Nothing in these terms excludes or limits a right, guarantee or remedy that Australian law does not allow to be excluded or limited, or an obligation the law places on us that cannot be transferred by agreement. These terms are governed by Australian law; they do not limit where you may exercise a mandatory legal right.',
+    'Ending your access',
+    [
+      'You can delete your account in Settings at any time. The Privacy policy explains what is erased and what we keep.',
+      'If we find that you are not connected with us, we may close your account. We will email you first and give you time to download or delete what you added, unless the law or an urgent security problem prevents that. We will then erase your account details and what you added, except for the few things the Privacy policy says we keep.',
+      'We may also pause or end your access if you break these terms in a serious way, if you no longer need access because of your connection with us, or if we need to protect people or records. We will tell you why, unless the law or an urgent security problem prevents that. Losing access doesn’t change your shares or awards, and you can still ask us for your information.',
+    ],
+  ],
+  [
+    'What we are responsible for',
+    [
+      'Australian law gives you some rights that a contract can’t take away, which may include consumer guarantees. Nothing in these terms limits those rights, or our duties under privacy and company law.',
+      'Apart from those rights and duties, we are not responsible for loss to the extent it was caused by something outside our reasonable control, by you sharing your password, or by you relying on ledova.io after you knew that it was wrong. We remain responsible for loss to the extent we caused it, including by not taking reasonable care.',
+    ],
+  ],
+  [
+    'Changes to these terms',
+    [
+      'If we make an important change, we will publish a new version and ask you to accept it. It applies to you once you accept it. If you don’t agree, you can delete your account. Earlier versions stay available.',
+      'Australian law applies to these terms.',
+    ],
   ],
 ] as const;
 
 export function TermsOfService() {
   return (
     <TermsPage
-      lead="Version 2026-12-10"
+      lead="For everyone with a ledova.io account · Version 2026-12-22"
       terms={TERMS}
       footer={
         <TermsFooter
           earlier={[
+            ['/terms-of-service/2026-12-10', 'version 2026-12-10'],
             ['/terms-of-service/2026-11-22', 'version 2026-11-22'],
             ['/terms-of-service/2026-11-21', 'version 2026-11-21'],
             ['/terms-of-service/2026-11-15', 'version 2026-11-15'],

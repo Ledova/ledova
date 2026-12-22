@@ -8905,9 +8905,9 @@
         "type": "string"
       },
       "ServiceTermsVersionEnum": {
-        "description": "* `2026-12-10` - 2026-12-10",
+        "description": "* `2026-12-22` - 2026-12-22",
         "enum": [
-          "2026-12-10"
+          "2026-12-22"
         ],
         "type": "string"
       },

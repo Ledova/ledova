@@ -11,7 +11,7 @@ const CHANNELS = [
 export function Contact() {
   return (
     <>
-      <PageHeader title="Contact" lead="Tell us about your company's register, or ask us anything about Ledova." />
+      <PageHeader title="Contact" lead="Ask about your record on ledova.io, your privacy or the Ledova software." />
 
       <section className="border-t border-border-subtle">
         <ul className={PAGE_SECTION}>
