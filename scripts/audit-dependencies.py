@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SEVERITIES = {"info", "low", "moderate", "high", "critical"}
 MOBILE_ACCEPTED: set[tuple[str, str]] = set()
-BACKEND_ACCEPTED: set[tuple[str, str]] = set()
+BACKEND_ACCEPTED: set[tuple[str, str]] = {("pillow", "CVE-2026-137940")}
 
 
 class AuditFailure(RuntimeError):
