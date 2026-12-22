@@ -7,9 +7,9 @@ for superseded choices, original wording and implementation history.
 
 ## Registry-only public release under Blueberry Money
 
-Blueberry Money Pty Ltd operates the free registry for Australian private
-companies. On 11 December 2026 the owner authorised the website launch and
-continuous customer onboarding. The [iOS release](roadmap.md#remaining-work)
+Blueberry Money Pty Ltd operates ledova.io, free of charge, for
+[its own share records](#who-can-use-ledovaio). On 11 December 2026 the owner
+authorised the website launch. The [iOS release](roadmap.md#remaining-work)
 needs separate approval and physical device acceptance. Use fictional data
 for development, tests and demonstrations.
 
