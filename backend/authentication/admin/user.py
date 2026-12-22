@@ -136,6 +136,8 @@ class CustomUserAdmin(UserAdmin):
 
     def save_model(self, request, obj, form, change):
         with atomic():
+            if change:
+                UserAccount.objects.select_for_update(no_key=True, of=("self",)).filter(user_profile__user=obj).first()
             previous = CustomUser.objects.select_for_update(no_key=True).get(pk=obj.pk) if change else None
             if previous is not None:
                 obj.password = previous.password

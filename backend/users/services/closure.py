@@ -34,6 +34,7 @@ BLOCKED = (
 )
 NOT_NOTIFIED = "Email the closure notice first."
 NO_DASHBOARD = "The dashboard address is not configured, so the notice was not sent."
+CHANGED = "The account changed while the email was being sent, so no notice was recorded. Check it and try again."
 NOT_SENT = "The email could not be sent, so no notice was recorded."
 
 
@@ -66,7 +67,13 @@ def send_closure_notice(account):
     )
     if result.get("success") is not True:
         raise ValidationError(NOT_SENT)
-    UserAccount.objects.filter(pk=account.pk).update(closure_notice_sent_at=sent_at)
+    with atomic():
+        current = UserAccount.objects.select_for_update(no_key=True, of=("self",)).get(pk=account.pk)
+        recipient = get_user_model().objects.select_for_update(no_key=True).get(pk=user.pk)
+        if recipient.email != user.email or current.account_status == AccountStatus.ACTIVE:
+            raise ValidationError(CHANGED)
+        current.closure_notice_sent_at = sent_at
+        current.save(update_fields=["closure_notice_sent_at", "updated_at"])
 
 
 def withdraw_closure_notice(account):
@@ -120,7 +127,7 @@ def _locked_erasable(account_id):
 
 
 def _forget_admin_labels(account, email):
-    labels = Q(object_repr__iregex=rf"(^|[^\w.%+-]){re.escape(email)}($|[^\w.%+-])")
+    labels = Q(object_repr__iregex=rf"(^|\s){re.escape(email)}($|\s)")
     for record in (account, account.user_profile, account.user_profile.user):
         labels |= Q(content_type=ContentType.objects.get_for_model(record), object_id=str(record.pk))
     LogEntry.objects.filter(labels).update(object_repr="Erased account")

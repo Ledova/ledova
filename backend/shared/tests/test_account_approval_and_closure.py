@@ -117,7 +117,7 @@ class AccountApprovalAndClosureTest(CoreFixtures, APITransactionTestCase):
             )
             for record, label in (
                 (self.owner, "former-address@example.test"),
-                (self.foreign, f"other-{self.owner.email}"),
+                (self.foreign, f"o'{self.owner.email}"),
             ):
                 LogEntry.objects.create(
                     user=self.staff,
@@ -164,7 +164,7 @@ class AccountApprovalAndClosureTest(CoreFixtures, APITransactionTestCase):
             receipt = CompanyDisposal.objects.get(company_id=self.company.pk)
             self.assertEqual((receipt.actor_id, receipt.appointment_id, receipt.manifest), (self.staff.pk, None, {}))
             labels = set(LogEntry.objects.values_list("object_repr", flat=True))
-            self.assertEqual({label for label in labels if "@" in label}, {f"other-{email}"})
+            self.assertEqual({label for label in labels if "@" in label}, {f"o'{email}"})
             self.assertIn("Erased account", labels)
             self.assertTrue(self.foreign.__class__.objects.get(pk=self.foreign.pk).is_active)
         self.assert_company_kept(self.foreign_company)
@@ -236,6 +236,29 @@ class AccountApprovalAndClosureTest(CoreFixtures, APITransactionTestCase):
             )
         self.assertEqual(restarted.status_code, 200, restarted.content)
         self.assertIsNone(self.account(restarting).closure_notice_sent_at)
+
+        self.notice_given(self.owner)
+        edited = self.admin.post(
+            reverse("admin:authentication_customuser_change", args=[self.owner.pk]),
+            {
+                "email": "corrected@example.test",
+                "is_active": "on",
+                "date_joined_0": "2026-01-01",
+                "date_joined_1": "00:00:00",
+            },
+        )
+        self.assertEqual(edited.status_code, 302, edited.content)
+        self.assertEqual(self.account(self.owner).user_profile.user.email, "corrected@example.test")
+        self.assertIsNone(self.account(self.owner).closure_notice_sent_at)
+
+    def test_a_change_while_the_notice_is_sent_records_no_notice(self):
+        def moves(**message):
+            type(self.owner).objects.filter(pk=self.owner.pk).update(email="moved@example.test")
+            return {"success": True}
+
+        self.email.side_effect = moves
+        self.assertContains(self.act("email_closure_notice", self.owner), "no notice was recorded")
+        self.assertIsNone(self.account(self.owner).closure_notice_sent_at)
 
     def test_a_failed_email_records_no_notice(self):
         self.email.return_value = {"success": False, "error": "synthetic"}

@@ -95,7 +95,7 @@ actions in **User Accounts**, for one account at a time.
    what goes, and warns if another company gave the person access. Confirming cannot be undone.
 
 If the person turns out to belong, run **Withdraw a closure notice** and tell them; approving the
-account also withdraws it.
+account or changing its sign-in email also withdraws it.
 
 To block someone at once, untick **Active** for them in **Custom users**. Unblock them before sending
 the notice and keep them unblocked until the erase, so that they can sign in. [What is erased](../engineering/security.md#account-closure-and-export)
