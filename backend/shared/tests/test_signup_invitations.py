@@ -10,6 +10,7 @@ from authentication.admin.signup_invitation import SignupInvitationForm
 from authentication.models import SignupInvitation
 from authentication.services.signup_access import COMPANY_NOT_INVITED, NOT_INVITED
 from companies.models import Company
+from companies.services.team import revoke_company_appointment
 from shared.db import use_operator
 from shared.tests.core_fixtures import PASSWORD, CoreFixtures, person
 from users.services import lifecycle
@@ -108,6 +109,28 @@ class SignupInvitationTest(CoreFixtures, APITransactionTestCase):
         self.assertIs(self.client.get("/api/user-accounts/").json()["canRegisterCompany"], True)
         registered = self.client.post("/api/v1/companies/", COMPANY, format="json")
         self.assertEqual(registered.status_code, 201, registered.content)
+
+    def test_a_saved_draft_company_keeps_the_company_account_type(self):
+        user, profile = person("drafting")
+        with use_operator():
+            profile.is_signup_completed = False
+            profile.save(update_fields=["is_signup_completed"])
+        self.client.force_authenticate(user)
+        with override_settings(SIGNUP_INVITE_ONLY=False):
+            self.assertEqual(self.client.post("/api/v1/companies/", COMPANY, format="json").status_code, 201)
+        account = self.client.get("/api/user-accounts/").json()
+        self.assertIs(account["canRegisterCompany"], True)
+        role = self.client.patch(f"/api/user-accounts/{account['uuid']}/", {"role": "company"}, format="json")
+        self.assertEqual(role.status_code, 200, role.content)
+        another = self.client.post("/api/v1/companies/", COMPANY, format="json")
+        self.assertEqual(another.status_code, 403, another.content)
+
+    def test_an_invitation_from_a_revoked_administrator_admits_nobody(self):
+        invited, _ = self.invite(self.invitation_payload(intended_email="member@example.test"))
+        self.assertEqual(invited.status_code, 201, invited.content)
+        self.appoint_admin()
+        revoke_company_appointment(requester=self.owner, appointment_id=self.appointment.pk)
+        self.assert_refused("member@example.test")
 
     def test_closing_an_account_removes_its_invitation(self):
         self.operator_invites(self.foreign.email)

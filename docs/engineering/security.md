@@ -323,7 +323,8 @@ particulars, associations, decisions, evidence and copied snapshots are retained
 company's recorded purpose; closure neither edits them nor fabricates a company revocation.
 The owner's [last-administrator closure decision](../decisions.md#companies-may-delete-what-they-record)
 still applies. The separately bounded abandoned-signup sweep uses the same erasure mechanism after
-its existing expiry and retained-record checks; it does not require an interactive password.
+its existing expiry and retained-record checks, but keeps any sign-up invitation so that the person can
+start again; it does not require an interactive password.
 Inactive users lose access. The [account summary](records.md#account-data-export) includes the
 person's Terms receipts but is not every record companies hold about them.
 

@@ -15,7 +15,7 @@ for development, tests and demonstrations.
 
 ### Who can use ledova.io
 
-On 21 December 2026 the owner limited ledova.io to Blueberry Money's employees and
+On 22 December 2026 the owner limited ledova.io to Blueberry Money's employees and
 investors, replacing open customer onboarding there. Other installations choose for
 themselves: [sign-up is open by default](operations/configuration.md#invite-only-sign-up)
 and one setting makes it invite-only. Turning it on for ledova.io is a deployment step

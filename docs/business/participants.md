@@ -25,7 +25,8 @@ length, common-password, numeric-only and account-similarity checks.
 
 An installation can make [sign-up invite-only](../operations/configuration.md#invite-only-sign-up).
 The signup page then says so, and accepts only the address a company or the operator invited.
-**Company representative** appears only for someone the operator has invited to register a company.
+**Company representative** appears only for someone the operator has invited to register a company
+or who has already saved one.
 
 ### Going back and changing your email
 
