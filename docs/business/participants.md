@@ -125,7 +125,8 @@ action and what it does on the left, with **Export** or **Delete** on the right.
 
 Mobile uses the same Settings pages. Terms renewal in Account is web-only. Mobile Security adds
 biometric sign-in (such as **Face ID sign-in**) and **App lock**, which asks for biometrics when
-you return to the app. **Export** saves or shares a private JSON file. The menu holds **Sign out**
+you return to the app. **Export** saves or shares a private JSON file. **Data and privacy** also links to the Privacy
+policy and Terms of Service. The menu holds **Sign out**
 and the **Dark theme** switch, saved on the device.
 
 Next: [company setup](companies.md) ·

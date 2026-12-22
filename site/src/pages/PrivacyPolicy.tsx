@@ -45,8 +45,9 @@ export function PrivacyPolicy() {
           <li>
             <strong className={LABEL}>On your device:</strong> cookies that keep you signed in and protect forms. Your
             browser can also keep your theme, the last company you opened, your email address while you sign up and an
-            invitation link you followed. The app keeps your sign-in in your device’s secure storage. There are no
-            advertising or tracking cookies.
+            invitation link you followed. The app keeps your theme, the last company you opened and the email address
+            you signed up with on your device, and your sign-in in its secure storage. There are no advertising or
+            tracking cookies.
           </li>
         </ul>
         <p>
@@ -125,14 +126,16 @@ export function PrivacyPolicy() {
           <li>
             <strong className={LABEL}>Your account:</strong> until you delete it or we close it. We then erase your
             sign-in email, password, name, address, preferences and notifications. We keep an account number that no
-            longer shows your name, and a record of the Terms you accepted.
+            longer shows your name, and a record of the Terms you accepted. The text of a notification can stay in our
+            system for up to 30 days.
           </li>
           <li>
             <strong className={LABEL}>If you aren’t connected with us:</strong> until we check and close your account.
             We then erase it in the same way and delete any company or records you added.
           </li>
           <li>
-            <strong className={LABEL}>Unfinished sign-ups:</strong> erased after 30 days without activity.
+            <strong className={LABEL}>Unfinished sign-ups:</strong> erased after 30 days without activity, unless you
+            had started adding a company. We erase those when we check and close your account.
           </li>
           <li>
             <strong className={LABEL}>Your share and award records:</strong> kept while you hold shares or awards.
@@ -141,7 +144,8 @@ export function PrivacyPolicy() {
           </li>
           <li>
             <strong className={LABEL}>Agreements, approvals and history:</strong> no automatic end date. They can
-            include your name and address, and we keep them while we need them to show how our shares changed hands.
+            include your name, address and email address, and we keep them while we need them to show how our shares
+            changed hands.
           </li>
           <li>
             <strong className={LABEL}>Emails to us:</strong> kept while we need them for support, security or a legal

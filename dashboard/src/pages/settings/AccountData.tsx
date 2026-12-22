@@ -84,8 +84,8 @@ export function AccountData() {
           Erased now: your sign-in email, password, name, address, preferences and notifications.
         </p>
         <p className="mb-3 text-sm text-text-muted">
-          Kept: records companies hold about your shares and awards, including your name and address in them, the
-          documents behind them, and which Terms you accepted. Questions? Email hello@ledova.io.
+          Kept: records companies hold about your shares and awards, including your name, address and email address in
+          them, the documents behind them, and which Terms you accepted. Questions? Email hello@ledova.io.
         </p>
         <PasswordInput
           id="closure-password"
