@@ -13,7 +13,7 @@ from rest_framework.test import APIClient, APITransactionTestCase
 from companies.models import Company, CompanyDisposal
 from companies.services.company_deletion import delete_closed_account_company
 from shared.db import use_operator
-from shared.tests.core_fixtures import CoreFixtures, person
+from shared.tests.core_fixtures import PASSWORD, CoreFixtures, person
 from tokens.models import MemberAssociation, RegisterEntry, RegisterMember
 from users.models import UserAccount
 from users.models.user_account import AccountStatus
@@ -115,7 +115,17 @@ class AccountApprovalAndClosureTest(CoreFixtures, APITransactionTestCase):
                 object_repr=str(preferences),
                 action_flag=CHANGE,
             )
-            self.assertTrue(LogEntry.objects.filter(object_repr__contains=self.owner.email).exists())
+            for record, label in (
+                (self.owner, "former-address@example.test"),
+                (self.foreign, f"other-{self.owner.email}"),
+            ):
+                LogEntry.objects.create(
+                    user=self.staff,
+                    content_type=ContentType.objects.get_for_model(record),
+                    object_id=str(record.pk),
+                    object_repr=label,
+                    action_flag=CHANGE,
+                )
         self.assertContains(self.act("erase", self.owner, confirm="yes"), "Email the closure notice first.")
         self.assertContains(self.act("email_closure_notice", self.owner), "Closure notice sent to")
         sent = self.email.call_args.kwargs
@@ -153,11 +163,14 @@ class AccountApprovalAndClosureTest(CoreFixtures, APITransactionTestCase):
             self.assertFalse(RegisterEntry.objects.exists())
             receipt = CompanyDisposal.objects.get(company_id=self.company.pk)
             self.assertEqual((receipt.actor_id, receipt.appointment_id, receipt.manifest), (self.staff.pk, None, {}))
-            self.assertFalse(LogEntry.objects.filter(object_repr__contains=email).exists())
+            labels = set(LogEntry.objects.values_list("object_repr", flat=True))
+            self.assertEqual({label for label in labels if "@" in label}, {f"other-{email}"})
+            self.assertIn("Erased account", labels)
             self.assertTrue(self.foreign.__class__.objects.get(pk=self.foreign.pk).is_active)
         self.assert_company_kept(self.foreign_company)
         self.assertEqual([path for path in self.root.rglob("*") if path.is_file()], [])
         self.assertContains(self.act("erase", self.owner, confirm="yes"), "already erased")
+        self.assertContains(self.act("withdraw_notice", self.owner), "already erased")
 
     def test_erasure_refuses_approved_staff_shared_and_unauthorised_cases(self):
         self.notice_given(self.owner)
@@ -165,6 +178,8 @@ class AccountApprovalAndClosureTest(CoreFixtures, APITransactionTestCase):
         self.assertContains(self.act("erase", self.owner, confirm="yes"), "Someone else also administers")
         self.assert_company_kept(self.company)
         self.notice_given(administrator.appointee)
+        both = [str(self.account(user).pk) for user in (self.owner, administrator.appointee)]
+        self.assertContains(self.act("erase", self.owner, _selected_action=both), "Choose one account at a time.")
         page = self.act("erase", administrator.appointee)
         self.assertContains(page, f"access to {self.company.name}")
         self.act("erase", administrator.appointee, confirm="yes")
@@ -204,6 +219,23 @@ class AccountApprovalAndClosureTest(CoreFixtures, APITransactionTestCase):
         with use_operator():
             self.owner.refresh_from_db()
             self.assertTrue(self.owner.is_active)
+
+    def test_changing_the_email_clears_the_notice(self):
+        restarting, profile = person("restarting")
+        with use_operator():
+            profile.is_signup_completed = False
+            profile.save(update_fields=["is_signup_completed"])
+        self.notice_given(restarting)
+        client = APIClient()
+        client.force_authenticate(restarting)
+        with patch("authentication.views.user.EmailCodeService.send"):
+            restarted = client.post(
+                "/api/restart-signup/",
+                {"email": "restarted@example.test", "currentPassword": PASSWORD},
+                format="json",
+            )
+        self.assertEqual(restarted.status_code, 200, restarted.content)
+        self.assertIsNone(self.account(restarting).closure_notice_sent_at)
 
     def test_a_failed_email_records_no_notice(self):
         self.email.return_value = {"success": False, "error": "synthetic"}

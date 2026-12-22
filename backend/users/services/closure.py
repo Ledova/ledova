@@ -1,7 +1,9 @@
+import re
 from datetime import timedelta
 
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth import get_user_model
+from django.contrib.contenttypes.models import ContentType
 from django.db.models import Q
 from django.template.loader import render_to_string
 from django.utils import timezone
@@ -68,6 +70,8 @@ def send_closure_notice(account):
 
 
 def withdraw_closure_notice(account):
+    if account.user_profile.user.email.endswith("@deleted.invalid"):
+        raise ValidationError(ERASED)
     if account.closure_notice_sent_at is None:
         raise ValidationError("This account has no closure notice.")
     UserAccount.objects.filter(pk=account.pk).update(closure_notice_sent_at=None)
@@ -77,14 +81,10 @@ def closure_summary(account):
     user = account.user_profile.user
     owned = list(Company.objects.filter(owner=user).order_by("name"))
     for company in owned:
-        company.other_people = (
-            CompanyAppointment.objects.filter(company=company, revocation__isnull=True)
-            .exclude(appointee=user)
-            .values("appointee")
-            .distinct()
-            .count()
-            + MemberAssociation.objects.filter(company=company, current=True).exclude(user=user).count()
-        )
+        appointees = CompanyAppointment.objects.filter(company=company, revocation__isnull=True)
+        members = MemberAssociation.objects.filter(company=company, current=True)
+        people = {*appointees.values_list("appointee", flat=True), *members.values_list("user", flat=True)}
+        company.other_people = len(people - {user.pk})
     appointed = CompanyAppointment.objects.current_of(user, at=timezone.now()).values("company_id")
     linked = MemberAssociation.objects.filter(user=user, current=True).values("company_id")
     return {
@@ -119,6 +119,13 @@ def _locked_erasable(account_id):
     return account
 
 
+def _forget_admin_labels(account, email):
+    labels = Q(object_repr__iregex=rf"(^|[^\w.%+-]){re.escape(email)}($|[^\w.%+-])")
+    for record in (account, account.user_profile, account.user_profile.user):
+        labels |= Q(content_type=ContentType.objects.get_for_model(record), object_id=str(record.pk))
+    LogEntry.objects.filter(labels).update(object_repr="Erased account")
+
+
 def erase_unconnected_account(*, staff, account_id):
     with use_operator():
         if not get_user_model().objects.filter(pk=staff.pk, is_active=True, is_superuser=True).exists():
@@ -138,5 +145,5 @@ def erase_unconnected_account(*, staff, account_id):
                 raise ValidationError("This person has just added a company. Check it, then erase the account again.")
             email = user.email
             erase_account(user)
-            LogEntry.objects.filter(object_repr__icontains=email).update(object_repr="Erased account")
+            _forget_admin_labels(account, email)
     return len(companies)
