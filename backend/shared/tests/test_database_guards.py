@@ -8,6 +8,8 @@ from django.test import TestCase
 
 from shared.db import MIGRATE_ALIAS, policies, policy_sql, scalar
 
+TRIGGER_TYPE_INSERT = 4
+
 
 class DatabaseGuardsTest(TestCase):
     def test_disposal_receipts_have_narrower_grants_than_other_operator_tables(self):
@@ -27,12 +29,16 @@ class DatabaseGuardsTest(TestCase):
 
     def test_award_adjustment_authority_is_rechecked_at_commit(self):
         with connections[MIGRATE_ALIAS].cursor() as cursor:
-            cursor.execute("""
+            cursor.execute(
+                """
                 SELECT tgrelid::regclass::text FROM pg_trigger
                  WHERE tgrelid IN ('tokens_registerawardend'::regclass, 'tokens_registerawardvestingreversal'::regclass)
                    AND tgfoid = 'tokens_check_employee_award_authority()'::regprocedure
                    AND tgdeferrable AND tginitdeferred AND tgenabled = 'O'
-                """)
+                   AND (tgtype & %s) <> 0
+                """,
+                [TRIGGER_TYPE_INSERT],
+            )
             self.assertCountEqual(
                 [row[0] for row in cursor.fetchall()],
                 ["tokens_registerawardend", "tokens_registerawardvestingreversal"],
