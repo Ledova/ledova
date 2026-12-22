@@ -150,8 +150,8 @@ Register-people reads and changes check the caller's current company capability 
 the company, then check it again under the lock. Team reads admit a current administrator before
 locking; appointment revocation first admits that administrator or the appointment's own appointee.
 Unavailable and missing targets have the same refusal within each of these routes.
-Triggers attached in `companies/db/guards/core.sql`, with functions there and in
-`companies/db/guards/authority.sql`, refuse any update or deletion of authority requests, withdrawals,
+Triggers attached in `companies/db/guards/v1/core.sql`, with functions there and in
+`companies/db/guards/v1/authority.sql`, refuse any update or deletion of authority requests, withdrawals,
 appointments, invitations and revocations, except when the whole company is
 deleted ([company deletion](#account-closure-and-export)) or an administrator deletes an invitation
 that was never accepted, and check admission, withdrawal,
@@ -173,13 +173,13 @@ receiving blanket grants.
   evaluation.
 - Accounts and profiles are readable only by their owner.
 
-`policies.py` is read at migration time: `shared/0001_database_guards` installs its roles, grants,
-policies and helpers on a fresh database
-([migrations](backend.md#migrations)), and every existing database keeps what it was given. A
-schema or catalogue change that alters the live policies therefore needs a migration that re-runs
-`shared.db.policy_sql.install`.
+Historical migrations install the frozen [v1 catalogue](../../backend/shared/db/policies_v1.py)
+through [policy_sql.py](../../backend/shared/db/policy_sql.py). The current `policies.py`
+starts from those definitions and can evolve independently. For a policy or privilege change,
+update the current catalogue and add a [forward migration](backend.md#migrations) containing
+the complete SQL for that change. Keep both historical modules unchanged.
 
-`check_rls_catalogue` compares installed policies and helpers with the installer inside a
+`check_rls_catalogue` compares installed policies and helpers with the current catalogue inside a
 rolled-back transaction (PostgreSQL-normalised expressions, policy roles and permissiveness, helper
 properties), after migration rather than on the scoped serving connection; `check_rls_roles`
 checks live connection privileges, grants and principal state. Both run in

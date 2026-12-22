@@ -1,3 +1,6 @@
-from shared.db.install import guard_file
+from shared.database_setup import AUTHENTICATION_TERMS
+from shared.db.install import install_guards
 
-install = guard_file("authentication", "terms", table="authentication_termsacceptance")
+
+def install(apps, schema_editor):
+    install_guards(schema_editor, AUTHENTICATION_TERMS)

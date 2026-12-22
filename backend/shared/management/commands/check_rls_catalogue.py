@@ -2,8 +2,8 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import DatabaseError, connections
 
 from shared.db import MIGRATE_ALIAS, atomic
-from shared.db.policies import CLASSIFIED_TABLES, HELPERS, POLICIES
-from shared.db.policy_sql import install
+from shared.db import policies as catalogue
+from shared.db.policy_sql import render_v1
 
 POLICY_STATE = """
     SELECT c.relname, p.polname, p.polcmd,
@@ -56,19 +56,14 @@ RLS_OFF = "{table}: the catalogue policies it, and ROW LEVEL SECURITY is {state}
 POLICY_MISSING = "{table}: {policy} is in the catalogue and not in the database"
 POLICY_EXTRA = "{table}: {policy} is in the database and not in the catalogue"
 POLICY_DIFFERS = "{table}: {policy} {clause} differs\n      database:  {installed}\n      catalogue: {rendered}"
-WILL_NOT_INSTALL = (
-    "the catalogue does not install against this database, so no fresh database could be built from "
-    "it either, and there is nothing to compare:\n      {error}"
-)
+WILL_NOT_INSTALL = "the current catalogue could not be rendered against this database:\n      {error}"
 HELPER_MISSING = "{helper}: the catalogue defines it, and public has no such function"
 HELPER_DIFFERS = "{helper}: the {clause} differs\n      database:  {installed}\n      catalogue: {rendered}"
 
 DRIFTED = (
-    "The database has policies the catalogue no longer describes ({count}):\n\n  {findings}\n\n"
-    "shared/db/policies.py is read at migration time, so a change to it alters what a fresh "
-    "database gets while every existing database keeps what it was given. Both work; they are "
-    "simply different, and the difference surfaces as a defect on one deployment and not another.\n"
-    "Add a migration that re-runs shared.db.policy_sql.install, then run this again.\n"
+    "The database and current policy catalogue differ ({count}):\n\n  {findings}\n\n"
+    "Check for pending migrations. For an intended policy change, update shared/db/policies.py "
+    "and add a self-contained forward migration with the new SQL. Leave historical installers unchanged.\n"
     'The rule is in docs/engineering/security.md, "Tenancy model".'
 )
 
@@ -106,7 +101,7 @@ def would_be_installed(owner, tables, helpers):
                 for table, name, *_ in existing:
                     cursor.execute(f"DROP POLICY {quote(name)} ON {quote('public')}.{quote(table)}")
             with owner.schema_editor(atomic=False) as editor:
-                install(editor)
+                render_v1(editor, catalogue)
             with owner.cursor() as cursor:
                 raise Rolled(state_of(cursor, tables, helpers))
     except Rolled as probe:
@@ -177,7 +172,7 @@ class Command(BaseCommand):
         if owner.vendor != "postgresql":
             raise CommandError(NOT_POSTGRES.format(alias=MIGRATE_ALIAS, vendor=owner.vendor))
 
-        tables, helpers = sorted(POLICIES), sorted(HELPERS)
+        tables, helpers = sorted(catalogue.POLICIES), sorted(catalogue.HELPERS)
         with owner.cursor() as cursor:
             installed, relations, functions = state_of(cursor, tables, helpers)
             cursor.execute("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")
@@ -185,7 +180,10 @@ class Command(BaseCommand):
         rendered, _, would_be = would_be_installed(owner, tables, helpers)
 
         findings = (
-            [UNCLASSIFIED_TABLE.format(table=table) for table in sorted(set(public_tables) - CLASSIFIED_TABLES)]
+            [
+                UNCLASSIFIED_TABLE.format(table=table)
+                for table in sorted(set(public_tables) - catalogue.CLASSIFIED_TABLES)
+            ]
             + relation_findings(relations, tables)
             + policy_findings(installed, rendered)
             + helper_findings(functions, would_be)
