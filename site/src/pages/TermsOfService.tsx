@@ -62,7 +62,7 @@ const TERMS = [
     'Ending your access',
     [
       'You can delete your account in Settings at any time. The Privacy policy explains what is erased and what we keep.',
-      'If we find that you are not connected with us, we may block your account. We will email you first and give you time to download or delete what you added, unless the law or an urgent security problem prevents that. Blocking an account doesn’t erase it. After that, you can still email us and ask us to delete your information.',
+      'If we find that you are not connected with us, we may close your account. We will email you first and give you time to download or delete what you added, unless the law or an urgent security problem prevents that. We will then erase your account details and what you added, except for the few things the Privacy policy says we keep.',
       'We may also pause or end your access if you break these terms in a serious way, if you no longer need access because of your connection with us, or if we need to protect people or records. We will tell you why, unless the law or an urgent security problem prevents that. Losing access doesn’t change your shares or awards, and you can still ask us for your information.',
     ],
   ],

@@ -123,14 +123,13 @@ export function PrivacyPolicy() {
       <LegalSection title="How long we keep it">
         <ul className={LIST}>
           <li>
-            <strong className={LABEL}>Your account:</strong> until you delete it. We then erase your sign-in email,
-            password, name, address, preferences and notifications. We keep an account number that no longer shows your
-            name, and a record of the Terms you accepted.
+            <strong className={LABEL}>Your account:</strong> until you delete it or we close it. We then erase your
+            sign-in email, password, name, address, preferences and notifications. We keep an account number that no
+            longer shows your name, and a record of the Terms you accepted.
           </li>
           <li>
-            <strong className={LABEL}>If you aren’t connected with us:</strong> we may block your account after we check
-            it. That doesn’t erase it. You can delete it yourself before then, or email us and ask us to delete your
-            information.
+            <strong className={LABEL}>If you aren’t connected with us:</strong> until we check and close your account.
+            We then erase it in the same way and delete any company or records you added.
           </li>
           <li>
             <strong className={LABEL}>Unfinished sign-ups:</strong> erased after 30 days without activity.
