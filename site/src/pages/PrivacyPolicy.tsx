@@ -126,8 +126,9 @@ export function PrivacyPolicy() {
           <li>
             <strong className={LABEL}>Your account:</strong> until you delete it or we close it. We then erase your
             sign-in email, password, name, address, preferences and notifications. We keep an account number that no
-            longer shows your name, and a record of the Terms you accepted. The text of a notification can stay in our
-            system for up to 30 days.
+            longer shows your name, and a record of the Terms you accepted. Details of a notification or password-reset
+            request, including your email address, can stay in our system for about a month, or longer if sending didn’t
+            finish.
           </li>
           <li>
             <strong className={LABEL}>If you aren’t connected with us:</strong> until we check and close your account.
