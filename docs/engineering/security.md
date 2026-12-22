@@ -311,7 +311,7 @@ their password when dismissed and clear account data after successful closure.
 
 Closure replaces the sign-in email, disables the account and password, clears unused email-verification
 codes and revokes sessions. It erases the personal profile, preferences, device
-tokens and inbox notifications. Profile and account writers recheck the fresh active user under
+tokens and inbox notifications, and replaces admin log labels that name the account or show its email. Profile and account writers recheck the fresh active user under
 account locks, so a late write cannot repopulate erased details. Company-first profile locking is
 preserved.
 
@@ -324,7 +324,7 @@ its existing expiry and retained-record checks; it does not require an interacti
 
 A superuser can close an [unconnected account](../operations/configuration.md#closing-an-account-that-does-not-belong)
 14 days after its emailed notice ([closure.py](../../backend/users/services/closure.py)). Each company the
-person owns is deleted in its own transaction, then the same erasure runs and the admin log labels of the account or showing its email are replaced.
+person owns is deleted in its own transaction, then the same erasure runs.
 Staff, approved and already erased accounts are refused, as is an owner whose company has another
 current administrator. If a step fails, the companies already deleted stay deleted and the account
 remains, so the operator can run it again. Approving the account, withdrawing the notice or changing the sign-in email clears it.
