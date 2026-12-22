@@ -18,9 +18,10 @@ for development, tests and demonstrations.
 On 22 December 2026 the owner read and approved
 [Terms version 2026-12-22](https://github.com/Ledova/ledova/issues/2964) and the matching
 Privacy policy for new acceptances and company signup. They cover only Blueberry Money's
-own copy at ledova.io, for the people it invites, and describe it as a mirror of company
-records, not the register of members or ASIC's record. Publish them only once ledova.io
-sign-up is invite-only and its readiness check supports real records. Keep earlier versions published and
+own copy at ledova.io, for people connected with it, and describe it as a mirror of company
+records, not the register of members or ASIC's record. Anyone can open an
+account; the owner checks afterwards who is connected with the company. Publish them only once
+the readiness check supports real records and the owner directs the release. Keep earlier versions published and
 preserve acceptance receipts and declarations. Existing accounts keep their
 version until explicit renewal on the web in **Settings → Account**. There is
 no forced renewal, mobile renewal or renewal of completed company signup.

@@ -51,7 +51,7 @@ const QUESTIONS = [
   {
     question: 'Who can use ledova.io?',
     answer:
-      'Only people Blueberry Money invites, such as its employees and investors. Blueberry Money runs ledova.io for its own share records. It is not a service for other companies.',
+      'People connected with Blueberry Money, such as its employees and investors. You can open your own account, and Blueberry Money checks afterwards that you are connected with it. It is not a service for other companies.',
   },
   {
     question: 'Can I run my own copy?',

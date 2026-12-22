@@ -13,12 +13,16 @@ const LABEL = 'font-medium text-text-primary';
 
 export function PrivacyPolicy() {
   return (
-    <LegalPage title="Privacy policy" lead="For people invited to ledova.io · Updated 22&nbsp;December&nbsp;2026">
+    <LegalPage
+      title="Privacy policy"
+      lead="For everyone with a ledova.io account and people in our records · Updated 22&nbsp;December&nbsp;2026"
+    >
       <LegalSection title="Who we are">
         <p>
-          Blueberry Money Pty Ltd (ACN 691 391 214) (“we”, “us”) runs ledova.io and its app for the employees, investors
-          and other people we invite. This policy explains what we do with personal information there. We follow the
-          Australian Privacy Principles as our standard. For any privacy question or request, email {CONTACT}.
+          Blueberry Money Pty Ltd (ACN 691 391 214) (“we”, “us”) runs ledova.io and its app for its employees, investors
+          and other people connected with it. Anyone can open an account, so this policy also covers people who turn out
+          not to be connected with us. It explains what we do with personal information there. We follow the Australian
+          Privacy Principles as our standard. For any privacy question or request, email {CONTACT}.
         </p>
       </LegalSection>
       <LegalSection title="What we collect">
@@ -58,10 +62,10 @@ export function PrivacyPolicy() {
       </LegalSection>
       <LegalSection title="Why we use it">
         <p>
-          We use it to keep our share and award records, show you your own record, contact you about them, keep
-          ledova.io secure, fix problems and meet our legal duties. Company law requires us to record each shareholder’s
-          name and address. Without the details we ask for, we may not be able to give you an account or keep your
-          record correctly.
+          We use it to keep our share and award records, show you your own record, contact you about them, check whether
+          an account belongs to someone connected with us, keep ledova.io secure, fix problems and meet our legal
+          duties. Company law requires us to record each shareholder’s name and address. Without the details we ask for,
+          we may not be able to give you an account or keep your record correctly.
         </p>
         <p>
           We don’t sell personal information, use it for advertising or use it to train AI. ledova.io doesn’t make
@@ -119,9 +123,13 @@ export function PrivacyPolicy() {
       <LegalSection title="How long we keep it">
         <ul className={LIST}>
           <li>
-            <strong className={LABEL}>Your account:</strong> until you delete it. We then erase your sign-in email,
-            password, name, address, preferences and notifications. We keep an account number that no longer shows your
-            name, and a record of the Terms you accepted.
+            <strong className={LABEL}>Your account:</strong> until you delete it or we close it. We then erase your
+            sign-in email, password, name, address, preferences and notifications. We keep an account number that no
+            longer shows your name, and a record of the Terms you accepted.
+          </li>
+          <li>
+            <strong className={LABEL}>If you aren’t connected with us:</strong> until we check and close your account.
+            We then erase it in the same way and delete any company or records you added.
           </li>
           <li>
             <strong className={LABEL}>Unfinished sign-ups:</strong> erased after 30 days without activity.

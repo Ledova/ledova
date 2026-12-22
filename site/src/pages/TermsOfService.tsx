@@ -6,7 +6,7 @@ const TERMS = [
     'What these terms cover',
     [
       'Blueberry Money Pty Ltd (ACN 691 391 214) (“we”, “us”) runs ledova.io and its app. We use them to keep a record of who holds our shares and awards, and to show each person their own record.',
-      'ledova.io is only for people we invite: our directors, employees and investors, and people who help us run it (“you”). It is not a service for other companies. You pay nothing to use it.',
+      'ledova.io is for people connected with us: our directors, employees and investors, and people who help us run it. Anyone can open an account (“you”), and we check afterwards who is connected with us. It is not a service for other companies. You pay nothing to use it.',
       'These terms are an agreement between you and us. If you use ledova.io for a company or trust that holds our shares, you confirm that you are allowed to act for it.',
     ],
   ],
@@ -21,6 +21,7 @@ const TERMS = [
     'Your account',
     [
       'Use your own account, keep your password private, and tell us straight away if you think someone else has used it. If we give you access to manage our records, use it only for the work we have asked you to do.',
+      'Opening an account doesn’t make you a shareholder or employee, and it doesn’t show you our records. You see your own record only after we give you access to it. Please don’t add another company or its records.',
     ],
   ],
   [
@@ -61,7 +62,8 @@ const TERMS = [
     'Ending your access',
     [
       'You can delete your account in Settings at any time. The Privacy policy explains what is erased and what we keep.',
-      'We may pause or end your access if you break these terms in a serious way, if you no longer need access because of your connection with us, or if we need to protect people or records. We will tell you why, unless the law or an urgent security problem prevents that. Losing access doesn’t change your shares or awards, and you can still ask us for your information.',
+      'If we find that you are not connected with us, we may close your account. We will email you first and give you time to download or delete what you added, unless the law or an urgent security problem prevents that. We will then erase your account details and what you added, except for the few things the Privacy policy says we keep.',
+      'We may also pause or end your access if you break these terms in a serious way, if you no longer need access because of your connection with us, or if we need to protect people or records. We will tell you why, unless the law or an urgent security problem prevents that. Losing access doesn’t change your shares or awards, and you can still ask us for your information.',
     ],
   ],
   [
@@ -83,7 +85,7 @@ const TERMS = [
 export function TermsOfService() {
   return (
     <TermsPage
-      lead="For people invited to ledova.io · Version 2026-12-22"
+      lead="For everyone with a ledova.io account · Version 2026-12-22"
       terms={TERMS}
       footer={
         <TermsFooter

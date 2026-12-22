@@ -55,8 +55,8 @@ export function About() {
         <div className={`${PAGE_SECTION} flex flex-col gap-4`}>
           <h2 className={SECTION_HEADING}>Who ledova.io is for</h2>
           <p className="text-base leading-relaxed text-text-muted lg:text-lg">
-            Blueberry Money Pty Ltd runs ledova.io for its own share records. Only the employees, investors and other
-            people it invites can use it, and they pay nothing. It does not accept investment money, hold assets or
+            Blueberry Money Pty Ltd runs ledova.io for its own share records. It is for employees, investors and other
+            people connected with the company, and they pay nothing. It does not accept investment money, hold assets or
             execute trades, and the software has not been independently audited.
           </p>
           <p className="text-base leading-relaxed text-text-muted lg:text-lg">
