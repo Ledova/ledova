@@ -12,7 +12,6 @@ from tokens.db.guards import (
     class_lifecycle,
     entry_deletion,
     mirror,
-    transfer,
 )
 from tokens.db.guards.core import install as install_tokens
 
@@ -29,7 +28,6 @@ UNBOUNDED_NUMERIC_COLUMNS = (
 
 FAMILY_GUARDS = (
     guard_file("companies", "signup_terms", table="companies_companysignuptermsacceptance"),
-    transfer.install,
     mirror.install,
     award_entitlement.install,
     guard_file("tokens", "class_rights", table="tokens_classrightsrevision"),
