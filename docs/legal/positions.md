@@ -129,6 +129,14 @@ identifier, not a launch date. This approval covers policy and source integratio
 deployment, migration, customer admission, native distribution or a new legal assessment.
 The [launch position](#registry-only-launch-preparation) records the remaining live
 supplier and legal assessment.
+On 22 December 2026 the owner approved [Terms v2026-12-22](../decisions.md#terms-and-software-rights)
+and a rewritten Privacy policy under [#2964](https://github.com/Ledova/ledova/issues/2964), again
+prepared without legal review. They replace the company-facing Terms with terms for the people
+Blueberry Money invites to ledova.io, remove the indemnity, keep the operator responsible for loss
+it causes, and say that ledova.io mirrors company records and is neither the register of members
+(s168) nor ASIC's record. The Privacy policy commits to the Australian Privacy Principles whether
+or not the small business exemption applies. The 2026-12-10 text remains unchanged at its dated
+route. This approval covers the text, not live deployment, migration or real records.
 
 **The export trail.** Each register export is recorded durably: the
 requester, share class, register sequence, row counts, time and whether the

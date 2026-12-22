@@ -4,7 +4,7 @@
 
 Blueberry Money Pty Ltd [opened the website to customers](decisions.md#registry-only-public-release-under-blueberry-money)
 on 11 December 2026. The registry is free for Australian private companies.
-The [Terms version](decisions.md#terms-and-software-rights) is 2026-12-10.
+The [Terms version](decisions.md#terms-and-software-rights) is 2026-12-22.
 
 ## Remaining work
 
