@@ -132,8 +132,6 @@ jobs:
         run: |
           native_udid=$(xcrun simctl create LedovaNative com.apple.CoreSimulator.SimDeviceType.iPhone-17 com.apple.CoreSimulator.SimRuntime.iOS-26-5)
           echo "IOS_SIMULATOR_UDID=$native_udid" >> "$GITHUB_ENV"
-          xcrun simctl boot "$native_udid"
-          xcrun simctl bootstatus "$native_udid" -b
       - name: Build and run the ordinary app and native probe
         working-directory: mobile
         run: node scripts/native-smoke.mjs ios "$RUNNER_TEMP/ledova-native-ios"

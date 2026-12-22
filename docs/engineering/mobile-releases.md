@@ -178,6 +178,12 @@ unestablished.
 
 ### iOS signing and TLS test servers
 
+The hosted job creates its simulator before building so Xcode can select it by UDID. The ordinary
+Release build runs up to three Xcode jobs with the simulator shut down. After the identity check,
+`simulator-boot` starts the selected device if needed and waits for it to be ready before install.
+The probe build keeps two jobs while the simulator runs. Compare each build marker with its
+corresponding identity marker in the job log to measure the phases separately from boot and launch.
+
 iOS uses Xcode's ad hoc simulator signing. Before each installation the runner checks both
 architectures' `__TEXT,__entitlements` sections for the app identity and preserves their public
 entitlements, which differ from the code signature's: disabling signing can drop them and break

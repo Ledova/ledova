@@ -251,7 +251,7 @@ async function build(name, environment) {
         '-derivedDataPath',
         derived,
         '-jobs',
-        '2',
+        name === 'ordinary-release-build' ? '3' : '2',
         'CODE_SIGNING_ALLOWED=YES',
         'CODE_SIGN_IDENTITY=-',
         'build',
@@ -282,6 +282,9 @@ async function launch(name) {
       ],
       `${name}-simulator-identity`,
     );
+    if (name === 'ordinary') {
+      await command('xcrun', ['simctl', 'bootstatus', device, '-b'], 'simulator-boot');
+    }
     await command('xcrun', ['simctl', 'install', device, appPath], `${name}-install`);
     spawnSync('xcrun', ['simctl', 'terminate', device, config.ios.bundleIdentifier], {
       stdio: 'ignore',
