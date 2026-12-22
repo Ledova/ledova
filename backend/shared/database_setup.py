@@ -1,19 +1,9 @@
 from django.conf import settings
 
-from companies.db.guards import disposal
-from companies.db.guards.core import install as install_companies
 from shared.db import atomic
-from shared.db.install import guard_file
+from shared.db.install import Guard, guard_path, install_guards
 from shared.db.policy_sql import grant_reachable_tables
 from shared.db.policy_sql import install as install_policies
-from tokens.db.guards import (
-    award_entitlement,
-    award_person,
-    class_lifecycle,
-    entry_deletion,
-    mirror,
-)
-from tokens.db.guards.core import install as install_tokens
 
 UNBOUNDED_NUMERIC_COLUMNS = (
     ("tokens_registeraward", "shares"),
@@ -26,64 +16,53 @@ UNBOUNDED_NUMERIC_COLUMNS = (
     ("tokens_registercontribution", "amount"),
 )
 
-FAMILY_GUARDS = (
-    guard_file("companies", "signup_terms", table="companies_companysignuptermsacceptance"),
-    mirror.install,
-    award_entitlement.install,
-    guard_file("tokens", "class_rights", table="tokens_classrightsrevision"),
-    award_person.install,
-    guard_file("tokens", "member_documents", table="tokens_registermemberdocument"),
-    guard_file("tokens", "class_documents"),
-    guard_file("tokens", "allotment_completion"),
-    guard_file("tokens", "people", table="tokens_registerpersonregistration"),
-    guard_file("tokens", "transfer_completion"),
-    class_lifecycle.install,
-    guard_file("tokens", "class_details", table="tokens_classdetailsrevision", require_table=True),
-    entry_deletion.install,
+DATABASE_GUARDS = (
+    Guard("companies", "disposal"),
+    Guard("companies", "disposal_receipt", if_table="companies_companydisposal"),
+    Guard("companies", "authority"),
+    Guard("companies", "core"),
+    Guard("users", "core"),
+    Guard("tokens", "core"),
+    Guard("tokens", "award", ("tokens_registeraward", "tokens_registerawardvesting")),
+    Guard(
+        "tokens",
+        "allotment",
+        (
+            "tokens_registeragreement",
+            "tokens_registercontribution",
+            "tokens_registerallotment",
+            "tokens_registerallotmentdecision",
+        ),
+    ),
+    Guard(
+        "tokens",
+        "member",
+        ("tokens_memberinvitation", "tokens_memberassociation", "tokens_memberassociationrevocation"),
+    ),
+    Guard("companies", "signup_terms", ("companies_companysignuptermsacceptance",)),
+    Guard("tokens", "mirror"),
+    Guard("tokens", "award_entitlement", ("tokens_registerawardend", "tokens_registerawardvestingreversal")),
+    Guard("tokens", "class_rights", ("tokens_classrightsrevision",)),
+    Guard("tokens", "award_person"),
+    Guard("tokens", "member_documents", ("tokens_registermemberdocument",)),
+    Guard("tokens", "allotment_completion"),
+    Guard("tokens", "people", ("tokens_registerpersonregistration",)),
+    Guard("tokens", "transfer_completion"),
+    Guard("tokens", "class_lifecycle"),
+    Guard("tokens", "class_details", ("tokens_classdetailsrevision",), if_table="tokens_classdetailsrevision"),
+    Guard("tokens", "entry_deletion"),
 )
 
-CREATE_ROLES = """
-DO $$
-DECLARE
-    app_role   text := %(app)s;
-    oper_role  text := %(operator)s;
-BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = app_role) THEN
-        EXECUTE format('CREATE ROLE %%I LOGIN', app_role);
-    END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = oper_role) THEN
-        EXECUTE format('CREATE ROLE %%I LOGIN', oper_role);
-    END IF;
-
-    EXECUTE format('ALTER ROLE %%I NOBYPASSRLS', app_role);
-    EXECUTE format('ALTER ROLE %%I BYPASSRLS', oper_role);
-    EXECUTE format('ALTER ROLE %%I BYPASSRLS', current_user);
-
-    EXECUTE format('GRANT %%I, %%I TO %%I', app_role, oper_role, current_user);
-    EXECUTE format('GRANT CONNECT ON DATABASE %%I TO %%I, %%I', current_database(), app_role, oper_role);
-    EXECUTE format('GRANT USAGE ON SCHEMA public TO %%I, %%I', app_role, oper_role);
-    EXECUTE format(
-        'GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO %%I, %%I', app_role, oper_role
-    );
-    EXECUTE format('GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO %%I, %%I', app_role, oper_role);
-    EXECUTE format(
-        'ALTER DEFAULT PRIVILEGES FOR ROLE %%I IN SCHEMA public '
-        'GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO %%I, %%I',
-        current_user, app_role, oper_role
-    );
-    EXECUTE format(
-        'ALTER DEFAULT PRIVILEGES FOR ROLE %%I IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO %%I, %%I',
-        current_user, app_role, oper_role
-    );
-END
-$$;
-"""
+AUTHENTICATION_TERMS = (Guard("authentication", "terms", ("authentication_termsacceptance",)),)
 
 
 def install(apps, schema_editor):
     if schema_editor.connection.vendor == "postgresql":
         with schema_editor.connection.cursor() as cursor:
-            cursor.execute(CREATE_ROLES, {"app": settings.RLS_ROLES["app"], "operator": settings.RLS_ROLES["operator"]})
+            cursor.execute(
+                guard_path("shared", "roles").read_text(),
+                {"app": settings.RLS_ROLES["app"], "operator": settings.RLS_ROLES["operator"]},
+            )
             cursor.execute("SHOW check_function_bodies")
             previous = cursor.fetchone()[0]
         with atomic(using=schema_editor.connection.alias):
@@ -93,13 +72,6 @@ def install(apps, schema_editor):
                     cursor.execute(f"ALTER TABLE {table} ALTER COLUMN {column} TYPE numeric")
             install_policies(schema_editor)
             grant_reachable_tables(schema_editor)
-            for installer in (
-                disposal.install,
-                install_companies,
-                guard_file("users", "core"),
-                install_tokens,
-                *FAMILY_GUARDS,
-            ):
-                installer(apps, schema_editor)
+            install_guards(schema_editor, DATABASE_GUARDS)
             with schema_editor.connection.cursor() as cursor:
                 cursor.execute("SELECT set_config('check_function_bodies', %s, true)", [previous])

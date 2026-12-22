@@ -69,25 +69,29 @@ module spelled awkwardly: do not add one.
 
 ### Database guards
 
-PostgreSQL triggers and functions that enforce a rule even if Python is wrong live in
-`<app>/db/guards/` (`authentication`, `companies`, `tokens`, `users`), never in an app's top folder or
-in `models/`: a guard often spans several models, and the model layer describes shape, not
-enforcement.
+The [baseline manifest](../../backend/shared/database_setup.py) lists the guard families in
+installation order. Each entry names the owning app, a complete SQL file in
+`<app>/db/guards/v1/`, any operator-only tables to protect and any table whose absence skips
+the entry. Django runs the two groups at their original points in the migration graph.
 
-- One `<family>.sql` per guard family, named for what it guards (`authority.sql`, `disposal.sql`,
-  `class_lifecycle.sql`); the app's base guards are `core.sql`.
-- A `.sql` file that installs as written needs no Python: `shared/database_setup.py` lists it with
-  `shared.db.install.guard_file(app, name, table=...)`. Add a `<family>.py` beside it only when the
-  install does more, such as grants, a conditional install or replaying functions from another
-  file with `shared.db.install.function_source`.
-- `shared/database_setup.py` holds the one ordered list of installers; a later family that
-  redefines a function must come after the file it overrides.
-- A guard change ships with a forward migration that replays each changed function from current
-  source (`function_source(guard_path(app, name).read_text(), function)`) and drops removed
-  triggers and functions ([migrations](#migrations)).
-- An applied migration keeps importing the module path it was written against.
-  `authentication/terms_guards.py` stays for that reason: `authentication/0002_terms_guards`
-  imports it.
+- `shared/0001_database_guards` sets up roles, numeric columns, policies and grants before
+  `DATABASE_GUARDS`. Later families can call earlier ones. The baseline holds one definition
+  per function signature, including the final transfer checks and mirror behaviour.
+- `authentication/0002_terms_guards` imports [terms_guards.py](../../backend/authentication/terms_guards.py)
+  to run `AUTHENTICATION_TERMS` once its table exists.
+- The [installer](../../backend/shared/db/install.py) runs each file intact. PostgreSQL quotes
+  role names as literals for comparisons (`@@operator_role`) and identifiers for grants
+  (`@@operator_ident`). [Operator table protection](../../backend/shared/db/guards/v1/operator_table.sql)
+  forces RLS, removes app access and grants the operator read, insert, update and delete.
+  [Disposal receipts](../../backend/companies/db/guards/v1/disposal_receipt.sql) have their
+  own SQL because the operator must have no delete grant.
+
+Keep this manifest, the v1 files, role quoting, [policy inputs](../../backend/shared/db/policies_v1.py)
+and their installer imports frozen. Applied migrations `companies/0003`, `companies/0004`,
+`tokens/0002` and `users/0003` still call `guard_path`, `function_source` and
+`install_database_sql`. Only those callers select individual statements. The compatibility
+helper requires exactly one complete matching statement in the versioned file.
+For new work follow [Migrations](#migrations).
 
 ## Backend rules
 
@@ -155,11 +159,20 @@ None is recorded.
 - Never edit or delete an applied migration. Make subsequent changes in a forward migration.
 - A schema change that changes the live RLS catalogue needs its policy-install migration too
   ([policy catalogue](security.md#policy-catalogue)).
-- A change to the guard SQL needs a forward migration that replaces each changed function from the
-  current source, substituting the role placeholders as the installer does, and drops removed
-  triggers and functions, so an existing database ends as a fresh one does. A function an earlier
-  migration imports from current source keeps its name and must still work against that migration's
-  schema.
+- Put the complete SQL for each guard change in a new forward migration. Use
+  `migrations.RunSQL` for fixed SQL. For role-dependent SQL, keep the template in that migration
+  and use `RunPython` with the schema editor's connection and `shared.db.roles.quoted_roles`.
+  Request literals for comparisons and identifiers for grants. Preserve ownership, search
+  paths, grants and trigger timing. Drop obsolete objects explicitly.
+- Depend on the latest migrations that write the same schema, function name and argument
+  types, including across apps. For example, a change to `public.companies_guard_disposal()`
+  must follow `companies/0003`, `tokens/0002` and `users/0003`, directly or transitively.
+  The latest migration supplies the effective definition. Never read current guard files or
+  import a mutable catalogue into a new migration.
+- For a guard change, compare a fresh PostgreSQL install with an upgrade from the previous
+  supported revision. Check function definitions and privileges, trigger definitions and
+  deferral, RLS flags, policies, table grants, roles and memberships. Exercise the affected
+  behaviour and run both RLS checks. For a refactor the catalogues should match the original.
 - A data step in a migration that also changes a guarded table settles its deferred checks
   (`SET CONSTRAINTS ALL IMMEDIATE`) before Django runs the migration's deferred index and foreign-key
   SQL, which PostgreSQL refuses while trigger events are pending.
@@ -185,7 +198,7 @@ The history starts from fresh initial migrations generated from current models
 ([decision](../decisions.md#tests-within-a-ci-time-budget-and-fresh-migrations)). They install the schema, the
 PostgreSQL roles and grants, RLS policies, functions and triggers, and the history, share-total and
 issuance safeguards. `shared/0001_database_guards` runs `shared/database_setup.py`, which installs
-the catalogue and each app's guards, then the later guard families in the order they were added,
+the original catalogue and the [ordered guards](#database-guards),
 and keeps the share columns of awards, allotments and contributions as unbounded `numeric`.
 `authentication/0002_terms_guards` installs the account Terms acceptance guard. The baseline was regenerated when offerings were removed
 ([#1421](https://github.com/Ledova/ledova/issues/1421)), then reset again on 17 December 2026 to
@@ -325,8 +338,7 @@ and the current `expectedUpdatedAt`; class deletion uses `DELETE` on that detail
 List responses include the same actor-scoped deletion eligibility, reasons and versions. The bounded commands in
 [class_lifecycle.py](../../backend/tokens/services/class_lifecycle.py) recheck personal preparation
 authority, lock the class and register, and refuse stale versions. The
-[SQL guard](../../backend/tokens/db/guards/class_lifecycle.sql), installed by
-[class_lifecycle.py](../../backend/tokens/db/guards/class_lifecycle.py), requires the exact
+[SQL guard](../../backend/tokens/db/guards/v1/class_lifecycle.sql) requires the exact
 company command for detail edits and rechecks authority at commit.
 
 Deleting a class follows the [company deletion](security.md#account-closure-and-export) path with a
@@ -410,7 +422,7 @@ ACN and ABN check digits are checked on validated form and serializer write path
 the algorithms in [validators.py](../../backend/companies/validators.py) as `validators=[...]`, so
 the admin's `ModelForm.full_clean` and the serializers run them and the API answers 400. A direct
 ORM write skips field validators, but the `companies_administration` trigger
-(`companies_valid_identifiers` in `companies/db/guards/core.sql`) refuses a new company, or an edit
+(`companies_valid_identifiers` in `companies/db/guards/v1/core.sql`) refuses a new company, or an edit
 changing the ACN or ABN, whose check digits fail or whose non-empty ABN is not the ACN with two
 check digits in front; only the migration role bypasses it. `Company.clean()` applies the one rule
 needing both fields, `abn_carries_acn`

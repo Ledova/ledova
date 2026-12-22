@@ -11,6 +11,7 @@ from shared.db import (
     MIGRATE_ALIAS,
     OPERATOR_ALIAS,
     PRINCIPAL_SETTING,
+    policies,
     scalar,
 )
 from shared.db.policy_sql import reachable_by_the_app_role
@@ -133,7 +134,7 @@ class Command(BaseCommand):
             )
 
         reached = set(json.loads(_ask(APP_ALIAS, REACHED)))
-        catalogued = set(reachable_by_the_app_role())
+        catalogued = set(reachable_by_the_app_role(policies))
         beyond = sorted(reached - catalogued)
         short = sorted(catalogued - reached)
         if beyond:

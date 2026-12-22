@@ -22,6 +22,7 @@ coverage
 *credentials*.json
 *.dump
 *.sql
+!*/db/guards/v1/*.sql
 *.sql.gz
 *secret*.zip
 *secret*.tar

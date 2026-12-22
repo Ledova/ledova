@@ -7,14 +7,12 @@ from rest_framework.test import APIClient, APITransactionTestCase
 
 from authentication.models import TermsAcceptance
 from authentication.services.terms import TERMS_STATEMENT, TERMS_VERSION
-from companies.db.guards import authority
 from companies.models import CompanyAppointment
 from companies.services.authority import (
     SIGNUP_DECLARATION_TEXT,
     is_company_appointment_effective,
 )
 from shared.db import atomic, use_operator
-from shared.db.install import function_source
 from shared.tests.core_fixtures import company_for, person
 from users.services.profile import _mark
 
@@ -96,17 +94,8 @@ class TermsAcceptanceTest(APITransactionTestCase):
         self.assertEqual(TermsAcceptance.objects.filter(user=legacy_user).count(), 1)
 
         with connection.cursor() as cursor:
-            cursor.execute(
-                "SELECT quote_literal(%s), quote_literal(%s), quote_literal(%s)",
-                [settings.RLS_ROLES["operator"], settings.RLS_ROLES["migrate"], settings.RLS_ROLES["app"]],
-            )
-            operator, migrate, app = cursor.fetchone()
-            current = (
-                function_source(authority.SQL, "companies_guard_initial_appointment")
-                .replace("@OPERATOR_ROLE@", operator)
-                .replace("@MIGRATE_ROLE@", migrate)
-                .replace("@APP_ROLE@", app)
-            )
+            cursor.execute("SELECT pg_get_functiondef('public.companies_guard_initial_appointment()'::regprocedure)")
+            current = cursor.fetchone()[0]
             cursor.execute(current.replace(TERMS_VERSION, "2026-11-22"))
         try:
             with (

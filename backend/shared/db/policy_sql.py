@@ -1,36 +1,33 @@
 from django.conf import settings
 
-from shared.db.policies import (
-    ADMITTED,
-    BYPASSES_THE_POLICIES,
-    FRAMEWORK,
-    HELPERS,
-    NOT_TENANCY,
-    POLICIES,
-)
+from shared.db import policies_v1
 
 SUFFIXES = ("read", "insert", "update", "delete")
 NOT_YET_CREATED = "The current policy catalogue requires these missing tables: {tables}."
 
 
 def install(schema_editor):
+    render_v1(schema_editor, policies_v1)
+
+
+def render_v1(schema_editor, catalogue):
     if schema_editor.connection.vendor != "postgresql":
         return
     with schema_editor.connection.cursor() as cursor:
-        for name, body in HELPERS.items():
+        for name, body in catalogue.HELPERS.items():
             reading = (
                 "SECURITY DEFINER SET search_path = pg_catalog, public"
-                if name in BYPASSES_THE_POLICIES
+                if name in catalogue.BYPASSES_THE_POLICIES
                 else "SECURITY INVOKER"
             )
             cursor.execute(
                 f"CREATE OR REPLACE FUNCTION {name}() RETURNS SETOF uuid LANGUAGE sql STABLE {reading} AS $${body}$$"
             )
-    install_tables(schema_editor, POLICIES)
+    _install_tables(schema_editor, catalogue)
 
 
-def reachable_by_the_app_role() -> tuple[str, ...]:
-    return (*POLICIES, *FRAMEWORK, *NOT_TENANCY)
+def reachable_by_the_app_role(catalogue) -> tuple[str, ...]:
+    return (*catalogue.POLICIES, *catalogue.FRAMEWORK, *catalogue.NOT_TENANCY)
 
 
 def grant_reachable_tables(schema_editor):
@@ -47,7 +44,7 @@ def grant_reachable_tables(schema_editor):
             f"REVOKE SELECT, INSERT, UPDATE, DELETE ON TABLES FROM {quoted_app}"
         )
         missing = []
-        for table in reachable_by_the_app_role():
+        for table in reachable_by_the_app_role(policies_v1):
             cursor.execute("SELECT to_regclass(%s) IS NOT NULL", [table])
             if not cursor.fetchone()[0]:
                 missing.append(table)
@@ -57,13 +54,10 @@ def grant_reachable_tables(schema_editor):
         raise RuntimeError(NOT_YET_CREATED.format(tables=", ".join(sorted(missing))))
 
 
-def install_tables(schema_editor, tables):
-    if schema_editor.connection.vendor != "postgresql":
-        return
-
+def _install_tables(schema_editor, catalogue):
+    admitted = catalogue.ADMITTED
     with schema_editor.connection.cursor() as cursor:
-        for table in tables:
-            readable, writable = POLICIES[table]
+        for table, (readable, writable) in catalogue.POLICIES.items():
             cursor.execute("SELECT to_regclass(%s) IS NOT NULL", [table])
             if not cursor.fetchone()[0]:
                 continue
@@ -71,12 +65,12 @@ def install_tables(schema_editor, tables):
             cursor.execute(f"ALTER TABLE {table} FORCE ROW LEVEL SECURITY")
             for suffix in SUFFIXES:
                 cursor.execute(f"DROP POLICY IF EXISTS {table}_{suffix} ON {table}")
-            cursor.execute(f"CREATE POLICY {table}_read ON {table} FOR SELECT USING ({ADMITTED} AND ({readable}))")
+            cursor.execute(f"CREATE POLICY {table}_read ON {table} FOR SELECT USING ({admitted} AND ({readable}))")
             cursor.execute(
-                f"CREATE POLICY {table}_insert ON {table} FOR INSERT WITH CHECK ({ADMITTED} AND ({writable}))"
+                f"CREATE POLICY {table}_insert ON {table} FOR INSERT WITH CHECK ({admitted} AND ({writable}))"
             )
             cursor.execute(
-                f"CREATE POLICY {table}_update ON {table} FOR UPDATE USING ({ADMITTED} AND ({readable})) "
-                f"WITH CHECK ({ADMITTED} AND ({writable}))"
+                f"CREATE POLICY {table}_update ON {table} FOR UPDATE USING ({admitted} AND ({readable})) "
+                f"WITH CHECK ({admitted} AND ({writable}))"
             )
-            cursor.execute(f"CREATE POLICY {table}_delete ON {table} FOR DELETE USING ({ADMITTED} AND ({writable}))")
+            cursor.execute(f"CREATE POLICY {table}_delete ON {table} FOR DELETE USING ({admitted} AND ({writable}))")
