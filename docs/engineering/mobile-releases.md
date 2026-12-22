@@ -90,7 +90,9 @@ Keep React at the exact version in Expo's `bundledNativeModules.json`. Jest uses
 `test-renderer` with the SDK's preset. After dependency changes, run `npx expo install --check`,
 `npm run check:resolution` and the full mobile audit from `mobile/`. Recheck the npm overrides
 when upstream ranges change. Expo fingerprinting uses the patched minimatch, Jest and coverage
-use the patched glob and test-exclude, and the SVG parser uses the pinned css-what.
+use the patched glob and test-exclude. The `react-native-svg` override selects `css-select` 7
+to keep `domutils` and `css-what` compatible. The Expo Jest preset needs to
+transform the ES modules in the SVG selector and its dependencies.
 
 Each native run records the resolved Android release dependency graph and repository configuration
 (Google Maven, Maven Central, JitPack) or the resolved Podfile.lock and generated iOS protocol
