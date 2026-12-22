@@ -264,9 +264,9 @@ it('takes a company representative through personal and company details, then re
   expect(
     client.getQueryData<{ data: { userAccount: { role: string } } }>(USER_PREFERENCES_QUERY_KEY)?.data.userAccount.role,
   ).toBe('company');
-  await waitFor(() => expect(account.getByRole('button', { name: 'Individual investor' })).toBeEnabled());
+  await waitFor(() => expect(account.getByRole('button', { name: 'Shareholder or employee' })).toBeEnabled());
   holdPreferences = false;
-  await fireEvent.press(account.getByRole('button', { name: 'Individual investor' }));
+  await fireEvent.press(account.getByRole('button', { name: 'Shareholder or employee' }));
   await waitFor(() => expect(mockNavigate).toHaveBeenCalledTimes(2));
   expect(mockNavigate).toHaveBeenLastCalledWith('UserProfile');
   expect(mockCompany).toBe(false);
