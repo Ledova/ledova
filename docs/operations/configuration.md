@@ -65,10 +65,41 @@ healthcheck. The upload quotas are in
 | `COOKIE_SECURE`          | the opposite of `DEBUG` | No                                                                                                                                             |
 | `ACCESS_TOKEN_LIFETIME`  | `604800` seconds        | No                                                                                                                                             |
 | `REFRESH_TOKEN_LIFETIME` | `604800` seconds        | No                                                                                                                                             |
+| `COMPANY_APPROVAL_REQUIRED` | `false`                 | No; `true` lets only [approved accounts](#approving-company-accounts) register a company                                                       |
 
 Both token lifetimes are capped at 30 days from the original session start, across refreshes.
 Session transport, checks and revocation, and how the per-address sign-in limit (`auth_email`)
 counts, are in [authentication and sessions](../engineering/security.md#authentication-and-sessions).
+
+### Approving company accounts
+
+Sign-up is always open. With `COMPANY_APPROVAL_REQUIRED=true`, a person can register a company only
+while the operator has approved their account. Everyone else can still finish signing up as an
+investor. Someone who has already saved a company keeps it and can finish setting it up, but cannot
+add another.
+
+In platform admin, open **User Accounts**, select the person and run **Approve to register a
+company**. This sets their status to Active; any other status withdraws the approval. The person
+then signs in again and chooses **Company representative**. An account that finished signing up as an
+investor cannot switch, so approve a company representative before they choose. Nothing alerts the
+operator to new accounts, so check the list, newest first.
+
+### Closing an account that does not belong
+
+Use this when a person turns out to have no connection with the installation. The steps are
+actions in **User Accounts**, for one account at a time.
+
+1. **Email a closure notice (14 days)** tells the person when the account closes and how to download
+   or delete what they added. It is refused for a staff, approved or blocked account.
+2. After 14 days, a superuser runs **Erase account and any company it added**. The next page lists
+   what goes, and warns if another company gave the person access. Confirming cannot be undone.
+
+If the person turns out to belong, run **Withdraw a closure notice** and tell them; approving the
+account or changing its sign-in email also withdraws it.
+
+To block someone at once, untick **Active** for them in **Custom users**. Unblock them before sending
+the notice and keep them unblocked until the erase, so that they can sign in. [What is erased](../engineering/security.md#account-closure-and-export)
+is the same as when a person deletes their own account, plus every company they own.
 
 ## Database
 

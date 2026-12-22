@@ -26,6 +26,7 @@ export function useSignupAccountType() {
   });
 
   const account = accountResponse?.data ?? null;
+  const awaitsApproval = (role: SignupRole) => role === 'company' && account?.canRegisterCompany === false;
 
   const updateRoleMutation = useMutation({
     mutationFn: (role: SignupRole) => setAccountRole(apiClient, account!.uuid, role),
@@ -58,5 +59,5 @@ export function useSignupAccountType() {
     }
   };
 
-  return { account, isSubmitting, error, chooseRole };
+  return { account, awaitsApproval, isSubmitting, error, chooseRole };
 }

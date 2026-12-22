@@ -321,6 +321,14 @@ company's recorded purpose; closure neither edits them nor fabricates a company 
 The owner's [last-administrator closure decision](../decisions.md#companies-may-delete-what-they-record)
 still applies. The separately bounded abandoned-signup sweep uses the same erasure mechanism after
 its existing expiry and retained-record checks; it does not require an interactive password.
+
+A superuser can close an [unconnected account](../operations/configuration.md#closing-an-account-that-does-not-belong)
+14 days after its emailed notice ([closure.py](../../backend/users/services/closure.py)). Each company the
+person owns is deleted in its own transaction, then the same erasure runs and the admin log labels of the account or showing its email are replaced.
+Staff, approved and already erased accounts are refused, as is an owner whose company has another
+current administrator. If a step fails, the companies already deleted stay deleted and the account
+remains, so the operator can run it again. Approving the account, withdrawing the notice or changing the sign-in email clears it.
+
 Inactive users lose access. The [account summary](records.md#account-data-export) includes the
 person's Terms receipts but is not every record companies hold about them.
 
@@ -340,7 +348,7 @@ command bound to that person, the company and the `company_delete` operation. In
 transaction it locks the company, rechecks that person's authority and records a receipt (company,
 person, appointment and transaction) whose exact-row manifest lists every company-scoped row. The
 receipt's own trigger admits it only for a current administrator, or the draft owner, of that
-company. Guards admit a DELETE only for a row in that manifest, in that transaction, by that person,
+company, or for a current superuser closing its owner's unapproved account at least 14 days after the notice. Guards admit a DELETE only for a row in that manifest, in that transaction, by that person,
 and never ordinary history edits; the application role can neither read nor write receipts. Running
 member notifications and any relationship outside the supported company graph refuse the delete,
 which then removes nothing. Sign-ins and other companies stay.

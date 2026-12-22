@@ -9,6 +9,7 @@ AUTH_USER_MODEL = "authentication.CustomUser"
 
 AUTHENTICATION_BACKENDS = ("django.contrib.auth.backends.ModelBackend",)
 PASSWORD_RESET_TIMEOUT = 10 * 60
+COMPANY_APPROVAL_REQUIRED = read_bool("COMPANY_APPROVAL_REQUIRED", default=False)
 
 AUTH_PASSWORD_VALIDATORS = [
     {

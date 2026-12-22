@@ -18,6 +18,7 @@ from companies.validators import (
 )
 from shared.db import atomic
 from users.models import UserProfile
+from users.services.company_approval import NOT_APPROVED, account_approved
 
 logger = logging.getLogger(__name__)
 
@@ -25,6 +26,8 @@ logger = logging.getLogger(__name__)
 def register_company(owner, name: str, acn: str, primary_contact_data: dict, **kwargs) -> Company:
     if kwargs.keys() - (EDITABLE_FIELDS - {"declarant_name", "board_resolution_reference"}):
         raise PermissionDenied("Registration records an owner draft without review or provider results.")
+    if not account_approved(owner):
+        raise PermissionDenied(NOT_APPROVED)
     acn = checked_acn(acn)
     abn = checked_abn(kwargs.get("abn", ""))
     if abn and not abn_carries_acn(abn, acn):

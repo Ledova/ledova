@@ -37,10 +37,10 @@ def delete_account(user, *, current_password, session_jti):
         user.refresh_from_db(from_queryset=user.__class__.objects.select_for_update(no_key=True))
         require_live_session(session_jti, user_active=user.is_active)
         require_current_password(user, current_password)
-        _erase_account(user)
+        erase_account(user)
 
 
-def _erase_account(user):
+def erase_account(user):
     with atomic():
         logger.info("Account deletion requested")
 
@@ -118,9 +118,10 @@ def restart_signup(user, email, current_password):
         profile.full_name = None
         profile.residential_address = None
         profile.save(update_fields=["full_name", "residential_address", "updated_at"])
-        if account is not None and account.role != AccountRole.INVESTOR:
+        if account is not None:
             account.role = AccountRole.INVESTOR
-            account.save(update_fields=["role", "updated_at"])
+            account.closure_notice_sent_at = None
+            account.save(update_fields=["role", "closure_notice_sent_at", "updated_at"])
         TokenService.revoke_all(user)
     logger.info("Signup restarted with a new email")
     return user
@@ -203,7 +204,7 @@ def purge_abandoned_signups(now=None):
                     collector.collect([user])
                 except (ProtectedError, RestrictedError):
                     continue
-                _erase_account(user)
+                erase_account(user)
                 removed += 1
                 if removed >= 100:
                     break

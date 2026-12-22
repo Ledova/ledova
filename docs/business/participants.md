@@ -23,6 +23,10 @@ enter the same email and password on signup to request a new code. Existing pass
 usable for sign-in and resuming signup; new and replacement passwords must pass the configured
 length, common-password, numeric-only and account-similarity checks.
 
+Where the operator [approves company accounts](../operations/configuration.md#approving-company-accounts),
+**Company representative** stays unavailable, with a short explanation, until your account is
+approved. You can wait on that screen or sign in again later.
+
 ### Going back and changing your email
 
 Once your email is verified, **Go back** never returns to the code screen. From Choose account

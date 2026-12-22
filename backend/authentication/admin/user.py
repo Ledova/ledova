@@ -17,6 +17,7 @@ from authentication.managers.user import EmailLookupState
 from authentication.models.user import CustomUser
 from authentication.services.tokens import TokenService
 from shared.db import atomic
+from users.models import UserAccount
 
 
 def clean_destination_key(raw_email, owner_pk=None):
@@ -135,6 +136,8 @@ class CustomUserAdmin(UserAdmin):
 
     def save_model(self, request, obj, form, change):
         with atomic():
+            if change:
+                UserAccount.objects.select_for_update(no_key=True, of=("self",)).filter(user_profile__user=obj).first()
             previous = CustomUser.objects.select_for_update(no_key=True).get(pk=obj.pk) if change else None
             if previous is not None:
                 obj.password = previous.password
@@ -145,6 +148,8 @@ class CustomUserAdmin(UserAdmin):
             if email_changed:
                 obj.is_email_verified = False
             super().save_model(request, obj, form, change)
+            if email_changed:
+                UserAccount.objects.filter(user_profile__user=obj).update(closure_notice_sent_at=None)
             if email_changed or (previous is not None and previous.is_active and not obj.is_active):
                 TokenService.revoke_all(obj)
 
