@@ -1,0 +1,12 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrahead %}
+{{ block.super }}
+<link rel="icon" type="image/png" href="{% static 'ledova.png' %}">
+{% endblock %}
+
+{% block branding %}
+<img src="{% static 'ledova.png' %}" alt="" width="24" height="24" style="align-self:center;padding:4px;margin-inline-end:10px;background:#f6f3ec;border-radius:7px;">
+{{ block.super }}
+{% endblock %}

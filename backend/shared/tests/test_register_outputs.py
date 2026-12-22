@@ -183,6 +183,7 @@ class RegisterOutputsTest(CoreFixtures, APITransactionTestCase):
         document = PdfReader(io.BytesIO(company_pdf.content), strict=True)
         self.assertEqual(len(document.pages), 2)
         company_text = "\n".join(page.extract_text() for page in document.pages)
+        self.assertEqual(company_text.count("Ledova"), 2)
         self.assertIn("Synthetic Member", company_text)
         self.assertIn("Synthetic Employee", company_text)
         self.assertIn(award["name"], company_text)
@@ -318,6 +319,8 @@ class RegisterOutputsTest(CoreFixtures, APITransactionTestCase):
             self.assertEqual(paths, sorted(paths))
             self.assertEqual(len(set(paths)), len(paths))
             self.assertEqual(bundle.namelist(), [*paths, "manifest.json"])
+            self.assertIn(b"![Ledova](ledova.png)", bundle.read("README.md"))
+            self.assertTrue(bundle.read("ledova.png").startswith(b"\x89PNG\r\n\x1a\n"))
             for file in manifest["files"]:
                 data = bundle.read(file["path"])
                 self.assertEqual((len(data), hashlib.sha256(data).hexdigest()), (file["size"], file["sha256"]))

@@ -61,7 +61,7 @@ class MemberAccessTest(CoreFixtures, APITransactionTestCase):
                 self.assertEqual(invalid_url.status_code, 503, invalid_url.content)
             delivery.assert_not_called()
             with override_settings(SENDGRID_API_KEY=""), patch(
-                "integrations.sendgrid_email.client.send_mail", return_value=0
+                "integrations.sendgrid_email.client.EmailMultiAlternatives.send", return_value=0
             ):
                 delivery.side_effect = SendGridClient().send_email
                 failed = self.client.post(email_endpoint, payload, format="json")

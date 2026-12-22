@@ -45,6 +45,9 @@ function generateColorVars(colors) {
   flattenColors(colors.brand, 'brand', lines);
 
   section(lines);
+  flattenColors(colors.logo, 'logo', lines);
+
+  section(lines);
   flattenColors(colors.border, 'border', lines);
 
   section(lines);

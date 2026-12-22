@@ -13,6 +13,7 @@ The pack carries the company, its share classes, each class's register of member
 | File | What it holds |
 | --- | --- |
 | `README.md` | This document |
+| `ledova.png` | The Ledova logo used in this document |
 | `manifest.json` | The format name and version, the company, the as-at time, the instruction and recipient, each share class's register sequence and head hash, and every other file's path, size in bytes and SHA-256 |
 | `company.json` | The company as Ledova holds it and the name of the account that instructs for it |
 | `particulars_changes.json` | Each change to a member's name and residential address, made by the company or by a linked member in their Ledova profile: the member, the new particulars and the ones they replaced, the date the company's register records them, any reason, and for an earlier change its supporting document; a particulars change has no `decisions` list |
@@ -116,4 +117,6 @@ Each former member must stay on the register for seven years after the date they
 ## 6. What this pack grants
 
 The company, and a provider it names in writing, may use the records in this pack to operate and move the company's own register.
+
+![Ledova](ledova.png)
 {% endautoescape %}

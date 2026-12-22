@@ -1,14 +1,19 @@
 import logging
+from base64 import b64encode
+from email.message import MIMEPart
 from urllib.parse import urlsplit
 
 import requests
 from django.conf import settings
-from django.core.mail import send_mail
+from django.core.mail import EmailMultiAlternatives
 from django.utils.html import strip_tags
+
+from shared.branding import LOGO_PATH
 
 logger = logging.getLogger(__name__)
 
 _LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1", "host.docker.internal"})
+_LOGO_CID = "page-turn@ledova"
 
 
 def _configured_api_url(value: str) -> str:
@@ -38,12 +43,15 @@ class SendGridClient:
 
     def send_email(self, to_email, subject, html_content, from_email=None, text_content=None):
         sender = from_email or self.from_email
+        logo = LOGO_PATH.read_bytes() if f'src="cid:{_LOGO_CID}"' in html_content else None
         if not self.api_key:
-
-            sent = send_mail(
-                subject, text_content or strip_tags(html_content), sender, [to_email], html_message=html_content
-            )
-            if sent == 1:
+            message = EmailMultiAlternatives(subject, text_content or strip_tags(html_content), sender, [to_email])
+            message.attach_alternative(html_content, "text/html")
+            if logo:
+                image = MIMEPart()
+                image.set_content(logo, maintype="image", subtype="png", disposition="inline", cid=f"<{_LOGO_CID}>")
+                message.attach(image)
+            if message.send() == 1:
                 logger.info("Email accepted by EMAIL_BACKEND (no SendGrid key)")
                 return {"success": True, "message_id": ""}
             logger.error("EMAIL_BACKEND did not accept the email")
@@ -63,6 +71,16 @@ class SendGridClient:
             "content": content,
             "tracking_settings": {"click_tracking": {"enable": False, "enable_text": False}},
         }
+        if logo:
+            payload["attachments"] = [
+                {
+                    "type": "image/png",
+                    "filename": LOGO_PATH.name,
+                    "content": b64encode(logo).decode("ascii"),
+                    "disposition": "inline",
+                    "content_id": _LOGO_CID,
+                }
+            ]
 
         try:
             response = requests.post(
