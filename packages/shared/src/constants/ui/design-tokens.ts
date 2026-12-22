@@ -2,6 +2,7 @@ function buildColors(p: {
   surface: { base: string; raised: string; tertiary: string; disabled: string };
   text: { primary: string; secondary: string; body: string; muted: string; subtle: string };
   brand: { subtle: string; light: string; mid: string; default: string; hover: string; tint: string };
+  logo: { cover: string; page: string };
   border: { default: string; subtle: string; faint: string; strong: string; focus: string };
   success: { light: string; default: string; dark: string };
   error: { light: string; default: string; dark: string; subtle: string; backgroundSubtle: string };
@@ -13,6 +14,7 @@ function buildColors(p: {
     surface: p.surface,
     text: p.text,
     brand: p.brand,
+    logo: p.logo,
     border: p.border,
     success: p.success,
     error: p.error,
@@ -70,6 +72,7 @@ const PAPER_THEME = buildColors({
     hover: PAPER_COLORS.ledger.hover,
     tint: PAPER_COLORS.ledger.tint,
   },
+  logo: { cover: '#205644', page: '#519077' },
   border: {
     default: PAPER_COLORS.rule.strong,
     subtle: PAPER_COLORS.rule.default,
@@ -94,6 +97,7 @@ const DARK_THEME = buildColors({
   surface: { base: '#151410', raised: '#25231e', tertiary: '#2f2d27', disabled: '#3d3a33' },
   text: { primary: '#efe9dd', secondary: '#e0d9cc', body: '#cec7b8', muted: '#b2ab9d', subtle: '#a09989' },
   brand: { subtle: '#8ccaaf', light: '#6db497', mid: '#33836a', default: '#2f7a62', hover: '#2b7059', tint: '#1f3a30' },
+  logo: { cover: '#98d9b8', page: '#e6f1e9' },
   border: { default: '#4e4a41', subtle: '#3c3931', faint: '#2d2b25', strong: '#686357', focus: '#6db497' },
   success: { light: '#86c596', default: '#3e9358', dark: '#2a6a3e' },
   error: { light: '#f0978b', default: '#bf4a3d', dark: '#973a31', subtle: '#3a1d19', backgroundSubtle: '#e0574a24' },

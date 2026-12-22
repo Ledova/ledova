@@ -17,6 +17,9 @@
   --color-brand-hover: #245446;
   --color-brand-tint: #e6eeea;
 
+  --color-logo-cover: #205644;
+  --color-logo-page: #519077;
+
   --color-border: #d6d0c3;
   --color-border-subtle: #e3ded3;
   --color-border-faint: #eeeae1;
@@ -77,6 +80,9 @@
   --color-brand: #2f7a62;
   --color-brand-hover: #2b7059;
   --color-brand-tint: #1f3a30;
+
+  --color-logo-cover: #98d9b8;
+  --color-logo-page: #e6f1e9;
 
   --color-border: #4e4a41;
   --color-border-subtle: #3c3931;

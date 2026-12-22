@@ -486,19 +486,31 @@ active sidebar item's `bg-brand-tint`, and signed-out primary buttons without th
 web clients bundle Newsreader for
 display text and Instrument Sans for everything else (`@fontsource-variable`).
 
-The logo keeps its rounded-square outline and green L. Its editable drawing is
-`mobile/assets/logo.svg`: a 28-unit viewbox, outline width 1.75, L width 2.25 and path
-`M10.5 7.5v12h8`. Keep the same geometry in `dashboard/src/components/Logo.tsx`,
-`site/src/components/Logo.tsx`, `mobile/src/components/LogoMark.tsx` and the two web
-`public/icons/logo.svg` files. The site keeps
-its own copy because its build context is standalone. Runtime marks use `text.primary` and
-`brand.light`; the Newsreader wordmark stays unchanged.
+### Page turn logo
 
-Regenerate both web `public/icons/logo.png` favicons at 256px when the drawing changes. Mobile
-launcher, adaptive and splash PNGs stay 1024px, with the centered drawing spanning 560, 448 and
-336px respectively. Preserve the launcher's Paper background and the other two assets' transparency.
-Render from the SVG rather than resizing an old PNG; these PNGs were rendered with CairoSVG.
-Retain factual product screenshots as captures.
+The Ledova mark is an open book with a raised right page. Keep the three paths in the
+100-unit drawing at `mobile/assets/logo.svg` aligned with `mobile/src/components/LogoMark.tsx`
+and both web clients' `src/components/Logo.tsx`. The public site builds independently. All
+three clients use the `logo.cover` and `logo.page` theme colours and keep the Ledova name
+as Newsreader text. The mark beside the name is decorative.
+
+Both web clients' `public/icons/logo.svg` files use a simplified 16-unit drawing with a
+wider gap for browser tabs. The favicon follows the browser colour scheme independently
+of the page theme. The 256px `logo.png` fallback, touch icon and social image use the
+launcher artwork. Refresh the icon URLs when replacing cached artwork.
+
+Render the PNGs directly from the vector paths. The three mobile canvases are 1024px square.
+Centre the drawing at 68% of the launcher's width, with an ivory cover (`#faf7ef`) and
+mint page (`#98d9b8`) on opaque pine (`#205644`). The Android adaptive foreground uses
+the same colours in a centred 448px square with a transparent surround. Its pine background
+comes from `mobile/app.json`. The splash uses the Paper drawing in a centred 336px square
+with transparent margins. Refresh [product screenshots](../../site/README.md#product-screenshots)
+that show the mark by capturing the local demo again.
+
+Render the Paper mark at 56px for `backend/shared/static/ledova.png`. The admin uses it
+from static files. The HTML email layout references the same image at 28px by content ID.
+Both the Django and SendGrid senders attach it inline so opening the message needs no
+external logo request. The wordmark stays readable when images are hidden.
 
 ## Pages
 

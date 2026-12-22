@@ -700,11 +700,14 @@ recorded for both. WeasyPrint renders each page from
 [share_certificate.html](../../backend/tokens/templates/tokens/share_certificate.html), escaping
 every value. The shared [PDF renderer](../../backend/shared/pdf.py) embeds subset fonts, uses
 Pango's script shaping and installed Noto fallbacks, and fits each person's content to one A4 page.
+Each page credits Ledova as the software in the footer with an inline SVG. The company
+remains the issuer. A preview made with an earlier template needs refreshing before export
+because the PDF bytes are part of the preview digest.
 Transfers still produce at most two pages. Resource URLs are refused: the renderer accepts only the
 application's escaped templates, not uploaded HTML. It is imported only when rendering is needed
 ([legal position 12](../legal/positions.md#12-pdf-and-font-licensing)). The file carries
 no creation date or random identifier, so the same entry gives the same bytes while the register,
-particulars, renderer dependencies and installed fonts stay the same. A generated certificate
+particulars, template, renderer dependencies and installed fonts stay the same. A generated certificate
 separates its actual entry recording timestamp from the company event
 date, showing Not recorded when that company fact is unknown. Retained earlier files are unchanged.
 
@@ -828,6 +831,8 @@ table column, link or tag. Values Ledova produces are left as they are, and the 
 - `README.md`, `manifest.json`, `company.json`, `particulars_changes.json`,
   `company_mandates.json` ([decision records](#company-decision-records)), `member_documents.json`
   and `class_documents.json`.
+- New packs include `ledova.png` for the README. The manifest covers this artwork separately
+  from the company's evidence. Earlier packs can lack the image.
 - `documents/evidence/<record kind>/<record id>.<extension>`: the retained copy behind each
   authority or decision record; `documents/evidence/<record kind>-<source>/<record id>.<extension>`
   a record's second source (an import's `asic` extract, a grant's `terms` and `acceptance`, a

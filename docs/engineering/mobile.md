@@ -194,10 +194,11 @@ follow the in-app choice; the generated-project checks verify the Android `autom
 resource and both iOS `Automatic` settings. The app sets dark status bar icons on Paper and
 light icons on Dark. The native stack also sets the style because iOS asks the active view
 controller for it when changing themes or resuming. Navigation uses React Navigation's light or
-dark theme with the token colours. The app-lock screen
-draws the logo mark in `text.primary` and `brand.light`. Before JavaScript runs everything is Paper (splash
-screen, Android adaptive-icon background, iOS dark launch status bar), and Android's navigation bar
-buttons keep the launch style from the device setting.
+dark theme with the token colours. The app-lock screen and wordmark use the
+[Page turn logo](frontend.md#page-turn-logo) with the current theme's
+`logo.cover` and `logo.page` colours. The launcher and Android adaptive icon show light pages
+on pine green. Before JavaScript runs, the splash shows the green book on Paper. At launch
+iOS uses dark status bar icons and Android's navigation bar buttons follow the device setting.
 
 Newsreader and Instrument Sans are bundled under `mobile/assets/fonts` and loaded by `AppFonts`
 (`mobile/src/components/AppFonts.tsx`) behind a finite loading, error and retry gate.

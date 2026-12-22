@@ -16,6 +16,7 @@ from rest_framework.exceptions import ValidationError
 
 from companies.models import Company
 from companies.services.administration import company_operation
+from shared.branding import LOGO_PATH
 from shared.db import atomic
 from tokens.constants import COMPANY_PACK_SPOOL_BYTES
 from tokens.exceptions import RegisterIntegrityError
@@ -284,6 +285,7 @@ def _build_company_pack(company, *, instruction, recipient, validate_contents=No
     stored = {**copies, **member_files, **class_files}
     documents.within_ceiling(company, stored)
     files = {
+        LOGO_PATH.name: LOGO_PATH.read_bytes(),
         "company.json": _json(record),
         "company_mandates.json": mandate_records,
         "particulars_changes.json": _json(particulars_changes),

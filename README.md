@@ -1,4 +1,4 @@
-# Ledova
+# <img src="site/public/icons/logo.png" alt="" width="32" height="32"> Ledova
 
 Ledova helps Australian private companies and their shareholders understand
 who owns what and how ownership changes. Companies can bring in existing
