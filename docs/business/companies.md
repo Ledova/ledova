@@ -18,7 +18,8 @@ The representative [declares their authority](../decisions.md#company-representa
 ## Company signup
 
 Signup establishes the representative's initial authority. Ledova relies on the
-company's information without an ABR lookup or independent identity check.
+company's information without an ABR lookup or independent identity check. An installation can
+[require its operator's approval](../operations/configuration.md#approving-company-accounts) first.
 
 1. Create your account, verify your email and choose **Company representative** as the account
    type.

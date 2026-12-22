@@ -2,7 +2,7 @@ import { AuthLayout, AuthHeader, AuthAlert, AuthBackFooter } from '@components/a
 import { SIGNUP_PATH, SIGNUP_PATHS } from '@utils/paths';
 import { useNavigate } from 'react-router-dom';
 import { UserIcon, BuildingsIcon } from '@phosphor-icons/react';
-import { SIGNUP_ACCOUNT_TYPES, useSignupAccountType } from '@ledova/shared';
+import { COMPANY_APPROVAL_NOTICE, SIGNUP_ACCOUNT_TYPES, useSignupAccountType } from '@ledova/shared';
 import { ICON_LG } from '@components/iconSizes';
 
 type AccountRole = (typeof SIGNUP_ACCOUNT_TYPES)[number]['role'];
@@ -10,7 +10,7 @@ const ACCOUNT_ICONS = { investor: UserIcon, company: BuildingsIcon } as const;
 
 export default function SignupAccountType() {
   const navigate = useNavigate();
-  const { account, isSubmitting, error, chooseRole } = useSignupAccountType();
+  const { account, awaitsApproval, isSubmitting, error, chooseRole } = useSignupAccountType();
 
   const handleSelect = (role: AccountRole) => chooseRole(role, () => navigate(SIGNUP_PATHS.userProfile));
 
@@ -37,7 +37,7 @@ export default function SignupAccountType() {
             <button
               key={option.role}
               onClick={() => handleSelect(option.role)}
-              disabled={isSubmitting || !account}
+              disabled={isSubmitting || !account || awaitsApproval(option.role)}
               className="group w-full rounded-xl border border-border bg-surface-raised p-4 text-left transition-all duration-150 hover:border-brand-light hover:bg-brand-mid/5 disabled:cursor-not-allowed disabled:opacity-50 sm:p-5"
             >
               <div className="flex items-start gap-4">
@@ -53,6 +53,8 @@ export default function SignupAccountType() {
           );
         })}
       </div>
+
+      {awaitsApproval('company') && <p className="mt-4 text-sm text-text-muted">{COMPANY_APPROVAL_NOTICE}</p>}
 
       <AuthBackFooter onClick={handleBack} disabled={isSubmitting} />
     </AuthLayout>

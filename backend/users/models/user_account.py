@@ -31,6 +31,7 @@ class UserAccount(BaseModel):
     account_status = models.CharField(max_length=20, choices=AccountStatus.choices, default=AccountStatus.PENDING)
     role = models.CharField(max_length=10, choices=AccountRole.choices, default=AccountRole.INVESTOR)
     activation_date = models.DateTimeField(blank=True, null=True)
+    closure_notice_sent_at = models.DateTimeField(blank=True, null=True, editable=False)
     rejection_reason = models.CharField(max_length=100, blank=True)
 
     objects = UserAccountQuerySet.as_manager()
@@ -48,6 +49,10 @@ class UserAccount(BaseModel):
             self.activation_date = self._recorded_activation_date() or timezone.now()
             if kwargs.get("update_fields") is not None:
                 kwargs["update_fields"] = {*kwargs["update_fields"], "activation_date"}
+        if self.account_status == AccountStatus.ACTIVE and self.closure_notice_sent_at is not None:
+            self.closure_notice_sent_at = None
+            if kwargs.get("update_fields") is not None:
+                kwargs["update_fields"] = {*kwargs["update_fields"], "closure_notice_sent_at"}
         super().save(*args, **kwargs)
 
     def _recorded_activation_date(self):

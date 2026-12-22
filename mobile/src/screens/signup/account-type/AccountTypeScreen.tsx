@@ -2,7 +2,7 @@ import { View, Text, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 import { UserIcon, BuildingsIcon } from 'phosphor-react-native';
-import { SIGNUP_ACCOUNT_TYPES, useSignupAccountType } from '@ledova/shared';
+import { COMPANY_APPROVAL_NOTICE, SIGNUP_ACCOUNT_TYPES, useSignupAccountType } from '@ledova/shared';
 import { GradientBackground } from '../../../components/GradientBackground';
 import { AuthTopBar, ScreenHeader } from '../../../components/header';
 import { AuthDivider } from '../../../components/auth/AuthDivider';
@@ -66,7 +66,7 @@ export function AccountTypeScreen() {
     },
   }));
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
-  const { account, isSubmitting, error, chooseRole } = useSignupAccountType();
+  const { account, awaitsApproval, isSubmitting, error, chooseRole } = useSignupAccountType();
 
   return (
     <GradientBackground>
@@ -80,13 +80,14 @@ export function AccountTypeScreen() {
           <View style={styles.choices}>
             {SIGNUP_ACCOUNT_TYPES.map((option) => {
               const Icon = ACCOUNT_ICONS[option.role];
+              const disabled = isSubmitting || !account || awaitsApproval(option.role);
               return (
                 <Pressable
                   key={option.role}
                   accessibilityRole="button"
                   accessibilityLabel={option.title}
-                  disabled={isSubmitting || !account}
-                  style={[styles.choice, isSubmitting || !account ? styles.disabled : null]}
+                  disabled={disabled}
+                  style={[styles.choice, disabled ? styles.disabled : null]}
                   onPress={() => void chooseRole(option.role, () => navigation.navigate('UserProfile'))}
                 >
                   <View style={styles.choiceIcon}>
@@ -99,6 +100,7 @@ export function AccountTypeScreen() {
                 </Pressable>
               );
             })}
+            {awaitsApproval('company') ? <Text style={styles.choiceDescription}>{COMPANY_APPROVAL_NOTICE}</Text> : null}
           </View>
 
           <AuthDivider />

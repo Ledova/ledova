@@ -6,7 +6,7 @@ from django.db import DatabaseError, connections
 from django.db.models import Q
 from django.utils import timezone
 from procrastinate.contrib.django.models import ProcrastinateJob
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from companies.models import (
     CompanyAppointment,
@@ -81,6 +81,8 @@ SCOPES = {
 SENDING = "Member notifications are still being sent. Try again in a minute."
 EXPIRED = "Your appointment ended before the delete finished, so nothing was deleted."
 NOT_SUPPORTED = "Some of this company's records can't be deleted here yet. Contact hello@ledova.io."
+STAFF_ONLY = "Only a current superuser can delete the company of an account being closed."
+SHARED = "Someone else also administers {company}. Close their account first, or ask them to delete the company."
 DETACHED = "tokens_registermemberparticulars#detach"
 RECHAIN = "tokens_shareregister#rechain"
 NOTIFY = "users.tasks.notifications.send_push_notification"
@@ -264,20 +266,46 @@ def current_appointment(actor, company_id, capabilities):
     return appointments.order_by("uuid").values_list("pk", "expires_at").first() or (None, None)
 
 
+def _remove_company(company, actor, appointment=None, expires_at=None):
+    rows = _company_rows(company)
+    files = stored_files(rows, prefix=f"companies/{company.pk}/")
+    receipt = remove(
+        company_id=company.pk,
+        actor_id=actor.pk,
+        appointment_id=appointment,
+        scope=DeletionScope.COMPANY,
+        rows=rows,
+        expires_at=expires_at,
+    )
+    return receipt, files
+
+
 def delete_company(*, actor, company_id):
     with company_operation(actor, company_id, "company_delete"), atomic(durable=True):
         company, current_actor, profile = lock_company_actor(actor, company_id)
         require_company_administration(company, current_actor, profile)
         appointment, expires_at = current_appointment(current_actor, company.pk, [CompanyCapability.ADMIN])
-        rows = _company_rows(company)
-        files = stored_files(rows, prefix=f"companies/{company.pk}/")
-        receipt = remove(
-            company_id=company.pk,
-            actor_id=current_actor.pk,
-            appointment_id=appointment,
-            scope=DeletionScope.COMPANY,
-            rows=rows,
-            expires_at=expires_at,
-        )
+        receipt, files = _remove_company(company, current_actor, appointment, expires_at)
+    discard(files)
+    return receipt
+
+
+def other_administrators(company):
+    return (
+        CompanyAppointment.objects.current(at=timezone.now())
+        .filter(company=company)
+        .exclude(appointee_id=company.owner_id)
+        .holding_any([CompanyCapability.ADMIN])
+    )
+
+
+def delete_closed_account_company(*, staff, owner, company_id):
+    with company_operation(staff, company_id, "company_delete"), atomic(durable=True):
+        company, current_staff, _profile = lock_company_actor(staff, company_id)
+        if not current_staff.is_active or not current_staff.is_superuser or company.owner_id != owner.pk:
+            raise PermissionDenied(STAFF_ONLY)
+        if other_administrators(company).exists():
+            raise ValidationError(SHARED.format(company=company.name))
+        receipt, files = _remove_company(company, current_staff)
     discard(files)
     return receipt

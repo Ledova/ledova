@@ -314,7 +314,14 @@ BEGIN
                 WHERE issuer.uuid = NEW.company_id AND issuer.owner_id = actor.id AND issuer.status = 'draft'
                     AND actor.is_active AND actor.is_email_verified
                     AND NOT EXISTS (SELECT 1 FROM companies_companyappointment root
-                        WHERE root.company_id = issuer.uuid AND root.request_id IS NOT NULL))))
+                        WHERE root.company_id = issuer.uuid AND root.request_id IS NOT NULL)))
+            OR (NEW.appointment_id IS NULL AND EXISTS (SELECT 1 FROM companies_company issuer
+                JOIN users_userprofile profile ON profile.user_id = issuer.owner_id
+                JOIN customer_accounts_account account ON account.user_profile_id = profile.uuid
+                JOIN authentication_customuser actor ON actor.id = principal
+                WHERE issuer.uuid = NEW.company_id AND actor.is_active AND actor.is_superuser
+                    AND account.account_status <> 'active'
+                    AND account.closure_notice_sent_at <= clock_timestamp() - interval '14 days')))
         THEN
             RAISE EXCEPTION 'Deleting a company requires its current administrator' USING ERRCODE = '23514';
         END IF;

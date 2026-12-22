@@ -1,0 +1,44 @@
+{% extends "admin/base_custom.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a>
+    &rsaquo; <a href="{% url 'admin:users_useraccount_changelist' %}">{{ opts.verbose_name_plural }}</a>
+    &rsaquo; {{ title }}
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="admin-custom-form">
+    <div class="alert alert-danger">
+        <strong>This cannot be undone.</strong> It erases the account of {{ account.user_profile.user.email }}{% if companies %} and deletes the companies below with all their records and files{% endif %}.
+    </div>
+
+    <div class="admin-card">
+        <div class="admin-card-header">What will be erased</div>
+        <div class="admin-card-body">
+            <table class="admin-table">
+                <tr><td class="label-col">Account</td><td>{{ account.user_profile.user.email }}, {{ account.user_profile.full_name|default:"no name" }}</td></tr>
+                <tr><td class="label-col">Notice sent</td><td>{{ account.closure_notice_sent_at|date:"j F Y, H:i" }} UTC</td></tr>
+                <tr><td class="label-col">Companies deleted</td><td>{% for company in companies %}<strong>{{ company.name }}</strong> (ACN {{ company.acn }}){% if not forloop.last %}<br>{% endif %}{% empty %}None{% endfor %}</td></tr>
+            </table>
+        </div>
+    </div>
+
+    {% if connections %}
+    <div class="alert alert-warning">
+        <strong>Check this first.</strong> Someone gave this person access to {% for company in connections %}{{ company.name }}{% if not forloop.last %}, {% endif %}{% endfor %}. They will lose that access. Those companies and their records stay.
+    </div>
+    {% endif %}
+
+    <form method="post" class="admin-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="erase">
+        <input type="hidden" name="{{ checkbox_name }}" value="{{ account.pk }}">
+        <div class="action-row">
+            <button type="submit" name="confirm" value="yes" class="btn btn-warning">Erase permanently</button>
+            <a href="{% url 'admin:users_useraccount_changelist' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

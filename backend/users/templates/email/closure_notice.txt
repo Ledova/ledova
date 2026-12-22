@@ -1,0 +1,7 @@
+{% autoescape off %}We checked your Ledova account and could not find a connection between you and this site, so we plan to close it on or after {{ closes_on }}.
+
+Until then you can sign in to download or delete what you added: {{ sign_in_url }}
+
+When we close the account, we will erase your account details and delete any company or records you added. This cannot be undone.
+
+If you think this is a mistake, {% if contact_email %}email {{ contact_email }}{% else %}contact the person or company that told you about this site{% endif %} before then.{% endautoescape %}
