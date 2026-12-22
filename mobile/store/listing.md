@@ -6,11 +6,12 @@ This is the proposed product page for the iOS app. Changes here reach App Store
 Connect only when the owner directs a separate update. Keep reviewer access, contact
 details, notes and App Store Connect identifiers private.
 
-**Checked 13 December 2026.** Version 1.0.4 is in preparation for App Review.
-The draft still selects build 92 and the five November screenshots. Build 107 is
-available on internal TestFlight. The replacement screenshots below are ready for
-review. [#1590](https://github.com/Ledova/ledova/issues/1590) tracks device checks,
-the submission build and the release decision.
+**Text updated 22 December 2026** for the owner's decision that ledova.io is for people connected
+with Blueberry Money. The app goes to App Review for
+[unlisted distribution](https://developer.apple.com/support/unlisted-app-distribution/): people
+install it from a direct link and it does not appear in App Store search.
+[#1590](https://github.com/Ledova/ledova/issues/1590) tracks the submission build, device checks and
+release.
 
 ## Product page
 
@@ -26,34 +27,38 @@ the submission build and the release decision.
 | Privacy policy URL | https://ledova.io/privacy-policy         |
 | Copyright          | 2026 Blueberry Money Pty Ltd             |
 | Age rating         | 4+                                       |
-| Availability       | Australia only                           |
+| Availability       | Australia only, unlisted on approval     |
+| Release            | Manual, after approval                   |
 
 ### Promotional text
 
-See who owns what in your private company. Keep share classes, shareholders and employee awards in one clear ledger, and give people access to their own records.
+See your Blueberry Money shares and employee awards in one place, and follow your vesting.
 
 ### Description
 
 ```text
-Ledova gives Australian private companies a clear picture of who owns what, and gives shareholders and employees their own view of their shares and awards.
+Ledova is where Blueberry Money Pty Ltd shows its employees and investors their own shares and awards, and keeps its ownership records.
 
-FOR COMPANIES
+FOR SHAREHOLDERS AND EMPLOYEES
+• See your shares and awards.
+• Follow your vesting. An award is an entitlement, not issued shares.
+• View your certificate history.
+• Keep your details up to date in your profile.
+
+FOR PEOPLE WHO MANAGE THE RECORDS
 • See ownership by share class on the Dashboard.
-• Set up your ledger: share classes, class rights and shareholders.
 • Record company-approved share issues, transfers and corrections.
-• Record employee share awards and their vesting. An award is an entitlement, not issued shares.
+• Record employee share awards and their vesting.
 • Invite shareholders and team members, and choose what each person can see and do.
 • Prepare share certificates, inspection copies and the company pack.
 
-FOR SHAREHOLDERS AND EMPLOYEES
-• See your shares and awards in each company that invites you.
-• Follow your vesting and view your certificate history.
-• Keep your details up to date in your profile.
+WHO IT IS FOR
+Ledova is for people connected with Blueberry Money. Anyone can open an account, but you see share records only after Blueberry Money gives you access to them. It is not a service for other companies.
 
-CLEAR BOUNDARIES
-Ledova keeps the ownership records a company supplies and shows them to the right people. The company remains responsible for its legal register, approvals and filings; Ledova does not review or approve them. Ledova does not collect investment money, arrange trades, hold assets or give legal, financial or tax advice.
+WHAT IT IS NOT
+Ledova copies share details from the company's records. It is not the company's register of members or ASIC's record. It does not collect investment money, arrange trades, hold assets or give legal, financial or tax advice.
 
-PRIVATE BY DEFAULT
+YOUR PRIVACY
 Each person sees only what their role allows. We don't sell personal information or use it for advertising. You can delete your account in Settings.
 
 Ledova is provided by Blueberry Money Pty Ltd.
