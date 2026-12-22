@@ -1,8 +1,11 @@
 import logging
+import re
 from datetime import datetime, timedelta
 from uuid import uuid4
 
+from django.contrib.admin.models import LogEntry
 from django.contrib.auth import get_user_model
+from django.contrib.contenttypes.models import ContentType
 from django.db import IntegrityError
 from django.db.models import Q
 from django.db.models.deletion import Collector, ProtectedError, RestrictedError
@@ -37,7 +40,23 @@ def delete_account(user, *, current_password, session_jti):
         user.refresh_from_db(from_queryset=user.__class__.objects.select_for_update(no_key=True))
         require_live_session(session_jti, user_active=user.is_active)
         require_current_password(user, current_password)
+        email = user.email
         erase_account(user)
+    with use_operator():
+        forget_admin_labels(user, email)
+
+
+def forget_admin_labels(user, email):
+    labels = Q(object_repr__iregex=rf"(^|\s){re.escape(email)}($|\s)")
+    owned = (
+        (user.__class__, {"pk": user.pk}),
+        (UserProfile, {"user": user}),
+        (UserAccount, {"user_profile__user": user}),
+    )
+    for model, scope in owned:
+        records = [str(key) for key in model.objects.filter(**scope).values_list("pk", flat=True)]
+        labels |= Q(content_type=ContentType.objects.get_for_model(model), object_id__in=records)
+    LogEntry.objects.filter(labels).update(object_repr="Erased account")
 
 
 def erase_account(user):
@@ -204,7 +223,9 @@ def purge_abandoned_signups(now=None):
                     collector.collect([user])
                 except (ProtectedError, RestrictedError):
                     continue
+                email = user.email
                 erase_account(user)
+                forget_admin_labels(user, email)
                 removed += 1
                 if removed >= 100:
                     break

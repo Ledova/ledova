@@ -2,9 +2,11 @@ from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
+from django.contrib.admin.models import CHANGE, LogEntry
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.tokens import default_token_generator
+from django.contrib.contenttypes.models import ContentType
 from django.contrib.sessions.models import Session
 from django.utils import timezone
 from django.utils.encoding import force_bytes
@@ -163,6 +165,14 @@ class AccountDeletionTest(CoreFixtures, APITransactionTestCase):
         with use_operator():
             before = {model: list(model.objects.order_by("pk").values()) for model in retained_models}
             foreign_preferences = list(UserPreferences.objects.filter(user_profile=self.foreign_profile).values())
+            LogEntry.objects.create(
+                user=self.foreign,
+                content_type=ContentType.objects.get_for_model(profile),
+                object_id=str(profile.pk),
+                object_repr=str(profile),
+                action_flag=CHANGE,
+            )
+            email = subject.email
         files = {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
 
         missing = member_client.post("/api/user-profiles/delete-account/", {}, format="json")
@@ -249,6 +259,7 @@ class AccountDeletionTest(CoreFixtures, APITransactionTestCase):
             self.assertFalse(TokenService.is_session_live(AccessToken(access)["rjti"]))
             self.assertTrue(TokenService.is_session_live(AccessToken(foreign_access)["rjti"]))
             self.assertEqual(profile.full_name, "Deleted User")
+            self.assertFalse(LogEntry.objects.filter(object_repr__contains=email).exists())
             self.assertIsNone(profile.residential_address)
             self.assertFalse(UserPreferences.objects.filter(user_profile=profile).exists())
             self.assertFalse(DeviceToken.objects.filter(user=subject).exists())

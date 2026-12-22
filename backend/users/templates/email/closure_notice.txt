@@ -2,6 +2,6 @@
 
 Until then you can sign in to download or delete what you added: {{ sign_in_url }}
 
-When we close the account, we will erase your account details and delete any company or records you added. This cannot be undone.
+When we close the account, we will erase your account details and delete any company you own here, with its records. Records you added to someone else's company stay with that company. This cannot be undone.
 
 If you think this is a mistake, {% if contact_email %}email {{ contact_email }}{% else %}contact the person or company that told you about this site{% endif %} before then.{% endautoescape %}

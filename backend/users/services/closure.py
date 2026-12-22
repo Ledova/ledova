@@ -1,9 +1,6 @@
-import re
 from datetime import timedelta
 
-from django.contrib.admin.models import LogEntry
 from django.contrib.auth import get_user_model
-from django.contrib.contenttypes.models import ContentType
 from django.db.models import Q
 from django.template.loader import render_to_string
 from django.utils import timezone
@@ -22,7 +19,7 @@ from shared.urls import dashboard_origin
 from tokens.models import MemberAssociation
 from users.models import UserAccount
 from users.models.user_account import AccountStatus
-from users.services.lifecycle import erase_account
+from users.services.lifecycle import erase_account, forget_admin_labels
 
 NOTICE_PERIOD = timedelta(days=14)
 SUPERUSER_ONLY = "Only a current superuser can erase an account."
@@ -126,13 +123,6 @@ def _locked_erasable(account_id):
     return account
 
 
-def _forget_admin_labels(account, email):
-    labels = Q(object_repr__iregex=rf"(^|\s){re.escape(email)}($|\s)")
-    for record in (account, account.user_profile, account.user_profile.user):
-        labels |= Q(content_type=ContentType.objects.get_for_model(record), object_id=str(record.pk))
-    LogEntry.objects.filter(labels).update(object_repr="Erased account")
-
-
 def erase_unconnected_account(*, staff, account_id):
     with use_operator():
         if not get_user_model().objects.filter(pk=staff.pk, is_active=True, is_superuser=True).exists():
@@ -152,5 +142,5 @@ def erase_unconnected_account(*, staff, account_id):
                 raise ValidationError("This person has just added a company. Check it, then erase the account again.")
             email = user.email
             erase_account(user)
-            _forget_admin_labels(account, email)
+            forget_admin_labels(user, email)
     return len(companies)
