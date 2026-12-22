@@ -21,6 +21,14 @@ checks afterwards who is connected with Blueberry Money. Only approved accounts 
 does not belong is [emailed first, then erased](operations/configuration.md#closing-an-account-that-does-not-belong)
 with any company it added. Other installations leave company registration open by default.
 
+### Website readiness
+
+On 22 December 2026 the owner [accepted the website as ready](https://github.com/Ledova/ledova/issues/1586)
+to mirror Blueberry Money's own real share and award records. This decision applies only
+to that release of ledova.io for [people connected with Blueberry Money](#who-can-use-ledovaio).
+Blueberry Money continues to maintain its legal register. The [iOS release](#ios-testing-and-distribution)
+needs a separate decision.
+
 ### iOS testing and distribution
 
 On 22 December 2026 the owner decided to keep TestFlight internal and skip
@@ -35,12 +43,11 @@ On 22 December 2026 the owner read and approved
 Privacy policy for new acceptances and company signup. They cover only Blueberry Money's
 own copy at ledova.io, for people connected with it, and describe it as a mirror of company
 records, not the register of members or ASIC's record. Anyone can open an
-account; the owner checks afterwards who is connected with the company. Publish them only
-together with the staff steps they rely on: approving who can create a company, and erasing the
-account and records of someone who is not connected with it. Real records wait for the readiness
-check. Keep earlier versions published and
-preserve acceptance receipts and declarations. Existing accounts keep their
-version until explicit renewal on the web in **Settings → Account**. There is
+account. The owner checks afterwards who is connected with the company. Publish the
+Terms and Privacy policy only with the [company approval and account closure steps](#who-can-use-ledovaio)
+in place. Keep earlier versions published and preserve acceptance receipts and
+declarations. Existing accounts keep their version until explicit renewal on the
+web in **Settings → Account**. There is
 no forced renewal, mobile renewal or renewal of completed company signup.
 Coordinate releases because older clients sending an earlier version cannot
 complete new signup. Server-side Expo delivery stays off by default.

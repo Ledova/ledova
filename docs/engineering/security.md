@@ -382,8 +382,6 @@ mail, logs, supplier copies or retained archives, and no command disables trigge
 processing and copy limitations, including the 9 November support-mail and Vault verification.
 Support group history and mailbox copies have no automatic age expiry or applicable Vault
 retention/holds at that review; mailbox recovery and supplier deletion remain separate stages.
-Operational mail delivery and copy-lifecycle acceptance remain under
-[#1586](https://github.com/Ledova/ledova/issues/1586).
 
 Versioned Terms acceptance is recorded separately in immutable operator-only
 [receipts](../../backend/authentication/models/terms_acceptance.py). New signup or explicit renewal
@@ -430,8 +428,11 @@ The account periods and service Terms were accepted by the owner on 9 November u
 [#1589](https://github.com/Ledova/ledova/issues/1589). The former-member clock implements the
 company-register assumption; it does not erase older names/addresses embedded in immutable
 imports, decisions or evidence. Deleting a company removes its supported company-scoped records and
-current storage; retained archives and supplier copies need their own reviewed treatment. The live supplier/retention assessment remains a release gate. No
-implementation here authorises real-data use.
+current storage. Retained archives and supplier copies need their own reviewed treatment.
+The live supplier and retention assessment remains a release gate. The software
+alone grants no authority to use real data. The owner's
+[22 December acceptance](../decisions.md#website-readiness) applies only to that website
+release for Blueberry Money's own records.
 
 ## Request body limits
 

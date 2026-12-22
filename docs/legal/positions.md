@@ -28,7 +28,7 @@ position says so.
 | 7   | Whether a register is a financial market             | Any feature where holders post offers to one another                            | A and B, with a different registrant                             | Drafted                                                       |
 | 8   | AML/CTF obligations of the operator                  | Acting for a company in a transaction; holding an AFSL; touching virtual assets | B; a company acting for itself is not engaged                    | Drafted                                                       |
 | 9   | Digital assets and custody                           | Any wallet whose keys Ledova holds for a member                                 | A and B                                                          | Drafted                                                       |
-| 10  | [Privacy](#10-privacy) | Processing personal information | Current service and historical A and B | Policy accepted 2026-11-09. Remaining checks under [#1586](https://github.com/Ledova/ledova/issues/1586). |
+| 10  | [Privacy](#10-privacy) | Processing personal information | Current service and historical A and B | Policy accepted 2026-11-09. [Website readiness](../decisions.md#website-readiness) accepted 2026-12-22. |
 | 11  | The company's own fundraising and scheme obligations | The first issue recorded for a real company                                     | A and B                                                          | Drafted                                                       |
 | 12  | PDF runtime licensing | Backend builds and distributions | A, B and third-party users | See current dependencies and notices |
 
@@ -127,8 +127,7 @@ no other substantive Terms paragraph changes. The owner also approved the Home, 
 Privacy wording and server-side Expo delivery disabled by default. The version is an engineering
 identifier, not a launch date. This approval covers policy and source integration, not live
 deployment, migration, customer admission, native distribution or a new legal assessment.
-The [launch position](#registry-only-launch-preparation) records the remaining live
-supplier and legal assessment.
+See the [launch assessment](#registry-only-launch-preparation).
 On 22 December 2026 the owner approved [Terms v2026-12-22](../decisions.md#terms-and-software-rights)
 and a rewritten Privacy policy under [#2964](https://github.com/Ledova/ledova/issues/2964), again
 prepared without legal review. They replace the company-facing Terms with terms for people
@@ -137,6 +136,7 @@ it causes, and say that ledova.io mirrors company records and is neither the reg
 (s168) nor ASIC's record. The Privacy policy commits to the Australian Privacy Principles whether
 or not the small business exemption applies. The 2026-12-10 text remains unchanged at its dated
 route. This approval covers the text, not live deployment, migration or real records.
+The owner [accepted website readiness](../decisions.md#website-readiness) separately.
 
 **The export trail.** Each register export is recorded durably: the
 requester, share class, register sequence, row counts, time and whether the
@@ -721,8 +721,9 @@ when a company is deleted; this assessment is not proof that a particular person
 Logs rotate by size, which proves no maximum age. Retired archives remain subject to their
 existing retention locks and expiry, not immediate erasure. A bounded server inventory does
 not prove every personal-device/export copy is absent. Copies outside the service need their own
-recorded purpose, hold and disposal or expiry confirmation. Keep operational evidence private, and
-working email and copy-lifecycle acceptance under [#1586](https://github.com/Ledova/ledova/issues/1586).
+recorded purpose, hold and disposal or expiry confirmation. Keep operational evidence private.
+The November assessment left mail delivery and copy-lifecycle acceptance to
+[#1586](https://github.com/Ledova/ledova/issues/1586).
 This assessment itself changes no live settings and authorises no customer launch.
 
 **Sources checked 9 November 2026:** OAIC
@@ -749,8 +750,9 @@ acceptance and company deletion by its administrator are implemented. Source min
 and the supplier/copy assessment, including support-mail retention and hold verification, are
 complete for [#1589](https://github.com/Ledova/ledova/issues/1589). The owner authorised the
 [website launch](../decisions.md#registry-only-public-release-under-blueberry-money)
-on 11 December 2026 without a paid-adviser prerequisite. Remaining acceptance checks
-stay under [#1586](https://github.com/Ledova/ledova/issues/1586).
+on 11 December 2026 without a paid-adviser prerequisite. The owner
+[accepted the 22 December website release](../decisions.md#website-readiness) for Blueberry
+Money's own records. The retention and deletion duties above continue to apply.
 
 ## 11. The company's own fundraising and scheme obligations
 

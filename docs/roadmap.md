@@ -4,12 +4,14 @@
 
 Blueberry Money Pty Ltd [opened the website to customers](decisions.md#registry-only-public-release-under-blueberry-money)
 on 11 December 2026. It is free, and serves only people connected with Blueberry Money.
+On 22 December the owner [accepted that day's website release](decisions.md#website-readiness)
+for Blueberry Money's own share and award records.
 The [Terms version](decisions.md#terms-and-software-rights) is 2026-12-22.
 
 ## Remaining work
 
-- [#1586](https://github.com/Ledova/ledova/issues/1586) tracks outstanding website
-  acceptance checks and the overall release, including iOS.
+- [#1586](https://github.com/Ledova/ledova/issues/1586) records website acceptance
+  and stays open for the final iOS outcome.
 - [iOS version 1.0.4 (127) was submitted to App Review](https://github.com/Ledova/ledova/issues/1590#issuecomment-7934478630)
   on 22 December 2026. The owner reported installing that build through
   [internal TestFlight](decisions.md#ios-testing-and-distribution) and testing the

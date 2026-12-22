@@ -38,8 +38,8 @@ records which journeys and outputs were verified under
 
 ## Remaining scope
 
-The website is open to customers. The [roadmap](../../roadmap.md#remaining-work)
-tracks remaining acceptance checks under [#1586](https://github.com/Ledova/ledova/issues/1586)
-and iOS release under [#1590](https://github.com/Ledova/ledova/issues/1590).
+The owner [accepted the 22 December website release](../../decisions.md#website-readiness)
+for Blueberry Money's own records. The [roadmap](../../roadmap.md#remaining-work)
+tracks the remaining iOS release under [#1590](https://github.com/Ledova/ledova/issues/1590).
 Check the [open issues](https://github.com/Ledova/ledova/issues) for current claims
 and dependencies before starting work.
